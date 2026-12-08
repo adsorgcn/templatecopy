@@ -44,7 +44,7 @@ const buttonFor = (p: (typeof plans)[number], cycle: 'monthly' | 'annual') =>
       plans.map((p) => (
         <article
           class:list={[
-            'torch plan flex flex-col p-7 md:p-8',
+            'torch plan flex min-w-0 flex-col p-7 md:p-8',
             p.featured && 'plan-featured',
           ]}
         >
@@ -54,11 +54,11 @@ const buttonFor = (p: (typeof plans)[number], cycle: 'monthly' | 'annual') =>
           </div>
           <p class="mt-3 min-h-[3.2em] text-dim">{p.blurb}</p>
 
-          <div class="mt-8 flex items-end gap-3">
+          <div class="mt-8 flex flex-wrap items-end gap-x-3 gap-y-1">
             {p.monthly === null ? (
-              <p class="price headline text-[3.6rem] leading-[0.9]">Custom</p>
+              <p class="price headline text-[clamp(2.75rem,13vw,3.6rem)] leading-[0.9]">Custom</p>
             ) : (
-              <p class="price headline text-[3.6rem] leading-[0.9] tabular-nums">
+              <p class="price headline text-[clamp(2.75rem,13vw,3.6rem)] leading-[0.9] tabular-nums">
                 <span class="when-monthly">{money(p.monthly)}</span>
                 <span class="when-annual">{money(p.annual ?? p.monthly)}</span>
               </p>

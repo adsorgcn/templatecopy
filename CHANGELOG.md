@@ -3,6 +3,20 @@
 Every release is published to npm as `tplcopy` and tagged `v<version>` on the same commit.
 每次发包都打 tag `v<版本>`，tag 和发包是同一个提交。
 
+## 1.0.1 (2026-12-08)
+
+Cross-browser fixes found by testing in WebKit (Safari engine), Firefox and Chromium at desktop and phone widths.
+
+- lumen: Bodoni display type keeps its hairlines in every browser (optical size held at 22 instead of following the font size, which made thin strokes vanish in Firefox and WebKit); the pricing comparison table no longer widens the page on phones; plan cards fit a 320px screen.
+- cohort: on phones the swipe hint under the pace map no longer sits on top of the chapter labels.
+- manual: one Escape closes the search dialog in every browser.
+
+跨浏览器修复，来自在 WebKit（Safari 内核）、Firefox、Chromium 的电脑和手机宽度下实测。
+
+- lumen：Bodoni 大字在各浏览器都保住细笔画（光学尺寸固定为 22，不再跟字号走，原来 Firefox 和 WebKit 里细线会消失）；手机上价格对比表不再把页面撑宽；套餐卡在 320 宽的屏幕上放得下。
+- cohort：手机上课程页路线图下面的滑动提示不再压在章节标签上。
+- manual：搜索框按一次 Esc 就关，各浏览器一致。
+
 ## 1.0.0 (2026-12-08)
 
 - Six original Astro templates, each its own static site project with an `AGENTS.md` engineering book, a README, `npm run check:site` and `npm run deploy` to Cloudflare Workers: radar (AI tools directory), lumen (AI SaaS product site), quill (blog, newsletter, magazine), cohort (online courses), manual (product docs), shelf (storefront for physical goods). Node 22.23.4 or newer.

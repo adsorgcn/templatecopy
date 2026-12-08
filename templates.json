@@ -35,7 +35,7 @@
     },
     "demo": "https://lumen.templatecopy.com/",
     "path": "templates/lumen",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "name": "quill",
@@ -73,7 +73,7 @@
     },
     "demo": "https://cohort.templatecopy.com/",
     "path": "templates/cohort",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "name": "manual",
@@ -92,7 +92,7 @@
     },
     "demo": "https://manual.templatecopy.com/",
     "path": "templates/manual",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "name": "shelf",
