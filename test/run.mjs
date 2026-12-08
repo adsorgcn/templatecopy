@@ -22,7 +22,7 @@ const cli = join(root, 'bin', 'templatecopy.mjs');
 const REQUIRED = ['AGENTS.md', 'README.md', 'LICENSE', 'package.json', 'wrangler.jsonc', 'src/site.config.ts', 'scripts/check-site.mjs', '.gitignore'];
 const BOOK_MARK = '::ILANG::v5.0::ENGINEERING_BOOK';
 /** TEMPLATECOPY 1.0, the book that ships: sha256 of its LF text. One character off fails here; change the book on purpose, then re-pin. */
-const BOOK_SHA256_LF = 'b4e25ff5cbe76f6417e45e515d1b858dc1b9230d9b6134517309cddf3b65f941';
+const BOOK_SHA256_LF = '6d106aa661816fc82f5f2a072523474bbb25fd6495652af525f125d12e98050e';
 const TRIM = 8192; // DSH cuts a tool result or a skill body past this
 const PART_LIMIT = 8000;
 

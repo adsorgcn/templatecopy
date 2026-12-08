@@ -1,0 +1,39 @@
+---
+/**
+ * What the terminal prints after a copy, line for line as bin/templatecopy.mjs
+ * writes it. Template, folder, file count and demo follow the top sheet.
+ */
+import { library, type LibraryTemplate } from '../data/repo';
+import { COPY_CREATE } from '../data/cli';
+
+interface Props {
+  t?: LibraryTemplate;
+  title?: string;
+}
+const { t = library[0], title = 'Terminal' } = Astro.props;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const v = (bind: string, text: string) => `<span class="v" data-bind="${bind}">${esc(text)}</span>`;
+const lines = [
+  `<span class="tl-cmd"><span class="p" aria-hidden="true">$</span>${COPY_CREATE} ${v('slug', t.name)} ${v('name', 'my-site')}</span>`,
+  `Copied ${v('title', t.title)} (${v('kind', t.kind.en)}) to /home/you/${v('name', 'my-site')}  [${v('files', String(t.files))} files]`,
+  '',
+  'Next:',
+  `  cd ${v('name', 'my-site')}`,
+  '  npm install          (Node 22.23.4 or newer)',
+  '  npm run dev          then open http://localhost:4321',
+  '',
+  'Then hand AGENTS.md in that folder to your AI and tell it what site you want.',
+  'It asks five things (name, one-line pitch, topic, domain, contact email), edits,',
+  'checks, previews and deploys to Cloudflare. README.md is the same guide for humans.',
+  `Live demo of this template: ${v('demo', t.demoUrl)}`,
+];
+---
+
+<figure class="transcript" data-transcript>
+  <figcaption class="transcript-head">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="t-label">{title}</span>
+    <span class="t-label transcript-meta">output of the copy</span>
+  </figcaption>
+  <pre tabindex="0" aria-label="Terminal output after copying a template">{lines.map((l, i) => <span class="tl" style={`--i:${i}`} set:html={l || ' '} />)}</pre>
+</figure>

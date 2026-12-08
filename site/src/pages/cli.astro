@@ -1,0 +1,162 @@
+---
+import Page from '../layouts/Page.astro';
+import TopSheet from '../components/TopSheet.astro';
+import Cmd from '../components/Cmd.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Transcript from '../components/Transcript.astro';
+import { library, index } from '../data/repo';
+import { PKG, COPY_CREATE, NPX, NODE_MIN, REPO, cmd } from '../data/cli';
+
+const first = library[0];
+const nameBind = { text: 'my-site', bind: 'name' as const };
+const slugBind = { text: first.name, bind: 'slug' as const };
+
+// The list, laid out the way the CLI prints it.
+const w = Math.max(...library.map((t) => t.name.length)) + 2;
+const listText = library.map((t) => `  ${t.name.padEnd(w)}${t.kind.en} · ${t.kind.zh}\n  ${''.padEnd(w)}${t.demo}`).join('\n');
+
+// First entry of --json, as printed (JSON.stringify with two-space indent).
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const jsonHtml = esc(JSON.stringify(index[0], null, 2))
+  .replace(/^(\s*)("[^"]+")(:)/gm, '$1<span class="k">$2</span>$3')
+  .replace(/(: )("[^"]*")/g, '$1<span class="s">$2</span>');
+
+const v = (bind: string, text: string) => `<span class="v" data-bind="${bind}">${text}</span>`;
+const noNpmHtml = [
+  `<span class="p" aria-hidden="true">$ </span>git clone --depth 1 ${REPO}`,
+  `<span class="p" aria-hidden="true">$ </span>cp -r templatecopy/templates/${v('slug', first.name)} ${v('name', 'my-site')}`,
+  `<span class="p" aria-hidden="true">$ </span>cd ${v('name', 'my-site')} &amp;&amp; npm install`,
+].join('\n');
+
+const commands: { c: string; alias?: string; d: string }[] = [
+  { c: cmd.list, d: 'Lists every template: its name, the kind of site in English and Chinese, and its live demo.' },
+  { c: cmd.json, d: 'Prints templates.json exactly as it is in the repository. Agents pick a template from this.' },
+  { c: `${NPX} <name> [dir]`, d: 'Copies a template into dir, or into ./<name> when dir is left out. The folder must be new or empty.' },
+  { c: cmd.book, d: 'Prints books/BOOK.md, the build book agents follow from picking a template to the deploy.' },
+  { c: cmd.help, alias: '-h', d: 'Prints the usage.' },
+  { c: cmd.version, alias: '-v', d: 'Prints the version of the package.' },
+];
+
+const errors = [
+  { when: 'The name is not in templates.json', msg: 'no template named "<name>". Run … to see the list: radar, lumen, …' },
+  { when: 'The folder has files in it', msg: '<path> is not empty. Pick a new folder name or empty this one first.' },
+  { when: 'A file sits where the folder should be', msg: '<path> exists and is not a folder' },
+  { when: 'More than a name and a folder', msg: 'too many arguments. Usage: … <name> [dir]' },
+  { when: 'A flag it does not know', msg: 'unknown option <flag>. Run … --help' },
+];
+
+const toc = [
+  { id: 'run', label: 'Run it' },
+  { id: 'commands', label: 'Commands' },
+  { id: 'copy', label: 'What a copy holds' },
+  { id: 'output', label: 'What it prints' },
+  { id: 'errors', label: 'Errors' },
+  { id: 'without-npm', label: 'Without npm' },
+];
+---
+
+<Page
+  title="CLI reference: list, --json, copy and book"
+  heading="The CLI, flag by flag."
+  label="Reference · CLI"
+  description={`Reference for the Template Copy CLI (${PKG}): list templates, print templates.json with --json, copy a template into a folder, print the build book. Errors, exit codes and copying without npm.`}
+  lead="One small Node script with no dependencies. People use it to copy a template; agents also use it to read the list and the build book."
+  toc={toc}
+>
+  <TopSheet slot="head" variant="compact" />
+
+  <section class="doc-sec" id="run" aria-labelledby="run-h">
+    <h2 id="run-h">Run it</h2>
+    <p>
+      Nothing to install first. <code>{NPX}</code> fetches the package <code>{PKG}</code> and runs it. It needs Node {NODE_MIN} or newer, the same as the templates.
+    </p>
+    <div class="cmd-stack">
+      <Cmd parts={[{ text: NPX }, slugBind, nameBind]} label="the copy command" />
+    </div>
+  </section>
+
+  <section class="doc-sec" id="commands" aria-labelledby="commands-h">
+    <h2 id="commands-h">Commands</h2>
+    <dl class="cmdlist">
+      {
+        commands.map((c) => (
+          <div>
+            <dt><code>{c.c}</code>{c.alias && <span class="alias"> or <code>{c.alias}</code></span>}</dt>
+            <dd>{c.d}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="doc-sec" id="copy" aria-labelledby="copy-h">
+    <h2 id="copy-h">What a copy holds</h2>
+    <p>
+      Everything in <code>templates/&lt;name&gt;</code> except build output and installed packages: <code>node_modules</code>, <code>dist</code>, <code>.astro</code>, <code>.wrangler</code>, <code>.DS_Store</code> and anything whose name starts with <code>.tmp</code>. npm leaves <code>.gitignore</code> out of published packages, so the package carries it as <code>_gitignore</code> and the CLI writes it back as <code>.gitignore</code>.
+    </p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Files per template">
+      <table class="ftable">
+        <thead>
+          <tr><th scope="col">Template</th><th scope="col">Files copied</th><th scope="col">Version</th><th scope="col">Source</th></tr>
+        </thead>
+        <tbody>
+          {
+            library.map((t) => (
+              <tr>
+                <th scope="row"><code>{t.name}</code></th>
+                <td>{t.files}</td>
+                <td>{t.version}</td>
+                <td>
+                  <a href={t.sourceUrl} target="_blank" rel="noopener">
+                    {t.path} <span aria-hidden="true">↗</span>
+                    <span class="sr-only"> (opens in a new window)</span>
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="output" aria-labelledby="output-h">
+    <h2 id="output-h">What it prints</h2>
+    <p>The list, the start of <code>--json</code>, and the lines after a copy. The copy output follows the name and template you set above.</p>
+    <CodeBlock title={`${cmd.list} · the list`} code={listText} label="the list output" />
+    <CodeBlock title={`${cmd.json} · first entry`} html={jsonHtml} label="the first JSON entry" />
+    <Transcript title="After a copy" />
+  </section>
+
+  <section class="doc-sec" id="errors" aria-labelledby="errors-h">
+    <h2 id="errors-h">Errors</h2>
+    <p>
+      Anything it refuses ends with exit code 1 and one line on stderr, so an agent can read the reason and try again. It never
+      writes into a folder that already has files.
+    </p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Error messages">
+      <table class="ftable">
+        <thead><tr><th scope="col">When</th><th scope="col">Message</th></tr></thead>
+        <tbody>
+          {
+            errors.map((e) => (
+              <tr>
+                <th scope="row">{e.when}</th>
+                <td><code>{e.msg}</code></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="without-npm" aria-labelledby="without-npm-h">
+    <h2 id="without-npm-h">Without npm</h2>
+    <p>
+      When the registry is out of reach, take the template straight from the repository. A clone already has <code>.gitignore</code> in every template; only a copy taken from the npm package has <code>_gitignore</code>, and that
+      one needs renaming.
+    </p>
+    <CodeBlock title="Terminal · from a clone" html={noNpmHtml} label="the commands for copying without npm" />
+  </section>
+</Page>

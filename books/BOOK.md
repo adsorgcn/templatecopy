@@ -7,7 +7,7 @@
 
 ::STATE{@USER, role:decision_maker, says:建站：<要什么站> 或 build a site, does:说要什么站 点头选哪套 答五件事 看预览 说上线 自己建 Cloudflare 令牌并设成环境变量, never:把密钥贴进聊天}
 ::STATE{@AGENT, role:the_user_s_own_AI, does:挑一套模板 取模板 照那套自己的 AGENTS.md 改站 自检 本机预览 用户说上线并设好令牌后运行 npm run deploy, never:替用户编事实 把密钥写进文件}
-::STATE{@LIB, name:templatecopy, repo:https://github.com/adsorgcn/templatecopy, npm:create-templatecopy, copy:npm create templatecopy@latest <模板名> <目录> 或 npx create-templatecopy <模板名> <目录>, gallery:https://templatecopy.com, index:templates.json, demo:https://<模板名>.templatecopy.com/, license:MIT}
+::STATE{@LIB, name:templatecopy, repo:https://github.com/adsorgcn/templatecopy, npm:tplcopy, copy:npx tplcopy <模板名> <目录>, gallery:https://templatecopy.com, index:templates.json, demo:https://<模板名>.templatecopy.com/, license:MIT}
 ::STATE{@PICK, radar:导航目录 工具合集 资源大全 靠联盟和广告位赚钱, lumen:卖软件 卖订阅 AI 产品或 SaaS 官网, quill:写文章 博客 周刊 杂志 吃广告和会员, cohort:卖课 训练营 会员制学习, manual:产品文档 教程 知识库 帮助中心, shelf:卖实物 品牌独立站 小批量手作}
 
 ::FACT{context|conf:confirmed}
@@ -40,9 +40,9 @@
 ::RULE{seo_after_launch then 上线后建议用户做一次 SEO 体检；装了 DSH 的说「SEO 体检」加网址|source:本书}
 
 ::MODULE{FLOW|title:建站}
-  [STEP] 1 读用户那句话；按 RULE{pick_by_one_line} 和 templates.json 挑一套。templates.json 在本库根目录；不在本地就运行 npx create-templatecopy --json 取。
+  [STEP] 1 读用户那句话；按 RULE{pick_by_one_line} 和 templates.json 挑一套。templates.json 在本库根目录；不在本地就运行 npx tplcopy --json 取。
   [STEP] 2 告诉用户选了哪套、为什么、演示地址；等用户点头。
-  [STEP] 3 问用户把站放在哪个目录，没说就用模板名；运行 npm create templatecopy@latest <模板名> <目录>，或 npx create-templatecopy <模板名> <目录>。本机已经有这个包时（比如装成了 DSH 插件，取书工具的目录里给了路径）运行 node <包目录>/bin/templatecopy.mjs <模板名> <目录>，效果一样，不联网。目录不是空的会被拒绝，换一个新目录。
+  [STEP] 3 问用户把站放在哪个目录，没说就用模板名；运行 npx tplcopy <模板名> <目录>。本机已经有这个包时（比如装成了 DSH 插件，取书工具的目录里给了路径）运行 node <包目录>/bin/templatecopy.mjs <模板名> <目录>，效果一样，不联网。目录不是空的会被拒绝，换一个新目录。
   [STEP] 4 进到那个目录运行 npm install。超时或报网络错时，这一次改用 npm install --registry=https://registry.npmmirror.com 再装。
   [STEP] 5 读那个目录里的 AGENTS.md 全文，从它的第一步开始照做：问五件事、改配置、换内容、上线前必换、build、check:site，再运行 npm run preview 把本机地址给用户看。
   [STEP] 6 部署：用户看过预览说上线后，请他在 Cloudflare 后台照那套 AGENTS.md 的写法建令牌、复制账号 ID，由他自己设成环境变量 CLOUDFLARE_API_TOKEN 和 CLOUDFLARE_ACCOUNT_ID；他说设好了，你在站的目录运行 npm run deploy，再照那套 AGENTS.md 绑正式域名、核对线上。

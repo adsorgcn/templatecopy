@@ -1,0 +1,56 @@
+---
+/**
+ * Reference pages (CLI, anatomy, add a template, privacy): a title block, then
+ * the text with an "On this page" index beside it on wide screens.
+ */
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  /** Shorter title for the big heading, when the <title> needs more words. */
+  heading?: string;
+  description: string;
+  label: string;
+  lead?: string;
+  toc?: { id: string; label: string }[];
+  schema?: Record<string, unknown>[];
+}
+const { title, heading, description, label, lead, toc = [], schema = [] } = Astro.props;
+const h = heading ?? title;
+---
+
+<Base title={title} description={description} schema={schema}>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="part part-2 t-label"><i></i>{label}</p>
+      <div class="imprint page-title">
+        <p class="t-h2 imprint-ghost" aria-hidden="true">{h}</p>
+        <h1 class="t-h2 imprint-top">{h}</h1>
+      </div>
+      {lead && <p class="t-lead page-lead">{lead}</p>}
+      <slot name="head" />
+    </div>
+  </header>
+  <div class:list={['wrap', 'doc-wrap', { 'has-toc': toc.length > 0 }]}>
+    {
+      toc.length > 0 && (
+        <nav class="toc" aria-label="On this page" data-toc>
+          <p class="t-label">On this page</p>
+          <ol>
+            {toc.map((t, i) => (
+              <li>
+                <a href={`#${t.id}`} data-toc-link={t.id}>
+                  <span class="toc-n">{String(i + 1).padStart(2, '0')}</span>
+                  {t.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <article class="doc">
+      <slot />
+    </article>
+  </div>
+</Base>

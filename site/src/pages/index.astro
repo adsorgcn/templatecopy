@@ -1,0 +1,242 @@
+---
+import Base from '../layouts/Base.astro';
+import TopSheet from '../components/TopSheet.astro';
+import Transcript from '../components/Transcript.astro';
+import Cmd from '../components/Cmd.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import TemplateIndex from '../components/TemplateIndex.astro';
+import Ghosts from '../components/Ghosts.astro';
+import { site } from '../site.config';
+import { library, countWord } from '../data/repo';
+import { MAIN, REPO, NODE_MIN, COPY_CREATE, MARKETPLACE_ADD, PLUGIN_INSTALL, INSTALL_BLOCK, cmd } from '../data/cli';
+import { href, abs } from '../lib/url';
+
+const first = library[0];
+const nw = '<span class="sr-only"> (opens in a new window)</span>';
+const v = (bind: string, text: string) => `<span class="v" data-bind="${bind}">${text}</span>`;
+const terminalHtml = [
+  `<span class="p" aria-hidden="true">$ </span>${COPY_CREATE} ${v('slug', first.name)} ${v('name', 'my-site')}`,
+  `<span class="p" aria-hidden="true">$ </span>cd ${v('name', 'my-site')}`,
+  `<span class="p" aria-hidden="true">$ </span>npm install`,
+  `<span class="p" aria-hidden="true">$ </span>npm run dev`,
+].join('\n');
+
+const schema = [
+  {
+    '@type': 'WebSite',
+    '@id': `${abs('/')}#website`,
+    url: abs('/'),
+    name: `${site.name} · ${site.edition}`,
+    description: site.description,
+    inLanguage: 'en',
+    publisher: { '@type': 'Organization', name: site.company, url: MAIN },
+  },
+  {
+    '@type': 'SoftwareSourceCode',
+    name: site.name,
+    description: 'Original Astro site templates with build books for AI agents, and a CLI that copies them.',
+    url: MAIN,
+    codeRepository: REPO,
+    programmingLanguage: ['Astro', 'TypeScript'],
+    runtimePlatform: `Node.js ${NODE_MIN} or newer`,
+    license: 'https://opensource.org/licenses/MIT',
+    creator: { '@type': 'Organization', name: site.company },
+  },
+  {
+    '@type': 'ItemList',
+    name: `${site.name} templates`,
+    numberOfItems: library.length,
+    itemListElement: library.map((t) => ({ '@type': 'ListItem', position: t.i + 1, name: `${t.name}: ${t.kind.en}`, url: t.caseUrl })),
+  },
+];
+
+const run = [
+  { t: 'Reads the book', what: 'books/BOOK.md', alt: cmd.book, d: 'The build book for the whole library: how to pick, when to ask, when to stop.' },
+  { t: 'Picks a template', what: 'templates.json', alt: cmd.json, d: 'Matches your one line to a template, tells you which and why with its demo link, and waits for your yes.' },
+  { t: 'Copies it', what: `${COPY_CREATE} <name> <dir>`, d: 'Into a new or empty folder. A folder with files in it is refused.' },
+  { t: 'Installs', what: 'npm install', d: `Node ${NODE_MIN} or newer. If the registry times out, that one install is retried on a mirror.` },
+  { t: 'Asks five things', what: '<dir>/AGENTS.md', d: 'Site name, one-line pitch, topic, domain, contact email. Ad IDs and payment links only if you have them.' },
+  { t: 'Edits', what: 'src/site.config.ts → src/content/', d: 'Config first, then every sample entry is replaced with yours or deleted.' },
+  { t: 'Checks', what: 'npm run build && npm run check:site', d: 'Until both pass, then it shows you the preview.' },
+  { t: 'Deploys on your go', what: 'npm run deploy', d: 'To your own Cloudflare account. The token stays in environment variables, never in a file.' },
+];
+
+const further = [
+  { href: '/cli/', n: '01', t: 'CLI reference', d: 'Every command and flag, what a copy leaves out, errors, and how to get a template without npm.' },
+  { href: '/anatomy/', n: '02', t: 'Anatomy of a template', d: 'site.config.ts, content collections, AGENTS.md, check:site, deploy and wrangler.jsonc, file by file.' },
+  { href: '/add-a-template/', n: '03', t: 'Add a template', d: 'The checklist for a new template, every templates.json field, and what npm test checks.' },
+];
+---
+
+<Base title="Quick start for developers and AI agents" description={site.description} schema={schema}>
+  <!-- hero: the top sheet and what the terminal prints -->
+  <section class="hero" aria-labelledby="hero-title">
+    <Ghosts />
+    <div class="wrap hero-grid">
+      <p class="hero-eyebrow t-label">
+        <span>Quick start</span><span>For developers and AI agents</span><span>MIT</span><span>Node {NODE_MIN}+</span>
+      </p>
+      <div class="hero-title imprint">
+        <p class="t-display imprint-ghost" aria-hidden="true"><span class="ln">One line to copy.</span> <span class="ln">One book for the agent.</span></p>
+        <h1 id="hero-title" class="t-display imprint-top"><span class="ln">One line to copy.</span> <span class="ln ln-2">One book for the agent.</span></h1>
+      </div>
+
+      <div class="hero-copy">
+        <p class="t-lead">
+          <strong>Template Copy</strong> is an open library of original Astro site templates. Each one ships with <code>AGENTS.md</code>, a build book your agent follows from its first question to the Cloudflare deploy. This copy
+          covers the setup: installs for each agent, the CLI, what is inside a template and how to add one.
+        </p>
+        <TopSheet variant="hero" />
+      </div>
+
+      <div class="hero-side">
+        <Transcript />
+        <p class="hero-note">
+          Choosing between templates? <a class="link" href={MAIN} target="_blank" rel="noopener">Compare all {countWord()} on templatecopy.com<span aria-hidden="true"> ↗</span><Fragment set:html={nw} /></a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 agents -->
+  <section class="sect" id="agents" aria-labelledby="agents-title">
+    <div class="wrap">
+      <header class="sect-head">
+        <p class="part part-2 t-label"><i></i>01 · In your agent</p>
+        <h2 id="agents-title" class="t-h2">Set it up in the agent you already use.</h2>
+        <p class="t-lead">
+          Every route ends the same way: you say what site you want, and the agent reads the book before it touches a file.
+        </p>
+      </header>
+
+      <div class="slips">
+        <div class="slip reveal">
+          <p class="who"><span>Claude Code</span></p>
+          <p>Add the marketplace, install the plugin, then ask in plain words.</p>
+          <div class="slip-cmds">
+            <Cmd prompt="" parts={[{ text: MARKETPLACE_ADD }]} label="the Claude Code marketplace command" />
+            <Cmd prompt="" parts={[{ text: PLUGIN_INSTALL }]} label="the Claude Code plugin install command" />
+          </div>
+          <p class="say"><span class="say-l t-label">Then say</span>build a site: an AI tools directory</p>
+        </div>
+
+        <div class="slip reveal">
+          <p class="who"><span>CodeBuddy Code</span><span>WorkBuddy</span></p>
+          <p>
+            CodeBuddy Code takes the same two commands. In the WorkBuddy desktop app, open the Skills panel, choose <em>Upload skill</em> and pick the <code>skills/templatecopy</code> folder from a clone of the repository.
+          </p>
+          <div class="slip-cmds">
+            <Cmd prompt="" parts={[{ text: MARKETPLACE_ADD }]} label="the CodeBuddy marketplace command" />
+            <Cmd prompt="" parts={[{ text: PLUGIN_INSTALL }]} label="the CodeBuddy plugin install command" />
+          </div>
+        </div>
+
+        <div class="slip reveal">
+          <p class="who"><span>Codex</span><span>Hermes</span><span>Gemini CLI</span></p>
+          <p>
+            Start the agent inside a clone. Codex and Hermes read <code>AGENTS.md</code> at the root; Gemini CLI reads <code>GEMINI.md</code>, which imports it. Inside a copied template, that template's own <code>AGENTS.md</code> takes over.
+          </p>
+          <div class="slip-cmds">
+            <Cmd parts={[{ text: `git clone ${REPO}` }]} label="the git clone command" />
+          </div>
+        </div>
+
+        <div class="slip reveal">
+          <p class="who"><span>DeepSeek Harness</span></p>
+          <p>With the <code>templatecopy</code> skill in your workspace's <code>.dsh/skills/</code>, say one line. 建站 means “build a site”; after the colon, the site you want.</p>
+          <p class="say" lang="zh"><span class="say-l t-label" lang="en">Say</span>建站：AI 工具导航站<small lang="en">“Build a site: an AI tools directory.”</small></p>
+        </div>
+
+        <div class="slip slip-wide reveal">
+          <div class="slip-text">
+            <p class="who"><span>Any agent that reads files</span></p>
+            <p>
+              No plugin system? Paste this block into a new session. The agent clones the repository, copies the skill into its
+              own skills folder and reports where it went. It is written in I-Lang, a compact instruction format agents read as
+              plain text.
+            </p>
+          </div>
+          <CodeBlock title="Install block · I-Lang" code={INSTALL_BLOCK} label="the install block" class="codeblock-ilang" />
+        </div>
+
+        <div class="slip slip-term reveal">
+          <p class="who"><span>Just a terminal</span></p>
+          <p>Copy, install, run. Then hand <code>AGENTS.md</code> in the new folder to whichever AI you like.</p>
+          <CodeBlock title="Terminal" html={terminalHtml} label="the terminal commands" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 what the agent runs -->
+  <section class="sect sect-band" id="run" aria-labelledby="run-title">
+    <div class="wrap">
+      <header class="sect-head">
+        <p class="part part-3 t-label"><i></i>02 · What the agent runs</p>
+        <h2 id="run-title" class="t-h2">Eight steps, two of them yours.</h2>
+        <p class="t-lead">
+          The agent does the work; you say yes to the template and go to the deploy. This is the order it follows, with the
+          file or command behind each step.
+        </p>
+      </header>
+      <ol class="runlog">
+        {
+          run.map((s, i) => (
+            <li class:list={{ mine: i === 1 || i === 7 }}>
+              <span class="run-n">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="run-t">{s.t}</h3>
+              <p class="run-d">{s.d}</p>
+              <p class="run-w">
+                <code>{s.what}</code>
+                {s.alt && (
+                  <>
+                    <span class="run-or">or</span>
+                    <code>{s.alt}</code>
+                  </>
+                )}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="run-key t-label"><span class="key-mine" aria-hidden="true"></span>Steps 02 and 08 wait for you</p>
+    </div>
+  </section>
+
+  <!-- 03 the library -->
+  <section class="sect" id="templates" aria-labelledby="templates-title">
+    <div class="wrap">
+      <header class="sect-head">
+        <p class="part part-1 t-label"><i></i>03 · On file</p>
+        <h2 id="templates-title" class="t-h2">{countWord(true)} templates, one line each.</h2>
+        <p class="t-lead">
+          The names you pass to the CLI. Each case page on templatecopy.com shows the template full size, what it earns from and
+          the one thing only it does.
+        </p>
+      </header>
+      <TemplateIndex />
+    </div>
+  </section>
+
+  <!-- 04 further -->
+  <section class="sect further-sect" aria-labelledby="further-title">
+    <div class="wrap">
+      <header class="sect-head sect-head-tight">
+        <p class="part part-2 t-label"><i></i>04 · Reference</p>
+        <h2 id="further-title" class="t-h2">When you need the detail.</h2>
+      </header>
+      <div class="further">
+        {
+          further.map((f) => (
+            <a class="further-card" href={href(f.href)}>
+              <span class="t-label">{f.n}</span>
+              <span class="further-t">{f.t}</span>
+              <span class="further-d">{f.d}</span>
+              <span class="further-go" aria-hidden="true">→</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

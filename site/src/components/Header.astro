@@ -1,0 +1,27 @@
+---
+import Mark from './Mark.astro';
+import { site } from '../site.config';
+import { REPO, MAIN } from '../data/cli';
+import { href, local } from '../lib/url';
+
+const here = local(Astro.url.pathname);
+const ext = '<span class="sr-only"> (opens in a new window)</span>';
+---
+
+<header class="site-header">
+  <div class="wrap head-bar">
+    <a class="brand" href={href('/')} aria-label={`${site.name} ${site.edition}, quick start`}>
+      <Mark />
+      <span>{site.name}</span>
+      <small class="brand-ed">Dev copy</small>
+    </a>
+    <nav class="nav" aria-label="Main">
+      {site.nav.map((n) => <a class="nav-in" href={href(n.href)} aria-current={here === n.href ? 'page' : undefined}>{n.label}</a>)}
+      <a class="nav-out nav-gh" href={REPO} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span><Fragment set:html={ext} /></a> <a class="nav-out nav-main" href={MAIN} target="_blank" rel="noopener">templatecopy.com <span aria-hidden="true">↗</span><Fragment set:html={ext} /></a>
+    </nav>
+  </div>
+  <nav class="wrap nav-row" aria-label="Pages">
+    {site.nav.map((n) => <a href={href(n.href)} aria-current={here === n.href ? 'page' : undefined}>{n.label}</a>)}
+    <a href={REPO} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span><Fragment set:html={ext} /></a>
+  </nav>
+</header>

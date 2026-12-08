@@ -1,0 +1,48 @@
+---
+/**
+ * The library, one line per template: number, a small screenshot, name, kind,
+ * and links to its case page on templatecopy.com, the live demo and the source.
+ */
+import Shot from './Shot.astro';
+import { library } from '../data/repo';
+import { lookOf } from '../data/templates';
+const nw = '<span class="sr-only"> (opens in a new window)</span>';
+---
+
+<ol class="index" aria-label="Templates on file">
+  {
+    library.map((t) => {
+      const look = lookOf(t.name);
+      return (
+        <li class="row" style={look ? `--ground:${look.ground}` : undefined}>
+          <span class="row-n t-label">No. {t.serial}</span>
+          <span class="row-shot" aria-hidden="true">
+            <Shot slug={t.name} serial={t.serial} sizes="(min-width: 72rem) 11rem, (min-width: 48rem) 9.5rem, 7.5rem" alt="" />
+          </span>
+          <div class="row-name">
+            <h3 class="row-title">
+              <a href={t.caseUrl} target="_blank" rel="noopener">
+                {t.name}
+                <span class="sr-only">: {t.kind.en}, case page on templatecopy.com (opens in a new window)</span>
+              </a>
+            </h3>
+            <p class="row-kind">{t.kind.en}</p>
+            <p class="row-meta t-label">{t.files} files · v{t.version}</p>
+          </div>
+          <p class="row-links">
+            <a class="row-main" href={t.caseUrl} target="_blank" rel="noopener">
+              templatecopy.com/templates/{t.name} <span class="arr" aria-hidden="true">↗</span>
+              <Fragment set:html={nw} />
+            </a> <a href={t.demoUrl} target="_blank" rel="noopener">
+              Demo <span class="arr" aria-hidden="true">↗</span>
+              <span class="sr-only"> of {t.name} (opens in a new window)</span>
+            </a> <a href={t.sourceUrl} target="_blank" rel="noopener">
+              Source <span class="arr" aria-hidden="true">↗</span>
+              <span class="sr-only"> of {t.name} on GitHub (opens in a new window)</span>
+            </a>
+          </p>
+        </li>
+      );
+    })
+  }
+</ol>

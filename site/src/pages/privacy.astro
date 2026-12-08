@@ -1,0 +1,49 @@
+---
+import Page from '../layouts/Page.astro';
+import { site } from '../site.config';
+import { ISSUES } from '../data/cli';
+---
+
+<Page
+  title="Privacy"
+  heading="Privacy, in short."
+  label="Privacy · updated 8 December 2026"
+  description="This quick start sets no cookies, runs no analytics and loads nothing from other servers. What GitHub Pages, the host, sees."
+  lead="This site does not collect anything about you."
+>
+  <section class="doc-sec">
+    <h2>What this site does not do</h2>
+    <ul class="ticks">
+      <li>It sets no cookies and runs no analytics, tracking pixels or advertising code.</li>
+      <li>It loads no fonts, scripts or images from other servers.</li>
+      <li>It has no forms and no accounts.</li>
+    </ul>
+  </section>
+
+  <section class="doc-sec">
+    <h2>The site name and template you pick</h2>
+    <p>
+      What you type in the Site name box and the template you pick stay in this browser tab, in session storage, so the commands
+      on every page of this copy match. Nothing is sent anywhere, and the browser clears it when you close the tab. Copy buttons
+      write to your clipboard and nowhere else.
+    </p>
+  </section>
+
+  <section class="doc-sec">
+    <h2>Hosting</h2>
+    <p>
+      {new URL(site.url).host} is served by GitHub Pages. Like any web host, GitHub receives the technical data a browser sends
+      with each request, such as IP address and user agent, and its own privacy statement covers what it keeps.
+    </p>
+  </section>
+
+  <section class="doc-sec">
+    <h2>Links to other sites</h2>
+    <p>templatecopy.com, the live demos, GitHub and npm are separate sites with their own policies. Links to them open in a new window.</p>
+  </section>
+
+  <section class="doc-sec">
+    <h2>Questions</h2>
+    <p>Open an <a href={ISSUES} target="_blank" rel="noopener">issue on GitHub<span class="sr-only"> (opens in a new window)</span></a>.</p>
+  </section>
+</Page>

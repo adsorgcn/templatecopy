@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { MAIN } from '../data/cli';
+import { href } from '../lib/url';
+---
+
+<Base title="No copy on file" description="There is nothing at this address in the Template Copy quick start. Go back to the quick start, or browse the templates on templatecopy.com." noindex>
+  <section class="wrap lost">
+    <div class="lost-num imprint" aria-hidden="true">
+      <span class="imprint-ghost">404</span>
+      <span class="imprint-top">404</span>
+    </div>
+    <p class="t-label">Error 404 · nothing came through</p>
+    <h1 class="t-h2" style="max-width:12em">No copy on file at this address.</h1>
+    <p class="t-lead">The link may be mistyped, or the page was never here. These are the pages of this copy:</p>
+    <p class="actions" style="margin-top:0">
+      {site.nav.map((n) => <a class="btn btn-line" href={href(n.href)}>{n.label}</a>)}
+    </p>
+    <p>
+      <a class="btn btn-solid" href={MAIN} target="_blank" rel="noopener">Browse all templates on templatecopy.com <span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new window)</span></a>
+    </p>
+  </section>
+</Base>

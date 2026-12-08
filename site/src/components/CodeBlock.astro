@@ -1,0 +1,27 @@
+---
+/**
+ * A block of code or terminal text with a title tab and a copy button.
+ * Pass `code` for plain text (escaped here) or `html` for text that is already
+ * marked up on this site (bound values, prompts, colour spans). Elements with
+ * class "p" (prompts) are left out of what Copy puts on the clipboard.
+ */
+interface Props {
+  title: string;
+  code?: string;
+  html?: string;
+  label?: string;
+  copy?: boolean;
+  class?: string;
+}
+const { title, code, html, label, copy = true, class: cls } = Astro.props;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const body = html ?? esc(code ?? '');
+---
+
+<figure class:list={['codeblock', cls]} data-copy-scope>
+  <figcaption class="codeblock-head">
+    <span class="t-label">{title}</span>
+    {copy && <button type="button" class="copy copy-sm" data-copy aria-label={`Copy ${label ?? title}`}>Copy</button>}
+  </figcaption>
+  <pre data-cmd tabindex="0" set:html={body} />
+</figure>

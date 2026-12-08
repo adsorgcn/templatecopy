@@ -1,5 +1,5 @@
 # 建站：注册一个技能「templatecopy」和一个取书工具「templatecopy_book」。书和六套模板随包带着，没有配置项，没有网络请求。
 - insert:
     - id: templatecopy
-      name: 'create-templatecopy'
+      name: 'tplcopy'
       config: {}

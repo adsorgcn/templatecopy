@@ -1,0 +1,11 @@
+---
+/** The logo: an original sheet with its canary carbon copy showing behind it. */
+interface Props { class?: string; title?: string }
+const { class: cls, title } = Astro.props;
+---
+
+<svg class={cls} viewBox="0 0 32 32" fill="none" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
+  <rect x="10.5" y="2.5" width="18" height="23" rx="1.5" fill="#F1E4A0" />
+  <rect x="3.5" y="6.5" width="18" height="23" rx="1.5" fill="#0F0F16" stroke="#EFEDF4" stroke-width="1.6" />
+  <path d="M7.5 13.5h10M7.5 17.5h10M7.5 21.5h6" stroke="#EFEDF4" stroke-width="1.6" stroke-linecap="round" />
+</svg>

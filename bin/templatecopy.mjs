@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // templatecopy: copy an original Astro site template into a folder of your own.
-// Installed as two commands, create-templatecopy and templatecopy (see lib/names.js):
-//   npm create templatecopy@latest <name> [dir]    copy a template (npx create-templatecopy <name> [dir] is the same)
-//   npx create-templatecopy                        list the templates
-//   npx create-templatecopy --json                 the same list as JSON, for agents
-//   npx create-templatecopy book                   print the build book agents follow
+// Installed as two commands, tplcopy and templatecopy (see lib/names.js):
+//   npx tplcopy <name> [dir]           copy a template
+//   npx tplcopy                        list the templates
+//   npx tplcopy --json                 the same list as JSON, for agents
+//   npx tplcopy book                   print the build book agents follow
 // No dependencies. MIT, Copyright (c) 2026 Eastsoft Inc.
 import { readFileSync, readdirSync, statSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { join, resolve, relative, isAbsolute } from 'node:path';
@@ -49,14 +49,16 @@ function help() {
     [NPX, 'list the templates'],
     [`${NPX} --json`, 'the list as JSON'],
     [`${NPX} <name> [dir]`, 'copy a template into dir (default ./<name>); dir must be empty'],
-    [`${CREATE} <name> [dir]`, 'the same copy through npm create'],
+    ...(CREATE !== NPX ? [[`${CREATE} <name> [dir]`, 'the same copy through npm create']] : []),
     [`${NPX} book`, 'print the build book (books/BOOK.md) for your AI'],
     [`${NPX} --version`, ''],
   ];
   const w = Math.max(...rows.map(([c]) => c.length)) + 3;
   for (const [c, what] of rows) out(`  ${what ? c.padEnd(w) + what : c}`);
-  out();
-  out(`With npm create, put -- before options: ${CREATE} -- --json`);
+  if (CREATE !== NPX) {
+    out();
+    out(`With npm create, put -- before options: ${CREATE} -- --json`);
+  }
 }
 
 function copyTree(from, to) {

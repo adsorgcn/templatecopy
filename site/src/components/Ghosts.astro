@@ -1,0 +1,19 @@
+---
+/**
+ * Background of a used carbon sheet: faint, mirrored impressions of
+ * everything that was typed through it. Purely decorative.
+ */
+import { library } from '../data/repo';
+import { cmd } from '../data/cli';
+
+const names = ['my-site', 'studio-shop', 'field-notes', 'launch', 'docs', 'night-school'];
+const lines = library.slice(0, 6).map((t, i) => ({
+  text: i % 2 ? cmd.npx(t.name, names[i]) : cmd.create(t.name, names[i]),
+  top: 6 + i * 15.5,
+  left: [52, 8, 61, 27, 70, 14][i],
+}));
+---
+
+<div class="ghosts" aria-hidden="true">
+  {lines.map((l) => <p style={`top:${l.top}%;left:${l.left}%`}>{l.text}</p>)}
+</div>

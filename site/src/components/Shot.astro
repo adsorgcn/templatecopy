@@ -1,0 +1,37 @@
+---
+/**
+ * One screenshot from public/shots/, as AVIF with a WebP fallback, or a plain
+ * numbered tile when the template has no screenshots yet.
+ * Files are written by `npm run shots` (scripts/shoot.mjs).
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { SHOTS } from '../data/templates';
+import { href } from '../lib/url';
+
+interface Props {
+  slug: string;
+  sizes: string;
+  alt: string;
+  serial?: string;
+}
+const { slug, sizes, alt, serial = '' } = Astro.props;
+const s = SHOTS.desktop;
+const file = (w: number, ext: string) => `/shots/${slug}-desktop-${w}.${ext}`;
+const has = s.widths.every((w) => existsSync(join(process.cwd(), 'public', file(w, 'webp'))) && existsSync(join(process.cwd(), 'public', file(w, 'avif'))));
+const set = (ext: string) => s.widths.map((w) => `${href(file(w, ext))} ${w}w`).join(', ');
+---
+
+{
+  has ? (
+    <picture>
+      <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+      <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+      <img src={href(file(s.widths[0], 'webp'))} width={s.width} height={s.height} alt={alt} loading="lazy" decoding="async" />
+    </picture>
+  ) : (
+    <span class="shot-none" role="img" aria-label={alt}>
+      <span>No. {serial}</span>
+    </span>
+  )
+}

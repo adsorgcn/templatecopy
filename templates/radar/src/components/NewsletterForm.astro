@@ -24,7 +24,7 @@ const action = endpoint || `mailto:${site.email}?subject=${encodeURIComponent(`S
   enctype={endpoint ? undefined : 'text/plain'}
 >
   <label class="sr-only" for={id}>E-mail address</label>
-  <input class="nl-input" id={id} name="email" type="email" required autocomplete="email" placeholder="you@company.com" />
+  <input class="nl-input" id={id} name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
   <button class:list={['btn', { 'btn-ink': inkButton }]} type="submit">{cta} <span class="arrow" aria-hidden="true">→</span></button>
 </form>
 <p class:list={['nl-small t-mono', { 'nl-ink-small': onInk }]}>One e-mail on Sundays · Unsubscribe in one click</p>

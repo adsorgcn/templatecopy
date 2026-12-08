@@ -18,9 +18,9 @@ metadata:
 
 按顺序找，找到第一处就从那里读：
 
-1. 在 DeepSeek Harness 里（装了插件 create-templatecopy）：调用工具 `templatecopy_book`，先 `part=toc` 看目录，再按目录一段一段取：`head` → 各模块（`FLOW`，取不到模板时 `GET`）→ `tail`。一段分了多页就按提示接着取 `段名#2`。目录最后几行列出六套模板和随插件带的本机命令 `node "<包目录>/bin/templatecopy.mjs" <模板名> <目录>`，取模板用它，不联网。
+1. 在 DeepSeek Harness 里（装了插件 tplcopy）：调用工具 `templatecopy_book`，先 `part=toc` 看目录，再按目录一段一段取：`head` → 各模块（`FLOW`，取不到模板时 `GET`）→ `tail`。一段分了多页就按提示接着取 `段名#2`。目录最后几行列出六套模板和随插件带的本机命令 `node "<包目录>/bin/templatecopy.mjs" <模板名> <目录>`，取模板用它，不联网。
 2. 本文件往上两级目录里的 `books/BOOK.md`，读全文（在 templatecopy 仓库或别的插件目录里时就在那里）。
-3. 运行 `npx create-templatecopy book`，它把整本书打印出来。
+3. 运行 `npx tplcopy book`，它把整本书打印出来。
 4. 读 https://github.com/adsorgcn/templatecopy/blob/main/books/BOOK.md 。
 
 都取不到：把报错或工具返回的那句话原样告诉用户，别自己编一套步骤。
@@ -29,7 +29,7 @@ metadata:
 
 1. 按用户那一句话挑一套，告诉他选了哪套、为什么（站型、赚钱方式、那套独有的交互），附上演示地址。
 2. 一次只问一件事，等他答了再往下：先问这套行不行，再问站放哪个目录，再照那套 AGENTS.md 一件一件问。
-3. 他点头才取模板：`npm create templatecopy@latest <模板名> <目录>`，或 `npx create-templatecopy <模板名> <目录>`；在 DSH 里用目录给的本机命令。
+3. 他点头才取模板：`npx tplcopy <模板名> <目录>`；在 DSH 里用目录给的本机命令。
 4. 进目录 `npm install`，读那套的 `AGENTS.md` 全文，从它的第一步做起，build 和 check:site 都过，再 `npm run preview` 把本机地址给他看。
 5. 他看过说上线：请他自己建 Cloudflare 令牌，自己设成环境变量 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`；他说设好了你才运行 `npm run deploy`。令牌和账号 ID 不进聊天、不进文件。
 
@@ -39,7 +39,7 @@ metadata:
 
 ## 模板清单
 
-`templates.json`（仓库根目录）、`npx create-templatecopy --json`，或 DSH 里 `templatecopy_book` 的目录。以后加的新模板都会出现在这里，挑模板以它为准。
+`templates.json`（仓库根目录）、`npx tplcopy --json`，或 DSH 里 `templatecopy_book` 的目录。以后加的新模板都会出现在这里，挑模板以它为准。
 
 ## 技能清单
 

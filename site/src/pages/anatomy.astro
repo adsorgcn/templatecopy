@@ -1,0 +1,204 @@
+---
+import Page from '../layouts/Page.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Cmd from '../components/Cmd.astro';
+import { library, repoFile, countWord } from '../data/repo';
+import { NODE_MIN } from '../data/cli';
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// The real wrangler.jsonc of the first template, comments swapped for one English line.
+const first = library[0];
+const wranglerRaw = repoFile(`${first.path}/wrangler.jsonc`);
+let wrangler: Record<string, unknown> = {};
+try {
+  wrangler = JSON.parse(wranglerRaw.replace(/^\s*\/\/.*$/gm, ''));
+} catch {}
+const wranglerHtml =
+  `<span class="c">// Cloudflare Workers static assets. Rename "name" to your site before the first deploy.</span>\n` +
+  esc(JSON.stringify(wrangler, null, 2))
+    .replace(/^(\s*)("[^"]+")(:)/gm, '$1<span class="k">$2</span>$3')
+    .replace(/(: )("[^"]*")/g, '$1<span class="s">$2</span>');
+
+const configHtml = [
+  '<span class="k">export const</span> site = {',
+  `  name: <span class="s">'Sweepline'</span>,`,
+  `  url: <span class="s">'https://example.com'</span>,     <span class="c">// your domain: indexing switches on</span>`,
+  `  email: <span class="s">'desk@example.com'</span>,`,
+  `  nav: [ { label: <span class="s">'Directory'</span>, href: <span class="s">'/tools/'</span> }, … ],`,
+  `  forms: { contact: <span class="s">''</span>, newsletter: <span class="s">''</span> },  <span class="c">// empty: opens the mail app</span>`,
+  `  ads: { adsenseClient: <span class="s">''</span> },          <span class="c">// empty: no ad code anywhere</span>`,
+  `  submitTiers: [ { name: <span class="s">'Fast-track review'</span>, payUrl: <span class="s">'…'</span> } ],`,
+  '};',
+].join('\n');
+
+const tree: [string, string, string?][] = [
+  ['my-site/', ''],
+  ['├─ AGENTS.md', 'The build book your agent follows', '#book'],
+  ['├─ README.md', 'The same steps for people, and what to replace before launch'],
+  ['├─ DESIGN.md', 'Colours, type, spacing and motion, with the reasons'],
+  ['├─ LICENSE', 'MIT, Eastsoft Inc.'],
+  ['├─ package.json', 'dev, build, preview, check, og, check:site, deploy', '#scripts'],
+  ['├─ astro.config.ts', 'Static output; takes the address from site.config.ts'],
+  ['├─ wrangler.jsonc', 'Where npm run deploy sends the site', '#deploy'],
+  ['├─ tsconfig.json', ''],
+  ['├─ .gitignore', ''],
+  ['├─ public/', 'favicon.svg, og.png'],
+  ['├─ scripts/', ''],
+  ['│  ├─ check-site.mjs', 'The pre-launch check', '#check'],
+  ['│  └─ make-og.mjs', 'Redraws public/og.png from your name and tagline'],
+  ['└─ src/', ''],
+  ['   ├─ site.config.ts', 'Everything about the site itself', '#config'],
+  ['   ├─ content.config.ts', 'The fields each kind of content must have', '#content'],
+  ['   ├─ content/', 'One file per entry', '#content'],
+  ['   ├─ pages/  layouts/  components/', 'The site; rarely needs touching'],
+  ['   └─ styles/global.css', 'Colours and fonts in the @theme block at the top'],
+];
+
+const scripts = [
+  ['npm run dev', 'Local server with live reload, usually at http://localhost:4321.'],
+  ['npm run build', 'Writes the finished static site to dist/.'],
+  ['npm run preview', 'Serves dist/ locally, the way it will be online.'],
+  ['npm run check', 'Type-checks the project with astro check.'],
+  ['npm run og', 'Redraws the share image public/og.png.'],
+  ['npm run check:site', 'Reads dist/ and fails on anything that should not ship.'],
+  ['npm run deploy', 'Builds, then uploads dist/ to Cloudflare Workers with wrangler.'],
+];
+
+const checks = [
+  'Every page has lang, a title, a description of 20 characters or more, a viewport tag and exactly one h1.',
+  'Every page except 404 has a canonical link and an Open Graph title.',
+  'Every internal link resolves to a built file.',
+  'Every link to another site opens in a new window with rel="noopener".',
+  'No script, stylesheet, font or image loads from another server; the only exception is the ad script once you add an ad ID.',
+  'Every image has alt text, and no placeholder filler text is left.',
+  'robots.txt, sitemap-index.xml, llms.txt, 404.html and a favicon exist, and so do the About, Contact, Privacy and Terms pages.',
+];
+
+const toc = [
+  { id: 'files', label: 'The files' },
+  { id: 'config', label: 'site.config.ts' },
+  { id: 'content', label: 'Content collections' },
+  { id: 'book', label: 'AGENTS.md' },
+  { id: 'scripts', label: 'npm scripts' },
+  { id: 'check', label: 'check:site' },
+  { id: 'deploy', label: 'Deploy · wrangler.jsonc' },
+];
+---
+
+<Page
+  title="Anatomy of a template: config, content, AGENTS.md, check and deploy"
+  heading="Inside a template, file by file."
+  label="Reference · Anatomy"
+  description="What is inside every Template Copy template: src/site.config.ts, content collections, the AGENTS.md build book, npm scripts, the check:site pre-launch check, npm run deploy and wrangler.jsonc."
+  lead={`Each template is a standalone Astro 7 and Tailwind 4 static site. All ${countWord()} put the same files in the same places, so an agent that has changed one can change any of them.`}
+  toc={toc}
+>
+  <section class="doc-sec" id="files" aria-labelledby="files-h">
+    <h2 id="files-h">The files</h2>
+    <p>What lands in your folder after a copy. Notes link to the sections below.</p>
+    <div class="tree" role="table" aria-label="Files in a copied template">
+      {
+        tree.map(([path, note, link]) => (
+          <div class="tree-row" role="row">
+            <code class="tree-path" role="cell">{path}</code> <span class="tree-note" role="cell">{link ? <a href={link}>{note}</a> : note}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="doc-sec" id="config" aria-labelledby="config-h">
+    <h2 id="config-h">src/site.config.ts</h2>
+    <p>
+      One file for everything about the site itself: name, address, email, menus, form endpoints, ad IDs and payment links.
+      Pages read from it, so an agent edits here first and touches pages only when it must. Field names differ a little from
+      template to template; the comments in each file say what every field does.
+    </p>
+    <CodeBlock title={`${first.name} · src/site.config.ts, shortened`} html={configHtml} copy={false} />
+    <ul class="ticks">
+      <li><b>Placeholder address.</b> While <code>url</code> is <code>https://example.com</code>, every page says noindex and robots.txt disallows everything. Put in your domain and indexing switches on.</li>
+      <li><b>Empty means hidden.</b> No ad ID, no ad code and no empty ad boxes. No payment link, and the buy button hides or points to the contact page, never to a dead checkout.</li>
+    </ul>
+  </section>
+
+  <section class="doc-sec" id="content" aria-labelledby="content-h">
+    <h2 id="content-h">Content collections</h2>
+    <p>
+      Repeated content lives in <code>src/content/</code>, one Markdown file per entry; a few small lists are single JSON
+      files. <code>src/content.config.ts</code> says which fields each kind of entry needs, so a missing or misspelt field
+      stops the build with a message that names it. To add an entry, copy a file next to it and change the fields.
+    </p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Content collections per template">
+      <table class="ftable">
+        <thead><tr><th scope="col">Template</th><th scope="col">src/content/</th></tr></thead>
+        <tbody>
+          {
+            library.map((t) => (
+              <tr>
+                <th scope="row"><code>{t.name}</code></th>
+                <td class="chips">{t.collections.map((c) => <code>{c}</code>)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="book" aria-labelledby="book-h">
+    <h2 id="book-h">AGENTS.md, the build book</h2>
+    <p>
+      Written for the agent, in I-Lang: short typed blocks an agent reads as plain text, opening and closing with the line <code>::ILANG::v5.0::ENGINEERING_BOOK</code>. Codex and Hermes load <code>AGENTS.md</code> on their own; with any other
+      agent, say <em>read AGENTS.md and make this my site</em>.
+    </p>
+    <dl class="blocks">
+      <div><dt><code>STATE · FACT</code></dt><dd>What this template is, its demo brand, how this kind of site earns, where things live.</dd></div>
+      <div><dt><code>OBJECTIVE</code></dt><dd>The goal and when it counts as done: build passes, check:site passes, your domain opens the home page.</dd></div>
+      <div><dt><code>BOUNDARY</code></dt><dd>What it must never do: ship fictional numbers or reviews, invent facts, drop the legal pages, load third-party assets, write a key into a file.</dd></div>
+      <div><dt><code>RULE</code></dt><dd>Ask five things first, config before content, one file per entry, real content only, outside links open in a new window.</dd></div>
+      <div><dt><code>MODULE</code></dt><dd>FILES (what to edit), CONFIG (every field of site.config.ts), CONTENT (the collections) and FLOW (the steps from edit to live).</dd></div>
+      <div><dt><code>RUBRIC · FALLBACK</code></dt><dd>The commands that must exit 0, and what to do when something goes wrong.</dd></div>
+    </dl>
+  </section>
+
+  <section class="doc-sec" id="scripts" aria-labelledby="scripts-h">
+    <h2 id="scripts-h">npm scripts</h2>
+    <p>The same seven in every template. Run them inside the copied folder, with Node {NODE_MIN} or newer.</p>
+    <dl class="cmdlist">
+      {
+        scripts.map(([c, d]) => (
+          <div>
+            <dt><code>{c}</code></dt>
+            <dd>{d}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="doc-sec" id="check" aria-labelledby="check-h">
+    <h2 id="check-h">check:site</h2>
+    <p>
+      <code>scripts/check-site.mjs</code> reads the built <code>dist/</code> with no dependencies and exits 1 with one line per
+      problem. The agent runs it after every build and does not deploy until it passes.
+    </p>
+    <ul class="ticks">{checks.map((c) => <li>{c}</li>)}</ul>
+    <div class="cmd-stack">
+      <Cmd parts={[{ text: 'npm run build && npm run check:site' }]} label="the build and check commands" />
+    </div>
+  </section>
+
+  <section class="doc-sec" id="deploy" aria-labelledby="deploy-h">
+    <h2 id="deploy-h">Deploy and wrangler.jsonc</h2>
+    <p>
+      <code>npm run deploy</code> builds and uploads <code>dist/</code> to Cloudflare Workers as static files: no server to
+      look after. Sign in once with <code>npx wrangler login</code>; on a machine without a browser, create an API token from the <em>Edit Cloudflare Workers</em> template and set it, with your account ID, as the environment variables <code>CLOUDFLARE_API_TOKEN</code> and <code>CLOUDFLARE_ACCOUNT_ID</code>. Never in a file.
+    </p>
+    <CodeBlock title={`${first.name} · wrangler.jsonc`} html={wranglerHtml} copy={false} />
+    <p>
+      The first deploy prints a <code>workers.dev</code> address. For your own domain, add <code>"routes": [&#123; "pattern": "your-domain.com", "custom_domain": true &#125;]</code> when the domain is in the same
+      Cloudflare account, and deploy again.
+    </p>
+  </section>
+</Page>

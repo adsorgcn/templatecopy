@@ -1,0 +1,23 @@
+---
+/**
+ * A command with a copy button. Pass the parts; any part with a `bind`
+ * ('name' or 'slug') follows the site-name field and the template picker.
+ */
+interface Part { text: string; bind?: 'name' | 'slug' }
+interface Props { parts: Part[]; prompt?: string; class?: string; label?: string }
+const { parts, prompt = '$', class: cls, label = 'command' } = Astro.props;
+---
+
+<div class:list={['cmd', cls]} data-copy-scope>
+  <code data-cmd
+    >{prompt && <span class="p" aria-hidden="true">{prompt}</span>}{
+      parts.map((p, i) => (
+        <>
+          {i > 0 && ' '}
+          {p.bind ? <span class="v" data-bind={p.bind}>{p.text}</span> : p.text}
+        </>
+      ))
+    }</code
+  >
+  <button type="button" class="copy" data-copy aria-label={`Copy ${label}`}>Copy</button>
+</div>

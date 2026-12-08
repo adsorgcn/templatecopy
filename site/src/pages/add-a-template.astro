@@ -1,0 +1,144 @@
+---
+import Page from '../layouts/Page.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Cmd from '../components/Cmd.astro';
+import { index, library } from '../data/repo';
+import { ISSUES, BLOB, NODE_MIN } from '../data/cli';
+
+const last = index[index.length - 1];
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const entryHtml = esc(JSON.stringify(last, null, 2))
+  .replace(/^(\s*)("[^"]+")(:)/gm, '$1<span class="k">$2</span>$3')
+  .replace(/(: )("[^"]*")/g, '$1<span class="s">$2</span>');
+
+const steps = [
+  {
+    t: 'Make the folder',
+    d: 'templates/<name>, in lowercase letters and hyphens, not already taken. It is a standalone Astro static project, and its code, copy, colours and illustrations are all written from scratch.',
+  },
+  {
+    t: 'Put in the required files',
+    d: 'AGENTS.md (an I-Lang engineering book whose first and last lines are ::ILANG::v5.0::ENGINEERING_BOOK), README.md, LICENSE (MIT, Copyright (c) 2026 Eastsoft Inc.), package.json with dev, build, preview, check:site and deploy scripts, wrangler.jsonc, src/site.config.ts, scripts/check-site.mjs and .gitignore.',
+  },
+  {
+    t: 'Keep the shared habits',
+    d: 'Site details in src/site.config.ts; one file per content entry in src/content; noindex everywhere while the address is https://example.com; ad slots and pay buttons read the config and hide when empty; About, Contact, Privacy, Terms and 404 pages; outside links open in a new window; sample content in English and fictional.',
+  },
+  { t: 'Add it to templates.json', d: 'One entry with every field below. The CLI, the skill and this site all read the list from here.' },
+  {
+    t: 'Map it in the build book',
+    d: 'In books/BOOK.md, add the kinds of site it answers to @PICK and RULE{pick_by_one_line}, then run the I-Lang validator until it reports 0 errors and 0 warnings.',
+  },
+  { t: 'Add a row to both READMEs', d: 'The template tables in README.md and README.zh.md.' },
+  {
+    t: 'Run the checks',
+    d: `In the template folder: npm install, npm run build and npm run check:site, all passing on Node ${NODE_MIN} or newer. Then npm test at the repository root. node_modules, dist, .astro and .wrangler never get committed.`,
+  },
+];
+
+const fields = [
+  ['name', 'string', 'Folder name, the word passed to the CLI and the demo subdomain. Lowercase letters, digits and hyphens, starting with a letter; unique.'],
+  ['title', 'string', 'Display name, printed after a copy: “Copied Radar …”.'],
+  ['kind', '{ en, zh }', 'The kind of site, in English and Chinese. The list prints both.'],
+  ['earns', '{ en, zh }', 'How a site built from it makes money.'],
+  ['signature', '{ en, zh }', 'The one interaction no other template has, in a sentence.'],
+  ['demo', 'URL', 'Exactly https://<name>.templatecopy.com/'],
+  ['path', 'string', 'Exactly templates/<name>'],
+  ['version', 'x.y.z', 'The template’s own version.'],
+];
+
+const tests = [
+  'templates.json and templates/ match one to one, and every entry has every field in the right form.',
+  'Every template has its required files and scripts, depends on astro, is MIT licensed, and its AGENTS.md opens and closes with the book marker.',
+  'books/BOOK.md names every template; the skill, plugin manifests, CLAUDE.md and GEMINI.md are in shape and agree on name and version.',
+  'The CLI lists every template, prints templates.json and the book, refuses an unknown name and a folder with files in it, and copies every template with its .gitignore.',
+  'The npm package carries no node_modules, dist or site/, and a copy made from the packed tarball gets its .gitignore back.',
+];
+
+const toc = [
+  { id: 'checklist', label: 'The checklist' },
+  { id: 'fields', label: 'templates.json fields' },
+  { id: 'entry', label: 'A real entry' },
+  { id: 'tests', label: 'What npm test checks' },
+  { id: 'this-site', label: 'This copy and screenshots' },
+];
+---
+
+<Page
+  title="Add a template: the checklist and every templates.json field"
+  heading="Add a template to the library."
+  label="Reference · Add a template"
+  description="How a new template joins Template Copy: the seven-step checklist, the required files, every templates.json field with its rules, and what npm test checks before anything ships."
+  lead="New templates go into the same repository and copy with the same command, so every agent that knows one already knows the next."
+  toc={toc}
+>
+  <section class="doc-sec" id="checklist" aria-labelledby="checklist-h">
+    <h2 id="checklist-h">The checklist</h2>
+    <p>
+      The same seven steps the repository's own <a href={BLOB('AGENTS.md')} target="_blank" rel="noopener">AGENTS.md<span class="sr-only"> (opens in a new window)</span></a> gives an agent, so you can hand the job to one.
+    </p>
+    <ol class="steps-doc">
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="run-n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="note">
+      <span class="t-label">Proposing one?</span>
+      Open an <a href={ISSUES} target="_blank" rel="noopener">issue<span class="sr-only"> (opens in a new window)</span></a> with the kind of site and how it would make money before you start.
+    </p>
+  </section>
+
+  <section class="doc-sec" id="fields" aria-labelledby="fields-h">
+    <h2 id="fields-h">templates.json fields</h2>
+    <p>One object per template, in the order they were added. <code>npm test</code> rejects an entry that breaks any rule here.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="templates.json fields">
+      <table class="ftable">
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Rule</th></tr></thead>
+        <tbody>
+          {
+            fields.map(([f, type, rule]) => (
+              <tr>
+                <th scope="row"><code>{f}</code></th>
+                <td><code class="type">{type}</code></td>
+                <td>{rule}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="entry" aria-labelledby="entry-h">
+    <h2 id="entry-h">A real entry</h2>
+    <p>The {last.name} template, as it stands in <code>templates.json</code> today.</p>
+    <CodeBlock title={`templates.json · ${last.name}`} html={entryHtml} label={`the ${last.name} entry`} />
+  </section>
+
+  <section class="doc-sec" id="tests" aria-labelledby="tests-h">
+    <h2 id="tests-h">What npm test checks</h2>
+    <p>Run it at the repository root. It needs nothing installed and finishes in seconds.</p>
+    <ol class="ticks ticks-n">{tests.map((t) => <li>{t}</li>)}</ol>
+    <div class="cmd-stack"><Cmd parts={[{ text: 'npm test' }]} label="npm test" /></div>
+  </section>
+
+  <section class="doc-sec" id="this-site" aria-labelledby="this-site-h">
+    <h2 id="this-site-h">This copy and screenshots</h2>
+    <p>
+      This site reads <code>templates.json</code> and the template folders when it is built, so a new template appears in the
+      lists and tables here with the next push to <code>main</code>. Its thumbnail comes from the built template: build it, then
+      run the screenshot script from <code>site/</code> with its name, and add its ground colour to <code>site/src/data/templates.ts</code>. Until then it shows a numbered tile.
+    </p>
+    <div class="cmd-stack">
+      <Cmd parts={[{ text: `npm run shots -- ../templates ${library[library.length - 1].name}` }]} label="the screenshot command" />
+    </div>
+  </section>
+</Page>

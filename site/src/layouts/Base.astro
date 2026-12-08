@@ -1,0 +1,60 @@
+---
+/**
+ * Page shell: <head>, the canary ribbon, header, the closing band back to
+ * templatecopy.com, footer, the carbon-grain filter and the small site script.
+ */
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/sometype-mono/wght.css';
+import '../styles/global.css';
+import displayLatin from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
+import Seo, { type SeoProps } from '../components/Seo.astro';
+import Ribbon from '../components/Ribbon.astro';
+import Header from '../components/Header.astro';
+import ClosingBand from '../components/ClosingBand.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../site.config';
+import { href } from '../lib/url';
+
+type Props = SeoProps;
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <link rel="preload" href={displayLatin} as="font" type="font/woff2" crossorigin />
+    <Seo {...props} />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <link rel="alternate" type="text/plain" title="llms.txt" href={href('/llms.txt')} />
+    <meta name="theme-color" content="#0f0f16" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="carbon-grain" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="rough"></feDisplacementMap>
+        <feComponentTransfer in="noise" result="speck">
+          <feFuncA type="discrete" tableValues="1 1 0.5 1 0.75 1 1"></feFuncA>
+        </feComponentTransfer>
+        <feComposite in="rough" in2="speck" operator="in"></feComposite>
+      </filter>
+    </svg>
+    <Ribbon />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <ClosingBand />
+    <Footer />
+    <p class="sr-only" aria-live="polite" data-status></p>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

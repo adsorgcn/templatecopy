@@ -1,0 +1,51 @@
+---
+import Mark from './Mark.astro';
+import { site } from '../site.config';
+import { REPO, ISSUES, NPM_URL, MAIN } from '../data/cli';
+import { href } from '../lib/url';
+
+const pages = [
+  ...site.nav,
+  { label: 'Privacy', href: '/privacy/' },
+  { label: 'llms.txt', href: '/llms.txt' },
+];
+const ext = [
+  { label: 'templatecopy.com', href: MAIN },
+  { label: 'GitHub repository', href: REPO },
+  { label: 'Issues', href: ISSUES },
+  { label: 'npm package', href: NPM_URL },
+];
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href={href('/')} aria-label={`${site.name} ${site.edition}, quick start`}><Mark /><span>{site.name}</span><small class="brand-ed">Dev copy</small></a>
+        <p class="t-dim" style="margin-top:1rem;max-width:26rem">
+          The quick start for developers and AI agents, published from the repository on GitHub Pages. The templates, their
+          demos and side-by-side comparisons are on <a class="link" href={MAIN} target="_blank" rel="noopener">templatecopy.com<span class="sr-only"> (opens in a new window)</span></a>.
+        </p>
+      </div>
+      <div>
+        <p class="t-label">This copy</p>
+        <ul>{pages.map((p) => <li><a href={href(p.href)}>{p.label}</a></li>)}</ul>
+      </div>
+      <div>
+        <p class="t-label">Template Copy</p>
+        <ul>
+          {ext.map((p) => (
+            <li>
+              <a href={p.href} target="_blank" rel="noopener">{p.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new window)</span></a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>MIT © {site.year} {site.company}</span>
+      <span>Every demo brand is fictional. The originals are on <a href={MAIN} target="_blank" rel="noopener">templatecopy.com<span class="sr-only"> (opens in a new window)</span></a>.</span>
+    </div>
+    <div class="foot-word" aria-hidden="true"><span>Template Copy</span></div>
+  </div>
+</footer>

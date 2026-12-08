@@ -1,0 +1,55 @@
+---
+/**
+ * The top sheet: a site name typed once and a template picked once come through
+ * on every command on the page, and on the other pages of this copy while the
+ * tab stays open. One per page.
+ */
+import Cmd from './Cmd.astro';
+import { library } from '../data/repo';
+import { COPY_CREATE, NPX } from '../data/cli';
+
+interface Props {
+  /** 'hero' is the full sheet on the home page; 'compact' the smaller one on inner pages. */
+  variant?: 'hero' | 'compact';
+}
+const { variant = 'hero' } = Astro.props;
+const first = library[0];
+const nameBind = { text: 'my-site', bind: 'name' as const };
+const slugBind = { text: first.name, bind: 'slug' as const };
+---
+
+<div class:list={['topsheet', `topsheet-${variant}`]} data-topsheet>
+  <label class="tfield">
+    <span class="t-label">Site name</span>
+    <input id="site-name" name="site-name" type="text" value="my-site" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" aria-describedby="name-hint" />
+    <span class="hint" id="name-hint">Type it once. Every command on these pages follows it.</span>
+  </label>
+  <div class="tpick">
+    <p class="t-label" id="pick-label">Template</p>
+    <div class="tabs" role="radiogroup" aria-labelledby="pick-label">
+      {
+        library.map((t, i) => (
+          <button
+            type="button"
+            class="tab"
+            role="radio"
+            aria-checked={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-pick={t.name}
+            data-title={t.title}
+            data-kind={t.kind.en}
+            data-files={String(t.files)}
+            data-demo={t.demoUrl}
+          >
+            <small>{t.serial}</small>
+            {t.name}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="tcmd">
+    <p class="t-label">Copy it</p>
+    <Cmd parts={[{ text: COPY_CREATE }, slugBind, nameBind]} label="the copy command" />
+  </div>
+</div>

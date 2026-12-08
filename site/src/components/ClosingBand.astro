@@ -1,0 +1,28 @@
+---
+/**
+ * The last thing on every page before the footer: the way back to the originals.
+ */
+import { MAIN } from '../data/cli';
+import { countWord } from '../data/repo';
+---
+
+<section class="band" aria-labelledby="band-title">
+  <div class="wrap band-in">
+    <p class="part part-1 t-label"><i></i>The originals</p>
+    <div class="band-grid">
+      <div class="imprint band-title">
+        <p class="t-h2 imprint-ghost" aria-hidden="true">See all {countWord()} running, side by side.</p>
+        <h2 id="band-title" class="t-h2 imprint-top">See all {countWord()} running, side by side.</h2>
+      </div>
+      <div class="band-copy">
+        <p class="t-lead">
+          This copy is for setting things up. To choose a template, compare them and open the live demos on
+          templatecopy.com.
+        </p>
+        <a class="btn btn-solid btn-big" href={MAIN} target="_blank" rel="noopener">
+          Browse all templates on templatecopy.com <span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new window)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

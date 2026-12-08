@@ -36,7 +36,8 @@ function main() {
   }
   // A bare name like "templatecopy" also names the repository and the skill, so it is only
   // replaced inside commands and links, never on its own.
-  const bareIsSafe = from.PACKAGE !== SHORT_BIN && from.PACKAGE.includes('-');
+  // the bare name is swapped only as a whole word, and never when it is the short command name
+  const bareIsSafe = from.PACKAGE !== SHORT_BIN;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const swaps = [
     [new RegExp(esc(from.CREATE), 'g'), to.CREATE],

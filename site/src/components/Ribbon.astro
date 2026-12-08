@@ -1,0 +1,20 @@
+---
+/**
+ * The canary strip on top of every page: says which copy this is and sends
+ * readers to the originals on templatecopy.com.
+ */
+import { MAIN } from '../data/cli';
+---
+
+<div class="ribbon">
+  <div class="wrap ribbon-in">
+    <p class="ribbon-l">
+      <span class="ribbon-tag">Developer copy</span>
+      <span class="ribbon-sub">Quick start for developers and AI agents</span>
+    </p>
+    <a class="ribbon-a" href={MAIN} target="_blank" rel="noopener">
+      <span class="ribbon-long">Browse all templates on</span><span class="ribbon-short">All templates:</span>
+      <b>templatecopy.com</b> <span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new window)</span>
+    </a>
+  </div>
+</div>

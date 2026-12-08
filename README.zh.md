@@ -2,12 +2,10 @@
 
 原创的 Astro 建站模板库，任何 AI agent 都能拿来改成你自己的站。挑一套，一条命令复制下来，把里面的 `AGENTS.md` 交给你的 AI，它改好、自检、发到你自己的 Cloudflare。
 
-[画廊](https://templatecopy.com) · [npm](https://www.npmjs.com/package/create-templatecopy) · [English](README.md)
+[画廊](https://templatecopy.com) · [npm](https://www.npmjs.com/package/tplcopy) · [English](README.md)
 
 ```bash
-npm create templatecopy@latest radar my-site
-# 或者
-npx create-templatecopy radar my-site
+npx tplcopy radar my-site
 ```
 
 ## 六套模板
@@ -25,7 +23,7 @@ npx create-templatecopy radar my-site
 
 ## 怎么用
 
-**终端里。** `npx create-templatecopy` 列出全部模板。`npm create templatecopy@latest <模板名> [目录]` 或 `npx create-templatecopy <模板名> [目录]` 把一套复制到空目录里，然后进目录 `npm install`、`npm run dev`。用 npm create 时选项要写在 `--` 后面，比如 `npm create templatecopy@latest -- --json`。把目录里的 `AGENTS.md` 交给你的 AI，告诉它你要什么站。目录里的 `README.md` 是写给人看的同一份说明。
+**终端里。** `npx tplcopy` 列出全部模板。`npx tplcopy <模板名> [目录]` 把一套复制到空目录里，然后进目录 `npm install`、`npm run dev`。把目录里的 `AGENTS.md` 交给你的 AI，告诉它你要什么站。目录里的 `README.md` 是写给人看的同一份说明。
 
 **Claude Code。** 加插件市场、装插件，然后说「建站：AI 工具导航站」。
 
@@ -48,16 +46,16 @@ npx create-templatecopy radar my-site
 [TYPE:command][PROJECT:templatecopy][TASK:learn_and_install][LANG:zh]
 ::STATE{@REPO, url:https://github.com/adsorgcn/templatecopy, readme:README.zh.md, skill:skills/templatecopy/SKILL.md, book:books/BOOK.md, index:templates.json}
 ::STATE{@SELF, role:learner_and_installer, runtime:你自己 不管你是哪个 Agent, can:读网页或 git clone 读文件 跑 shell 写文件, knows:你自己的技能目录在哪 不知道就读你自己的文档 再不知道问我}
-::STATE{@OUT, kind:装完报告, items:技能装到了哪个目录 技能列表里有没有 templatecopy npx create-templatecopy --json 列出的模板名}
+::STATE{@OUT, kind:装完报告, items:技能装到了哪个目录 技能列表里有没有 templatecopy npx tplcopy --json 列出的模板名}
 
 ::OBJECTIVE{learn_and_install|pri:OVERRIDE_ALL}
   target: 先读 @REPO 的 README.zh.md 和 books/BOOK.md 学会怎么建站 再把 skills/templatecopy 整个文件夹原样拷进你自己的技能目录 装完报告
-  ACCEPT: 技能列表里能看到 templatecopy 运行 npx create-templatecopy --json 能列出模板
+  ACCEPT: 技能列表里能看到 templatecopy 运行 npx tplcopy --json 能列出模板
   NON_GOALS: 现在就建站；改包里任何文件；碰我的任何密钥
 
 ::RULE{get_the_package then git clone 或下载 @REPO 的 zip 都行；本机上不去 GitHub 就停下告诉我|source:安装}
 ::RULE{skills_folder then 你自己的文档说技能放哪就放哪；放完新开一个会话看技能列表，看不到就告诉我在界面上怎么传|source:安装}
-::RULE{the_book then 技能会先找 books/BOOK.md，找不到就运行 npx create-templatecopy book；书不用拷进技能目录|source:安装}
+::RULE{the_book then 技能会先找 books/BOOK.md，找不到就运行 npx tplcopy book；书不用拷进技能目录|source:安装}
 ::BOUNDARY{never:改动包里任何文件的内容|scope:permanent}
 ```
 
@@ -65,7 +63,7 @@ npx create-templatecopy radar my-site
 
 **Codex、Hermes、Gemini CLI 等。** 在 git clone 下来的本仓库目录里启动它：Codex、Hermes 读 `AGENTS.md`，Gemini CLI 读 `GEMINI.md`（它引入 `AGENTS.md`）。进到复制出来的模板目录后，由那套自己的 `AGENTS.md` 接手。
 
-**DeepSeek Harness。** 这个 npm 包本身就是 DSH 插件。在 DSH 侧栏打开「插件」，点「添加插件」，填 `create-templatecopy`，装好后说「建站：AI 工具导航站」或你要的任何站。插件注册一个技能 `templatecopy` 和一个取书工具 `templatecopy_book`，工具把随包带的工程书一段一段交给模型（先取 `part=toc`）。书和六套模板都随包带着，挑模板、取模板都不联网，插件也不读你的任何钥匙。不装插件的话，把 `skills/templatecopy` 放进工作区的 `.dsh/skills/`，说同样的话。
+**DeepSeek Harness。** 这个 npm 包本身就是 DSH 插件。在 DSH 侧栏打开「插件」，点「添加插件」，填 `tplcopy`，装好后说「建站：AI 工具导航站」或你要的任何站。插件注册一个技能 `templatecopy` 和一个取书工具 `templatecopy_book`，工具把随包带的工程书一段一段交给模型（先取 `part=toc`）。书和六套模板都随包带着，挑模板、取模板都不联网，插件也不读你的任何钥匙。不装插件的话，把 `skills/templatecopy` 放进工作区的 `.dsh/skills/`，说同样的话。
 
 ## 怎么加新模板
 
