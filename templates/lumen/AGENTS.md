@@ -92,7 +92,7 @@
 
 ::MODULE{FLOW|title:改站到上线}
   [STEP] 1 问用户五件事（见 RULE{ask_first}），把回答记下来。
-  [STEP] 2 在项目目录运行 npm install。需要 Node 22.12 或更新。
+  [STEP] 2 在项目目录运行 npm install。需要 Node 22.23.4 或更新。
   [STEP] 3 改 src/site.config.ts，站名、口号、描述、url、邮箱、导航、页脚、社交账号，变现相关的按用户给的填。
   [STEP] 4 换内容，把示例内容文件删掉或改写成用户领域的真内容，结构照 MODULE{CONTENT}。
   [STEP] 5 打开 README.md 的「上线前必换」，逐条清，清完一条勾一条。

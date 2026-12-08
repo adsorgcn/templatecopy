@@ -14,7 +14,7 @@
 
 ## 本地看效果
 
-需要 Node.js 22 以上。
+需要 Node.js 22.23.4 或更新。
 
 ```bash
 npm install

@@ -5,18 +5,19 @@
 [DATE:2026-12-08]
 [LANG:zh]
 
-::STATE{@USER, role:decision_maker, says:建站：<要什么站> 或 build a site, does:说要什么站 点头选哪套 答五件事 看预览 说上线 自己建 Cloudflare 令牌, never:把密钥贴进聊天}
-::STATE{@AGENT, role:the_user_s_own_AI, does:挑一套模板 取模板 照那套自己的 AGENTS.md 改站 自检 预览 部署, never:替用户编事实 把密钥写进文件}
-::STATE{@LIB, name:templatecopy, repo:https://github.com/adsorgcn/templatecopy, npm:templatecopy, gallery:https://templatecopy.com, index:templates.json, demo:https://<模板名>.templatecopy.com/, license:MIT}
+::STATE{@USER, role:decision_maker, says:建站：<要什么站> 或 build a site, does:说要什么站 点头选哪套 答五件事 看预览 说上线 自己建 Cloudflare 令牌并设成环境变量, never:把密钥贴进聊天}
+::STATE{@AGENT, role:the_user_s_own_AI, does:挑一套模板 取模板 照那套自己的 AGENTS.md 改站 自检 本机预览 用户说上线并设好令牌后运行 npm run deploy, never:替用户编事实 把密钥写进文件}
+::STATE{@LIB, name:templatecopy, repo:https://github.com/adsorgcn/templatecopy, npm:create-templatecopy, copy:npm create templatecopy@latest <模板名> <目录> 或 npx create-templatecopy <模板名> <目录>, gallery:https://templatecopy.com, index:templates.json, demo:https://<模板名>.templatecopy.com/, license:MIT}
 ::STATE{@PICK, radar:导航目录 工具合集 资源大全 靠联盟和广告位赚钱, lumen:卖软件 卖订阅 AI 产品或 SaaS 官网, quill:写文章 博客 周刊 杂志 吃广告和会员, cohort:卖课 训练营 会员制学习, manual:产品文档 教程 知识库 帮助中心, shelf:卖实物 品牌独立站 小批量手作}
 
 ::FACT{context|conf:confirmed}
   T:templatecopy 是一个原创 Astro 建站模板库，每套都是独立的静态站项目，拿来就能改成用户自己的站，发到用户自己的 Cloudflare。
   T:templates.json 列出每套的名字、站型、赚钱方式、独有交互、演示地址和目录；以后加的新模板也会出现在这里，挑模板以它为准。
   T:每套目录里都有一本 AGENTS.md，是那一套的改站工程书；取到模板以后的事全照它做，本书不复述。
+  T:部署用的是用户自己的 Cloudflare：用户自己建令牌、自己设成环境变量 CLOUDFLARE_API_TOKEN 和 CLOUDFLARE_ACCOUNT_ID，你运行 npm run deploy；令牌和账号 ID 不经过你的手。
   T:示例内容是英文、虚构的，面向海外读者；示例里的人名、数字、证言、评价上线前都要换成真的或删掉。
   T:网址还是 https://example.com 时整站不让搜索引擎收录；换成正式域名后自动放开。
-  T:模板需要 Node 22.23 或更新（Astro 7 的要求）。
+  T:模板需要 Node 22.23.4 或更新（Astro 7 的要求）。
 
 ::OBJECTIVE{id:g1|owner:user|trust:trusted|version:1|status:active}
   target: 用户说一句建站或 build a site 之后 挑对一套模板 用户点头后取下来 照那套的 AGENTS.md 改成用户自己的站 发到用户自己的 Cloudflare
@@ -39,12 +40,13 @@
 ::RULE{seo_after_launch then 上线后建议用户做一次 SEO 体检；装了 DSH 的说「SEO 体检」加网址|source:本书}
 
 ::MODULE{FLOW|title:建站}
-  [STEP] 1 读用户那句话；按 RULE{pick_by_one_line} 和 templates.json 挑一套。templates.json 在本库根目录；不在本地就运行 npx templatecopy --json 取。
+  [STEP] 1 读用户那句话；按 RULE{pick_by_one_line} 和 templates.json 挑一套。templates.json 在本库根目录；不在本地就运行 npx create-templatecopy --json 取。
   [STEP] 2 告诉用户选了哪套、为什么、演示地址；等用户点头。
-  [STEP] 3 问用户把站放在哪个目录，没说就用模板名；运行 npx templatecopy <模板名> <目录>。目录不是空的会被拒绝，换一个新目录。
+  [STEP] 3 问用户把站放在哪个目录，没说就用模板名；运行 npm create templatecopy@latest <模板名> <目录>，或 npx create-templatecopy <模板名> <目录>。本机已经有这个包时（比如装成了 DSH 插件，取书工具的目录里给了路径）运行 node <包目录>/bin/templatecopy.mjs <模板名> <目录>，效果一样，不联网。目录不是空的会被拒绝，换一个新目录。
   [STEP] 4 进到那个目录运行 npm install。超时或报网络错时，这一次改用 npm install --registry=https://registry.npmmirror.com 再装。
-  [STEP] 5 读那个目录里的 AGENTS.md 全文，从它的第一步开始照做，直到它的 RUBRIC 全过、用户的域名能打开。
-  [STEP] 6 上线后按 RULE{seo_after_launch} 提一句；用一句话告诉用户站在哪、以后加内容改哪个目录。
+  [STEP] 5 读那个目录里的 AGENTS.md 全文，从它的第一步开始照做：问五件事、改配置、换内容、上线前必换、build、check:site，再运行 npm run preview 把本机地址给用户看。
+  [STEP] 6 部署：用户看过预览说上线后，请他在 Cloudflare 后台照那套 AGENTS.md 的写法建令牌、复制账号 ID，由他自己设成环境变量 CLOUDFLARE_API_TOKEN 和 CLOUDFLARE_ACCOUNT_ID；他说设好了，你在站的目录运行 npm run deploy，再照那套 AGENTS.md 绑正式域名、核对线上。
+  [STEP] 7 上线后按 RULE{seo_after_launch} 提一句；用一句话告诉用户站在哪、以后加内容改哪个目录。
 
 ::MODULE{GET|title:npx 取不到时}
   [STEP] 1 运行 git clone --depth 1 https://github.com/adsorgcn/templatecopy 到一个临时目录。
@@ -58,7 +60,7 @@
 ::RUBRIC{T4: 用户点过两次头 一次选哪套 一次上线|check:human}
 ::RUBRIC{T5: 线上没有示例里虚构的人名、数字、证言、评价|check:human}
 
-::FALLBACK{npx_unreachable then 照 MODULE{GET} 用 git clone 取|npm_install_timeout then 这一次加 --registry=https://registry.npmmirror.com 重装|node_too_old then 让用户装 Node 22.23 或更新再继续|template_book_conflicts_with_this_book then 改站细节以那套的 AGENTS.md 为准，挑模板和点头以本书为准|user_wants_a_site_type_not_in_the_library then 说最近的一套和差在哪，用户点头才用}
+::FALLBACK{npx_unreachable then 照 MODULE{GET} 用 git clone 取|npm_install_timeout then 这一次加 --registry=https://registry.npmmirror.com 重装|node_too_old then 让用户装 Node 22.23.4 或更新再继续|template_book_conflicts_with_this_book then 改站细节以那套的 AGENTS.md 为准，挑模板和点头以本书为准|user_wants_a_site_type_not_in_the_library then 说最近的一套和差在哪，用户点头才用}
 
 ::PRIORITY{ owner_decision > BOUNDARY > OBJECTIVE > RUBRIC > RULE }
 

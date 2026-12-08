@@ -1,6 +1,7 @@
 ---
 name: templatecopy
-description: "Build a website from the templatecopy library of original Astro templates and deploy it to the user's own Cloudflare. Use when the user says 建站：<what site> (or 建站, 做个网站), build a site, make me a website, or asks for a site template: an AI tools directory (radar), an AI SaaS product site (lumen), a blog, newsletter or magazine (quill), online courses (cohort), product docs (manual) or a storefront for physical goods (shelf). Picks one template from the user's one line, says which and why, and only after the user agrees copies it with npx templatecopy, then follows that template's own AGENTS.md to edit, check, preview and deploy. 用户说「建站：要什么站」时加载：按一句话挑一套模板，说清选哪套和理由，用户点头才取模板，再照那套的 AGENTS.md 改站、自检、预览、上线。"
+description: "建站：用户说「建站」「建站：<要什么站>」「做个网站」，或说 build a site、make me a website 时加载。从六套原创 Astro 模板里按一句话挑一套（radar AI 工具导航目录、lumen AI SaaS 官网、quill 博客杂志 Newsletter、cohort 网课训练营、manual 产品文档、shelf 卖实物独立站），说清选哪套和理由，用户点头才取模板，照那套的 AGENTS.md 改成用户的站、自检、本机预览；用户说上线并自己设好 Cloudflare 令牌后才部署。Build a site from six original Astro templates (AI tools directory, AI SaaS site, blog and newsletter, online courses, product docs, storefront): pick one from the user's one line, copy it only after they agree, edit, check and preview it locally, and deploy to their own Cloudflare when they say go."
+whenToUse: "用户说建站、建站：<要什么站>、做个网站、搭个站、要个网站模板，或说 build a site、make me a website、I need a site template 时；要的是导航站、SaaS 官网、博客、Newsletter、杂志、网课、文档站、卖货独立站之一时。"
 license: MIT
 metadata:
   author: Eastsoft Inc.
@@ -11,34 +12,48 @@ metadata:
 
 # templatecopy · 建站
 
-用户说「建站：要什么站」或 build a site 时，你照工程书 TEMPLATECOPY 做：从模板库挑一套、用户点头、取下来、照那套自己的 AGENTS.md 改成用户的站、发到用户自己的 Cloudflare。挑法、点头、取模板、出错怎么办都在书里，这里不复述；书里的规矩高于这里的话。
+用户说「建站」或 build a site 时，你照工程书 TEMPLATECOPY 做：从六套原创 Astro 模板里挑一套、用户点头、取下来、照那套自己的 AGENTS.md 改成用户的站、本机预览、用户说上线后部署到他自己的 Cloudflare。挑法、点头、取模板、部署、出错怎么办都在书里，这里不复述；书里的规矩高于这里的话。
 
 ## 书在哪
 
-按顺序找，找到第一份就读全文：
+按顺序找，找到第一处就从那里读：
 
-1. 本文件往上两级目录里的 `books/BOOK.md`（在 templatecopy 仓库或插件里时就在那里）。
-2. 运行 `npx templatecopy book`，它把整本书打印出来。
-3. 读 https://github.com/adsorgcn/templatecopy/blob/main/books/BOOK.md 。
+1. 在 DeepSeek Harness 里（装了插件 create-templatecopy）：调用工具 `templatecopy_book`，先 `part=toc` 看目录，再按目录一段一段取：`head` → 各模块（`FLOW`，取不到模板时 `GET`）→ `tail`。一段分了多页就按提示接着取 `段名#2`。目录最后几行列出六套模板和随插件带的本机命令 `node "<包目录>/bin/templatecopy.mjs" <模板名> <目录>`，取模板用它，不联网。
+2. 本文件往上两级目录里的 `books/BOOK.md`，读全文（在 templatecopy 仓库或别的插件目录里时就在那里）。
+3. 运行 `npx create-templatecopy book`，它把整本书打印出来。
+4. 读 https://github.com/adsorgcn/templatecopy/blob/main/books/BOOK.md 。
 
-都取不到：把报错原样告诉用户，别自己编一套步骤。
+都取不到：把报错或工具返回的那句话原样告诉用户，别自己编一套步骤。
+
+## 怎么走
+
+1. 按用户那一句话挑一套，告诉他选了哪套、为什么（站型、赚钱方式、那套独有的交互），附上演示地址。
+2. 一次只问一件事，等他答了再往下：先问这套行不行，再问站放哪个目录，再照那套 AGENTS.md 一件一件问。
+3. 他点头才取模板：`npm create templatecopy@latest <模板名> <目录>`，或 `npx create-templatecopy <模板名> <目录>`；在 DSH 里用目录给的本机命令。
+4. 进目录 `npm install`，读那套的 `AGENTS.md` 全文，从它的第一步做起，build 和 check:site 都过，再 `npm run preview` 把本机地址给他看。
+5. 他看过说上线：请他自己建 Cloudflare 令牌，自己设成环境变量 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`；他说设好了你才运行 `npm run deploy`。令牌和账号 ID 不进聊天、不进文件。
+
+## 分工
+
+挑模板、取下来、改成用户的站，归这个技能。站做出来以后要把某一页打磨到获奖站的水准，再加载你环境里的网页设计技能（DSH 里是 site-design-engine），它在已经取下来的站上改，不另起一套。
 
 ## 模板清单
 
-`templates.json`（仓库根目录）或 `npx templatecopy --json`。以后加的新模板都会出现在这里，挑模板以它为准。
+`templates.json`（仓库根目录）、`npx create-templatecopy --json`，或 DSH 里 `templatecopy_book` 的目录。以后加的新模板都会出现在这里，挑模板以它为准。
 
 ## 技能清单
 
 ```ilang
 ::ILANG::v5.0
 ::GENE{templatecopy|v:1.0|spec:ilang-v5.0}
-  T:read_books_BOOK_md_in_full_before_acting
+  T:read_the_book_before_acting_in_dsh_call_templatecopy_book_with_part_toc_then_part_by_part
   T:pick_one_template_from_templates_json_by_the_user_s_one_line
   T:say_which_template_and_why_with_its_demo_then_wait_for_a_yes
-  T:copy_with_npx_templatecopy_into_an_empty_folder
+  T:ask_the_user_one_thing_at_a_time
+  T:copy_with_npm_create_templatecopy_or_npx_create_templatecopy_into_an_empty_folder
   T:follow_that_template_s_own_AGENTS_md_from_its_first_step
   T:real_content_only_replace_or_delete_every_fictional_sample
-  T:deploy_only_after_the_user_saw_the_preview_and_said_go
+  T:preview_locally_then_deploy_only_after_the_user_said_go_and_set_the_token_themselves
   T:suggest_an_seo_checkup_after_launch
   A:copy_or_edit_before_the_user_agrees⇒unauthorized_work
   A:ship_sample_names_numbers_or_reviews⇒misleading_visitors

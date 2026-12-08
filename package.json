@@ -1,17 +1,30 @@
 {
-  "name": "templatecopy",
+  "name": "create-templatecopy",
   "version": "1.0.0",
-  "description": "Original Astro site templates any AI agent can turn into your own site: an AI tools directory, a SaaS product site, a blog and newsletter, an online course school, a docs site and a storefront. Static, no third-party assets, deploys to Cloudflare.",
+  "description": "Original Astro site templates any AI agent can turn into your own site: an AI tools directory, a SaaS product site, a blog and newsletter, an online course school, a docs site and a storefront. Static, no third-party assets, deploys to Cloudflare. Also a DeepSeek Harness plugin: say 建站 and DSH picks a template, edits it into your site and previews it locally.",
   "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
   "bin": {
+    "create-templatecopy": "bin/templatecopy.mjs",
     "templatecopy": "bin/templatecopy.mjs"
   },
   "files": [
+    "lib/",
     "bin/",
+    "skills/",
+    "books/",
     "templates/",
     "templates.json",
-    "books/",
-    "README.zh.md"
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node test/run.mjs",
@@ -19,14 +32,28 @@
     "postpack": "node scripts/pack-gitignore.mjs remove"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.23.4",
+    "dsh": ">=0.2.1-rc.5 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "建站",
     "astro",
     "templates",
     "website-template",
     "site-template",
     "starter",
+    "create",
     "static-site",
     "cloudflare",
     "ai-agent",
@@ -44,7 +71,10 @@
     "tailwindcss"
   ],
   "license": "MIT",
-  "author": "Eastsoft Inc.",
+  "author": {
+    "name": "Eastsoft Inc.",
+    "url": "https://templatecopy.com"
+  },
   "homepage": "https://templatecopy.com",
   "repository": {
     "type": "git",

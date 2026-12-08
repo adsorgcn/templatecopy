@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // templatecopy: copy an original Astro site template into a folder of your own.
-//   npx templatecopy                 list the templates
-//   npx templatecopy --json          the same list as JSON, for agents
-//   npx templatecopy <name> [dir]    copy a template into dir (default ./<name>)
-//   npx templatecopy book            print the build book agents follow
+// Installed as two commands, create-templatecopy and templatecopy (see lib/names.js):
+//   npm create templatecopy@latest <name> [dir]    copy a template (npx create-templatecopy <name> [dir] is the same)
+//   npx create-templatecopy                        list the templates
+//   npx create-templatecopy --json                 the same list as JSON, for agents
+//   npx create-templatecopy book                   print the build book agents follow
 // No dependencies. MIT, Copyright (c) 2026 Eastsoft Inc.
 import { readFileSync, readdirSync, statSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NPX, CREATE } from '../lib/names.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -33,8 +35,9 @@ function list() {
     out(`  ${''.padEnd(w)}${t.demo}`);
   }
   out();
-  out('Copy one:    npx templatecopy <name> [dir]');
-  out('For agents:  npx templatecopy --json    npx templatecopy book');
+  out(`Copy one:    ${CREATE} <name> [dir]`);
+  out(`         or  ${NPX} <name> [dir]`);
+  out(`For agents:  ${NPX} --json    ${NPX} book`);
   out(`Gallery:     ${pkg.homepage}`);
 }
 
@@ -42,11 +45,18 @@ function help() {
   out(`templatecopy ${pkg.version}`);
   out();
   out('Usage:');
-  out('  npx templatecopy                 list the templates');
-  out('  npx templatecopy --json          the list as JSON');
-  out('  npx templatecopy <name> [dir]    copy a template into dir (default ./<name>); dir must be empty');
-  out('  npx templatecopy book            print the build book (books/BOOK.md) for your AI');
-  out('  npx templatecopy --version');
+  const rows = [
+    [NPX, 'list the templates'],
+    [`${NPX} --json`, 'the list as JSON'],
+    [`${NPX} <name> [dir]`, 'copy a template into dir (default ./<name>); dir must be empty'],
+    [`${CREATE} <name> [dir]`, 'the same copy through npm create'],
+    [`${NPX} book`, 'print the build book (books/BOOK.md) for your AI'],
+    [`${NPX} --version`, ''],
+  ];
+  const w = Math.max(...rows.map(([c]) => c.length)) + 3;
+  for (const [c, what] of rows) out(`  ${what ? c.padEnd(w) + what : c}`);
+  out();
+  out(`With npm create, put -- before options: ${CREATE} -- --json`);
 }
 
 function copyTree(from, to) {
@@ -78,7 +88,7 @@ function shellPath(p) {
 
 function copy(name, dirArg) {
   const t = templates.find((x) => x.name === name);
-  if (!t) fail(`no template named "${name}". Run npx templatecopy to see the list: ${templates.map((x) => x.name).join(', ')}`);
+  if (!t) fail(`no template named "${name}". Run ${NPX} to see the list: ${templates.map((x) => x.name).join(', ')}`);
   const from = join(root, t.path);
   if (!existsSync(join(from, 'package.json'))) fail(`template files missing at ${from}`);
   const target = resolve(dirArg || name);
@@ -94,7 +104,7 @@ function copy(name, dirArg) {
   out();
   out('Next:');
   out(`  cd ${shellPath(cdTo || shown)}`);
-  out('  npm install          (Node 22.23 or newer)');
+  out('  npm install          (Node 22.23.4 or newer)');
   out('  npm run dev          then open http://localhost:4321');
   out();
   out('Then hand AGENTS.md in that folder to your AI and tell it what site you want.');
@@ -107,12 +117,12 @@ const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('-')));
 const words = args.filter((a) => !a.startsWith('-'));
 const known = new Set(['--help', '-h', '--version', '-v', '--json']);
-for (const f of flags) if (!known.has(f)) fail(`unknown option ${f}. Run npx templatecopy --help`);
+for (const f of flags) if (!known.has(f)) fail(`unknown option ${f}. Run ${NPX} --help`);
 
 if (flags.has('--help') || flags.has('-h')) help();
 else if (flags.has('--version') || flags.has('-v')) out(pkg.version);
 else if (flags.has('--json')) out(JSON.stringify(templates, null, 2));
 else if (words.length === 0) list();
 else if (words[0] === 'book' && words.length === 1) out(readFileSync(join(root, 'books', 'BOOK.md'), 'utf8').trimEnd());
-else if (words.length > 2) fail('too many arguments. Usage: npx templatecopy <name> [dir]');
+else if (words.length > 2) fail(`too many arguments. Usage: ${NPX} <name> [dir]`);
 else copy(words[0], words[1]);

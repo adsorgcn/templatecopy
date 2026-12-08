@@ -12,6 +12,8 @@
 
 ## 本地看效果
 
+需要 Node 22.23.4 或更新。在这个文件夹里运行：
+
 ```bash
 npm install
 npm run dev
