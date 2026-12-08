@@ -205,7 +205,9 @@ export function initSearch() {
     if (i >= 0 && i !== active) move(i - active);
   });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    // Esc closes at once; without this Firefox and Chromium spend the first Esc clearing the search field.
+    if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); dialog.close(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
     else if (e.key === 'Enter') {
       e.preventDefault();

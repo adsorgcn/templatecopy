@@ -124,6 +124,11 @@ const description = `${site.name} pricing: free for up to five people, per-perso
 </Base>
 
 <style>
+  /* The containing block for the sr-only labels in the cells, so on phones they stay
+     inside this scroller instead of widening the page. */
+  .compare {
+    position: relative;
+  }
   .compare th.is-featured,
   .compare td.is-featured {
     background: linear-gradient(180deg, rgba(255, 181, 94, 0.07), rgba(255, 181, 94, 0.03));

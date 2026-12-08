@@ -48,6 +48,9 @@
     --gutter: clamp(1.25rem, 4vw, 3rem);
     --section: clamp(5.5rem, 11vw, 11rem);
     --max: 82.5rem;
+    /* Optical size for the Bodoni Moda display type, pinned instead of auto. Past about 24
+       Firefox and WebKit drop the horizontal hairlines (the bar of e, the cross of t). */
+    --opsz-display: 22;
     accent-color: var(--color-beam);
   }
 
@@ -117,7 +120,7 @@
   font-family: var(--font-display);
   font-weight: 420;
   letter-spacing: -0.028em;
-  font-optical-sizing: auto;
+  font-variation-settings: 'opsz' var(--opsz-display);
 }
 
 @utility readout {
@@ -341,6 +344,7 @@
   .prose-lit h2 {
     margin-top: 2.4em;
     font-family: var(--font-display);
+    font-variation-settings: 'opsz' var(--opsz-display);
     font-weight: 450;
     font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
     line-height: 1.12;

@@ -42,7 +42,7 @@ Button text on `beam` is `#1A1108` (10.7 : 1). No other hues are used.
 
 ## Type
 
-- **Display — Bodoni Moda Variable** (optical-size axis). Hairline contrast reads like lit filaments on a dark ground. Used only at 2rem and up, weight 400–500, slight negative tracking. Italic marks the "lit" words in headlines.
+- **Display — Bodoni Moda Variable** (optical-size axis, pinned at `--opsz-display: 22` in `global.css` rather than `auto`: from about 24 up, Firefox and WebKit drop the horizontal hairlines). Hairline contrast reads like lit filaments on a dark ground. Used only at 2rem and up, weight 400–500, slight negative tracking. Italic marks the "lit" words in headlines.
 - **Text and UI — Instrument Sans Variable**, 400 / 500 / 600.
 - **Readouts — JetBrains Mono Variable**, small caps-like labels: lux readings, versions, dates, citation numbers, code. Narrow, even-width figures keep readouts compact; its balanced vertical metrics centre digits in the citation badges (badges set `line-height: 1` so the glyph sits in the middle of the box).
 
