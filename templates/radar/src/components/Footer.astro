@@ -1,0 +1,194 @@
+---
+import { site } from '../site.config';
+import ExternalLink from './ExternalLink.astro';
+import BrandMark from './BrandMark.astro';
+
+const year = new Date().getUTCFullYear();
+const ticks = Array.from({ length: 73 }, (_, i) => i * 5);
+---
+
+<footer class="site-footer on-ink">
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <a href="/" class="ft-logo" aria-label={`${site.name} home`}>
+          <BrandMark size={40} />
+          <span>{site.name}</span>
+        </a>
+        <p class="ft-tag">{site.tagline}</p>
+        <p class="t-soft ft-note">
+          An independent directory. Some links are affiliate links and some placements are sponsored — both are
+          labelled, and neither can buy a score.
+        </p>
+        <a class="ft-mail t-mono" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+
+      <nav class="ft-cols" aria-label="Footer">
+        {site.footer.map((col) => (
+          <div>
+            <h2 class="t-mono ft-col-title">{col.title}</h2>
+            <ul>
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
+
+    <div class="ft-ruler" aria-hidden="true">
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none">
+        {ticks.map((t) => {
+          const x = (t / 360) * 1436 + 2;
+          const h = t % 45 === 0 ? 22 : t % 15 === 0 ? 13 : 7;
+          return <line x1={x} x2={x} y1="0" y2={h} />;
+        })}
+      </svg>
+      <div class="ft-ruler-nums t-mono">
+        {[0, 45, 90, 135, 180, 225, 270, 315, 360].map((n) => <span>{String(n).padStart(3, '0')}</span>)}
+      </div>
+    </div>
+
+    <div class="ft-bottom t-mono">
+      <p>© {site.since}–{year} {site.name}</p>
+      {site.social.length > 0 && (
+        <ul class="ft-social">
+          {site.social.map((s) => (
+            <li>
+              <ExternalLink href={s.href}>{s.label} ↗</ExternalLink>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p><a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section);
+    padding-block: clamp(3.5rem, 7vw, 6rem) 2rem;
+  }
+  .ft-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .ft-top {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--gutter);
+    }
+  }
+  .ft-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-stretch: 125%;
+    font-weight: 820;
+    font-size: var(--step-4);
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .ft-logo :global(.brandmark) {
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--color-signal);
+  }
+  .ft-tag {
+    margin-top: 1rem;
+    font-size: var(--step-1);
+    font-stretch: 110%;
+    font-weight: 600;
+  }
+  .ft-note {
+    margin-top: 0.75rem;
+    max-width: 30rem;
+    font-size: 0.92rem;
+  }
+  .ft-mail {
+    display: inline-block;
+    margin-top: 1.5rem;
+    color: var(--color-signal);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.2rem;
+  }
+  .ft-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem var(--gutter);
+  }
+  @media (min-width: 40rem) {
+    .ft-cols {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .ft-col-title {
+    color: var(--color-signal);
+    margin-bottom: 1rem;
+    font-weight: 450;
+  }
+  .ft-cols li + li {
+    margin-top: 0.55rem;
+  }
+  .ft-cols a {
+    font-size: 0.95rem;
+    background: linear-gradient(var(--color-signal) 0 0) left bottom / 0 1.5px no-repeat;
+    transition: background-size 0.25s var(--ease-out-snap);
+    padding-bottom: 2px;
+  }
+  .ft-cols a:hover {
+    background-size: 100% 1.5px;
+  }
+
+  .ft-ruler {
+    margin-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  .ft-ruler svg {
+    width: 100%;
+    height: 2.75rem;
+  }
+  .ft-ruler line {
+    stroke: var(--color-paper);
+    stroke-opacity: 0.55;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .ft-ruler-nums {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+    margin-top: 0.4rem;
+  }
+  .ft-ruler-nums span:nth-child(even) {
+    visibility: hidden;
+  }
+  @media (min-width: 40rem) {
+    .ft-ruler-nums span:nth-child(even) {
+      visibility: visible;
+    }
+  }
+
+  .ft-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+    font-size: 0.64rem;
+    color: color-mix(in srgb, var(--color-paper) 78%, transparent);
+  }
+  .ft-social {
+    display: flex;
+    gap: 1.5rem;
+  }
+  .ft-bottom a:hover {
+    color: var(--color-signal);
+  }
+</style>

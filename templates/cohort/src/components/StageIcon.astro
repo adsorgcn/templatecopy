@@ -1,0 +1,37 @@
+---
+// Small line icons for the four stages of a cohort.
+interface Props { name: 'trailhead' | 'legs' | 'camp' | 'summit' }
+const { name } = Astro.props;
+---
+<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" class="stage-icon">
+  <circle cx="28" cy="28" r="27" fill="var(--color-paper)" stroke="var(--color-forest)" stroke-width="2" />
+  {name === 'trailhead' && (
+    <g fill="none" stroke="var(--color-forest)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 41V17" />
+      <path d="M22 18h14l3 4-3 4H22" fill="var(--color-coral)" />
+      <path d="M22 30h10l-3 3.5 3 3.5H22" />
+    </g>
+  )}
+  {name === 'legs' && (
+    <g fill="var(--color-forest)">
+      <ellipse cx="21" cy="35" rx="3.4" ry="5.2" transform="rotate(-14 21 35)" />
+      <ellipse cx="31" cy="26" rx="3.4" ry="5.2" transform="rotate(-14 31 26)" fill="var(--color-coral)" stroke="var(--color-forest)" stroke-width="1.5" />
+      <ellipse cx="25" cy="16" rx="2.6" ry="4" transform="rotate(-14 25 16)" opacity=".45" />
+      <ellipse cx="36" cy="40" rx="2.6" ry="4" transform="rotate(-14 36 40)" opacity=".45" />
+    </g>
+  )}
+  {name === 'camp' && (
+    <g fill="none" stroke="var(--color-forest)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M13 39h30" />
+      <path d="M17 39 28 18l11 21" fill="var(--color-coral)" />
+      <path d="M28 18v21M24 39l4-8 4 8" />
+    </g>
+  )}
+  {name === 'summit' && (
+    <g fill="none" stroke="var(--color-forest)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 41 23 24l5 6 6-10 11 21Z" />
+      <path d="M34 20V9" />
+      <path d="M34 9h9l-2.5 3 2.5 3h-9" fill="var(--color-coral)" />
+    </g>
+  )}
+</svg>

@@ -1,0 +1,19 @@
+---
+interface Props { items: { name: string; path?: string }[]; class?: string }
+const { items, class: cls = '' } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class:list={['label text-moss', cls]}>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <li><a href="/" class="trail-link">Home</a></li>
+    {items.map((it, i) => (
+      <li class="flex items-center gap-2">
+        <svg width="14" height="6" viewBox="0 0 14 6" aria-hidden="true"><path d="M0 3h10" stroke="currentColor" stroke-dasharray="2 2" /><circle cx="12" cy="3" r="2" fill="var(--color-coral)" /></svg>
+        {it.path && i < items.length - 1 ? (
+          <a href={it.path} class="trail-link">{it.name}</a>
+        ) : (
+          <span aria-current="page" class="text-forest">{it.name}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

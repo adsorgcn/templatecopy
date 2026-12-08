@@ -1,0 +1,202 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Scope from '../../components/Scope.astro';
+import ToolGlyph from '../../components/ToolGlyph.astro';
+import { site } from '../../site.config';
+import { getCategories, getTools } from '../../lib/data';
+import { brgRange, polar, wedgePath, BAND_EDGES } from '../../lib/scope';
+
+const [tools, categories] = await Promise.all([getTools(), getCategories()]);
+const sectors = categories.map((c) => {
+  const inSector = tools.filter((t) => t.category.id === c.id);
+  const avg = inSector.length ? Math.round(inSector.reduce((s, t) => s + t.signal, 0) / inSector.length) : 0;
+  return { c, inSector, avg };
+});
+
+const title = 'Sectors: AI tools by category';
+const description = `The ${categories.length} sectors of the Sweepline directory — writing, coding, design, video, audio, research, agents and data — each with its own fixed test bench.`;
+const crumbs = [{ name: 'Sectors', href: '/categories/' }];
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: `${site.url}/categories/`,
+    hasPart: categories.map((c) => ({ '@type': 'CollectionPage', name: c.data.name, url: `${site.url}/categories/${c.id}/` })),
+  },
+];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker={`${categories.length} sectors · 45° each`}
+    title="Eight sectors, eight benches"
+    lede="Every category is a 45° slice of the scope. Tools in the same sector face the same fixed test, so their scores can be compared side by side."
+  />
+
+  <section class="wrap" aria-label="All sectors">
+    <ol class="sector-list">
+      {sectors.map(({ c, inSector, avg }) => (
+        <li class="sector lock row-hover">
+          <svg class="sector-disc" viewBox="-112 -112 224 224" aria-hidden="true">
+            <circle r="100" class="d-disc" />
+            {BAND_EDGES.slice(1, 4).map((e) => <circle r={e * 100} class="d-ring" />)}
+            <path class="d-wedge" d={wedgePath(c.data.order * 45, c.data.order * 45 + 45, 0, 100)} />
+            {inSector.map((t) => {
+              const [x, y] = polar(t.bearing, t.dist * 100);
+              return <circle class="d-blip" cx={x} cy={y} r="4.5" />;
+            })}
+          </svg>
+          <div class="sector-main">
+            <p class="t-mono sector-brg">
+              {brgRange(c.data.order * 45)}
+            </p>
+            <h2 class="t-h2 sector-name">
+              <a class="stretch" href={`/categories/${c.id}/`}>{c.data.name}</a>
+            </h2>
+            <p class="t-soft sector-desc">{c.data.short}</p>
+          </div>
+          <div class="sector-side">
+            <div class="sector-glyphs" aria-hidden="true">
+              {inSector.slice(0, 4).map((t) => <ToolGlyph mark={t.data.mark} tone={t.data.tone} name={t.data.name} size={36} />)}
+            </div>
+            <p class="t-mono sector-meta">{inSector.length} tools · avg signal {avg}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap ruled whole" aria-labelledby="whole-title">
+    <div class="whole-copy">
+      <p class="t-mono">The whole picture</p>
+      <h2 class="t-h3" id="whole-title">All sectors on one scope</h2>
+      <p class="t-soft">
+        Bearing is the sector, distance from the centre is the price band: free tools sit near the middle, paid tools at
+        the rim. Bigger blips carry a stronger signal.
+      </p>
+      <a class="link-arrow" href="/tools/">Open the interactive directory <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <div class="whole-scope">
+      <Scope
+        id="scope-sectors"
+        tools={tools}
+        categories={categories}
+        mode="static"
+        label={`All ${tools.length} tools plotted by sector and price band.`}
+      />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sector-list {
+    border-top: 2px solid var(--color-ink);
+  }
+  .sector {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1rem 1.5rem;
+    align-items: center;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sector-disc {
+    width: 5rem;
+    height: 5rem;
+    transition: transform 0.5s var(--ease-out-snap);
+  }
+  .sector:hover .sector-disc {
+    transform: rotate(-12deg);
+  }
+  .d-disc {
+    fill: var(--color-ink);
+  }
+  .d-ring {
+    fill: none;
+    stroke: var(--color-signal);
+    stroke-opacity: 0.22;
+    stroke-width: 1.5;
+  }
+  .d-wedge {
+    fill: var(--color-signal);
+    fill-opacity: 0.16;
+    stroke: var(--color-signal);
+    stroke-opacity: 0.6;
+    stroke-width: 1.2;
+  }
+  .d-blip {
+    fill: var(--color-signal);
+  }
+  .sector-brg {
+    font-size: 0.62rem;
+    color: var(--color-ink-soft);
+  }
+  .sector-name {
+    margin-top: 0.35rem;
+    font-size: clamp(1.35rem, 7vw, var(--step-3));
+  }
+  .sector-desc {
+    margin-top: 0.35rem;
+  }
+  .sector-side {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  .sector-glyphs {
+    display: flex;
+  }
+  .sector-glyphs {
+    gap: 3px;
+  }
+  .sector-meta {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  @media (min-width: 52rem) {
+    .sector {
+      grid-template-columns: 7rem minmax(0, 1fr) 15rem;
+      padding-block: 1.75rem;
+    }
+    .sector-disc {
+      width: 7rem;
+      height: 7rem;
+    }
+    .sector-side {
+      grid-column: 3;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+  }
+
+  .whole {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: var(--section);
+    padding-top: 1.25rem;
+  }
+  .whole-copy {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    justify-items: start;
+    max-width: 30rem;
+  }
+  .whole-scope {
+    max-width: 40rem;
+    width: 100%;
+    justify-self: center;
+  }
+  @media (min-width: 64rem) {
+    .whole {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--gutter);
+    }
+  }
+</style>

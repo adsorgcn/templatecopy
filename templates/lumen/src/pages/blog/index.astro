@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== featured);
+const title = 'Blog';
+---
+
+<Base
+  title={title}
+  description={`Notes from the ${site.name} team on citations, search, permissions and keeping documentation honest.`}
+  schema={[webPage('CollectionPage', title, '/blog/'), breadcrumbs([{ label: 'Home', href: '/' }, { label: title, href: '/blog/' }])]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    title="Notes on finding things,"
+    lit="and showing your work."
+    lead="How we build answers people can check, written by the people building them."
+  >
+    <a href="/blog/rss.xml" class="btn btn-ghost mt-8">RSS feed</a>
+  </PageHead>
+
+  <section class="section-y" aria-label="Articles">
+    <div class="shell">
+      {featured && <PostCard post={featured} large />}
+      <div class="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {rest.map((post, i) => <div data-reveal style={`--d:${i % 3}`}><PostCard post={post} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

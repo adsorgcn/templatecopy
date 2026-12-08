@@ -1,0 +1,106 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import TerrainCover from '../../components/TerrainCover.astro';
+import TeacherPeak from '../../components/TeacherPeak.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ReadTrail from '../../components/ReadTrail.astro';
+import { site } from '../../site.config';
+import { longDate, readingMinutes } from '../../lib/format';
+import { graph, breadcrumbs, abs } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('posts', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const d = post.data;
+const author = await getEntry(d.author);
+const { Content } = await render(post);
+const minutes = readingMinutes(post.body);
+const others = (await getCollection('posts', (p) => !p.data.draft && p.id !== post.id))
+  .sort((a, b) => b.data.tags.filter((t) => d.tags.includes(t)).length - a.data.tags.filter((t) => d.tags.includes(t)).length || b.data.pubDate.getTime() - a.data.pubDate.getTime())
+  .slice(0, 2);
+const url = `/blog/${post.id}/`;
+const jsonLd = graph(
+  breadcrumbs([{ name: 'Journal', path: '/blog/' }, { name: d.title, path: url }]),
+  {
+    '@type': 'BlogPosting',
+    headline: d.title,
+    description: d.description,
+    url: abs(url),
+    mainEntityOfPage: abs(url),
+    datePublished: d.pubDate.toISOString(),
+    dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
+    image: abs('/og.png'),
+    keywords: d.tags.join(', '),
+    wordCount: (post.body ?? '').split(/\s+/).length,
+    author: author ? { '@type': 'Person', name: author.data.name, url: abs(`/teachers/${author.id}/`) } : undefined,
+    publisher: { '@type': 'EducationalOrganization', name: site.name, url: abs('/'), logo: { '@type': 'ImageObject', url: abs('/favicon.svg') } },
+  },
+);
+---
+<Base title={d.title} description={d.description} type="article" jsonLd={jsonLd} published={d.pubDate} modified={d.updatedDate}>
+  <ReadTrail />
+  <header class="wrap pt-10 md:pt-14">
+    <Breadcrumbs items={[{ name: 'Journal', path: '/blog/' }, { name: d.title }]} />
+    <div class="mx-auto max-w-[52rem] pt-12 text-center md:pt-20">
+      <p class="label text-moss">
+        <time datetime={d.pubDate.toISOString()}>{longDate(d.pubDate)}</time> · {minutes} min read
+        {d.tags.length > 0 && <> · {d.tags.join(' / ')}</>}
+      </p>
+      <h1 class="mt-6 text-h1">{d.title}</h1>
+      <p class="mx-auto mt-6 max-w-[40rem] text-lead text-moss">{d.description}</p>
+      {author && (
+        <div class="mt-8 inline-flex items-center gap-3 text-left text-small">
+          <TeacherPeak seed={author.id} detail="mini" class="size-10 rounded-full" />
+          <span>By <a href={`/teachers/${author.id}/`} class="trail-link font-semibold">{author.data.name}</a>, {author.data.role.toLowerCase()}</span>
+        </div>
+      )}
+    </div>
+  </header>
+
+  <div class="wrap mt-12 md:mt-16">
+    <TerrainCover seed={post.id} class="aspect-[16/9] rounded-[6px] md:aspect-[21/8]" />
+  </div>
+
+  <div class="wrap pt-14 pb-20 md:pt-20 md:pb-28">
+    <article class="prose prose-trail mx-auto" data-read>
+      <Content />
+    </article>
+    <div class="mx-auto max-w-[68ch]"><AdSlot slot="article" /></div>
+
+    {author && (
+      <aside class="peak-host mx-auto mt-16 flex max-w-[68ch] flex-col gap-6 rounded-[6px] bg-paper-deep p-6 sm:flex-row sm:items-center sm:p-8" aria-label="About the author">
+        <TeacherPeak seed={author.id} tone="paper" class="size-24 flex-none rounded-full" />
+        <div>
+          <p class="label text-moss">Written by</p>
+          <p class="mt-1 font-display text-h3">{author.data.name}</p>
+          <p class="mt-2 text-small text-moss">{author.data.short}</p>
+          <a href={`/teachers/${author.id}/`} class="trail-link mt-3 inline-block text-small font-semibold">Courses with {author.data.name.split(' ')[0]}</a>
+        </div>
+      </aside>
+    )}
+  </div>
+
+  {others.length > 0 && (
+    <section class="section-y border-t rule" aria-labelledby="more">
+      <div class="wrap">
+        <h2 id="more" class="text-h2">Keep reading</h2>
+        <ul class="mt-12 grid gap-x-5 gap-y-12 md:grid-cols-2">
+          {others.map((p, i) => (
+            <li class="post-card stretch">
+              <TerrainCover seed={p.id} dark={i === 1} class="aspect-[16/9] rounded-[6px]" />
+              <p class="label mt-6 text-moss"><time datetime={p.data.pubDate.toISOString()}>{longDate(p.data.pubDate)}</time></p>
+              <h3 class="mt-3 font-display text-h3"><a href={`/blog/${p.id}/`} class="stretch-link no-underline">{p.data.title}</a></h3>
+              <p class="mt-3 text-small text-moss">{p.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

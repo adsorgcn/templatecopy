@@ -1,0 +1,10 @@
+---
+// Section label with a trail blaze: "▮ 02  The route"
+interface Props { num?: string; class?: string }
+const { num, class: cls = '' } = Astro.props;
+---
+<p class:list={['eyebrow label', cls]}>
+  <span class="blaze" aria-hidden="true"></span>
+  {num && <b class="tabular">{num}</b>}
+  <span><slot /></span>
+</p>

@@ -1,0 +1,194 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Scope from '../../components/Scope.astro';
+import ToolRow from '../../components/ToolRow.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { getCategories, getLists, getTools } from '../../lib/data';
+import { brgRange } from '../../lib/scope';
+
+export const getStaticPaths = (async () => {
+  const sectors = await getCategories();
+  return sectors.map((c) => ({ params: { slug: c.id }, props: { id: c.id } }));
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.props as { id: string };
+const [tools, categories, lists] = await Promise.all([getTools(), getCategories(), getLists()]);
+const category = categories.find((c) => c.id === id)!;
+const { Content } = await render(category);
+const inSector = tools.filter((t) => t.category.id === id);
+const avg = inSector.length ? Math.round(inSector.reduce((s, t) => s + t.signal, 0) / inSector.length) : 0;
+const relatedLists = lists.filter((l) => l.data.picks.some((p) => inSector.some((t) => t.id === p.tool.id)));
+const index = categories.indexOf(category);
+const prev = categories[(index - 1 + categories.length) % categories.length]!;
+const next = categories[(index + 1) % categories.length]!;
+
+const title = `Best AI ${category.data.name.toLowerCase()} tools, tested`;
+const crumbs = [
+  { name: 'Sectors', href: '/categories/' },
+  { name: category.data.name, href: `/categories/${id}/` },
+];
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    name: title,
+    description: category.data.description,
+    url: `${site.url}/categories/${id}/`,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: inSector.length,
+      itemListElement: inSector.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site.url}${t.href}`, name: t.data.name })),
+    },
+  },
+];
+---
+
+<Base title={title} description={category.data.description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker={`Sector ${brgRange(category.data.order * 45)} · ${inSector.length} tools · avg signal ${avg}`}
+    title={category.data.name}
+    lede={category.data.short}
+  />
+
+  <div class="wrap ruled cat-top">
+    <div class="cat-bench">
+      <h2 class="t-mono bench-label">The {category.data.name.toLowerCase()} bench</h2>
+      <div class="prose-field">
+        <Content />
+      </div>
+    </div>
+    <figure class="cat-scope">
+      <Scope
+        id="scope-sector"
+        tools={tools}
+        categories={categories}
+        mode="static"
+        focusSector={category.data.order}
+        label={`The ${category.data.name} sector covers bearings ${brgRange(category.data.order * 45)}.`}
+      />
+    </figure>
+  </div>
+
+  <section class="wrap section" aria-labelledby="cat-tools">
+    <div class="list-head">
+      <h2 class="t-h3" id="cat-tools">Ranked by signal</h2>
+      <a class="link-arrow" href={`/tools/?cat=${id}`}>Filter in the directory <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ul class="rows">
+      {inSector.map((t) => <ToolRow tool={t} />)}
+    </ul>
+    <AdSlot name="directory" class="cat-ad" />
+  </section>
+
+  {relatedLists.length > 0 && (
+    <section class="wrap" aria-labelledby="cat-lists">
+      <h2 class="t-h3 lists-title" id="cat-lists">Best-of lists that include {category.data.name.toLowerCase()} tools</h2>
+      <ul class="cat-lists">
+        {relatedLists.map((l) => (
+          <li class="lock row-hover">
+            <a class="stretch" href={`/lists/${l.id}/`}>{l.data.title}</a>
+            <span class="t-mono t-soft">{l.data.picks.length} picks</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <nav class="wrap sector-nav" aria-label="Neighbouring sectors">
+    <a class="lock" href={`/categories/${prev.id}/`}>
+      <span class="t-mono">← {brgRange(prev.data.order * 45)}</span>
+      <span class="t-h3">{prev.data.name}</span>
+    </a>
+    <a class="lock next" href={`/categories/${next.id}/`}>
+      <span class="t-mono">{brgRange(next.data.order * 45)} →</span>
+      <span class="t-h3">{next.data.name}</span>
+    </a>
+  </nav>
+</Base>
+
+<style>
+  .cat-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .cat-top {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--gutter);
+      align-items: start;
+    }
+  }
+  .bench-label {
+    color: var(--color-ink-soft);
+    margin-bottom: 1.25rem;
+  }
+  .cat-scope {
+    max-width: 30rem;
+    width: 100%;
+    justify-self: center;
+  }
+  .list-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .rows {
+    border-top: 1px solid var(--rule);
+  }
+  .cat-ad {
+    margin-top: 2rem;
+  }
+  .lists-title {
+    margin-top: var(--section);
+    margin-bottom: 1.25rem;
+  }
+  .cat-lists {
+    border-top: 1px solid var(--rule);
+  }
+  .cat-lists li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--step-1);
+    font-weight: 620;
+    font-stretch: 106%;
+  }
+  .cat-lists .t-mono {
+    font-size: 0.6rem;
+    flex: none;
+  }
+  .sector-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--gutter);
+    margin-top: var(--section);
+  }
+  .sector-nav a {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--rule-strong);
+    transition: background-color 0.2s;
+  }
+  .sector-nav a:hover {
+    background: var(--color-signal);
+  }
+  .sector-nav .next {
+    text-align: right;
+  }
+  .sector-nav .t-mono {
+    font-size: 0.62rem;
+  }
+</style>

@@ -1,0 +1,20 @@
+{
+  "id": "lighthouse",
+  "name": "Lighthouse",
+  "blurb": "For organisations with audits, regions and a security review to pass.",
+  "monthly": null,
+  "annual": null,
+  "unit": "annual contract",
+  "note": "Volume pricing from 100 people",
+  "features": [
+    "Everything in Lamp",
+    "SCIM provisioning and audit log export",
+    "EU or US data residency",
+    "Custom retention and legal hold",
+    "Dedicated customer engineer",
+    "24/7 support with a 4-hour response"
+  ],
+  "cta": "Talk to sales",
+  "contactSales": true,
+  "order": 3
+}

@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { manual } from '../lib/manual';
+
+const { flat } = await manual();
+const suggestions = flat.slice(0, 4);
+---
+
+<Base title="Address not found" description="There is no section at this address. Search the manual or start again from the contents." noindex>
+  <main id="main" tabindex="-1" class="nf outline-none">
+    <p class="label text-ink-3"><span class="text-signal">§ 4.0.4</span> · Not in the manual</p>
+    <h1 class="nf-title">No section at this address.</h1>
+    <p class="nf-lead">
+      <code class="addr nf-path" data-path>this page</code> is not part of the manual. It may have moved when sections were renumbered;
+      search for it by name, or start from the contents.
+    </p>
+
+    <div class="nf-scale" aria-hidden="true">
+      <div class="scale"></div>
+      <span class="nf-cursor"></span>
+    </div>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <button type="button" class="btn btn-ink" data-search-open aria-haspopup="dialog">Search the manual</button>
+      <a href="/docs/" class="btn btn-line">Open the contents</a>
+    </div>
+
+    <ul class="mt-14 max-w-[36rem] border-t border-rule">
+      {suggestions.map((s) => (
+        <li>
+          <a href={s.href} class="nf-link"><span class="addr">{s.address}</span><span>{s.title}</span></a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Base>
+
+<script>
+  const el = document.querySelector('[data-path]');
+  if (el) el.textContent = location.pathname;
+</script>
+
+<style>
+  .nf { width: 100%; max-width: 95rem; margin-inline: auto; padding: 5rem 1rem 8rem; }
+  @media (min-width: 40rem) { .nf { padding-inline: 1.5rem; } }
+  @media (min-width: 64rem) { .nf { padding-inline: 2rem; padding-top: 7rem; } }
+  .nf-title { margin-top: 1.25rem; max-width: 16ch; font-size: clamp(2.5rem, 1.5rem + 4.5vw, 5.5rem); font-weight: 620; font-stretch: 80%; line-height: 0.98; letter-spacing: -0.032em; }
+  .nf-lead { margin-top: 1.75rem; max-width: 52ch; font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); }
+  .nf-path { padding: 0.1em 0.4em; border: 1px solid var(--color-rule-2); border-radius: 3px; font-size: 0.85em; color: var(--color-ink); overflow-wrap: anywhere; }
+  .nf-scale { position: relative; max-width: 36rem; margin-top: 3rem; }
+  .nf-cursor { position: absolute; left: 61%; bottom: 0; width: 2px; height: 2.5rem; background: var(--color-signal); animation: nf-hunt 2.4s var(--ease-instrument) infinite alternate; }
+  @keyframes nf-hunt { from { left: 18%; } to { left: 74%; } }
+  .nf-link { display: grid; grid-template-columns: 3rem 1fr; padding: 0.85rem 0; border-bottom: 1px solid var(--color-rule); color: var(--color-ink); text-decoration: none; }
+  .nf-link .addr { font-size: 0.75rem; color: var(--color-ink-3); padding-top: 0.15rem; }
+  .nf-link:hover .addr { color: var(--color-cobalt); }
+</style>

@@ -1,0 +1,32 @@
+---
+// Questions and answers from src/content/faqs/. `show` picks where each appears.
+import { getCollection, render } from 'astro:content';
+
+interface Props { show: 'home' | 'pricing' | 'course'; limit?: number }
+const { show, limit = 20 } = Astro.props;
+const faqs = (await getCollection('faqs'))
+  .filter((f) => f.data.show.includes(show))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, limit);
+const items = await Promise.all(faqs.map(async (f) => ({ f, Content: (await render(f)).Content })));
+---
+<div class="border-t rule">
+  {items.map(({ f, Content }) => (
+    <details class="faq border-b rule">
+      <summary class="flex items-start justify-between gap-6 py-6">
+        <span class="text-lead font-semibold leading-snug">{f.data.question}</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="faq-a prose-trail pb-8 pr-12 text-moss">
+        <Content />
+      </div>
+    </details>
+  ))}
+</div>
+
+<style is:global>
+  .faq > summary { list-style: none; }
+  .faq-a { font-size: 1.0625rem; }
+  .faq-a p:first-child { margin-top: 0; }
+  .faq-a p:last-child { margin-bottom: 0; }
+</style>

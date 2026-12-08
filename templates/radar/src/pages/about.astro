@@ -1,0 +1,217 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Avatar from '../components/Avatar.astro';
+import { site } from '../site.config';
+import { WEIGHTS, getCategories, getEditors, getTools } from '../lib/data';
+
+const [tools, categories, editors] = await Promise.all([getTools(), getCategories(), getEditors()]);
+const people = await Promise.all(editors.map(async (e) => ({ e, Content: (await render(e)).Content })));
+const reviewed = (id: string) => tools.filter((t) => t.data.reviewer.id === id).length;
+
+const title = `About ${site.name}`;
+const description = `${site.name} is an independent AI tools directory run by three editors. How we test, who we are and how we keep sponsors away from the scores.`;
+const crumbs = [{ name: 'About', href: '/about/' }];
+const schema = [
+  {
+    '@type': 'AboutPage',
+    name: title,
+    description,
+    url: `${site.url}/about/`,
+    mainEntity: {
+      '@type': 'Organization',
+      name: site.name,
+      url: site.url,
+      email: site.email,
+      foundingDate: String(site.since),
+      employee: editors.map((e) => ({ '@type': 'Person', name: e.data.name, jobTitle: e.data.role })),
+    },
+  },
+];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker={`Since ${site.since} · ${tools.length} tools tested`}
+    title="A slow directory for a fast field"
+    lede={`New AI tools launch every day. Most directories list them the same day. ${site.name} lists a tool only after an editor has used it for a month — which is slower, and the whole point.`}
+  />
+
+  <section class="wrap ruled about-grid" aria-labelledby="why-title">
+    <h2 class="t-mono k" id="why-title">Why we exist</h2>
+    <div class="prose-field">
+      <p>
+        Launch pages are written to impress, and day-one reviews are written before anyone has lived with a tool. The
+        useful questions only get answered later: does it still work in week three, what does it really cost, and where
+        does your data go?
+      </p>
+      <p>
+        So we wait. Every tool on {site.name} is used on real work for thirty days by one of our editors, run through a
+        fixed bench for its sector, and scored on four things. The signal score is calculated from those four numbers by
+        a formula anyone can check: quality ×{WEIGHTS.quality}, value ×{WEIGHTS.value}, ease ×{WEIGHTS.ease} and privacy ×{WEIGHTS.privacy}.
+      </p>
+      <p>
+        We cover {categories.length} sectors today, from writing and coding to agents and data, and we add tools as fast as we
+        can test them properly — no faster.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="editors" id="editors">
+    <h2 class="t-h2" id="editors-title">The desk</h2>
+    <ul class="people">
+      {people.map(({ e, Content }) => (
+        <li class="person">
+          <Avatar name={e.data.name} size={72} />
+          <h3 class="t-h3">{e.data.name}</h3>
+          <p class="t-mono role">{e.data.role} · since {e.data.since}</p>
+          <div class="bio t-soft">
+            <Content />
+          </div>
+          <p class="t-mono beat">
+            <span>Covers {e.data.beat.toLowerCase()}</span>
+            <span>{reviewed(e.id)} reviews on the scope</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap" aria-labelledby="indep-title">
+    <div class="indep">
+      <div>
+        <p class="t-mono k">Independence</p>
+        <h2 class="t-h2" id="indep-title">How the lights stay on</h2>
+      </div>
+      <div class="indep-cols">
+        <div>
+          <h3 class="t-h4">We earn from</h3>
+          <ul>
+            <li>Affiliate links, added after a review is finished and labelled under every button</li>
+            <li>Sponsored placements for tools that are already listed, marked in every list and on the scope</li>
+            <li>Fast-track reviews, which change when testing starts and nothing else</li>
+            <li>Display ads, kept apart from editorial content</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="t-h4">We never sell</h3>
+          <ul class="never">
+            <li>A score, or a change to one</li>
+            <li>A position inside a best-of list</li>
+            <li>An early or softened review</li>
+            <li>Your e-mail address or reading history</li>
+          </ul>
+        </div>
+      </div>
+      <a class="link-arrow" href="/blog/how-sweepline-makes-money/">The full money policy <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="talk-title">
+    <div class="talk">
+      <h2 class="t-h3" id="talk-title">Talk to us</h2>
+      <p class="t-soft">
+        Corrections, tips and arguments about the method are all welcome. Write to{' '}
+        <a class="link-u" href={`mailto:${site.email}`}>{site.email}</a> or use the <a class="link-u" href="/contact/">contact page</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .about-grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--gutter);
+    }
+  }
+  .k {
+    color: var(--color-ink-soft);
+    font-size: 0.64rem;
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--gutter);
+    margin-top: 2rem;
+  }
+  .person {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+  .person h3 {
+    margin-top: 0.5rem;
+  }
+  .role {
+    font-size: 0.6rem;
+  }
+  .bio {
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .beat {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.58rem;
+    color: var(--color-ink-soft);
+  }
+  .indep {
+    margin-top: var(--section);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1.5px solid var(--color-ink);
+    background: color-mix(in srgb, var(--color-paper) 60%, white);
+  }
+  .indep h2 {
+    margin-top: 0.75rem;
+  }
+  .indep-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem var(--gutter);
+  }
+  @media (min-width: 48rem) {
+    .indep-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .indep-cols ul {
+    margin-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+  .indep-cols li {
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--rule);
+    line-height: 1.5;
+  }
+  .never li {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-ink);
+    text-decoration-thickness: 1.5px;
+  }
+  .indep .link-arrow {
+    justify-self: start;
+  }
+  .talk {
+    max-width: 44rem;
+  }
+  .talk .t-soft {
+    margin-top: 0.75rem;
+  }
+</style>

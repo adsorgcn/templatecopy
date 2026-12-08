@@ -1,0 +1,163 @@
+---
+/**
+ * Contact. The form posts to `contactFormEndpoint` in src/site.config.ts;
+ * while that is empty it opens the visitor's email app addressed to `email`.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { breadcrumbs } from '../lib/schema';
+
+const endpoint = site.contactFormEndpoint;
+const reasons = ['A letter for the Sunday edition', 'A pitch', 'A correction', 'Membership or billing', 'Sponsorship', 'Something else'];
+---
+
+<Base
+  title="Contact"
+  description={`Write to the editors of ${site.name}: letters, pitches, corrections, membership questions and sponsorship. A person reads every message.`}
+  jsonLd={[breadcrumbs([{ name: 'Contact', path: '/contact/' }])]}
+>
+  <PageHead
+    label="Contact"
+    title="Write to"
+    accent="the editors."
+    intro="Every message is read by a person, usually on Monday morning. We answer letters, pitches and corrections within a week."
+  />
+
+  <div class="frame frame-rule contact">
+    <form
+      class="contact__form"
+      action={endpoint || `mailto:${site.email}`}
+      method="post"
+      enctype={endpoint ? undefined : 'text/plain'}
+      data-contact
+      data-mailto={endpoint ? undefined : site.email}
+    >
+      <div class="field">
+        <label class="label label--ink" for="c-name">Your name</label>
+        <input class="input" id="c-name" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label class="label label--ink" for="c-email">Email address</label>
+        <input class="input" id="c-email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label class="label label--ink" for="c-reason">What is it about?</label>
+        <select class="input" id="c-reason" name="reason">
+          {reasons.map((r) => <option>{r}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label class="label label--ink" for="c-message">Your message</label>
+        <textarea class="input" id="c-message" name="message" rows="8" required placeholder="Write as much or as little as you like."></textarea>
+      </div>
+      <div class="contact__submit">
+        <button class="btn btn--pencil" type="submit">Send <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="contact__fine">
+          {endpoint ? 'We keep your message only as long as we need to answer it.' : 'This opens your email app with the message filled in.'}
+          {' '}See our <a class="ink-link" href="/privacy/">privacy policy</a>.
+        </p>
+      </div>
+    </form>
+
+    <aside class="contact__side">
+      <section>
+        <h2 class="label label--pencil">By email</h2>
+        <p><a class="ink-link contact__email" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </section>
+      <section>
+        <h2 class="label label--pencil">Pitching an essay</h2>
+        <p>
+          Send three paragraphs: the argument, why now, and why you. We pay $450 per essay of 1,500–4,000 words, within 14 days of
+          acceptance. You keep the rights.
+        </p>
+      </section>
+      <section>
+        <h2 class="label label--pencil">Letters</h2>
+        <p>One reader’s letter runs in each Sunday edition. Tell us if you would rather we left out your name.</p>
+      </section>
+      <section>
+        <h2 class="label label--pencil">Sponsorship</h2>
+        <p>We take one sponsor per letter, booked a month ahead, never inside an essay. Ask for the rate card.</p>
+      </section>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 3.5rem var(--col-gap);
+    padding-top: 1.5rem;
+  }
+  .contact__form {
+    display: grid;
+    gap: 1.4rem;
+    max-width: 40rem;
+  }
+  select.input {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-vermilion) 50%),
+      linear-gradient(135deg, var(--color-vermilion) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.3rem) 55%,
+      calc(100% - 0.95rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+    padding-right: 2.5rem;
+  }
+  .contact__submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .contact__fine {
+    flex: 1 1 16rem;
+    font: 400 0.84rem/1.5 var(--font-sans);
+    color: var(--color-ink-soft);
+  }
+  .contact__side {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+  }
+  .contact__side section {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .contact__side p {
+    line-height: 1.5;
+  }
+  .contact__email {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+  }
+  @media (min-width: 64rem) {
+    .contact {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .contact__form {
+      grid-column: 4 / span 5;
+    }
+    .contact__side {
+      grid-column: 10 / -1;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-contact]');
+  const to = form?.dataset.mailto;
+  if (form && to) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const subject = `${data.get('reason')} — from ${data.get('name')}`;
+      const body = `${data.get('message')}\n\n— ${data.get('name')} <${data.get('email')}>`;
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

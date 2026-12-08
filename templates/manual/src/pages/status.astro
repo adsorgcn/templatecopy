@@ -1,0 +1,196 @@
+---
+// Static status page. Edit src/content/status/systems.json for the current
+// state and add a file to src/content/incidents/ for each incident.
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { formatDate } from '../lib/manual';
+
+const DAY = 86_400_000;
+const WINDOW = 90;
+const now = new Date();
+const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+const start = today - (WINDOW - 1) * DAY;
+
+const systems = await getCollection('systems');
+const incidents = (await getCollection('incidents')).sort((a, b) => b.data.started.getTime() - a.data.started.getTime());
+const rendered = await Promise.all(incidents.map(async (i) => ({ i, Content: (await render(i)).Content })));
+
+const weight = { major: 3, minor: 2, maintenance: 1 } as const;
+const label = { major: 'Major incident', minor: 'Minor incident', maintenance: 'Maintenance' } as const;
+const stateLabel = { operational: 'Operational', degraded: 'Degraded', outage: 'Outage', maintenance: 'Maintenance' } as const;
+
+const rows = systems.map((s) => {
+  const mine = incidents.filter((i) => i.data.systems.includes(s.id));
+  const days = Array.from({ length: WINDOW }, (_, d) => {
+    const from = start + d * DAY;
+    const to = from + DAY;
+    const hits = mine.filter((i) => i.data.started.getTime() < to && (i.data.resolved?.getTime() ?? now.getTime()) > from);
+    const worst = hits.sort((a, b) => weight[b.data.impact] - weight[a.data.impact])[0];
+    return { date: new Date(from), impact: worst?.data.impact, title: worst?.data.title };
+  });
+  let lost = 0;
+  for (const i of mine) {
+    const a = Math.max(i.data.started.getTime(), start);
+    const b = Math.min(i.data.resolved?.getTime() ?? now.getTime(), now.getTime());
+    if (b > a) lost += (b - a) * (i.data.impact === 'major' ? 1 : i.data.impact === 'minor' ? 0.5 : 0);
+  }
+  const uptime = 100 - (lost / (now.getTime() - start)) * 100;
+  return { s, days, uptime };
+});
+const troubled = systems.filter((s) => s.data.state !== 'operational');
+const headline = troubled.length ? `${troubled.length} system${troubled.length > 1 ? 's' : ''} affected` : 'All systems operational';
+const duration = (a: Date, b?: Date) => {
+  if (!b) return 'ongoing';
+  const m = Math.round((b.getTime() - a.getTime()) / 60000);
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+};
+const time = (d: Date) => d.toISOString().slice(11, 16);
+const nameOf = (id: string) => systems.find((s) => s.id === id)?.data.name ?? id;
+---
+
+<Base
+  title="Status"
+  description={`Current state of every part of ${site.name}, 90 days of uptime per system, and a written record of each incident and maintenance window.`}
+  crumbs={[{ name: 'Status', href: '/status/' }]}
+>
+  <main id="main" tabindex="-1" class="status-wrap outline-none">
+    <header class="max-w-[46rem]">
+      <p class="label text-ink-3"><span class="text-cobalt">§ S</span> · Status</p>
+      <h1 class="page-title">
+        <span class:list={['big-dot', troubled.length && 'is-warn']} aria-hidden="true"></span>
+        {headline}
+      </h1>
+      <p class="page-lead">
+        State of the {site.name} service as of <time datetime={now.toISOString()}>{formatDate(now)}, {time(now)} UTC</time>.
+        This page is rebuilt every time we post an update. Subscribe to the <a href="/changelog/rss.xml" class="text-ink underline decoration-rule-2 underline-offset-4">changelog feed</a> for planned changes.
+      </p>
+    </header>
+
+    <section class="mt-14" aria-labelledby="systems-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-ink pb-3">
+        <h2 id="systems-title" class="label text-ink-3">Systems · last {WINDOW} days</h2>
+        <ul class="legend" aria-label="Legend">
+          <li><i class="bar"></i>No incident</li>
+          <li><i class="bar is-maintenance"></i>Maintenance</li>
+          <li><i class="bar is-minor"></i>Minor</li>
+          <li><i class="bar is-major"></i>Major</li>
+        </ul>
+      </div>
+      <ul>
+        {rows.map(({ s, days, uptime }) => (
+          <li class="sys">
+            <div class="sys-head">
+              <div>
+                <h3 class="sys-name">{s.data.name}</h3>
+                <p class="sys-desc">{s.data.description}</p>
+              </div>
+              <div class="sys-meta">
+                <span class:list={['label', s.data.state === 'operational' ? 'text-cobalt' : 'text-signal']}>{stateLabel[s.data.state]}</span>
+                <span class="addr text-small text-ink-2">{uptime.toFixed(3)}%</span>
+              </div>
+            </div>
+            <ol class="bars" aria-label={`${s.data.name}, daily history`}>
+              {days.map((d) => (
+                <li
+                  class:list={['bar', d.impact && `is-${d.impact}`]}
+                  data-tip={`${formatDate(d.date, 'short')} · ${d.impact ? label[d.impact] : 'No incident'}`}
+                >
+                  <span class="sr-only">{formatDate(d.date, 'short')}: {d.impact ? `${label[d.impact]}, ${d.title}` : 'no incident'}</span>
+                </li>
+              ))}
+            </ol>
+            <div class="bars-scale" aria-hidden="true"><span>{WINDOW} days ago</span><span>Today</span></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="mt-20 max-w-[58rem]" aria-labelledby="incidents-title">
+      <h2 id="incidents-title" class="label border-b border-ink pb-3 text-ink-3">Past incidents</h2>
+      {rendered.length === 0 && <p class="mt-6 text-ink-2">No incidents recorded.</p>}
+      <ol>
+        {rendered.map(({ i, Content }) => (
+          <li class="inc" id={i.id}>
+            <div class="inc-meta">
+              <time class="addr" datetime={i.data.started.toISOString()}>{formatDate(i.data.started, 'short')}</time>
+              <span class="addr text-ink-3">{time(i.data.started)}–{i.data.resolved ? time(i.data.resolved) : 'now'} UTC</span>
+            </div>
+            <div class="min-w-0">
+              <p class="flex flex-wrap items-center gap-2">
+                <span class:list={['tag', `tag-${i.data.impact}`]}>{label[i.data.impact]}</span>
+                <span class="text-small text-ink-3">{duration(i.data.started, i.data.resolved)} · {i.data.systems.map(nameOf).join(', ')}</span>
+              </p>
+              <h3 class="inc-title">{i.data.title}</h3>
+              <div class="prose is-log mt-3 text-[0.9375rem]"><Content /></div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .status-wrap { width: 100%; max-width: 95rem; margin-inline: auto; padding: 3.5rem 1rem 7rem; }
+  @media (min-width: 40rem) { .status-wrap { padding-inline: 1.5rem; } }
+  @media (min-width: 64rem) { .status-wrap { padding-inline: 2rem; padding-top: 5rem; } }
+  .page-title { display: flex; align-items: center; gap: 0.9rem; margin-top: 1rem; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); font-weight: 600; font-stretch: 88%; line-height: 1.05; letter-spacing: -0.035em; }
+  .big-dot { flex-shrink: 0; width: 0.32em; height: 0.32em; background: var(--color-cobalt); }
+  .big-dot.is-warn { background: var(--color-signal); transform: rotate(45deg); }
+  .page-lead { margin-top: 1.25rem; font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); max-width: 58ch; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.75rem; color: var(--color-ink-3); }
+  .legend li { display: flex; align-items: center; gap: 0.45rem; }
+  .legend .bar { display: inline-block; width: 4px; height: 12px; }
+
+  .sys { padding: 1.5rem 0 1.25rem; border-bottom: 1px solid var(--color-rule); }
+  .sys-head { display: flex; justify-content: space-between; gap: 1.5rem; align-items: flex-start; }
+  .sys-name { font-weight: 600; font-size: 1.0625rem; }
+  .sys-desc { margin-top: 0.15rem; font-size: 0.875rem; color: var(--color-ink-2); }
+  .sys-meta { display: grid; justify-items: end; gap: 0.25rem; flex-shrink: 0; }
+
+  .bars { display: flex; gap: 3px; height: 2.25rem; margin-top: 1rem; align-items: flex-end; }
+  .bar {
+    position: relative;
+    flex: 1 1 0;
+    height: 100%;
+    min-width: 1px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--color-ink) 22%, var(--color-paper));
+    transition: background-color 120ms;
+  }
+  .bar.is-minor { background: var(--color-signal); height: 70%; }
+  .bar.is-major { background: var(--color-signal); }
+  .bar.is-maintenance { background: repeating-linear-gradient(-45deg, var(--color-ink-3) 0 2px, transparent 2px 4px); height: 55%; }
+  .bars .bar:hover { background: var(--color-cobalt); }
+  .bars .bar:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 0.6rem);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.35rem 0.55rem;
+    border-radius: 4px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .bars .bar:nth-child(-n + 12):hover::after { left: 0; transform: none; }
+  .bars .bar:nth-last-child(-n + 12):hover::after { left: auto; right: 0; transform: none; }
+  .bars-scale { display: flex; justify-content: space-between; margin-top: 0.5rem; font-family: var(--font-mono); font-size: 0.625rem; color: var(--color-ink-3); }
+
+  .inc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: 1.75rem 0; border-bottom: 1px solid var(--color-rule); scroll-margin-top: 6rem; }
+  @media (min-width: 48rem) { .inc { grid-template-columns: 10rem minmax(0, 1fr); gap: 2rem; } }
+  .inc-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.75rem; }
+  @media (min-width: 48rem) { .inc-meta { flex-direction: column; } }
+  .inc-title { margin-top: 0.6rem; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.012em; }
+  .tag { font-family: var(--font-mono); font-size: 0.625rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.15rem 0.45rem; border-radius: 3px; border: 1px solid var(--color-rule-2); color: var(--color-ink-2); }
+  .tag-major, .tag-minor { border-color: var(--color-signal); color: var(--color-signal); }
+  .tag-minor { border-style: dashed; }
+  .is-log :global(h2::before), .is-log :global(h3::before) { display: none; }
+</style>

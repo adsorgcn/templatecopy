@@ -1,0 +1,24 @@
+---
+// The top of every inner page: breadcrumb, label, big title, short intro.
+// A patch of contour lines sits behind it, grown from the page title.
+import Eyebrow from './Eyebrow.astro';
+import { hill } from '../lib/terrain';
+
+interface Props { eyebrow?: string; num?: string; title: string; lead?: string; seed?: string; class?: string }
+const { eyebrow, num, title, lead, seed = title, class: cls = '' } = Astro.props;
+const h = hill(seed, { cx: 200, cy: 200, r: 184, rings: 9, wobble: 0.24, drift: 0.38, points: 40, decimals: 0 });
+---
+<header class:list={['relative isolate overflow-hidden', cls]}>
+  <svg class="pointer-events-none absolute -right-[12%] -top-[40%] -z-10 hidden aspect-square w-[42rem] opacity-60 md:block" viewBox="0 0 400 400" aria-hidden="true">
+    <g fill="none" stroke="var(--color-forest)">
+      {h.rings.map((d, i) => <path d={d} stroke-opacity={i % 3 === 0 ? 0.28 : 0.14} stroke-width={i % 3 === 0 ? 1.05 : 0.65} />)}
+    </g>
+  </svg>
+  <div class="wrap pt-10 pb-14 md:pt-14 md:pb-20">
+    <slot name="crumbs" />
+    {eyebrow && <Eyebrow num={num} class="mt-10 md:mt-14">{eyebrow}</Eyebrow>}
+    <h1 class="mt-5 max-w-[18ch] text-h1">{title}</h1>
+    {lead && <p class="mt-6 max-w-[42rem] text-lead text-moss">{lead}</p>}
+    <slot />
+  </div>
+</header>

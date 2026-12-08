@@ -1,0 +1,91 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+import { changelog, formatDate, isoDate, absolute } from '../../lib/manual';
+
+const entries = await Promise.all(
+  (await changelog()).map(async (e) => ({ e, Content: (await render(e)).Content })),
+);
+const schema = [
+  {
+    '@type': 'ItemList',
+    name: `${site.name} changelog`,
+    itemListElement: entries.map(({ e }, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: `v${e.data.version} — ${e.data.title}`,
+      url: absolute(`/changelog/#v${e.data.version}`),
+    })),
+  },
+];
+---
+
+<Base
+  title="Changelog"
+  description={`Every ${site.name} release in order: new features, improvements, fixes and deprecations, with dates and version numbers.`}
+  schema={schema}
+  crumbs={[{ name: 'Changelog', href: '/changelog/' }]}
+>
+  <main id="main" tabindex="-1" class="log-wrap outline-none">
+    <header class="log-head">
+      <p class="label text-ink-3"><span class="text-cobalt">§ C</span> · Changelog</p>
+      <h1 class="page-title">Changelog</h1>
+      <p class="page-lead">What changed in {site.name}, release by release. Breaking changes are always announced here at least 30 days ahead.</p>
+      <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-small">
+        <a href="/changelog/rss.xml" class="text-ink-2 underline decoration-rule-2 underline-offset-4 hover:text-ink">RSS feed</a>
+        <a href="/status/" class="text-ink-2 underline decoration-rule-2 underline-offset-4 hover:text-ink">Status</a>
+      </p>
+    </header>
+
+    <ol class="log">
+      {entries.map(({ e, Content }) => (
+        <li id={`v${e.data.version}`} class="entry">
+          <div class="entry-meta">
+            <time class="addr" datetime={isoDate(e.data.date)}>{formatDate(e.data.date)}</time>
+            <a href={`#v${e.data.version}`} class="addr entry-v">v{e.data.version}</a>
+          </div>
+          <div class="entry-body">
+            <ul class="flex flex-wrap gap-1.5" aria-label="Kinds of change">
+              {e.data.tags.map((t) => <li class:list={['tag', `tag-${t}`]}>{t}</li>)}
+            </ul>
+            <h2 class="entry-title">{e.data.title}</h2>
+            <p class="entry-summary">{e.data.summary}</p>
+            <div class="prose mt-5 is-log">
+              <Content />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Base>
+
+<style>
+  .log-wrap { width: 100%; max-width: 95rem; margin-inline: auto; padding: 3.5rem 1rem 7rem; }
+  @media (min-width: 40rem) { .log-wrap { padding-inline: 1.5rem; } }
+  @media (min-width: 64rem) { .log-wrap { padding-inline: 2rem; padding-top: 5rem; } }
+  .log-head { max-width: 46rem; }
+  @media (min-width: 64rem) { .log-head { margin-left: calc(14rem + 3rem); } }
+  .page-title { margin-top: 1rem; font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem); font-weight: 600; font-stretch: 88%; line-height: 1; letter-spacing: -0.035em; }
+  .page-lead { margin-top: 1.25rem; font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); max-width: 54ch; }
+  .log { margin-top: 4rem; border-top: 1px solid var(--color-ink); }
+  .entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 2.25rem 0 2.75rem; border-bottom: 1px solid var(--color-rule); scroll-margin-top: 6rem; }
+  @media (min-width: 64rem) {
+    .entry { grid-template-columns: 14rem minmax(0, 46rem); gap: 3rem; }
+    .entry-meta { position: sticky; top: 6.5rem; align-self: start; }
+  }
+  .entry-meta { display: flex; gap: 1rem; align-items: baseline; }
+  @media (min-width: 64rem) { .entry-meta { flex-direction: column; gap: 0.35rem; } }
+  .entry-meta time { font-size: 0.8125rem; color: var(--color-ink); }
+  .entry-v { font-size: 0.75rem; color: var(--color-cobalt); text-decoration: none; }
+  .entry-v:hover { text-decoration: underline; }
+  .entry:target .entry-title { color: var(--color-cobalt); }
+  .entry-title { margin-top: 1rem; font-size: 1.625rem; font-weight: 600; font-stretch: 92%; letter-spacing: -0.022em; line-height: 1.15; }
+  .entry-summary { margin-top: 0.6rem; font-size: 1.0625rem; color: var(--color-ink-2); line-height: 1.6; }
+  .tag { font-family: var(--font-mono); font-size: 0.625rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.15rem 0.45rem; border-radius: 3px; border: 1px solid var(--color-rule-2); color: var(--color-ink-2); }
+  .tag-new { border-color: var(--color-cobalt); color: var(--color-cobalt); }
+  .tag-deprecated { border-color: var(--color-signal); color: var(--color-signal); }
+  .tag-fixed { border-style: dashed; }
+  .is-log :global(h2::before), .is-log :global(h3::before) { display: none; }
+</style>

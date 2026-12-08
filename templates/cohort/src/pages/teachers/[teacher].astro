@@ -1,0 +1,84 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import TeacherPeak from '../../components/TeacherPeak.astro';
+import CourseCard from '../../components/CourseCard.astro';
+import { allCourses, allTeachers } from '../../lib/courses';
+import { longDate } from '../../lib/format';
+import { ext } from '../../lib/links';
+import { graph, breadcrumbs, person } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const teachers = await allTeachers();
+  return teachers.map((teacher) => ({ params: { teacher: teacher.id }, props: { teacher } }));
+}) satisfies GetStaticPaths;
+
+const teacher = Astro.props.teacher;
+const t = teacher.data;
+const { Content: Bio } = await render(teacher);
+const courses = (await allCourses()).filter((c) => c.data.teacher.id === teacher.id);
+const posts = (await getCollection('posts', (p) => !p.data.draft && p.data.author.id === teacher.id)).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const first = t.name.split(' ')[0];
+const jsonLd = graph(
+  breadcrumbs([{ name: 'Teachers', path: '/teachers/' }, { name: t.name, path: `/teachers/${teacher.id}/` }]),
+  { ...person({ ...t, slug: teacher.id }), description: t.short, homeLocation: { '@type': 'Place', name: t.location } },
+);
+---
+<Base title={`${t.name}, ${t.role}`} description={t.short} jsonLd={jsonLd}>
+  <section>
+    <div class="wrap grid-12 gap-y-12 pt-10 pb-20 md:pt-14 md:pb-28">
+      <div class="col-span-12">
+        <Breadcrumbs items={[{ name: 'Teachers', path: '/teachers/' }, { name: t.name }]} />
+      </div>
+      <div class="peak-host col-span-12 sm:col-span-8 lg:col-span-5">
+        <TeacherPeak seed={teacher.id} tone="forest" initials={t.name.split(' ').map((p) => p[0]).join('')} class="aspect-square rounded-[6px]" />
+      </div>
+      <div class="col-span-12 lg:col-span-6 lg:col-start-7 lg:pt-6">
+        <Eyebrow>{t.location}</Eyebrow>
+        <h1 class="mt-5 text-h1">{t.name}</h1>
+        <p class="mt-3 text-lead font-semibold">{t.role}</p>
+        <div class="prose prose-trail mt-8"><Bio /></div>
+        {t.links.length > 0 && (
+          <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+            {t.links.map((l) => <li><a href={l.href} class="trail-link font-semibold" {...ext(l.href)}>{l.label}</a></li>)}
+          </ul>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {courses.length > 0 && (
+    <section class="section-y bg-paper-deep" aria-labelledby="courses">
+      <div class="wrap">
+        <Eyebrow num="01">Courses</Eyebrow>
+        <h2 id="courses" class="mt-5 text-h2">Walk a route with {first}</h2>
+        <ul class="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {courses.map((c) => <li><CourseCard course={c} teacher={teacher} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="section-y" aria-labelledby="writing">
+      <div class="wrap">
+        <Eyebrow num="02">Journal</Eyebrow>
+        <h2 id="writing" class="mt-5 text-h2">Written by {first}</h2>
+        <ul class="mt-12 border-t rule">
+          {posts.map((p) => (
+            <li class="stretch grid-12 gap-y-2 border-b rule py-7">
+              <time datetime={p.data.pubDate.toISOString()} class="label col-span-12 pt-1.5 text-moss md:col-span-3">{longDate(p.data.pubDate)}</time>
+              <div class="col-span-12 md:col-span-8">
+                <h3 class="font-display text-h3"><a href={`/blog/${p.id}/`} class="stretch-link no-underline">{p.data.title}</a></h3>
+                <p class="mt-2 text-small text-moss">{p.data.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

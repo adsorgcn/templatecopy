@@ -1,0 +1,62 @@
+[
+  {
+    "id": "training",
+    "question": "Do you train models on our documents?",
+    "answer": "No. Your content is indexed so it can be searched and quoted back to the people allowed to see it. It is never used to train or fine-tune any model, ours or a provider's, and our model providers are contractually barred from keeping it.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "unknown",
+    "question": "What happens when there's no good answer?",
+    "answer": "Lampwright tells you it couldn't find support for an answer and lists the closest passages it did find. We would rather show you an honest gap than a confident guess. Gaps also feed the dark corners report, so someone can write the missing page.",
+    "on": ["home"]
+  },
+  {
+    "id": "setup",
+    "question": "How long does setup take?",
+    "answer": "Most teams connect their first source in under five minutes and ask a useful question the same afternoon. A large wiki or drive takes a few hours to index fully; answers improve as it fills in.",
+    "on": ["home"]
+  },
+  {
+    "id": "permissions",
+    "question": "Can people see answers from documents they can't open?",
+    "answer": "No. Every answer is built only from passages the person asking already has access to in the original tool. Permissions are checked at the moment the question is asked, so a change in the source applies immediately.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "sources",
+    "question": "Which tools can it read?",
+    "answer": "Wikis, ticket trackers, team chat, email, shared drives, spreadsheets, code repositories, help desks and meeting transcripts. Anything else can push content in through the API or webhooks.",
+    "on": ["home"]
+  },
+  {
+    "id": "seats",
+    "question": "What counts as a seat?",
+    "answer": "Anyone who asks questions. People who only receive answers in a shared chat channel, or customers using the help desk sidebar, don't need a seat.",
+    "on": ["pricing"]
+  },
+  {
+    "id": "trial",
+    "question": "How does the Lamp trial work?",
+    "answer": "You get every Lamp feature for 14 days. We don't ask for a card to start. At the end you choose a plan or drop back to Candle, and nothing you connected is deleted.",
+    "on": ["pricing"]
+  },
+  {
+    "id": "switch",
+    "question": "Can I switch between monthly and annual billing?",
+    "answer": "Yes, from the billing page at any time. Moving to annual applies the discount straight away and credits what's left of your current month. Moving to monthly takes effect at your next renewal.",
+    "on": ["pricing"]
+  },
+  {
+    "id": "discounts",
+    "question": "Do you offer discounts for nonprofits and schools?",
+    "answer": "Registered nonprofits and accredited schools get 50% off Lamp. Write to us from your organisation's address and we'll set it up.",
+    "on": ["pricing"]
+  },
+  {
+    "id": "cancel",
+    "question": "Can we cancel at any time?",
+    "answer": "Yes. Monthly plans stop at the end of the current period. Annual plans can be refunded in full within 30 days, and pro rata after that, as described in the refund policy.",
+    "on": ["home", "pricing"]
+  }
+]

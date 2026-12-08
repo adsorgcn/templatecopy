@@ -1,0 +1,537 @@
+---
+/**
+ * THE SCOPE — the signature of this template.
+ *
+ * Every tool is a blip: bearing = category sector, distance = price band,
+ * size = signal score. Sponsored tools are hollow squares.
+ *
+ *   mode="live"    home page: rotating sweep, blips flare as it passes, readout panel
+ *   mode="filter"  directory: same, plus click a sector to filter (see scripts/directory.ts)
+ *   mode="static"  tool and category pages: no motion, one tool or sector highlighted
+ */
+import type { CategoryEntry, Tool } from '../lib/data';
+import { sectorLabel } from '../lib/data';
+import { BAND_EDGES, R, annulusPath, polar, wedgePath } from '../lib/scope';
+import { PRICE_BANDS, PRICE_LABEL } from '../lib/taxonomy';
+
+interface Props {
+  tools: Tool[];
+  categories: CategoryEntry[];
+  id: string;
+  label: string;
+  mode?: 'live' | 'filter' | 'static';
+  focusTool?: string;
+  focusSector?: number;
+  readout?: boolean;
+  class?: string;
+}
+
+const {
+  tools,
+  categories,
+  id,
+  label,
+  mode = 'live',
+  focusTool,
+  focusSector,
+  readout = mode !== 'static',
+  class: className = '',
+} = Astro.props;
+
+const compact = mode !== 'live';
+const isStatic = mode === 'static';
+const fontNum = compact ? 23 : 16;
+const fontSector = compact ? 29 : 20;
+const fontRing = compact ? 19 : 13;
+const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
+const trail = Array.from({ length: 26 }, (_, i) => i);
+
+/** Text that follows the rim and is never upside down. */
+const onRim = (a: number, r: number) =>
+  a > 90 && a < 270 ? `rotate(${a + 180}) translate(0 ${r})` : `rotate(${a}) translate(0 ${-r})`;
+
+const sizeOf = (signal: number) => +(6 + (Math.max(0, signal - 50) / 50) * 9).toFixed(1);
+const baseOf = (signal: number) => +(0.38 + (Math.max(0, signal - 50) / 50) * 0.42).toFixed(2);
+
+const blips = [...tools].sort((a, b) => a.bearing - b.bearing);
+const focus = focusTool ? tools.find((t) => t.id === focusTool) : undefined;
+const litSector = focusSector ?? focus?.category.data.order;
+const focusXY = focus ? polar(focus.bearing, focus.dist * R) : undefined;
+---
+
+<div class:list={['scope', `scope-${mode}`, className, { 'has-focus': litSector !== undefined }]} data-scope data-mode={mode} id={id}>
+  <svg
+    class="scope-svg"
+    viewBox="-470 -470 940 940"
+    role={isStatic ? undefined : 'group'}
+    aria-label={isStatic ? undefined : label}
+    aria-hidden={isStatic ? 'true' : undefined}
+  >
+    <!-- bezel: ticks every 5°, bearings and sector names on the paper -->
+    <g class="sc-bezel">
+      {ticks.map((t) => {
+        const len = t % 45 === 0 ? 26 : t % 15 === 0 ? 16 : 9;
+        const [x1, y1] = polar(t, R + 6);
+        const [x2, y2] = polar(t, R + 6 + len);
+        return <line class:list={['sc-tick', { major: t % 45 === 0 }]} x1={x1} y1={y1} x2={x2} y2={y2} />;
+      })}
+      {categories.map((c) => (
+        <text class="sc-num" transform={onRim(c.data.order * 45, R + 50)} font-size={fontNum}>
+          {String(c.data.order * 45).padStart(3, '0')}
+        </text>
+      ))}
+      {categories.map((c) => (
+        <text
+          class:list={['sc-sector', { 'is-lit': litSector === c.data.order }]}
+          data-sector-label={c.data.order}
+          transform={onRim(c.data.order * 45 + 22.5, R + 46)}
+          font-size={fontSector}
+        >
+          {sectorLabel(c)}
+        </text>
+      ))}
+    </g>
+
+    <circle class="sc-disc" r={R}></circle>
+
+    <!-- grid: price-band rings and sector spokes -->
+    <g class="sc-grid">
+      {BAND_EDGES.slice(1).map((e) => <circle class="sc-ring" r={e * R}></circle>)}
+      {categories.map((c) => {
+        const [x, y] = polar(c.data.order * 45, R);
+        return <line class="sc-spoke" x1="0" y1="0" x2={x} y2={y} />;
+      })}
+    </g>
+
+    <!-- price bands, highlighted from the directory's price filter -->
+    <g class="sc-bands">
+      {PRICE_BANDS.map((_, i) => (
+        <path class="sc-band" data-band={i + 1} d={annulusPath(BAND_EDGES[i] * R, BAND_EDGES[i + 1] * R)} fill-rule="evenodd" />
+      ))}
+    </g>
+
+    <!-- sectors: clickable in filter mode -->
+    <g class="sc-sectors">
+      {categories.map((c) => (
+        <path
+          class:list={['sc-wedge', { 'is-on': litSector === c.data.order }]}
+          data-sector={c.data.order}
+          data-sector-id={c.id}
+          d={wedgePath(c.data.order * 45, c.data.order * 45 + 45, 0, R)}
+        >
+          {mode === 'filter' && <title>Filter by {c.data.name}</title>}
+        </path>
+      ))}
+    </g>
+
+    <g class="sc-ringlabels" aria-hidden="true">
+      {PRICE_BANDS.map((band, i) => (
+        <text y={-((BAND_EDGES[i] + BAND_EDGES[i + 1]) / 2) * R} font-size={fontRing}>
+          {PRICE_LABEL[band].replace('Free trial', 'Trial')}
+        </text>
+      ))}
+    </g>
+
+    <!-- the sweep: a leading edge and a fading trail -->
+    {!isStatic && (
+      <g class="sc-sweep" transform="rotate(315)">
+        {trail.map((i) => (
+          <path class="sc-trail" d={wedgePath(-(i + 1) * 2, 0, 0, R)} />
+        ))}
+        <line class="sc-edge" x1="0" y1="0" x2="0" y2={-R} />
+      </g>
+    )}
+
+    <!-- blips -->
+    <g class="sc-blips">
+      {blips.map((t, i) => {
+        const [x, y] = polar(t.bearing, t.dist * R);
+        const s = sizeOf(t.signal);
+        const sq = t.data.sponsored;
+        return (
+          <a
+            class:list={['blip', { 'is-sq': sq, 'is-focus': focus?.id === t.id, 'in-sector': isStatic && !focus && litSector === t.category.data.order }]}
+            href={t.href}
+            tabindex={!isStatic && i === 0 ? 0 : -1}
+            aria-label={`${t.data.name}: ${t.category.data.name}, ${PRICE_LABEL[t.data.pricing]}, signal ${t.signal}${sq ? ', sponsored' : ''}`}
+            style={`--base:${baseOf(t.signal)}`}
+            data-id={t.id}
+            data-brg={t.bearing}
+            data-sector={t.category.data.order}
+            data-ring={t.ring}
+            data-name={t.data.name}
+            data-cat={t.category.data.name}
+            data-price={PRICE_LABEL[t.data.pricing]}
+            data-signal={t.signal}
+            data-line={t.data.tagline}
+            data-sponsored={sq ? '1' : undefined}
+            data-at={`translate(${x} ${y})`}
+          >
+            <g transform={`translate(${x} ${y})`}>
+              <circle class="blip-hit" r="24" />
+              {sq ? (
+                <>
+                  <rect class="blip-echo" x={-s} y={-s} width={s * 2} height={s * 2} />
+                  <rect class="blip-core" x={-s} y={-s} width={s * 2} height={s * 2} />
+                </>
+              ) : (
+                <>
+                  <circle class="blip-echo" r={s} />
+                  <circle class="blip-core" r={s} />
+                </>
+              )}
+            </g>
+          </a>
+        );
+      })}
+    </g>
+
+    <!-- lock-on brackets around the selected blip -->
+    <g
+      class:list={['sc-lock', { 'is-on': Boolean(focusXY) }]}
+      transform={focusXY ? `translate(${focusXY[0]} ${focusXY[1]})` : 'translate(0 0)'}
+      data-lock
+    >
+      <path d="M-30 -16v-14h14M16 -30h14v14M30 16v14h-14M-16 30h-14v-14"></path>
+    </g>
+
+    <circle class="sc-hub" r="5"></circle>
+  </svg>
+
+  {isStatic && <p class="sr-only">{label}</p>}
+
+  {readout && (
+    <div class="readout" data-readout>
+      <p class="ro-coords t-mono" data-r-meta>{tools.length} contacts · Bearing = category · Range = price</p>
+      <div class="ro-body">
+        <p class="ro-name" data-r-name>Point at a blip</p>
+        <p class="ro-line" data-r-line>Hover, tap or tab onto any dot to read the tool behind it.</p>
+      </div>
+      <a class="link-arrow ro-link" href="/tools/" data-r-link hidden={mode === 'filter'}>
+        <span data-r-link-label>Open the directory</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  )}
+
+  {mode === 'live' && (
+    <ul class="legend t-mono" aria-label="Legend">
+      <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5"></circle></svg>Listed tool</li>
+      <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><rect x="-5" y="-5" width="10" height="10" class="sq"></rect></svg>Sponsored</li>
+      <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle r="2.5"></circle><circle r="6" class="ring"></circle></svg>Size = signal</li>
+    </ul>
+  )}
+</div>
+
+<script>
+  import '../scripts/scope';
+</script>
+
+<style>
+  .scope {
+    position: relative;
+  }
+  .scope-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* bezel */
+  .sc-tick {
+    stroke: var(--color-ink);
+    stroke-width: 1.4;
+    opacity: 0.55;
+  }
+  .sc-tick.major {
+    stroke-width: 2.6;
+    opacity: 1;
+  }
+  .sc-num,
+  .sc-sector {
+    fill: var(--color-ink);
+    font-family: var(--font-mono);
+    text-anchor: middle;
+    dominant-baseline: central;
+    letter-spacing: 0.04em;
+  }
+  .sc-num {
+    opacity: 0.6;
+  }
+  .sc-sector {
+    text-transform: uppercase;
+    font-weight: 560;
+    transition: fill 0.2s;
+  }
+
+  /* disc and grid */
+  .sc-disc {
+    fill: var(--color-ink);
+  }
+  .sc-ring {
+    fill: none;
+    stroke: var(--color-signal);
+    stroke-opacity: 0.24;
+    stroke-width: 1.5;
+  }
+  .sc-spoke {
+    stroke: var(--color-signal);
+    stroke-opacity: 0.16;
+    stroke-width: 1.5;
+    stroke-dasharray: 3 7;
+  }
+  .sc-hub {
+    fill: var(--color-signal);
+  }
+  .sc-band {
+    fill: var(--color-signal);
+    fill-opacity: 0;
+    transition: fill-opacity 0.25s;
+    pointer-events: none;
+  }
+  .sc-wedge {
+    fill: var(--color-signal);
+    fill-opacity: 0;
+    transition: fill-opacity 0.25s;
+  }
+  .sc-wedge.is-on {
+    fill-opacity: 0.13;
+  }
+  .scope-filter .sc-wedge {
+    cursor: pointer;
+  }
+  .scope-filter .sc-wedge:hover {
+    fill-opacity: 0.08;
+  }
+  .scope-filter .sc-wedge.is-on:hover {
+    fill-opacity: 0.18;
+  }
+  .scope[data-hot-band='1'] .sc-band[data-band='1'],
+  .scope[data-hot-band='2'] .sc-band[data-band='2'],
+  .scope[data-hot-band='3'] .sc-band[data-band='3'],
+  .scope[data-hot-band='4'] .sc-band[data-band='4'],
+  .sc-band.is-on {
+    fill-opacity: 0.1;
+  }
+  .scope-filter .sc-band.is-on {
+    fill-opacity: 0.055;
+  }
+  .sc-ringlabels text {
+    fill: var(--color-signal);
+    fill-opacity: 0.85;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-anchor: middle;
+    dominant-baseline: central;
+    paint-order: stroke;
+    stroke: var(--color-ink);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  /* sweep */
+  .sc-sweep {
+    pointer-events: none;
+  }
+  /* nested wedges, all starting at the leading edge: they stack into a smooth fade */
+  .sc-trail {
+    fill: var(--color-signal);
+    fill-opacity: 0.017;
+  }
+  .sc-edge {
+    stroke: var(--color-signal);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  /* blips */
+  .blip {
+    cursor: pointer;
+    outline: none;
+  }
+  .blip-hit {
+    fill: transparent;
+  }
+  .blip-core,
+  .blip-echo {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .blip-core {
+    fill: var(--color-signal);
+    opacity: var(--base, 0.6);
+    transition:
+      opacity 0.3s,
+      transform 0.3s var(--ease-out-snap);
+  }
+  .blip.is-sq .blip-core {
+    fill: none;
+    stroke: var(--color-signal);
+    stroke-width: 3;
+  }
+  .blip-echo {
+    fill: none;
+    stroke: var(--color-signal);
+    stroke-width: 2;
+    opacity: 0;
+  }
+  .blip:hover .blip-core,
+  .blip:focus-visible .blip-core,
+  .blip.is-sel .blip-core {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  .blip:focus-visible .blip-hit {
+    stroke: var(--color-paper);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+  }
+  .blip.is-out {
+    pointer-events: none;
+  }
+  .blip.is-out .blip-core {
+    opacity: 0.1;
+    transform: scale(0.7);
+  }
+
+  .sc-lock {
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      transform 0.35s var(--ease-out-snap);
+  }
+  .sc-lock.is-on {
+    opacity: 1;
+  }
+  .sc-lock path {
+    fill: none;
+    stroke: var(--color-paper);
+    stroke-width: 3;
+  }
+
+  /* static scope: everything dim except the focus */
+  .scope-static .blip {
+    pointer-events: none;
+  }
+  .scope-static.has-focus .blip-core {
+    opacity: 0.28;
+  }
+  .scope-static .blip.in-sector .blip-core {
+    opacity: 1;
+  }
+  .scope-static .blip.is-focus .blip-core {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  .scope-static .sc-sector.is-lit {
+    font-weight: 760;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scope-static .blip.is-focus .blip-echo {
+      animation: focus-echo 2.6s var(--ease-out-snap) infinite;
+    }
+  }
+  @keyframes focus-echo {
+    0% {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(3.4);
+    }
+  }
+
+  /* readout and legend */
+  .scope {
+    container-type: inline-size;
+  }
+  .readout {
+    display: grid;
+    gap: 0.6rem 1.5rem;
+    margin-top: 1.1rem;
+    padding: 0.9rem 1rem 1rem;
+    border: 1.5px solid var(--color-ink);
+    background: color-mix(in srgb, var(--color-paper) 70%, white);
+    box-shadow: 5px 5px 0 var(--color-ink);
+  }
+  .ro-coords {
+    font-size: 0.64rem;
+    color: var(--color-ink-soft);
+  }
+  .ro-name {
+    font-stretch: 118%;
+    font-weight: 760;
+    font-size: var(--step-2);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  .ro-line {
+    margin-top: 0.3rem;
+    color: var(--color-ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    min-height: 2.9em;
+  }
+  .ro-link {
+    justify-self: start;
+    align-self: end;
+  }
+  /* small scopes: larger lettering so the rim stays readable on phones */
+  @container (max-width: 30rem) {
+    .sc-num {
+      font-size: 27px;
+    }
+    .sc-sector {
+      font-size: 34px;
+    }
+    .sc-ringlabels text {
+      font-size: 23px;
+    }
+  }
+  @container (min-width: 34rem) {
+    .readout {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .ro-coords {
+      grid-column: 1 / -1;
+    }
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    margin-top: 1.1rem;
+    font-size: 0.62rem;
+    color: var(--color-ink-soft);
+  }
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .legend svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .legend circle,
+  .legend rect {
+    fill: var(--color-ink);
+  }
+  .legend .sq {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 2;
+  }
+  .legend .ring {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1.2;
+  }
+</style>

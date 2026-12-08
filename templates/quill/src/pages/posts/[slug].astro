@@ -1,0 +1,344 @@
+---
+/**
+ * One essay. Content comes from src/content/posts/<slug>.md.
+ * Margin notes come from ordinary Markdown footnotes; the two in-text ad
+ * positions are placed automatically and stay empty until ads are configured.
+ */
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import CoverPlate from '../../components/CoverPlate.astro';
+import Bookplate from '../../components/Bookplate.astro';
+import Ruler from '../../components/Ruler.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Shelf from '../../components/Shelf.astro';
+import AuthorCard from '../../components/AuthorCard.astro';
+import PostCard from '../../components/PostCard.astro';
+import Mark from '../../components/Mark.astro';
+import { site } from '../../site.config';
+import { allPosts, directory, readingMinutes, formatDate, relatedTo, isoDate, type Post } from '../../lib/content';
+import { article, breadcrumbs } from '../../lib/schema';
+import { AD_BREAK } from '../../lib/margins.mjs';
+
+export const getStaticPaths = (async () => {
+  const posts = await allPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+  posts: Post[];
+}
+const { post, posts } = Astro.props;
+const { data } = post;
+const dir = await directory();
+const author = dir.author(data.author.id)!;
+const topic = dir.topic(data.topic.id)!;
+const minutes = readingMinutes(post.body);
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+type Heading = { depth: number; slug: string; text: string };
+const headings = ((post.rendered?.metadata?.headings ?? []) as Heading[])
+  .filter((h) => h.depth === 2)
+  .map((h) => ({ slug: h.slug, text: h.text }));
+const parts = (post.rendered?.html ?? '').split(AD_BREAK);
+const adNames = ['articleFirst', 'articleSecond'] as const;
+const related = relatedTo(post, posts, 3);
+const byAuthor = posts.filter((p) => p.data.author.id === author.id).length;
+const path = `/posts/${post.id}/`;
+const memberPlan = site.membership.plans.find((p) => p.featured) ?? site.membership.plans[1];
+---
+
+<Base
+  title={data.title}
+  description={data.dek}
+  type="article"
+  published={data.published}
+  modified={data.updated}
+  authorName={author.data.name}
+  section={topic.data.name}
+  jsonLd={[
+    article({
+      path,
+      title: data.title,
+      description: data.dek,
+      published: data.published,
+      modified: data.updated,
+      authorName: author.data.name,
+      authorPath: `/authors/${author.id}/`,
+      section: topic.data.name,
+      words,
+    }),
+    breadcrumbs([
+      { name: 'Essays', path: '/posts/' },
+      { name: topic.data.name, path: `/topics/${topic.id}/` },
+      { name: data.title, path },
+    ]),
+  ]}
+>
+  <article class="essay">
+    <header class="frame essay__head">
+      <nav class="essay__crumbs label" aria-label="Breadcrumb">
+        <a href="/posts/">Essays</a>
+        <span aria-hidden="true">/</span>
+        <a class="label--pencil" href={`/topics/${topic.id}/`}>{topic.data.name}</a>
+      </nav>
+      <h1 class="headline essay__title">{data.title}</h1>
+      <p class="dek essay__dek">{data.dek}</p>
+      <div class="essay__byline">
+        <a class="essay__byplate" href={`/authors/${author.id}/`} tabindex="-1" aria-hidden="true">
+          <Bookplate name={author.data.name} seed={author.id} pattern={author.data.plate} size="sm" />
+        </a>
+        <p class="meta">
+          <span>By <a class="ink-link essay__author" href={`/authors/${author.id}/`}>{author.data.name}</a></span>
+          <time datetime={isoDate(data.published)}>{formatDate(data.published)}</time>
+          <span>{minutes} min read</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="frame essay__plate">
+      <CoverPlate
+        seed={post.id}
+        style={data.plate.style}
+        glyph={data.plate.glyph}
+        caption={data.plate.caption}
+        ratio="21 / 9"
+        showCaption
+        transitionName={`plate-${post.id}`}
+      />
+    </div>
+
+    <div class="frame">
+      <div class="essay__grid">
+        <aside class="essay__ruler">
+          <Ruler headings={headings} minutes={minutes} />
+        </aside>
+
+        <div class="essay__main">
+          <Ruler headings={headings} minutes={minutes} variant="inline" />
+
+          <div
+            id="essay-top"
+            class="prose prose--essay prose--margins"
+            data-essay-body
+            data-slug={post.id}
+            data-title={data.title}
+          >
+            {
+              parts.map((html, i) => (
+                <>
+                  <Fragment set:html={html} />
+                  {i < parts.length - 1 && i < adNames.length && <AdSlot slot={adNames[i]} format="in-article" />}
+                </>
+              ))
+            }
+          </div>
+
+          <footer class="essay__end">
+            <p class="essay__fin">
+              <span class="essay__fin-mark" aria-hidden="true"></span>
+              <span>
+                Filed under <a class="ink-link" href={`/topics/${topic.id}/`}>{topic.data.name}</a>
+                {data.updated && <> · revised <time datetime={isoDate(data.updated)}>{formatDate(data.updated)}</time></>}
+              </span>
+            </p>
+
+            <Shelf items={data.shelf} />
+
+            <AuthorCard author={author} essays={byAuthor} />
+
+            <section class="essay__member" aria-labelledby="keep-lit">
+              <Mark name="circle" size="3.2rem" class="essay__member-mark" />
+              <div>
+                <h2 id="keep-lit" class="essay__member-title">This essay was paid for by readers.</h2>
+                <p>
+                  {site.name} has no investors and very few ads. Members keep it that way, get the ad-free edition and vote on
+                  what we commission next.
+                </p>
+              </div>
+              <a class="btn btn--pencil" href="/membership/">
+                Become a {memberPlan?.name.toLowerCase() ?? 'member'} <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </section>
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="frame related" aria-labelledby="related-title">
+          <div class="folio">
+            <header class="folio__margin">
+              <p class="label">Read next</p>
+              <h2 id="related-title" class="folio__title">
+                From the same <em class="hand-em">margins</em>
+              </h2>
+            </header>
+            <div class="folio__body related__grid">
+              {related.map((p) => (
+                <PostCard post={p} authorName={dir.author(p.data.author.id)?.data.name} topicName={dir.topic(p.data.topic.id)?.data.name} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .essay__head {
+    display: grid;
+    justify-items: start;
+    gap: 1.2rem;
+    padding-top: clamp(2.5rem, 7vw, 6rem);
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .essay__crumbs {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .essay__crumbs a:hover {
+    color: var(--color-vermilion);
+  }
+  .essay__title {
+    max-width: 17ch;
+    font-size: var(--step-5);
+  }
+  .essay__dek {
+    max-width: 38rem;
+  }
+  .essay__byline {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.4rem;
+  }
+  .essay__byplate {
+    flex: none;
+  }
+  .essay__byline .meta {
+    min-width: 0;
+  }
+  @media (max-width: 47.99rem) {
+    /* a taller crop of the plate on phones */
+    .essay__plate :global(.plate svg),
+    .essay__plate :global(.plate::after) {
+      aspect-ratio: 3 / 2;
+    }
+  }
+  .essay__author {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .essay__plate {
+    margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  }
+  .essay__main {
+    min-width: 0;
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+  .essay__ruler {
+    display: none;
+  }
+  .essay__end {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+  .essay__fin {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font: 500 0.9rem/1.4 var(--font-sans);
+    color: var(--color-ink-soft);
+  }
+  .essay__fin-mark {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--color-vermilion);
+    flex: none;
+  }
+  .essay__member {
+    position: relative;
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
+    padding: 2rem 1.75rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .essay__member :global(.essay__member-mark) {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    color: var(--color-vermilion-night);
+  }
+  .essay__member-title {
+    max-width: 22ch;
+    margin-bottom: 0.6rem;
+    font-size: var(--step-3);
+    font-weight: 380;
+  }
+  .essay__member p {
+    max-width: 34rem;
+    color: var(--color-mist);
+  }
+  .essay__member .btn--pencil:hover {
+    --btn-ink: var(--color-paper);
+    background-image: linear-gradient(var(--color-paper), var(--color-paper));
+    color: var(--color-ink);
+    border-color: var(--color-paper);
+  }
+  .related {
+    margin-top: var(--section);
+  }
+  .related__grid {
+    display: grid;
+    gap: 3rem var(--col-gap);
+  }
+  @media (min-width: 48rem) {
+    .related__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .related__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .essay__head {
+      padding-left: calc(25% + var(--col-gap) * 0.25);
+    }
+  }
+  @media (min-width: 75rem) {
+    .essay__grid {
+      --ruler-w: 12rem;
+      --g: 3rem;
+      --note-w: 15rem;
+      display: grid;
+      grid-template-columns: var(--ruler-w) minmax(0, var(--measure)) var(--note-w);
+      column-gap: var(--g);
+      justify-content: center;
+    }
+    .essay__ruler {
+      display: block;
+    }
+    .essay__main {
+      grid-column: 2;
+      margin: 0;
+    }
+  }
+  @media (min-width: 90rem) {
+    .essay__grid {
+      --ruler-w: 14rem;
+      --g: 3.5rem;
+      --note-w: 16.5rem;
+    }
+  }
+</style>
+
+<script>
+  import '../../scripts/margin-notes';
+  import '../../scripts/pencil';
+</script>

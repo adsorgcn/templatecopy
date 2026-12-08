@@ -1,0 +1,129 @@
+---
+// The glaze library: every glaze as a test tile, with what it does and which
+// pieces come in it. On wide screens a bowl is re-dipped as you scroll.
+import Base from '../layouts/Base.astro';
+import PotArt from '../components/PotArt.astro';
+import ThrowLine from '../components/ThrowLine.astro';
+import { drawTile, glazeVars } from '../lib/pottery';
+import { getProducts, getGlazes, productUrl } from '../lib/shop';
+import { itemList } from '../lib/schema';
+
+const [products, glazeMap] = await Promise.all([getProducts(), getGlazes()]);
+const glazes = [...glazeMap.values()];
+const first = glazes[0];
+---
+
+<Base
+  title="The glaze library"
+  description="Every glaze we mix in the studio, shown as a test tile: how it looks, how it behaves in the kiln and which pieces you can buy in it."
+  crumbs={[{ name: 'Glazes', path: '/glazes/' }]}
+  schema={[itemList('Glaze library', '/glazes/', glazes.map((g) => ({ name: g.data.name, path: `/glazes/#${g.id}` })))]}
+>
+  <section class="wrap pt-10 pb-12 md:pt-16 md:pb-20">
+    <div class="grid12 items-end gap-y-6">
+      <div class="col-span-12 lg:col-span-8">
+        <p class="eyebrow text-terracotta">The glaze library · {glazes.length} glazes</p>
+        <h1 class="display mt-4 text-4xl">Every glaze starts as a <em>tile</em> on a nail.</h1>
+      </div>
+      <p class="lede col-span-12 lg:col-span-3 lg:col-start-10">
+        We mix all six from raw minerals and test each new batch on a tile before a single pot is dipped. Scroll the list and the bowl is dipped in each one.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap grid12 pb-28">
+    <div class="hidden lg:col-span-5 lg:block">
+      <div class="sticky top-[calc(var(--header-h)+2rem)]">
+        <div class="stage">
+          <PotArt id="lib-pot" form="bowl" glaze={first.data} uid="lib" seed="library" label="A bowl dipped in the glaze you are reading about" />
+        </div>
+        <p class="mt-4 text-sm text-umber" aria-live="polite">Shown on an Everyday Bowl in <strong class="text-espresso" data-lib-name>{first.data.name}</strong></p>
+      </div>
+    </div>
+
+    <ol class="col-span-12 lg:col-span-6 lg:col-start-7">
+      {
+        glazes.map((g, i) => {
+          const pieces = products.filter((p) => p.data.glazes.some((r) => r.id === g.id));
+          return (
+            <li id={g.id} class="glaze-entry" data-glaze-section data-glaze={JSON.stringify({ id: g.id, name: g.data.name, color: g.data.color, edge: g.data.edge, inside: g.data.inside })}>
+              <ThrowLine class="mb-8" />
+              <div class="grid grid-cols-[5.5rem_1fr] gap-6 sm:grid-cols-[7.5rem_1fr] sm:gap-10">
+                <div class="tile-hang" style={glazeVars(g.data, 'buff')}>
+                  <Fragment set:html={drawTile(`lib-${i}`, g.data.code, g.id)} />
+                </div>
+                <div>
+                  <p class="eyebrow text-umber">
+                    {g.data.code} · {g.data.surface} · cone 6
+                  </p>
+                  <h2 class="display mt-3 text-3xl">{g.data.name}</h2>
+                  <p class="mt-5 text-lg leading-snug">{g.data.note}</p>
+                  <p class="mt-4 text-umber">{g.data.behaviour}</p>
+                  <p class="eyebrow mt-8 mb-3 text-umber">Comes on {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'}</p>
+                  <ul class="flex flex-wrap gap-1.5">
+                    {pieces.map((p) => (
+                      <li>
+                        <a href={`${productUrl(p)}?glaze=${g.id}`} class="piece-link">
+                          {p.data.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </section>
+</Base>
+
+<script>
+  import { dip, type GlazeData } from '../scripts/dip';
+  const scope = document.getElementById('lib-pot');
+  const name = document.querySelector('[data-lib-name]');
+  const sections = document.querySelectorAll<HTMLElement>('[data-glaze-section]');
+  if (scope && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const g: GlazeData = JSON.parse((e.target as HTMLElement).dataset.glaze || '{}');
+          dip(scope, g);
+          if (name) name.textContent = g.name;
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>
+
+<style>
+  .glaze-entry {
+    padding-bottom: clamp(3.5rem, 8vw, 6rem);
+    scroll-margin-top: calc(var(--header-h) + 2rem);
+  }
+  .tile-hang :global(.tile-art) {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 10px rgb(42 29 21 / 0.18));
+  }
+  .piece-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgb(42 29 21 / 0.22);
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .piece-link:hover {
+    background: var(--color-espresso);
+    color: var(--color-bisque);
+    box-shadow: none;
+  }
+</style>

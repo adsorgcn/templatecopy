@@ -1,0 +1,112 @@
+---
+// The firing schedule as a chart. The line draws itself when scrolled into view.
+interface Props {
+  class?: string;
+}
+const { class: cls = '' } = Astro.props;
+// [hour, °C] for a cone 6 glaze firing in our gas kiln
+const pts: [number, number][] = [
+  [0, 20], [1.5, 120], [3.5, 330], [6, 600], [7.6, 820], [9, 950], [9.8, 975], [11, 1170], [11.5, 1240],
+  [11.75, 1240], [12.6, 1120], [14, 960], [16.5, 720], [19, 540], [23, 340], [28, 170], [34, 60],
+];
+const W = 1000, H = 430, L = 64, R = 24, T = 36, B = 52;
+const x = (h: number) => L + (h / 34) * (W - L - R);
+const y = (c: number) => T + (1 - c / 1300) * (H - T - B);
+const P = pts.map(([h, c]) => [x(h), y(c)] as const);
+let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+for (let i = 0; i < P.length - 1; i++) {
+  const p0 = P[i - 1] ?? P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] ?? P[i + 1];
+  const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+  const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+  d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+}
+const area = `${d}L${x(34).toFixed(1)} ${y(0).toFixed(1)}L${x(0).toFixed(1)} ${y(0).toFixed(1)}Z`;
+const notes = [
+  { h: 6, c: 600, text: '573 °C · quartz shifts', dx: 14, dy: 26 },
+  { h: 9, c: 950, text: 'Body reduction', dx: -150, dy: -14 },
+  { h: 11.6, c: 1240, text: 'Cone 6 · 1240 °C · held 15 min', dx: 16, dy: -12 },
+  { h: 34, c: 60, text: 'Unload at 60 °C', dx: 0, dy: -24, end: true },
+];
+---
+
+<figure class:list={['kiln', cls]} data-reveal>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="kiln-cap" class="w-full h-auto">
+    <defs>
+      <linearGradient id="kiln-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#d08a62" stop-opacity=".32"></stop>
+        <stop offset="1" stop-color="#d08a62" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+    {
+      [0, 400, 800, 1200].map((c) => (
+        <g>
+          <path d={`M${L} ${y(c)}H${W - R}`} stroke="currentColor" stroke-opacity=".14" stroke-width="1" />
+          <text x={L - 12} y={y(c) + 4} text-anchor="end" class="kiln-label">{c}°</text>
+        </g>
+      ))
+    }
+    {
+      [0, 6, 12, 18, 24, 30].map((h) => (
+        <text x={x(h)} y={H - B + 26} text-anchor="middle" class="kiln-label">{h}h</text>
+      ))
+    }
+    <path d={area} fill="url(#kiln-fill)" class="kiln-area"></path>
+    <path d={d} fill="none" stroke="#d08a62" stroke-width="2.5" stroke-linecap="round" pathLength="1" class="kiln-line"></path>
+    {
+      notes.map((n) => (
+        <g class="kiln-note">
+          <circle cx={x(n.h)} cy={y(n.c)} r="4.5" fill="#f2ece3" />
+          <text x={x(n.h) + n.dx} y={y(n.c) + n.dy} text-anchor={'end' in n ? 'end' : 'start'} class="kiln-text">{n.text}</text>
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption id="kiln-cap" class="mt-4 text-sm text-oat">
+    Firing No. 31, logged every fifteen minutes: about twelve hours up to 1240 °C and a day to cool, before a single piece can be unloaded.
+  </figcaption>
+</figure>
+
+<style>
+  .kiln {
+    color: var(--color-bisque);
+  }
+  .kiln-label {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    fill: var(--color-oat);
+    font-variant-numeric: tabular-nums;
+  }
+  .kiln-text {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--color-bisque);
+  }
+  .kiln-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.2, 1) 0.2s;
+  }
+  .kiln-area,
+  .kiln-note {
+    transition: opacity 1s ease 2s;
+  }
+  /* hidden only once the scroll observer is running (see site.ts) */
+  :global(.io) .kiln:not(:global(.is-in)) .kiln-line {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+  :global(.io) .kiln:not(:global(.is-in)) .kiln-area,
+  :global(.io) .kiln:not(:global(.is-in)) .kiln-note {
+    opacity: 0;
+    transition: none;
+  }
+  @media (max-width: 40rem) {
+    .kiln-text {
+      font-size: 22px;
+    }
+    .kiln-label {
+      font-size: 20px;
+    }
+  }
+</style>

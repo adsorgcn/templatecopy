@@ -1,0 +1,52 @@
+---
+/**
+ * Page shell: <head>, header, footer and the small site-wide script.
+ * Every page wraps its content in <Base title="…" description="…">.
+ */
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/martian-mono/wght.css';
+import '../styles/global.css';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import Seo, { type SeoProps } from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../site.config';
+
+type Props = SeoProps;
+const props = Astro.props;
+const adsClient: string = site.ads.adsenseClient;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <Seo {...props} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} field notes`} href="/rss.xml" />
+    <meta name="theme-color" content="#f1efe8" />
+    <meta name="generator" content={Astro.generator} />
+    {
+      adsClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

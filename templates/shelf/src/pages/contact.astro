@@ -1,0 +1,100 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ThrowLine from '../components/ThrowLine.astro';
+import { site } from '../site.config';
+import { webPage } from '../lib/schema';
+
+const page = (await getEntry('pages', 'contact'))!;
+const { Content } = await render(page);
+const endpoint = site.formEndpoint.trim();
+const topics = ['An order', 'A breakage', 'A restaurant or café set', 'Visiting the studio', 'Something else'];
+---
+
+<Base
+  title="Contact the studio"
+  description={page.data.summary}
+  crumbs={[{ name: 'Contact', path: '/contact/' }]}
+  schema={[webPage('ContactPage', 'Contact', page.data.summary, '/contact/')]}
+>
+  <section class="wrap pt-10 pb-12 md:pt-16 md:pb-16">
+    <p class="eyebrow text-terracotta">Contact</p>
+    <h1 class="display mt-4 max-w-4xl text-4xl">Write to the people who made it.</h1>
+  </section>
+
+  <section class="wrap grid12 gap-y-14 pb-28">
+    <div class="col-span-12 lg:col-span-4">
+      <ThrowLine class="mb-8" />
+      <div class="prose-ink !text-base">
+        <Content />
+      </div>
+      <dl class="mt-10 grid gap-5 text-sm">
+        <div>
+          <dt class="eyebrow text-umber">Email</dt>
+          <dd class="mt-1"><a href={`mailto:${site.email}`} class="link text-base">{site.email}</a></dd>
+        </div>
+        {
+          site.address && (
+            <div>
+              <dt class="eyebrow text-umber">Studio</dt>
+              <dd class="mt-1">{site.address}</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt class="eyebrow text-umber">Opening</dt>
+          <dd class="mt-1">{site.studioHours}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+      <form class="contact grid gap-6 bg-clay p-6 md:p-10" action={endpoint || `mailto:${site.email}`} method={endpoint ? 'post' : 'get'} data-contact data-mailto={endpoint ? undefined : site.email}>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div class="field">
+            <label for="c-name">Your name</label>
+            <input id="c-name" name="name" class="input" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="c-email">Email</label>
+            <input id="c-email" name="email" type="email" class="input" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="c-topic">What is it about?</label>
+          <select id="c-topic" name="topic" class="input">
+            {topics.map((t) => <option>{t}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-order">Order number <span class="font-normal text-umber">(if you have one)</span></label>
+          <input id="c-order" name="order" class="input" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="c-msg">Message</label>
+          <textarea id="c-msg" name="message" class="input" required></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <p class="max-w-sm text-xs text-umber">
+            {endpoint ? 'We reply within one working day.' : 'Sending opens your email app with the message filled in.'} See our <a href="/privacy/" class="link">privacy policy</a>.
+          </p>
+          <button type="submit" class="btn btn-accent">Send message <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Without a form endpoint, turn the form into a tidy email instead.
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  if (form?.dataset.mailto) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const subject = `${d.get('topic')}${d.get('order') ? ` · order ${d.get('order')}` : ''}`;
+      const body = `${d.get('message')}\n\n${d.get('name')}\n${d.get('email')}`;
+      window.location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

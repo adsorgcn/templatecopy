@@ -1,0 +1,437 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Scope from '../../components/Scope.astro';
+import ToolRow from '../../components/ToolRow.astro';
+import SectorGlyph from '../../components/SectorGlyph.astro';
+import RingGlyph from '../../components/RingGlyph.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { getCategories, getTools, tagLabel } from '../../lib/data';
+import { PRICE_BANDS, PRICE_HINT, PRICE_LABEL } from '../../lib/taxonomy';
+
+const [tools, categories] = await Promise.all([getTools(), getCategories()]);
+
+// Sponsored tools are pinned first in the default order, then by signal.
+const ordered = [...tools].sort((a, b) => Number(b.data.sponsored) - Number(a.data.sponsored) || b.signal - a.signal);
+
+const tagCounts = new Map<string, number>();
+for (const t of tools) for (const tag of t.data.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+const filterTags = [...tagCounts.entries()]
+  .filter(([, n]) => n >= 2)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+const title = 'The AI tools directory';
+const description = `All ${tools.length} AI tools Sweepline has tested, filterable by sector, price band and tag, with signal scores from thirty-day reviews.`;
+const crumbs = [{ name: 'Directory', href: '/tools/' }];
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: `${site.url}/tools/`,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: tools.length,
+      itemListElement: tools.map((t, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: `${site.url}${t.href}`,
+        name: t.data.name,
+      })),
+    },
+  },
+];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker={`000°–360° · Full sweep · ${tools.length} tools`}
+    title="The directory"
+    lede="Every tool we have tested, plotted by sector and price. Filter with the panel, search as you type, or click a sector on the scope."
+  />
+
+  <div class="wrap dir" data-directory>
+    <aside class="dir-rail" aria-label="Scope view">
+      <details class="rail" open data-rail>
+        <summary class="t-mono rail-sum">
+          <span>Scope view</span>
+          <span class="rail-hint" aria-hidden="true">+</span>
+        </summary>
+        <Scope
+          id="scope-dir"
+          tools={tools}
+          categories={categories}
+          mode="filter"
+          label="Scope of the directory. Arrow keys move between tools; dimmed tools are filtered out."
+        />
+        <p class="t-mono rail-note">Click a sector to filter it. Hover a price band to find its ring.</p>
+      </details>
+    </aside>
+
+    <div class="dir-main">
+      <div class="dir-search" role="search">
+        <label for="dir-q" class="sr-only">Search tools</label>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.6"></path></svg>
+        <input
+          id="dir-q"
+          type="search"
+          placeholder="Search tools, tasks, tags"
+          autocomplete="off"
+          spellcheck="false"
+          data-search-primary
+        />
+        <kbd class="kbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="filters">
+        <fieldset class="fset">
+          <legend class="t-mono">Sector</legend>
+          <div class="fchips">
+            {categories.map((c) => (
+              <label class="fchip">
+                <input class="sr-only" type="checkbox" name="cat" value={c.id} data-order={c.data.order} />
+                <SectorGlyph order={c.data.order} />
+                <span>{c.data.name}</span>
+                <span class="fc-n t-num">{tools.filter((t) => t.category.id === c.id).length}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="fset">
+          <legend class="t-mono">Price band</legend>
+          <div class="fchips">
+            {PRICE_BANDS.map((band, i) => (
+              <label class="fchip" title={PRICE_HINT[band]} data-band-chip={i + 1}>
+                <input class="sr-only" type="checkbox" name="price" value={band} data-band={i + 1} />
+                <RingGlyph band={band} />
+                <span>{PRICE_LABEL[band]}</span>
+                <span class="fc-n t-num">{tools.filter((t) => t.data.pricing === band).length}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <details class="fset ftags" data-tags>
+          <summary class="t-mono">Tags <span class="t-soft">({filterTags.length})</span></summary>
+          <div class="fchips">
+            {filterTags.map(([tag, n]) => (
+              <label class="fchip">
+                <input class="sr-only" type="checkbox" name="tag" value={tag} />
+                <span>{tagLabel(tag)}</span>
+                <span class="fc-n t-num">{n}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+      </div>
+
+      <div class="dir-status">
+        <p class="t-mono" aria-live="polite">
+          <span class="count t-num" data-count>{tools.length}</span> of {tools.length} tools in view
+        </p>
+        <div class="dir-sort">
+          <button class="btn btn-ghost btn-sm" type="button" data-clear hidden>Clear filters</button>
+          <label class="t-mono" for="dir-sort">Sort</label>
+          <select id="dir-sort" class="sort-select" data-sort>
+            <option value="signal">Signal, high to low</option>
+            <option value="new">Newest first</option>
+            <option value="name">Alphabetical</option>
+          </select>
+        </div>
+      </div>
+
+      <ul class="rows" data-results>
+        {ordered.map((t) => <ToolRow tool={t} heading="h2" filterable />)}
+      </ul>
+
+      <div class="empty" data-empty hidden>
+        <svg viewBox="-60 -60 120 120" aria-hidden="true">
+          <circle r="56" fill="var(--color-ink)"></circle>
+          <circle r="36" fill="none" stroke="var(--color-signal)" stroke-opacity="0.3"></circle>
+          <circle r="18" fill="none" stroke="var(--color-signal)" stroke-opacity="0.3"></circle>
+          <path d="M0 0V-56" stroke="var(--color-signal)" stroke-width="2"></path>
+        </svg>
+        <div>
+          <p class="t-h3">No contacts on this bearing.</p>
+          <p class="t-soft">Nothing matches every filter. Loosen one, or tell us about a tool we should test.</p>
+          <p class="empty-actions">
+            <button class="btn btn-ink btn-sm" type="button" data-clear>Clear filters</button>
+            <a class="btn btn-ghost btn-sm" href="/submit/">Suggest a tool</a>
+          </p>
+        </div>
+      </div>
+
+      <AdSlot name="directory" class="dir-ad" />
+
+      <p class="t-mono dir-foot">
+        Sponsored tools are pinned first and marked. Their scores are calculated like everyone else's —
+        <a class="link-u" href="/blog/how-sweepline-makes-money/">how we make money</a>.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/directory';
+</script>
+
+<style>
+  .dir {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .dir {
+      grid-template-columns: minmax(18rem, 4fr) minmax(0, 8fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+    .dir-rail {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+    .rail .rail-sum {
+      display: none;
+    }
+    .rail :global(.scope) {
+      padding-top: 1.25rem;
+    }
+  }
+  .rail {
+    border-top: 2px solid var(--color-ink);
+  }
+  .rail-sum {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 0.8rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .rail-sum::-webkit-details-marker {
+    display: none;
+  }
+  .rail[open] .rail-hint {
+    transform: rotate(45deg);
+  }
+  .rail-hint {
+    font-size: 1rem;
+    transition: transform 0.2s;
+  }
+  .rail :global(.scope) {
+    max-width: 30rem;
+    margin-inline: auto;
+    padding-top: 0.5rem;
+  }
+  .rail-note {
+    margin-top: 1rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+
+  .dir-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .dir-search svg {
+    position: absolute;
+    left: 1.1rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    pointer-events: none;
+  }
+  .dir-search input {
+    width: 100%;
+    height: 4rem;
+    padding: 0 3.5rem 0 3.25rem;
+    background: color-mix(in srgb, var(--color-paper) 55%, white);
+    border: 1.5px solid var(--color-ink);
+    font-size: var(--step-1);
+    font-stretch: 108%;
+  }
+  .dir-search input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--color-signal);
+  }
+  .dir-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .dir-search .kbd {
+    position: absolute;
+    right: 1.1rem;
+    pointer-events: none;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+    margin-top: 1.5rem;
+  }
+  .fset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .fset legend,
+  .ftags summary {
+    font-size: 0.62rem;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.6rem;
+  }
+  .ftags summary {
+    cursor: pointer;
+    width: fit-content;
+    list-style: none;
+  }
+  .ftags summary::-webkit-details-marker {
+    display: none;
+  }
+  .ftags summary::before {
+    content: '+';
+    display: inline-block;
+    width: 1rem;
+    transition: transform 0.2s;
+  }
+  .ftags[open] summary::before {
+    transform: rotate(45deg);
+  }
+  .ftags summary:hover {
+    color: var(--color-ink);
+  }
+  .fchips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  /* phones: each filter group is one swipeable row */
+  @media (max-width: 39.99rem) {
+    .fchips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--margin));
+      padding-inline: var(--margin);
+      padding-bottom: 2px;
+    }
+    .fchips::-webkit-scrollbar {
+      display: none;
+    }
+    .fchip {
+      flex: none;
+    }
+  }
+  .fchip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--rule-strong);
+    font-size: 0.84rem;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  .fchip :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .fchip:hover {
+    border-color: var(--color-ink);
+  }
+  .fchip:has(input:checked) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+  .fchip:has(input:checked) .fc-n {
+    background: var(--color-signal);
+    color: var(--color-ink);
+  }
+  .fchip:has(input:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--color-signal);
+  }
+  .fc-n {
+    font-size: 0.62rem;
+    padding: 0.1rem 0.3rem;
+    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  }
+
+  .dir-status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.75rem;
+    padding-block: 0.9rem;
+    border-top: 2px solid var(--color-ink);
+  }
+  .count {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .dir-sort {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .dir-sort label {
+    font-size: 0.62rem;
+  }
+  .sort-select {
+    appearance: none;
+    height: 2.25rem;
+    padding: 0 2rem 0 0.75rem;
+    border: 1px solid var(--rule-strong);
+    background:
+      linear-gradient(45deg, transparent 50%, var(--color-ink) 50%) calc(100% - 0.95rem) 52% / 0.32rem 0.32rem no-repeat,
+      linear-gradient(135deg, var(--color-ink) 50%, transparent 50%) calc(100% - 0.63rem) 52% / 0.32rem 0.32rem no-repeat;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .rows {
+    border-top: 1px solid var(--rule);
+  }
+
+  .empty {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .empty svg {
+    width: 5rem;
+  }
+  .empty .t-soft {
+    margin-top: 0.4rem;
+  }
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .dir-ad {
+    margin-top: 2rem;
+  }
+  .dir-foot {
+    margin-top: 2rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+    max-width: 40rem;
+    line-height: 1.7;
+  }
+</style>

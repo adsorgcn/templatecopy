@@ -1,0 +1,116 @@
+[
+  {
+    "name": "radar",
+    "title": "Radar",
+    "kind": {
+      "en": "AI tools directory",
+      "zh": "AI 工具导航目录站"
+    },
+    "earns": {
+      "en": "Affiliate commissions, paid listings and featured spots, ad placements, AdSense",
+      "zh": "联盟佣金、付费收录和置顶、卖广告位、谷歌广告"
+    },
+    "signature": {
+      "en": "The whole directory is drawn as a radar screen. Each tool is a blip placed by category, price and score, and the radar itself is the filter.",
+      "zh": "整个目录画成一块雷达屏，光点按分类、价格、评分排开，雷达本身就是筛选器"
+    },
+    "demo": "https://radar.templatecopy.com/",
+    "path": "templates/radar",
+    "version": "1.0.0"
+  },
+  {
+    "name": "lumen",
+    "title": "Lumen",
+    "kind": {
+      "en": "AI SaaS product site, dark",
+      "zh": "AI SaaS 产品官网（深色）"
+    },
+    "earns": {
+      "en": "Subscriptions",
+      "zh": "卖订阅"
+    },
+    "signature": {
+      "en": "Visitors ask a question right in the hero. The answer streams in, and every citation number throws a beam of light onto the exact line it quotes in the source.",
+      "zh": "首屏可以直接提问，答案逐句流出，每个引用编号打出一束光，照亮来源里对应的那一行"
+    },
+    "demo": "https://lumen.templatecopy.com/",
+    "path": "templates/lumen",
+    "version": "1.0.0"
+  },
+  {
+    "name": "quill",
+    "title": "Quill",
+    "kind": {
+      "en": "Blog, newsletter and magazine",
+      "zh": "博客、Newsletter、杂志"
+    },
+    "earns": {
+      "en": "AdSense, affiliate picks, paid membership",
+      "zh": "谷歌广告、联盟推荐、付费会员"
+    },
+    "signature": {
+      "en": "Readers select any passage to underline it and write a note in the margin. Their notes collect into a commonplace book of their own.",
+      "zh": "读者选中文字就能划线、写页边笔记，汇总成自己的摘抄本"
+    },
+    "demo": "https://quill.templatecopy.com/",
+    "path": "templates/quill",
+    "version": "1.0.0"
+  },
+  {
+    "name": "cohort",
+    "title": "Cohort",
+    "kind": {
+      "en": "Online courses and cohort bootcamps",
+      "zh": "网课、训练营"
+    },
+    "earns": {
+      "en": "Course sales and memberships",
+      "zh": "卖课、卖会员"
+    },
+    "signature": {
+      "en": "Drag a slider to the hours you can give each week, and the page works out the day you finish.",
+      "zh": "拖动「每周能给几小时」，页面算出你哪天学完"
+    },
+    "demo": "https://cohort.templatecopy.com/",
+    "path": "templates/cohort",
+    "version": "1.0.0"
+  },
+  {
+    "name": "manual",
+    "title": "Manual",
+    "kind": {
+      "en": "Product docs and tutorial knowledge base",
+      "zh": "产品文档、教程知识库"
+    },
+    "earns": {
+      "en": "Docs that sell your own tool or SaaS, tutorial sites with affiliate links",
+      "zh": "给自己的工具做文档、教程站接联盟"
+    },
+    "signature": {
+      "en": "Every paragraph has an exact address you can cite, Ctrl+K searches the whole site, and every page also ships as Markdown for AI to read.",
+      "zh": "每一段都有精确地址可以引用，Ctrl+K 全站搜索，每篇同时输出给 AI 读的 Markdown"
+    },
+    "demo": "https://manual.templatecopy.com/",
+    "path": "templates/manual",
+    "version": "1.0.0"
+  },
+  {
+    "name": "shelf",
+    "title": "Shelf",
+    "kind": {
+      "en": "Brand storefront for physical goods",
+      "zh": "品牌独立站，卖实物"
+    },
+    "earns": {
+      "en": "Product sales",
+      "zh": "卖货"
+    },
+    "signature": {
+      "en": "Tap a glaze swatch and the piece is dipped again, the new color running from rim to foot. A slide-out cart keeps the basket.",
+      "zh": "点一块釉色，器物从口沿往下重新上釉；侧滑购物车"
+    },
+    "demo": "https://shelf.templatecopy.com/",
+    "path": "templates/shelf",
+    "version": "1.0.0"
+  }
+]

@@ -1,0 +1,116 @@
+---
+import ChopMark from './ChopMark.astro';
+import Newsletter from './Newsletter.astro';
+import { site } from '../site.config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <section class="wrap pt-20 pb-16 md:pt-28" aria-labelledby="notes-title">
+    <div class="grid12 gap-y-10">
+      <div class="col-span-12 lg:col-span-6">
+        <p class="eyebrow text-ember">Firing notes</p>
+        <h2 id="notes-title" class="display mt-4 text-2xl text-bisque">One email when a firing opens. <em>Nothing else.</em></h2>
+      </div>
+      <div class="col-span-12 self-end lg:col-span-5 lg:col-start-8">
+        <Newsletter dark />
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="footer-rule" aria-hidden="true"></div>
+    <div class="grid12 gap-y-12 py-14">
+      <div class="col-span-12 md:col-span-4">
+        <a href="/" class="inline-flex items-center gap-3 text-bisque">
+          <ChopMark size={40} class="text-ember" />
+          <span class="sr-only">{site.name}, home</span>
+        </a>
+        <p class="mt-5 max-w-xs text-sm text-oat">{site.tagline} {site.address && <span class="block mt-3">{site.address}</span>}<span class="mt-1 block">{site.studioHours}</span></p>
+        <p class="mt-4 text-sm">
+          <a href={`mailto:${site.email}`} class="wave text-bisque">{site.email}</a>
+        </p>
+      </div>
+      {
+        site.footer.map((col) => (
+          <nav class="col-span-6 sm:col-span-3 md:col-span-2" aria-label={col.title}>
+            <p class="eyebrow mb-4 text-ember">{col.title}</p>
+            <ul class="space-y-2.5 text-sm">
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href} class="wave text-oat hover:text-bisque">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="dipped" aria-hidden="true">
+    <span class="dipped-raw">{site.name}</span>
+    <span class="dipped-glaze">{site.name}</span>
+  </div>
+
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-bisque/15 py-6 text-xs text-oat">
+    <p>© {year} {site.legalName}. Every piece is made by hand and varies a little.</p>
+    <ul class="flex flex-wrap gap-x-5 gap-y-2">
+      {
+        site.social.map((s) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noopener noreferrer me" class="wave hover:text-bisque">
+              {s.label}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    background: var(--color-espresso);
+    color: var(--color-bisque);
+    overflow: hidden;
+  }
+  .footer-rule {
+    height: 1px;
+    background: rgb(242 236 227 / 0.16);
+  }
+  /* the shop name, dipped: glaze above a wavy line, raw clay below */
+  .dipped {
+    position: relative;
+    display: grid;
+    padding-inline: var(--margin);
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 19.5vw, 26rem);
+    line-height: 0.8;
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    margin-bottom: -0.1em;
+  }
+  .dipped span {
+    grid-area: 1 / 1;
+  }
+  .dipped-raw {
+    color: #5a4436;
+  }
+  .dipped-glaze {
+    color: var(--color-ember);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1000V58C960 61 930 55 890 59S820 66 790 60 730 57 690 61 640 74 625 62 590 57 540 60 470 58 420 62 380 76 362 63 320 57 270 60 200 56 150 61 90 58 40 62 0 59Z'/%3E%3C/svg%3E")
+      0 0 / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1000V58C960 61 930 55 890 59S820 66 790 60 730 57 690 61 640 74 625 62 590 57 540 60 470 58 420 62 380 76 362 63 320 57 270 60 200 56 150 61 90 58 40 62 0 59Z'/%3E%3C/svg%3E")
+      0 0 / 100% 100% no-repeat;
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+/** The Sweepline mark: a small scope with one blip. Sweeps once on hover. */
+interface Props {
+  size?: number;
+}
+const { size = 30 } = Astro.props;
+---
+
+<svg class="brandmark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+  <circle cx="16" cy="16" r="15" fill="var(--color-ink)"></circle>
+  <circle cx="16" cy="16" r="9.5" fill="none" stroke="var(--color-signal)" stroke-opacity="0.35"></circle>
+  <circle cx="16" cy="16" r="4.5" fill="none" stroke="var(--color-signal)" stroke-opacity="0.35"></circle>
+  <g class="bm-sweep">
+    <path d="M16 16V1.5a14.5 14.5 0 0 1 10.25 4.25z" fill="var(--color-signal)" fill-opacity="0.35"></path>
+    <path d="M16 16V1.5" stroke="var(--color-signal)" stroke-width="1.6"></path>
+  </g>
+  <circle cx="22.6" cy="9.8" r="2.3" fill="var(--color-signal)"></circle>
+</svg>
+
+<style>
+  .bm-sweep {
+    transform-origin: 16px 16px;
+    transform: rotate(18deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:hover) > .brandmark .bm-sweep,
+    :global(a:focus-visible) > .brandmark .bm-sweep {
+      animation: bm-turn 1.1s cubic-bezier(0.4, 0.1, 0.2, 1);
+    }
+  }
+  @keyframes bm-turn {
+    from {
+      transform: rotate(18deg);
+    }
+    to {
+      transform: rotate(378deg);
+    }
+  }
+</style>

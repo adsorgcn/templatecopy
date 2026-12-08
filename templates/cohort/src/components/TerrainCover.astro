@@ -1,0 +1,34 @@
+---
+// Cover art for journal posts: a patch of terrain with a dashed footpath
+// crossing it, generated from the post's slug.
+import { hill, rng, smoothPath } from '../lib/terrain';
+
+interface Props { seed: string; class?: string; dark?: boolean }
+const { seed, class: cls = '', dark = false } = Astro.props;
+const rand = rng(seed);
+// three hills spread across the frame so their contours do not collide
+const hills = [0, 1, 2].map((i) =>
+  hill(`${seed}-${i}`, { cx: 90 + i * 230 + (rand() - 0.5) * 60, cy: 90 + rand() * 220, r: 86 + rand() * 40, rings: 7 + Math.floor(rand() * 4), wobble: 0.28, drift: 0.38, points: 30, decimals: 0 }),
+);
+const route = smoothPath([
+  [-20, 280 + rand() * 100],
+  [160, 200 + rand() * 120],
+  [330, 180 + rand() * 120],
+  [480, 100 + rand() * 120],
+  [660, 20 + rand() * 120],
+]);
+const ink = dark ? 'var(--color-mist)' : 'var(--color-forest)';
+---
+<div class:list={['relative overflow-hidden', dark ? 'bg-forest' : 'bg-paper-deep', cls]}>
+  <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 h-full w-full" aria-hidden="true">
+    <g fill="none" stroke={ink}>
+      {hills.map((h) => h.rings.map((d, i) => <path d={d} stroke-opacity={i % 3 === 0 ? 0.55 : 0.28} stroke-width={i % 3 === 0 ? 1.4 : 0.8} />))}
+    </g>
+    <path d={route} fill="none" stroke="var(--color-coral)" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" />
+    {hills.map((h) => {
+      const [x, y] = h.summit.map(Math.round);
+      return <path d={`M${x - 9} ${y + 7}L${x} ${y - 9}L${x + 9} ${y + 7}Z`} fill={ink} />;
+    })}
+  </svg>
+  <slot />
+</div>

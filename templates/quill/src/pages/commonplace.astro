@@ -1,0 +1,215 @@
+---
+/**
+ * The reader's commonplace book: every passage they underlined with the
+ * pencil, gathered from this browser's storage. Nothing is sent anywhere.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Mark from '../components/Mark.astro';
+import { site } from '../site.config';
+import { allPosts } from '../lib/content';
+
+const posts = await allPosts();
+const firstEssay = posts[0];
+---
+
+<Base
+  title="Your commonplace book"
+  description={`Every passage you have underlined on ${site.name}, kept in your own browser. Copy it out as Markdown whenever you like.`}
+  noindex
+>
+  <PageHead
+    label="Your commonplace book"
+    title="Everything you"
+    accent="underlined."
+    intro="Select a passage in any essay to underline it or write a note beside it. Your marks gather here. They live only in this browser — we never see them, and clearing your browser data clears them."
+  />
+
+  <div class="frame folio" data-commonplace data-site={site.name}>
+    <header class="folio__margin">
+      <p class="label label--pencil" data-cp-count>Your pencil</p>
+      <div class="cp-actions" data-cp-actions hidden>
+        <button class="btn btn--small btn--solid" type="button" data-cp-copy>Copy as Markdown</button>
+        <button class="btn btn--small" type="button" data-cp-download>Download .md</button>
+        <button class="cp-clear" type="button" data-cp-clear>Erase everything</button>
+      </div>
+    </header>
+
+    <div class="folio__body">
+      <div class="cp-empty" data-cp-empty>
+        <Mark name="caret" size="3rem" class="cp-empty__mark" />
+        <p class="cp-empty__title">Nothing underlined yet.</p>
+        <p>
+          Open an essay, select a sentence that stops you, and press <strong>Underline</strong>. It will be waiting here, with a link back
+          to the exact spot.
+        </p>
+        {
+          firstEssay && (
+            <a class="more-link" href={`/posts/${firstEssay.id}/`}>
+              <span>Start with “{firstEssay.data.title}”</span>
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          )
+        }
+      </div>
+      <div class="cp-list" data-cp-list></div>
+      <noscript><p class="dek">The commonplace book needs JavaScript, because your marks are stored in your own browser.</p></noscript>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .cp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+  .cp-clear {
+    padding: 0.5rem 0;
+    background: none;
+    border: 0;
+    font: 500 0.85rem/1 var(--font-sans);
+    color: var(--color-vermilion);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .cp-empty {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    max-width: 34rem;
+  }
+  .cp-empty :global(.cp-empty__mark) {
+    color: var(--color-vermilion);
+  }
+  .cp-empty__title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+  }
+  .cp-list :global(.cp-entry) {
+    padding-block: 1.75rem 2rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .cp-list :global(.cp-entry:first-child) {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .cp-list :global(.cp-entry h2) {
+    font-size: var(--step-3);
+    font-weight: 400;
+    margin-bottom: 1.2rem;
+  }
+  .cp-list :global(.cp-entry h2 a:hover) {
+    color: var(--color-vermilion);
+  }
+  .cp-list :global(.cp-quote) {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1.4rem;
+    padding-left: 1.2rem;
+    border-left: 2px solid var(--color-vermilion);
+  }
+  .cp-list :global(.cp-quote blockquote) {
+    margin: 0;
+    font-size: var(--step-2);
+    line-height: 1.4;
+  }
+  .cp-list :global(.cp-note) {
+    font-style: italic;
+    color: var(--color-vermilion);
+  }
+  .cp-list :global(.cp-meta) {
+    font: 500 0.8rem/1.3 var(--font-sans);
+    color: var(--color-ink-soft);
+  }
+  .cp-list :global(.cp-meta a) {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
+
+<script>
+  import { readBook, writeBook, countMarks, toMarkdown } from '../scripts/pencil-store';
+
+  const root = document.querySelector<HTMLElement>('[data-commonplace]');
+  if (root) {
+    const list = root.querySelector<HTMLElement>('[data-cp-list]')!;
+    const empty = root.querySelector<HTMLElement>('[data-cp-empty]')!;
+    const actions = root.querySelector<HTMLElement>('[data-cp-actions]')!;
+    const count = root.querySelector<HTMLElement>('[data-cp-count]')!;
+    const siteName = root.dataset.site ?? '';
+    const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    };
+
+    const draw = () => {
+      const book = readBook();
+      const total = countMarks(book);
+      list.replaceChildren();
+      empty.hidden = total > 0;
+      actions.hidden = total === 0;
+      count.textContent = total ? `${total} ${total === 1 ? 'passage' : 'passages'}` : 'Your pencil';
+      const entries = Object.values(book)
+        .filter((e) => e.marks.length)
+        .sort((a, b) => Math.max(...b.marks.map((m) => m.t)) - Math.max(...a.marks.map((m) => m.t)));
+      for (const entry of entries) {
+        const section = el('section', 'cp-entry');
+        const h2 = el('h2');
+        const link = el('a', undefined, entry.title);
+        link.href = entry.url;
+        h2.append(link);
+        section.append(h2);
+        for (const mark of [...entry.marks].sort((a, b) => a.b - b.b || a.s - b.s)) {
+          const fig = el('figure', 'cp-quote');
+          fig.append(el('blockquote', undefined, mark.q.replace(/\s+/g, ' ').trim()));
+          if (mark.n) fig.append(el('figcaption', 'cp-note', mark.n));
+          const meta = el('p', 'cp-meta', `Underlined ${dateFmt.format(mark.t)} · `);
+          const back = el('a', undefined, 'back to the passage');
+          back.href = `${entry.url}#m-${mark.id}`;
+          meta.append(back);
+          fig.append(meta);
+          section.append(fig);
+        }
+        list.append(section);
+      }
+    };
+
+    const markdown = () => toMarkdown(readBook(), siteName, location.origin);
+
+    root.querySelector('[data-cp-copy]')?.addEventListener('click', async (event) => {
+      const button = event.currentTarget as HTMLButtonElement;
+      try {
+        await navigator.clipboard.writeText(markdown());
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed — use Download';
+      }
+      window.setTimeout(() => (button.textContent = 'Copy as Markdown'), 2200);
+    });
+    root.querySelector('[data-cp-download]')?.addEventListener('click', () => {
+      const blob = new Blob([markdown()], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'commonplace-book.md';
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    root.querySelector('[data-cp-clear]')?.addEventListener('click', () => {
+      if (!window.confirm('Erase every underline and note on this site? This cannot be undone.')) return;
+      writeBook({});
+      draw();
+    });
+
+    draw();
+    window.addEventListener('storage', draw);
+  }
+</script>

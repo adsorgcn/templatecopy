@@ -1,0 +1,446 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import IndexRuler from '../components/IndexRuler.astro';
+import CodeTabs from '../components/CodeTabs.astro';
+import { site } from '../site.config';
+import { manual, reference, changelog, formatDate, isoDate, isExternal, statusText } from '../lib/manual';
+
+const { chapters, flat } = await manual();
+const { flat: endpoints } = await reference();
+const changes = (await changelog()).slice(0, 3);
+const systems = await getCollection('systems');
+const troubled = systems.filter((s) => s.data.state !== 'operational');
+
+const all = [...flat, ...endpoints];
+const picks = site.home.quickstart
+  .map((id) => all.find((x) => x.entry.id === id))
+  .filter((x): x is (typeof all)[number] => Boolean(x));
+const example = await getEntry('api', site.home.example);
+const exampleRef = endpoints.find((r) => r.entry.id === site.home.example);
+const lastUpdated = new Date(Math.max(...flat.map((s) => s.entry.data.updated.getTime())));
+
+const facts = [
+  ...site.home.facts,
+  { label: 'Sections', value: String(flat.length) },
+  { label: 'Endpoints', value: String(endpoints.length) },
+  { label: 'Last revised', value: formatDate(lastUpdated, 'short') },
+];
+const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener' } : {});
+---
+
+<Base title={site.name} description={site.description} type="website">
+  <main id="main" tabindex="-1" class="outline-none">
+    <!-- 0 · Front matter -->
+    <section class="wrap pt-14 sm:pt-20 lg:pt-24" aria-labelledby="home-title">
+      <p class="label flex items-center gap-3 text-ink-3">
+        <span class="text-cobalt">§ 0</span>
+        <span>Front matter</span>
+        <span class="h-px w-8 bg-rule-2" aria-hidden="true"></span>
+        <span>Edition <span class="addr">{site.edition}</span></span>
+      </p>
+      <h1 id="home-title" class="display mt-7">
+        Every schedule,<br />
+        <span class="display-soft">documented to the</span> second<span class="display-tick" aria-hidden="true"></span>
+      </h1>
+
+      <div class="mt-10 grid grid-cols-1 gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-8">
+        <div class="lg:col-span-7">
+          <p class="max-w-[40rem] text-lead text-ink-2">
+            {site.name} dispatches your HTTP jobs within a second of their scheduled time, retries the ones that fail and tells you when a heartbeat goes quiet. This is its manual: {flat.length} numbered sections, {endpoints.length} endpoints and every error, each line with an address you can cite.
+          </p>
+
+          <button type="button" class="hero-search reg mt-9" data-search-open aria-haspopup="dialog">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.4" />
+              <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+            <span class="hero-search-text"><span class="sm:hidden">Search the manual</span><span class="hidden sm:inline">Search {flat.length + endpoints.length} pages, or type an address like <span class="hero-addr">2.3</span></span></span>
+            <span class="hero-keys" aria-hidden="true"><span class="kbd" data-mod-key>Ctrl</span><span class="kbd">K</span></span>
+          </button>
+
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="/docs/start/quickstart/" class="btn btn-ink">
+              Read the quickstart
+              <svg class="arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M8 3.5 11.5 7 8 10.5" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+            </a>
+            <a href="/api/" class="btn btn-line">API reference</a>
+          </div>
+        </div>
+
+        <aside class="spec lg:col-span-4 lg:col-start-9" aria-label="Specification">
+          <p class="label text-ink-3">Specification</p>
+          <dl class="mt-4">
+            {facts.map((f) => (
+              <div class="spec-row">
+                <dt>{f.label}</dt>
+                <dd class="addr">{f.value}</dd>
+              </div>
+            ))}
+            <div class="spec-row">
+              <dt>Status</dt>
+              <dd>
+                <a href="/status/" class="inline-flex items-center gap-2 text-ink no-underline hover:text-cobalt">
+                  <span class:list={['spec-dot', troubled.length && 'is-warn']} aria-hidden="true"></span>
+                  {troubled.length ? 'Degraded' : 'Operational'}
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <IndexRuler />
+    </section>
+
+    <!-- 0.1 · Quick start -->
+    <section class="wrap mt-24 sm:mt-32" aria-labelledby="qs-title">
+      <header class="section-head">
+        <p class="label text-ink-3"><span class="text-cobalt">0.1</span> · Quick start</p>
+        <h2 id="qs-title" class="section-title">Four pages that get a job running.</h2>
+      </header>
+      <ol class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {picks.map((p, i) => (
+          <li>
+            <a href={p.href} class="card reg group">
+              <span class="flex items-baseline justify-between">
+                <span class="addr text-small text-cobalt">{p.address}</span>
+                <span class="label text-ink-3">{p.kind === 'doc' ? `${p.minutes} min` : p.entry.data.method}</span>
+              </span>
+              <span class="card-title">{p.title}</span>
+              <span class="card-text">{p.description}</span>
+              <span class="card-foot">
+                <span class="label text-ink-3">Step {String(i + 1).padStart(2, '0')}</span>
+                <svg class="arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M8 3.5 11.5 7 8 10.5" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 0.2 · First request -->
+    {example && exampleRef && (
+      <section class="wrap mt-24 sm:mt-32" aria-labelledby="req-title">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
+          <div class="lg:col-span-5">
+            <header class="section-head">
+              <p class="label text-ink-3"><span class="text-cobalt">0.2</span> · First request</p>
+              <h2 id="req-title" class="section-title">One request, and the job is on the clock.</h2>
+            </header>
+            <ol class="steps mt-10">
+              <li>
+                <span class="addr step-n">01</span>
+                <div><p class="step-t">Create a key</p><p class="step-d">Test keys start with <code class="addr">ht_test_</code> and never touch production. <a href="/docs/start/authentication/">1.3 Authentication</a></p></div>
+              </li>
+              <li>
+                <span class="addr step-n">02</span>
+                <div><p class="step-t">Describe the job</p><p class="step-d">A target URL, a cron expression and a time zone. Halftick checks the schedule before saving it.</p></div>
+              </li>
+              <li>
+                <span class="addr step-n">03</span>
+                <div><p class="step-t">Watch it run</p><p class="step-d">Every attempt is recorded with its status code and timing. <a href="/docs/start/how-a-run-works/">1.4 How a run works</a></p></div>
+              </li>
+            </ol>
+          </div>
+          <div class="min-w-0 lg:col-span-7">
+            <div class="flex items-center justify-between gap-4 pb-3">
+              <a href={exampleRef.href} class="inline-flex items-center gap-3 text-small text-ink-2 no-underline hover:text-ink">
+                <span class="method" data-m={example.data.method}>{example.data.method}</span>
+                <span class="addr">{site.api.baseUrl.replace(/^https?:\/\//, '')}{example.data.path}</span>
+              </a>
+              <span class="addr text-small text-ink-3">{exampleRef.address}</span>
+            </div>
+            <CodeTabs id="home-req" title="Request examples" samples={example.data.samples} />
+            <div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-small text-ink-3">
+              <p>
+                <span class="status-mini">{example.data.response.status} {statusText[example.data.response.status]}</span>
+                <span class="ml-1.5">returns the job with its <code class="addr text-[0.75rem] text-ink-2">next_run_at</code>.</span>
+              </p>
+              <a href={exampleRef.href} class="text-ink-2 hover:text-ink">Full reference →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- 0.3 · Contents -->
+    <section class="wrap mt-24 sm:mt-32" aria-labelledby="toc-title">
+      <header class="section-head flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="label text-ink-3"><span class="text-cobalt">0.3</span> · Contents</p>
+          <h2 id="toc-title" class="section-title">The whole manual, by address.</h2>
+        </div>
+        <a href="/a-z/" class="btn btn-line">Index A–Z</a>
+      </header>
+      <div class="contents mt-10">
+        {chapters.map((ch) => (
+          <div class="contents-col">
+            <p class="contents-ch"><span class="addr">{ch.number}</span>{ch.label}</p>
+            <ol>
+              {ch.items.map((s) => (
+                <li><a href={s.href} class="contents-link"><span class="addr">{s.address}</span><span>{s.title}</span></a></li>
+              ))}
+            </ol>
+          </div>
+        ))}
+        <div class="contents-col is-api">
+          <p class="contents-ch"><span class="addr text-cobalt">A</span>API reference</p>
+          <ol>
+            {endpoints.map((r) => (
+              <li>
+                <a href={r.href} class="contents-link">
+                  <span class="addr">{r.address}</span>
+                  <span>{r.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 0.4 · Changes and status -->
+    <section class="wrap mt-24 sm:mt-32" aria-labelledby="log-title">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
+        <div class="lg:col-span-8">
+          <header class="section-head">
+            <p class="label text-ink-3"><span class="text-cobalt">0.4</span> · Recent changes</p>
+            <h2 id="log-title" class="section-title">What moved lately.</h2>
+          </header>
+          <ul class="mt-8 border-t border-rule">
+            {changes.map((c) => (
+              <li>
+                <a href={`/changelog/#v${c.data.version}`} class="change group">
+                  <time class="addr" datetime={isoDate(c.data.date)}>{formatDate(c.data.date, 'short')}</time>
+                  <span class="addr change-v">v{c.data.version}</span>
+                  <span class="change-t">{c.data.title}</span>
+                  <svg class="arrow hidden sm:block" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M8 3.5 11.5 7 8 10.5" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href="/changelog/" class="mt-5 inline-block text-small text-ink-2 hover:text-ink">Full changelog →</a>
+        </div>
+        <div class="lg:col-span-4">
+          <a href="/status/" class="status-card reg">
+            <span class="label text-ink-3">Status</span>
+            <span class="mt-3 flex items-center gap-2.5 text-[1.0625rem] font-semibold">
+              <span class:list={['spec-dot', troubled.length && 'is-warn']} aria-hidden="true"></span>
+              {troubled.length ? `${troubled.length} system${troubled.length > 1 ? 's' : ''} affected` : 'All systems operational'}
+            </span>
+            <ul class="mt-5 space-y-2">
+              {systems.map((s) => (
+                <li class="flex items-center justify-between gap-4 text-small">
+                  <span class="text-ink-2">{s.data.name}</span>
+                  <span class:list={['label', s.data.state === 'operational' ? 'text-ink-3' : 'text-signal']}>{s.data.state}</span>
+                </li>
+              ))}
+            </ul>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Close -->
+    <section class="wrap mt-24 mb-24 sm:mt-32 sm:mb-32" aria-labelledby="cta-title">
+      <div class="cta">
+        <div class="scale" aria-hidden="true"></div>
+        <div class="grid grid-cols-1 gap-8 pt-10 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <h2 id="cta-title" class="cta-title lg:col-span-7">
+            Ready when<br />your schedule is.
+          </h2>
+          <div class="flex flex-col gap-4 lg:col-span-5 lg:items-end">
+            <div class="flex flex-wrap gap-3 lg:justify-end">
+              {site.cta.href && (
+                <a href={site.cta.href} class="btn btn-ink" {...ext(site.cta.href)}>
+                  {site.cta.label}
+                  <svg class="arrow-ne transition-transform" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><path d="M2.5 8.5 8.5 2.5M3.5 2.5h5v5" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+                </a>
+              )}
+              {site.checkout.url && (
+                <a href={site.checkout.url} class="btn btn-line" {...ext(site.checkout.url)}>{site.checkout.label}</a>
+              )}
+            </div>
+            {site.checkout.url && <p class="text-small text-ink-3 lg:text-right">{site.checkout.note}</p>}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import { initCopy } from '../scripts/copy';
+  initCopy();
+</script>
+
+<style>
+  .wrap { width: 100%; max-width: 95rem; margin-inline: auto; padding-inline: 1rem; }
+  @media (min-width: 40rem) { .wrap { padding-inline: 1.5rem; } }
+  @media (min-width: 64rem) { .wrap { padding-inline: 2rem; } }
+
+  .display {
+    font-size: clamp(2.75rem, 1.4rem + 5.6vw, 6.75rem);
+    font-weight: 620;
+    font-stretch: 80%;
+    line-height: 0.98;
+    letter-spacing: -0.034em;
+    color: var(--color-ink);
+  }
+  .display-soft { color: var(--color-ink-3); font-weight: 520; }
+  .display-tick {
+    display: inline-block;
+    width: 0.07em;
+    height: 0.78em;
+    margin-left: 0.08em;
+    background: var(--color-cobalt);
+    vertical-align: -0.02em;
+    animation: blink-tick 1.6s steps(1) 3 1s;
+  }
+  @keyframes blink-tick { 50% { opacity: 0; } }
+
+  .hero-search {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    max-width: 36rem;
+    height: 3.5rem;
+    padding: 0 0.85rem 0 1.1rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 6px;
+    background: var(--color-sheet);
+    color: var(--color-ink-3);
+    font-size: 1rem;
+    text-align: left;
+    cursor: text;
+    transition: border-color 140ms;
+  }
+  .hero-search:hover { border-color: var(--color-ink); }
+  .hero-search-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero-addr { font-family: var(--font-mono); font-size: 0.8125em; color: var(--color-ink); }
+  .hero-keys { display: none; gap: 0.25rem; margin-left: auto; }
+  @media (min-width: 40rem) { .hero-keys { display: flex; } }
+
+  .spec dl { border-top: 1px solid var(--color-ink); }
+  .spec-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: var(--text-ui);
+  }
+  .spec-row dt { color: var(--color-ink-2); }
+  .spec-row dd { margin-left: auto; color: var(--color-ink); font-size: 0.8125rem; }
+  .spec-dot { width: 7px; height: 7px; background: var(--color-cobalt); display: inline-block; }
+  .spec-dot.is-warn { background: var(--color-signal); transform: rotate(45deg); }
+
+  .section-title {
+    margin-top: 0.85rem;
+    max-width: 22ch;
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+    font-weight: 600;
+    font-stretch: 88%;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 15rem;
+    padding: 1.25rem 1.25rem 1.1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: border-color 140ms;
+  }
+  .card:hover { border-color: var(--color-rule-2); }
+  .card-title { margin-top: 2.25rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
+  .card-text { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.55; color: var(--color-ink-2); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 1.25rem; color: var(--color-ink-3); }
+  .card:hover .card-foot { color: var(--color-ink); }
+
+  .steps { display: grid; gap: 1.5rem; }
+  .steps li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-rule); }
+  .step-n { font-size: 0.75rem; color: var(--color-cobalt); padding-top: 0.2rem; }
+  .step-t { font-weight: 600; }
+  .step-d { margin-top: 0.3rem; font-size: 0.9375rem; line-height: 1.6; color: var(--color-ink-2); }
+  .step-d a { color: var(--color-cobalt); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-cobalt) 35%, transparent); }
+  .step-d code { font-size: 0.8125rem; color: var(--color-ink); }
+  .status-mini { padding: 0.05rem 0.4rem; border-radius: 3px; background: var(--color-cobalt-wash); color: var(--color-cobalt); font-family: var(--font-mono); font-size: 0.6875rem; }
+
+  .contents {
+    display: grid;
+    gap: 2.5rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    border-top: 1px solid var(--color-ink);
+    padding-top: 1.5rem;
+  }
+  .contents-ch { display: flex; align-items: baseline; gap: 0.75rem; font-weight: 600; font-size: 0.9375rem; }
+  .contents-ch .addr { font-size: 0.75rem; color: var(--color-ink-3); }
+  .contents-col ol { margin-top: 0.85rem; }
+  @media (min-width: 80rem) {
+    .contents { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .contents-col.is-api { grid-column: span 2; }
+    .contents-col.is-api ol { columns: 2; column-gap: 2rem; }
+    .contents-col.is-api li { break-inside: avoid; }
+  }
+  .contents-link {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+    font-size: 0.875rem;
+    color: var(--color-ink-2);
+    text-decoration: none;
+    transition: color 120ms;
+  }
+  .contents-link .addr { font-size: 0.6875rem; color: var(--color-ink-3); padding-top: 0.15rem; }
+  .contents-link:hover { color: var(--color-ink); }
+  .contents-link:hover .addr { color: var(--color-cobalt); }
+
+  .change {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .change time { font-size: 0.75rem; color: var(--color-ink-3); }
+  .change-v { font-size: 0.75rem; color: var(--color-cobalt); }
+  .change-t { grid-column: 2; font-weight: 560; }
+  @media (min-width: 40rem) {
+    .change { grid-template-columns: 7rem 5.5rem 1fr auto; }
+    .change-t { grid-column: auto; }
+  }
+  .change:hover .change-t { text-decoration: underline; text-decoration-color: var(--color-rule-2); }
+
+  .status-card {
+    display: block;
+    padding: 1.25rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .cta { position: relative; }
+  .cta-title {
+    font-size: clamp(2.5rem, 1.3rem + 4vw, 5.25rem);
+    font-weight: 620;
+    font-stretch: 80%;
+    line-height: 0.98;
+    letter-spacing: -0.032em;
+  }
+</style>

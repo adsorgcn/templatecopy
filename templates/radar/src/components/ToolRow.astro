@@ -1,0 +1,196 @@
+---
+/**
+ * One tool as a row: used by the directory, sector pages and the home page.
+ * The whole row links to the review; "Visit" goes straight to the tool.
+ */
+import type { Tool } from '../lib/data';
+import { brg } from '../lib/scope';
+import { PRICE_LABEL } from '../lib/taxonomy';
+import ToolGlyph from './ToolGlyph.astro';
+import SignalMeter from './SignalMeter.astro';
+import SectorGlyph from './SectorGlyph.astro';
+import RingGlyph from './RingGlyph.astro';
+import ExternalLink from './ExternalLink.astro';
+
+interface Props {
+  tool: Tool;
+  heading?: 'h2' | 'h3';
+  /** Extra data-* attributes for the directory filter. */
+  filterable?: boolean;
+  showDate?: string;
+}
+
+const { tool: t, heading = 'h3', filterable = false, showDate } = Astro.props;
+const H = heading;
+const searchText = [t.data.name, t.data.tagline, t.data.summary, t.category.data.name, t.data.tags.join(' '), t.data.bestFor]
+  .join(' ')
+  .toLowerCase();
+---
+
+<li
+  class:list={['trow lock row-hover', { 'is-sponsored': t.data.sponsored }]}
+  data-tool={filterable ? t.id : undefined}
+  data-cat={filterable ? t.category.data.order : undefined}
+  data-band={filterable ? t.ring : undefined}
+  data-tags={filterable ? t.data.tags.join(' ') : undefined}
+  data-text={filterable ? searchText : undefined}
+  data-signal={filterable ? t.signal : undefined}
+  data-added={filterable ? t.data.added.getTime() : undefined}
+  data-name={filterable ? t.data.name.toLowerCase() : undefined}
+  data-sponsored={filterable && t.data.sponsored ? '1' : undefined}
+>
+  <ToolGlyph mark={t.data.mark} tone={t.data.tone} name={t.data.name} size={46} class="trow-glyph" />
+  <div class="trow-main">
+    <H class="trow-name">
+      <a class="stretch" href={t.href} data-name-target>{t.data.name}</a>
+      {t.data.sponsored && <span class="chip chip-solid sponsor-chip above">Sponsored</span>}
+    </H>
+    <p class="trow-line">{t.data.tagline}</p>
+  </div>
+  <div class="trow-chips">
+    <span class="chip"><SectorGlyph order={t.category.data.order} />{t.category.data.name}</span>
+    <span class="chip"><RingGlyph band={t.data.pricing} />{PRICE_LABEL[t.data.pricing]}</span>
+  </div>
+  <div class="trow-signal">
+    <SignalMeter signal={t.signal} />
+  </div>
+  <p class="trow-pos t-mono" aria-hidden="true">
+    <span class="ping"></span>
+    {showDate ?? `${brg(t.bearing)} · R${t.ring}`}
+  </p>
+  <ExternalLink class="trow-visit above t-mono" href={t.outUrl} sponsored={t.isAffiliate} aria-label={`Visit the ${t.data.name} website (opens in a new tab)`}>
+    Visit <span aria-hidden="true">↗</span>
+  </ExternalLink>
+</li>
+
+<style>
+  .trow {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'glyph main visit'
+      'glyph chips chips'
+      'glyph signal pos';
+    gap: 0.55rem 1rem;
+    align-items: center;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .trow::after {
+    inset: 0.2rem -0.75rem;
+  }
+  .trow-glyph {
+    grid-area: glyph;
+    align-self: start;
+  }
+  .trow-main {
+    grid-area: main;
+    min-width: 0;
+  }
+  .trow-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.7rem;
+    font-stretch: 112%;
+    font-weight: 720;
+    font-size: var(--step-1);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .trow-name :global(mark) {
+    background: var(--color-signal);
+    color: inherit;
+  }
+  .trow-line {
+    margin-top: 0.2rem;
+    color: var(--color-ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .trow-chips {
+    grid-area: chips;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .trow-signal {
+    grid-area: signal;
+  }
+  .trow-pos {
+    grid-area: pos;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: end;
+    font-size: 0.62rem;
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+  .trow-visit {
+    grid-area: visit;
+    justify-self: end;
+    align-self: start;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--rule-strong);
+    font-size: 0.64rem;
+    white-space: nowrap;
+    transition:
+      background-color 0.18s,
+      color 0.18s,
+      border-color 0.18s;
+  }
+  .trow-visit:hover {
+    background: var(--color-ink);
+    color: var(--color-signal);
+    border-color: var(--color-ink);
+  }
+  .sponsor-chip {
+    font-size: 0.58rem;
+    padding: 0.3rem 0.45rem;
+  }
+
+  /* sponsored rows: a hatched edge on the left */
+  .is-sponsored {
+    position: relative;
+  }
+  .is-sponsored::before {
+    content: '';
+    position: absolute;
+    left: -0.9rem;
+    top: 0.9rem;
+    bottom: 0.9rem;
+    width: 0.35rem;
+    background-image: repeating-linear-gradient(-45deg, var(--color-ink) 0 1.5px, transparent 1.5px 5px);
+  }
+
+  /* medium containers: name and score on the first line, chips below */
+  @container (min-width: 38rem) {
+    .trow {
+      grid-template-columns: auto minmax(0, 1fr) 5rem auto;
+      grid-template-areas:
+        'glyph main signal visit'
+        'glyph chips pos pos';
+      column-gap: 1.25rem;
+    }
+    .trow-signal {
+      align-self: start;
+      padding-top: 0.15rem;
+    }
+  }
+  /* wide containers: everything on one line */
+  @container (min-width: 66rem) {
+    .trow {
+      grid-template-columns: auto minmax(0, 1.6fr) minmax(0, 1.25fr) 5rem 8.5rem auto;
+      grid-template-areas: 'glyph main chips signal pos visit';
+      gap: 1.25rem;
+    }
+    .trow-signal {
+      align-self: center;
+      padding-top: 0;
+    }
+    .trow-visit {
+      align-self: center;
+    }
+  }
+</style>

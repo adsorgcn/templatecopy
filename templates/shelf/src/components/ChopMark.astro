@@ -1,0 +1,26 @@
+---
+// The studio seal, stamped into the foot of every piece. Draws in currentColor.
+interface Props {
+  size?: number;
+  class?: string;
+  label?: string;
+}
+const { size = 32, class: cls = '', label } = Astro.props;
+---
+
+<svg
+  class:list={['chop', cls]}
+  width={size}
+  height={size}
+  viewBox="0 0 48 48"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  {...label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true', focusable: 'false' }}
+>
+  <path d="M24 3.4c11.5-.2 20.7 9.2 20.6 20.7-.2 11.3-9.1 20.4-20.7 20.5C12.6 44.7 3.3 35.6 3.4 24 3.6 12.4 12.6 3.6 24 3.4Z" stroke-width="2.4"></path>
+  <path d="M24 7.6c9.1-.1 16.5 7.3 16.4 16.5-.1 9-7.4 16.3-16.5 16.3" stroke-width="1" stroke-dasharray="1.2 2.6" opacity=".7"></path>
+  <path d="M18.6 34.4V14.6c4-.5 8.1-.4 12.2.3M18.6 23.7c3.1-.4 6.1-.3 9.1.2" stroke-width="2.6"></path>
+  <circle cx="31" cy="32.2" r="2.3" fill="currentColor" stroke="none"></circle>
+</svg>

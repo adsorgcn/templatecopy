@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../site.config';
+import { ext } from '../lib/links';
+import { graph, breadcrumbs, abs } from '../lib/schema';
+
+// With a form backend (site.formEndpoint) the form posts there.
+// Without one, it opens the visitor's email app with the message filled in.
+const endpoint = site.formEndpoint.trim();
+const topics = ['Choosing a course', 'Payments and invoices', 'Teams and Crew plan', 'Teaching here', 'Something else'];
+const jsonLd = graph(breadcrumbs([{ name: 'Contact', path: '/contact/' }]), {
+  '@type': 'ContactPage',
+  name: `Contact ${site.name}`,
+  url: abs('/contact/'),
+  mainEntity: { '@type': 'EducationalOrganization', name: site.name, email: site.email, url: abs('/') },
+});
+---
+<Base title="Contact" description={`Write to ${site.name}. A teacher or the course team replies within one working day, usually the same day.`} jsonLd={jsonLd}>
+  <PageHead eyebrow="Contact" title="Write to a person" lead="Questions about which course fits, payments, invoices or teaching here. A teacher or someone from the course team replies within one working day, usually the same day." seed="contact">
+    <Breadcrumbs slot="crumbs" items={[{ name: 'Contact', path: '/contact/' }]} />
+  </PageHead>
+
+  <section class="pb-24 md:pb-32" aria-label="Contact details and form">
+    <div class="wrap grid-12 gap-y-14">
+      <div class="col-span-12 lg:col-span-4">
+        <p class="label text-moss">Email</p>
+        <a href={`mailto:${site.email}`} class="trail-link mt-3 inline-block font-display text-h3">{site.email}</a>
+        <dl class="mt-10 space-y-6 border-t rule pt-8">
+          <div>
+            <dt class="label text-moss">Reply time</dt>
+            <dd class="mt-1">Within one working day</dd>
+          </div>
+          <div>
+            <dt class="label text-moss">Refunds</dt>
+            <dd class="mt-1">No questions within {site.payments.refundDays} days. <a href="/refund/" class="trail-link">How it works</a></dd>
+          </div>
+          <div>
+            <dt class="label text-moss">Elsewhere</dt>
+            <dd class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              {site.social.map((s) => <a href={s.href} class="trail-link" {...ext(s.href)}>{s.label}</a>)}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+        {endpoint ? (
+          <form action={endpoint} method="post" class="contact-form rounded-[6px] bg-paper-deep p-6 sm:p-10">
+            <div class="grid gap-6 sm:grid-cols-2">
+              <label class="field"><span class="label">Your name</span><input name="name" type="text" autocomplete="name" required /></label>
+              <label class="field"><span class="label">Email</span><input name="email" type="email" autocomplete="email" required /></label>
+            </div>
+            <label class="field mt-6"><span class="label">Topic</span>
+              <select name="topic">{topics.map((t) => <option>{t}</option>)}</select>
+            </label>
+            <label class="field mt-6"><span class="label">Message</span><textarea name="message" rows="7" required></textarea></label>
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+            <button type="submit" class="btn mt-8">Send message<span class="trail" aria-hidden="true"></span></button>
+          </form>
+        ) : (
+          <form action={`mailto:${site.email}`} method="get" enctype="text/plain" class="contact-form rounded-[6px] bg-paper-deep p-6 sm:p-10">
+            <label class="field"><span class="label">Subject</span>
+              <select name="subject">{topics.map((t) => <option>{t}</option>)}</select>
+            </label>
+            <label class="field mt-6"><span class="label">Message</span><textarea name="body" rows="8" required placeholder="Two or three lines about what you do and what you want to learn is plenty."></textarea></label>
+            <div class="mt-8 flex flex-wrap items-center gap-4">
+              <button type="submit" class="btn">Open in my email app<span class="trail" aria-hidden="true"></span></button>
+              <p class="text-small text-moss">Your email app opens with this message ready to send.</p>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .field { display: flex; flex-direction: column; gap: 0.5rem; color: var(--color-moss); }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 4px;
+    background: var(--color-paper);
+    color: var(--color-forest);
+    font: inherit;
+    font-size: 1rem;
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    transition: box-shadow 0.2s;
+  }
+  .field textarea { resize: vertical; min-height: 9rem; }
+  .field input:hover, .field select:hover, .field textarea:hover { box-shadow: inset 0 0 0 1px var(--color-forest); }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .field ::placeholder { color: var(--color-moss); opacity: 0.8; }
+</style>

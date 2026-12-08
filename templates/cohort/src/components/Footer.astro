@@ -1,0 +1,70 @@
+---
+import { site } from '../site.config';
+import Logo from './Logo.astro';
+import { ext } from '../lib/links';
+import { hill } from '../lib/terrain';
+
+const terrain = hill(`${site.name}-footer`, { cx: 200, cy: 200, r: 192, rings: 11, wobble: 0.24, drift: 0.4, points: 40, decimals: 0 });
+const year = new Date().getFullYear();
+---
+<footer class="on-forest relative isolate overflow-hidden border-t border-line-light bg-forest text-paper">
+  <svg class="pointer-events-none absolute -right-[18%] -top-[30%] -z-10 aspect-square w-[min(68rem,110vw)] opacity-[0.16]" viewBox="0 0 400 400" aria-hidden="true">
+    <g fill="none" stroke="var(--color-mist)">
+      {terrain.rings.map((d, i) => <path d={d} stroke-width={i % 4 === 0 ? 1.3 : 0.65} />)}
+    </g>
+  </svg>
+
+  <div class="wrap pt-20 pb-10 md:pt-28">
+    <div class="grid-12 gap-y-14">
+      <div class="col-span-12 lg:col-span-4">
+        <a href="/" class="inline-block rounded-md text-paper no-underline" aria-label={`${site.name}, home`}>
+          <Logo />
+        </a>
+        <p class="mt-6 max-w-[26rem] text-lead text-mist">{site.footer.blurb}</p>
+        <p class="mt-8">
+          <a href={`mailto:${site.email}`} class="trail-link font-display text-h3 text-paper">{site.email}</a>
+        </p>
+      </div>
+
+      {site.footer.columns.map((col) => (
+        <nav class="col-span-6 sm:col-span-4 lg:col-span-2" aria-label={col.title}>
+          <p class="label text-mist">{col.title}</p>
+          <ul class="mt-5 space-y-3">
+            {col.links.map((l) => (
+              <li><a href={l.href} class="footer-link" {...ext(l.href)}>{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+
+      <nav class="col-span-6 sm:col-span-4 lg:col-span-2" aria-label="Elsewhere">
+        <p class="label text-mist">Elsewhere</p>
+        <ul class="mt-5 space-y-3">
+          {site.social.map((s) => (
+            <li><a href={s.href} class="footer-link" {...ext(s.href)}>{s.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-20 flex flex-col gap-4 border-t border-line-light pt-6 text-small text-mist sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {site.name}. {site.tagline}.</p>
+      <p class="flex items-center gap-3">
+        <span class="blaze" aria-hidden="true"></span>
+        <span>Trail open since {site.founded}</span>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style is:global>
+  .footer-link {
+    color: var(--color-paper);
+    text-decoration: none;
+    font-size: 0.9688rem;
+    background: linear-gradient(var(--color-coral), var(--color-coral)) 0 100% / 0 1.5px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 0.35s var(--ease-trail);
+  }
+  .footer-link:hover { background-size: 100% 1.5px; }
+</style>

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "chalk",
+    "name": "Chalk",
+    "code": "G-01",
+    "surface": "satin",
+    "color": "#E9E3D6",
+    "edge": "#C4B092",
+    "inside": "#E3DBCC",
+    "note": "A soft satin white that turns toasty brown wherever it thins: rims, throwing lines, the edge of a handle.",
+    "behaviour": "Applied in one dip of eight seconds. Pinholes if the bisque is dusty, so every piece is sponged first. Shows coffee rings less than you would expect."
+  },
+  {
+    "id": "oat",
+    "name": "Oat",
+    "code": "G-02",
+    "surface": "satin",
+    "color": "#D3C1A0",
+    "edge": "#97764F",
+    "inside": "#CAB693",
+    "note": "Oatmeal flecked with iron spots pulled up from the clay. The most forgiving glaze we make.",
+    "behaviour": "The speckle comes from iron in the clay body, not the glaze, so it changes from firing to firing. Hides knife marks and tea stains better than anything else on the shelf."
+  },
+  {
+    "id": "tidewater",
+    "name": "Tidewater",
+    "code": "G-03",
+    "surface": "gloss",
+    "color": "#A3B4B1",
+    "edge": "#6C827D",
+    "inside": "#96A9A6",
+    "note": "A glossy grey-blue that pools darker in the bottom of a bowl, somewhere between sea glass and slate.",
+    "behaviour": "Gets bluer near the burners and greener at the back of the kiln. We sort pieces by shade before they go on sale, so a set always matches."
+  },
+  {
+    "id": "kelp",
+    "name": "Kelp",
+    "code": "G-04",
+    "surface": "gloss",
+    "color": "#56603D",
+    "edge": "#343A20",
+    "inside": "#4C5636",
+    "note": "Deep olive green, thick and glassy. It took 112 test tiles to get this one right.",
+    "behaviour": "Runs slightly at peak temperature, so we stop the dip a full centimeter above the foot. Breaks almost black where it collects in throwing lines."
+  },
+  {
+    "id": "persimmon",
+    "name": "Persimmon",
+    "code": "G-05",
+    "surface": "satin",
+    "color": "#9E4A26",
+    "edge": "#5C2A14",
+    "inside": "#8D4021",
+    "note": "Iron-saturated rust red. Breaks nearly black on edges and goes honey-orange where it is thin.",
+    "behaviour": "Twelve percent red iron oxide. Very sensitive to cooling speed: the slower the kiln cools, the more the surface crystallises into a soft satin."
+  },
+  {
+    "id": "ironwood",
+    "name": "Ironwood",
+    "code": "G-06",
+    "surface": "gloss",
+    "color": "#30231B",
+    "edge": "#7C4C2B",
+    "inside": "#2B1F18",
+    "note": "A glossy black-brown that breaks to rust on every rim and ridge. The glaze we eat from most at home.",
+    "behaviour": "Our oldest recipe and the most stable. Food looks good on it, scratches do not show, and it is the only glaze we also use on the inside of vases."
+  }
+]

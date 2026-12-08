@@ -1,0 +1,18 @@
+{
+  "id": "candle",
+  "name": "Candle",
+  "blurb": "For small teams who want to try cited answers on real work.",
+  "monthly": 0,
+  "annual": 0,
+  "unit": "free for up to 5 people",
+  "note": "No card needed",
+  "features": [
+    "3 connected sources",
+    "200 questions a month",
+    "Line-level citations",
+    "Browser and chat app",
+    "Community help center"
+  ],
+  "cta": "Start free",
+  "order": 1
+}

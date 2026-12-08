@@ -1,0 +1,166 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Beam from '../../components/Beam.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Glyph from '../../components/Glyph.astro';
+import Wordmark from '../../components/Wordmark.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { linkAttrs, absolute } from '../../lib/util';
+import { breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const items = (await getCollection('integrations')).sort((a, b) => a.data.order - b.data.order);
+  const customers = await getCollection('customers');
+  return items.map((item) => ({
+    params: { slug: item.id },
+    props: {
+      item,
+      others: items.filter((i) => i.id !== item.id && i.data.category !== item.data.category).slice(0, 3),
+      usedBy: customers.filter((c) => c.data.uses.some((u) => u.id === item.id)),
+    },
+  }));
+};
+
+const { item, others, usedBy } = Astro.props;
+const { Content } = await render(item);
+const d = item.data;
+const path = `/integrations/${item.id}/`;
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Integrations', href: '/integrations/' },
+  { label: d.name, href: path },
+];
+const facts = [
+  { k: 'Category', v: d.category },
+  { k: 'Status', v: d.status },
+  { k: 'Sync', v: d.sync },
+  { k: 'Setup', v: `About ${d.setupMinutes} minutes` },
+  { k: 'Built by', v: d.builtBy },
+];
+---
+
+<Base
+  title={`${d.name} integration`}
+  description={d.summary}
+  schema={[
+    {
+      '@type': 'SoftwareApplication',
+      name: `${site.name} for ${d.name}`,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      description: d.summary,
+      url: absolute(path),
+    },
+    breadcrumbs(crumbs),
+  ]}
+>
+  <section class="relative overflow-hidden border-b border-line">
+    <Beam x="22%" y="-20%" angle={160} spread={30} strength={0.9} />
+    <div class="shell relative pb-16 pt-12 md:pb-20 md:pt-16">
+      <Breadcrumbs items={[crumbs[0], crumbs[1], { label: d.name }]} />
+      <div class="mt-14 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <div>
+          <span class="lamp-tile grid size-20 place-items-center rounded-2xl border border-beam/40 bg-char text-beam">
+            <Glyph name={d.glyph} size={36} />
+          </span>
+          <p class="readout mt-8 text-faint">{d.category}{d.status === 'Beta' && <span class="ml-3 text-beam">Beta</span>}</p>
+          <h1 class="headline mt-3 text-display-l">{d.name}</h1>
+          <p class="mt-6 max-w-[54ch] text-lg text-dim md:text-xl">{d.summary}</p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <a href={site.cta.primary.href} class="btn btn-lamp">Connect {d.name} <span class="arrow" aria-hidden="true">→</span></a>
+          {d.docsUrl && <a href={d.docsUrl} {...linkAttrs(d.docsUrl)} class="btn btn-ghost">Setup guide</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y">
+    <div class="shell grid gap-14 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-7">
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="torch p-6">
+            <h2 class="readout text-beam">What it reads</h2>
+            <ul class="mt-4 space-y-2.5 text-[0.9375rem] text-paper/90">
+              {d.reads.map((r) => <li class="flex gap-3"><span class="mt-[0.65em] h-px w-3 shrink-0 bg-beam" aria-hidden="true" />{r}</li>)}
+            </ul>
+          </div>
+          <div class="torch p-6">
+            <h2 class="readout text-beam">Permissions it asks for</h2>
+            <ul class="mt-4 space-y-2.5 text-[0.9375rem] text-paper/90">
+              {d.permissions.map((r) => <li class="flex gap-3"><span class="mt-[0.65em] h-px w-3 shrink-0 bg-beam" aria-hidden="true" />{r}</li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="prose-lit mt-14">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4 lg:col-start-9" aria-label="Details">
+        <div class="lg:sticky lg:top-28">
+          <dl class="divide-y divide-line border-y border-line">
+            {
+              facts.map((f) => (
+                <div class="flex justify-between gap-6 py-4">
+                  <dt class="text-sm text-faint">{f.k}</dt>
+                  <dd class="text-right text-sm text-paper">{f.v}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          {
+            usedBy.length > 0 && (
+              <div class="mt-10">
+                <h2 class="readout text-faint">Used by</h2>
+                <ul class="mt-4 space-y-3">
+                  {usedBy.map((c) => (
+                    <li>
+                      <a href={`/customers/${c.id}/`} class="group flex items-center justify-between gap-4 rounded-xl border border-line px-4 py-3.5 text-dim transition-colors hover:border-beam/40 hover:text-paper">
+                        <Wordmark name={c.data.company} style={c.data.wordmark} class="text-[0.9rem]" />
+                        <span aria-hidden="true" class="text-faint transition-transform group-hover:translate-x-0.5">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-soot/40 py-20" aria-labelledby="more-title">
+    <div class="shell">
+      <h2 id="more-title" class="headline text-display-s">Works well alongside</h2>
+      <ul class="mt-10 grid gap-4 md:grid-cols-3">
+        {
+          others.map((o) => (
+            <li>
+              <a href={`/integrations/${o.id}/`} class="torch group flex h-full items-start gap-5 p-6">
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-char text-dim transition-colors group-hover:text-beam">
+                  <Glyph name={o.data.glyph} size={22} />
+                </span>
+                <span>
+                  <span class="block font-semibold">{o.data.name}</span>
+                  <span class="mt-1 block text-sm text-dim">{o.data.summary}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .lamp-tile {
+    box-shadow: 0 0 0 6px rgba(255, 181, 94, 0.05), 0 0 3rem -0.5rem rgba(255, 181, 94, 0.45);
+  }
+</style>

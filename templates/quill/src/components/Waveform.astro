@@ -1,0 +1,54 @@
+---
+/**
+ * A printed waveform for a podcast episode, with chapter ticks in vermilion.
+ * Drawn from the episode id, so it is stable between builds.
+ */
+import { seeded, r1, toSeconds } from '../lib/content';
+
+interface Props {
+  seed: string;
+  duration: string;
+  chapters?: { at: string; title: string }[];
+  bars?: number;
+  class?: string;
+  tone?: 'paper' | 'ink';
+}
+const { seed, duration, chapters = [], bars = 120, class: extra = '', tone = 'paper' } = Astro.props;
+const rand = seeded(`wave:${seed}`);
+const W = 1200;
+const H = 160;
+const total = Math.max(1, toSeconds(duration));
+const gap = W / bars;
+const phases = [rand.range(0, 6), rand.range(0, 6), rand.range(0, 6)];
+const heights = Array.from({ length: bars }, (_, i) => {
+  const t = i / bars;
+  const speech = 0.55 + 0.25 * Math.sin(t * 19 + phases[0]) + 0.18 * Math.sin(t * 47 + phases[1]) + 0.12 * Math.sin(t * 7 + phases[2]);
+  const breath = rand.next() < 0.07 ? 0.25 : 1;
+  const env = Math.min(1, t * 18, (1 - t) * 14);
+  return Math.max(0.06, Math.min(1, speech * breath * (0.8 + rand.range(0, 0.4)) * env));
+});
+const ticks = chapters.map((c) => ({ x: r1((toSeconds(c.at) / total) * W), title: c.title }));
+---
+
+<svg class:list={['wave', `wave--${tone}`, extra]} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  {heights.map((h, i) => <rect class="wave__bar" x={r1(i * gap + gap * 0.18)} y={r1((H - h * (H - 24)) / 2)} width={r1(gap * 0.5)} height={r1(h * (H - 24))} rx="1.5" />)}
+  {ticks.map((t) => <rect class="wave__tick" x={t.x} y="0" width="3" height={H} />)}
+</svg>
+
+<style>
+  .wave {
+    display: block;
+    width: 100%;
+    height: 4.5rem;
+  }
+  .wave--paper .wave__bar {
+    fill: var(--color-ink);
+  }
+  .wave--ink .wave__bar {
+    fill: var(--color-paper);
+    opacity: 0.85;
+  }
+  .wave__tick {
+    fill: var(--color-vermilion-bright);
+  }
+</style>

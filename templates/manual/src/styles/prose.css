@@ -1,0 +1,317 @@
+/* Long-form text: docs, API notes, changelog, legal pages.
+   Headings are numbered from the page address (--doc), so a doc at
+   2.3 shows 2.3.1, 2.3.2 … in a hanging gutter. */
+
+.prose {
+  --doc: "";
+  --gutter: 0px;
+  counter-reset: h2;
+  position: relative;
+  color: var(--color-text);
+  font-size: 1rem;
+  line-height: 1.72;
+  overflow-wrap: break-word;
+}
+@media (min-width: 48rem) {
+  .prose.has-gutter { --gutter: 4.5rem; padding-left: var(--gutter); }
+}
+
+.prose > * + * { margin-top: 1.15em; }
+
+.prose p { max-width: 68ch; }
+.prose strong { color: var(--color-ink); font-weight: 620; }
+.prose em { font-style: italic; }
+
+.prose a {
+  color: var(--color-cobalt);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-cobalt) 35%, transparent);
+  transition: text-decoration-color 140ms;
+}
+.prose a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+
+/* Headings */
+.prose h2,
+.prose h3,
+.prose h4 {
+  position: relative;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-wrap: balance;
+  scroll-margin-top: 6.5rem;
+}
+.prose h2 {
+  counter-increment: h2;
+  counter-reset: h3;
+  margin-top: 3.25rem;
+  padding-top: 1.75rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+  background-image:
+    linear-gradient(var(--color-rule), var(--color-rule)),
+    repeating-linear-gradient(to right, var(--color-rule-2) 0 1px, transparent 1px 8px);
+  background-size: 100% 1px, 4.0625rem 5px;
+  background-position: left top, left top;
+  background-repeat: no-repeat;
+}
+.prose h3 {
+  counter-increment: h3;
+  margin-top: 2.25rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.prose h4 { margin-top: 1.75rem; font-size: 1rem; }
+.prose > :first-child { margin-top: 0; }
+.prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: 0.75rem; }
+
+/* Section numbers. Inline above the heading on small screens, hanging in
+   the gutter from 768px. */
+.prose h2::before,
+.prose h3::before {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2rem;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.prose h2::before { content: var(--doc) counter(h2); }
+.prose h3::before { content: var(--doc) counter(h2) "." counter(h3); }
+.prose.is-plain h2::before { content: "§" counter(h2); }
+.prose.is-plain h3::before { content: "§" counter(h2) "." counter(h3); }
+
+@media (min-width: 48rem) {
+  .prose.has-gutter h2::before,
+  .prose.has-gutter h3::before {
+    position: absolute;
+    right: calc(100% + 1.6rem);
+    margin: 0;
+    white-space: nowrap;
+  }
+  .prose.has-gutter h2::before { top: calc(1.75rem + 0.3rem); }
+  .prose.has-gutter h3::before { top: 0.15rem; }
+}
+.prose h2:target::before,
+.prose h3:target::before { color: var(--color-cobalt); }
+
+/* Lists — hairline ticks instead of bullets, mono numerals for steps. */
+.prose ul,
+.prose ol { padding-left: 0; list-style: none; max-width: 68ch; }
+.prose li { position: relative; padding-left: 1.5rem; }
+.prose li + li { margin-top: 0.45em; }
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: 0.86em;
+  width: 0.625rem;
+  height: 1px;
+  background: var(--color-ink-3);
+}
+.prose ol { counter-reset: step; }
+.prose ol > li { counter-increment: step; padding-left: 2.25rem; }
+.prose ol > li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.32em;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2rem;
+  color: var(--color-cobalt);
+  font-variant-numeric: tabular-nums;
+}
+.prose li > ul,
+.prose li > ol { margin-top: 0.45em; }
+
+/* Inline code */
+.prose :not(pre) > code {
+  padding: 0.14em 0.34em;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-ink) 6.5%, transparent);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  white-space: break-spaces;
+}
+.prose a code { color: inherit; }
+
+/* Tables */
+.prose .table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-sheet);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.prose th {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--color-rule);
+  text-align: left;
+  vertical-align: bottom;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.prose td {
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+.prose tr:first-child td { border-top: 0; }
+.prose td code { white-space: nowrap; }
+
+/* Callouts */
+.prose .callout {
+  position: relative;
+  padding: 1rem 1.25rem 1.05rem 1.25rem;
+  border: 1px solid var(--color-rule);
+  border-left: 2px solid var(--kind, var(--color-cobalt));
+  border-radius: 0 6px 6px 0;
+  background: var(--color-sheet);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.prose .callout[data-kind="tip"] { --kind: var(--color-ink); }
+.prose .callout[data-kind="warning"] { --kind: var(--color-signal); background: var(--color-signal-wash); }
+.prose .callout > * + * { margin-top: 0.6em; }
+.prose .callout-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kind, var(--color-cobalt));
+}
+.prose .callout-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+.prose .callout[data-kind="tip"] .callout-label::before { border-radius: 50%; }
+.prose .callout[data-kind="warning"] .callout-label::before { transform: rotate(45deg); }
+
+.prose blockquote {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--color-rule-2);
+  color: var(--color-ink-2);
+}
+
+.prose hr {
+  height: 9px;
+  border: 0;
+  margin: 3rem 0;
+  background-image:
+    repeating-linear-gradient(to right, var(--color-rule-2) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(to right, var(--color-rule) 0 1px, transparent 1px 8px);
+  background-size: 100% 9px, 100% 4px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+/* Cited block: cobalt registration brackets and a faint wash. */
+.prose [data-a],
+.prose h2,
+.prose h3 { transition: background-color 400ms; }
+.prose .is-cited {
+  position: relative;
+  outline: 0;
+  box-shadow: 0 0 0 6px var(--color-cobalt-wash);
+  background-color: var(--color-cobalt-wash);
+  border-radius: 1px;
+}
+.prose .cite-mark {
+  --c: var(--color-cobalt);
+  --l: 8px;
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 1.5px,
+    linear-gradient(var(--c), var(--c)) top left / 1.5px var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 1.5px,
+    linear-gradient(var(--c), var(--c)) top right / 1.5px var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1.5px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1.5px var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1.5px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1.5px var(--l);
+  background-repeat: no-repeat;
+}
+.prose .callout.is-cited,
+.prose figure.is-cited,
+.prose .table-scroll.is-cited { background-color: var(--color-sheet); box-shadow: 0 0 0 6px var(--color-cobalt-wash); }
+
+/* The citation rail and tab (positioned by src/scripts/cite.ts). */
+.cite-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gutter) - 0.75rem);
+  width: 1px;
+  margin: 0;
+  background: linear-gradient(to bottom, transparent, var(--color-rule) 2rem, var(--color-rule) calc(100% - 2rem), transparent);
+  pointer-events: none;
+}
+.cite-rail i {
+  position: absolute;
+  left: -5px;
+  width: 5px;
+  height: 1px;
+  background: var(--color-rule-2);
+  transition: width 160ms var(--ease-instrument), left 160ms var(--ease-instrument), background-color 160ms;
+}
+.cite-rail i.is-on { left: -9px; width: 9px; background: var(--color-cobalt); }
+.cite-tab {
+  position: absolute;
+  top: 0;
+  right: calc(100% - var(--gutter) + 1.6rem - 0.4rem);
+  z-index: 2;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5rem;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  cursor: copy;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(var(--y, 0px));
+  transition: transform 160ms var(--ease-instrument), opacity 120ms, color 120ms, background-color 120ms;
+}
+.cite-tab.is-visible { opacity: 1; pointer-events: auto; }
+.cite-tab:hover { color: var(--color-cobalt); background: var(--color-cobalt-wash); }
+.cite-tab.is-done { color: var(--color-cobalt); }
+@media (max-width: 47.99rem) {
+  .cite-rail, .cite-tab { display: none; }
+}
+@media (hover: none) {
+  .cite-tab { display: none; }
+}

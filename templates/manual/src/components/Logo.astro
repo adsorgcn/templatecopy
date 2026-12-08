@@ -1,0 +1,20 @@
+---
+// The mark: a short scale with one tall graduation, "the exact moment".
+// Replace this SVG with your own logo; keep width and height.
+interface Props { size?: number; class?: string }
+const { size = 28, class: className = '' } = Astro.props;
+---
+
+<svg class:list={['logo-mark', className]} width={size} height={size} viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+  <rect class="logo-ground" x="0" y="0" width="28" height="28" rx="6" />
+  <path class="logo-scale" d="M5.5 19.75h17M8 19.75v-2.75M11 19.75v-2.75M17 19.75v-2.75M20 19.75v-2.75" />
+  <path class="logo-tick" d="M14 19.75V7.5" />
+</svg>
+
+<style>
+  .logo-ground { fill: var(--color-ink); }
+  .logo-scale { stroke: var(--color-paper); stroke-width: 1.5; fill: none; }
+  .logo-tick { stroke: #7f9bff; stroke-width: 2.25; stroke-linecap: square; fill: none; transition: transform 220ms var(--ease-instrument); transform-origin: 14px 19.75px; }
+  :global([data-theme='dark']) .logo-tick { stroke: #1b45cf; }
+  :global(a:hover) > .logo-mark .logo-tick { transform: scaleY(0.82); }
+</style>

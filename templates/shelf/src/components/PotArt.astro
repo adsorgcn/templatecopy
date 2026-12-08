@@ -1,0 +1,53 @@
+---
+// One drawing of one piece. Wraps the SVG in a "glaze scope": a box that holds
+// the glaze colours as CSS variables, so the dip animation can recolour it.
+import { drawPot, glazeVars, type Form, type View, type GlazeColors } from '../lib/pottery';
+
+interface Props {
+  form: Form;
+  glaze: GlazeColors;
+  uid: string;
+  clay?: string;
+  view?: View;
+  dims?: { height: number; width: number };
+  seed?: string;
+  line?: number;
+  label?: string;
+  hidden?: boolean;
+  grain?: boolean;
+  /** false = render the bare SVG and inherit colours from a parent scope */
+  scope?: boolean;
+  class?: string;
+  id?: string;
+  /** extra attributes for the scope wrapper (data-*) */
+  attrs?: Record<string, string>;
+}
+
+const {
+  form,
+  glaze,
+  uid,
+  clay = 'buff',
+  view = 'front',
+  dims,
+  seed,
+  line,
+  label,
+  hidden = false,
+  grain = true,
+  scope = true,
+  class: cls = '',
+  id,
+  attrs = {},
+} = Astro.props;
+
+const svg = drawPot({ form, uid, view, dims, seed, line, label, grain }, hidden);
+---
+
+{
+  scope ? (
+    <div class:list={['pot-scope', cls]} style={glazeVars(glaze, clay)} data-pot-scope id={id} {...attrs} set:html={svg} />
+  ) : (
+    <Fragment set:html={svg} />
+  )
+}

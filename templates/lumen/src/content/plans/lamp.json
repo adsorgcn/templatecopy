@@ -1,0 +1,19 @@
+{
+  "id": "lamp",
+  "name": "Lamp",
+  "blurb": "For teams who want every source connected and every question answered.",
+  "monthly": 20,
+  "annual": 16,
+  "unit": "per person / month",
+  "features": [
+    "Unlimited sources and questions",
+    "Sync every 5 minutes",
+    "Dark corners report",
+    "Help desk sidebar and API",
+    "SSO with your identity provider",
+    "Support within one business day"
+  ],
+  "cta": "Start 14-day trial",
+  "featured": true,
+  "order": 2
+}

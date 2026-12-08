@@ -1,0 +1,62 @@
+---
+// The page shell used by every page: <head>, header, footer, search.
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { site } from '../site.config';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  type?: 'website' | 'article' | 'page';
+  schema?: Record<string, unknown>[];
+  crumbs?: { name: string; href: string }[];
+  noindex?: boolean;
+  published?: Date;
+  modified?: Date;
+  /** Show reading progress on the header scale. */
+  progress?: boolean;
+  /** Extra <link rel="alternate"> to a Markdown copy of the page. */
+  markdown?: string;
+}
+
+const { progress = false, markdown, ...seo } = Astro.props;
+const ads = site.adsenseClient.trim();
+---
+
+<!doctype html>
+<html lang={site.lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      (function () {
+        var t;
+        try { t = localStorage.getItem('manual-theme'); } catch (e) {}
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <Font cssVariable="--font-text" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-code" />
+    <Seo {...seo} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f3f1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0e10" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} changelog`} href="/changelog/rss.xml" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} title="This page as Markdown" />}
+    {ads && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads}`} crossorigin="anonymous" />}
+  </head>
+  <body class="bg-paper text-ink">
+    <a class="skip" href="#main">Skip to content</a>
+    <Header progress={progress} />
+    <slot />
+    <Footer />
+    <SearchDialog />
+    <p class="sr-only" aria-live="polite" id="announcer"></p>
+  </body>
+</html>

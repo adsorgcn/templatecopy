@@ -1,0 +1,31 @@
+---
+/** Header block for inner pages: breadcrumb, headline with optional lit words, lead text. */
+import Beam from './Beam.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Lux from './Lux.astro';
+
+interface Props {
+  crumbs: { label: string; href?: string }[];
+  title: string;
+  /** Words shown in lit italics after the title */
+  lit?: string;
+  lead?: string;
+  lux?: { value: number; label: string };
+  /** Narrow headline measure for short titles */
+  narrow?: boolean;
+}
+const { crumbs, title, lit, lead, lux, narrow = false } = Astro.props;
+---
+
+<section class="relative overflow-hidden border-b border-line">
+  <Beam x="72%" y="-18%" angle={200} spread={38} strength={0.85} />
+  <div class="shell relative pb-16 pt-12 md:pb-24 md:pt-16">
+    <Breadcrumbs items={crumbs} />
+    {lux && <Lux lux={lux.value} label={lux.label} class="mt-14" />}
+    <h1 class:list={['headline text-display-l', lux ? 'mt-5' : 'mt-14', narrow ? 'max-w-[14ch]' : 'max-w-[20ch]']}>
+      {title}{lit && <> <em class="lit">{lit}</em></>}
+    </h1>
+    {lead && <p class="mt-7 max-w-[58ch] text-lg leading-relaxed text-dim md:text-xl">{lead}</p>}
+    <slot />
+  </div>
+</section>

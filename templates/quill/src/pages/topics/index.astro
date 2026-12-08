@@ -1,0 +1,132 @@
+---
+/** All topics, each with its proofreader's mark and its latest essays. */
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Mark from '../../components/Mark.astro';
+import { allPosts, directory, formatShort, folio, inWords } from '../../lib/content';
+import { breadcrumbs, collection } from '../../lib/schema';
+
+const posts = await allPosts();
+const dir = await directory();
+const description = `Essays filed under ${dir.topics.map((t) => t.data.name).join(', ')} — each topic marked with a proofreader’s sign.`;
+---
+
+<Base
+  title="Topics"
+  description={description}
+  jsonLd={[
+    collection({ path: '/topics/', name: 'Topics', description, items: dir.topics.map((t) => ({ name: t.data.name, path: `/topics/${t.id}/` })) }),
+    breadcrumbs([{ name: 'Topics', path: '/topics/' }]),
+  ]}
+>
+  <PageHead
+    label="Topics"
+    title="Filed under"
+    accent={`${inWords(dir.topics.length)} desks.`}
+    intro="Every essay belongs to one topic. Each topic borrows a proofreader’s mark — the signs editors have scribbled in margins for centuries."
+  />
+
+  <div class="frame">
+    {
+      dir.topics.map((t, i) => {
+        const items = posts.filter((p) => p.data.topic.id === t.id);
+        return (
+          <section class="folio topic-block" aria-labelledby={`t-${t.id}`} data-reveal>
+            <header class="folio__margin">
+              <p class="label label--pencil">{folio(i + 1)}</p>
+              <span class="topic-block__mark">
+                <Mark name={t.data.mark} size="4.5rem" />
+              </span>
+            </header>
+            <div class="folio__body topic-block__body">
+              <div class="topic-block__text">
+                <h2 id={`t-${t.id}`} class="topic-block__name">
+                  <a href={`/topics/${t.id}/`}>
+                    <span class="title-link">{t.data.name}</span>
+                  </a>
+                </h2>
+                <p class="topic-block__intro">{t.data.intro}</p>
+                <a class="more-link" href={`/topics/${t.id}/`}>
+                  <span>
+                    {items.length} {items.length === 1 ? 'essay' : 'essays'} in {t.data.name}
+                  </span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+              <ol class="topic-block__latest" role="list">
+                {items.slice(0, 3).map((p) => (
+                  <li>
+                    <a href={`/posts/${p.id}/`}>
+                      <span class="topic-block__title">{p.data.title}</span>
+                      <time class="label" datetime={p.data.published.toISOString()}>
+                        {formatShort(p.data.published)}
+                      </time>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
+</Base>
+
+<style>
+  .topic-block + .topic-block {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .topic-block__mark {
+    color: var(--color-vermilion);
+  }
+  .topic-block__body {
+    display: grid;
+    gap: 2rem var(--col-gap);
+  }
+  .topic-block__text {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .topic-block__name {
+    font-size: var(--step-5);
+    font-weight: 360;
+  }
+  .topic-block__intro {
+    max-width: 34rem;
+    line-height: 1.55;
+  }
+  .topic-block__latest {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-self: end;
+  }
+  .topic-block__latest a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--color-rule);
+    transition: color 0.2s;
+  }
+  .topic-block__latest a:hover {
+    color: var(--color-vermilion);
+  }
+  .topic-block__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .topic-block__latest time {
+    flex: none;
+  }
+  @media (min-width: 64rem) {
+    .topic-block__body {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+  }
+</style>

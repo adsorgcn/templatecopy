@@ -1,0 +1,482 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* ---------------------------------------------------------------
+   Design tokens. Change colours and fonts here; every page follows.
+   --------------------------------------------------------------- */
+@theme {
+  --color-night: #0a0908;
+  --color-soot: #12100e;
+  --color-char: #1a1714;
+  --color-line: #2b2621;
+  --color-paper: #f4eee6;
+  --color-dim: #a69d92;
+  --color-faint: #958b80;
+  --color-beam: #ffb55e;
+  --color-filament: #ffe6c4;
+  --color-on-beam: #1a1108;
+
+  --font-display: 'Bodoni Moda Variable', 'Bodoni 72', 'Didot', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.4;
+  --text-display-s: clamp(1.9rem, 1.45rem + 1.9vw, 2.6rem);
+  --text-display-s--line-height: 1.06;
+  --text-display-m: clamp(2.4rem, 1.6rem + 3.4vw, 3.9rem);
+  --text-display-m--line-height: 1.02;
+  --text-display-l: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+  --text-display-l--line-height: 0.98;
+  --text-display-xl: clamp(3.2rem, 1.1rem + 8.6vw, 9.5rem);
+  --text-display-xl--line-height: 0.94;
+
+  --ease-lamp: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 112rem;
+}
+
+/* ---------------------------------------------------------------
+   Base
+   --------------------------------------------------------------- */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --gutter: clamp(1.25rem, 4vw, 3rem);
+    --section: clamp(5.5rem, 11vw, 11rem);
+    --max: 82.5rem;
+    accent-color: var(--color-beam);
+  }
+
+  html {
+    background: var(--color-night);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+    interpolate-size: allow-keywords;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-beam) 80%, transparent);
+    color: var(--color-on-beam);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-beam);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img, svg {
+    max-width: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Layout helpers
+   --------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility headline {
+  font-family: var(--font-display);
+  font-weight: 420;
+  letter-spacing: -0.028em;
+  font-optical-sizing: auto;
+}
+
+@utility readout {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 450;
+}
+
+/* The lit words inside a headline */
+@utility lit {
+  font-style: italic;
+  color: var(--color-filament);
+  text-shadow:
+    0 0 0.35em color-mix(in oklab, var(--color-beam) 55%, transparent),
+    0 0 1.4em color-mix(in oklab, var(--color-beam) 30%, transparent);
+}
+
+/* ---------------------------------------------------------------
+   Components that are easier to read as CSS than as long class lists
+   --------------------------------------------------------------- */
+@layer components {
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: var(--color-beam);
+    color: var(--color-on-beam);
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: top 160ms var(--ease-lamp);
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+
+  /* Buttons: the primary one is a lamp that brightens on hover */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.875rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 999px;
+    font-weight: 560;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color 160ms var(--ease-lamp),
+      color 160ms var(--ease-lamp),
+      box-shadow 420ms var(--ease-lamp),
+      border-color 160ms var(--ease-lamp),
+      transform 160ms var(--ease-lamp);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-lamp {
+    background: var(--color-beam);
+    color: var(--color-on-beam);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--color-filament) 40%, transparent) inset,
+      0 0.5rem 2rem -0.75rem color-mix(in oklab, var(--color-beam) 70%, transparent);
+  }
+  .btn-lamp:hover {
+    background: var(--color-filament);
+    box-shadow:
+      0 0 0 1px var(--color-filament) inset,
+      0 0 2.5rem -0.25rem color-mix(in oklab, var(--color-beam) 75%, transparent),
+      0 0 6rem 0 color-mix(in oklab, var(--color-beam) 22%, transparent);
+  }
+  .btn-ghost {
+    color: var(--color-paper);
+    border: 1px solid var(--color-line);
+    background: color-mix(in oklab, var(--color-char) 60%, transparent);
+  }
+  .btn-ghost:hover {
+    border-color: color-mix(in oklab, var(--color-beam) 55%, var(--color-line));
+    color: var(--color-filament);
+    box-shadow: 0 0 2rem -0.75rem color-mix(in oklab, var(--color-beam) 60%, transparent);
+  }
+  .btn .arrow {
+    transition: transform 160ms var(--ease-lamp);
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* Text links */
+  .link {
+    color: var(--color-paper);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-beam) 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: color 160ms var(--ease-lamp), text-decoration-color 160ms var(--ease-lamp);
+  }
+  .link:hover {
+    color: var(--color-filament);
+    text-decoration-color: var(--color-beam);
+  }
+
+  /* Card with a torch that follows the pointer (see Torch script in Base.astro) */
+  .torch {
+    position: relative;
+    isolation: isolate;
+    background: var(--color-soot);
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    transition: border-color 420ms var(--ease-lamp), background-color 420ms var(--ease-lamp);
+  }
+  .torch::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      28rem circle at var(--tx, 50%) var(--ty, -20%),
+      color-mix(in oklab, var(--color-beam) 13%, transparent),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 420ms var(--ease-lamp);
+  }
+  .torch:hover {
+    border-color: color-mix(in oklab, var(--color-beam) 28%, var(--color-line));
+  }
+  .torch:hover::before,
+  .torch:focus-within::before {
+    opacity: 1;
+  }
+
+  /* Exposure reveal: dim → lit. Only applied after JS adds .js to <html>. */
+  .js [data-reveal] {
+    opacity: 0.001;
+    filter: brightness(0.35);
+    transform: translateY(0.75rem);
+    transition:
+      opacity 900ms var(--ease-lamp),
+      filter 1200ms var(--ease-lamp),
+      transform 900ms var(--ease-lamp);
+    transition-delay: calc(var(--d, 0) * 90ms);
+  }
+  .js [data-reveal].is-lit {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  /* Form fields */
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-char);
+    border: 1px solid var(--color-line);
+    color: var(--color-paper);
+    font: inherit;
+    transition: border-color 160ms var(--ease-lamp), box-shadow 420ms var(--ease-lamp);
+  }
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+  .field:hover {
+    border-color: color-mix(in oklab, var(--color-paper) 22%, var(--color-line));
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-beam);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-beam) 18%, transparent);
+  }
+  .field-select {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23A69D92' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 12px 8px;
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 540;
+    color: var(--color-dim);
+  }
+
+  /* Hairline with a lit centre, used between major blocks */
+  .filament {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-line) 18%,
+      color-mix(in oklab, var(--color-beam) 60%, var(--color-line)) 50%,
+      var(--color-line) 82%,
+      transparent
+    );
+  }
+
+  /* Long-form text (blog, help, legal, changelog) */
+  .prose-lit {
+    max-width: 68ch;
+    color: color-mix(in oklab, var(--color-paper) 88%, var(--color-dim));
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  .prose-lit > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-lit h2 {
+    margin-top: 2.4em;
+    font-family: var(--font-display);
+    font-weight: 450;
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--color-paper);
+  }
+  .prose-lit h3 {
+    margin-top: 2em;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    color: var(--color-paper);
+  }
+  .prose-lit h2 + *,
+  .prose-lit h3 + * {
+    margin-top: 0.75em;
+  }
+  .prose-lit a {
+    color: var(--color-filament);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-beam) 50%, transparent);
+    text-underline-offset: 0.2em;
+  }
+  .prose-lit a:hover {
+    text-decoration-color: var(--color-beam);
+  }
+  .prose-lit strong {
+    color: var(--color-paper);
+    font-weight: 600;
+  }
+  .prose-lit ul,
+  .prose-lit ol {
+    padding-left: 1.25em;
+  }
+  .prose-lit ul {
+    list-style: none;
+  }
+  .prose-lit ul > li {
+    position: relative;
+  }
+  .prose-lit ul > li::before {
+    content: '';
+    position: absolute;
+    left: -1.1em;
+    top: 0.78em;
+    width: 0.45em;
+    height: 1px;
+    background: var(--color-beam);
+  }
+  .prose-lit ol {
+    list-style: decimal;
+    padding-left: 1.7em;
+  }
+  .prose-lit ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--color-beam);
+  }
+  .prose-lit li + li {
+    margin-top: 0.5em;
+  }
+  .prose-lit blockquote {
+    margin-block: 2em;
+    padding-left: 1.25em;
+    border-left: 1px solid var(--color-beam);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.375rem;
+    line-height: 1.45;
+    color: var(--color-paper);
+  }
+  .prose-lit code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+    background: var(--color-char);
+    border: 1px solid var(--color-line);
+    color: var(--color-filament);
+  }
+  .prose-lit pre {
+    padding: 1.25rem 1.4rem;
+    border-radius: 1rem;
+    border: 1px solid var(--color-line);
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+  .prose-lit pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+  }
+  .prose-lit hr {
+    margin-block: 3em;
+    border: 0;
+    height: 1px;
+    background: var(--color-line);
+  }
+  .prose-lit table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .prose-lit th,
+  .prose-lit td {
+    text-align: left;
+    padding: 0.7em 0.9em 0.7em 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .prose-lit th {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 450;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-dim);
+  }
+  .prose-lit td {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}

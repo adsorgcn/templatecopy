@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { webPage, breadcrumbs } from '../lib/schema';
+
+const title = 'Contact';
+const endpoint = site.formEndpoint.trim();
+const channels = [
+  { label: 'Sales', email: site.emails.sales, note: 'Pricing, Lighthouse contracts and security reviews.' },
+  { label: 'Support', email: site.emails.support, note: 'Help with setup, sources and answers.' },
+  { label: 'Security', email: site.emails.security, note: 'Responsible disclosure and compliance documents.' },
+].filter((c) => c.email);
+---
+
+<Base
+  title={title}
+  description={`Talk to the ${site.name} team about pricing, support or security. A person reads every message and replies within one business day.`}
+  schema={[webPage('ContactPage', title, '/contact/'), breadcrumbs([{ label: 'Home', href: '/' }, { label: title, href: '/contact/' }])]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    title="Ask us"
+    lit="anything."
+    lead="A person reads every message. We usually reply within one business day."
+    narrow
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-14 lg:grid-cols-12">
+      <form
+        class="torch grid gap-6 p-7 md:p-10 lg:col-span-7"
+        action={endpoint || `mailto:${site.email}`}
+        method="post"
+        enctype={endpoint ? undefined : 'text/plain'}
+        data-contact
+      >
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label class="label" for="c-name">Your name</label>
+            <input class="field" id="c-name" name="name" autocomplete="name" required />
+          </div>
+          <div>
+            <label class="label" for="c-email">Work email</label>
+            <input class="field" id="c-email" name="email" type="email" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label class="label" for="c-company">Company</label>
+            <input class="field" id="c-company" name="company" autocomplete="organization" />
+          </div>
+          <div>
+            <label class="label" for="c-topic">Topic</label>
+            <select class="field field-select" id="c-topic" name="topic" data-topic>
+              <option value="sales">Pricing and plans</option>
+              <option value="support">Help with the product</option>
+              <option value="security">Security and compliance</option>
+              <option value="other">Something else</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="c-message">Message</label>
+          <textarea class="field min-h-40 resize-y" id="c-message" name="message" rows="6" required placeholder="Tell us what you're trying to do and which tools your team uses."></textarea>
+        </div>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-faint">
+            {endpoint ? 'We use your details only to reply.' : 'This opens your email app with the message filled in.'} See our <a href="/privacy/" class="link">privacy policy</a>.
+          </p>
+          <button type="submit" class="btn btn-lamp shrink-0">Send message <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+      </form>
+
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="readout text-faint">Or write directly</h2>
+        <ul class="mt-5 divide-y divide-line border-y border-line">
+          {
+            channels.map((c) => (
+              <li class="py-6">
+                <p class="text-lg font-semibold">{c.label}</p>
+                <p class="mt-1 text-sm text-dim">{c.note}</p>
+                <a href={`mailto:${c.email}`} class="link mt-3 inline-block">{c.email}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <h2 class="readout mt-10 text-faint">Office</h2>
+        <address class="mt-3 not-italic text-dim">
+          {site.company.legalName}<br />
+          {site.company.address}
+        </address>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Pre-select the topic from links like /contact/?topic=sales
+  const topic = new URLSearchParams(location.search).get('topic');
+  const select = document.querySelector<HTMLSelectElement>('[data-topic]');
+  if (topic && select && [...select.options].some((o) => o.value === topic)) select.value = topic;
+</script>

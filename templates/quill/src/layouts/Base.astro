@@ -1,0 +1,102 @@
+---
+/**
+ * The page shell every page uses: <head>, header, footer, fonts and the two
+ * tiny scripts every page needs (js flag + reveal on scroll).
+ */
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { site } from '../site.config';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: string;
+  image?: string;
+  imageAlt?: string;
+  published?: Date;
+  modified?: Date;
+  authorName?: string;
+  section?: string;
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  /** Home page only: the small wordmark waits until the nameplate scrolls away. */
+  quietHeader?: boolean;
+  /** Extra class on <body>. */
+  bodyClass?: string;
+}
+
+const { quietHeader = false, bodyClass, ...seo } = Astro.props;
+const adsOn = Boolean(site.ads.adsenseClient);
+---
+
+<!doctype html>
+<html lang={site.lang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <Font cssVariable="--font-newsreader" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-schibsted" preload />
+    <Seo {...seo} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} — essays`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f5efe4" />
+    <meta name="color-scheme" content="light" />
+    <meta name="generator" content={Astro.generator} />
+    {
+      adsOn && (
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.ads.adsenseClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class={bodyClass}>
+    <Header quiet={quietHeader} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Fade sections in (and let pencil marks draw themselves) the first time they appear.
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal], .pencil-stroke');
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        items.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        // Anything already on screen stays put; only what is further down fades in.
+        // (Content is never hidden before this script runs, so nothing is lost without it.)
+        const fold = window.innerHeight * 0.92;
+        items.forEach((el) => {
+          const box = el.getBoundingClientRect();
+          if (el.hasAttribute('data-reveal') && box.top < fold && box.bottom > 0) el.classList.add('is-in');
+          else io.observe(el);
+        });
+        document.documentElement.classList.add('reveal-ready');
+      }
+
+      // Fill every empty ad slot once (only present when an ad client is configured).
+      const slots = document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])');
+      if (slots.length) {
+        const queue = ((window as unknown as { adsbygoogle?: unknown[] }).adsbygoogle ||= []);
+        slots.forEach(() => queue.push({}));
+      }
+    </script>
+  </body>
+</html>

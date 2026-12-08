@@ -1,0 +1,10 @@
+[
+  { "id": "kestrel", "name": "Kestrel Freight", "style": "mono" },
+  { "id": "halvard", "name": "Halvard", "style": "serif" },
+  { "id": "orrery", "name": "Orrery Bank", "style": "spaced" },
+  { "id": "mossgiel", "name": "mossgiel", "style": "heavy" },
+  { "id": "tidewater", "name": "Tidewater", "style": "serif" },
+  { "id": "copperline", "name": "Copperline", "style": "mono" },
+  { "id": "brindle", "name": "Brindle & Oak", "style": "spaced" },
+  { "id": "northfold", "name": "northfold", "style": "heavy" }
+]

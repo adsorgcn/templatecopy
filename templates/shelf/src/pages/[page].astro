@@ -1,0 +1,58 @@
+---
+import type { GetStaticPaths } from 'astro';
+// Policy pages (privacy, terms, refund, shipping…) from src/content/pages/.
+// Any file there with kind: policy becomes /<file name>/.
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { longDate } from '../lib/format';
+import { webPage } from '../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages', (p) => p.data.kind === 'policy');
+  return pages.map((page) => ({ params: { page: page.id }, props: { page, all: pages } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+  all: CollectionEntry<'pages'>[];
+}
+const { page, all } = Astro.props;
+const { Content } = await render(page);
+const path = `/${page.id}/`;
+const crumbs = [{ name: page.data.title, path }];
+---
+
+<Base title={page.data.title} description={page.data.summary} crumbs={crumbs} schema={[webPage('WebPage', page.data.title, page.data.summary, path)]}>
+  <div class="wrap pt-6 md:pt-8">
+    <Breadcrumbs crumbs={crumbs} />
+  </div>
+  <div class="wrap grid12 gap-y-10 pt-10 pb-24 md:pt-16 md:pb-32">
+    <header class="col-span-12 lg:col-span-4">
+      <div class="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+        <p class="eyebrow text-terracotta">Policies</p>
+        <h1 class="display mt-4 text-3xl">{page.data.title}</h1>
+        {page.data.updated && <p class="mt-5 text-sm text-umber">Last updated {longDate(page.data.updated)}</p>}
+        <ul class="mt-8 space-y-2 text-sm">
+          {
+            all
+              .filter((p) => p.id !== page.id)
+              .map((p) => (
+                <li>
+                  <a href={`/${p.id}/`} class="wave">
+                    {p.data.title}
+                  </a>
+                </li>
+              ))
+          }
+        </ul>
+      </div>
+    </header>
+    <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+      <p class="max-w-2xl text-lg leading-snug text-umber">{page.data.summary}</p>
+      <div class="prose-ink mt-10">
+        <Content />
+      </div>
+    </div>
+  </div>
+</Base>

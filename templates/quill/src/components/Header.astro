@@ -1,0 +1,317 @@
+---
+/** Site header: wordmark, menu, membership button and the phone menu. */
+import { site } from '../site.config';
+import { folio } from '../lib/content';
+
+interface Props {
+  /** On the home page the big nameplate is the logo, so the small one waits until you scroll past it. */
+  quiet?: boolean;
+}
+const { quiet = false } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-site-header data-quiet={quiet ? 'true' : undefined}>
+  <div class="frame site-header__bar">
+    <a class="site-header__mark" href="/" aria-label={`${site.name} — home`}>
+      <span class="site-header__name">{site.name}</span><span class="drop" aria-hidden="true"></span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__end">
+      <a class="btn btn--pencil btn--small site-header__cta" href={site.navCta.href}>{site.navCta.label}</a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-button>
+        <span class="menu-button__lines" aria-hidden="true"></span>
+        <span data-menu-label>Menu</span>
+      </button>
+    </div>
+  </div>
+
+</header>
+
+<div class="menu-panel" id="site-menu" hidden data-menu-panel>
+  <div class="frame menu-panel__inner">
+    <p class="label">Contents</p>
+    <ol class="menu-panel__list">
+      {
+        [{ label: 'Front page', href: '/' }, ...site.nav].map((item, i) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <span class="menu-panel__num">{folio(i + 1)}</span>
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <a class="btn btn--pencil" href={site.navCta.href}>{site.navCta.label}</a>
+    <p class="hand menu-panel__note">{site.tagline}</p>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    transition:
+      transform 0.45s var(--ease-out),
+      border-color 0.3s;
+  }
+  .site-header[data-scrolled] {
+    border-bottom-color: var(--color-rule);
+  }
+  .site-header[data-tucked]:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 4.25rem;
+  }
+  .site-header__mark {
+    font-family: var(--font-display);
+    font-weight: 560;
+    font-size: 1.6rem;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      opacity 0.4s var(--ease-out),
+      transform 0.5s var(--ease-out);
+  }
+  .site-header[data-quiet] .site-header__mark {
+    opacity: 0;
+    transform: translateY(0.4rem);
+    pointer-events: none;
+  }
+  .site-header[data-quiet][data-past-nameplate] .site-header__mark,
+  .site-header[data-quiet] .site-header__mark:focus-visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .site-nav {
+    margin-left: auto;
+  }
+  .site-nav ul {
+    display: flex;
+    gap: clamp(1rem, 2vw, 2rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-nav a {
+    position: relative;
+    font: 520 0.95rem/1 var(--font-sans);
+    padding-block: 0.5rem;
+    color: var(--color-ink);
+  }
+  .site-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.1rem;
+    height: 1.5px;
+    background: var(--color-vermilion);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease-ink);
+  }
+  .site-nav a:hover::after,
+  .site-nav a[aria-current='page']::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .site-header__end {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .menu-button {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.2rem;
+    background: none;
+    border: 0;
+    font: 600 0.9rem/1 var(--font-sans);
+    color: var(--color-ink);
+  }
+  .menu-button__lines {
+    position: relative;
+    width: 1.25rem;
+    height: 0.6rem;
+  }
+  .menu-button__lines::before,
+  .menu-button__lines::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+    transition:
+      transform 0.35s var(--ease-out),
+      top 0.35s var(--ease-out),
+      background 0.2s;
+  }
+  .menu-button__lines::before {
+    top: 0;
+  }
+  .menu-button__lines::after {
+    top: calc(100% - 1.5px);
+  }
+  .menu-button[aria-expanded='true'] .menu-button__lines::before,
+  .menu-button[aria-expanded='true'] .menu-button__lines::after {
+    top: calc(50% - 0.75px);
+    background: var(--color-vermilion);
+  }
+  .menu-button[aria-expanded='true'] .menu-button__lines::before {
+    transform: rotate(45deg);
+  }
+  .menu-button[aria-expanded='true'] .menu-button__lines::after {
+    transform: rotate(-45deg);
+  }
+  .menu-panel {
+    position: fixed;
+    z-index: 49;
+    inset: 4.25rem 0 0 0;
+    overflow-y: auto;
+    background: var(--color-paper) var(--grain);
+    border-top: 1px solid var(--color-ink);
+  }
+  .menu-panel__inner {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+    padding-block: 2rem 3rem;
+  }
+  .menu-panel__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .menu-panel__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 9vw, 3.2rem);
+    font-weight: 360;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .menu-panel__list a[aria-current='page'] {
+    color: var(--color-vermilion);
+  }
+  .menu-panel__num {
+    font: 600 0.8rem/1 var(--font-sans);
+    color: var(--color-vermilion);
+    font-variant-numeric: tabular-nums;
+    min-width: 1.5rem;
+  }
+  .menu-panel__note {
+    max-width: 22rem;
+  }
+  @media (max-width: 63.99rem) {
+    .site-nav {
+      display: none;
+    }
+    .menu-button {
+      display: inline-flex;
+    }
+    .site-header__end {
+      margin-left: auto;
+    }
+  }
+  @media (max-width: 30rem) {
+    .site-header__cta {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .menu-panel {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+
+  if (header && button && panel && label) {
+    const toggleMenu = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Close' : 'Menu';
+      panel.hidden = !open;
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      if (open) panel.querySelector<HTMLAnchorElement>('a')?.focus();
+    };
+    button.addEventListener('click', () => toggleMenu(button.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        toggleMenu(false);
+        button.focus();
+      }
+    });
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && toggleMenu(false));
+
+    // Tuck the header away while reading down, bring it back on the way up.
+    let last = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      header.toggleAttribute('data-scrolled', y > 8);
+      header.toggleAttribute('data-tucked', y > 420 && y > last + 2 && panel.hidden === true);
+      if (y < last - 2) header.removeAttribute('data-tucked');
+      last = y;
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+
+    // Home page: show the small wordmark once the big nameplate has gone.
+    const nameplate = document.querySelector('[data-nameplate]');
+    if (header.dataset.quiet && nameplate) {
+      new IntersectionObserver(([entry]) => header.toggleAttribute('data-past-nameplate', !entry.isIntersecting), {
+        rootMargin: '-68px 0px 0px 0px',
+      }).observe(nameplate);
+    }
+  }
+</script>

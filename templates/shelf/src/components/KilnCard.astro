@@ -1,0 +1,36 @@
+---
+// The kiln-log label every piece carries: firing, clay, glaze, how many are left.
+import ChopMark from './ChopMark.astro';
+import { site } from '../site.config';
+import { longDate } from '../lib/format';
+
+interface Props {
+  firing: number;
+  clay: string;
+  glaze: string;
+  glazeCode: string;
+  made: number;
+  left: number;
+}
+const { firing, clay, glaze, glazeCode, made, left } = Astro.props;
+const out = new Date(site.firing.out);
+---
+
+<div class="kiln-card">
+  <div class="mb-3 flex items-start justify-between gap-4">
+    <p class="eyebrow">Firing No. {firing}</p>
+    <ChopMark size={30} class="-mt-1 -mr-1 text-terracotta" />
+  </div>
+  <dl>
+    <dt>Clay</dt>
+    <dd>{clay}</dd>
+    <dt>Glaze</dt>
+    <dd><span data-kiln-glaze>{glaze}</span> <span class="text-umber" data-kiln-code>({glazeCode})</span></dd>
+    <dt>Fired</dt>
+    <dd>Cone {site.firing.cone} · {site.firing.peak}</dd>
+    <dt>Out of the kiln</dt>
+    <dd>{longDate(out)}</dd>
+    <dt>Made</dt>
+    <dd>{made} pieces · <strong class:list={[left <= 5 && 'text-terracotta']}>{left > 0 ? `${left} left` : 'none left'}</strong></dd>
+  </dl>
+</div>

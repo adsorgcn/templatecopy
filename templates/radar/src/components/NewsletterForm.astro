@@ -1,0 +1,81 @@
+---
+/**
+ * Newsletter sign-up. Posts to `forms.newsletter` in site.config.ts;
+ * when that is empty it opens the visitor's mail app instead.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  id: string;
+  onInk?: boolean;
+  /** Use an ink button (for placing the form on a signal-coloured panel). */
+  inkButton?: boolean;
+  cta?: string;
+}
+const { id, onInk = false, inkButton = false, cta = 'Subscribe' } = Astro.props;
+const endpoint: string = site.forms.newsletter;
+const action = endpoint || `mailto:${site.email}?subject=${encodeURIComponent(`Subscribe to ${site.newsletterName}`)}`;
+---
+
+<form
+  class:list={['nl-form', { 'nl-ink': onInk }]}
+  action={action}
+  method="post"
+  enctype={endpoint ? undefined : 'text/plain'}
+>
+  <label class="sr-only" for={id}>E-mail address</label>
+  <input class="nl-input" id={id} name="email" type="email" required autocomplete="email" placeholder="you@company.com" />
+  <button class:list={['btn', { 'btn-ink': inkButton }]} type="submit">{cta} <span class="arrow" aria-hidden="true">→</span></button>
+</form>
+<p class:list={['nl-small t-mono', { 'nl-ink-small': onInk }]}>One e-mail on Sundays · Unsubscribe in one click</p>
+
+<style>
+  .nl-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-width: 34rem;
+  }
+  .nl-input {
+    flex: 1 1 14rem;
+    min-height: 3.25rem;
+    padding: 0.8rem 1rem;
+    background: color-mix(in srgb, var(--color-paper) 55%, white);
+    border: 1.5px solid var(--color-ink);
+    font-size: 1rem;
+  }
+  .nl-input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--color-signal);
+  }
+  .nl-form .btn {
+    min-height: 3.25rem;
+  }
+  .nl-ink .nl-input {
+    background: transparent;
+    color: var(--color-paper);
+    border-color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  }
+  .nl-ink .nl-input::placeholder {
+    color: color-mix(in srgb, var(--color-paper) 60%, transparent);
+  }
+  .nl-ink .nl-input:focus-visible {
+    border-color: var(--color-signal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-signal) 45%, transparent);
+  }
+  .nl-ink .btn {
+    border-color: var(--color-signal);
+  }
+  .nl-ink .btn:hover {
+    --bg: var(--color-paper);
+    --fg: var(--color-ink);
+  }
+  .nl-small {
+    margin-top: 0.8rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  .nl-ink-small {
+    color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+  }
+</style>

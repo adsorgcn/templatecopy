@@ -1,0 +1,264 @@
+@import "tailwindcss";
+@import "./prose.css";
+@import "./code.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Tokens ──────────────────────────────────────────────
+   Colours are the whole palette: two neutrals, one cobalt,
+   one signal. Change them here and in the dark block below. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+  --color-paper: #f3f3f1;
+  --color-sheet: #ffffff;
+  --color-ink: #121316;
+  --color-text: #2a2c31;
+  --color-ink-2: #474a52;
+  --color-ink-3: #62666f;
+  --color-rule: #dadbde;
+  --color-rule-2: #b9bcc2;
+  --color-cobalt: #1b45cf;
+  --color-cobalt-wash: #e6ecfd;
+  --color-signal: #b23f0b;
+  --color-signal-wash: #fbeee6;
+
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.375rem;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.75rem;
+
+  --breakpoint-xs: 30rem;
+  --breakpoint-3xl: 95rem;
+
+  --ease-instrument: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0d0e10;
+  --color-sheet: #15171a;
+  --color-ink: #ecedef;
+  --color-text: #d3d5da;
+  --color-ink-2: #aeb2ba;
+  --color-ink-3: #8e929b;
+  --color-rule: #25272c;
+  --color-rule-2: #3a3d44;
+  --color-cobalt: #86a2ff;
+  --color-cobalt-wash: #18203d;
+  --color-signal: #ff9159;
+  --color-signal-wash: #2b1a12;
+}
+
+/* ── Base ─────────────────────────────────────────────── */
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6.5rem;
+    color-scheme: light;
+  }
+  [data-theme="dark"] { color-scheme: dark; }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  ::selection { background: var(--color-cobalt-wash); color: var(--color-ink); }
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  a { text-underline-offset: 0.24em; text-decoration-thickness: 1px; }
+  kbd { font-family: var(--font-mono); }
+  svg { flex-shrink: 0; }
+}
+
+/* ── Motif pieces ─────────────────────────────────────── */
+@layer components {
+  /* Mono label: addresses, eyebrows, badges. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .addr {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  /* The graduated rule: minor tick every 8px, major every 64px. */
+  .scale {
+    position: relative;
+    height: 9px;
+    border-bottom: 1px solid var(--color-rule);
+    background-image:
+      repeating-linear-gradient(to right, var(--color-rule-2) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(to right, var(--color-rule) 0 1px, transparent 1px 8px);
+    background-size: 100% 9px, 100% 4px;
+    background-position: left bottom, left bottom;
+    background-repeat: no-repeat;
+  }
+
+  /* Registration marks: four corner brackets drawn on hover, focus or .is-marked. */
+  .reg { position: relative; }
+  .reg::after {
+    --c: var(--color-ink);
+    --l: 9px;
+    content: "";
+    position: absolute;
+    inset: -4px;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) 1px,
+      linear-gradient(var(--c), var(--c)) top left / 1px var(--l),
+      linear-gradient(var(--c), var(--c)) top right / var(--l) 1px,
+      linear-gradient(var(--c), var(--c)) top right / 1px var(--l),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px,
+      linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px,
+      linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l);
+    background-repeat: no-repeat;
+    transition: opacity 120ms var(--ease-instrument), inset 160ms var(--ease-instrument);
+  }
+  .reg:hover::after,
+  .reg:focus-visible::after,
+  .reg:focus-within::after,
+  .reg.is-marked::after { opacity: 1; inset: -8px; }
+  .reg.is-marked::after { --c: var(--color-cobalt); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 4px;
+    font-size: var(--text-ui);
+    font-weight: 560;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 140ms, color 140ms, border-color 140ms, transform 140ms var(--ease-instrument);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-ink { background: var(--color-ink); color: var(--color-paper); }
+  .btn-ink:hover { background: var(--color-cobalt); color: var(--color-white); }
+  [data-theme="dark"] .btn-ink:hover { color: var(--color-paper); }
+  .btn-line { border: 1px solid var(--color-rule-2); color: var(--color-ink); background: var(--color-sheet); }
+  .btn-line:hover { border-color: var(--color-ink); }
+  .btn .arrow { transition: transform 160ms var(--ease-instrument); }
+  .btn:hover .arrow, a:hover > .arrow, .group:hover .arrow { transform: translateX(3px); }
+  .btn:hover .arrow-ne, a:hover > .arrow-ne { transform: translate(2px, -2px); }
+
+  /* Keycap */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    height: 1.25rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--color-rule-2);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-ink-2);
+    background: var(--color-paper);
+    line-height: 1;
+  }
+
+  /* HTTP method badges */
+  .method {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.4em;
+    height: 1.35rem;
+    padding: 0 0.4rem;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--color-cobalt);
+  }
+  .method[data-m="POST"],
+  .method[data-m="PUT"] { background: var(--color-cobalt); border-color: var(--color-cobalt); color: var(--color-white); }
+  [data-theme="dark"] .method[data-m="POST"],
+  [data-theme="dark"] .method[data-m="PUT"] { color: var(--color-paper); }
+  .method[data-m="PATCH"] { border-style: dashed; }
+  .method[data-m="DELETE"] { color: var(--color-signal); }
+  /* Fixed width so the titles after the badges line up in one column. */
+  .method.is-small { width: 4.5em; min-width: 0; height: 1.1rem; font-size: 0.5625rem; padding: 0; }
+
+  .skip {
+    position: fixed;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: var(--text-ui);
+    border-radius: 4px;
+    transition: top 140ms;
+  }
+  .skip:focus { top: 1rem; }
+}
+
+/* Reading progress fills the header scale on doc pages (no JS). */
+@supports (animation-timeline: scroll()) {
+  .scale[data-progress]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--color-cobalt);
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation-name: read-fill;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+  /* Kept in its own, more specific rule so minifiers cannot fold it into
+     the animation shorthand, which some browsers would then reject. */
+  header .scale[data-progress]::after { animation-timeline: scroll(root block); }
+  @keyframes read-fill { to { transform: scaleX(1); } }
+}
+
+@media (prefers-reduced-motion) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .scale[data-progress]::after { display: none; }
+}

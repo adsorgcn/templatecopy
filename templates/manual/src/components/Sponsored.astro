@@ -1,0 +1,43 @@
+---
+// Paid or affiliate recommendations under a doc. Always labelled and
+// marked rel="sponsored nofollow noopener".
+interface Props { links: { name: string; url: string; note: string }[] }
+const { links } = Astro.props;
+---
+
+{links.length > 0 && (
+  <section class="sponsored" aria-labelledby="sponsored-title">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 id="sponsored-title" class="label text-ink-3">Tools we use with this guide</h2>
+      <span class="label text-ink-3">Sponsored</span>
+    </div>
+    <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {links.map((l) => (
+        <li>
+          <a href={l.url} target="_blank" rel="sponsored nofollow noopener" class="sp-link reg">
+            <span class="flex items-center justify-between gap-3 font-semibold text-ink">
+              {l.name}
+              <svg class="arrow-ne transition-transform" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><path d="M2.5 8.5 8.5 2.5M3.5 2.5h5v5" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+            </span>
+            <span class="mt-1 block text-small text-ink-2">{l.note}</span>
+            <span class="sr-only">(sponsored link, opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .sponsored { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-rule); }
+  .sp-link {
+    display: block;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px dashed var(--color-rule-2);
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+  .sp-link:hover .arrow-ne { transform: translate(2px, -2px); }
+</style>

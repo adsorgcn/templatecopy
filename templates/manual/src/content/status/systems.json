@@ -1,0 +1,7 @@
+[
+  { "id": "api", "name": "API", "description": "api.example.com, every /v1 endpoint", "state": "operational" },
+  { "id": "scheduler", "name": "Scheduler", "description": "Working out run times and dispatching runs", "state": "operational" },
+  { "id": "delivery", "name": "Request delivery", "description": "Outbound requests to your targets, including retries", "state": "operational" },
+  { "id": "heartbeats", "name": "Heartbeat ingest", "description": "ping.example.com and monitor alerting", "state": "operational" },
+  { "id": "dashboard", "name": "Dashboard", "description": "The web app and its sign-in", "state": "operational" }
+]

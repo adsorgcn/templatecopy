@@ -1,0 +1,48 @@
+{
+  "order": 4,
+  "question": "When does the Berlin office lease renew?",
+  "keywords": [
+    "lease",
+    "berlin",
+    "office",
+    "renew",
+    "rent",
+    "landlord"
+  ],
+  "answer": "The Berlin lease ends on 31 August 2027 and renews for three years unless written notice is given six months earlier, which puts the real deadline at 28 February 2027.[1] Rent rises 4% on renewal, to about €27,980 a month.[2] Facilities is waiting for a decision between renewing as is and moving to the smaller third floor.[3]",
+  "sources": [
+    {
+      "title": "Lease agreement, Berlin office",
+      "where": "Files · Legal / Leases, page 7",
+      "updated": "signed 2022",
+      "lines": [
+        "§ 4.1 The term ends on 31 August 2027.",
+        "§ 4.2 The lease renews for three years unless either party gives written notice six months before the end of the term.",
+        "§ 4.3 Notice must be sent by registered post."
+      ],
+      "cited": 1
+    },
+    {
+      "title": "Office costs 2026",
+      "where": "Sheets · Facilities budget, row 14",
+      "updated": "edited 30 Oct",
+      "lines": [
+        "Row 13 · Lisbon · €18,400 / month · fixed until 2028",
+        "Row 14 · Berlin · €26,900 / month · +4% on renewal",
+        "Row 15 · Remote stipends · €9,200 / month"
+      ],
+      "cited": 1
+    },
+    {
+      "title": "Re: Berlin space options",
+      "where": "Email · facilities team",
+      "updated": "18 Nov",
+      "lines": [
+        "Two options: renew as is, or give notice and take the smaller third floor.",
+        "We need a decision well before the February notice deadline.",
+        "Floor plans attached."
+      ],
+      "cited": 0
+    }
+  ]
+}

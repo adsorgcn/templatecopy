@@ -1,0 +1,30 @@
+---
+// Ad placement. Prints nothing until `adsenseClient` is set in site.config.ts.
+import { site } from '../site.config';
+
+interface Props { place: 'article' | 'rail' }
+const { place } = Astro.props;
+const client = site.adsenseClient.trim();
+const slotId = site.adSlots[place];
+---
+
+{client && (
+  <aside class:list={['ad', `ad-${place}`]} aria-label="Advertisement">
+    <p class="label text-ink-3">Advertisement</p>
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client={client}
+      data-ad-slot={slotId || undefined}
+      data-ad-format={place === 'rail' ? 'vertical' : 'auto'}
+      data-full-width-responsive="true"
+    ></ins>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+)}
+
+<style>
+  .ad { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--color-rule); }
+  .ad ins { margin-top: 0.75rem; min-height: 90px; }
+  .ad-rail ins { min-height: 250px; }
+</style>

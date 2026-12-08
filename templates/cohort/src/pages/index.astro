@@ -1,0 +1,287 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import SectionHead from '../components/SectionHead.astro';
+import HeroMap from '../components/HeroMap.astro';
+import CourseCard from '../components/CourseCard.astro';
+import PacePlanner from '../components/PacePlanner.astro';
+import PathStops from '../components/PathStops.astro';
+import TeacherPeak from '../components/TeacherPeak.astro';
+import TrailLog from '../components/TrailLog.astro';
+import PlanCards from '../components/PlanCards.astro';
+import FaqList from '../components/FaqList.astro';
+import Departures from '../components/Departures.astro';
+import StageIcon from '../components/StageIcon.astro';
+import { site } from '../site.config';
+import { allCourses, allTeachers, allPaths, departures } from '../lib/courses';
+import { money, dayMonth } from '../lib/format';
+import { graph, organization, website, itemList, faqPage } from '../lib/schema';
+
+const courses = await allCourses();
+const teachers = await allTeachers();
+const paths = await allPaths();
+const byId = new Map(courses.map((c) => [c.id, c]));
+const teacherOf = (id: string) => teachers.find((t) => t.id === id);
+const flagship = courses.find((c) => c.data.featured) ?? courses[0];
+const [nextUp] = await departures(1);
+const nextDate = nextUp ? dayMonth(nextUp.start) : undefined;
+// 学员评价文件删光后，首页 Trail log 整段不显示
+const hasStories = (await getCollection('testimonials')).length > 0;
+
+const stages = [
+  { icon: 'trailhead', when: 'Week 0', title: 'Trailhead', text: 'An orientation call, a kit check and your review group of three. You set one goal you will show on demo day.' },
+  { icon: 'legs', when: 'Every week', title: 'One leg at a time', text: 'A live lesson early in the week, a workshop later, and one assignment that ships to your real business.' },
+  { icon: 'camp', when: 'Every Friday', title: 'Camp reviews', text: 'Your group swaps work. The teacher reads every assignment and replies in writing within 48 hours.' },
+  { icon: 'summit', when: 'Final week', title: 'Summit', text: 'Demo day. Five minutes each to show what you built, to your cohort and invited alumni.' },
+] as const;
+
+const facts = [
+  { n: '12–16', l: 'people in a cohort, never more' },
+  { n: '4–6', l: 'weeks from trailhead to demo day' },
+  { n: '3', l: 'people in your review group, start to finish' },
+  { n: '48 h', l: 'to written feedback on every assignment' },
+];
+
+const faqs = (await getCollection('faqs')).filter((f) => f.data.show.includes('home'));
+const jsonLd = graph(
+  organization(),
+  website(),
+  itemList('Courses', courses.map((c) => ({ name: c.data.title, path: `/courses/${c.id}/` }))),
+  faqPage(faqs.map((f) => ({ q: f.data.question, a: (f.body ?? '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/%[A-Z_]+%/g, (m) => (m === '%REFUND_DAYS%' ? String(site.payments.refundDays) : m)).trim() }))),
+);
+---
+<Base description={site.description} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <section class="relative">
+    <div class="wrap hero-head pt-10 md:pt-16">
+      <Eyebrow>{site.hero.eyebrow} · since {site.founded}</Eyebrow>
+      <h1 class="hero-title mt-6">{site.hero.title} <span class="hero-em">{site.hero.accent}</span></h1>
+    </div>
+    <div class="wrap grid-12 items-start gap-y-12 pt-12 pb-16 md:pt-16 md:pb-24">
+      <div class="col-span-12 lg:col-span-5 lg:pt-6">
+        <p class="max-w-[34rem] text-lead text-moss">{site.hero.lead}</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href="/courses/" class="btn">Browse courses<span class="trail" aria-hidden="true"></span></a>
+          <a href="#how" class="btn btn-ghost">How a cohort works</a>
+        </div>
+        {nextUp && (
+          <a href={`/courses/${nextUp.course.id}/#enroll`} class="next-up mt-12 flex items-center gap-5 rounded-[6px] p-4 pr-5 no-underline">
+            <span class="flex flex-col items-center justify-center rounded-[4px] bg-forest px-3 py-2 text-paper">
+              <span class="font-display text-[1.75rem] leading-none tabular">{nextDate?.day}</span>
+              <span class="label mt-1 text-mist">{nextDate?.month}</span>
+            </span>
+            <span class="min-w-0">
+              <span class="label block text-moss">Next departure</span>
+              <span class="mt-1 block font-semibold">{nextUp.course.data.title}</span>
+              <span class="block text-small text-moss tabular">{nextUp.seatsLeft} seats left · {nextUp.course.data.weeks} weeks</span>
+            </span>
+          </a>
+        )}
+      </div>
+      <div class="col-span-12 lg:col-span-7 lg:pl-6">
+        <HeroMap />
+      </div>
+    </div>
+  </section>
+
+  <!-- Facts -->
+  <section aria-label="The format in numbers" class="border-y rule">
+    <div class="wrap">
+      <dl class="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+      {facts.map((f) => (
+        <div class="bg-paper py-8 pr-4 pl-0 md:py-10 [&:nth-child(even)]:pl-5 md:[&:nth-child(even)]:pl-8 lg:[&:not(:first-child)]:pl-8">
+          <dt class="sr-only">{f.l}</dt>
+          <dd>
+            <span class="block font-display text-[clamp(2.5rem,1.8rem+2.4vw,4rem)] leading-none tabular">{f.n}</span>
+            <span class="mt-3 block max-w-[14rem] text-small text-moss" aria-hidden="true">{f.l}</span>
+          </dd>
+        </div>
+      ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section-y" aria-labelledby="how">
+    <div class="wrap">
+      <SectionHead num="01" eyebrow="The route" title="How a cohort works" id="how" intro="Every course follows the same rhythm, so you always know what this week asks of you. The details change; the route does not." />
+      <ol class="stages mt-14 grid gap-10 md:mt-20 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        {stages.map((s, i) => (
+          <li class="stage relative" data-reveal style={`--reveal-delay:${i * 0.12}s`}>
+            <StageIcon name={s.icon} />
+            <p class="label mt-6 text-moss">{s.when}</p>
+            <h3 class="mt-2 font-display text-h3">{s.title}</h3>
+            <p class="mt-3 max-w-[22rem] text-moss">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Courses -->
+  <section class="section-y bg-paper-deep" aria-labelledby="courses">
+    <div class="wrap">
+      <SectionHead num="02" eyebrow="Courses" title="Six routes, all taught live" id="courses" intro="Each card shows the course's own elevation profile: one leg per chapter, drawn from its curriculum." link={{ href: '/courses/', label: 'Compare all courses' }} />
+      <ul class="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 xl:grid-cols-3 xl:gap-5">
+        {courses.slice(0, 6).map((c) => (
+          <li><CourseCard course={c} teacher={teacherOf(c.data.teacher.id)} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Pace planner -->
+  <section class="section-y" aria-labelledby="pace">
+    <div class="wrap">
+      <SectionHead num="03" eyebrow="Your pace" title="How many hours do you actually have?" id="pace" intro={`Be honest, then drag the slider. We will show where you would camp each week of ${flagship.data.title}, and when you would reach the summit.`} link={{ href: `/courses/${flagship.id}/`, label: `About ${flagship.data.title}` }} />
+      <PacePlanner course={flagship} id="home-pace" class="mt-14 md:mt-20" />
+    </div>
+  </section>
+
+  <!-- Paths -->
+  <section class="section-y border-t rule" aria-labelledby="paths">
+    <div class="wrap">
+      <SectionHead num="04" eyebrow="Learning paths" title="Longer routes, one stage at a time" id="paths" intro="Three courses in a sensible order, sold together for less. Take a breather between stages and put each one to work." link={{ href: '/paths/', label: 'See every path' }} />
+      <ul class="mt-12 border-t rule md:mt-16">
+        {paths.map((p) => {
+          const list = p.data.courses.map((r) => byId.get(r.id)!).filter(Boolean);
+          const separate = list.reduce((a, c) => a + c.data.price, 0);
+          return (
+            <li class="path-row stretch grid-12 gap-y-8 border-b rule py-10 md:py-14">
+              <div class="col-span-12 md:col-span-8 lg:col-span-6">
+                <h3 class="font-display text-h3"><a href={'/paths/' + p.id + '/'} class="stretch-link no-underline">{p.data.title}</a></h3>
+                <p class="mt-3 max-w-[34rem] text-small text-moss">{p.data.summary}</p>
+              </div>
+              <div class="col-span-12 flex items-baseline gap-3 md:col-span-4 md:flex-col md:items-end md:gap-1 md:text-right lg:col-span-3 lg:col-start-10">
+                <span class="font-display text-[2rem] leading-none tabular">{money(p.data.price)}</span>
+                <span class="text-small text-moss tabular">for {list.length} courses · save {money(separate - p.data.price)}</span>
+              </div>
+              <div class="col-span-12 pt-2">
+                <PathStops courses={list} outcome={p.data.outcome} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Teachers -->
+  <section class="section-y bg-paper-deep" aria-labelledby="teachers">
+    <div class="wrap">
+      <SectionHead num="05" eyebrow="Teachers" title="Guides who still walk the route" id="teachers" intro="Everyone who teaches here does the work for a living and reads every assignment personally." link={{ href: '/teachers/', label: 'Meet the teachers' }} />
+      <ul class="mt-12 grid gap-x-5 gap-y-12 sm:grid-cols-2 md:mt-16 lg:grid-cols-4">
+        {teachers.map((t) => (
+          <li class="stretch peak-host group">
+            <TeacherPeak seed={t.id} tone="paper" initials={t.data.name.split(' ').map((p) => p[0]).join('')} class="aspect-[4/5] rounded-[6px] shadow-[inset_0_0_0_1px_var(--color-line)]" />
+            <h3 class="mt-5 font-display text-h3"><a href={`/teachers/${t.id}/`} class="stretch-link no-underline">{t.data.name}</a></h3>
+            <p class="mt-1 text-small font-semibold">{t.data.role}</p>
+            <p class="text-small text-moss">{t.data.location}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Trail log -->
+  {hasStories && (
+  <section class="section-y" aria-labelledby="log">
+    <div class="wrap">
+      <SectionHead num="06" eyebrow="Trail log" title="Notes from people who reached the summit" id="log" />
+      <div class="mt-12 md:mt-16"><TrailLog limit={4} /></div>
+    </div>
+  </section>
+  )}
+
+  <!-- Pricing -->
+  <section class="section-y border-t rule" aria-labelledby="pricing">
+    <div class="wrap">
+      <SectionHead num="07" eyebrow="Pricing" title="Pay per route, or walk all season" id="pricing" intro={site.payments.note} link={{ href: '/pricing/', label: 'Compare plans in detail' }} />
+      <div class="mt-12 md:mt-16"><PlanCards /></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section-y bg-paper-deep" aria-labelledby="faq">
+    <div class="wrap grid-12 gap-y-10">
+      <div class="col-span-12 lg:col-span-4">
+        <Eyebrow num="08">Questions</Eyebrow>
+        <h2 id="faq" class="mt-5 text-h2">Before you set off</h2>
+        <p class="mt-5 max-w-[22rem] text-moss">
+          Something we have not answered? <a href="/contact/" class="trail-link font-semibold text-forest">Write to us</a>. A teacher replies, usually the same day.
+        </p>
+      </div>
+      <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+        <FaqList show="home" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Departures -->
+  <section class="on-forest section-y bg-forest text-paper" aria-labelledby="departures">
+    <div class="wrap">
+      <SectionHead num="09" eyebrow="Next departures" title="Pick a start date" id="departures" intro="Seats are released per cohort. When one fills, the waitlist hears about the next date first." dark />
+      <div class="mt-12 md:mt-16"><Departures limit={6} /></div>
+      <div class="mt-12 flex flex-wrap gap-3">
+        <a href="/courses/" class="btn btn-coral">See all courses<span class="trail" aria-hidden="true"></span></a>
+        <a href="/pricing/" class="btn btn-ghost">Season Pass</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-head { container-type: inline-size; }
+  .hero-title {
+    font-size: clamp(3rem, 1rem + 7vw, 8rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    text-wrap: initial;
+  }
+  @supports (font-size: 1cqi) {
+    .hero-title { font-size: clamp(2.75rem, 14.5cqi, 5rem); }
+    @media (min-width: 48rem) { .hero-title { font-size: min(9.3cqi, 9.5rem); } }
+  }
+  .hero-em {
+    position: relative;
+    color: var(--color-forest);
+  }
+  @media (min-width: 48rem) { .hero-em { white-space: nowrap; } }
+  @media (max-width: 47.99rem) {
+    .hero-em { text-decoration: underline dashed var(--color-coral); text-decoration-thickness: 0.07em; text-underline-offset: 0.14em; }
+    .hero-em::after { display: none; }
+  }
+  .hero-em::after {
+    content: "";
+    position: absolute;
+    left: 0.02em;
+    right: 0.12em;
+    bottom: -0.04em;
+    height: 0.065em;
+    background: repeating-linear-gradient(90deg, var(--color-coral) 0 0.3em, transparent 0.3em 0.48em);
+    border-radius: 2px;
+  }
+  .next-up {
+    max-width: 30rem;
+    background: var(--color-paper);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    color: var(--color-forest);
+    transition: box-shadow 0.3s, transform 0.3s var(--ease-trail);
+  }
+  .next-up:hover { box-shadow: inset 0 0 0 1px var(--color-forest), var(--shadow-lift); transform: translateY(-2px); }
+  @media (min-width: 64rem) {
+    .stages::before {
+      content: "";
+      position: absolute;
+      left: 1.75rem;
+      right: calc(25% - 3.25rem);
+      margin-top: 1.75rem;
+      border-top: 2px dashed var(--color-coral);
+      z-index: -1;
+    }
+    .stages { position: relative; isolation: isolate; }
+  }
+  .path-row { transition: background-color 0.3s; }
+  .path-row:hover { background: rgb(231 222 203 / 0.45); }
+</style>

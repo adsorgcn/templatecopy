@@ -1,0 +1,499 @@
+---
+/**
+ * Membership plans. Prices and checkout links live in src/site.config.ts → membership.
+ * The monthly / yearly switch re-prices every plan in place.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Mark from '../components/Mark.astro';
+import { site } from '../site.config';
+import { breadcrumbs, membershipProduct } from '../lib/schema';
+
+const { plans, currency, giftUrl } = site.membership;
+const yearlyFirst = site.membership.defaultPeriod === 'yearly';
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const money = (n: number) => (n === 0 ? 'Free' : `${currency}${n}`);
+const paid = plans.filter((p) => p.monthly > 0);
+const savings = paid.length ? Math.round((1 - paid[0].yearly / (paid[0].monthly * 12)) * 100) : 0;
+
+const ledger = [
+  { item: 'Writers’ and guests’ fees', share: 58 },
+  { item: 'Editing, illustration and fact-checking', share: 17 },
+  { item: 'Podcast recording and transcripts', share: 11 },
+  { item: 'Email, hosting and payment fees', share: 6 },
+  { item: 'Reserve for slow months', share: 8 },
+];
+
+const faq = [
+  {
+    q: 'Can I read without paying?',
+    a: `Yes. Every essay is free to read and the Sunday letter is free. Membership pays for them; it does not unlock them.`,
+  },
+  {
+    q: 'What exactly is the ad-free edition?',
+    a: `Members who sign in through the link in their welcome email get every essay without ad slots, and the Sunday letter without its single sponsor line.`,
+  },
+  {
+    q: 'Can I switch between monthly and yearly?',
+    a: `Any time, from the link at the bottom of every members’ letter. Unused time on your old plan is credited to the new one.`,
+  },
+  {
+    q: 'How do I cancel?',
+    a: `One click from any members’ letter, or write to ${site.email}. You keep access until the end of the period you paid for.`,
+  },
+  {
+    q: 'Do you offer refunds?',
+    a: `Yes, within 14 days of any charge, no questions asked. The details are in our refund policy.`,
+  },
+  {
+    q: 'I can’t afford it right now.',
+    a: `Write to us and we will give you a year of membership, no proof required. About one in twenty members came in this way, and many of them pay for someone else later.`,
+  },
+];
+---
+
+<Base
+  title="Membership"
+  description={`Become a member of ${site.name}: from ${currency}${paid[0]?.monthly ?? 0} a month. Ad-free essays, a members’ Thursday letter, early podcast episodes and a vote on what we commission.`}
+  jsonLd={[
+    membershipProduct(
+      paid.flatMap((p) => [
+        { name: p.name, price: p.monthly, period: 'month' as const, url: p.monthlyUrl },
+        { name: p.name, price: p.yearly, period: 'year' as const, url: p.yearlyUrl },
+      ]),
+    ),
+    breadcrumbs([{ name: 'Membership', path: '/membership/' }]),
+  ]}
+>
+  <PageHead
+    label="Membership"
+    title="Paid for by readers,"
+    accent="and nobody else."
+    intro={`${site.name} has no investors and sells almost no ads. Every essay, every episode and every writer’s fee is paid for by the people who read it.`}
+  />
+
+  <section class="frame plans-wrap" aria-labelledby="plans-title">
+    <div class="billing">
+      <h2 id="plans-title" class="label label--ink">Choose a plan</h2>
+      <div class="billing__switch" role="radiogroup" aria-label="Billing period" data-billing>
+        <button type="button" role="radio" aria-checked={yearlyFirst ? 'false' : 'true'} data-period="monthly">Monthly</button>
+        <button type="button" role="radio" aria-checked={yearlyFirst ? 'true' : 'false'} data-period="yearly">
+          Yearly {savings > 0 && <span class="billing__save">save {savings}%</span>}
+        </button>
+      </div>
+    </div>
+
+    <ul class="plans" role="list">
+      {
+        plans.map((plan) => (
+          <li class:list={['plan', plan.featured && 'plan--featured']}>
+            {plan.featured && (
+              <p class="plan__flag hand">
+                <Mark name="circle" size="1.6rem" /> Most readers choose this
+              </p>
+            )}
+            <h3 class="plan__name">{plan.name}</h3>
+            <p class="plan__price" aria-live="polite">
+              <span class="plan__amount" data-monthly={money(plan.monthly)} data-yearly={money(plan.yearly)}>
+                {money(yearlyFirst ? plan.yearly : plan.monthly)}
+              </span>
+              {plan.monthly > 0 && (
+                <span class="plan__per" data-monthly="a month" data-yearly="a year">
+                  {yearlyFirst ? 'a year' : 'a month'}
+                </span>
+              )}
+            </p>
+            {plan.monthly > 0 && (
+              <p class="plan__alt label" data-monthly={`or ${money(plan.yearly)} a year`} data-yearly={`${money(Math.round((plan.yearly / 12) * 100) / 100)} a month, billed yearly`}>
+                {yearlyFirst ? `${money(Math.round((plan.yearly / 12) * 100) / 100)} a month, billed yearly` : `or ${money(plan.yearly)} a year`}
+              </p>
+            )}
+            <p class="plan__blurb">{plan.blurb}</p>
+            <ul class="plan__perks" role="list">
+              {plan.perks.map((perk) => (
+                <li>{perk}</li>
+              ))}
+            </ul>
+            <a
+              class:list={['btn', plan.featured ? 'btn--pencil' : 'btn--solid', 'plan__cta']}
+              href={yearlyFirst ? plan.yearlyUrl : plan.monthlyUrl}
+              data-monthly-href={plan.monthlyUrl}
+              data-yearly-href={plan.yearlyUrl}
+              target={isExternal(yearlyFirst ? plan.yearlyUrl : plan.monthlyUrl) ? '_blank' : undefined}
+              rel={isExternal(yearlyFirst ? plan.yearlyUrl : plan.monthlyUrl) ? 'noopener' : undefined}
+            >
+              {plan.monthly === 0 ? 'Get the free letter' : `Join as ${plan.name}`} <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="plans__fine">
+      Prices in {site.membership.currencyCode}. Cancel any time; refunds within 14 days — see the <a class="ink-link" href="/refund/">refund policy</a>.
+    </p>
+  </section>
+
+  <section class="frame folio folio-gap" aria-labelledby="ledger-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">The ledger</p>
+      <h2 id="ledger-title" class="folio__title">Where a membership goes</h2>
+      <p class="folio__aside">Last year’s spending, rounded to the nearest per cent.</p>
+    </header>
+    <div class="folio__body">
+      <table class="ledger">
+        <caption class="sr-only">Share of membership income by cost</caption>
+        <thead>
+          <tr>
+            <th scope="col">Cost</th>
+            <th scope="col" class="ledger__num">Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ledger.map((row) => (
+              <tr>
+                <th scope="row">
+                  <span class="ledger__item">{row.item}</span>
+                  <span class="ledger__bar" style={`--share:${row.share}%`} aria-hidden="true" />
+                </th>
+                <td class="ledger__num">{row.share}%</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {
+    giftUrl && (
+      <section class="frame folio-gap" aria-labelledby="gift-title">
+        <div class="gift" data-reveal>
+          <Mark name="stet" size="3rem" class="gift__mark" />
+          <div>
+            <h2 id="gift-title" class="gift__title">
+              Give a year of <em class="hand-em">{site.name}</em>
+            </h2>
+            <p>A gift membership arrives as a letter on the date you choose, with a note from you printed at the top.</p>
+          </div>
+          <a class="btn btn--solid" href={giftUrl} target={isExternal(giftUrl) ? '_blank' : undefined} rel={isExternal(giftUrl) ? 'noopener' : undefined}>
+            Give membership <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="frame folio folio-gap" aria-labelledby="faq-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">Questions</p>
+      <h2 id="faq-title" class="folio__title">Before you join</h2>
+    </header>
+    <div class="folio__body faq">
+      {
+        faq.map((item) => (
+          <details class="faq__item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .billing {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .billing__switch {
+    display: inline-flex;
+    padding: 0.25rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 999px;
+  }
+  .billing__switch button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.1rem;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    font: 600 0.88rem/1 var(--font-sans);
+    color: var(--color-ink);
+    transition:
+      background 0.3s var(--ease-out),
+      color 0.3s;
+  }
+  .billing__switch button[aria-checked='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .billing__save {
+    font-size: 0.72rem;
+    color: var(--color-vermilion);
+  }
+  .billing__switch button[aria-checked='true'] .billing__save {
+    color: var(--color-vermilion-night);
+  }
+  .plans {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--col-gap);
+  }
+  .plan {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem 1.75rem 1.75rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-paper);
+  }
+  .plan--featured {
+    background: var(--color-ink) var(--grain);
+    color: var(--color-paper);
+  }
+  .plan__flag {
+    position: absolute;
+    top: -1.1rem;
+    right: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    background: var(--color-paper);
+    font-size: 0.98rem;
+    transform: rotate(2deg);
+  }
+  .plan__name {
+    font-size: var(--step-3);
+    font-weight: 400;
+  }
+  .plan__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .plan__amount {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 340;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: lining-nums;
+  }
+  .plan__per {
+    font-style: italic;
+    color: var(--color-ink-soft);
+  }
+  .plan--featured .plan__per,
+  .plan--featured .plan__alt {
+    color: var(--color-mist);
+  }
+  .plan__blurb {
+    line-height: 1.45;
+  }
+  .plan__perks {
+    list-style: none;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    flex: 1;
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+    font: 450 0.95rem/1.35 var(--font-sans);
+  }
+  .plan__perks li {
+    position: relative;
+    padding-left: 1.3rem;
+  }
+  .plan__perks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.7rem;
+    height: 2px;
+    background: var(--color-vermilion);
+  }
+  .plan--featured .plan__perks li::before {
+    background: var(--color-vermilion-night);
+  }
+  .plan--featured .btn--pencil:hover {
+    background-image: linear-gradient(var(--color-paper), var(--color-paper));
+    color: var(--color-ink);
+    border-color: var(--color-paper);
+  }
+  .plan__cta {
+    align-self: stretch;
+  }
+  .plans__fine {
+    margin-top: 1.25rem;
+    font: 400 0.85rem/1.5 var(--font-sans);
+    color: var(--color-ink-soft);
+  }
+  @media (min-width: 56rem) {
+    .plans {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+    }
+    .plan--featured {
+      margin-block: -1rem;
+      padding-block: 3rem 2.75rem;
+    }
+  }
+
+  .ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+  }
+  .ledger thead th {
+    padding-bottom: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+    text-align: left;
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .ledger tbody th,
+  .ledger td {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: bottom;
+  }
+  .ledger tbody th {
+    display: grid;
+    gap: 0.55rem;
+    font-weight: 450;
+    text-align: left;
+  }
+  .ledger__item {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+  }
+  .ledger__bar {
+    display: block;
+    width: var(--share);
+    height: 0.5rem;
+    background: var(--color-ink);
+  }
+  .ledger tbody tr:first-child .ledger__bar {
+    background: var(--color-vermilion);
+  }
+  .ledger__num {
+    width: 5rem;
+    text-align: right !important;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .ledger thead .ledger__num {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+  }
+
+  .gift {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    background: var(--color-paper-deep);
+    outline: 1px solid var(--color-ink);
+    outline-offset: -0.5rem;
+  }
+  .gift :global(.gift__mark) {
+    color: var(--color-vermilion);
+  }
+  .gift__title {
+    margin-bottom: 0.6rem;
+    font-size: var(--step-4);
+    font-weight: 360;
+  }
+  @media (min-width: 64rem) {
+    .gift {
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 2rem;
+    }
+  }
+
+  .faq__item {
+    border-top: 1px solid var(--color-rule);
+  }
+  .faq__item:last-child {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.15rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    cursor: pointer;
+    list-style: none;
+    transition: color 0.2s;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__item summary::after {
+    content: '+';
+    flex: none;
+    font: 400 1.5rem/1 var(--font-sans);
+    color: var(--color-vermilion);
+    transition: transform 0.35s var(--ease-out);
+  }
+  .faq__item[open] summary::after {
+    transform: rotate(45deg);
+  }
+  .faq__item summary:hover {
+    color: var(--color-vermilion);
+  }
+  .faq__item p {
+    max-width: 40rem;
+    padding-bottom: 1.4rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+  }
+</style>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-billing]');
+  if (group) {
+    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-period]'));
+    const apply = (period: 'monthly' | 'yearly') => {
+      buttons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.period === period)));
+      document.querySelectorAll<HTMLElement>(`[data-${period}]`).forEach((el) => {
+        const value = el.dataset[period];
+        if (value) el.textContent = value;
+      });
+      document.querySelectorAll<HTMLAnchorElement>(`[data-${period}-href]`).forEach((a) => {
+        const href = a.getAttribute(`data-${period}-href`);
+        if (href) a.href = href;
+      });
+    };
+    buttons.forEach((b, i) => {
+      b.addEventListener('click', () => apply(b.dataset.period as 'monthly' | 'yearly'));
+      b.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        const next = buttons[(i + (event.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+        next.focus();
+        apply(next.dataset.period as 'monthly' | 'yearly');
+      });
+    });
+  }
+</script>

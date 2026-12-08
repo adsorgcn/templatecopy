@@ -1,0 +1,129 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ToolGlyph from '../../components/ToolGlyph.astro';
+import { site } from '../../site.config';
+import { fmtDate, getEditor, getLists, getTools } from '../../lib/data';
+
+const [lists, tools] = await Promise.all([getLists(), getTools()]);
+const toolById = new Map(tools.map((t) => [t.id, t]));
+const editors = await Promise.all(lists.map((l) => getEditor(l.data.editor.id)));
+
+const title = 'Best AI tools lists, by job';
+const description = 'Shortlists of the best AI tools for a specific job — solo developers, students, podcasters and analysts — built from thirty-day tests, not launch-day hype.';
+const crumbs = [{ name: 'Best-of lists', href: '/lists/' }];
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: `${site.url}/lists/`,
+    hasPart: lists.map((l) => ({ '@type': 'Article', headline: l.data.title, url: `${site.url}/lists/${l.id}/` })),
+  },
+];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker={`${lists.length} lists · updated when a pick is re-tested`}
+    title="Best-of lists"
+    lede="A list is only useful if it is for someone. Each one starts with a reader and a job, sets the criteria first, and only then picks the tools."
+  />
+
+  <section class="wrap" aria-label="All lists">
+    <ol class="lists">
+      {lists.map((l, i) => (
+        <li class="lcard lock">
+          <div class="lcard-top">
+            <span class="lc-num t-num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="t-mono t-soft">Updated {fmtDate(l.data.updated)}</span>
+          </div>
+          <h2 class="t-h3 lc-title">
+            <a class="stretch" href={`/lists/${l.id}/`}>{l.data.title}</a>
+          </h2>
+          <p class="t-soft lc-desc">{l.data.description}</p>
+          <ol class="lc-picks">
+            {l.data.picks.map((p) => {
+              const t = toolById.get(p.tool.id);
+              return t ? (
+                <li>
+                  <ToolGlyph mark={t.data.mark} tone={t.data.tone} name={t.data.name} size={28} />
+                  <span>{t.data.name}</span>
+                  <span class="t-mono t-soft">{p.award}</span>
+                </li>
+              ) : null;
+            })}
+          </ol>
+          <p class="t-mono lc-by">Edited by {editors[i]!.data.name}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+    gap: var(--gutter);
+  }
+  .lcard {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1.5px solid var(--color-ink);
+    background: color-mix(in srgb, var(--color-paper) 60%, white);
+    transition:
+      transform 0.25s var(--ease-out-snap),
+      box-shadow 0.25s var(--ease-out-snap);
+  }
+  .lcard:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .lcard-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .lcard-top .t-mono {
+    font-size: 0.6rem;
+  }
+  .lc-num {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .lc-title {
+    margin-top: 1.25rem;
+  }
+  .lc-desc {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .lc-picks {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .lc-picks li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .lc-picks .t-mono {
+    font-size: 0.56rem;
+    font-weight: 450;
+    text-align: right;
+  }
+  .lc-by {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+</style>

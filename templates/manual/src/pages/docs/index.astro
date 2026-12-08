@@ -1,0 +1,89 @@
+---
+import DocsShell from '../../layouts/DocsShell.astro';
+import { site } from '../../site.config';
+import { manual, reference, absolute } from '../../lib/manual';
+
+const { chapters, flat } = await manual();
+const { flat: endpoints } = await reference();
+const minutes = flat.reduce((n, s) => n + s.minutes, 0);
+const schema = [
+  {
+    '@type': 'ItemList',
+    name: `${site.name} ${site.label} contents`,
+    itemListElement: flat.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: `${s.address} ${s.title}`, url: absolute(s.href) })),
+  },
+];
+---
+
+<DocsShell
+  title="Contents"
+  description={`Every section of the ${site.name} manual in order, with its address, a one-line summary and reading time, plus the API reference.`}
+  schema={schema}
+  crumbs={[{ name: 'Docs', href: '/docs/' }]}
+  variant="wide"
+  here={{ address: '0', title: 'Contents' }}
+>
+  <header class="max-w-[46rem]">
+    <p class="label text-ink-3"><span class="text-cobalt">§ 0</span> · Contents</p>
+    <h1 class="page-title">Contents</h1>
+    <p class="page-lead">
+      {flat.length} sections in {chapters.length} chapters, about {minutes} minutes of reading, and the API reference as
+      Appendix A. Addresses are stable: link to them, quote them in tickets, type them into search.
+    </p>
+  </header>
+
+  <div class="mt-14 max-w-[58rem] space-y-14">
+    {chapters.map((ch) => (
+      <section id={`chapter-${ch.number}`} aria-labelledby={`ch-${ch.number}`} class="chapter">
+        <h2 id={`ch-${ch.number}`} class="chapter-title"><span class="addr">{ch.number}</span>{ch.label}</h2>
+        <ol>
+          {ch.items.map((s) => (
+            <li>
+              <a href={s.href} class="line">
+                <span class="addr line-addr">{s.address}</span>
+                <span class="line-body">
+                  <span class="line-title">{s.title}<span class="leader" aria-hidden="true"></span><span class="addr line-min">{s.minutes} min</span></span>
+                  <span class="line-desc">{s.description}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <section id="appendix-a" aria-labelledby="ch-a" class="chapter">
+      <h2 id="ch-a" class="chapter-title"><span class="addr text-cobalt">A</span>API reference</h2>
+      <ol>
+        {endpoints.map((r) => (
+          <li>
+            <a href={r.href} class="line">
+              <span class="addr line-addr">{r.address}</span>
+              <span class="line-body">
+                <span class="line-title">{r.title}<span class="leader" aria-hidden="true"></span><span class="method is-small" data-m={r.entry.data.method}>{r.entry.data.method === 'DELETE' ? 'DEL' : r.entry.data.method}</span></span>
+                <span class="line-desc">{r.description}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</DocsShell>
+
+<style>
+  .page-title { margin-top: 1rem; font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem); font-weight: 600; font-stretch: 88%; line-height: 1; letter-spacing: -0.035em; }
+  .page-lead { margin-top: 1.25rem; font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); max-width: 58ch; }
+  .chapter { scroll-margin-top: 7rem; }
+  .chapter-title { display: flex; align-items: baseline; gap: 1rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--color-ink); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
+  .chapter-title .addr { font-size: 0.8125rem; color: var(--color-ink-3); width: 2.75rem; }
+  .line { display: grid; grid-template-columns: 2.75rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--color-rule); color: var(--color-ink); text-decoration: none; }
+  .line-addr { font-size: 0.75rem; color: var(--color-ink-3); padding-top: 0.25rem; transition: color 120ms; }
+  .line-body { display: grid; gap: 0.3rem; min-width: 0; }
+  .line-title { display: flex; align-items: baseline; gap: 0.75rem; font-weight: 580; font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .leader { flex: 1; min-width: 1.5rem; border-bottom: 1px dotted var(--color-rule-2); transform: translateY(-0.3em); }
+  .line-min { font-size: 0.6875rem; font-weight: 400; color: var(--color-ink-3); white-space: nowrap; }
+  .line-desc { font-size: 0.9375rem; line-height: 1.55; color: var(--color-ink-2); max-width: 62ch; }
+  .line:hover .line-addr { color: var(--color-cobalt); }
+  .line:hover .line-title { text-decoration: underline; text-decoration-color: var(--color-rule-2); text-underline-offset: 0.25em; }
+  .line:hover .leader { border-bottom-color: var(--color-cobalt); }
+</style>

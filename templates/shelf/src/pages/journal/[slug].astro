@@ -1,0 +1,183 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, getEntries, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Still from '../../components/Still.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ThrowLine from '../../components/ThrowLine.astro';
+import { getGlazes } from '../../lib/shop';
+import { longDate, minutesToRead } from '../../lib/format';
+import { article } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const posts = (await getCollection('journal', (p) => !p.data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, next: posts[i + 1] ?? posts[0] } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  next: CollectionEntry<'journal'>;
+}
+const { post, next } = Astro.props;
+const { Content, headings } = await render(post);
+const glazes = await getGlazes();
+const pieces = await getEntries(post.data.products);
+const path = `/journal/${post.id}/`;
+const toc = headings.filter((h) => h.depth === 2);
+const crumbs = [
+  { name: 'Journal', path: '/journal/' },
+  { name: post.data.title, path },
+];
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  crumbs={crumbs}
+  schema={[article({ title: post.data.title, description: post.data.description, path, date: post.data.date, author: post.data.author })]}
+>
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+
+  <article>
+    <header class="wrap pt-6 md:pt-8">
+      <Breadcrumbs crumbs={crumbs} />
+      <div class="grid12 gap-y-8 pt-10 md:pt-16">
+        <div class="col-span-12 lg:col-span-9">
+          <p class="eyebrow text-terracotta">
+            <time datetime={post.data.date.toISOString().slice(0, 10)}>{longDate(post.data.date)}</time>
+            <span class="text-umber"> · {minutesToRead(post.body)} min read · by {post.data.author}</span>
+          </p>
+          <h1 class="display mt-5 text-3xl">{post.data.title}</h1>
+          <p class="mt-6 max-w-3xl text-lg leading-snug text-umber">{post.data.description}</p>
+        </div>
+      </div>
+      <div class="mt-12 md:mt-16">
+        <Still items={post.data.still} glazes={glazes} uid="post" tone="dark" label={`Still life for “${post.data.title}”`} class="post-still" />
+      </div>
+    </header>
+
+    <div class="wrap grid12 gap-y-10 py-16 md:py-24">
+      {
+        toc.length > 1 && (
+          <nav class="col-span-12 lg:col-span-3" aria-label="In this entry">
+            <div class="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+              <p class="eyebrow mb-4 text-umber">In this entry</p>
+              <ol class="space-y-2 text-sm">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="wave">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </nav>
+        )
+      }
+      <div class:list={['col-span-12', toc.length > 1 ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-3']}>
+        <div class="prose-ink">
+          <Content />
+        </div>
+        <AdSlot slot="journal" />
+        <footer class="mt-14 flex items-center gap-4 border-t border-espresso/15 pt-8">
+          <span class="author-mark" aria-hidden="true">{post.data.author.split(' ').map((w) => w[0]).join('')}</span>
+          <div>
+            <p class="font-semibold">{post.data.author}</p>
+            <p class="text-sm text-umber">Potter at the studio. Writes when the kiln is cooling.</p>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </article>
+
+  {
+    pieces.length > 0 && (
+      <section class="bg-clay py-20 md:py-28" aria-labelledby="pieces-title">
+        <div class="wrap">
+          <ThrowLine class="mb-6" />
+          <h2 id="pieces-title" class="display mb-10 text-2xl">
+            Pieces in this entry
+          </h2>
+          <div class="grid grid-cols-2 gap-x-[var(--gutter)] gap-y-12 lg:grid-cols-4">
+            {pieces.map((p) => (
+              <ProductCard product={p} glazes={glazes} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    next.id !== post.id && (
+      <section class="wrap py-20 md:py-28" aria-label="Next entry">
+        <a href={`/journal/${next.id}/`} class="group grid12 items-center gap-y-6">
+          <p class="eyebrow col-span-12 text-terracotta lg:col-span-2">Read next</p>
+          <h2 class="display col-span-12 text-2xl transition-colors group-hover:text-terracotta lg:col-span-8">{next.data.title}</h2>
+          <span class="col-span-12 text-right text-2xl lg:col-span-2" aria-hidden="true">→</span>
+        </a>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const body = document.querySelector('article');
+  if (bar && body) {
+    const update = () => {
+      const r = body.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+      bar.style.transform = `scaleX(${p})`;
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+</script>
+
+<style>
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    height: 3px;
+    pointer-events: none;
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--color-terracotta);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  :global(.post-still) {
+    aspect-ratio: 21 / 9;
+  }
+  @media (max-width: 48rem) {
+    :global(.post-still) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  .author-mark {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--color-terracotta);
+    color: var(--color-bisque);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    font-style: italic;
+  }
+</style>

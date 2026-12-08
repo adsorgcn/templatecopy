@@ -1,0 +1,136 @@
+---
+/**
+ * Newsletter signup. Posts to `newsletter.formEndpoint`; while that is empty
+ * the button opens the reader's email app with a ready-made subscribe message.
+ */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+
+interface Props {
+  /** Unique per page when the form appears twice. */
+  id?: string;
+  tone?: 'paper' | 'ink';
+  buttonLabel?: string;
+}
+const { id = 'subscribe', tone = 'paper', buttonLabel = 'Subscribe' } = Astro.props;
+const endpoint = site.newsletter.formEndpoint;
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent(`Subscribe me to ${site.newsletter.name}`)}`;
+---
+
+<form
+  class:list={['subscribe', `subscribe--${tone}`]}
+  action={endpoint || mailto}
+  method="post"
+  enctype={endpoint ? undefined : 'text/plain'}
+  data-subscribe
+  data-mailto={endpoint ? undefined : mailto}
+>
+  <label class="subscribe__label label" for={`${id}-email`}>Your email address</label>
+  <div class="subscribe__row">
+    <span class="subscribe__caret"><Mark name="caret" size="1.3em" /></span>
+    <input
+      class="subscribe__input"
+      id={`${id}-email`}
+      name="email"
+      type="email"
+      required
+      autocomplete="email"
+      inputmode="email"
+      placeholder="insert your address here"
+    />
+    <button class="btn btn--pencil subscribe__button" type="submit">
+      {buttonLabel} <span class="arrow" aria-hidden="true">→</span>
+    </button>
+  </div>
+  <p class="subscribe__fine">
+    {site.newsletter.schedule}. One email a week, unsubscribe with one click. <a class="ink-link" href="/privacy/">How we handle your address</a>.
+  </p>
+  <p class="subscribe__done hand" role="status" hidden data-subscribe-done>Thank you — check your inbox for a note from us.</p>
+</form>
+
+<style>
+  .subscribe {
+    display: grid;
+    gap: 0.7rem;
+    max-width: 38rem;
+  }
+  .subscribe__row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border-bottom: 2px solid currentColor;
+    transition: border-color 0.25s;
+  }
+  .subscribe__row:focus-within {
+    border-color: var(--color-vermilion);
+  }
+  .subscribe__caret {
+    display: grid;
+    place-items: center;
+    padding-inline: 0.1rem 0.5rem;
+    color: var(--color-vermilion);
+  }
+  .subscribe__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.85rem 0.25rem;
+    background: transparent;
+    border: 0;
+    font: 400 var(--step-2) / 1.2 var(--font-serif);
+    color: inherit;
+  }
+  .subscribe__input::placeholder {
+    font-style: italic;
+    color: var(--color-ink-soft);
+  }
+  .subscribe__input:focus {
+    outline: none;
+  }
+  .subscribe__button {
+    align-self: center;
+    margin-left: 0.5rem;
+  }
+  .subscribe__fine {
+    font: 400 0.84rem/1.5 var(--font-sans);
+    color: var(--color-ink-soft);
+  }
+  .subscribe--ink .subscribe__fine,
+  .subscribe--ink .subscribe__input::placeholder,
+  .subscribe--ink .subscribe__label {
+    color: var(--color-mist);
+  }
+  .subscribe--ink .subscribe__caret,
+  .subscribe--ink .subscribe__done {
+    color: var(--color-vermilion-night);
+  }
+  .subscribe--ink .ink-link:hover {
+    color: var(--color-vermilion-night);
+  }
+  @media (max-width: 30rem) {
+    .subscribe__row {
+      flex-wrap: wrap;
+      border-bottom: 0;
+    }
+    .subscribe__input {
+      flex-basis: calc(100% - 2.5rem);
+      border-bottom: 2px solid currentColor;
+    }
+    .subscribe__button {
+      width: 100%;
+      margin: 0.9rem 0 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-subscribe]').forEach((form) => {
+    const mailto = form.dataset.mailto;
+    if (!mailto) return;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const email = (form.elements.namedItem('email') as HTMLInputElement | null)?.value ?? '';
+      window.location.href = `${mailto}&body=${encodeURIComponent(`Please add ${email} to the list.`)}`;
+      form.querySelector<HTMLElement>('[data-subscribe-done]')?.removeAttribute('hidden');
+    });
+  });
+</script>

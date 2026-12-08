@@ -1,0 +1,70 @@
+---
+// A learning path drawn as a route through several courses. Each stage's
+// length matches the course's number of weeks.
+import type { Course } from '../lib/courses';
+
+interface Props { courses: Course[]; outcome?: string; tone?: 'paper' | 'forest'; class?: string; linkStages?: boolean }
+const { courses, outcome = 'Outcome', tone = 'paper', class: cls = '', linkStages = false } = Astro.props;
+---
+<ol class:list={['stops', tone === 'forest' && 'stops-dark', cls]}>
+  {courses.map((c, i) => (
+    <li class="stop" style={`flex-grow:${c.data.weeks}`}>
+      <span class="stop-dot" aria-hidden="true"></span>
+      <span class="label stop-n tabular">Stage {i + 1} · {c.data.weeks} wk</span>
+      {linkStages ? (
+        <a href={`/courses/${c.id}/`} class="stop-title trail-link">{c.data.title}</a>
+      ) : (
+        <span class="stop-title">{c.data.title}</span>
+      )}
+    </li>
+  ))}
+  <li class="stop stop-end">
+    <svg width="22" height="28" viewBox="0 0 22 28" aria-hidden="true" class="stop-flag"><path d="M3 27V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path d="M3 3h15l-3.5 4.5L18 12H3z" fill="var(--color-coral)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+    <span class="label stop-n">Finish</span>
+    <span class="stop-title">{outcome}</span>
+  </li>
+</ol>
+
+<style is:global>
+  .stops { display: flex; flex-direction: column; gap: 0; color: var(--color-forest); }
+  .stop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0 0 1.5rem 2rem;
+    flex-basis: 0;
+  }
+  .stop::before {
+    content: "";
+    position: absolute;
+    left: 0.4rem;
+    top: 0.9rem;
+    bottom: -0.1rem;
+    border-left: 2px dashed var(--color-coral);
+  }
+  .stop-end::before { display: none; }
+  .stop-dot {
+    position: absolute;
+    left: 0;
+    top: 0.05rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: var(--color-paper);
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .stop-flag { position: absolute; left: -0.1rem; top: -0.6rem; }
+  .stop-n { color: var(--color-moss); }
+  .stop-title { font-weight: 600; line-height: 1.3; max-width: 16rem; }
+  .stops-dark { color: var(--color-paper); }
+  .stops-dark .stop-n { color: var(--color-mist); }
+  .stops-dark .stop-dot { background: var(--color-forest); }
+  @media (min-width: 48rem) {
+    .stops { flex-direction: row; align-items: flex-start; }
+    .stop { padding: 1.9rem 1.25rem 0 0; }
+    .stop::before { left: 1.1rem; right: 0.2rem; top: 0.45rem; bottom: auto; border-left: 0; border-top: 2px dashed var(--color-coral); }
+    .stop-end { flex: 0 0 auto; padding-right: 0; }
+    .stop-flag { left: -0.15rem; top: -1.15rem; }
+  }
+</style>

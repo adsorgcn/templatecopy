@@ -1,0 +1,26 @@
+---
+// Closing call to action on a forest band.
+import { hill } from '../lib/terrain';
+import { ext } from '../lib/links';
+
+interface Props { title: string; text?: string; href: string; label: string; secondary?: { href: string; label: string } }
+const { title, text, href, label, secondary } = Astro.props;
+const h = hill(`cta-${title}`, { cx: 200, cy: 200, r: 184, rings: 9, wobble: 0.26, drift: 0.4, points: 36, decimals: 0 });
+---
+<section class="on-forest relative isolate overflow-hidden bg-forest text-paper">
+  <svg class="pointer-events-none absolute -left-[10%] top-1/2 -z-10 aspect-square w-[46rem] -translate-y-1/2 opacity-25" viewBox="0 0 400 400" aria-hidden="true">
+    <g fill="none" stroke="var(--color-mist)">
+      {h.rings.map((d, i) => <path d={d} stroke-width={i % 3 === 0 ? 1.2 : 0.65} />)}
+    </g>
+  </svg>
+  <div class="wrap grid-12 items-end gap-y-10 py-20 md:py-28">
+    <div class="col-span-12 lg:col-span-7">
+      <h2 class="text-h2">{title}</h2>
+      {text && <p class="mt-5 max-w-[36rem] text-lead text-mist">{text}</p>}
+    </div>
+    <div class="col-span-12 flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+      <a href={href} class="btn btn-coral" {...ext(href)}>{label}<span class="trail" aria-hidden="true"></span></a>
+      {secondary && <a href={secondary.href} class="btn btn-ghost" {...ext(secondary.href)}>{secondary.label}</a>}
+    </div>
+  </div>
+</section>

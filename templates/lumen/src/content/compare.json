@@ -1,0 +1,22 @@
+[
+  { "id": "sources", "group": "Sources", "feature": "Connected sources", "values": { "candle": "3", "lamp": "Unlimited", "lighthouse": "Unlimited" } },
+  { "id": "sync", "group": "Sources", "feature": "Sync frequency", "values": { "candle": "Daily", "lamp": "Every 5 minutes", "lighthouse": "Real time" } },
+  { "id": "formats", "group": "Sources", "feature": "Spreadsheets, PDFs and transcripts", "values": { "candle": true, "lamp": true, "lighthouse": true } },
+  { "id": "custom-parsers", "group": "Sources", "feature": "Custom file parsers", "values": { "candle": false, "lamp": false, "lighthouse": true } },
+
+  { "id": "questions", "group": "Answers", "feature": "Questions per month", "values": { "candle": "200", "lamp": "Unlimited", "lighthouse": "Unlimited" } },
+  { "id": "citations", "group": "Answers", "feature": "Line-level citations", "values": { "candle": true, "lamp": true, "lighthouse": true } },
+  { "id": "dark-corners", "group": "Answers", "feature": "Dark corners report", "values": { "candle": false, "lamp": true, "lighthouse": true } },
+  { "id": "sidebar", "group": "Answers", "feature": "Help desk sidebar", "values": { "candle": false, "lamp": true, "lighthouse": true } },
+  { "id": "api", "group": "Answers", "feature": "API calls", "values": { "candle": false, "lamp": "10,000 / month", "lighthouse": "Custom" } },
+
+  { "id": "sso", "group": "Admin & security", "feature": "Single sign-on", "values": { "candle": false, "lamp": true, "lighthouse": true } },
+  { "id": "scim", "group": "Admin & security", "feature": "SCIM provisioning", "values": { "candle": false, "lamp": false, "lighthouse": true } },
+  { "id": "audit", "group": "Admin & security", "feature": "Audit log", "values": { "candle": false, "lamp": "30 days", "lighthouse": "Unlimited, exportable" } },
+  { "id": "residency", "group": "Admin & security", "feature": "Data residency", "values": { "candle": false, "lamp": false, "lighthouse": "EU or US" } },
+  { "id": "retention", "group": "Admin & security", "feature": "Custom retention and legal hold", "values": { "candle": false, "lamp": false, "lighthouse": true } },
+
+  { "id": "help", "group": "Support", "feature": "Help center and email", "values": { "candle": true, "lamp": true, "lighthouse": true } },
+  { "id": "response", "group": "Support", "feature": "First response", "values": { "candle": "2 business days", "lamp": "1 business day", "lighthouse": "4 hours, 24/7" } },
+  { "id": "onboarding", "group": "Support", "feature": "Onboarding", "values": { "candle": "Self-serve", "lamp": "Guided session", "lighthouse": "Dedicated engineer" } }
+]

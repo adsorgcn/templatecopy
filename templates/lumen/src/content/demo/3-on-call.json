@@ -1,0 +1,49 @@
+{
+  "order": 3,
+  "question": "Who decided to move on-call to weekly rotations?",
+  "keywords": [
+    "on-call",
+    "oncall",
+    "on call",
+    "rotation",
+    "who decided",
+    "weekly",
+    "pager"
+  ],
+  "answer": "The platform lead proposed it at the June reliability review, and the VP of Engineering approved it in the same meeting.[1] The decision log gives the reason: four-day shifts meant 41% of serious incidents crossed a handover.[2] Weekly rotations started on 1 July, with handovers on Mondays.[3]",
+  "sources": [
+    {
+      "title": "Reliability review, June",
+      "where": "Meetings · transcript at 23:40",
+      "updated": "12 Jun",
+      "lines": [
+        "Platform lead: with four-day shifts we keep handing over mid-incident.",
+        "VP Engineering: agreed. Let's move to weekly rotations from July.",
+        "Follow-up: update the decision log and the rota."
+      ],
+      "cited": 1
+    },
+    {
+      "title": "Decision 31: weekly on-call",
+      "where": "Wiki · Engineering / Decisions",
+      "updated": "13 Jun",
+      "lines": [
+        "Status: accepted.",
+        "Context: 41% of sev-2 incidents last quarter crossed a shift handover.",
+        "Decision: weekly rotations, handover Mondays at 10:00 local time."
+      ],
+      "cited": 1
+    },
+    {
+      "title": "Engineering rota 2026",
+      "where": "Sheets · tab On-call, row 27",
+      "updated": "1 Jul",
+      "lines": [
+        "Week 27 · starts Mon 1 Jul · weekly · handover 10:00",
+        "Week 28 · starts Mon 8 Jul · weekly · handover 10:00",
+        "Week 29 · starts Mon 15 Jul · weekly · handover 10:00"
+      ],
+      "cited": 0
+    }
+  ]
+}

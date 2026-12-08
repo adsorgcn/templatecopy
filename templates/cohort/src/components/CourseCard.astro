@@ -1,0 +1,86 @@
+---
+// A course in the catalogue: its own elevation profile, the facts that decide
+// a purchase (length, weekly hours, next start, price) and who teaches it.
+import type { Course, Teacher } from '../lib/courses';
+import { chapterMinutes, hoursPerWeek, nextCohort, lessonCount } from '../lib/courses';
+import { money, shortDate } from '../lib/format';
+import RouteProfile from './RouteProfile.astro';
+import GradeGlyph from './GradeGlyph.astro';
+import TeacherPeak from './TeacherPeak.astro';
+
+interface Props { course: Course; teacher?: Teacher; headingLevel?: 'h2' | 'h3'; class?: string }
+const { course, teacher, headingLevel = 'h3', class: cls = '' } = Astro.props;
+const c = course.data;
+const next = nextCohort(course);
+const H = headingLevel;
+// first sentence of the summary keeps every card the same length
+const teaser = c.summary.split(/(?<=[.!?])\s/)[0];
+---
+<article
+  class:list={['course-card stretch peak-host group flex h-full flex-col rounded-[6px] bg-paper p-5 sm:p-6', cls]}
+  data-track={c.track}
+  data-level={c.level}
+>
+  <div class="flex items-center justify-between gap-3 text-moss">
+    <p class="label">{c.track}</p>
+    <GradeGlyph level={c.level} class="label" />
+  </div>
+
+  <RouteProfile minutes={chapterMinutes(course)} seed={course.id} class="mt-6 mb-5" />
+
+  <H class="font-display text-h3 text-forest">
+    <a href={`/courses/${course.id}/`} class="stretch-link course-title">{c.title}</a>
+  </H>
+  <p class="mt-3 text-small text-moss">{teaser}</p>
+
+  <div class="mt-auto pt-6">
+  <dl class="grid grid-cols-3 gap-3 border-t rule pt-4 text-small">
+    <div>
+      <dt class="label text-moss">Length</dt>
+      <dd class="mt-1 font-semibold tabular">{c.weeks} weeks</dd>
+    </div>
+    <div>
+      <dt class="label text-moss">Weekly</dt>
+      <dd class="mt-1 font-semibold tabular">~{hoursPerWeek(course)} h</dd>
+    </div>
+    <div>
+      <dt class="label text-moss">Starts</dt>
+      <dd class="mt-1 font-semibold tabular">{next ? shortDate(next.start) : 'TBA'}</dd>
+    </div>
+  </dl>
+
+  <div class="flex items-center justify-between gap-4 pt-6">
+    {teacher && (
+      <span class="flex min-w-0 items-center gap-3">
+        <TeacherPeak seed={teacher.id} detail="mini" class="size-9 flex-none rounded-full" />
+        <span class="truncate text-small"><span class="sr-only">Taught by </span>{teacher.data.name}</span>
+      </span>
+    )}
+    <span class="font-display text-[1.375rem] leading-none tabular">{money(c.price)}</span>
+  </div>
+  </div>
+  <span class="sr-only">{lessonCount(course)} lessons</span>
+</article>
+
+<style is:global>
+  .course-card {
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    transition: background-color 0.35s var(--ease-trail), box-shadow 0.35s var(--ease-trail), transform 0.35s var(--ease-trail);
+  }
+  .course-card:hover {
+    background: #f7f2e7;
+    box-shadow: inset 0 0 0 1px var(--color-line-strong), var(--shadow-lift);
+    transform: translateY(-3px);
+  }
+  .course-title {
+    text-decoration: none;
+    background: linear-gradient(var(--color-coral), var(--color-coral)) 0 92% / 0 0.12em no-repeat;
+    transition: background-size 0.45s var(--ease-trail);
+  }
+  .course-card:hover .course-title { background-size: 100% 0.12em; }
+  .course-card:hover .route-line { animation: redraw 1.1s var(--ease-trail); }
+  @keyframes redraw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+</style>

@@ -1,0 +1,115 @@
+/* Code blocks. Syntax colours are deliberately few: graphite for most
+   tokens, cobalt for keywords and functions, signal for strings. */
+
+:root {
+  --astro-code-foreground: #22242a;
+  --astro-code-background: transparent;
+  --astro-code-token-keyword: #1b45cf;
+  --astro-code-token-function: #1b45cf;
+  --astro-code-token-constant: #22242a;
+  --astro-code-token-parameter: #474a52;
+  --astro-code-token-string: #9a3a0e;
+  --astro-code-token-string-expression: #9a3a0e;
+  --astro-code-token-punctuation: #6b6f78;
+  --astro-code-token-comment: #676b74;
+  --astro-code-token-link: #1b45cf;
+}
+[data-theme="dark"] {
+  --astro-code-foreground: #dfe1e5;
+  --astro-code-token-keyword: #92abff;
+  --astro-code-token-function: #92abff;
+  --astro-code-token-constant: #dfe1e5;
+  --astro-code-token-parameter: #b6b9c1;
+  --astro-code-token-string: #ffa577;
+  --astro-code-token-string-expression: #ffa577;
+  --astro-code-token-punctuation: #8b8f98;
+  --astro-code-token-comment: #868a94;
+  --astro-code-token-link: #92abff;
+}
+
+figure.code,
+.code-panel {
+  position: relative;
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-sheet);
+  min-width: 0;
+}
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 2.375rem;
+  padding: 0 0.5rem 0 1rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+.code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.625rem;
+  padding: 0 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: border-color 140ms, color 140ms;
+}
+.code-copy:hover { border-color: var(--color-rule-2); color: var(--color-ink); }
+.code-copy.is-done { color: var(--color-cobalt); border-color: var(--color-cobalt); }
+
+.astro-code,
+.code-panel pre {
+  margin: 0;
+  padding: 1rem 1.125rem 1.125rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule-2) transparent;
+}
+.astro-code:focus-visible { outline-offset: -2px; }
+.astro-code code { font-family: inherit; }
+
+/* Tabs used by the API request panel. */
+.code-tabs { display: flex; gap: 0.25rem; height: 100%; }
+.code-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+.code-tab:hover { color: var(--color-ink); }
+.code-tab[aria-selected="true"] { color: var(--color-ink); }
+.code-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-cobalt);
+}
+.code-tab:focus-visible { outline-offset: -4px; }

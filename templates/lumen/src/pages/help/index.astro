@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Beam from '../../components/Beam.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Glyph from '../../components/Glyph.astro';
+import { site } from '../../site.config';
+import { helpCategories } from '../../lib/help';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const articles = (await getCollection('help')).sort((a, b) => a.data.order - b.data.order);
+const groups = helpCategories
+  .map((c) => ({ ...c, items: articles.filter((a) => a.data.category === c.name) }))
+  .filter((g) => g.items.length);
+const title = 'Help center';
+---
+
+<Base
+  title={title}
+  description={`Guides for setting up ${site.name}: connecting sources, reading citations, permissions, single sign-on and billing.`}
+  schema={[webPage('CollectionPage', title, '/help/'), breadcrumbs([{ label: 'Home', href: '/' }, { label: title, href: '/help/' }])]}
+>
+  <section class="relative overflow-hidden border-b border-line" data-help-root>
+    <Beam x="50%" y="-30%" angle={180} spread={44} strength={0.9} />
+    <div class="shell relative pb-16 pt-12 md:pb-20 md:pt-16">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: title }]} />
+      <div class="mx-auto mt-14 max-w-3xl text-center">
+        <h1 class="headline text-display-l">How can we <em class="lit">help?</em></h1>
+        <form class="relative mt-10" role="search" onsubmit="return false">
+          <label for="help-search" class="sr-only">Search help articles</label>
+          <input id="help-search" type="search" class="field min-h-14 rounded-2xl pl-12 text-lg" placeholder="Search, for example “single sign-on”" autocomplete="off" data-help-search />
+          <svg viewBox="0 0 20 20" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint" fill="none" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5"></circle>
+            <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          </svg>
+        </form>
+        <p class="mt-4 text-sm text-faint" aria-live="polite" data-help-status>{articles.length} articles</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y" aria-label="Articles by topic">
+    <div class="shell grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {
+        groups.map((g) => (
+          <section class="torch flex flex-col p-7" data-help-group aria-labelledby={`cat-${g.name.replace(/\W+/g, '-')}`}>
+            <span class="grid size-11 place-items-center rounded-xl border border-line bg-char text-beam">
+              <Glyph name={g.glyph} size={22} />
+            </span>
+            <h2 id={`cat-${g.name.replace(/\W+/g, '-')}`} class="mt-6 text-xl font-semibold">{g.name}</h2>
+            <p class="mt-2 text-sm text-faint">{g.blurb}</p>
+            <ul class="mt-6 space-y-1 border-t border-line pt-4">
+              {g.items.map((a) => (
+                <li data-help-item data-text={`${a.data.title} ${a.data.description}`.toLowerCase()}>
+                  <a href={`/help/${a.id}/`} class="group -mx-2 flex items-center justify-between gap-4 rounded-lg px-2 py-2 text-dim transition-colors hover:bg-char hover:text-paper">
+                    {a.data.title}
+                    <span aria-hidden="true" class="text-faint transition-transform group-hover:translate-x-0.5">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      <section class="flex flex-col justify-between rounded-[1.25rem] border border-beam/30 bg-[radial-gradient(120%_80%_at_0%_0%,rgba(255,181,94,.12),transparent_60%)] p-7" aria-labelledby="contact-support">
+        <div>
+          <h2 id="contact-support" class="headline text-[2rem] leading-none">Still stuck?</h2>
+          <p class="mt-4 text-dim">A person answers every message, usually within one business day.</p>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/contact/?topic=support" class="btn btn-lamp">Contact support</a>
+          <a href={`mailto:${site.emails.support || site.email}`} class="btn btn-ghost">Email us</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-help-search]');
+  const status = document.querySelector<HTMLElement>('[data-help-status]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-help-item]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-help-group]')];
+  input?.addEventListener('input', () => {
+    const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    items.forEach((li) => {
+      const on = terms.every((t) => li.dataset.text!.includes(t));
+      li.hidden = !on;
+      if (on) shown++;
+    });
+    groups.forEach((g) => (g.hidden = !g.querySelector('[data-help-item]:not([hidden])')));
+    if (status) status.textContent = terms.length ? `${shown} article${shown === 1 ? '' : 's'} found` : `${items.length} articles`;
+  });
+</script>

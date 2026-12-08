@@ -1,0 +1,77 @@
+---
+/** Text logos for the fictional companies in the examples. */
+interface Props {
+  name: string;
+  style: 'serif' | 'mono' | 'heavy' | 'spaced';
+  class?: string;
+}
+const { name, style, class: cls = '' } = Astro.props;
+---
+
+<span class:list={['wordmark inline-flex items-center gap-2 whitespace-nowrap', `wm-${style}`, cls]}>
+  <span class="wm-mark" aria-hidden="true"></span>
+  <span>{name}</span>
+</span>
+
+<style>
+  .wordmark {
+    color: inherit;
+    line-height: 1;
+  }
+  .wm-mark {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    background: currentColor;
+  }
+  .wm-serif {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.45em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .wm-serif .wm-mark {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+  }
+  .wm-mono {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .wm-mono .wm-mark {
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .wm-heavy {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 1.2em;
+    letter-spacing: -0.045em;
+    text-transform: lowercase;
+  }
+  .wm-heavy .wm-mark {
+    width: 0.42em;
+    height: 0.95em;
+    border-radius: 0.2em;
+    box-shadow: 0.55em 0 0 currentColor;
+    margin-right: 0.5em;
+  }
+  .wm-spaced {
+    font-family: var(--font-sans);
+    font-weight: 560;
+    font-size: 0.86em;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+  }
+  .wm-spaced .wm-mark {
+    width: 0.9em;
+    height: 0.9em;
+    background: none;
+    border: 1.5px solid currentColor;
+    transform: rotate(45deg) scale(0.75);
+  }
+</style>

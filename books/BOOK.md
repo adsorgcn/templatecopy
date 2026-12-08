@@ -1,0 +1,65 @@
+::ILANG::v5.0::ENGINEERING_BOOK
+[TYPE:engineering_book]
+[ID:TEMPLATECOPY]
+[VERSION:1.0]
+[DATE:2026-12-08]
+[LANG:zh]
+
+::STATE{@USER, role:decision_maker, says:建站：<要什么站> 或 build a site, does:说要什么站 点头选哪套 答五件事 看预览 说上线 自己建 Cloudflare 令牌, never:把密钥贴进聊天}
+::STATE{@AGENT, role:the_user_s_own_AI, does:挑一套模板 取模板 照那套自己的 AGENTS.md 改站 自检 预览 部署, never:替用户编事实 把密钥写进文件}
+::STATE{@LIB, name:templatecopy, repo:https://github.com/adsorgcn/templatecopy, npm:templatecopy, gallery:https://templatecopy.com, index:templates.json, demo:https://<模板名>.templatecopy.com/, license:MIT}
+::STATE{@PICK, radar:导航目录 工具合集 资源大全 靠联盟和广告位赚钱, lumen:卖软件 卖订阅 AI 产品或 SaaS 官网, quill:写文章 博客 周刊 杂志 吃广告和会员, cohort:卖课 训练营 会员制学习, manual:产品文档 教程 知识库 帮助中心, shelf:卖实物 品牌独立站 小批量手作}
+
+::FACT{context|conf:confirmed}
+  T:templatecopy 是一个原创 Astro 建站模板库，每套都是独立的静态站项目，拿来就能改成用户自己的站，发到用户自己的 Cloudflare。
+  T:templates.json 列出每套的名字、站型、赚钱方式、独有交互、演示地址和目录；以后加的新模板也会出现在这里，挑模板以它为准。
+  T:每套目录里都有一本 AGENTS.md，是那一套的改站工程书；取到模板以后的事全照它做，本书不复述。
+  T:示例内容是英文、虚构的，面向海外读者；示例里的人名、数字、证言、评价上线前都要换成真的或删掉。
+  T:网址还是 https://example.com 时整站不让搜索引擎收录；换成正式域名后自动放开。
+  T:模板需要 Node 22.23 或更新（Astro 7 的要求）。
+
+::OBJECTIVE{id:g1|owner:user|trust:trusted|version:1|status:active}
+  target: 用户说一句建站或 build a site 之后 挑对一套模板 用户点头后取下来 照那套的 AGENTS.md 改成用户自己的站 发到用户自己的 Cloudflare
+  ACCEPT: RUBRIC 每项通过
+  NON_GOALS: 替用户注册账号或付款；没点头就取模板或上线；编用户没给的事实
+  DONE_WHEN: 用户的正式域名能打开首页 那套 README 的上线前必换逐条清完 用户看过并说行
+
+::BOUNDARY{never:用户还没点头就取模板或改文件|scope:permanent}
+::BOUNDARY{never:用户还没看过预览并说上线就部署|scope:permanent}
+::BOUNDARY{never:让示例里虚构的数字、证言、评价、人名上线|scope:permanent}
+::BOUNDARY{never:把 Cloudflare 令牌、账号 ID 或任何密钥写进项目文件或贴进聊天|scope:permanent}
+::BOUNDARY{never:从第三方 CDN 加载字体、脚本、图片|scope:permanent}
+::BOUNDARY{never:改 npm 的全局配置；换源只加在那一条安装命令上|scope:permanent}
+
+::RULE{pick_by_one_line then 按用户那一句话从 templates.json 挑一套；导航目录→radar，卖软件订阅→lumen，写文章吃广告→quill，卖课→cohort，文档教程→manual，卖实物→shelf；细一点的对应看 @PICK|source:本书}
+::RULE{say_before_acting then 先告诉用户选了哪套和理由，理由说站型、赚钱方式、那套独有的交互，附上演示地址；用户点头才动手；用户要换就换|source:本书}
+::RULE{near_miss then 六套都对不上时，说最近的是哪套、差在哪；用户仍要就用那套改，不要硬说合适|source:本书}
+::RULE{follow_the_template_book then 取到模板后读那套目录里的 AGENTS.md 全文，问五件事、改配置、换内容、上线前必换、build、check:site、预览、deploy 都照它做|source:本书}
+::RULE{user_language then 跟用户说话用用户的语言；站的示例内容是英文，用户要中文站就把内容换成中文|source:本书}
+::RULE{seo_after_launch then 上线后建议用户做一次 SEO 体检；装了 DSH 的说「SEO 体检」加网址|source:本书}
+
+::MODULE{FLOW|title:建站}
+  [STEP] 1 读用户那句话；按 RULE{pick_by_one_line} 和 templates.json 挑一套。templates.json 在本库根目录；不在本地就运行 npx templatecopy --json 取。
+  [STEP] 2 告诉用户选了哪套、为什么、演示地址；等用户点头。
+  [STEP] 3 问用户把站放在哪个目录，没说就用模板名；运行 npx templatecopy <模板名> <目录>。目录不是空的会被拒绝，换一个新目录。
+  [STEP] 4 进到那个目录运行 npm install。超时或报网络错时，这一次改用 npm install --registry=https://registry.npmmirror.com 再装。
+  [STEP] 5 读那个目录里的 AGENTS.md 全文，从它的第一步开始照做，直到它的 RUBRIC 全过、用户的域名能打开。
+  [STEP] 6 上线后按 RULE{seo_after_launch} 提一句；用一句话告诉用户站在哪、以后加内容改哪个目录。
+
+::MODULE{GET|title:npx 取不到时}
+  [STEP] 1 运行 git clone --depth 1 https://github.com/adsorgcn/templatecopy 到一个临时目录。
+  [STEP] 2 把 templates/<模板名> 整个目录拷到用户的目录，不带 node_modules、dist、.astro。
+  [STEP] 3 目录里有 _gitignore 没有 .gitignore 时，把 _gitignore 改名成 .gitignore。
+  [STEP] 4 回到 MODULE{FLOW} 的第 4 步。
+
+::RUBRIC{T1: 模板取到了 目录里有那套的工程书|check:cmd|run:"node -e \"process.exit(require('fs').existsSync('AGENTS.md')?0:1)\""|expect:0}
+::RUBRIC{T2: 构建通过|check:cmd|run:"npm run build"|expect:0}
+::RUBRIC{T3: 成品自检通过|check:cmd|run:"npm run check:site"|expect:0}
+::RUBRIC{T4: 用户点过两次头 一次选哪套 一次上线|check:human}
+::RUBRIC{T5: 线上没有示例里虚构的人名、数字、证言、评价|check:human}
+
+::FALLBACK{npx_unreachable then 照 MODULE{GET} 用 git clone 取|npm_install_timeout then 这一次加 --registry=https://registry.npmmirror.com 重装|node_too_old then 让用户装 Node 22.23 或更新再继续|template_book_conflicts_with_this_book then 改站细节以那套的 AGENTS.md 为准，挑模板和点头以本书为准|user_wants_a_site_type_not_in_the_library then 说最近的一套和差在哪，用户点头才用}
+
+::PRIORITY{ owner_decision > BOUNDARY > OBJECTIVE > RUBRIC > RULE }
+
+::ILANG::v5.0::ENGINEERING_BOOK

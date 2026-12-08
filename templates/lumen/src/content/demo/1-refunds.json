@@ -1,0 +1,47 @@
+{
+  "order": 1,
+  "question": "What's our refund policy for annual plans?",
+  "keywords": [
+    "refund",
+    "money back",
+    "annual plan",
+    "cancel",
+    "reimburse"
+  ],
+  "answer": "Annual plans can be refunded in full within 30 days of purchase.[1] After that, unused months are refunded pro rata, but only with a finance lead's sign-off recorded on the ticket.[2] Since 4 March, any refund over $5,000 also needs a second approver from finance ops.[3] The billing handbook doesn't mention that rule yet, so it's worth updating.",
+  "sources": [
+    {
+      "title": "Billing handbook",
+      "where": "Wiki · Finance / Billing",
+      "updated": "edited 12 days ago",
+      "lines": [
+        "Monthly plans renew automatically and are not refunded once a cycle starts.",
+        "Annual plans are fully refundable within 30 days of the purchase date.",
+        "Outage credits are covered on the SLA page, not here."
+      ],
+      "cited": 1
+    },
+    {
+      "title": "FIN-2291 · Pro-rated refund, month five",
+      "where": "Tickets · Finance queue",
+      "updated": "closed 3 weeks ago",
+      "lines": [
+        "Customer cancelled in month five of an annual plan.",
+        "Approved: refund unused months pro rata. Finance lead sign-off attached.",
+        "Filed under the refund-exceptions label."
+      ],
+      "cited": 1
+    },
+    {
+      "title": "#finance-ops",
+      "where": "Chat · pinned message",
+      "updated": "4 Mar",
+      "lines": [
+        "From today, any refund over $5,000 needs two approvers.",
+        "First is the finance lead, second is anyone in finance ops.",
+        "I'll add this to the handbook when I get a minute."
+      ],
+      "cited": 0
+    }
+  ]
+}

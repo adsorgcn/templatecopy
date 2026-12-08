@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { hill, smoothPath } from '../lib/terrain';
+
+const h = hill('lost', { cx: 300, cy: 190, r: 170, rings: 9, wobble: 0.28, drift: 0.35, points: 36, decimals: 0 });
+const route = smoothPath([[20, 330], [140, 300], [230, 330], [330, 270], [400, 300]]);
+---
+<Base title="Off the trail" description="This page does not exist or has moved. Head back to the trailhead or browse every course." noindex>
+  <section class="wrap grid-12 items-center gap-y-12 py-20 md:py-32">
+    <div class="col-span-12 lg:col-span-6">
+      <p class="label text-moss">Error 404</p>
+      <h1 class="mt-5 text-h1">You have wandered off the trail.</h1>
+      <p class="mt-6 max-w-[32rem] text-lead text-moss">The page you were looking for has moved or never existed. The path back is short.</p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="/" class="btn">Back to the trailhead<span class="trail" aria-hidden="true"></span></a>
+        <a href="/courses/" class="btn btn-ghost">All courses</a>
+      </div>
+    </div>
+    <div class="col-span-12 lg:col-span-6">
+      <svg viewBox="0 0 600 400" class="w-full" role="img" aria-label="A map where the dashed route stops at a question mark">
+        <g fill="none" stroke="var(--color-forest)">
+          {h.rings.map((d, i) => <path d={d} stroke-opacity={i % 3 === 0 ? 0.4 : 0.2} stroke-width={i % 3 === 0 ? 1.4 : 0.9} />)}
+        </g>
+        <path d={route} fill="none" stroke="var(--color-coral)" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" />
+        <circle cx="20" cy="330" r="9" fill="var(--color-coral)" stroke="var(--color-forest)" stroke-width="2.5" />
+        <circle cx="430" cy="290" r="30" fill="var(--color-paper)" stroke="var(--color-forest)" stroke-width="2.5" />
+        <text x="430" y="302" text-anchor="middle" font-family="var(--font-display)" font-size="36" fill="var(--color-forest)">?</text>
+      </svg>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+
+const endpoint: string = site.forms.contact;
+const action = endpoint || `mailto:${site.email}?subject=${encodeURIComponent(`Message for ${site.name}`)}`;
+const topics = ['A correction or outdated price', 'Submitting a tool', 'Advertising and sponsorship', 'Press', 'Something else'];
+
+const title = 'Contact the desk';
+const description = `Contact the ${site.name} editors about corrections, tool submissions, advertising or press. We answer every message within three working days.`;
+const crumbs = [{ name: 'Contact', href: '/contact/' }];
+const schema = [{ '@type': 'ContactPage', name: title, description, url: `${site.url}/contact/` }];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker="Open channel"
+    title="Contact the desk"
+    lede="Three editors read every message. Corrections jump the queue: if a price, feature or claim on the site is wrong, we want to know today."
+  />
+
+  <div class="wrap ruled contact">
+    <form class="cform" action={action} method="post" enctype={endpoint ? undefined : 'text/plain'}>
+      <div class="field">
+        <label for="c-name">Your name</label>
+        <input class="input" id="c-name" name="name" required autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="c-email">E-mail</label>
+        <input class="input" id="c-email" name="email" type="email" required autocomplete="email" />
+      </div>
+      <div class="field full">
+        <label for="c-topic">About</label>
+        <select class="input" id="c-topic" name="topic">
+          {topics.map((t) => <option>{t}</option>)}
+        </select>
+      </div>
+      <div class="field full">
+        <label for="c-msg">Message</label>
+        <textarea class="input" id="c-msg" name="message" required></textarea>
+      </div>
+      <div class="full form-foot">
+        <button class="btn btn-ink" type="submit">Send message <span class="arrow" aria-hidden="true">→</span></button>
+        {!endpoint && <p class="t-mono t-soft">Opens your mail app with the message ready to send.</p>}
+      </div>
+    </form>
+
+    <aside class="channels" aria-label="Other ways to reach us">
+      <div>
+        <p class="t-mono">Direct</p>
+        <p><a class="big-mail" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+      <div>
+        <p class="t-mono">Reply times</p>
+        <ul>
+          <li><span>Corrections</span><span class="t-num">1 working day</span></li>
+          <li><span>Everything else</span><span class="t-num">3 working days</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="t-mono">Shortcuts</p>
+        <ul>
+          <li><a class="link-u" href="/submit/">Submit a tool</a></li>
+          <li><a class="link-u" href="/advertise/">Advertising and sponsorship</a></li>
+          <li><a class="link-u" href="/blog/how-we-score-signal/">How scores work</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    padding-top: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .contact {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+  }
+  .cform {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem var(--gutter);
+  }
+  @media (min-width: 40rem) {
+    .cform {
+      grid-template-columns: 1fr 1fr;
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+  .form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+  .form-foot .t-mono {
+    font-size: 0.58rem;
+  }
+  .channels {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+  }
+  .channels .t-mono {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.6rem;
+  }
+  .big-mail {
+    font-stretch: 115%;
+    font-weight: 760;
+    font-size: var(--step-2);
+    letter-spacing: -0.015em;
+    word-break: break-all;
+    background: linear-gradient(var(--color-signal) 0 0) left 90% / 100% 0.3em no-repeat;
+  }
+  .big-mail:hover {
+    background-size: 100% 100%;
+  }
+  .channels ul {
+    border-top: 1px solid var(--rule);
+  }
+  .channels li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .channels .t-num {
+    font-size: 0.85rem;
+  }
+</style>

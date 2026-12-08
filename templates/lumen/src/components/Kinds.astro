@@ -1,0 +1,36 @@
+---
+/** Small labels for changelog entries: new, improved, fixed, security. */
+interface Props {
+  kinds: string[];
+}
+const { kinds } = Astro.props;
+const label: Record<string, string> = { new: 'New', improved: 'Improved', fixed: 'Fixed', security: 'Security' };
+---
+
+<ul class="flex flex-wrap gap-1.5" aria-label="Type of change">
+  {
+    kinds.map((k) => (
+      <li class:list={['kind readout rounded-full px-2.5 py-1', `kind-${k}`]}>{label[k] ?? k}</li>
+    ))
+  }
+</ul>
+
+<style>
+  .kind {
+    border: 1px solid var(--color-line);
+    color: var(--color-dim);
+  }
+  .kind-new {
+    background: var(--color-beam);
+    border-color: var(--color-beam);
+    color: var(--color-on-beam);
+  }
+  .kind-improved {
+    border-color: color-mix(in oklab, var(--color-beam) 55%, transparent);
+    color: var(--color-beam);
+  }
+  .kind-security {
+    color: var(--color-paper);
+    border-color: color-mix(in oklab, var(--color-paper) 35%, transparent);
+  }
+</style>

@@ -1,0 +1,161 @@
+---
+/** The Sunday letter: what is in it, when it arrives, recent issues, and the signup form. */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
+import Postmark from '../components/Postmark.astro';
+import PostRow from '../components/PostRow.astro';
+import { site } from '../site.config';
+import { allPosts, directory } from '../lib/content';
+import { breadcrumbs } from '../lib/schema';
+
+const posts = await allPosts();
+const dir = await directory();
+const recent = posts.slice(0, 4);
+
+const anatomy = [
+  { n: 'i', title: 'The essay', text: 'The week’s new essay, in full, set for reading in your inbox. No teaser, no “continue on the site”.' },
+  { n: 'ii', title: 'Marginalia', text: 'Three things we read, heard or argued about this week, each with a line on why it is worth your time.' },
+  { n: 'iii', title: 'Letters', text: 'One reader’s letter, printed with permission, and an answer from whoever it was addressed to.' },
+  { n: 'iv', title: 'The shelf', text: 'Occasionally: a tool, a book or a notebook we have used for a month and would buy again.' },
+];
+---
+
+<Base
+  title={site.newsletter.name}
+  description={`${site.newsletter.name} from ${site.name}: one essay, three good links and a reader’s letter. ${site.newsletter.schedule}. Free, and one click to leave.`}
+  jsonLd={[breadcrumbs([{ name: site.newsletter.name, path: '/newsletter/' }])]}
+>
+  <PageHead
+    label="The newsletter"
+    title="One letter a week,"
+    accent="on Sunday morning."
+    intro={`${site.newsletter.schedule}. Free for everyone; members also get a shorter letter on Thursdays.`}
+  />
+
+  <section class="frame">
+    <div class="sign" data-reveal>
+      <Postmark class="sign__postmark" />
+      <div class="sign__intro">
+        <h2 class="sign__title">Put your address in the margin.</h2>
+        <p>We send one email a week and never sell, rent or share the list. If you stop reading, we stop sending after three months, without asking.</p>
+      </div>
+      <SubscribeForm id="newsletter-page" buttonLabel="Send me the letter" />
+    </div>
+  </section>
+
+  <section class="frame folio folio-gap" aria-labelledby="inside-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">Anatomy of an issue</p>
+      <h2 id="inside-title" class="folio__title">What is inside</h2>
+    </header>
+    <ol class="folio__body anatomy" role="list">
+      {
+        anatomy.map((part, i) => (
+          <li data-reveal style={`--delay:${i * 80}ms`}>
+            <span class="anatomy__n">{part.n}.</span>
+            <h3 class="anatomy__title">{part.title}</h3>
+            <p>{part.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="frame folio folio-gap" aria-labelledby="sent-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">Recently sent</p>
+      <h2 id="sent-title" class="folio__title">The last four letters</h2>
+      <p class="folio__aside">Each letter carries one essay. Read them here first if you like.</p>
+    </header>
+    <div class="folio__body">
+      <ol class="sent" role="list">
+        {
+          recent.map((post, i) => (
+            <PostRow post={post} index={posts.length - i} authorName={dir.author(post.data.author.id)?.data.name} showDate showNote={false} />
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sign {
+    position: relative;
+    display: grid;
+    gap: 2rem var(--col-gap);
+    padding: clamp(1.75rem, 5vw, 4rem);
+    background: var(--color-paper-deep);
+    outline: 1px solid var(--color-ink);
+    outline-offset: -0.6rem;
+  }
+  .sign :global(.sign__postmark) {
+    position: absolute;
+    right: clamp(0.5rem, 3vw, 2.5rem);
+    top: clamp(0.5rem, 3vw, 2rem);
+    width: clamp(7rem, 15vw, 11rem);
+  }
+  .sign__intro {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 34rem;
+    padding-right: clamp(6rem, 20vw, 11rem);
+  }
+  .sign__title {
+    font-size: var(--step-4);
+    font-weight: 360;
+  }
+  @media (min-width: 64rem) {
+    .sign {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+    .sign__intro {
+      padding-right: 0;
+    }
+  }
+  .anatomy {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.5rem var(--col-gap);
+  }
+  @media (min-width: 40rem) {
+    .anatomy {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 80rem) {
+    .anatomy {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .anatomy li {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding-top: 1rem;
+    border-top: 2px solid var(--color-ink);
+  }
+  .anatomy__n {
+    font-style: italic;
+    font-size: var(--step-2);
+    color: var(--color-vermilion);
+  }
+  .anatomy__title {
+    font-size: var(--step-3);
+    font-weight: 400;
+  }
+  .anatomy p {
+    color: var(--color-ink-soft);
+    line-height: 1.5;
+  }
+  .sent {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+</style>

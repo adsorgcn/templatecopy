@@ -1,0 +1,99 @@
+---
+/** Contributors: one bookplate per author. Data: src/content/authors/*.md */
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Bookplate from '../../components/Bookplate.astro';
+import { allPosts, allEpisodes, directory } from '../../lib/content';
+import { breadcrumbs, collection } from '../../lib/schema';
+import { site } from '../../site.config';
+
+const posts = await allPosts();
+const episodes = await allEpisodes();
+const dir = await directory();
+const description = `The people who write, edit and record ${site.name}: ${dir.authors.map((a) => `${a.data.name} (${a.data.role.toLowerCase()})`).join(', ')}.`;
+---
+
+<Base
+  title="Contributors"
+  description={description}
+  jsonLd={[
+    collection({ path: '/authors/', name: 'Contributors', description, items: dir.authors.map((a) => ({ name: a.data.name, path: `/authors/${a.id}/` })) }),
+    breadcrumbs([{ name: 'Contributors', path: '/authors/' }]),
+  ]}
+>
+  <PageHead
+    label="Contributors"
+    title="The people"
+    accent="behind the pencil."
+    intro="A small staff, paid by readers. Each of us signs our work — here are the bookplates."
+  />
+
+  <div class="frame">
+    <ul class="shelf-of-plates" role="list">
+      {
+        dir.authors.map((a, i) => {
+          const essays = posts.filter((p) => p.data.author.id === a.id).length;
+          const hosted = episodes.filter((e) => e.data.host.id === a.id).length;
+          return (
+            <li data-reveal style={`--delay:${i * 90}ms`}>
+              <a class="plate-card" href={`/authors/${a.id}/`}>
+                <Bookplate name={a.data.name} seed={a.id} pattern={a.data.plate} size="lg" />
+                <span class="plate-card__name">
+                  <span class="title-link">{a.data.name}</span>
+                </span>
+                <span class="label label--pencil">{a.data.role}</span>
+                <span class="plate-card__short">{a.data.short}</span>
+                <span class="meta">
+                  <span>
+                    {essays} {essays === 1 ? 'essay' : 'essays'}
+                  </span>
+                  {hosted > 0 && (
+                    <span>
+                      {hosted} {hosted === 1 ? 'episode' : 'episodes'}
+                    </span>
+                  )}
+                  {a.data.location && <span>{a.data.location}</span>}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .shelf-of-plates {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 4rem var(--col-gap);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .plate-card {
+    display: grid;
+    gap: 0.65rem;
+    justify-items: start;
+  }
+  .plate-card :global(.bookplate) {
+    margin-bottom: 0.75rem;
+    transition: transform 0.7s var(--ease-out);
+  }
+  .plate-card:hover :global(.bookplate) {
+    transform: rotate(-2deg) translateY(-6px);
+  }
+  .plate-card__name {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+  }
+  .plate-card__short {
+    max-width: 28rem;
+    line-height: 1.5;
+  }
+</style>

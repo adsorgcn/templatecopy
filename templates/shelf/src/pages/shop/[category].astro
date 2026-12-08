@@ -1,0 +1,42 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import ShopView from '../../components/ShopView.astro';
+import { getProducts, getGlazes, getCategories, productUrl, categoryUrl, type Category } from '../../lib/shop';
+import { itemList } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const categories = await getCategories();
+  return categories.map((category) => ({ params: { category: category.id }, props: { category } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  category: Category;
+}
+const category = Astro.props.category;
+const [all, glazes, categories] = await Promise.all([getProducts(), getGlazes(), getCategories()]);
+const products = all.filter((p) => p.data.category.id === category.id);
+const counts = Object.fromEntries(categories.map((c) => [c.id, all.filter((p) => p.data.category.id === c.id).length]));
+const path = categoryUrl(category.id);
+---
+
+<Base
+  title={`${category.data.title}: handmade stoneware`}
+  description={category.data.blurb}
+  crumbs={[
+    { name: 'Shop', path: '/shop/' },
+    { name: category.data.title, path },
+  ]}
+  schema={[itemList(category.data.title, path, products.map((p) => ({ name: p.data.title, path: productUrl(p) })))]}
+>
+  <ShopView
+    title={category.data.title}
+    intro={category.data.blurb}
+    products={products}
+    glazes={glazes}
+    categories={categories}
+    counts={counts}
+    total={all.length}
+    active={category.id}
+  />
+</Base>

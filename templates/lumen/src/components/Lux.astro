@@ -1,0 +1,32 @@
+---
+/**
+ * Lux-meter label used as the eyebrow above section headings.
+ * The readings climb down the home page: the site "brightens" as you read.
+ */
+import { luxLabel } from '../lib/util';
+
+interface Props {
+  lux: number;
+  label: string;
+  class?: string;
+}
+const { lux, label, class: cls = '' } = Astro.props;
+const steps = 6;
+const lit = Math.min(steps, Math.max(1, Math.round(Math.log10(Math.max(lux, 0.1))) + 1));
+---
+
+<p class:list={['readout flex items-center gap-3 text-faint', cls]} aria-hidden="true">
+  <span class="flex h-3 items-end gap-[3px]">
+    {
+      Array.from({ length: steps }, (_, i) => (
+        <i
+          class:list={['block w-[3px] rounded-[1px]', i < lit ? 'bg-beam' : 'bg-line']}
+          style={`height:${4 + i * 1.6}px;${i < lit ? `opacity:${0.45 + (i / steps) * 0.55}` : ''}`}
+        />
+      ))
+    }
+  </span>
+  <span class="text-beam">{luxLabel(lux)}</span>
+  <span class="h-px w-5 bg-line"></span>
+  <span>{label}</span>
+</p>

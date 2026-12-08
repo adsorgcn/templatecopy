@@ -1,0 +1,64 @@
+---
+// A code panel with one tab per example (cURL, Node, Python …).
+import { Code } from 'astro:components';
+
+interface Props {
+  id: string;
+  title: string;
+  samples: { label: string; lang: string; code: string }[];
+}
+const { id, title, samples } = Astro.props;
+---
+
+<div class="code-panel" data-tabs>
+  <div class="code-bar">
+    {samples.length > 1 ? (
+      <div class="code-tabs" role="tablist" aria-label={title}>
+        {samples.map((s, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="code-tab"
+            id={`${id}-tab-${i}`}
+            aria-controls={`${id}-panel-${i}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+    ) : (
+      <span class="code-lang">{samples[0].label}</span>
+    )}
+    <button type="button" class="code-copy" data-copy>Copy</button>
+  </div>
+  {samples.map((s, i) => (
+    <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={samples.length > 1 ? `${id}-tab-${i}` : undefined} aria-label={samples.length > 1 ? undefined : s.label} hidden={i !== 0}>
+      <Code code={s.code.trim()} lang={s.lang as never} theme="css-variables" />
+    </div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((panel) => {
+    const tabs = [...panel.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const p = document.getElementById(t.getAttribute('aria-controls')!);
+        if (p) p.hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); select((i + 1) % tabs.length, true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
+      });
+    });
+  });
+</script>

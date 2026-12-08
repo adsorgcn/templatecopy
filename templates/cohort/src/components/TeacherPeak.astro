@@ -1,0 +1,35 @@
+---
+// A teacher's portrait as a summit seen from above: contour rings grown from
+// their name, with a coral cairn on top. No photos needed; every teacher gets
+// their own terrain automatically.
+import { hill } from '../lib/terrain';
+
+interface Props { seed: string; initials?: string; tone?: 'paper' | 'deep' | 'forest'; detail?: 'full' | 'mini'; class?: string }
+const { seed, initials, tone = 'deep', detail = 'full', class: cls = '' } = Astro.props;
+const mini = detail === 'mini';
+const t = hill(seed, { cx: 204, cy: 200, r: 164, rings: mini ? 5 : 10, wobble: 0.26, drift: 0.42, points: mini ? 16 : 34, decimals: 0 });
+const minor = mini ? { rings: [] as string[] } : hill(seed + '-b', { cx: -6, cy: 410, r: 96, rings: 4, wobble: 0.3, drift: 0.3, points: 22, decimals: 0 });
+const bg = tone === 'forest' ? 'var(--color-forest)' : tone === 'paper' ? 'var(--color-paper)' : 'var(--color-paper-deep)';
+const ink = tone === 'forest' ? 'var(--color-mist)' : 'var(--color-forest)';
+const [x, y] = t.summit.map(Math.round);
+const last = t.rings.length - 1;
+---
+<span class:list={['peak relative block overflow-hidden', cls]} style={`background:${bg}`}>
+  <svg viewBox="0 0 400 400" class="block h-full w-full" aria-hidden="true">
+    <g class="peak-rings" fill="none" stroke={ink}>
+      {minor.rings.map((d) => <path d={d} stroke-opacity=".28" stroke-width="1.4" />)}
+      {t.rings.map((d, i) => (
+        <path d={d} fill={i === last ? 'var(--color-coral)' : undefined} fill-opacity={i === last ? 0.35 : undefined} stroke-opacity={i % 3 === 0 ? 0.9 : 0.5} stroke-width={mini ? 9 : i % 3 === 0 ? 2.8 : 1.6} />
+      ))}
+    </g>
+    <path d={`M${x - 14} ${y + 10}L${x} ${y - 14}L${x + 14} ${y + 10}Z`} fill="var(--color-coral)" stroke={ink} stroke-width={mini ? 6 : 2.4} stroke-linejoin="round" />
+  </svg>
+  {initials && (
+    <span class="label absolute bottom-3 left-3 rounded-full px-2 py-1 tabular" style={`background:${bg};color:${ink}`}>{initials}</span>
+  )}
+</span>
+
+<style is:global>
+  .peak-rings { transform-origin: 50% 52%; transition: transform 1.2s var(--ease-trail); }
+  .peak-host:hover .peak-rings { transform: scale(1.06) rotate(-4deg); }
+</style>

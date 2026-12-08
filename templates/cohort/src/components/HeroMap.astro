@@ -1,0 +1,146 @@
+---
+// The home page map: three hills, a dashed route from the trailhead to the
+// summit, one camp for each week of a cohort. Drawn from code, no image files.
+import { hill, smoothPath } from '../lib/terrain';
+import { site } from '../site.config';
+
+interface Props { weeks?: string[]; class?: string }
+const {
+  weeks = ['Orientation', 'First draft', 'Feedback round', 'Rebuild', 'Ship it', 'Demo day'],
+  class: cls = '',
+} = Astro.props;
+
+const W = 800;
+const H = 660;
+const big = hill(`${site.name}-summit`, { cx: 560, cy: 205, r: 240, rings: 14, wobble: 0.2, drift: 0.3, points: 44, decimals: 0 });
+const left = hill(`${site.name}-west`, { cx: 150, cy: 440, r: 150, rings: 8, wobble: 0.26, drift: 0.32, points: 48, decimals: 0 });
+const low = hill(`${site.name}-south`, { cx: 690, cy: 600, r: 120, rings: 6, wobble: 0.3, drift: 0.3, points: 40, decimals: 0 });
+const [sx, sy] = big.summit;
+const stops: [number, number][] = [
+  [64, 612],
+  [196, 566],
+  [338, 548],
+  [300, 430],
+  [418, 372],
+  [470, 286],
+  [sx, sy],
+];
+const route = smoothPath(stops);
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+const ticks = Array.from({ length: 9 }, (_, i) => i);
+const cols = 'ABCDEFGHJK';
+---
+<div class:list={['hero-map relative', cls]} style={`aspect-ratio:${W}/${H}`}>
+  <svg viewBox={`0 0 ${W} ${H}`} class="absolute inset-0 h-full w-full" aria-hidden="true">
+    <!-- terrain -->
+    <g fill="none" stroke="var(--color-forest)">
+      {[low, left, big].map((h) => h.rings.map((d, i) => (
+        <path d={d} stroke-opacity={i % 4 === 0 ? 0.42 : 0.2} stroke-width={i % 4 === 0 ? 1.3 : 0.8} />
+      )))}
+    </g>
+
+    <!-- map frame: neatline and ticks -->
+    <rect x="0.75" y="0.75" width={W - 1.5} height={H - 1.5} fill="none" stroke="var(--color-forest)" stroke-opacity="0.3" stroke-width="1.5" />
+    <g class="map-ticks" stroke="var(--color-forest)" stroke-opacity="0.4">
+      {ticks.map((i) => <line x1={i * 100} x2={i * 100} y1="0" y2="9" />)}
+      {ticks.map((i) => <line y1={i * 80} y2={i * 80} x1="0" x2="9" />)}
+    </g>
+    <g class="map-ticks-labels" fill="var(--color-moss)" font-size="11" font-family="var(--font-sans)" font-weight="600" letter-spacing="1">
+      {ticks.slice(0, 8).map((i) => <text x={i * 100 + 50} y="20" text-anchor="middle">{cols[i]}</text>)}
+      {ticks.slice(0, 8).map((i) => <text x="18" y={i * 80 + 44}>{i + 1}</text>)}
+    </g>
+
+    <!-- the route -->
+    <path d={route} fill="none" stroke="var(--color-paper)" stroke-width="9" stroke-linecap="round" />
+    <path d={route} fill="none" stroke="var(--color-coral)" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" />
+    <path d={route} fill="none" stroke="var(--color-paper)" stroke-width="13" pathLength="1" class="undraw" style="--draw-time:2.6s;--draw-delay:.3s" />
+
+    <!-- camps -->
+    {stops.slice(1, -1).map(([x, y]) => (
+      <g transform={`translate(${x} ${y})`}>
+        <circle r="9" fill="var(--color-paper)" stroke="var(--color-forest)" stroke-width="2.2" />
+        <path d="M-4.2 3.2 0-4 4.2 3.2Z" fill="var(--color-forest)" />
+      </g>
+    ))}
+
+    <!-- trailhead -->
+    <g transform={`translate(${stops[0][0]} ${stops[0][1]})`}>
+      <circle r="9" fill="var(--color-coral)" class="here-ring" />
+      <circle r="9" fill="var(--color-coral)" stroke="var(--color-forest)" stroke-width="2.6" />
+    </g>
+    <!-- summit flag -->
+    <g transform={`translate(${sx} ${sy})`}>
+      <path d="M0 0V-46" stroke="var(--color-forest)" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M0 -46H30L23 -37L30 -28H0Z" fill="var(--color-coral)" stroke="var(--color-forest)" stroke-width="2" stroke-linejoin="round" />
+      <circle r="5" fill="var(--color-forest)" />
+    </g>
+  </svg>
+
+  <!-- labels in HTML so they stay sharp and readable at every size -->
+  <span class="map-tag map-tag-here" style={`left:${pct(stops[0][0], W)};top:${pct(stops[0][1], H)}`}>You are here</span>
+  {stops.slice(1).map(([x, y], i) => (
+    <span
+      class:list={['map-tag', i === weeks.length - 1 ? 'map-tag-end' : '', i % 2 === 1 && i !== weeks.length - 1 ? 'map-tag-minor' : '', i === 0 && 'map-tag-first']}
+      style={`left:${pct(x, W)};top:${pct(y, H)}`}
+    >
+      <b class="tabular">Wk {i + 1}</b> {weeks[i]}
+    </span>
+  ))}
+  <div class="map-legend label">
+    <span><i class="lg-route"></i>Your route</span>
+    <span><i class="lg-camp"></i>Weekly camp</span>
+    <span><i class="lg-flag"></i>Demo day</span>
+  </div>
+</div>
+
+<style is:global>
+  .map-ticks-labels { display: none; }
+  @media (min-width: 48rem) { .map-ticks-labels { display: block; } }
+  .map-tag {
+    position: absolute;
+    z-index: 2;
+    transform: translate(1rem, -50%);
+    white-space: nowrap;
+    padding: 0.3rem 0.6rem 0.3rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--color-forest);
+  }
+  .map-tag b { font-weight: 700; margin-right: 0.2rem; }
+  .map-tag-here {
+    background: var(--color-forest);
+    color: var(--color-paper);
+    box-shadow: none;
+    font-weight: 600;
+    transform: translate(1.1rem, -140%);
+  }
+  .map-tag-end { transform: translate(2.6rem, -190%); background: var(--color-coral); box-shadow: none; font-weight: 600; }
+  @media (max-width: 47.99rem) {
+    .map-tag { font-size: 0.6875rem; padding: 0.2rem 0.45rem; }
+    .map-tag-minor, .map-tag-first { display: none; }
+    .map-tag-end { transform: translate(-50%, -260%); }
+  }
+  .map-legend {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.85rem 1rem;
+    background: rgb(242 236 223 / 0.92);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    border-radius: 4px;
+    color: var(--color-moss);
+    font-size: 0.6875rem;
+  }
+  .map-legend span { display: flex; align-items: center; gap: 0.6rem; }
+  .map-legend i { display: inline-block; flex: none; }
+  .lg-route { width: 1.4rem; border-top: 3px dashed var(--color-coral); }
+  .lg-camp { width: 0.8rem; height: 0.8rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--color-forest); }
+  .lg-flag { width: 0.75rem; height: 0.6rem; background: var(--color-coral); clip-path: polygon(0 0, 100% 0, 75% 50%, 100% 100%, 0 100%); }
+  @media (max-width: 39.99rem) { .map-legend { display: none; } }
+</style>

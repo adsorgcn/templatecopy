@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <style>
+    .g { fill: #121316; } .s { stroke: #f3f3f1; } .t { stroke: #7f9bff; }
+    @media (prefers-color-scheme: dark) { .g { fill: #ecedef; } .s { stroke: #0d0e10; } .t { stroke: #1b45cf; } }
+  </style>
+  <rect class="g" width="28" height="28" rx="6"/>
+  <path class="s" fill="none" stroke-width="1.5" d="M5.5 19.75h17M8 19.75v-2.75M11 19.75v-2.75M17 19.75v-2.75M20 19.75v-2.75"/>
+  <path class="t" fill="none" stroke-width="2.25" stroke-linecap="square" d="M14 19.75V7.5"/>
+</svg>

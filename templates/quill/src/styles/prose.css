@@ -1,0 +1,455 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Long-form text: essays, bios, show notes, legal pages.
+   Also the two kinds of margin writing:
+     .mn  — the author's margin notes (Markdown footnotes, moved at build time)
+     .pn  — the reader's own pencil notes (added in the browser)
+   ───────────────────────────────────────────────────────────────────────────── */
+.prose {
+  font-size: var(--step-1);
+  line-height: 1.62;
+  color: var(--color-ink);
+  hanging-punctuation: first allow-end;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+.prose > * {
+  margin-block: 0;
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+.prose p,
+.prose li {
+  text-wrap: pretty;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.prose a:not(.pilcrow):not(.mn-ref a) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--color-vermilion) 55%, transparent);
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s,
+    text-decoration-thickness 0.2s;
+}
+.prose a:not(.pilcrow):not(.mn-ref a):hover {
+  color: var(--color-vermilion);
+  text-decoration-color: var(--color-vermilion);
+  text-decoration-thickness: 2px;
+}
+.prose strong {
+  font-weight: 620;
+}
+
+/* Drop cap on the first paragraph of an essay. */
+.prose--essay > p:first-child::first-letter {
+  float: left;
+  margin: 0.1em 0.1em 0 -0.03em;
+  font-family: var(--font-display);
+  font-weight: 340;
+  font-size: 4.25em;
+  line-height: 0.74;
+  color: var(--color-vermilion);
+}
+.prose--essay > p:first-child::first-line {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.045em;
+  font-size: 1.04em;
+}
+
+.prose h2 {
+  position: relative;
+  margin-top: 2em;
+  margin-bottom: -0.2em;
+  font-size: var(--step-3);
+  font-weight: 400;
+  line-height: 1.1;
+  scroll-margin-top: 6rem;
+}
+.prose h3 {
+  position: relative;
+  margin-top: 2em;
+  margin-bottom: -0.4em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--step-2);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.prose .pilcrow {
+  position: absolute;
+  left: -1.05em;
+  top: 0.08em;
+  color: var(--color-vermilion);
+  opacity: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  transition: opacity 0.2s;
+}
+.prose .pilcrow::before {
+  content: '¶';
+}
+.prose h2:hover .pilcrow,
+.prose h3:hover .pilcrow,
+.prose .pilcrow:focus-visible {
+  opacity: 1;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.45em;
+}
+.prose ul > li {
+  list-style: none;
+  position: relative;
+}
+.prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: -1.15em;
+  top: 0.76em;
+  width: 0.6em;
+  height: 2px;
+  background: var(--color-vermilion);
+}
+.prose ol {
+  list-style: none;
+  counter-reset: item;
+}
+.prose ol > li {
+  position: relative;
+  counter-increment: item;
+}
+.prose ol > li::before {
+  content: counter(item, decimal-leading-zero);
+  position: absolute;
+  left: -1.6em;
+  top: 0.32em;
+  font: 600 0.68em/1 var(--font-sans);
+  color: var(--color-vermilion);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pull quotes: Markdown blockquotes. */
+.prose blockquote {
+  position: relative;
+  margin-block: 2em;
+  padding: 0.2em 0 0.2em 1.4em;
+  border-left: 2px solid var(--color-vermilion);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 360;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.prose blockquote p + p {
+  margin-top: 0.6em;
+}
+
+/* Section break: *** in Markdown prints three ink drops. */
+.prose hr {
+  border: 0;
+  height: 1.2em;
+  margin-block: 2.4em;
+  background:
+    radial-gradient(circle, var(--color-ink) 0 2.5px, transparent 3px) calc(50% - 1.4em) 50% / 1.2em 1.2em no-repeat,
+    radial-gradient(circle, var(--color-vermilion) 0 2.5px, transparent 3px) 50% 50% / 1.2em 1.2em no-repeat,
+    radial-gradient(circle, var(--color-ink) 0 2.5px, transparent 3px) calc(50% + 1.4em) 50% / 1.2em 1.2em no-repeat;
+}
+
+.prose code {
+  padding: 0.08em 0.35em;
+  background: var(--color-paper-deep);
+  border-radius: 2px;
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  font-size: 0.84em;
+}
+.prose pre {
+  overflow-x: auto;
+  padding: 1rem 1.2rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-radius: 2px;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.prose th,
+.prose td {
+  padding: 0.6em 0.8em 0.6em 0;
+  border-bottom: 1px solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  font-weight: 600;
+  border-bottom-color: var(--color-ink);
+}
+
+/* ── Author's margin notes ─────────────────────────────────────────────────── */
+.mn-ref {
+  line-height: 0;
+  font-size: 0.66em;
+  vertical-align: super;
+}
+.mn-ref a {
+  display: inline-block;
+  min-width: 1.15em;
+  margin-left: 0.08em;
+  padding: 0.12em 0.15em;
+  border-radius: 1em;
+  font: 650 1em/1 var(--font-sans);
+  color: var(--color-vermilion);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.mn-ref a:hover,
+.mn-ref a.is-lit,
+.mn-ref a[aria-expanded='true'] {
+  background: var(--color-vermilion);
+  color: var(--color-paper);
+}
+.mn,
+.pn {
+  display: block;
+  margin: 0.8em 0 1em;
+  padding: 0.75em 0.95em 0.8em;
+  background: var(--color-paper-deep);
+  border-left: 2px solid var(--color-vermilion);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--step-0);
+  line-height: 1.5;
+  color: var(--color-ink);
+  text-indent: 0;
+  hyphens: manual;
+}
+.mn__num {
+  display: inline-block;
+  margin-right: 0.45em;
+  font: normal 650 0.72rem/1 var(--font-sans);
+  color: var(--color-vermilion);
+  font-variant-numeric: tabular-nums;
+}
+.mn a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-vermilion) 55%, transparent);
+  text-underline-offset: 0.18em;
+}
+.js .mn:not(.is-open) {
+  display: none;
+}
+@media (max-width: 74.99rem) {
+  /* on phones and tablets the note numbers are buttons: give them a fingertip-sized target */
+  .mn-ref a {
+    padding: 0.3em 0.5em;
+    margin-left: 0.15em;
+    background: color-mix(in srgb, var(--color-vermilion) 12%, transparent);
+  }
+}
+
+/* ── Reader's pencil marks ─────────────────────────────────────────────────── */
+mark.pencil {
+  color: inherit;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5.2c6-1.6 11 .9 17-.4s11-1.8 17-.2 13 1 26-.6' fill='none' stroke='%23b8321a' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 60px 0.42em;
+  padding-bottom: 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+mark.pencil.has-note {
+  background-color: color-mix(in srgb, var(--color-vermilion) 7%, transparent);
+}
+mark.pencil:hover,
+mark.pencil.is-lit {
+  background-color: color-mix(in srgb, var(--color-vermilion) 14%, transparent);
+}
+mark.pencil.is-new {
+  animation: pencil-in 0.7s var(--ease-ink) both;
+}
+@keyframes pencil-in {
+  from {
+    background-size: 60px 0;
+  }
+  to {
+    background-size: 60px 0.42em;
+  }
+}
+.pn {
+  display: none;
+  border-left-style: dashed;
+  color: var(--color-vermilion);
+  background: transparent;
+}
+.pn::before {
+  content: 'Your note — ';
+  font: normal 600 0.68rem/1 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Wide screens: notes move into the right margin ────────────────────────── */
+@media (min-width: 75rem) {
+  .prose--margins .mn,
+  .prose--margins .pn,
+  .js .prose--margins .mn:not(.is-open) {
+    display: block;
+    float: right;
+    clear: right;
+    width: var(--note-w, 15rem);
+    margin: 0.35em calc(-1 * (var(--note-w, 15rem) + var(--g, 3rem))) 1.1em 0;
+    padding: 0 0 0 0.9em;
+    background: none;
+    border-left: 1px solid var(--color-rule);
+    font-size: 0.86rem;
+    line-height: 1.48;
+    color: var(--color-ink-soft);
+    transition:
+      color 0.25s,
+      border-color 0.25s;
+  }
+  .prose--margins .mn.is-lit {
+    color: var(--color-ink);
+    border-left-color: var(--color-vermilion);
+  }
+  .prose--margins .pn {
+    border-left: 1px dashed var(--color-vermilion);
+    color: var(--color-vermilion);
+  }
+  .prose--margins .pn.is-lit {
+    border-left-style: solid;
+  }
+}
+
+/* ── The pencil toolbar (created by src/scripts/pencil.ts) ─────────────────── */
+.pencil-bar {
+  position: absolute;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0.3rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-radius: 3px;
+  box-shadow:
+    0 1px 0 rgb(28 27 32 / 0.2),
+    0 14px 34px -12px rgb(28 27 32 / 0.45);
+  animation: pencil-bar-in 0.22s var(--ease-out);
+}
+.pencil-bar::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+@keyframes pencil-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.pencil-bar button {
+  position: relative;
+  padding: 0.55rem 0.8rem;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  font: 600 0.82rem/1 var(--font-sans);
+  color: var(--color-paper);
+  transition: background 0.2s;
+}
+.pencil-bar button:hover {
+  background: rgb(245 239 228 / 0.12);
+}
+.pencil-bar button.is-primary {
+  background: var(--color-vermilion);
+}
+.pencil-bar button.is-primary:hover {
+  background: var(--color-vermilion-bright);
+}
+.pencil-bar button:focus-visible {
+  outline-color: var(--color-vermilion-night);
+  outline-offset: 1px;
+}
+.pencil-bar__note {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0.5rem 0.7rem 0.4rem;
+  font: italic 400 0.95rem/1.4 var(--font-serif);
+  color: var(--color-paper);
+}
+.pencil-bar.is-writing {
+  width: min(22rem, calc(100vw - 1.5rem));
+}
+.pencil-bar textarea {
+  flex-basis: 100%;
+  min-height: 5.5rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--color-paper);
+  border: 0;
+  border-radius: 2px;
+  font: italic 400 1rem/1.45 var(--font-serif);
+  color: var(--color-vermilion);
+  resize: vertical;
+}
+.pencil-bar textarea:focus {
+  outline: 2px solid var(--color-vermilion-night);
+  outline-offset: 0;
+}
+.pencil-bar__row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  flex-basis: 100%;
+}
+.pencil-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 70;
+  margin: 0;
+  padding: 0.7rem 1.1rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-left: 3px solid var(--color-vermilion-bright);
+  font: 500 0.88rem/1.3 var(--font-sans);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.75rem);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease-out);
+}
+.pencil-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

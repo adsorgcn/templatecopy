@@ -1,0 +1,120 @@
+---
+import DocsShell from '../../layouts/DocsShell.astro';
+import { Code } from 'astro:components';
+import { site } from '../../site.config';
+import { reference, absolute } from '../../lib/manual';
+
+const { groups } = await reference();
+const schema = [
+  {
+    '@type': 'WebAPI',
+    name: `${site.name} API`,
+    description: `REST API for ${site.name}: jobs, runs and heartbeat monitors.`,
+    documentation: absolute('/api/'),
+    provider: { '@type': 'Organization', name: site.company },
+  },
+];
+const authExample = `curl ${site.api.baseUrl}/jobs \\\n  -H "Authorization: Bearer $HALFTICK_KEY"`;
+---
+
+<DocsShell
+  title="API reference"
+  description={`The ${site.name} REST API: base URL, authentication, versioning, pagination and errors, then every endpoint with parameters and examples.`}
+  schema={schema}
+  crumbs={[{ name: 'API', href: '/api/' }]}
+  variant="wide"
+  here={{ address: 'A.0', title: 'API reference' }}
+>
+  <div class="max-w-[58rem]">
+    <header>
+      <p class="label text-ink-3"><span class="text-cobalt">§ A</span> · Appendix</p>
+      <h1 class="page-title">API reference</h1>
+      <p class="page-lead">
+        A JSON-over-HTTPS API with predictable resource URLs, bearer-token authentication and standard HTTP status codes.
+        Every endpoint below has a Markdown twin at the same address with <code class="addr text-ink">.md</code> added.
+      </p>
+    </header>
+
+    <dl class="facts mt-10">
+      <div><dt>Base URL</dt><dd class="addr">{site.api.baseUrl}</dd></div>
+      <div><dt>Version</dt><dd class="addr">{site.api.version}</dd></div>
+      <div><dt>Format</dt><dd>JSON, UTF-8</dd></div>
+      <div><dt>Auth</dt><dd>Bearer API key</dd></div>
+    </dl>
+
+    <div class="prose mt-12" style='--doc: "A.0."'>
+      <h2 id="authentication">Authentication</h2>
+      <p>Send your secret key in the <code>Authorization</code> header of every request. Keys are created in the dashboard; <a href="/docs/start/authentication/">1.3 Authentication</a> explains test and live keys and scopes.</p>
+      <figure class="code">
+        <figcaption class="code-bar"><span class="code-lang">Shell</span><button type="button" class="code-copy" data-copy>Copy</button></figcaption>
+        <Code code={authExample} lang="sh" theme="css-variables" />
+      </figure>
+      <h2 id="versioning">Versioning</h2>
+      <p>The API is versioned by date. Your workspace is pinned to the version current when it was created; send a <code>Halftick-Version</code> header to try a newer one on a single request. Breaking changes only ever arrive in a new version, and the <a href="/changelog/">changelog</a> lists each one.</p>
+      <h2 id="pagination">Pagination</h2>
+      <p>List endpoints return up to <code>limit</code> objects (default 20, maximum 100), plus <code>has_more</code> and <code>next_cursor</code>. Pass the cursor as <code>after</code> to fetch the next page.</p>
+      <h2 id="errors">Errors</h2>
+      <p>Errors return a non-<code>2xx</code> status and an <code>error</code> object with a <code>type</code>, a <code>code</code> and a <code>request_id</code>. The full list is in <a href="/docs/operations/errors/">4.2 Errors</a>; limits are in <a href="/docs/operations/rate-limits/">4.1 Rate limits</a>.</p>
+    </div>
+
+    <section class="mt-16" aria-labelledby="endpoints-title">
+      <h2 id="endpoints-title" class="label text-ink-3">Endpoints</h2>
+      {groups.map((g) => (
+        <div class="mt-6">
+          <h3 class="group-title">{g.label}</h3>
+          <ul class="mt-2">
+            {g.items.map((r) => (
+              <li>
+                <a href={r.href} class="ep">
+                  <span class="addr ep-addr">{r.address}</span>
+                  <span class="method" data-m={r.entry.data.method}>{r.entry.data.method}</span>
+                  <code class="ep-path">{r.entry.data.path}</code>
+                  <span class="ep-title">{r.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  </div>
+</DocsShell>
+
+<script>
+  import { initCopy } from '../../scripts/copy';
+  initCopy();
+</script>
+
+<style>
+  .page-title { margin-top: 1rem; font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem); font-weight: 600; font-stretch: 88%; line-height: 1; letter-spacing: -0.035em; }
+  .page-lead { margin-top: 1.25rem; font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); max-width: 58ch; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; border-top: 1px solid var(--color-ink); }
+  .facts div:first-child { grid-column: 1 / -1; }
+  @media (min-width: 48rem) { .facts { grid-template-columns: 2fr 1fr 1fr 1fr; } .facts div:first-child { grid-column: auto; } }
+  .facts div { padding: 0.85rem 1rem 0.9rem 0; border-bottom: 1px solid var(--color-rule); }
+  .facts dt { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+  .facts dd { margin-top: 0.3rem; font-size: 0.875rem; overflow-wrap: anywhere; }
+  .facts dd.addr { font-size: 0.8125rem; }
+  .page-lead code { font-size: 0.8em; }
+  .group-title { font-size: 1.0625rem; font-weight: 600; padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-ink); }
+  .ep {
+    display: grid;
+    grid-template-columns: 2.5rem 4.25rem 1fr;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .ep-addr { font-size: 0.6875rem; color: var(--color-ink-3); }
+  .ep .method { justify-self: start; }
+  .ep-path { font-family: var(--font-mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
+  .ep-title { grid-column: 3; font-size: 0.875rem; color: var(--color-ink-2); }
+  @media (min-width: 48rem) {
+    .ep { grid-template-columns: 2.5rem 4.25rem minmax(0, 1fr) minmax(0, 1fr); }
+    .ep-title { grid-column: auto; text-align: right; }
+  }
+  .ep:hover .ep-addr { color: var(--color-cobalt); }
+  .ep:hover .ep-title { color: var(--color-ink); }
+</style>

@@ -1,0 +1,68 @@
+---
+// Testimonials as entries in a trail log: who, which cohort, what they built.
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { pad2 } from '../lib/format';
+
+interface Props { course?: string; limit?: number; feature?: boolean }
+const { course, limit = 7, feature = true } = Astro.props;
+let items = (await getCollection('testimonials')).sort((a, b) => a.data.order - b.data.order);
+if (course) items = items.filter((t) => t.data.course.id === course);
+items = items.slice(0, limit);
+const withCourse = await Promise.all(
+  items.map(async (t: CollectionEntry<'testimonials'>) => ({ t, course: await getEntry(t.data.course) })),
+);
+const [lead, ...rest] = feature ? withCourse : [undefined, ...withCourse];
+---
+<div>
+  {lead && (
+    <figure class="grid-12 gap-y-8 border-t rule pt-10 md:pt-14">
+      <div class="col-span-12 md:col-span-3">
+        <p class="label text-moss">Entry {pad2(1)}</p>
+        <p class="label mt-2 text-moss">{lead.t.data.cohort}</p>
+      </div>
+      <blockquote class="col-span-12 md:col-span-9">
+        <p class="font-display text-[clamp(1.625rem,1.2rem+1.7vw,2.75rem)] leading-[1.12] tracking-[-0.015em]">
+          <span class="text-coral" aria-hidden="true">“</span>{lead.t.data.quote}<span aria-hidden="true">”</span>
+        </p>
+      </blockquote>
+      <figcaption class="col-span-12 flex flex-wrap items-center gap-x-6 gap-y-2 md:col-span-9 md:col-start-4">
+        <span class="font-semibold">{lead.t.data.name}</span>
+        <span class="text-moss">{lead.t.data.role}</span>
+        {lead.course && <a href={`/courses/${lead.course.id}/`} class="trail-link text-small">{lead.course.data.title}</a>}
+      </figcaption>
+    </figure>
+  )}
+
+  {rest.length > 0 && (
+    <ul class="log-grid mt-14 grid md:mt-20 md:grid-cols-2 xl:grid-cols-3">
+      {rest.map((r, i) => r && (
+        <li class="flex flex-col p-6 sm:p-8">
+          <p class="label flex items-center justify-between gap-3 text-moss">
+            <span>Entry {pad2(i + (feature ? 2 : 1))}</span>
+            <span>{r.t.data.cohort}</span>
+          </p>
+          <blockquote class="mt-6">
+            <p class="text-lead leading-[1.45]">“{r.t.data.quote}”</p>
+          </blockquote>
+          <div class="mt-auto pt-8">
+          {r.t.data.result && (
+            <p class="flex items-start gap-3 text-small">
+              <span class="blaze mt-1" aria-hidden="true"></span>
+              <span><span class="sr-only">Result: </span>{r.t.data.result}</span>
+            </p>
+          )}
+          <p class="mt-6 border-t rule pt-4 text-small">
+            <span class="font-semibold">{r.t.data.name}</span>
+            <span class="text-moss"> · {r.t.data.role}</span>
+          </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
+<style is:global>
+  .log-grid { border-top: 1px solid var(--color-line); border-left: 1px solid var(--color-line); }
+  .log-grid > li { border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
+</style>

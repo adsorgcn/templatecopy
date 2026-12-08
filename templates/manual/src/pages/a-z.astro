@@ -1,0 +1,143 @@
+---
+// Back-of-book index, built from the `keywords` of every doc and endpoint.
+// A keyword written "retries: limits" becomes the sub-entry "limits" under "retries".
+import DocsShell from '../layouts/DocsShell.astro';
+import { site } from '../site.config';
+import { manual, reference } from '../lib/manual';
+
+const { flat } = await manual();
+const { flat: endpoints } = await reference();
+type Ref = { address: string; href: string; title: string };
+type Term = { label: string; refs: Ref[]; subs: Map<string, Ref[]> };
+const terms = new Map<string, Term>();
+
+const add = (keyword: string, ref: Ref) => {
+  const [head, sub] = keyword.split(/:\s*/, 2).map((x) => x.trim());
+  const key = head.toLowerCase();
+  if (!terms.has(key)) terms.set(key, { label: head, refs: [], subs: new Map() });
+  const term = terms.get(key)!;
+  if (sub && !term.subs.has(sub)) term.subs.set(sub, []);
+  const list = sub ? term.subs.get(sub)! : term.refs;
+  if (!list.some((r) => r.href === ref.href)) list.push(ref);
+};
+for (const s of flat) s.entry.data.keywords.forEach((k) => add(k, { address: s.address, href: s.href, title: s.title }));
+for (const r of endpoints) r.entry.data.keywords.forEach((k) => add(k, { address: r.address, href: r.href, title: r.title }));
+
+const sortKey = (s: string) => s.replace(/^[^a-z0-9]+/i, '').toLowerCase();
+const letterOf = (s: string) => {
+  const c = sortKey(s).charAt(0).toUpperCase();
+  return /[A-Z]/.test(c) ? c : '#';
+};
+const entries = [...terms.values()]
+  .map((t) => ({ label: t.label, refs: t.refs, subs: [...t.subs.entries()].sort((a, b) => a[0].localeCompare(b[0])) }))
+  .sort((a, b) => sortKey(a.label).localeCompare(sortKey(b.label)));
+const letters = new Map<string, typeof entries>();
+for (const e of entries) {
+  const l = letterOf(e.label);
+  letters.set(l, [...(letters.get(l) ?? []), e]);
+}
+const alphabet = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const count = entries.reduce((n, e) => n + 1 + e.subs.length, 0);
+---
+
+<DocsShell
+  title="Index A–Z"
+  description={`An alphabetical index of the ${site.name} manual: ${count} terms, each pointing to the exact sections and endpoints that cover it.`}
+  crumbs={[{ name: 'Docs', href: '/docs/' }, { name: 'Index A–Z', href: '/a-z/' }]}
+  variant="wide"
+  here={{ address: 'I', title: 'Index A–Z' }}
+>
+  <header class="max-w-[46rem]">
+    <p class="label text-ink-3"><span class="text-cobalt">§ I</span> · Index</p>
+    <h1 class="page-title">Index A–Z</h1>
+    <p class="page-lead">{count} terms, the way the back of a printed manual works: find the word, follow the address.</p>
+  </header>
+
+  <nav aria-label="Letters" class="letters">
+    {alphabet.map((l) =>
+      letters.has(l) ? <a href={`#letter-${l === '#' ? 'sym' : l}`} class="letter">{l}</a> : <span class="letter is-empty" aria-hidden="true">{l}</span>,
+    )}
+  </nav>
+
+  <div class="idx">
+    {[...letters.entries()].sort((a, b) => alphabet.indexOf(a[0]) - alphabet.indexOf(b[0])).map(([l, list]) => (
+      <section id={`letter-${l === '#' ? 'sym' : l}`} class="idx-group" aria-labelledby={`h-${l === '#' ? 'sym' : l}`}>
+        <h2 id={`h-${l === '#' ? 'sym' : l}`} class="idx-letter">{l === '#' ? '0–9' : l}</h2>
+        <ul>
+          {list.map((e) => (
+            <li>
+              <p class="row">
+                <span class="term">{e.label}</span>
+                {e.refs.length > 0 && <span class="leader" aria-hidden="true"></span>}
+                {e.refs.length > 0 && (
+                  <span class="refs">
+                    {e.refs.map((r) => <a href={r.href} title={r.title} class="ref addr">{r.address}</a>)}
+                  </span>
+                )}
+              </p>
+              {e.subs.length > 0 && (
+                <ul class="subs">
+                  {e.subs.map(([sub, refs]) => (
+                    <li class="row is-sub">
+                      <span class="term">{sub}</span>
+                      <span class="leader" aria-hidden="true"></span>
+                      <span class="refs">
+                        {refs.map((r) => <a href={r.href} title={r.title} class="ref addr">{r.address}</a>)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</DocsShell>
+
+<style>
+  .page-title { margin-top: 1rem; font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem); font-weight: 600; font-stretch: 88%; line-height: 1; letter-spacing: -0.035em; }
+  .page-lead { margin-top: 1.25rem; font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); }
+  .letters {
+    position: sticky;
+    top: 4.3125rem;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    margin-top: 2.5rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-paper);
+  }
+  @media (max-width: 63.99rem) { .letters { top: 7.3125rem; } }
+  .letter {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  a.letter:hover { background: var(--color-cobalt-wash); color: var(--color-cobalt); }
+  .letter.is-empty { color: var(--color-rule-2); }
+  .idx { columns: 1; column-gap: 3.5rem; margin-top: 2.5rem; }
+  @media (min-width: 48rem) { .idx { columns: 2; } }
+  @media (min-width: 100rem) { .idx { columns: 3; } }
+  .idx-group { break-inside: avoid; padding-bottom: 2rem; scroll-margin-top: 9rem; }
+  .idx-letter { font-family: var(--font-mono); font-size: 1.75rem; font-weight: 600; line-height: 1; color: var(--color-ink); padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-rule); margin-bottom: 0.5rem; }
+  .row { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.22rem 0; font-size: 0.9375rem; }
+  .row.is-sub { padding-left: 1.25rem; font-size: 0.875rem; color: var(--color-ink-2); }
+  .term { min-width: 0; }
+  .leader { flex: 1; min-width: 1rem; border-bottom: 1px dotted var(--color-rule-2); transform: translateY(-0.28em); }
+  .refs { white-space: nowrap; font-size: 0.75rem; color: var(--color-ink-3); }
+  .ref { color: var(--color-cobalt); text-decoration: none; }
+  .ref + .ref { margin-left: 0.6em; }
+  .ref:hover { text-decoration: underline; }
+</style>

@@ -1,0 +1,370 @@
+---
+/**
+ * One podcast episode. Data: src/content/episodes/<slug>.md
+ * Put the audio file in public/audio/ and set `audio: /audio/file.mp3`;
+ * until then the page shows the listening links instead of a player.
+ */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ShowArt from '../../components/ShowArt.astro';
+import Waveform from '../../components/Waveform.astro';
+import Bookplate from '../../components/Bookplate.astro';
+import { allEpisodes, directory, folio, formatDate, isoDuration, toSeconds, type Episode } from '../../lib/content';
+import { breadcrumbs, podcastEpisode } from '../../lib/schema';
+import { site } from '../../site.config';
+
+export const getStaticPaths = (async () => {
+  const episodes = await allEpisodes();
+  return episodes.map((episode) => ({ params: { slug: episode.id }, props: { episode, episodes } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  episode: Episode;
+  episodes: Episode[];
+}
+const { episode, episodes } = Astro.props;
+const { data } = episode;
+const { Content: ShowNotes } = await render(episode);
+const dir = await directory();
+const host = dir.author(data.host.id);
+const topic = data.topic ? dir.topic(data.topic.id) : undefined;
+const others = episodes.filter((e) => e.id !== episode.id).slice(0, 3);
+const path = `/podcast/${episode.id}/`;
+const title = `${data.number}. ${data.title}`;
+---
+
+<Base
+  title={`${data.title} — ${site.podcast.name} ${data.number}`}
+  description={data.summary}
+  jsonLd={[
+    podcastEpisode({
+      path,
+      title: data.title,
+      description: data.summary,
+      number: data.number,
+      published: data.published,
+      duration: isoDuration(data.duration),
+      audio: data.audio,
+    }),
+    breadcrumbs([
+      { name: 'Podcast', path: '/podcast/' },
+      { name: title, path },
+    ]),
+  ]}
+>
+  <section class="episode-head">
+    <div class="frame episode-head__grid">
+      <div class="episode-head__art">
+        <ShowArt episode={data.number} />
+      </div>
+      <div class="episode-head__text">
+        <p class="label episode-head__label">
+          <a href="/podcast/">{site.podcast.name}</a> · Episode {folio(data.number)}
+          {topic && <> · {topic.data.name}</>}
+        </p>
+        <h1 class="headline episode-head__title">{data.title}</h1>
+        <p class="dek episode-head__dek">{data.summary}</p>
+        <p class="episode-head__people">
+          With <strong>{data.guest.name}</strong>, {data.guest.role.toLowerCase()}. Hosted by {host?.data.name}.
+        </p>
+        <p class="meta episode-head__meta">
+          <time datetime={data.published.toISOString()}>{formatDate(data.published)}</time>
+          <span>{data.duration}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="frame player" data-player>
+      <Waveform seed={episode.id} duration={data.duration} chapters={data.chapters} tone="ink" class="player__wave" />
+      {
+        data.audio ? (
+          <audio class="player__audio" controls preload="none" src={data.audio} data-audio>
+            <a href={data.audio}>Download the episode</a>
+          </audio>
+        ) : (
+          <div class="player__listen">
+            <p class="player__note">Listen wherever you get podcasts:</p>
+            <ul role="list">
+              {site.podcast.platforms.map((p) => (
+                <li>
+                  <a class="btn btn--small player__btn" href={p.href} target="_blank" rel="noopener">
+                    {p.label} <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <div class="frame episode-body">
+    {
+      data.chapters.length > 0 && (
+        <aside class="chapters" aria-labelledby="chapters-title">
+          <h2 id="chapters-title" class="label label--ink">
+            Chapters
+          </h2>
+          <ol role="list">
+            {data.chapters.map((c) => (
+              <li>
+                {data.audio ? (
+                  <button type="button" class="chapter" data-seek={toSeconds(c.at)}>
+                    <span class="chapter__at">{c.at}</span>
+                    <span>{c.title}</span>
+                  </button>
+                ) : (
+                  <span class="chapter">
+                    <span class="chapter__at">{c.at}</span>
+                    <span>{c.title}</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )
+    }
+
+    <div class="episode-notes">
+      <p class="label label--pencil">Show notes</p>
+      <div class="prose">
+        <ShowNotes />
+      </div>
+      {
+        host && (
+          <a class="host" href={`/authors/${host.id}/`}>
+            <Bookplate name={host.data.name} seed={host.id} pattern={host.data.plate} size="sm" />
+            <span>
+              <span class="label">Your host</span>
+              <span class="host__name">{host.data.name}</span>
+            </span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    others.length > 0 && (
+      <section class="frame folio folio-gap" aria-labelledby="more-eps">
+        <header class="folio__margin">
+          <p class="label">Keep listening</p>
+          <h2 id="more-eps" class="folio__title">
+            More episodes
+          </h2>
+        </header>
+        <ul class="folio__body more-eps" role="list">
+          {others.map((e) => (
+            <li>
+              <a href={`/podcast/${e.id}/`}>
+                <span class="more-eps__num">{folio(e.data.number)}</span>
+                <span class="more-eps__title">{e.data.title}</span>
+                <span class="label">{e.data.duration}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .episode-head {
+    padding-block: clamp(2.5rem, 7vw, 5.5rem) 2.5rem;
+    background: var(--color-ink) var(--grain);
+    color: var(--color-paper);
+  }
+  .episode-head__grid {
+    display: grid;
+    gap: 2rem var(--col-gap);
+    align-items: end;
+  }
+  .episode-head__art {
+    max-width: 14rem;
+  }
+  .episode-head__text {
+    display: grid;
+    gap: 1rem;
+  }
+  .episode-head__label {
+    color: var(--color-vermilion-night);
+  }
+  .episode-head__label a:hover {
+    text-decoration: underline;
+  }
+  .episode-head__title {
+    font-size: var(--step-5);
+    max-width: 18ch;
+  }
+  .episode-head__dek {
+    max-width: 40rem;
+    color: var(--color-paper);
+  }
+  .episode-head__people {
+    color: var(--color-mist);
+  }
+  .episode-head__people strong {
+    color: var(--color-paper);
+    font-weight: 600;
+  }
+  .episode-head__meta {
+    color: var(--color-mist);
+  }
+  .player {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(245 239 228 / 0.25);
+  }
+  .player :global(.player__wave) {
+    height: 5rem;
+  }
+  .player__audio {
+    width: 100%;
+    max-width: 40rem;
+  }
+  .player__listen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  .player__listen ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .player__note {
+    font-style: italic;
+    color: var(--color-mist);
+  }
+  .player__btn {
+    --btn-ink: var(--color-paper);
+    --btn-fg: var(--color-paper);
+    --btn-fill-fg: var(--color-ink);
+  }
+  .episode-body {
+    display: grid;
+    gap: 3rem var(--col-gap);
+    padding-top: clamp(3rem, 6vw, 5rem);
+  }
+  .chapters ol {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .chapter {
+    display: grid;
+    grid-template-columns: 4.25rem 1fr;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 0;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+    font: 450 0.95rem/1.35 var(--font-sans);
+    color: var(--color-ink);
+    text-align: left;
+  }
+  button.chapter:hover {
+    color: var(--color-vermilion);
+  }
+  .chapter__at {
+    color: var(--color-vermilion);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .episode-notes {
+    display: grid;
+    gap: 1rem;
+    max-width: var(--measure);
+  }
+  .host {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .host > span {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .host__name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    transition: color 0.2s;
+  }
+  .host:hover .host__name {
+    color: var(--color-vermilion);
+  }
+  .more-eps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .more-eps a {
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .more-eps a:hover .more-eps__title {
+    color: var(--color-vermilion);
+  }
+  .more-eps__num {
+    font: 600 0.8rem/1 var(--font-sans);
+    color: var(--color-vermilion);
+  }
+  .more-eps__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.15;
+    transition: color 0.2s;
+  }
+  @media (min-width: 64rem) {
+    .episode-head__grid,
+    .episode-body {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .episode-head__art {
+      grid-column: 1 / span 3;
+    }
+    .episode-head__text {
+      grid-column: 4 / -1;
+    }
+    .chapters {
+      grid-column: 1 / span 3;
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+    .episode-notes {
+      grid-column: 4 / span 7;
+    }
+  }
+</style>
+
+<script>
+  const audio = document.querySelector<HTMLAudioElement>('[data-audio]');
+  if (audio) {
+    document.querySelectorAll<HTMLButtonElement>('[data-seek]').forEach((button) => {
+      button.addEventListener('click', () => {
+        audio.currentTime = Number(button.dataset.seek);
+        void audio.play();
+      });
+    });
+  }
+</script>

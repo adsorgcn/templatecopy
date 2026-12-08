@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CourseCard from '../../components/CourseCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { allCourses, allTeachers, levelInfo } from '../../lib/courses';
+import { graph, breadcrumbs, itemList } from '../../lib/schema';
+
+const courses = await allCourses();
+const teachers = await allTeachers();
+const tracks = [...new Set(courses.map((c) => c.data.track))];
+const levels = Object.entries(levelInfo).filter(([k]) => courses.some((c) => c.data.level === k));
+const jsonLd = graph(
+  breadcrumbs([{ name: 'Courses', path: '/courses/' }]),
+  itemList('All courses', courses.map((c) => ({ name: c.data.title, path: `/courses/${c.id}/` }))),
+);
+---
+<Base title="All courses" description="Every live cohort course at a glance: length, weekly hours, next start date, level and price. Filter by track or level." jsonLd={jsonLd}>
+  <PageHead eyebrow="Courses" title="Every route we teach" lead="Each course runs as a live cohort with a start date, a fixed number of seats and a demo day. The line on each card is the course itself: one leg per chapter, drawn from its curriculum." seed="catalogue">
+    <Breadcrumbs slot="crumbs" items={[{ name: 'Courses', path: '/courses/' }]} />
+  </PageHead>
+
+  <section class="bg-paper-deep pb-24 md:pb-32" aria-label="Course list">
+    <div class="wrap">
+      <div class="filters flex flex-col gap-4 border-b rule py-6 md:flex-row md:items-center md:justify-between" data-filters hidden>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by track">
+          <button type="button" class="chip" aria-pressed="true" data-track="">All tracks</button>
+          {tracks.map((t) => <button type="button" class="chip" aria-pressed="false" data-track={t}>{t}</button>)}
+        </div>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by level">
+          <button type="button" class="chip chip-quiet" aria-pressed="true" data-level="">Any level</button>
+          {levels.map(([k, v]) => <button type="button" class="chip chip-quiet" aria-pressed="false" data-level={k}>{v.label}</button>)}
+        </div>
+      </div>
+      <p class="label mt-6 text-moss" aria-live="polite" data-count>{courses.length} courses</p>
+
+      <ul class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-5" data-grid>
+        {courses.map((c) => (
+          <li data-track={c.data.track} data-level={c.data.level}>
+            <CourseCard course={c} teacher={teachers.find((t) => t.id === c.data.teacher.id)} headingLevel="h2" />
+          </li>
+        ))}
+      </ul>
+      <p class="mt-10 hidden text-center text-moss" data-empty>No course matches both filters yet. Try another level.</p>
+    </div>
+  </section>
+
+  <CtaBand title="Not sure where to start?" text="Learning paths put three courses in a sensible order and cost less than buying them one by one." href="/paths/" label="See learning paths" secondary={{ href: '/contact/', label: 'Ask a teacher' }} />
+</Base>
+
+<style is:global>
+  .chip {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-forest);
+    box-shadow: inset 0 0 0 1.5px var(--color-line-strong);
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .chip:hover { box-shadow: inset 0 0 0 1.5px var(--color-forest); }
+  .chip[aria-pressed='true'] { background: var(--color-forest); color: var(--color-paper); box-shadow: none; }
+  .chip-quiet { font-weight: 500; }
+  .chip-quiet[aria-pressed='true'] { background: var(--color-coral); color: var(--color-forest); }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-grid] > li')];
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  if (bar) {
+    bar.hidden = false;
+    let track = '';
+    let level = '';
+    const apply = () => {
+      let shown = 0;
+      items.forEach((li) => {
+        const ok = (!track || li.dataset.track === track) && (!level || li.dataset.level === level);
+        li.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (count) count.textContent = `${shown} ${shown === 1 ? 'course' : 'courses'}`;
+      empty?.classList.toggle('hidden', shown > 0);
+    };
+    bar.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      const group = b.dataset.track !== undefined ? 'track' : 'level';
+      bar.querySelectorAll<HTMLButtonElement>(`[data-${group}]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (group === 'track') track = b.dataset.track ?? '';
+      else level = b.dataset.level ?? '';
+      apply();
+    });
+  }
+</script>

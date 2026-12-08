@@ -1,0 +1,273 @@
+---
+/**
+ * The margin ruler: contents of the essay on a hairline that fills with ink as
+ * you read, minutes left, and a count of your pencil marks.
+ * `variant="inline"` is the folded version for phones and tablets.
+ */
+interface Props {
+  headings: { slug: string; text: string }[];
+  minutes: number;
+  variant?: 'margin' | 'inline';
+}
+const { headings, minutes, variant = 'margin' } = Astro.props;
+---
+
+{
+  variant === 'margin' ? (
+    <nav class="ruler" aria-label="In this essay" data-ruler style="--p:0">
+      <p class="label">In this essay</p>
+      <div class="ruler__body">
+        <span class="ruler__track" aria-hidden="true">
+          <span class="ruler__ink" />
+        </span>
+        <ol class="ruler__list">
+          <li>
+            <a href="#essay-top" data-ruler-link="essay-top">Opening</a>
+          </li>
+          {headings.map((h) => (
+            <li>
+              <a href={`#${h.slug}`} data-ruler-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="ruler__time">
+        <span data-ruler-left>{minutes}</span> min left · {minutes} in all
+      </p>
+      <p class="ruler__pencil" data-pencil-count>
+        <span class="ruler__pencil-hint">Select any passage to underline it or write in the margin.</span>
+        <a class="ruler__pencil-link" href="/commonplace/" hidden data-pencil-link>
+          <span data-pencil-here>0 marks</span> here · open your commonplace book
+        </a>
+      </p>
+    </nav>
+  ) : (
+    <div class="ruler-inline">
+      <div class="progress-line" aria-hidden="true" data-progress-line />
+      {headings.length > 0 && (
+        <details class="contents-fold">
+          <summary>
+            <span class="label label--ink">Contents</span>
+            <span class="meta">
+              {headings.length + 1} parts · {minutes} min
+            </span>
+          </summary>
+          <ol>
+            <li>
+              <a href="#essay-top">Opening</a>
+            </li>
+            {headings.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </div>
+  )
+}
+
+<style>
+  .ruler {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    gap: 1.1rem;
+    font-family: var(--font-sans);
+  }
+  .ruler__body {
+    position: relative;
+    padding-left: 1.1rem;
+  }
+  .ruler__track {
+    position: absolute;
+    left: 0;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    width: 1px;
+    background: var(--color-rule);
+  }
+  .ruler__ink {
+    position: absolute;
+    left: -0.5px;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: var(--color-vermilion);
+    transform-origin: top;
+    transform: scaleY(var(--p));
+    border-radius: 2px;
+  }
+  .ruler__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .ruler__list a {
+    position: relative;
+    display: block;
+    padding-block: 0.35rem;
+    font-size: 0.84rem;
+    line-height: 1.3;
+    color: var(--color-ink-soft);
+    transition: color 0.25s;
+    text-wrap: balance;
+  }
+  .ruler__list a::before {
+    content: '';
+    position: absolute;
+    left: -1.1rem;
+    top: 0.85rem;
+    width: 0.55rem;
+    height: 1px;
+    background: var(--color-rule);
+    transition:
+      width 0.3s var(--ease-out),
+      background 0.3s;
+  }
+  .ruler__list a:hover,
+  .ruler__list a[aria-current='true'] {
+    color: var(--color-ink);
+  }
+  .ruler__list a[aria-current='true']::before {
+    width: 0.8rem;
+    background: var(--color-vermilion);
+  }
+  .ruler__time {
+    font-size: 0.78rem;
+    color: var(--color-ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .ruler__pencil {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--color-vermilion);
+  }
+  .ruler__pencil-link {
+    display: block;
+    margin-top: 0.5rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .ruler-inline {
+    display: contents;
+  }
+  .progress-line {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    width: 100%;
+    height: 3px;
+    background: var(--color-vermilion);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+    pointer-events: none;
+  }
+  .contents-fold {
+    margin-bottom: 2.5rem;
+    border-block: 1px solid var(--color-ink);
+  }
+  .contents-fold summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.95rem 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .contents-fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .contents-fold summary::after {
+    content: '+';
+    font: 400 1.4rem/1 var(--font-sans);
+    color: var(--color-vermilion);
+    transition: transform 0.3s var(--ease-out);
+  }
+  .contents-fold[open] summary::after {
+    transform: rotate(45deg);
+  }
+  .contents-fold summary .meta {
+    margin-left: auto;
+  }
+  .contents-fold ol {
+    margin: 0 0 1.1rem;
+    padding-left: 1.4rem;
+    display: grid;
+    gap: 0.5rem;
+    font: 500 0.95rem/1.35 var(--font-sans);
+  }
+  .contents-fold ol ::marker {
+    color: var(--color-vermilion);
+    font-variant-numeric: tabular-nums;
+  }
+  .contents-fold a:hover {
+    color: var(--color-vermilion);
+  }
+  @media (min-width: 75rem) {
+    .ruler-inline {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const body = document.querySelector<HTMLElement>('[data-essay-body]');
+  const ruler = document.querySelector<HTMLElement>('[data-ruler]');
+  const line = document.querySelector<HTMLElement>('[data-progress-line]');
+  if (body && (ruler || line)) {
+    const minutes = Number(ruler?.querySelector('[data-ruler-left]')?.textContent ?? 0);
+    const left = ruler?.querySelector<HTMLElement>('[data-ruler-left]');
+    const links = Array.from(ruler?.querySelectorAll<HTMLAnchorElement>('[data-ruler-link]') ?? []);
+    const targets = links
+      .map((a) => document.getElementById(a.dataset.rulerLink ?? ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const rect = body.getBoundingClientRect();
+      const view = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (view * 0.35 - rect.top) / Math.max(1, rect.height - view * 0.4)));
+      ruler?.style.setProperty('--p', p.toFixed(4));
+      line?.style.setProperty('--p', p.toFixed(4));
+      if (left) left.textContent = String(Math.max(0, Math.ceil(minutes * (1 - p))));
+      let current = 0;
+      targets.forEach((t, i) => {
+        if (t.getBoundingClientRect().top < view * 0.38) current = i;
+      });
+      links.forEach((a, i) => a.setAttribute('aria-current', String(i === current)));
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    update();
+
+    const hint = ruler?.querySelector<HTMLElement>('.ruler__pencil-hint');
+    const link = ruler?.querySelector<HTMLAnchorElement>('[data-pencil-link]');
+    const here = ruler?.querySelector<HTMLElement>('[data-pencil-here]');
+    document.addEventListener('pencil:change', (event) => {
+      const detail = (event as CustomEvent<{ here: number; total: number }>).detail;
+      if (!link || !here || !hint) return;
+      here.textContent = `${detail.here} mark${detail.here === 1 ? '' : 's'}`;
+      link.hidden = detail.total === 0;
+      hint.hidden = detail.here > 0;
+    });
+  }
+</script>

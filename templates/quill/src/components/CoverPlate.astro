@@ -1,0 +1,341 @@
+---
+/**
+ * A two-ink cover plate (ink + vermilion on paper), drawn from a seed.
+ * Six designs: rings · hatch · tide · drops · leaves · glyph.
+ * The same seed always gives the same drawing, so every essay keeps its plate.
+ */
+import { seeded, r1 } from '../lib/content';
+
+interface Props {
+  seed: string;
+  style: 'rings' | 'hatch' | 'tide' | 'drops' | 'leaves' | 'glyph';
+  glyph?: string;
+  caption: string;
+  /** CSS aspect-ratio of the frame; the drawing is cropped to fit. */
+  ratio?: string;
+  showCaption?: boolean;
+  /** Name shared with the article page so the plate travels between pages. */
+  transitionName?: string;
+  class?: string;
+  /** Decorative copies (e.g. a thumbnail next to a title) can hide from screen readers. */
+  decorative?: boolean;
+}
+
+const { seed, style, glyph = '¶', caption, ratio = '4 / 3', showCaption = false, transitionName, class: extra = '', decorative = false } = Astro.props;
+
+// The drawing is made at the frame's own proportions (1200 units wide).
+const [rw, rh] = ratio.split('/').map((n) => Number(n.trim()) || 1);
+const W = 1200;
+const H = Math.round((W * rh) / rw);
+const rand = seeded(`${style}:${seed}`);
+// Unique per drawing on the page, so two copies of one plate never share an id.
+const counter = globalThis as unknown as { __quillPlates?: number };
+counter.__quillPlates = (counter.__quillPlates ?? 0) + 1;
+const uid = `plate${counter.__quillPlates}`;
+
+/** Smooth closed curve through points (quadratic midpoints). */
+function closed(points: [number, number][]) {
+  const mid = (a: [number, number], b: [number, number]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const n = points.length;
+  const start = mid(points[n - 1], points[0]);
+  let d = `M${r1(start[0])} ${r1(start[1])}`;
+  for (let i = 0; i < n; i++) {
+    const p = points[i];
+    const m = mid(p, points[(i + 1) % n]);
+    d += `Q${r1(p[0])} ${r1(p[1])} ${r1(m[0])} ${r1(m[1])}`;
+  }
+  return d + 'Z';
+}
+
+function wobblyCircle(cx: number, cy: number, radius: number, wobble: number, steps = 36) {
+  const p1 = rand.range(0, Math.PI * 2);
+  const p2 = rand.range(0, Math.PI * 2);
+  const pts: [number, number][] = [];
+  for (let i = 0; i < steps; i++) {
+    const t = (i / steps) * Math.PI * 2;
+    const rr = radius * (1 + wobble * Math.sin(2 * t + p1) + wobble * 0.55 * Math.sin(3 * t + p2) + rand.range(-wobble, wobble) * 0.18);
+    pts.push([cx + Math.cos(t) * rr, cy + Math.sin(t) * rr]);
+  }
+  return closed(pts);
+}
+
+type Shape = { d?: string; kind: 'fill-red' | 'fill-ink' | 'stroke-ink' | 'fill-paper-stroke' | 'stroke-paper'; w?: number; transform?: string };
+const red: Shape[] = [];
+const ink: Shape[] = [];
+let clip: { cx: number; cy: number; r: number } | null = null;
+let glyphText: { x: number; y: number; size: number } | null = null;
+const lines: { x1: number; y1: number; x2: number; y2: number; w: number }[] = [];
+
+const cx = W / 2;
+const cy = H / 2;
+/** Every design is drawn for a 4:3 sheet; `s` shrinks it to fit wider or taller frames. */
+const s = Math.min(W / 1200, H / 900);
+
+if (style === 'rings') {
+  const ox = rand.range(-160, 160) * s;
+  const oy = rand.range(-90, 90) * s;
+  red.push({ d: wobblyCircle(cx + ox + rand.range(80, 160) * s, cy + oy - rand.range(40, 110) * s, rand.range(190, 250) * s, 0.06), kind: 'fill-red' });
+  const rings = 11;
+  for (let i = 0; i < rings; i++) {
+    const radius = (36 + i * rand.range(28, 34)) * s;
+    ink.push({ d: wobblyCircle(cx + ox + i * 3.2 * s, cy + oy + i * 1.6 * s, radius, 0.025 + i * 0.006), kind: 'stroke-ink', w: i % 4 === 0 ? 5 : 2.4 });
+  }
+  ink.push({ d: wobblyCircle(cx + ox, cy + oy, 14 * s, 0.12, 12), kind: 'fill-ink' });
+}
+
+if (style === 'hatch') {
+  const r = rand.range(250, 290) * s;
+  const mx = cx + rand.range(-120, 120) * s;
+  const my = cy + rand.range(-40, 30) * s;
+  red.push({ d: wobblyCircle(mx - rand.range(70, 120) * s, my + rand.range(30, 70) * s, r, 0.012, 48), kind: 'fill-red' });
+  clip = { cx: mx, cy: my, r };
+  const angle = rand.range(-0.85, -0.45);
+  const nx = Math.cos(angle + Math.PI / 2);
+  const ny = Math.sin(angle + Math.PI / 2);
+  const dx = Math.cos(angle);
+  const dy = Math.sin(angle);
+  for (let o = -r; o <= r; o += 13 * Math.max(s, 0.6)) {
+    const t = (o + r) / (2 * r);
+    const px = mx + nx * o;
+    const py = my + ny * o;
+    lines.push({ x1: r1(px - dx * r * 1.1), y1: r1(py - dy * r * 1.1), x2: r1(px + dx * r * 1.1), y2: r1(py + dy * r * 1.1), w: r1(0.8 + t * t * 6.5) });
+  }
+  ink.push({ d: wobblyCircle(mx, my, r, 0.004, 64), kind: 'stroke-ink', w: 3 });
+  for (let i = 0; i < 7; i++) {
+    const sx = rand.range(80, W - 80);
+    const sy = rand.range(60, H - 60);
+    if (Math.hypot(sx - mx, sy - my) < r + 50) continue;
+    ink.push({ d: wobblyCircle(sx, sy, rand.range(4, 9), 0.2, 8), kind: 'fill-ink' });
+  }
+}
+
+if (style === 'tide') {
+  const sunX = cx + rand.range(-270, 270) * (W / 1200);
+  const sunR = rand.range(130, 170) * s;
+  const horizon = H * rand.range(0.45, 0.52);
+  const sunY = horizon - sunR * 0.35;
+  red.push({ d: wobblyCircle(sunX, sunY, sunR, 0.01, 48), kind: 'fill-red' });
+  const gap = 26 * Math.max(s, 0.7);
+  for (let y = gap * 2.5; y < horizon - 30 * s; y += gap) {
+    let x = 30;
+    while (x < W - 30) {
+      const len = rand.range(60, 240);
+      const x2 = Math.min(W - 30, x + len);
+      const near = Math.abs(y - sunY) < sunR + 18 && x2 > sunX - sunR - 30 && x < sunX + sunR + 30;
+      if (!near) lines.push({ x1: r1(x), y1: r1(y), x2: r1(x2), y2: r1(y), w: 1.6 });
+      x = x2 + rand.range(14, 40);
+    }
+  }
+  const phase = rand.range(0, Math.PI * 2);
+  const freq = rand.range(0.006, 0.01);
+  const step = 24 * Math.max(s, 0.65);
+  const count = Math.ceil((H - horizon) / step) + 1;
+  for (let i = 0; i < count; i++) {
+    const y0 = horizon + i * step;
+    const amp = (6 + i * 2.4) * Math.max(s, 0.65);
+    let d = '';
+    for (let x = -20; x <= W + 20; x += 30) {
+      const y = y0 + Math.sin(x * freq + phase + i * 0.55) * amp + Math.sin(x * freq * 2.7 + i) * amp * 0.25;
+      d += `${d ? 'L' : 'M'}${x} ${r1(y)}`;
+    }
+    ink.push({ d: `${d}L${W + 20} ${H + 20}L-20 ${H + 20}Z`, kind: 'fill-paper-stroke', w: i % 5 === 0 ? 4 : 2.2 });
+  }
+}
+
+if (style === 'drops') {
+  const cell = 180 * Math.max(s, 0.7);
+  const rows = Math.max(2, Math.floor((H - 120) / cell));
+  const cols = Math.max(3, Math.floor((W - 160) / cell));
+  const left = (W - cols * cell) / 2;
+  const top = (H - rows * cell) / 2;
+  const reds = new Set([rand.int(0, cols * rows - 1), rand.int(0, cols * rows - 1)]);
+  const drop = 'M0-1C.35-.45.62-.12.62.22.62.58.33.85 0 .85S-.62.58-.62.22-.35-.45 0-1Z';
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const i = row * cols + col;
+      const x = left + cell * (col + 0.5) + rand.range(-10, 10) * s;
+      const y = top + cell * (row + 0.55) + rand.range(-8, 8) * s;
+      const size = cell * rand.range(0.3, 0.46);
+      const rot = rand.range(-14, 14);
+      const transform = `translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(size)})`;
+      if (reds.has(i)) red.push({ d: drop, kind: 'fill-red', transform });
+      else if (rand.next() < 0.28) ink.push({ d: drop, kind: 'stroke-ink', w: Math.round((2.6 / size) * 1000) / 1000, transform });
+      else ink.push({ d: drop, kind: 'fill-ink', transform });
+    }
+  }
+}
+
+if (style === 'leaves') {
+  const px = cx + rand.range(-60, 60) * s;
+  const py = H - 70 * s;
+  const count = 9;
+  const spread = rand.range(26, 38);
+  const pick = rand.int(1, count - 2);
+  const sheetW = 330 * s;
+  const sheetH = 520 * s;
+  for (let i = 0; i < count; i++) {
+    const a = -spread + (2 * spread * i) / (count - 1);
+    const transform = `rotate(${r1(a)} ${r1(px)} ${r1(py)})`;
+    const rect = `M${r1(px - sheetW / 2)} ${r1(py - sheetH)}h${r1(sheetW)}v${r1(sheetH)}h-${r1(sheetW)}Z`;
+    ink.push({ d: rect, kind: i === pick ? 'fill-red' : 'fill-paper-stroke', w: 2.4, transform });
+  }
+  const top = `rotate(${r1(spread)} ${r1(px)} ${r1(py)})`;
+  let text = '';
+  for (let l = 0; l < 13; l++) {
+    const y = py - sheetH + (60 + l * 34) * s;
+    const len = (l === 12 ? rand.range(60, 140) : rand.range(200, 270)) * s;
+    text += `M${r1(px - sheetW / 2 + 34 * s)} ${r1(y)}h${r1(len)}`;
+  }
+  ink.push({ d: text, kind: 'stroke-ink', w: 5 * Math.max(s, 0.6), transform: top });
+}
+
+if (style === 'glyph') {
+  const r = rand.range(250, 300) * s;
+  const gx = cx + rand.range(60, 160) * s;
+  const gy = cy + rand.range(-20, 40) * s;
+  red.push({ d: wobblyCircle(gx, gy, r, 0.008, 56), kind: 'fill-red' });
+  glyphText = { x: cx - rand.range(20, 90) * s, y: cy + 30 * s, size: r1(900 * s) };
+  clip = { cx: gx, cy: gy, r };
+  for (let o = -r; o <= r; o += 17 * Math.max(s, 0.6)) lines.push({ x1: r1(gx - r), y1: r1(gy + o), x2: r1(gx + r), y2: r1(gy + o), w: 3.2 });
+}
+const misX = r1(rand.range(4, 8));
+const misY = r1(rand.range(-6, -2));
+---
+
+<figure
+  class:list={['plate', `plate--${style}`, extra]}
+  style={`--ratio:${ratio};--mis-x:${misX}px;--mis-y:${misY}px;${transitionName ? `view-transition-name:${transitionName};` : ''}`}
+>
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    preserveAspectRatio="xMidYMid slice"
+    role={decorative ? undefined : 'img'}
+    aria-label={decorative ? undefined : caption}
+    aria-hidden={decorative ? 'true' : undefined}
+    focusable="false"
+  >
+    {clip && (
+      <defs>
+        <clipPath id={`${uid}-clip`}>
+          <circle cx={r1(clip.cx)} cy={r1(clip.cy)} r={r1(clip.r)} />
+        </clipPath>
+      </defs>
+    )}
+    <rect class="pl-ground" width={W} height={H} />
+    <g class="plate__red">
+      {red.map((s) => <path class="pl-red" d={s.d} transform={s.transform} />)}
+    </g>
+    <g class="plate__ink">
+      {style === 'tide' && lines.map((l) => <line class="pl-line" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke-width={l.w} />)}
+      {style === 'hatch' && (
+        <g clip-path={`url(#${uid}-clip)`}>
+          {lines.map((l) => <line class="pl-line" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke-width={l.w} />)}
+        </g>
+      )}
+      {glyphText && (
+        <text class="pl-glyph" x={r1(glyphText.x)} y={r1(glyphText.y)} font-size={glyphText.size} text-anchor="middle" dominant-baseline="central">
+          {glyph}
+        </text>
+      )}
+      {ink.map((s) => (
+        <path
+          class:list={[
+            s.kind === 'fill-ink' && 'pl-ink',
+            s.kind === 'stroke-ink' && 'pl-stroke',
+            s.kind === 'fill-paper-stroke' && 'pl-sheet',
+            s.kind === 'fill-red' && 'pl-red pl-red--edge',
+          ]}
+          d={s.d}
+          stroke-width={s.w}
+          transform={s.transform}
+        />
+      ))}
+      {style === 'glyph' && (
+        <g clip-path={`url(#${uid}-clip)`}>
+          {lines.map((l) => <line class="pl-cut" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke-width={l.w} />)}
+        </g>
+      )}
+    </g>
+  </svg>
+  {showCaption && <figcaption class="plate__caption"><span class="label label--pencil">Plate</span> {caption}</figcaption>}
+</figure>
+
+<style>
+  .plate {
+    position: relative;
+    margin: 0;
+    container-type: inline-size;
+  }
+  .plate svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ratio);
+    background: var(--color-paper-deep);
+  }
+  .plate::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    aspect-ratio: var(--ratio);
+    background-image: var(--grain);
+    background-size: 180px;
+    mix-blend-mode: multiply;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .pl-ground {
+    fill: var(--color-paper-deep);
+  }
+  .plate__red {
+    mix-blend-mode: multiply;
+    transform: translate(var(--mis-x), var(--mis-y));
+    transition: transform 0.7s var(--ease-out);
+  }
+  :global(a:hover) .plate__red,
+  :global(a:focus-visible) .plate__red,
+  .plate:hover .plate__red {
+    transform: translate(calc(var(--mis-x) * 3.2), calc(var(--mis-y) * 3.2));
+  }
+  .pl-red {
+    fill: var(--color-vermilion-bright);
+  }
+  .pl-red--edge {
+    stroke: var(--color-ink);
+  }
+  .pl-ink {
+    fill: var(--color-ink);
+  }
+  .pl-stroke {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-linecap: round;
+  }
+  .pl-sheet {
+    fill: var(--color-paper);
+    stroke: var(--color-ink);
+    stroke-linejoin: round;
+  }
+  .pl-line {
+    stroke: var(--color-ink);
+    stroke-linecap: round;
+  }
+  .pl-cut {
+    stroke: var(--color-paper-deep);
+  }
+  .pl-glyph {
+    fill: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .plate__caption {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    margin-top: 0.7rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-0);
+    color: var(--color-ink-soft);
+  }
+</style>

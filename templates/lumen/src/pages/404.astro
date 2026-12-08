@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const links = [
+  { label: 'Home', href: '/' },
+  { label: 'Pricing', href: '/pricing/' },
+  { label: 'Help center', href: '/help/' },
+  { label: 'Changelog', href: '/changelog/' },
+];
+---
+
+<Base title="Page not found" description={`This page doesn't exist on ${site.name}, or it moved. Here are the places people usually look for.`} noindex>
+  <section class="dark-room relative overflow-hidden" data-room>
+    <div class="room-light" aria-hidden="true"></div>
+    <div class="shell relative flex min-h-[78vh] flex-col items-center justify-center py-24 text-center">
+      <p class="room-number headline select-none" aria-hidden="true">404</p>
+      <h1 class="headline -mt-[0.35em] text-display-m">This page is <em class="lit">in the dark.</em></h1>
+      <p class="mt-6 max-w-[44ch] text-lg text-dim">
+        We looked everywhere the light reaches. It may have moved, or the link may have a typo. Try one of these instead:
+      </p>
+      <ul class="mt-10 flex flex-wrap justify-center gap-3">
+        {links.map((l, i) => <li><a href={l.href} class:list={['btn', i === 0 ? 'btn-lamp' : 'btn-ghost']}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .room-number {
+    font-size: clamp(9rem, 32vw, 26rem);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    color: #15120f;
+    background: radial-gradient(18rem 14rem at var(--lx, 50%) var(--ly, 40%), #ffe6c4, #ffb55e 35%, #15120f 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .room-light {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(26rem 20rem at var(--lx, 50%) var(--ly, 40%), rgba(255, 181, 94, 0.14), transparent 70%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dark-room:not(.is-held) .room-number,
+    .dark-room:not(.is-held) .room-light {
+      animation: search 9s ease-in-out infinite;
+    }
+    @keyframes search {
+      0%,
+      100% {
+        --lx: 22%;
+        --ly: 30%;
+      }
+      33% {
+        --lx: 78%;
+        --ly: 55%;
+      }
+      66% {
+        --lx: 46%;
+        --ly: 20%;
+      }
+    }
+  }
+  @property --lx {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 50%;
+  }
+  @property --ly {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 40%;
+  }
+</style>
+
+<script>
+  // The visitor's pointer becomes the torch.
+  const room = document.querySelector<HTMLElement>('[data-room]');
+  if (room && matchMedia('(hover: hover)').matches) {
+    room.addEventListener('pointermove', (e) => {
+      const r = room.getBoundingClientRect();
+      room.classList.add('is-held');
+      room.style.setProperty('--lx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      room.style.setProperty('--ly', `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+    room.addEventListener('pointerleave', () => room.classList.remove('is-held'));
+  }
+</script>

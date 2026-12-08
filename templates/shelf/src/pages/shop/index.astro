@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import ShopView from '../../components/ShopView.astro';
+import { getProducts, getGlazes, getCategories, productUrl } from '../../lib/shop';
+import { itemList } from '../../lib/schema';
+
+const [products, glazes, categories] = await Promise.all([getProducts(), getGlazes(), getCategories()]);
+const counts = Object.fromEntries(categories.map((c) => [c.id, products.filter((p) => p.data.category.id === c.id).length]));
+const description = `Every piece from the current firing: ${products.length} handmade stoneware bowls, plates, mugs, jugs and vases, each in a choice of glazes.`;
+---
+
+<Base
+  title="Shop handmade stoneware"
+  description={description}
+  crumbs={[{ name: 'Shop', path: '/shop/' }]}
+  schema={[itemList('Shop', '/shop/', products.map((p) => ({ name: p.data.title, path: productUrl(p) })))]}
+>
+  <ShopView
+    title="The shelf"
+    intro="Everything from the current firing, thrown and glazed by hand. Pick a glaze on any piece to see it dipped; when a shape sells out, it is back in the next firing."
+    products={products}
+    glazes={glazes}
+    categories={categories}
+    counts={counts}
+    total={products.length}
+  />
+</Base>

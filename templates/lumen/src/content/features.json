@@ -1,0 +1,56 @@
+[
+  {
+    "id": "citations",
+    "title": "Every sentence has a source",
+    "body": "Answers are assembled from passages your team wrote. Each claim carries a numbered citation that opens the exact paragraph, row or message behind it.",
+    "glyph": "pen",
+    "size": "wide"
+  },
+  {
+    "id": "unsure",
+    "title": "It says when it doesn't know",
+    "body": "If nothing you've written supports an answer, Lampwright says so and shows the closest material instead of guessing.",
+    "glyph": "buoy",
+    "specimen": [
+      "No passage supports an answer to that.",
+      "Closest: Billing handbook, section 2",
+      "Logged for the dark corners report"
+    ]
+  },
+  {
+    "id": "dark-corners",
+    "title": "Finds the dark corners",
+    "body": "Pages that contradict each other, or haven't been touched since the process changed, go to their owners with the evidence.",
+    "glyph": "clock",
+    "specimen": [
+      "2 pages disagree · refund window",
+      "Last edited 14 months ago · owner notified"
+    ]
+  },
+  {
+    "id": "permissions",
+    "title": "Permissions follow the source",
+    "body": "People only get answers built from documents they could already open. Access is checked when the question is asked.",
+    "glyph": "key",
+    "specimen": [
+      "Checked 10:42:07 · at question time",
+      "3 of 4 matching sources visible to you"
+    ]
+  },
+  {
+    "id": "everywhere",
+    "title": "Answers where you work",
+    "body": "Ask in the browser, the team chat, the help desk sidebar or through the API. Same answer, same citations.",
+    "glyph": "bubble",
+    "specimen": [
+      "Browser · Team chat · Help desk · API"
+    ]
+  },
+  {
+    "id": "formats",
+    "title": "Reads more than paragraphs",
+    "body": "Spreadsheets down to the row, PDFs down to the page, meeting transcripts down to the minute and code down to the line.",
+    "glyph": "grid",
+    "size": "wide"
+  }
+]

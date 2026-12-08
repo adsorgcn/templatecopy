@@ -1,0 +1,15 @@
+{
+  "name": "Crew",
+  "blurb": "For teams of three or more learning side by side.",
+  "price": 990,
+  "interval": "per seat, per year",
+  "features": [
+    "A Season Pass for every seat",
+    "A private review session for your team each quarter",
+    "Billed by invoice with standard payment terms",
+    "Swap seats between colleagues at any time"
+  ],
+  "cta": "Ask for a quote",
+  "action": "/contact/",
+  "order": 3
+}

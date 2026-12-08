@@ -1,0 +1,50 @@
+---
+// Reading progress drawn as a footpath under the header. Mark the element to
+// measure with data-read.
+---
+<div class="read-trail" aria-hidden="true"><span class="read-fill" data-read-fill></span><span class="read-dot" data-read-dot></span></div>
+
+<style is:global>
+  .read-trail {
+    position: fixed;
+    top: 4.5rem;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--color-line-strong) 0 6px, transparent 6px 11px);
+    pointer-events: none;
+  }
+  .read-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--color-forest); }
+  .read-dot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 50%;
+    background: var(--color-coral);
+    box-shadow: 0 0 0 2px var(--color-forest);
+  }
+</style>
+
+<script>
+  const article = document.querySelector<HTMLElement>('[data-read]');
+  const fill = document.querySelector<HTMLElement>('[data-read-fill]');
+  const dot = document.querySelector<HTMLElement>('[data-read-dot]');
+  if (article && fill && dot) {
+    let ticking = false;
+    const update = () => {
+      const r = article.getBoundingClientRect();
+      const total = r.height - window.innerHeight * 0.6;
+      const p = Math.min(1, Math.max(0, -r.top / (total || 1) + 0.04));
+      fill.style.width = `${p * 100}%`;
+      dot.style.left = `${p * 100}%`;
+      ticking = false;
+    };
+    update();
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+  }
+</script>

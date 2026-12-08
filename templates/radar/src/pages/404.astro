@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { getTools } from '../lib/data';
+
+const directory = await getTools();
+const suggestions = directory.slice(0, 3);
+---
+
+<Base title="Contact lost" description={`This page is not on the ${site.name} scope. Search the directory or start again from the home page.`} noindex>
+  <section class="wrap lost">
+    <div class="lost-scope" aria-hidden="true">
+      <svg viewBox="-110 -110 220 220">
+        <circle r="100" class="disc"></circle>
+        <circle r="70" class="ring"></circle>
+        <circle r="40" class="ring"></circle>
+        <path d="M-100 0H100M0 -100V100" class="ring"></path>
+        <g class="sweep">
+          <path d="M0 0V-100A100 100 0 0 0 -38.3 -92.4Z" class="trail"></path>
+          <path d="M0 0V-100" class="edge"></path>
+        </g>
+        <text y="6" class="q">404</text>
+      </svg>
+    </div>
+    <div class="lost-copy">
+      <p class="t-mono">Error 404 · no return on this bearing</p>
+      <h1 class="t-h1">Contact lost.</h1>
+      <p class="t-lede t-soft">
+        The page you were looking for is not on the scope. It may have moved, or the link may be mistyped.
+      </p>
+      <form class="lost-search" action="/tools/" method="get" role="search">
+        <label class="sr-only" for="lost-q">Search tools</label>
+        <input class="input" id="lost-q" name="q" type="search" placeholder={`Search ${directory.length} tools`} />
+        <button class="btn btn-ink" type="submit">Scan</button>
+      </form>
+      <p class="t-mono strong">Strongest signals right now</p>
+      <ul>
+        {suggestions.map((t) => (
+          <li><a class="link-u" href={t.href}>{t.data.name}</a> <span class="t-soft">— {t.data.tagline}</span></li>
+        ))}
+      </ul>
+      <a class="link-arrow back" href="/">Back to the home page <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+    padding-block: clamp(3rem, 8vw, 7rem);
+  }
+  @media (min-width: 64rem) {
+    .lost {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--gutter);
+    }
+  }
+  .lost-scope svg {
+    width: min(100%, 26rem);
+    margin-inline: auto;
+  }
+  .disc {
+    fill: var(--color-ink);
+  }
+  .ring {
+    fill: none;
+    stroke: var(--color-signal);
+    stroke-opacity: 0.22;
+    stroke-width: 1;
+  }
+  .trail {
+    fill: var(--color-signal);
+    fill-opacity: 0.18;
+  }
+  .edge {
+    stroke: var(--color-signal);
+    stroke-width: 1.5;
+  }
+  .q {
+    fill: var(--color-signal);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    text-anchor: middle;
+    opacity: 0.85;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sweep {
+      animation: turn 6s linear infinite;
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .lost-copy h1 {
+    margin-top: 1rem;
+  }
+  .lost-copy .t-lede {
+    margin-top: 1.25rem;
+  }
+  .lost-search {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    max-width: 30rem;
+  }
+  .strong {
+    margin-top: 2.5rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  .lost-copy ul {
+    margin-top: 0.75rem;
+  }
+  .lost-copy li {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .back {
+    margin-top: 2rem;
+  }
+</style>

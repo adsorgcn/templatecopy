@@ -1,0 +1,489 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PotArt from '../components/PotArt.astro';
+import GlazeTiles from '../components/GlazeTiles.astro';
+import ProductCard from '../components/ProductCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import KilnCurve from '../components/KilnCurve.astro';
+import Still from '../components/Still.astro';
+import { site } from '../site.config';
+import { money, longDate, shortDate } from '../lib/format';
+import { drawTile, glazeVars, type Form } from '../lib/pottery';
+import { getProducts, getGlazes, getCategories, glazesFor, productUrl, categoryUrl } from '../lib/shop';
+import { organization, website } from '../lib/schema';
+
+const [products, glazes, categories] = await Promise.all([getProducts(), getGlazes(), getCategories()]);
+const posts = (await getCollection('journal', (p) => !p.data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// hero: the most-bought piece, shown first as bare bisque and dipped on arrival
+const hero = products.find((p) => p.id === 'morning-mug') ?? products.find((p) => p.data.featured) ?? products[0];
+const heroGlazes = glazesFor(hero, glazes);
+const heroStart = heroGlazes.find((g) => g.id === 'kelp') ?? heroGlazes[0];
+const bisque = { color: '#E6D9C6', edge: '#D2BFA4', inside: '#DFD0BB' };
+
+const featured = products.filter((p) => p.data.featured).slice(0, 4);
+const reviews = products
+  .flatMap((p) => p.data.reviews.filter((r) => r.highlight).map((r) => ({ ...r, product: p })))
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 3);
+const allGlazes = [...glazes.values()];
+
+const steps = [
+  { t: 'Throw', d: 'Clay is wedged, weighed on a kitchen scale and thrown. Forty bowls is a good morning.' },
+  { t: 'Trim and fettle', d: 'A day later, leather-hard: we cut the foot ring, pull handles, sharpen lips and press in the seal.' },
+  { t: 'Dry', d: 'A week under loose plastic, then open air. Plates and platters take twice as long.' },
+  { t: 'Bisque', d: 'A first firing to 950 °C turns clay to ceramic that is still porous enough to drink up glaze.' },
+  { t: 'Dip', d: 'Held by the foot, dipped rim-first for a count of eight. The foot is sponged clean.' },
+  { t: 'Fire', d: 'Twelve hours up to 1240 °C, a day to cool. Then the whole firing goes on the shelf at once.' },
+];
+---
+
+<Base title={site.name} description={site.description} schema={[organization(), website()]}>
+  <!-- ── hero ─────────────────────────────────────────────────────────── -->
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="grid12 items-center gap-y-12">
+      <div class="hero-copy col-span-12 lg:col-span-6">
+        <p class="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-terracotta">
+          <span>Firing No. {site.firing.number}</span>
+          <span aria-hidden="true" class="h-px w-6 bg-terracotta/50"></span>
+          <span class="text-umber">{site.firing.pieces} pieces · out of the kiln <span class="whitespace-nowrap">{longDate(new Date(site.firing.out))}</span></span>
+        </p>
+        <h1 id="hero-title" class="display hero-title mt-6 text-4xl">
+          <span class="hl"><span>Stoneware,</span></span>
+          <span class="hl"><span>fired <em>forty</em></span></span>
+          <span class="hl"><span>at a time.</span></span>
+        </h1>
+        <p class="lede mt-8">
+          Bowls, mugs and jugs thrown on two wheels, dipped by hand and fired in a gas kiln nine times a year. When a firing sells out, the next one is six weeks away.
+        </p>
+        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a href="/shop/" class="btn btn-accent">Shop Firing No. {site.firing.number} <span class="arrow" aria-hidden="true">→</span></a>
+          <a href="#process" class="wave text-sm font-semibold">How a piece is made</a>
+        </div>
+      </div>
+
+      <div class="hero-stage col-span-12 lg:col-span-6">
+        <div class="hero-pot">
+          <div class="wheel" aria-hidden="true">
+            <svg viewBox="0 0 400 400">
+              <circle cx="200" cy="200" r="198" fill="#e7ddcf"></circle>
+              <g fill="none" stroke="#2a1d15">
+                <circle cx="200" cy="200" r="182" stroke-opacity=".06"></circle>
+                <path d="M200 46a154 154 0 1 1-1 0" stroke-opacity=".07" stroke-width="1.2"></path>
+                <circle cx="201" cy="199" r="128" stroke-opacity=".05"></circle>
+                <path d="M200 96a104 104 0 1 1-.8 0" stroke-opacity=".08" stroke-width="1.4"></path>
+                <circle cx="199" cy="201" r="74" stroke-opacity=".06"></circle>
+                <path d="M200 150a50 50 0 1 1-.6 0" stroke-opacity=".08"></path>
+              </g>
+            </svg>
+          </div>
+          <PotArt
+            id="hero-pot"
+            form={hero.data.form as Form}
+            glaze={bisque}
+            clay={hero.data.clay}
+            uid="hero"
+            dims={hero.data.dimensions}
+            seed={hero.id}
+            label={`${hero.data.title}, a handmade stoneware mug, being dipped in glaze`}
+            attrs={{ 'data-autodip': '', 'data-glaze': JSON.stringify({ id: heroStart.id, ...heroStart.data }) }}
+          />
+        </div>
+        <div class="plank hero-plank" aria-hidden="true"></div>
+        <div class="hero-pick">
+          <GlazeTiles
+            glazes={heroGlazes.map((g) => ({ id: g.id, ...g.data }))}
+            name="hero-glaze"
+            legend="Dip it in"
+            target="#hero-pot"
+            selected={heroStart.id}
+            clay={hero.data.clay}
+            uid="ht"
+            note="#hero-note"
+          />
+          <div id="hero-note" class="hero-note" data-glaze-note aria-live="polite">
+            <p>
+              <strong data-note-name>{heroStart.data.name}</strong>
+              <span class="text-umber" aria-hidden="true"> · </span>
+              <span class="text-umber" data-note-text>{heroStart.data.note}</span>
+            </p>
+            <a href={`${productUrl(hero)}?glaze=${heroStart.id}`} class="wave mt-3 inline-flex text-sm font-semibold" data-hero-link data-base={productUrl(hero)}>
+              {hero.data.title}, {money(hero.data.price)} <span aria-hidden="true" class="ml-1">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── on the shelf ──────────────────────────────────────────────────── -->
+  <section class="wrap py-24 md:py-32" aria-labelledby="shelf-title">
+    <SectionHead
+      id="shelf-title"
+      eyebrow={`On the shelf · ${products.reduce((n, p) => n + p.data.left, 0)} pieces left`}
+      title="Pieces from this firing"
+      href="/shop/"
+      linkText={`All ${products.length} shapes`}
+    />
+    <div class="grid grid-cols-2 gap-x-[var(--gutter)] gap-y-14 lg:grid-cols-4">
+      {featured.map((p, i) => <div data-reveal style={`--delay:${i * 80}ms`}><ProductCard product={p} glazes={glazes} /></div>)}
+    </div>
+  </section>
+
+  <!-- ── categories ────────────────────────────────────────────────────── -->
+  <section class="wrap pb-24 md:pb-32" aria-labelledby="cats-title">
+    <SectionHead id="cats-title" eyebrow="Shop by use" title="Four shelves, one clay." />
+    <ul class="cat-index">
+      {
+        categories.map((c, i) => {
+          const g = glazes.get(c.data.art.glaze)!;
+          const n = products.filter((p) => p.data.category.id === c.id).length;
+          return (
+            <li data-reveal style={`--delay:${i * 60}ms`}>
+              <a href={categoryUrl(c.id)} class="cat-row group">
+                <span class="cat-num tnum eyebrow">0{i + 1}</span>
+                <span class="cat-name display">{c.data.title}</span>
+                <span class="cat-blurb">{c.data.blurb}</span>
+                <span class="cat-count tnum">{n} shapes</span>
+                <span class="cat-art" aria-hidden="true">
+                  <PotArt form={c.data.art.form} glaze={g.data} uid={`cat-${c.id}`} hidden grain={false} seed={c.id} />
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <!-- ── process ───────────────────────────────────────────────────────── -->
+  <section id="process" class="process" aria-labelledby="process-title">
+    <div class="wrap py-24 md:py-32">
+      <SectionHead id="process-title" dark eyebrow="How a piece is made" title="Six weeks, forty pieces, <em>one</em> kiln." href="/about/" linkText="About the studio" />
+      <ol class="steps">
+        {
+          steps.map((s, i) => (
+            <li data-reveal style={`--delay:${i * 70}ms`}>
+              <span class="tnum eyebrow text-ember">0{i + 1}</span>
+              <h3 class="display mt-3 text-xl">{s.t}</h3>
+              <p class="mt-3 text-sm text-oat">{s.d}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-20 md:mt-28">
+        <KilnCurve />
+      </div>
+    </div>
+  </section>
+
+  <!-- ── glaze library ─────────────────────────────────────────────────── -->
+  <section class="wrap py-24 md:py-32" aria-labelledby="glaze-title">
+    <SectionHead id="glaze-title" eyebrow="The glaze library" title="Six glazes, mixed from raw materials in the studio." href="/glazes/" linkText="Every glaze, up close" />
+    <ul class="tile-wall">
+      {
+        allGlazes.map((g, i) => (
+          <li data-reveal style={`--delay:${i * 60}ms`}>
+            <a href={`/glazes/#${g.id}`} class="wall-tile group" style={glazeVars(g.data, 'buff')}>
+              <span class="wall-hang">
+                <Fragment set:html={drawTile(`wall-${i}`, g.data.code, g.id)} />
+                <span class="wall-nail" aria-hidden="true" />
+              </span>
+              <span class="mt-4 block font-semibold">{g.data.name}</span>
+              <span class="block text-xs tracking-wide text-umber uppercase">{g.data.surface}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- ── reviews ───────────────────────────────────────────────────────── -->
+  {/* 没有标了 highlight 的评价时，整段不显示 */}
+  {reviews.length > 0 && (
+  <section class="bg-clay py-24 md:py-32" aria-labelledby="reviews-title">
+    <div class="wrap">
+      <SectionHead id="reviews-title" eyebrow="From people who use them" title="Notes from other tables" />
+      <div class="grid12 gap-y-14">
+        {
+          reviews.map((r, i) => (
+            <figure class:list={['col-span-12', i === 0 ? 'lg:col-span-6' : 'md:col-span-6 lg:col-span-3']} data-reveal style={`--delay:${i * 80}ms`}>
+              <blockquote class:list={['display', i === 0 ? 'text-2xl' : 'text-lg']}>“{r.text}”</blockquote>
+              <figcaption class="mt-6 text-sm">
+                <span class="font-semibold">{r.name}</span>
+                <span class="text-umber">, {r.place} · on the </span>
+                <a href={productUrl(r.product)} class="link">{r.product.data.title}</a>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+  )}
+
+  <!-- ── journal ───────────────────────────────────────────────────────── -->
+  <section class="wrap py-24 md:py-32" aria-labelledby="journal-title">
+    <SectionHead id="journal-title" eyebrow="Journal" title="Notes from the wheel and the kiln" href="/journal/" linkText="All journal entries" />
+    <div class="grid gap-x-[var(--gutter)] gap-y-14 md:grid-cols-3">
+      {
+        posts.slice(0, 3).map((p, i) => (
+          <article data-reveal style={`--delay:${i * 80}ms`}>
+            <a href={`/journal/${p.id}/`} class="group block">
+              <Still items={p.data.still} glazes={glazes} uid={`hj-${i}`} tone={(['dark', 'clay', 'bisque'] as const)[i % 3]} label={`Still life for “${p.data.title}”`} />
+              <p class="eyebrow mt-5 text-umber">
+                <time datetime={p.data.date.toISOString().slice(0, 10)}>{shortDate(p.data.date)}</time> · {p.data.author}
+              </p>
+              <h3 class="display mt-3 text-xl transition-colors group-hover:text-terracotta">{p.data.title}</h3>
+              <p class="mt-3 text-sm text-umber">{p.data.description}</p>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<script>
+  // the link under the hero follows the glaze you dipped the mug in
+  const link = document.querySelector<HTMLAnchorElement>('[data-hero-link]');
+  document.addEventListener('glaze:change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (link && t.name === 'hero-glaze') link.href = `${link.dataset.base}?glaze=${encodeURIComponent((e as CustomEvent<{ id: string }>).detail.id)}`;
+  });
+</script>
+
+<style>
+  .hero {
+    padding-top: clamp(2.5rem, 6vw, 5.5rem);
+    padding-bottom: clamp(1rem, 3vw, 2.5rem);
+  }
+  .hero-title .hl {
+    display: block;
+  }
+  .hero-title .hl > span {
+    display: inline-block;
+    animation: line-up 1.1s var(--ease-out) both;
+  }
+  .hero-title .hl:nth-child(2) > span {
+    animation-delay: 0.08s;
+  }
+  .hero-title .hl:nth-child(3) > span {
+    animation-delay: 0.16s;
+  }
+  @keyframes line-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+    }
+  }
+  .hero-stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+  .hero-stage {
+    isolation: isolate;
+  }
+  /* a big raw-clay disc standing on the shelf behind the piece */
+  .wheel {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: -1;
+    width: 84%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+  }
+  .wheel svg {
+    width: 100%;
+    height: 100%;
+  }
+  .hero-pot {
+    position: relative;
+    width: min(100%, 27rem);
+  }
+  @media (min-width: 64rem) {
+    .hero-pot {
+      width: min(100%, 34rem);
+    }
+  }
+  .hero-pot :global(.pot) {
+    width: 100%;
+    height: auto;
+    /* the drawing's foot sits at 85% of its height: stand it on the plank */
+    margin-bottom: -15%;
+  }
+  .hero-plank {
+    position: relative;
+    width: 100%;
+  }
+  .hero-pick {
+    display: grid;
+    gap: 1.5rem;
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+  .hero-note {
+    max-width: 34rem;
+    font-size: 0.9375rem;
+    min-height: 5.5rem;
+  }
+  @media (min-width: 40rem) {
+    .hero-pick {
+      grid-template-columns: auto 1fr;
+      align-items: start;
+      column-gap: 2.5rem;
+    }
+    .hero-note {
+      padding-top: 1.9rem;
+    }
+  }
+  .cat-index {
+    border-top: 1px solid rgb(42 29 21 / 0.18);
+  }
+  .cat-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid rgb(42 29 21 / 0.18);
+    transition: padding 0.5s var(--ease-out);
+  }
+  .cat-num {
+    color: var(--color-terracotta);
+  }
+  .cat-name {
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 4.75rem);
+    line-height: 1;
+    transition: transform 0.5s var(--ease-out), color 0.3s;
+  }
+  .cat-blurb {
+    grid-column: 2 / -1;
+    max-width: 36rem;
+    color: var(--color-umber);
+    font-size: 0.9375rem;
+  }
+  .cat-count {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .cat-art {
+    position: absolute;
+    right: 8rem;
+    top: 50%;
+    width: clamp(7rem, 12vw, 11rem);
+    opacity: 0;
+    transform: translateY(-40%) rotate(-6deg) scale(0.9);
+    transition: opacity 0.4s, transform 0.6s var(--ease-out);
+    pointer-events: none;
+    display: none;
+  }
+  .cat-art :global(.pot) {
+    width: 100%;
+    height: auto;
+  }
+  @media (min-width: 64rem) {
+    .cat-row {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 24rem) 7rem;
+      align-items: center;
+      padding: 2rem 0;
+    }
+    .cat-blurb {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .cat-count {
+      grid-column: 4;
+      text-align: right;
+    }
+    .cat-art {
+      display: block;
+      right: auto;
+      left: 46%;
+    }
+  }
+  .cat-row:hover .cat-name,
+  .cat-row:focus-visible .cat-name {
+    color: var(--color-terracotta);
+    transform: translateX(0.4rem);
+  }
+  .cat-row:hover .cat-art,
+  .cat-row:focus-visible .cat-art {
+    opacity: 1;
+    transform: translateY(-50%) rotate(0) scale(1);
+  }
+  .process {
+    background: var(--color-espresso);
+    color: var(--color-bisque);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem var(--gutter);
+  }
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 80rem) {
+    .steps {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .steps li {
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(242 236 227 / 0.2);
+  }
+  .tile-wall {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem var(--gutter);
+  }
+  @media (min-width: 48rem) {
+    .tile-wall {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .wall-tile {
+    position: relative;
+    display: block;
+    text-align: center;
+    padding-top: 1.25rem;
+  }
+  .wall-hang {
+    position: relative;
+    display: block;
+    width: min(100%, 8.5rem);
+    margin-inline: auto;
+  }
+  .wall-tile :global(.tile-art) {
+    width: 100%;
+    height: auto;
+    transform-origin: 50% 14.3%;
+    filter: drop-shadow(0 6px 8px rgb(42 29 21 / 0.16));
+    transition: transform 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .wall-tile:hover :global(.tile-art),
+  .wall-tile:focus-visible :global(.tile-art) {
+    transform: rotate(-5deg);
+  }
+  .wall-nail {
+    position: absolute;
+    top: calc(14.3% - 3.5px);
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #8a7666;
+    transform: translateX(-50%);
+    z-index: 1;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+</style>

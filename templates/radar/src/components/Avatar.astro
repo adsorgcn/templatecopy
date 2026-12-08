@@ -1,0 +1,35 @@
+---
+/** Editor portrait drawn as a small scope with initials — no photos needed. */
+import { hash } from '../lib/scope';
+import { initials } from '../lib/data';
+
+interface Props {
+  name: string;
+  size?: number;
+}
+const { name, size = 56 } = Astro.props;
+const h = hash(name);
+const angle = h % 360;
+const rad = (angle * Math.PI) / 180;
+const bx = +(32 + Math.sin(rad) * 25.5).toFixed(1);
+const by = +(32 - Math.cos(rad) * 25.5).toFixed(1);
+---
+
+<svg class="avatar" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={`Portrait mark for ${name}`}>
+  <circle cx="32" cy="32" r="31" fill="var(--color-ink)"></circle>
+  <circle cx="32" cy="32" r="25.5" fill="none" stroke="var(--color-signal)" stroke-opacity="0.3"></circle>
+  <circle cx={bx} cy={by} r="2.8" fill="var(--color-signal)"></circle>
+  <text
+    x="32"
+    y="33"
+    text-anchor="middle"
+    dominant-baseline="central"
+    fill="var(--color-paper)"
+    font-family="var(--font-sans)"
+    font-weight="760"
+    font-size="17"
+    style="font-stretch:120%"
+  >
+    {initials(name)}
+  </text>
+</svg>

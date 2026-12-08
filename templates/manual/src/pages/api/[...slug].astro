@@ -1,0 +1,202 @@
+---
+import { render } from 'astro:content';
+import { Code } from 'astro:components';
+import DocsShell from '../../layouts/DocsShell.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import Pager from '../../components/Pager.astro';
+import { site } from '../../site.config';
+import { reference, absolute, statusText, type Reference } from '../../lib/manual';
+
+export async function getStaticPaths(): Promise<{ params: { slug: string }; props: Props }[]> {
+  const { flat } = await reference();
+  return flat.map((ref, i) => ({
+    params: { slug: ref.entry.id },
+    props: { ref, prev: flat[i - 1], next: flat[i + 1] },
+  }));
+}
+
+interface Props { ref: Reference; prev?: Reference; next?: Reference }
+const { ref, prev, next } = Astro.props;
+const { entry, address, group } = ref;
+const { Content } = await render(entry);
+const d = entry.data;
+const markdown = `/api/${entry.id}.md`;
+
+const sections = [
+  { key: 'path', title: 'Path parameters' },
+  { key: 'query', title: 'Query parameters' },
+  { key: 'header', title: 'Headers' },
+  { key: 'body', title: 'Body parameters' },
+] as const;
+const params = sections
+  .map((s) => ({ ...s, items: d.params.filter((p) => p.in === s.key) }))
+  .filter((s) => s.items.length);
+
+const schema = [
+  {
+    '@type': 'TechArticle',
+    headline: `${d.method} ${d.path} — ${d.title}`,
+    description: d.description,
+    url: absolute(ref.href),
+    inLanguage: site.lang,
+    about: { '@type': 'WebAPI', name: `${site.name} API`, documentation: absolute('/api/') },
+    publisher: { '@type': 'Organization', name: site.company },
+  },
+];
+const crumbs = [
+  { name: 'API', href: '/api/' },
+  { name: d.title, href: ref.href },
+];
+const link = (r?: Reference) => r && { href: r.href, address: r.address, title: r.title };
+const fullPath = `${site.api.baseUrl}${d.path}`;
+---
+
+<DocsShell
+  title={`${d.title} — ${d.method} ${d.path}`}
+  description={d.description}
+  type="article"
+  schema={schema}
+  crumbs={crumbs}
+  markdown={markdown}
+  variant="wide"
+  here={{ address, title: d.title }}
+>
+  <article class="api">
+    <header class="api-head">
+      <nav aria-label="Breadcrumb" class="label flex flex-wrap items-center gap-x-2 text-ink-3">
+        <a href="/api/" class="crumb">API reference</a>
+        <span aria-hidden="true">/</span>
+        <span>{group.label}</span>
+        <span aria-hidden="true">/</span>
+        <span class="text-cobalt" aria-current="page">§ {address}</span>
+      </nav>
+      <h1 class="api-title">{d.title}</h1>
+      <div class="endpoint">
+        <span class="method" data-m={d.method}>{d.method}</span>
+        <code class="endpoint-path"><span class="endpoint-base">{site.api.baseUrl.replace(/^https?:\/\//, '')}</span>{d.path.split(/(\{[^}]+\})/).map((part) => (part.startsWith('{') ? <span class="endpoint-var">{part}</span> : part))}</code>
+        <button type="button" class="code-copy ml-auto" data-copy-text={fullPath} aria-label="Copy full URL">Copy URL</button>
+      </div>
+      <p class="api-lead">{d.description}</p>
+    </header>
+
+    <div class="api-grid">
+      <div class="api-text">
+        {params.map((group) => (
+          <section class="params" aria-labelledby={`params-${group.key}`}>
+            <h2 id={`params-${group.key}`} class="label text-ink-3">{group.title}</h2>
+            <ul class="mt-3">
+              {group.items.map((p) => (
+                <li class="param">
+                  <p class="param-head">
+                    <code class="param-name">{p.name}</code>
+                    <span class="param-type">{p.type}</span>
+                    {p.required ? <span class="param-req">Required</span> : <span class="param-opt">Optional</span>}
+                  </p>
+                  <p class="param-desc">{p.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        <div class="prose mt-10" style={`--doc: "${address}."`}>
+          <Content />
+        </div>
+      </div>
+
+      <div class="api-code">
+        <div class="api-code-inner">
+          <CodeTabs id="request" title="Request examples" samples={d.samples} />
+          <div class="code-panel mt-4">
+            <div class="code-bar">
+              <span class="code-lang flex items-center gap-2">
+                Response
+                <span class:list={['status-pill', d.response.status >= 400 && 'is-error']}>{d.response.status} {statusText[d.response.status] ?? ''}</span>
+              </span>
+              <button type="button" class="code-copy" data-copy>Copy</button>
+            </div>
+            <div role="tabpanel" aria-label="Response body">
+              <Code code={d.response.body.trim()} lang="json" theme="css-variables" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <Pager prev={link(prev)} next={link(next)} />
+  </article>
+</DocsShell>
+
+<script>
+  import { initCopy } from '../../scripts/copy';
+  initCopy();
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copyText!);
+        b.textContent = 'Copied';
+        b.classList.add('is-done');
+        setTimeout(() => { b.textContent = 'Copy URL'; b.classList.remove('is-done'); }, 1600);
+      } catch {}
+    }),
+  );
+</script>
+
+<style>
+  .api { max-width: 82rem; }
+  .crumb { text-decoration: none; }
+  .crumb:hover { color: var(--color-ink); }
+  .api-head { max-width: 46rem; }
+  .api-title {
+    margin-top: 1.25rem;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    font-weight: 600;
+    font-stretch: 92%;
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+  }
+  .endpoint {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.6rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: var(--color-sheet);
+    overflow-x: auto;
+  }
+  .endpoint-path { font-family: var(--font-mono); font-size: 0.875rem; color: var(--color-ink); white-space: nowrap; }
+  .endpoint-var { color: var(--color-cobalt); }
+  .endpoint-base { color: var(--color-ink-3); }
+  .api-lead { margin-top: 1.25rem; font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); }
+
+  .api-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; margin-top: 3rem; padding-top: 2.5rem; border-top: 1px solid var(--color-rule); }
+  @media (min-width: 80rem) {
+    .api-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 31rem); gap: 3rem; }
+    .api-code { position: relative; }
+    .api-code-inner { position: sticky; top: 6rem; }
+  }
+  .api-text { min-width: 0; max-width: 46rem; }
+
+  .params + .params { margin-top: 2.5rem; }
+  .param { padding: 0.95rem 0; border-top: 1px solid var(--color-rule); }
+  .param:last-child { border-bottom: 1px solid var(--color-rule); }
+  .param-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem; }
+  .param-name { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--color-ink); }
+  .param-type { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-ink-3); }
+  .param-req, .param-opt { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .param-req { color: var(--color-signal); }
+  .param-opt { color: var(--color-ink-3); }
+  .param-desc { margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.6; color: var(--color-text); }
+
+  .status-pill {
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    background: var(--color-cobalt-wash);
+    color: var(--color-cobalt);
+    letter-spacing: 0.02em;
+  }
+  .status-pill.is-error { background: var(--color-signal-wash); color: var(--color-signal); }
+  .api :global(.pager) { max-width: 46rem; }
+</style>

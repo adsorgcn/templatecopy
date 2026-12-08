@@ -1,0 +1,95 @@
+---
+// A still life for journal covers: two to four pieces standing on one plank.
+import PotArt from './PotArt.astro';
+import type { Form } from '../lib/pottery';
+import type { Glaze } from '../lib/shop';
+
+interface Props {
+  items: { form: Form; glaze: string }[];
+  glazes: Map<string, Glaze>;
+  uid: string;
+  tone?: 'clay' | 'dark' | 'bisque';
+  class?: string;
+  label: string;
+}
+const { items, glazes, uid, tone = 'clay', class: cls = '', label } = Astro.props;
+// rough real-world size of each form, so a plate and a cup do not look the same size
+const scale: Record<Form, number> = {
+  bowl: 0.82, shallow: 0.95, plate: 1.15, deep: 0.92, mug: 0.66, tumbler: 0.62, cup: 0.5,
+  carafe: 0.98, jug: 0.86, platter: 1.25, jar: 0.82, bud: 0.6, moon: 1.08, cylinder: 1.06,
+};
+---
+
+<div class:list={['still', `still-${tone}`, cls]} role="img" aria-label={label}>
+  <div class="still-row">
+    {
+      items.map((it, i) => {
+        const g = glazes.get(it.glaze);
+        return g ? (
+          <div class="still-item" style={`--w:${scale[it.form]};--i:${i}`}>
+            <PotArt form={it.form} glaze={g.data} uid={`${uid}-${i}`} hidden grain={false} seed={`${uid}${i}`} />
+          </div>
+        ) : null;
+      })
+    }
+  </div>
+  <div class="still-plank"></div>
+</div>
+
+<style>
+  .still {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: 16 / 11;
+    padding: 0 8% 9%;
+    overflow: hidden;
+    background: var(--color-clay);
+  }
+  .still::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(90% 70% at 70% 10%, rgb(255 255 255 / 0.38), transparent 60%);
+  }
+  .still-dark {
+    background: var(--color-espresso);
+  }
+  .still-dark::before {
+    background: radial-gradient(70% 60% at 30% 0%, rgb(208 138 98 / 0.22), transparent 70%);
+  }
+  .still-bisque {
+    background: #eadfce;
+  }
+  .still-row {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .still-item {
+    flex: 0 0 calc(var(--w) * 36%);
+    margin-inline: -3.5%;
+    margin-bottom: -6.5%;
+    transition: transform 0.8s var(--ease-out);
+    transition-delay: calc(var(--i) * 60ms);
+  }
+  .still-item :global(.pot) {
+    width: 100%;
+    height: auto;
+  }
+  .still-plank {
+    position: relative;
+    height: 2px;
+    background: rgb(42 29 21 / 0.55);
+    box-shadow: 0 10px 18px rgb(42 29 21 / 0.08);
+  }
+  .still-dark .still-plank {
+    background: rgb(242 236 227 / 0.35);
+  }
+  :global(a:hover) .still-item,
+  :global(a:focus-visible) .still-item {
+    transform: translateY(-3%);
+  }
+</style>

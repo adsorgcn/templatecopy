@@ -1,0 +1,73 @@
+---
+import type { GetStaticPaths } from 'astro';
+// Legal pages from src/content/legal/: privacy, terms, refund (and any you add).
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { site } from '../site.config';
+import { longDate } from '../lib/format';
+import { fill } from '../lib/site-tokens';
+import { graph, breadcrumbs, abs } from '../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({ params: { legal: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { Content, headings } = await render(page);
+const title = fill(page.data.title);
+const description = fill(page.data.description);
+const others = (await getCollection('legal')).filter((p) => p.id !== page.id).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = graph(breadcrumbs([{ name: title, path: `/${page.id}/` }]), {
+  '@type': 'WebPage',
+  name: title,
+  description,
+  url: abs(`/${page.id}/`),
+  dateModified: page.data.updated.toISOString(),
+  publisher: { '@type': 'EducationalOrganization', name: site.name },
+});
+---
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <div class="wrap grid-12 gap-y-12 pt-10 pb-24 md:pt-14 md:pb-32">
+    <div class="col-span-12">
+      <Breadcrumbs items={[{ name: title }]} />
+    </div>
+    <header class="col-span-12 lg:col-span-8">
+      <Eyebrow>Small print · updated {longDate(page.data.updated)}</Eyebrow>
+      <h1 class="mt-5 text-h1">{title}</h1>
+      <p class="mt-6 max-w-[40rem] text-lead text-moss">{description}</p>
+    </header>
+    <aside class="col-span-12 lg:order-2 lg:col-span-3 lg:col-start-10" aria-label="On this page">
+      <div class="lg:sticky lg:top-28">
+        <p class="label text-moss">On this page</p>
+        <ol class="mt-4 space-y-2 border-l rule pl-4 text-small">
+          {headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`} class="trail-link">{h.text}</a></li>)}
+        </ol>
+        <p class="label mt-10 text-moss">Also</p>
+        <ul class="mt-4 space-y-2 text-small">
+          {others.map((o) => <li><a href={`/${o.id}/`} class="trail-link">{fill(o.data.title)}</a></li>)}
+          <li><a href="/contact/" class="trail-link">Contact</a></li>
+        </ul>
+      </div>
+    </aside>
+    <article class="prose prose-trail legal col-span-12 lg:col-span-8 lg:order-1">
+      <Content />
+      <p class="mt-12 border-t rule pt-6 text-small text-moss">Questions about this page: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </article>
+  </div>
+</Base>
+
+<style is:global>
+  .legal { counter-reset: legal-clause; }
+  .legal h2 { counter-increment: legal-clause; scroll-margin-top: 6rem; }
+  .legal h2::before {
+    content: "§ " counter(legal-clause, decimal-leading-zero);
+    display: block;
+    margin-bottom: 0.5rem;
+    font: 600 0.75rem/1.2 var(--font-sans);
+    letter-spacing: 0.12em;
+    color: var(--color-moss);
+  }
+</style>

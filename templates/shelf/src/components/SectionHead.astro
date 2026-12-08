@@ -1,0 +1,32 @@
+---
+// Section heading: small label, big serif title, optional link on the right.
+import ThrowLine from './ThrowLine.astro';
+interface Props {
+  eyebrow: string;
+  title: string;
+  href?: string;
+  linkText?: string;
+  as?: 'h2' | 'h3';
+  dark?: boolean;
+  id?: string;
+}
+const { eyebrow, title, href, linkText, as: Tag = 'h2', dark = false, id } = Astro.props;
+---
+
+<header class="mb-10 md:mb-14" data-reveal>
+  <ThrowLine class:list={[dark ? 'text-bisque' : 'text-espresso', 'mb-6']} />
+  <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+    <div class="max-w-3xl">
+      <p class:list={['eyebrow mb-4', dark ? 'text-ember' : 'text-terracotta']}>{eyebrow}</p>
+      <Tag class="display text-2xl" id={id} set:html={title} />
+    </div>
+    {
+      href && (
+        <a href={href} class="wave inline-flex items-center gap-2 pb-1 text-sm font-semibold">
+          {linkText}
+          <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </div>
+</header>

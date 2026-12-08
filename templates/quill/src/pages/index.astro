@@ -1,0 +1,743 @@
+---
+/**
+ * Front page: nameplate, the lead essay, the contents of recent issues,
+ * topics, the Sunday letter, the podcast and the contributors.
+ * Everything here is pulled from src/content and src/site.config.ts.
+ */
+import Base from '../layouts/Base.astro';
+import CoverPlate from '../components/CoverPlate.astro';
+import PostRow from '../components/PostRow.astro';
+import Mark from '../components/Mark.astro';
+import Bookplate from '../components/Bookplate.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
+import Postmark from '../components/Postmark.astro';
+import ShowArt from '../components/ShowArt.astro';
+import Waveform from '../components/Waveform.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { site } from '../site.config';
+import {
+  allPosts,
+  allEpisodes,
+  directory,
+  pickLead,
+  readingMinutes,
+  formatDate,
+  formatWeekday,
+  formatShort,
+  folio,
+  inWords,
+} from '../lib/content';
+
+const posts = await allPosts();
+const episodes = await allEpisodes();
+const dir = await directory();
+const lead = pickLead(posts);
+const rest = posts.filter((p) => p !== lead).slice(0, 6);
+const latestDate = posts[0]?.data.published ?? new Date();
+// Issue number within the current volume = number of essays published.
+const issue = posts.length;
+const countBy = (topicId: string) => posts.filter((p) => p.data.topic.id === topicId).length;
+const [episode, ...olderEpisodes] = episodes;
+const cheapest = site.membership.plans.filter((p) => p.monthly > 0).sort((a, b) => a.monthly - b.monthly)[0];
+const leadAuthor = lead ? dir.author(lead.data.author.id) : undefined;
+const leadTopic = lead ? dir.topic(lead.data.topic.id) : undefined;
+---
+
+<Base quietHeader>
+  <!-- Nameplate -->
+  <section class="frame nameplate" data-nameplate aria-label="Masthead" style={`--chars:${site.name.length}`}>
+    <div class="nameplate__dateline">
+      <span class="label label--ink">{site.edition.volume} · No. {issue}</span>
+      <span class="label nameplate__date">
+        {formatWeekday(latestDate)}, {formatDate(latestDate)}
+      </span>
+      <span class="label">{site.edition.cadence}</span>
+    </div>
+    <h1 class="nameplate__name">
+      {site.name}<span class="drop" aria-hidden="true"></span>
+    </h1>
+    <div class="nameplate__foot">
+      <p class="nameplate__tagline">
+        {site.tagline}
+        <Mark name="underline" class="nameplate__underline" delay={500} />
+      </p>
+      <nav class="nameplate__topics" aria-label="Topics">
+        {
+          dir.topics.map((t) => (
+            <a href={`/topics/${t.id}/`}>
+              <Mark name={t.data.mark} size="1.15em" delay={700} />
+              <span>{t.data.name}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </section>
+
+  <!-- The lead -->
+  {
+    lead && (
+      <section class="frame lead" aria-labelledby="lead-title">
+        <div class="lead__grid">
+          <a class="lead__plate" href={`/posts/${lead.id}/`} tabindex="-1" aria-hidden="true">
+            <CoverPlate
+              seed={lead.id}
+              style={lead.data.plate.style}
+              glyph={lead.data.plate.glyph}
+              caption={lead.data.plate.caption}
+              ratio="5 / 4"
+              transitionName={`plate-${lead.id}`}
+              decorative
+            />
+          </a>
+          <div class="lead__text">
+            <p class="label">
+              <span class="label--pencil">§ 01 · The lead</span>
+              {leadTopic && <> · {leadTopic.data.name}</>}
+            </p>
+            <h2 id="lead-title" class="headline lead__title">
+              <a href={`/posts/${lead.id}/`}>
+                <span class="title-link">{lead.data.title}</span>
+              </a>
+            </h2>
+            <p class="dek">{lead.data.dek}</p>
+            <p class="meta">
+              {leadAuthor && <span>By {leadAuthor.data.name}</span>}
+              <time datetime={lead.data.published.toISOString()}>{formatDate(lead.data.published)}</time>
+              <span>{readingMinutes(lead.body)} min read</span>
+            </p>
+            <a class="btn btn--solid lead__cta" href={`/posts/${lead.id}/`}>
+              Read the essay <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            {lead.data.marginNote && (
+              <p class="lead__note hand">
+                <Mark name="arrow" size="3.4rem" class="lead__arrow" delay={900} />
+                <span>{lead.data.marginNote}</span>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Recent issues -->
+  <section class="frame folio folio-gap folio--sticky" aria-labelledby="recent-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">§ 02</p>
+      <h2 id="recent-title" class="folio__title">Recent issues</h2>
+      <p class="folio__aside">One essay every Sunday. These are the last few, newest first.</p>
+    </header>
+    <div class="folio__body">
+      <ol class="contents" role="list">
+        {
+          rest.map((post, i) => (
+            <PostRow
+              post={post}
+              index={i + 2}
+              authorName={dir.author(post.data.author.id)?.data.name}
+              topicName={dir.topic(post.data.topic.id)?.data.name}
+            />
+          ))
+        }
+      </ol>
+      <AdSlot slot="archive" />
+      <p class="contents__more">
+        <a class="more-link" href="/posts/"><span>All {posts.length} essays in the archive</span><span class="arrow" aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Topics -->
+  <section class="frame folio folio-gap" aria-labelledby="topics-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">§ 03</p>
+      <h2 id="topics-title" class="folio__title"><span class="cap">{inWords(dir.topics.length)}</span> desks</h2>
+      <p class="folio__aside">Every essay is filed under one topic, marked with the proofreader’s sign we use for it.</p>
+    </header>
+    <ul class="folio__wide tiles" role="list" style={`--n:${dir.topics.length}`}>
+      {
+        dir.topics.map((t, i) => (
+          <li data-reveal style={`--delay:${i * 70}ms`}>
+            <a class="tile" href={`/topics/${t.id}/`}>
+              <span class="tile__mark">
+                <Mark name={t.data.mark} size="2.6rem" />
+              </span>
+              <span class="tile__name">{t.data.name}</span>
+              <span class="tile__summary">{t.data.summary}</span>
+              <span class="tile__count label">
+                {countBy(t.id)} {countBy(t.id) === 1 ? 'essay' : 'essays'}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- The Sunday letter -->
+  <section class="frame folio-gap" aria-labelledby="letter-title">
+    <div class="letter" data-reveal>
+      <Postmark class="letter__postmark" center={folio(issue % 100)} />
+      <div class="letter__intro">
+        <p class="label label--pencil">§ 04 · {site.newsletter.name}</p>
+        <h2 id="letter-title" class="headline letter__title">
+          One essay, three good links and the best letter we got all week. <em>Every Sunday.</em>
+        </h2>
+      </div>
+      <ol class="letter__anatomy">
+        <li><span>i.</span> The new essay, in full — no “read more” button.</li>
+        <li><span>ii.</span> Marginalia: three things worth your time, with a line on why.</li>
+        <li><span>iii.</span> One reader’s letter, printed with permission and answered.</li>
+      </ol>
+      <div class="letter__form">
+        <SubscribeForm id="home-letter" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Podcast -->
+  {
+    episode && (
+      <section class="cast folio-gap" aria-labelledby="cast-title">
+        <div class="frame cast__grid">
+          <a class="cast__art" href={`/podcast/${episode.id}/`} tabindex="-1" aria-hidden="true">
+            <ShowArt episode={episode.data.number} />
+          </a>
+          <div class="cast__body">
+            <p class="label cast__label">
+              § 05 · {site.podcast.name}, episode {episode.data.number}
+            </p>
+            <h2 id="cast-title" class="headline cast__title">
+              <a href={`/podcast/${episode.id}/`}>
+                <span class="title-link">{episode.data.title}</span>
+              </a>
+            </h2>
+            <p class="cast__guest">
+              With {episode.data.guest.name}, {episode.data.guest.role.toLowerCase()} · {episode.data.duration}
+            </p>
+            <Waveform seed={episode.id} duration={episode.data.duration} chapters={episode.data.chapters} tone="ink" />
+            <p class="cast__summary">{episode.data.summary}</p>
+            <a class="btn btn--pencil" href={`/podcast/${episode.id}/`}>
+              Listen to episode {episode.data.number} <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            {olderEpisodes.length > 0 && (
+              <ul class="cast__older" role="list">
+                {olderEpisodes.slice(0, 3).map((ep) => (
+                  <li>
+                    <a href={`/podcast/${ep.id}/`}>
+                      <span class="cast__num">{folio(ep.data.number)}</span>
+                      <span class="cast__older-title">{ep.data.title}</span>
+                      <span class="cast__older-meta">{ep.data.duration}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Contributors -->
+  <section class="frame folio folio-gap" aria-labelledby="people-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">§ 06</p>
+      <h2 id="people-title" class="folio__title">Who writes here</h2>
+      <p class="folio__aside">A staff of {inWords(dir.authors.length)}, and a guest writer each season.</p>
+    </header>
+    <ul class="folio__body people" role="list">
+      {
+        dir.authors.map((a, i) => (
+          <li data-reveal style={`--delay:${i * 90}ms`}>
+            <a class="person" href={`/authors/${a.id}/`}>
+              <Bookplate name={a.data.name} seed={a.id} pattern={a.data.plate} />
+              <span class="person__name">
+                <span class="title-link">{a.data.name}</span>
+              </span>
+              <span class="person__role label">{a.data.role}</span>
+              <span class="person__short">{a.data.short}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Membership line -->
+  {
+    cheapest && (
+      <section class="frame folio-gap" aria-labelledby="member-title">
+        <div class="member-line" data-reveal>
+          <h2 id="member-title" class="member-line__title">
+            Readers pay for every essay here. Membership starts at {site.membership.currency}
+            {cheapest.monthly} a month and removes the ads.
+          </h2>
+          <div class="member-line__actions">
+            <a class="btn btn--pencil" href="/membership/">
+              See the plans <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <span class="meta">Last essay sent {formatShort(latestDate)}</span>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  /* ── Nameplate ── */
+  .nameplate {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+  .nameplate__dateline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+    padding-block: 0.7rem;
+    border-block: 1px solid var(--color-ink);
+  }
+  .nameplate {
+    /* the name fills the frame whatever its length (tuned to Newsreader's display width) */
+    --np: min(18rem, calc(151vw / var(--chars, 9)));
+    overflow-x: clip;
+  }
+  .nameplate__name {
+    /* Newsreader's tall ascenders need a little air under the dateline; the
+       negative bottom margin lets the p's descender print through the double rule */
+    margin: calc(clamp(0.75rem, 2vw, 1.5rem) + 0.12em) 0 -0.14em;
+    font-family: var(--font-display);
+    font-weight: 560;
+    font-size: var(--np);
+    /* keep the display cut at every size so the width stays predictable */
+    font-variation-settings: var(--opsz-display);
+    line-height: 0.82;
+    letter-spacing: -0.045em;
+    text-wrap: nowrap;
+    white-space: nowrap;
+    transform: translateX(-0.035em);
+  }
+  .nameplate__foot {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: max(1.25rem, calc(var(--np) * 0.2)) 0;
+    margin-top: clamp(0.5rem, 1.5vw, 1.25rem);
+    border-top: 3px double var(--color-ink);
+  }
+  .nameplate__tagline {
+    position: relative;
+    justify-self: start;
+    max-width: 34rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.35;
+  }
+  .nameplate__tagline :global(.nameplate__underline) {
+    position: absolute;
+    left: 0;
+    bottom: -0.55rem;
+    width: 60%;
+    height: 0.7rem;
+    color: var(--color-vermilion);
+  }
+  .nameplate__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+  }
+  .nameplate__topics a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: 560 0.9rem/1 var(--font-sans);
+    padding-block: 0.35rem;
+    transition: color 0.2s;
+  }
+  .nameplate__topics a :global(svg) {
+    color: var(--color-vermilion);
+  }
+  .nameplate__topics a:hover {
+    color: var(--color-vermilion);
+  }
+  @media (min-width: 64rem) {
+    .nameplate__foot {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+  }
+  @media (max-width: 40rem) {
+    .nameplate__date {
+      order: 3;
+      width: 100%;
+    }
+  }
+
+  /* ── Lead ── */
+  .lead {
+    margin-top: clamp(3rem, 7vw, 6rem);
+  }
+  .lead__grid {
+    display: grid;
+    gap: 2rem var(--col-gap);
+  }
+  .lead__text {
+    position: relative;
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .lead__title {
+    font-size: var(--step-5);
+    max-width: 14ch;
+  }
+  .lead__cta {
+    margin-top: 0.5rem;
+  }
+  .lead__note {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    order: -1;
+  }
+  .lead__note :global(.lead__arrow) {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .lead__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: center;
+    }
+    .lead__plate {
+      grid-column: 1 / span 7;
+    }
+    .lead__text {
+      grid-column: 8 / -1;
+      padding-top: 4rem;
+    }
+    .lead__note {
+      order: 0;
+      position: absolute;
+      top: -1.5rem;
+      right: 0;
+      max-width: 12rem;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      text-align: right;
+      transform: rotate(-3deg);
+    }
+    .lead__note :global(.lead__arrow) {
+      display: block;
+      flex: none;
+      margin-top: 1.2rem;
+      transform: scaleX(-1) rotate(-12deg);
+      color: var(--color-vermilion);
+    }
+  }
+  @media (min-width: 90rem) {
+    .lead__note {
+      right: -1rem;
+    }
+  }
+
+  /* ── Folio helpers ── */
+  .contents {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .contents__more {
+    margin-top: 1.5rem;
+  }
+
+  /* ── Topic tiles ── */
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--color-rule);
+    border-left: 1px solid var(--color-rule);
+  }
+  .tiles > li {
+    border-right: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  @media (min-width: 40rem) {
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tiles > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .tiles {
+      grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+    }
+    .tiles > li:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+  .tile {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 1.4rem 1.3rem 1.2rem;
+    transition: background 0.3s;
+  }
+  .tile__mark {
+    color: var(--color-vermilion);
+    margin-bottom: 0.6rem;
+  }
+  .tile__name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .tile__summary {
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: var(--color-ink-soft);
+  }
+  .tile__count {
+    padding-top: 0.6rem;
+  }
+  .tile:hover,
+  .tile:focus-visible {
+    background: var(--color-paper-deep);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tile:hover .tile__mark :global(path),
+    .tile:focus-visible .tile__mark :global(path) {
+      animation: redraw 0.8s var(--ease-ink);
+    }
+  }
+  @keyframes redraw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* ── Sunday letter ── */
+  .letter {
+    position: relative;
+    display: grid;
+    gap: 2rem var(--col-gap);
+    padding: clamp(1.75rem, 5vw, 4.5rem);
+    background: var(--color-paper-deep);
+    outline: 1px solid var(--color-ink);
+    outline-offset: -0.6rem;
+  }
+  .letter :global(.letter__postmark) {
+    position: absolute;
+    top: clamp(0.5rem, 2vw, 1.5rem);
+    right: clamp(0.5rem, 2vw, 1.5rem);
+    width: clamp(7.5rem, 16vw, 12rem);
+  }
+  .letter__intro {
+    display: grid;
+    gap: 1rem;
+    max-width: 44rem;
+    padding-right: clamp(6rem, 20vw, 11rem);
+  }
+  .letter__title {
+    font-size: var(--step-4);
+    line-height: 1.02;
+  }
+  .letter__title em {
+    color: var(--color-vermilion);
+  }
+  .letter__anatomy {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+  }
+  .letter__anatomy li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--color-rule);
+    line-height: 1.45;
+  }
+  .letter__anatomy span {
+    font-style: italic;
+    color: var(--color-vermilion);
+  }
+  @media (min-width: 64rem) {
+    .letter {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .letter__intro {
+      grid-column: 1 / span 8;
+      padding-right: 0;
+    }
+    .letter__anatomy {
+      grid-column: 1 / span 5;
+    }
+    .letter__form {
+      grid-column: 7 / -1;
+      align-self: end;
+    }
+  }
+
+  /* ── Podcast band ── */
+  .cast {
+    padding-block: clamp(3.5rem, 8vw, 7rem);
+    background: var(--color-ink) var(--grain);
+    color: var(--color-paper);
+  }
+  .cast__grid {
+    display: grid;
+    gap: 2.5rem var(--col-gap);
+  }
+  .cast__art {
+    max-width: 26rem;
+  }
+  .cast__body {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .cast__body > :global(svg) {
+    margin-block: 0.5rem;
+  }
+  .cast__label {
+    color: var(--color-vermilion-night);
+  }
+  .cast__title {
+    font-size: var(--step-4);
+    max-width: 18ch;
+  }
+  .cast__title .title-link {
+    background-image: linear-gradient(var(--color-vermilion-night), var(--color-vermilion-night));
+  }
+  .cast__guest {
+    font: 500 0.95rem/1.4 var(--font-sans);
+    color: var(--color-mist);
+  }
+  .cast__summary {
+    max-width: 36rem;
+    color: var(--color-paper);
+  }
+  .cast .btn--pencil:hover {
+    background-image: linear-gradient(var(--color-paper), var(--color-paper));
+    color: var(--color-ink);
+    border-color: var(--color-paper);
+  }
+  .cast__older {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    width: 100%;
+    max-width: 40rem;
+  }
+  .cast__older a {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.85rem;
+    border-top: 1px solid rgb(245 239 228 / 0.2);
+    transition: color 0.2s;
+  }
+  .cast__older a:hover {
+    color: var(--color-vermilion-night);
+  }
+  .cast__num,
+  .cast__older-meta {
+    font: 600 0.8rem/1 var(--font-sans);
+    color: var(--color-mist);
+    font-variant-numeric: tabular-nums;
+  }
+  .cast__older-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  @media (min-width: 64rem) {
+    .cast__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .cast__art {
+      grid-column: 1 / span 4;
+    }
+    .cast__body {
+      grid-column: 6 / -1;
+    }
+  }
+
+  /* ── Contributors ── */
+  .people {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 3rem var(--col-gap);
+  }
+  .person {
+    display: grid;
+    gap: 0.55rem;
+    justify-items: start;
+  }
+  .person :global(.bookplate) {
+    margin-bottom: 0.6rem;
+    max-width: 11rem;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .person:hover :global(.bookplate) {
+    transform: rotate(-2.5deg) translateY(-4px);
+  }
+  .person__name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .person__short {
+    color: var(--color-ink-soft);
+    line-height: 1.45;
+  }
+
+  /* ── Membership line ── */
+  .member-line {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .member-line__title {
+    max-width: 30ch;
+    font-size: var(--step-4);
+    font-weight: 360;
+    line-height: 1.05;
+  }
+  .member-line__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .member-line {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import AuthShell from '../components/AuthShell.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+
+const action = site.app.signupAction.trim();
+const plans = (await getCollection('plans')).map((p) => p.data).sort((a, b) => a.order - b.order).filter((p) => !p.contactSales);
+---
+
+<Base title="Create your workspace" description={`Start using ${site.name} free for up to five people. Connect a source and ask your first cited question in minutes.`} bare>
+  <AuthShell variant="slit">
+    <h1 class="headline text-display-s">Turn the <em class="lit">lights on.</em></h1>
+    <p class="mt-3 text-dim">Free for up to five people. No card needed.</p>
+
+    <form class="mt-10 grid gap-5" action={action || undefined} method="post" data-auth-form>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="label" for="su-name">Your name</label>
+          <input class="field" id="su-name" name="name" autocomplete="name" required />
+        </div>
+        <div>
+          <label class="label" for="su-company">Company</label>
+          <input class="field" id="su-company" name="company" autocomplete="organization" />
+        </div>
+      </div>
+      <div>
+        <label class="label" for="su-email">Work email</label>
+        <input class="field" id="su-email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div>
+        <label class="label" for="su-password">Password</label>
+        <input class="field" id="su-password" name="password" type="password" autocomplete="new-password" required minlength="10" aria-describedby="su-pw-hint" />
+        <p id="su-pw-hint" class="mt-2 text-xs text-faint">At least 10 characters.</p>
+      </div>
+      <fieldset>
+        <legend class="label">Plan</legend>
+        <div class="grid gap-2 sm:grid-cols-2">
+          {
+            plans.map((p, i) => (
+              <label class="plan-opt flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-char p-4">
+                <input type="radio" name="plan" value={p.id} checked={i === 0} class="mt-1 accent-[var(--color-beam)]" data-plan />
+                <span>
+                  <span class="block font-semibold">{p.name}</span>
+                  <span class="text-sm text-faint">{p.monthly === 0 ? 'Free' : `${site.payments.symbol}${p.annual} ${p.unit}`}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <input type="hidden" name="billing" value="annual" data-billing />
+      <button type="submit" class="btn btn-lamp mt-2 w-full">Create workspace</button>
+      <p class="text-xs leading-relaxed text-faint">
+        By creating a workspace you agree to the <a href="/terms/" class="link">terms</a> and <a href="/privacy/" class="link">privacy policy</a>.
+      </p>
+      <p class="hidden rounded-xl border border-beam/30 bg-beam/5 p-4 text-sm text-paper" role="status" data-auth-note></p>
+    </form>
+
+    <p class="mt-10 text-sm text-dim">Already have a workspace? <a href="/signin/" class="link">Sign in</a></p>
+  </AuthShell>
+</Base>
+
+<style>
+  .plan-opt:has(input:checked) {
+    border-color: color-mix(in oklab, var(--color-beam) 60%, var(--color-line));
+    background: linear-gradient(180deg, rgba(255, 181, 94, 0.08), rgba(255, 181, 94, 0.02)), var(--color-char);
+  }
+</style>
+
+<script>
+  import { wireAuthForm } from '../lib/auth-form';
+  wireAuthForm();
+  // Pre-select a plan from links like /signup/?plan=lamp&billing=annual
+  const params = new URLSearchParams(location.search);
+  const plan = params.get('plan');
+  const billing = params.get('billing');
+  document.querySelectorAll<HTMLInputElement>('[data-plan]').forEach((r) => (r.checked = r.value === plan || (!plan && r.checked)));
+  const b = document.querySelector<HTMLInputElement>('[data-billing]');
+  if (b && (billing === 'monthly' || billing === 'annual')) b.value = billing;
+</script>

@@ -1,0 +1,114 @@
+---
+// Left-hand contents: every doc chapter, then the API reference as Appendix A.
+import { manual, reference } from '../lib/manual';
+
+interface Props { current: string }
+const { current } = Astro.props;
+const { chapters } = await manual();
+const { groups } = await reference();
+const here = (href: string) => (current === href ? 'page' : undefined);
+---
+
+<nav class="toc-nav" aria-label="Manual contents">
+  <p class="label px-3 text-ink-3">Contents</p>
+  <ol class="mt-4 space-y-6">
+    {chapters.map((ch) => (
+      <li>
+        <p class="chapter"><span class="addr">{ch.number}</span>{ch.label}</p>
+        <ol class="mt-1.5">
+          {ch.items.map((s) => (
+            <li>
+              <a href={s.href} class="entry" aria-current={here(s.href)}>
+                <span class="entry-addr addr">{s.address}</span>
+                <span class="entry-title">{s.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </li>
+    ))}
+    <li>
+      <p class="chapter"><span class="addr">A</span>API reference</p>
+      <ol class="mt-1.5">
+        <li>
+          <a href="/api/" class="entry" aria-current={here('/api/')}>
+            <span class="entry-addr addr">A.0</span>
+            <span class="entry-title">Overview</span>
+          </a>
+        </li>
+        {groups.flatMap((g) => g.items).map((r) => (
+          <li>
+            <a href={r.href} class="entry" aria-current={here(r.href)}>
+              <span class="entry-addr addr">{r.address}</span>
+              <span class="entry-title">
+                <span class="method is-small" data-m={r.entry.data.method}>{r.entry.data.method === 'DELETE' ? 'DEL' : r.entry.data.method}</span>
+                {r.title}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </li>
+  </ol>
+  <ul class="mt-8 flex flex-wrap gap-x-4 gap-y-1 border-t border-rule px-3 pt-4 text-small">
+    <li><a class="aux" href="/a-z/" aria-current={here('/a-z/')}>Index A–Z</a></li>
+    <li><a class="aux" href="/changelog/">Changelog</a></li>
+    <li><a class="aux" href="/status/">Status</a></li>
+  </ul>
+</nav>
+
+<style>
+  .chapter {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .chapter .addr {
+    width: 1.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.3rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--color-ink-2);
+    text-decoration: none;
+    transition: color 120ms, background-color 120ms;
+  }
+  .entry::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 50%;
+    width: 0;
+    height: 1px;
+    background: var(--color-ink-3);
+    transition: width 160ms var(--ease-instrument);
+  }
+  .entry:hover { color: var(--color-ink); }
+  .entry:hover::before { width: 6px; }
+  .entry-addr {
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+    transition: color 120ms;
+  }
+  .entry-title { display: flex; align-items: baseline; gap: 0.45rem; }
+  .entry-title .method { transform: translateY(-1px); }
+  .entry[aria-current='page'] { color: var(--color-ink); font-weight: 560; background: var(--color-sheet); }
+  .entry[aria-current='page'] .entry-addr { color: var(--color-cobalt); }
+  .entry[aria-current='page']::before { width: 10px; height: 2px; margin-top: -0.5px; background: var(--color-cobalt); }
+  .aux { color: var(--color-ink-2); text-decoration: none; }
+  .aux:hover, .aux[aria-current='page'] { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-2); }
+</style>

@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Glyph from '../../components/Glyph.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const items = (await getCollection('integrations')).sort((a, b) => a.data.order - b.data.order);
+const categories = [...new Set(items.map((i) => i.data.category))];
+const title = 'Integrations';
+---
+
+<Base
+  title={title}
+  description={`Connect ${site.name} to your wiki, tickets, chat, code, email, drives, spreadsheets and meetings. Read-only and permission-aware.`}
+  schema={[webPage('CollectionPage', title, '/integrations/'), breadcrumbs([{ label: 'Home', href: '/' }, { label: title, href: '/integrations/' }])]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    title="Every place your team"
+    lit="writes things down."
+    lead={`${items.length} connectors, all read-only, all permission-aware. Anything else can push content in through the API.`}
+  />
+
+  <section class="section-y" aria-label="All integrations" data-filter-root>
+    <div class="shell">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        <button type="button" class="chip" aria-pressed="true" data-filter="">All</button>
+        {categories.map((c) => <button type="button" class="chip" aria-pressed="false" data-filter={c}>{c}</button>)}
+      </div>
+
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          items.map((it) => (
+            <li data-category={it.data.category}>
+              <a href={`/integrations/${it.id}/`} class="torch group flex h-full flex-col p-7">
+                <span class="flex items-start justify-between">
+                  <span class="grid size-12 place-items-center rounded-xl border border-line bg-char text-dim transition-colors group-hover:text-beam">
+                    <Glyph name={it.data.glyph} size={24} />
+                  </span>
+                  {it.data.status === 'Beta' && <span class="readout rounded-full border border-beam/40 px-2.5 py-1 text-beam">Beta</span>}
+                </span>
+                <span class="mt-7 block text-xl font-semibold text-paper">{it.data.name}</span>
+                <span class="readout mt-1.5 block text-faint">{it.data.category}</span>
+                <span class="mt-4 block text-dim">{it.data.summary}</span>
+                <span class="mt-auto flex items-center gap-2 pt-7 text-sm text-faint transition-colors group-hover:text-paper">
+                  Setup in about {it.data.setupMinutes} min <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="sr-only" aria-live="polite" data-filter-status></p>
+    </div>
+  </section>
+
+  <CtaBand title="Missing a" lit="source?" text="Tell us what your team writes in. New connectors are prioritised by how many teams ask, and the API covers the rest today." />
+</Base>
+
+<style>
+  .chip {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    font-size: 0.875rem;
+    color: var(--color-dim);
+    transition: all 160ms var(--ease-lamp);
+  }
+  .chip:hover {
+    color: var(--color-paper);
+    border-color: color-mix(in oklab, var(--color-beam) 40%, var(--color-line));
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-beam);
+    border-color: var(--color-beam);
+    color: var(--color-on-beam);
+    font-weight: 560;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filter-root]');
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-category]')];
+    const status = root.querySelector<HTMLElement>('[data-filter-status]')!;
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter ?? '';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        let shown = 0;
+        items.forEach((li) => {
+          const on = !f || li.dataset.category === f;
+          li.hidden = !on;
+          if (on) shown++;
+        });
+        status.textContent = `${shown} integration${shown === 1 ? '' : 's'} shown`;
+      }),
+    );
+  }
+</script>

@@ -1,0 +1,14 @@
+---
+// The mark is a switchback: a path that zigzags up a slope to a coral summit.
+// It draws in the current text colour, so set `class="text-paper"` on dark grounds.
+import { site } from '../site.config';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<span class:list={['inline-flex items-center gap-2.5', cls]}>
+  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" class="flex-none">
+    <path d="M4.5 27.5 18.5 24 8 18.5 22 14 12.5 9.5 21.5 6.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="25.4" cy="5.6" r="3.6" fill="var(--color-coral)" stroke="currentColor" stroke-width="1.6" />
+  </svg>
+  <span class="font-display text-[1.45rem] leading-none tracking-[-0.01em]">{site.name}</span>
+</span>

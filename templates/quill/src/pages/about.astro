@@ -1,0 +1,213 @@
+---
+/** About the publication: story, standards, staff and colophon. Edit the words directly in this file. */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Bookplate from '../components/Bookplate.astro';
+import Mark from '../components/Mark.astro';
+import { site } from '../site.config';
+import { allPosts, allEpisodes, directory } from '../lib/content';
+import { breadcrumbs } from '../lib/schema';
+
+const posts = await allPosts();
+const episodes = await allEpisodes();
+const dir = await directory();
+
+const standards = [
+  {
+    mark: 'stet' as const,
+    title: 'We keep what works',
+    text: 'Every essay is edited line by line by someone other than its author, and nothing is cut for length alone. If a piece needs 4,000 words, it gets them.',
+  },
+  {
+    mark: 'circle' as const,
+    title: 'We check what we print',
+    text: 'Facts, quotations and figures are checked before publication. When we get something wrong, we correct it at the foot of the essay and say what changed.',
+  },
+  {
+    mark: 'caret' as const,
+    title: 'We say who paid',
+    text: 'Affiliate links and sponsored recommendations are labelled where they appear. Sponsors never see an essay before it is published.',
+  },
+  {
+    mark: 'hash' as const,
+    title: 'We pay writers properly',
+    text: 'Guest essays are paid on acceptance, not publication, at a flat rate that we publish on the contact page. Writers keep their rights.',
+  },
+];
+---
+
+<Base
+  title="About"
+  description={`${site.name} is an independent Sunday review of reading and writing, founded in ${site.founded} and paid for by its readers. Our story, our standards and our staff.`}
+  jsonLd={[breadcrumbs([{ name: 'About', path: '/about/' }])]}
+>
+  <PageHead
+    label="About"
+    title={`A slow review,`}
+    accent="kept by hand."
+    intro={`${site.name} began in ${site.founded} as a letter to forty friends about the books on one editor’s desk. Today it is a weekly essay, a podcast and a membership that pays for all of it — ${posts.length} essays and ${episodes.length} episodes into its current volume.`}
+  />
+
+  <section class="frame folio" aria-labelledby="story-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">§ 01</p>
+      <h2 id="story-title" class="folio__title">The story</h2>
+    </header>
+    <div class="folio__body prose about-story">
+      <p>
+        {site.name} is named after the oldest ink there is: soot, gathered from a lamp and bound with gum. It is cheap, it is stubborn and it
+        does not fade. We liked the idea of a publication with the same qualities.
+      </p>
+      <p>
+        We publish one long essay every Sunday about reading, writing and the economy of words — how sentences are made, how books are paid
+        for, why some punctuation marks start arguments. We publish slowly on purpose. A week is long enough to edit something properly and
+        short enough to stay in the habit.
+      </p>
+      <p>
+        There is no feed, no algorithm and no autoplay. The site is designed to be read the way a good magazine is read: with a pencil in
+        hand. Select any passage in an essay and you can underline it or write in the margin; your marks collect in a <a href="/commonplace/"
+          >commonplace book</a
+        > that lives only in your browser.
+      </p>
+    </div>
+  </section>
+
+  <section class="frame folio folio-gap" aria-labelledby="standards-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">§ 02</p>
+      <h2 id="standards-title" class="folio__title">House rules</h2>
+      <p class="folio__aside">Four promises, each with the proofreader’s mark we use for it.</p>
+    </header>
+    <ul class="folio__body standards" role="list">
+      {
+        standards.map((s, i) => (
+          <li data-reveal style={`--delay:${i * 80}ms`}>
+            <Mark name={s.mark} size="2.4rem" />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="frame folio folio-gap" aria-labelledby="staff-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">§ 03</p>
+      <h2 id="staff-title" class="folio__title">Masthead</h2>
+    </header>
+    <ul class="folio__body staff" role="list">
+      {
+        dir.authors.map((a) => (
+          <li>
+            <a href={`/authors/${a.id}/`}>
+              <Bookplate name={a.data.name} seed={a.id} pattern={a.data.plate} size="sm" />
+              <span class="staff__role label">{a.data.role}</span>
+              <span class="staff__name">{a.data.name}</span>
+              <span class="staff__where">{a.data.location}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="frame folio folio-gap" aria-labelledby="write-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">§ 04</p>
+      <h2 id="write-title" class="folio__title">Write to us</h2>
+    </header>
+    <div class="folio__body about-write">
+      <p class="dek">
+        Pitches, corrections, letters for the Sunday edition, and questions about membership all go to the same inbox, read by a person
+        every Monday.
+      </p>
+      <div class="about-write__actions">
+        <a class="btn btn--solid" href="/contact/">Contact the editors <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="more-link" href={`mailto:${site.email}`}><span>{site.email}</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-story {
+    max-width: var(--measure);
+  }
+  .about-story > p:first-child {
+    font-size: var(--step-2);
+    line-height: 1.45;
+  }
+  .standards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.5rem var(--col-gap);
+  }
+  @media (min-width: 40rem) {
+    .standards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .standards li {
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .standards li :global(svg) {
+    color: var(--color-vermilion);
+  }
+  .standards h3 {
+    font-size: var(--step-3);
+    font-weight: 400;
+  }
+  .standards p {
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+  .staff {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .staff a {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: 1.25rem;
+    row-gap: 0.15rem;
+    align-items: center;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .staff a :global(.bookplate) {
+    grid-row: 1 / span 3;
+  }
+  .staff__name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.05;
+    transition: color 0.2s;
+  }
+  .staff a:hover .staff__name {
+    color: var(--color-vermilion);
+  }
+  .staff__where {
+    font-style: italic;
+    color: var(--color-ink-soft);
+  }
+  .about-write {
+    display: grid;
+    gap: 1.5rem;
+    max-width: var(--measure);
+  }
+  .about-write__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+  }
+</style>

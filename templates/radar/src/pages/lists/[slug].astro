@@ -1,0 +1,313 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ToolGlyph from '../../components/ToolGlyph.astro';
+import SignalMeter from '../../components/SignalMeter.astro';
+import ExternalLink from '../../components/ExternalLink.astro';
+import Avatar from '../../components/Avatar.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { fmtDate, getEditor, getLists, getTools, type Tool } from '../../lib/data';
+import { PRICE_LABEL } from '../../lib/taxonomy';
+
+export const getStaticPaths = (async () => {
+  const lists = await getLists();
+  return lists.map((l) => ({ params: { slug: l.id }, props: { id: l.id } }));
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.props as { id: string };
+const [lists, tools] = await Promise.all([getLists(), getTools()]);
+const list = lists.find((l) => l.id === id)!;
+const { Content: Intro } = await render(list);
+const editor = await getEditor(list.data.editor.id);
+const picks = list.data.picks
+  .map((p) => ({ ...p, t: tools.find((x) => x.id === p.tool.id) }))
+  .filter((p): p is typeof p & { t: Tool } => Boolean(p.t));
+const others = lists.filter((l) => l.id !== id);
+
+const crumbs = [
+  { name: 'Best-of lists', href: '/lists/' },
+  { name: list.data.short, href: `/lists/${id}/` },
+];
+const schema = [
+  {
+    '@type': 'Article',
+    headline: list.data.title,
+    description: list.data.description,
+    dateModified: list.data.updated.toISOString().slice(0, 10),
+    author: { '@type': 'Person', name: editor.data.name },
+    publisher: { '@type': 'Organization', name: site.name },
+    mainEntityOfPage: `${site.url}/lists/${id}/`,
+  },
+  {
+    '@type': 'ItemList',
+    name: list.data.title,
+    itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    numberOfItems: picks.length,
+    itemListElement: picks.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: p.t.data.name,
+      url: `${site.url}${p.t.href}`,
+    })),
+  },
+];
+---
+
+<Base title={list.data.title} description={list.data.description} crumbs={crumbs} schema={schema} type="article" modified={list.data.updated}>
+  <PageHead crumbs={crumbs} kicker={`Best-of list · ${picks.length} picks · updated ${fmtDate(list.data.updated)}`} title={list.data.title}>
+    <div class="byline">
+      <Avatar name={editor.data.name} size={44} />
+      <p class="t-mono">
+        Edited by {editor.data.name}
+        <br /><span class="t-soft">{editor.data.role}</span>
+      </p>
+    </div>
+  </PageHead>
+
+  <div class="wrap ruled list-top">
+    <div class="prose-field">
+      <Intro />
+    </div>
+    <aside class="criteria" aria-labelledby="criteria-title">
+      <p class="t-mono" id="criteria-title">How we picked</p>
+      <p class="aud">For {list.data.audience.toLowerCase()}.</p>
+      <ol>
+        {list.data.criteria.map((c, i) => (
+          <li>
+            <span class="t-mono">{String(i + 1).padStart(2, '0')}</span>
+            {c}
+          </li>
+        ))}
+      </ol>
+    </aside>
+  </div>
+
+  <section class="wrap picks" aria-label="The picks">
+    <ol>
+      {picks.map((p, i) => (
+        <li class="pick" id={p.t.id}>
+          <div class="pick-num t-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</div>
+          <div class="pick-body">
+            <p class="pick-award t-mono"><span class="mark">{p.award}</span></p>
+            <div class="pick-id">
+              <ToolGlyph mark={p.t.data.mark} tone={p.t.data.tone} name={p.t.data.name} size={56} />
+              <div>
+                <h2 class="t-h2 pick-name">
+                  <a href={p.t.href}>{p.t.data.name}</a>
+                </h2>
+                <p class="t-soft">{p.t.data.tagline}</p>
+              </div>
+            </div>
+            <p class="pick-why">{p.why}</p>
+            <div class="pick-actions">
+              <ExternalLink class="btn btn-sm" href={p.t.outUrl} sponsored={p.t.isAffiliate}>
+                Visit {p.t.data.name} <span class="arrow arrow-ne" aria-hidden="true">↗</span>
+              </ExternalLink>
+              <a class="btn btn-ghost btn-sm" href={p.t.href}>Full review</a>
+            </div>
+            {p.t.isAffiliate && <p class="t-mono aff">{site.affiliateNote}</p>}
+          </div>
+          <aside class="pick-side" aria-label={`${p.t.data.name} at a glance`}>
+            <SignalMeter signal={p.t.signal} size="lg" />
+            <dl>
+              <div><dt class="t-mono">Price band</dt><dd>{PRICE_LABEL[p.t.data.pricing]}</dd></div>
+              <div><dt class="t-mono">Pricing</dt><dd>{p.t.data.priceLine}</dd></div>
+              <div><dt class="t-mono">Sector</dt><dd>{p.t.category.data.name}</dd></div>
+            </dl>
+          </aside>
+        </li>
+      ))}
+    </ol>
+    <AdSlot name="article" class="list-ad" />
+  </section>
+
+  {others.length > 0 && (
+    <section class="wrap more" aria-labelledby="more-title">
+      <h2 class="t-h3" id="more-title">More lists</h2>
+      <ul>
+        {others.map((l) => (
+          <li class="lock row-hover">
+            <a class="stretch" href={`/lists/${l.id}/`}>{l.data.title}</a>
+            <span class="t-mono t-soft">{fmtDate(l.data.updated)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .byline p {
+    font-size: 0.62rem;
+    line-height: 1.7;
+  }
+  .list-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .list-top {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--gutter);
+      align-items: start;
+    }
+  }
+  .criteria {
+    padding: 1.4rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .criteria > .t-mono {
+    color: var(--color-signal);
+  }
+  .aud {
+    margin-top: 0.75rem;
+    font-stretch: 108%;
+    font-weight: 650;
+    font-size: var(--step-1);
+  }
+  .criteria ol {
+    margin-top: 1rem;
+  }
+  .criteria li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.5rem;
+    padding-block: 0.65rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .criteria li .t-mono {
+    color: var(--color-signal);
+    padding-top: 0.15rem;
+  }
+
+  .picks {
+    margin-top: var(--section);
+  }
+  .pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-top: 2px solid var(--color-ink);
+  }
+  @media (min-width: 52rem) {
+    .pick {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      gap: var(--gutter);
+    }
+    .pick-side {
+      grid-column: 2;
+    }
+  }
+  @media (min-width: 72rem) {
+    .pick {
+      grid-template-columns: 9rem minmax(0, 1fr) 17rem;
+    }
+    .pick-side {
+      grid-column: 3;
+    }
+  }
+  .pick-side {
+    align-self: start;
+    padding: 1.1rem 1.2rem;
+    border: 1.5px solid var(--color-ink);
+    background: color-mix(in srgb, var(--color-paper) 60%, white);
+  }
+  .pick-side dl {
+    margin-top: 1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .pick-side dl div {
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pick-side dt {
+    font-size: 0.56rem;
+    color: var(--color-ink-soft);
+  }
+  .pick-side dd {
+    margin-top: 0.15rem;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .pick-num {
+    font-size: clamp(3rem, 2rem + 4vw, 6rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+  }
+  .pick-body {
+    max-width: 46rem;
+  }
+  .pick-award {
+    font-size: 0.66rem;
+  }
+  .pick-id {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin-top: 1.1rem;
+  }
+  .pick-name {
+    font-size: var(--step-3);
+  }
+  .pick-name a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--color-signal);
+  }
+  .pick-why {
+    margin-top: 1.25rem;
+    font-size: var(--step-1);
+    line-height: 1.6;
+  }
+  .pick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .aff {
+    margin-top: 0.75rem;
+    font-size: 0.56rem;
+    color: var(--color-ink-soft);
+  }
+  .list-ad {
+    margin-top: 2rem;
+  }
+  .more {
+    margin-top: var(--section);
+  }
+  .more ul {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+  .more li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 620;
+    font-stretch: 106%;
+    font-size: var(--step-1);
+  }
+  .more .t-mono {
+    font-size: 0.6rem;
+    flex: none;
+  }
+</style>

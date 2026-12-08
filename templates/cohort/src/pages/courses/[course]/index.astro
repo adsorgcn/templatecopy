@@ -1,0 +1,402 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Eyebrow from '../../../components/Eyebrow.astro';
+import GradeGlyph from '../../../components/GradeGlyph.astro';
+import RouteProfile from '../../../components/RouteProfile.astro';
+import Curriculum from '../../../components/Curriculum.astro';
+import PacePlanner from '../../../components/PacePlanner.astro';
+import TeacherPeak from '../../../components/TeacherPeak.astro';
+import TrailLog from '../../../components/TrailLog.astro';
+import FaqList from '../../../components/FaqList.astro';
+import PathStops from '../../../components/PathStops.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { site } from '../../../site.config';
+import {
+  allCourses, allPaths, chapterMinutes, totalMinutes, lessonCount, hoursPerWeek, totalHours,
+  seats, upcoming, checkoutFor, levelInfo, previewLessons,
+} from '../../../lib/courses';
+import { money, longDate, shortDate, duration, pad2, isoDate } from '../../../lib/format';
+import { ext } from '../../../lib/links';
+import { graph, breadcrumbs, abs } from '../../../lib/schema';
+import { getCollection } from 'astro:content';
+
+export const getStaticPaths = (async () => {
+  const courses = await allCourses();
+  return courses.map((course) => ({ params: { course: course.id }, props: { course } }));
+}) satisfies GetStaticPaths;
+
+const { course } = Astro.props;
+const c = course.data;
+const teacher = await getEntry(c.teacher);
+const { Content } = await render(course);
+const minutes = chapterMinutes(course);
+const dates = upcoming(course);
+const next = dates[0];
+const total = seats(course);
+const checkout = checkoutFor(c.checkout);
+const allC = await allCourses();
+const paths = (await allPaths()).filter((p) => p.data.courses.some((r) => r.id === course.id));
+const previews = previewLessons(course);
+const hasStories = (await getCollection('testimonials')).some((t) => t.data.course.id === course.id);
+const url = `/courses/${course.id}/`;
+
+const jsonLd = graph(
+  breadcrumbs([{ name: 'Courses', path: '/courses/' }, { name: c.title, path: url }]),
+  {
+    '@type': 'Course',
+    '@id': abs(url) + '#course',
+    name: c.title,
+    description: c.summary,
+    url: abs(url),
+    provider: { '@type': 'EducationalOrganization', name: site.name, url: abs('/') },
+    educationalLevel: levelInfo[c.level].label,
+    teaches: c.outcomes,
+    timeRequired: `PT${totalHours(course)}H`,
+    syllabusSections: c.chapters.map((ch, i) => ({
+      '@type': 'Syllabus',
+      name: `Chapter ${i + 1}: ${ch.title}`,
+      description: ch.summary,
+      timeRequired: `PT${minutes[i]}M`,
+    })),
+    offers: {
+      '@type': 'Offer',
+      category: 'Paid',
+      price: c.price,
+      priceCurrency: site.currency,
+      url: abs(url),
+      availability: next && next.seatsLeft > 0 ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+    },
+    hasCourseInstance: dates.map((d) => ({
+      '@type': 'CourseInstance',
+      courseMode: 'Online',
+      startDate: isoDate(d.start),
+      courseWorkload: `PT${hoursPerWeek(course)}H`,
+      courseSchedule: { '@type': 'Schedule', repeatFrequency: 'P1W', duration: `PT${hoursPerWeek(course)}H`, startDate: isoDate(d.start), endDate: isoDate(new Date(d.start.getTime() + c.weeks * 7 * 864e5)) },
+      instructor: teacher ? [{ '@type': 'Person', name: teacher.data.name, url: abs(`/teachers/${teacher.id}/`) }] : undefined,
+    })),
+  },
+);
+const facts = [
+  { k: 'Length', v: `${c.weeks} weeks` },
+  { k: 'Weekly', v: `~${hoursPerWeek(course)} hours` },
+  { k: 'Lessons', v: `${lessonCount(course)} · ${duration(totalMinutes(course))}` },
+  { k: 'Cohort', v: `${total} people max` },
+];
+const taken = next ? total - next.seatsLeft : 0;
+---
+<Base title={c.title} description={c.summary} jsonLd={jsonLd}>
+  <!-- Course header -->
+  <section class="relative">
+    <div class="wrap grid-12 gap-y-12 pt-10 pb-16 md:pt-14 md:pb-20">
+      <div class="col-span-12 lg:col-span-7">
+        <Breadcrumbs items={[{ name: 'Courses', path: '/courses/' }, { name: c.title }]} />
+        <div class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-moss md:mt-14">
+          <Eyebrow>{c.track}</Eyebrow>
+          <GradeGlyph level={c.level} class="label" />
+        </div>
+        <h1 class="mt-5 text-h1">{c.title}</h1>
+        <p class="mt-6 max-w-[40rem] text-lead text-moss">{c.summary}</p>
+        <dl class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border rule bg-line sm:grid-cols-4">
+          {facts.map((f) => (
+            <div class="bg-paper p-4">
+              <dt class="label text-moss">{f.k}</dt>
+              <dd class="mt-1.5 font-semibold tabular">{f.v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="mt-5 flex items-start gap-3 text-small text-moss">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" class="mt-0.5 flex-none"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+          {c.schedule}
+        </p>
+      </div>
+
+      <aside id="enroll" class="col-span-12 lg:col-span-5 lg:col-start-8 lg:pt-24" aria-label="Enrol">
+        <div class="enroll on-forest rounded-[6px] bg-forest p-6 text-paper sm:p-8" data-enroll>
+          <p class="label text-mist">{next ? 'Next cohort departs' : 'Next cohort'}</p>
+          <p class="mt-2 font-display text-[clamp(1.75rem,1.4rem+1.2vw,2.375rem)] leading-tight">{next ? longDate(next.start) : 'Dates coming soon'}</p>
+          {next && (
+            <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span class="seat-dots" aria-hidden="true">
+                {Array.from({ length: total }, (_, i) => <i class:list={[i < taken && 'taken']}></i>)}
+              </span>
+              <span class="text-small text-mist tabular">{next.seatsLeft} of {total} seats left</span>
+            </div>
+          )}
+          <div class="mt-8 flex items-end justify-between gap-4 border-t border-line-light pt-6">
+            <div>
+              <p class="label text-mist">Price</p>
+              <p class="mt-1 font-display text-[clamp(2.5rem,2rem+1.6vw,3.25rem)] leading-none tabular">{money(c.price)}</p>
+            </div>
+            <p class="max-w-[11rem] text-right text-small text-mist">One payment, or three monthly instalments</p>
+          </div>
+          {next ? (
+            <a href={checkout} class="btn btn-coral mt-6 w-full" {...ext(checkout)}>
+              Enrol for {shortDate(next.start)}<span class="trail" aria-hidden="true"></span>
+            </a>
+          ) : (
+            <a href={`mailto:${site.email}?subject=${encodeURIComponent(`Waitlist: ${c.title}`)}`} class="btn btn-coral mt-6 w-full">Join the waitlist<span class="trail" aria-hidden="true"></span></a>
+          )}
+          <p class="mt-3 text-center text-[0.8125rem] text-mist">{site.payments.note}</p>
+          {dates.length > 1 && (
+            <p class="mt-6 border-t border-line-light pt-5 text-small text-mist">
+              Later {dates.length > 2 ? 'dates' : 'date'}: {dates.slice(1).map((d) => `${longDate(d.start)} (${d.seatsLeft} seats)`).join(', ')}. Choose at checkout.
+            </p>
+          )}
+          <p class="mt-4 text-small">
+            <a href="/pricing/" class="trail-link text-paper">Included in the Season Pass</a>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Route -->
+  <section class="border-t rule" aria-labelledby="route-title">
+    <div class="wrap pt-14 pb-16 md:pt-20 md:pb-24">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="route-title" class="label text-moss">The route · {c.chapters.length} chapters · {duration(totalMinutes(course))} of lessons</h2>
+        <p class="label text-moss">Trailhead → Demo day</p>
+      </div>
+      <RouteProfile variant="wide" minutes={minutes} seed={course.id} titles={c.chapters.map((ch) => ch.title)} linked class="mt-10 md:mt-14" />
+      <ol class="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        {c.chapters.map((ch, i) => (
+          <li class="flex items-baseline gap-3 text-small">
+            <span class="label tabular text-moss">{pad2(i + 1)}</span>
+            <span>{ch.title}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- About + outcomes -->
+  <section class="section-y bg-paper-deep" aria-labelledby="why">
+    <div class="wrap grid-12 gap-y-14">
+      <div class="col-span-12 lg:col-span-6">
+        <Eyebrow num="01">Why this course</Eyebrow>
+        <h2 id="why" class="mt-5 text-h2">What changes in {c.weeks} weeks</h2>
+        <div class="prose prose-trail mt-8"><Content /></div>
+      </div>
+      <div class="col-span-12 lg:col-span-5 lg:col-start-8">
+        <h3 class="label text-moss lg:mt-24">By demo day you will be able to</h3>
+        <ol class="mt-6 border-t rule">
+          {c.outcomes.map((o, i) => (
+            <li class="flex gap-5 border-b rule py-5">
+              <span class="font-display text-[1.5rem] leading-none text-moss tabular">{pad2(i + 1)}</span>
+              <span class="font-medium leading-snug">{o}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Curriculum -->
+  <section class="section-y" aria-labelledby="curriculum">
+    <div class="wrap grid-12 gap-y-10">
+      <div class="col-span-12 lg:col-span-4">
+        <div class="lg:sticky lg:top-28">
+          <Eyebrow num="02">Curriculum</Eyebrow>
+          <h2 id="curriculum" class="mt-5 text-h2">Chapter by chapter</h2>
+          <p class="mt-5 max-w-[22rem] text-moss">Open a chapter and its leg lights up on the route above. Lessons marked free can be read now, without signing up.</p>
+          {previews.length > 0 && (
+            <a href={`/courses/${previews[0].preview}/`} class="btn btn-ghost btn-sm mt-8">Read a free lesson<span class="trail" aria-hidden="true"></span></a>
+          )}
+        </div>
+      </div>
+      <div class="col-span-12 lg:col-span-8">
+        <Curriculum course={course} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Pace -->
+  <section class="section-y bg-paper-deep" aria-labelledby="pace">
+    <div class="wrap">
+      <Eyebrow num="03">Your pace</Eyebrow>
+      <h2 id="pace" class="mt-5 max-w-[20ch] text-h2">How many hours a week can you give it?</h2>
+      <PacePlanner course={course} class="mt-12 md:mt-16" />
+    </div>
+  </section>
+
+  <!-- Who for -->
+  <section class="section-y" aria-labelledby="who">
+    <div class="wrap">
+      <Eyebrow num="04">Who it is for</Eyebrow>
+      <h2 id="who" class="mt-5 text-h2">Is this your route?</h2>
+      <div class="mt-12 grid gap-5 md:grid-cols-2">
+        <div class="rounded-[6px] p-7 sm:p-9" style="box-shadow: inset 0 0 0 1.5px var(--color-forest)">
+          <h3 class="font-display text-h3">A good fit if you are</h3>
+          <ul class="mt-6 space-y-4">
+            {c.audience.map((a) => <li class="flex gap-3"><span class="blaze mt-[0.35rem]" aria-hidden="true"></span><span>{a}</span></li>)}
+          </ul>
+        </div>
+        {c.notFor.length > 0 && (
+          <div class="rounded-[6px] p-7 sm:p-9" style="box-shadow: inset 0 0 0 1px var(--color-line-strong)">
+            <h3 class="font-display text-h3">Probably not for you if you are</h3>
+            <ul class="mt-6 space-y-4 text-moss">
+              {c.notFor.map((a) => (
+                <li class="flex gap-3">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" class="mt-1.5 flex-none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                  <span>{a}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Pack list -->
+  {c.kit.length > 0 && (
+    <section class="section-y border-t rule" aria-labelledby="kit">
+      <div class="wrap grid-12 gap-y-10">
+        <div class="col-span-12 lg:col-span-4">
+          <Eyebrow num="05">Pack list</Eyebrow>
+          <h2 id="kit" class="mt-5 text-h2">Bring this</h2>
+          <p class="mt-5 max-w-[22rem] text-moss">Everything is cheap or free. Nothing is required on day one except the will to ship.</p>
+        </div>
+        <ul class="col-span-12 border-t rule lg:col-span-8">
+          {c.kit.map((k, i) => (
+            <li class="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b rule py-6 sm:grid-cols-[3rem_1fr_auto]">
+              <span class="label pt-1 text-moss tabular">{pad2(i + 1)}</span>
+              <div>
+                <p class="font-semibold">{k.name}</p>
+                <p class="mt-1 text-small text-moss">{k.note}</p>
+              </div>
+              {k.href && (
+                <a href={k.href} class="trail-link col-start-2 mt-3 self-center text-small font-semibold sm:col-start-3 sm:mt-0" {...ext(k.href, k.sponsored)}>
+                  {k.sponsored ? 'Get the student offer' : 'Open'}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+        {c.kit.some((k) => k.sponsored) && <p class="col-span-12 text-[0.8125rem] text-moss lg:col-span-8 lg:col-start-5">{site.affiliateNote}</p>}
+      </div>
+    </section>
+  )}
+
+  <!-- Teacher -->
+  {teacher && (
+    <section class="section-y bg-paper-deep" aria-labelledby="teacher">
+      <div class="wrap grid-12 items-center gap-y-10">
+        <div class="peak-host col-span-12 sm:col-span-6 lg:col-span-4">
+          <TeacherPeak seed={teacher.id} tone="paper" class="aspect-square rounded-[6px] shadow-[inset_0_0_0_1px_var(--color-line)]" />
+        </div>
+        <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+          <Eyebrow num="06">Your guide</Eyebrow>
+          <h2 id="teacher" class="mt-5 text-h2">{teacher.data.name}</h2>
+          <p class="mt-2 font-semibold">{teacher.data.role} · <span class="font-normal text-moss">{teacher.data.location}</span></p>
+          <p class="mt-6 max-w-[38rem] text-lead">{teacher.data.short}</p>
+          <a href={`/teachers/${teacher.id}/`} class="trail-link mt-8 inline-block font-semibold">More about {teacher.data.name.split(' ')[0]}</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Stories -->
+  {hasStories && (
+    <section class="section-y" aria-labelledby="stories">
+      <div class="wrap">
+        <Eyebrow num="07">Trail log</Eyebrow>
+        <h2 id="stories" class="mt-5 text-h2">From earlier cohorts</h2>
+        <div class="mt-12"><TrailLog course={course.id} limit={3} /></div>
+      </div>
+    </section>
+  )}
+
+  <!-- Paths -->
+  {paths.length > 0 && (
+    <section class="section-y border-t rule" aria-labelledby="in-paths">
+      <div class="wrap">
+        <Eyebrow num="08">Part of a longer route</Eyebrow>
+        <h2 id="in-paths" class="mt-5 text-h2">Take it as part of a path</h2>
+        <ul class="mt-12 border-t rule">
+          {paths.map((p) => (
+            <li class="stretch grid-12 gap-y-6 border-b rule py-10">
+              <div class="col-span-12 lg:col-span-4">
+                <h3 class="font-display text-h3"><a href={`/paths/${p.id}/`} class="stretch-link no-underline">{p.data.title}</a></h3>
+                <p class="mt-2 text-small text-moss">{money(p.data.price)} for all {p.data.courses.length} courses</p>
+              </div>
+              <div class="col-span-12 lg:col-span-8">
+                <PathStops courses={p.data.courses.map((r) => allC.find((x) => x.id === r.id)!).filter(Boolean)} outcome={p.data.outcome} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  <section class="section-y bg-paper-deep" aria-labelledby="faq">
+    <div class="wrap grid-12 gap-y-10">
+      <div class="col-span-12 lg:col-span-4">
+        <Eyebrow num="09">Questions</Eyebrow>
+        <h2 id="faq" class="mt-5 text-h2">Common questions</h2>
+      </div>
+      <div class="col-span-12 lg:col-span-7 lg:col-start-6"><FaqList show="course" /></div>
+    </div>
+  </section>
+
+  <CtaBand
+    title={next ? `Departing ${longDate(next.start)}` : 'New dates soon'}
+    text={next ? `${next.seatsLeft} of ${total} seats left in the next ${c.title} cohort.` : `Join the waitlist and we will write when the next ${c.title} cohort opens.`}
+    href={next ? checkout : `mailto:${site.email}`}
+    label={next ? `Enrol · ${money(c.price)}` : 'Join the waitlist'}
+    secondary={{ href: '/courses/', label: 'Compare courses' }}
+  />
+
+  <!-- Small enrol bar once the main card has scrolled away -->
+  <div class="enroll-bar on-forest" data-enroll-bar aria-hidden="true">
+    <div class="wrap flex items-center justify-between gap-4 py-3">
+      <p class="min-w-0 truncate text-small text-paper">
+        <span class="font-semibold">{c.title}</span>
+        {next && <span class="hidden text-mist sm:inline"> · starts {shortDate(next.start)} · {next.seatsLeft} seats left</span>}
+      </p>
+      <a href="#enroll" class="btn btn-coral btn-sm flex-none" tabindex="-1">{money(c.price)} · Enrol</a>
+    </div>
+  </div>
+</Base>
+
+<style is:global>
+  .enroll { box-shadow: var(--shadow-lift); }
+  .enroll .seat-dots { display: flex; flex-wrap: wrap; gap: 4px; max-width: 14rem; }
+  .enroll .seat-dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-mist); }
+  .enroll .seat-dots i.taken { background: var(--color-mist); opacity: 0.55; box-shadow: none; }
+  .enroll-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: rgb(29 58 46 / 0.96);
+    backdrop-filter: blur(8px);
+    transform: translateY(110%);
+    transition: transform 0.45s var(--ease-trail);
+  }
+  .enroll-bar[data-show] { transform: none; }
+</style>
+
+<script>
+  const card = document.querySelector('[data-enroll]');
+  const bar = document.querySelector<HTMLElement>('[data-enroll-bar]');
+  const footer = document.querySelector('footer');
+  if (card && bar && 'IntersectionObserver' in window) {
+    let cardVisible = true;
+    let footerVisible = false;
+    const sync = () => {
+      const show = !cardVisible && !footerVisible;
+      bar.toggleAttribute('data-show', show);
+      bar.setAttribute('aria-hidden', String(!show));
+      bar.querySelector('a')?.setAttribute('tabindex', show ? '0' : '-1');
+    };
+    new IntersectionObserver(([e]) => { cardVisible = e.isIntersecting || e.boundingClientRect.top > 0; sync(); }).observe(card);
+    if (footer) new IntersectionObserver(([e]) => { footerVisible = e.isIntersecting; sync(); }).observe(footer);
+  }
+</script>

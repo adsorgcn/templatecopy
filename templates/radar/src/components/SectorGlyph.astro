@@ -1,0 +1,14 @@
+---
+/** Tiny compass with the category's 45° sector filled. */
+interface Props {
+  order: number;
+}
+import { wedgePath } from '../lib/scope';
+const { order } = Astro.props;
+const d = wedgePath(order * 45, order * 45 + 45, 0, 9);
+---
+
+<svg viewBox="-10 -10 20 20" aria-hidden="true" class="sector-glyph">
+  <circle r="9" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"></circle>
+  <path d={d} fill="currentColor"></path>
+</svg>

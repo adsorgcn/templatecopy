@@ -1,0 +1,75 @@
+---
+/**
+ * Header block for inner pages: breadcrumbs, a mono kicker, the H1 and an intro.
+ * Breadcrumbs are also emitted as JSON-LD by the Seo component.
+ */
+import type { Crumb } from './Seo.astro';
+
+interface Props {
+  crumbs: Crumb[];
+  kicker?: string;
+  title: string;
+  lede?: string;
+  wide?: boolean;
+}
+const { crumbs, kicker, title, lede, wide = false } = Astro.props;
+---
+
+<div class="page-head wrap">
+  <nav aria-label="Breadcrumb" class="crumbs t-mono">
+    <ol>
+      <li><a href="/">Home</a></li>
+      {crumbs.map((c, i) => (
+        <li>
+          {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <div class:list={['ph-body', { 'ph-wide': wide }]}>
+    {kicker && <p class="t-mono ph-kicker">{kicker}</p>}
+    <h1 class="t-h1 ph-title">{title}</h1>
+    {lede && <p class="t-lede ph-lede">{lede}</p>}
+    <slot />
+  </div>
+</div>
+
+<style>
+  .page-head {
+    padding-top: clamp(1.75rem, 4vw, 3rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.64rem;
+    color: var(--color-ink-soft);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    opacity: 0.5;
+  }
+  .crumbs a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+  .crumbs [aria-current] {
+    color: var(--color-ink);
+  }
+  .ph-body {
+    margin-top: clamp(2rem, 5vw, 4rem);
+    max-width: 58rem;
+  }
+  .ph-wide {
+    max-width: none;
+  }
+  .ph-kicker {
+    margin-bottom: 1.1rem;
+  }
+  .ph-lede {
+    margin-top: 1.4rem;
+    color: var(--color-ink-soft);
+  }
+</style>

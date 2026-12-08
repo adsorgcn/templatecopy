@@ -1,0 +1,85 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Beam from '../../components/Beam.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Kinds from '../../components/Kinds.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const entries = (await getCollection('changelog')).sort((a, b) => +b.data.date - +a.data.date);
+  return entries.map((note, i) => ({
+    params: { slug: note.id },
+    props: { entry: note, newer: entries[i - 1], older: entries[i + 1] },
+  }));
+};
+
+const { entry: note, newer, older } = Astro.props;
+const { Content } = await render(note);
+const entry = note;
+const path = `/changelog/${entry.id}/`;
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Changelog', href: '/changelog/' },
+  { label: `v${entry.data.version}`, href: path },
+];
+---
+
+<Base
+  title={`${entry.data.title} (v${entry.data.version})`}
+  description={entry.data.summary}
+  type="article"
+  published={entry.data.date}
+  schema={[
+    article({ type: 'Article', title: entry.data.title, description: entry.data.summary, path, date: entry.data.date }),
+    breadcrumbs(crumbs),
+  ]}
+>
+  <article>
+    <header class="relative overflow-hidden border-b border-line">
+      <Beam x="76%" y="-16%" angle={205} spread={34} strength={0.8} />
+      <div class="shell relative pb-14 pt-12 md:pb-20 md:pt-16">
+        <Breadcrumbs items={[crumbs[0], crumbs[1], { label: `v${entry.data.version}` }]} />
+        <p class="readout mt-14 flex flex-wrap items-center gap-3 text-faint">
+          <span class="text-beam">Version {entry.data.version}</span>
+          <span class="h-px w-5 bg-line" aria-hidden="true"></span>
+          <time datetime={isoDate(entry.data.date)}>{shortDate(entry.data.date)}</time>
+        </p>
+        <h1 class="headline mt-5 max-w-[20ch] text-display-m">{entry.data.title}</h1>
+        <p class="mt-6 max-w-[58ch] text-lg text-dim md:text-xl">{entry.data.summary}</p>
+        <div class="mt-7"><Kinds kinds={entry.data.kinds} /></div>
+      </div>
+    </header>
+
+    <div class="shell section-y">
+      <div class="prose-lit">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <nav aria-label="More releases" class="shell grid gap-4 pb-[var(--section)] md:grid-cols-2">
+    {
+      older ? (
+        <a href={`/changelog/${older.id}/`} class="torch block p-7">
+          <span class="readout text-faint">← Older · v{older.data.version}</span>
+          <span class="mt-3 block text-lg font-semibold">{older.data.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      newer && (
+        <a href={`/changelog/${newer.id}/`} class="torch block p-7 text-right">
+          <span class="readout text-faint">Newer · v{newer.data.version} →</span>
+          <span class="mt-3 block text-lg font-semibold">{newer.data.title}</span>
+        </a>
+      )
+    }
+  </nav>
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,291 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import { site } from '../site.config';
+
+const { stats, placements } = site.advertise;
+
+const rules = [
+  'A higher signal score, or any change to one',
+  'A place inside a best-of ranking',
+  'A review before the thirty-day test is finished',
+  'The removal of a criticism',
+  "Our readers' e-mail addresses",
+];
+
+const title = 'Advertise to people who buy AI tools';
+const description = `Sponsored placements on ${site.name}: pinned directory slots, newsletter features and best-of list partnerships, all clearly labelled and never tied to a score.`;
+const crumbs = [{ name: 'Advertise', href: '/advertise/' }];
+const schema = [
+  {
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `${site.url}/advertise/`,
+  },
+];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker="Sponsorship desk"
+    title="Reach readers who are about to choose a tool"
+    lede="People arrive on a tool page with a job to do and a budget in mind. Sponsorship puts your listed tool in front of them — clearly labelled, and kept well away from the scores."
+  />
+
+  <section class="wrap" aria-label="Audience">
+    <dl class="stats">
+      {stats.map((s) => (
+        <div>
+          <dd class="t-num">{s.value}</dd>
+          <dt class="t-mono">{s.label}</dt>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="wrap section" aria-labelledby="placements-title">
+    <h2 class="t-h2" id="placements-title">Three placements</h2>
+    <ul class="placements">
+      {placements.map((p) => (
+        <li class="placement lock">
+          <div class="diagram" aria-hidden="true">
+            {p.id === 'directory' && (
+              <svg viewBox="0 0 240 150">
+                <rect x="1" y="1" width="238" height="148" class="frame" />
+                <rect x="14" y="16" width="212" height="24" class="hot" />
+                <rect x="14" y="16" width="8" height="24" class="hatch-fill" />
+                <rect x="30" y="24" width="70" height="8" class="ink" />
+                {[52, 76, 100, 124].map((y) => (
+                  <g>
+                    <rect x="14" y={y} width="16" height="16" class="line-fill" />
+                    <rect x="38" y={y + 4} width={60 + (y % 30)} height="7" class="line-fill" />
+                  </g>
+                ))}
+              </svg>
+            )}
+            {p.id === 'newsletter' && (
+              <svg viewBox="0 0 240 150">
+                <rect x="1" y="1" width="238" height="148" class="frame" />
+                <rect x="60" y="12" width="120" height="10" class="ink" />
+                <rect x="40" y="32" width="160" height="6" class="line-fill" />
+                <rect x="40" y="44" width="140" height="6" class="line-fill" />
+                <rect x="40" y="62" width="160" height="38" class="hot" />
+                <rect x="50" y="72" width="80" height="7" class="ink" />
+                <rect x="50" y="85" width="120" height="5" class="ink-soft" />
+                <rect x="40" y="112" width="160" height="6" class="line-fill" />
+                <rect x="40" y="124" width="110" height="6" class="line-fill" />
+              </svg>
+            )}
+            {p.id === 'list' && (
+              <svg viewBox="0 0 240 150">
+                <rect x="1" y="1" width="238" height="148" class="frame" />
+                <rect x="14" y="14" width="120" height="12" class="ink" />
+                {[36, 58, 80].map((y, i) => (
+                  <g>
+                    <text x="14" y={y + 12} class="num">{`0${i + 1}`}</text>
+                    <rect x="38" y={y} width="150" height="7" class="line-fill" />
+                    <rect x="38" y={y + 11} width="100" height="5" class="line-fill" />
+                  </g>
+                ))}
+                <rect x="14" y="108" width="212" height="30" class="hot" />
+                <rect x="24" y="118" width="70" height="8" class="ink" />
+              </svg>
+            )}
+          </div>
+          <div class="pl-body">
+            <h3 class="t-h3">{p.name}</h3>
+            <p class="pl-price">
+              <span class="t-num">{p.price}</span>
+              <span class="t-mono t-soft">{p.unit}</span>
+            </p>
+            <p class="t-soft pl-detail">{p.detail}</p>
+            {p.payUrl ? (
+              <ExternalLink class="btn btn-sm above" href={p.payUrl}>
+                Book this slot <span class="arrow arrow-ne" aria-hidden="true">↗</span>
+              </ExternalLink>
+            ) : (
+              <a class="btn btn-sm above" href="/contact/">Ask about dates</a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap never-wrap" aria-labelledby="never-title">
+    <div class="never on-ink">
+      <div>
+        <p class="t-mono never-k">The line we hold</p>
+        <h2 class="t-h2" id="never-title">What no budget can buy</h2>
+        <p class="t-soft never-p">
+          Sponsors get attention, not opinions. Readers trust the scores because they cannot be bought, and that trust is
+          what you are paying to stand next to.
+        </p>
+      </div>
+      <ul class="never-list">
+        {rules.map((r) => (
+          <li>
+            <span aria-hidden="true">×</span>
+            {r}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="cta-title">
+    <div class="cta">
+      <h2 class="t-h3" id="cta-title">Planning something bigger?</h2>
+      <p class="t-soft">
+        Multi-month bookings, launches and questions about audience go to <a class="link-u" href={`mailto:${site.email}`}>{site.email}</a>. We
+        answer within two working days. Only tools already listed on {site.name} can sponsor.
+      </p>
+      <a class="link-arrow" href="/blog/how-sweepline-makes-money/">Read our money policy in full <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    border-top: 2px solid var(--color-ink);
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.6rem;
+    justify-content: flex-end;
+    padding: 1.25rem 1rem 1.25rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .stats dd {
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .stats dt {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  .placements {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--gutter);
+    margin-top: 2rem;
+  }
+  .placement {
+    display: flex;
+    flex-direction: column;
+    border: 1.5px solid var(--color-ink);
+  }
+  .diagram {
+    padding: 1.25rem;
+    border-bottom: 1.5px solid var(--color-ink);
+    background: var(--color-paper-deep);
+  }
+  .diagram svg {
+    width: 100%;
+    height: auto;
+  }
+  .frame {
+    fill: var(--color-paper);
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+  .hot {
+    fill: var(--color-signal);
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+  .ink {
+    fill: var(--color-ink);
+  }
+  .ink-soft {
+    fill: var(--color-ink-soft);
+  }
+  .line-fill {
+    fill: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  }
+  .hatch-fill {
+    fill: var(--color-ink);
+    opacity: 0.85;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--color-ink);
+  }
+  .pl-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.4rem;
+    flex: 1;
+  }
+  .pl-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .pl-price .t-num {
+    font-size: var(--step-3);
+    letter-spacing: -0.03em;
+  }
+  .pl-price .t-mono {
+    font-size: 0.6rem;
+  }
+  .pl-detail {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+  }
+  .pl-body .btn {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+  .never-wrap {
+    margin-top: var(--section);
+  }
+  .never {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+  }
+  @media (min-width: 64rem) {
+    .never {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: var(--gutter);
+      align-items: end;
+    }
+  }
+  .never-k {
+    color: var(--color-signal);
+    margin-bottom: 1rem;
+  }
+  .never-p {
+    margin-top: 1rem;
+    max-width: 32rem;
+  }
+  .never-list li {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.8rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+    font-size: var(--step-1);
+  }
+  .never-list span {
+    color: var(--color-signal);
+    font-family: var(--font-mono);
+  }
+  .cta {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 44rem;
+  }
+</style>

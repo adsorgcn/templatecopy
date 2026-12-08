@@ -1,0 +1,46 @@
+---
+// Pricing plans from src/content/plans/. Buy buttons use each plan's own
+// checkout link or the default one in site.config.ts.
+import { getCollection } from 'astro:content';
+import { money } from '../lib/format';
+import { checkoutFor } from '../lib/courses';
+import { ext } from '../lib/links';
+import { fill } from '../lib/site-tokens';
+
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+---
+<div class="grid gap-4 lg:grid-cols-3 lg:gap-5">
+  {plans.map((p) => {
+    const d = p.data;
+    const href = d.action === 'checkout' ? checkoutFor(d.checkout) : d.action;
+    return (
+      <article class:list={['plan flex flex-col rounded-[6px] p-7 sm:p-9', d.featured ? 'on-forest bg-forest text-paper' : 'bg-paper']}>
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="font-display text-h3">{d.name}</h3>
+          {d.featured && <span class="label rounded-full bg-coral px-3 py-1.5 text-forest">Most chosen</span>}
+        </div>
+        <p class:list={['mt-3 text-small', d.featured ? 'text-mist' : 'text-moss']}>{d.blurb}</p>
+        <p class="mt-8 flex items-baseline gap-2">
+          {d.pricePrefix && <span class:list={['text-small', d.featured ? 'text-mist' : 'text-moss']}>{d.pricePrefix}</span>}
+          <span class="font-display text-[clamp(2.75rem,2rem+2.5vw,3.75rem)] leading-none tabular">{money(d.price)}</span>
+        </p>
+        <p class:list={['label mt-3', d.featured ? 'text-mist' : 'text-moss']}>{d.interval}</p>
+        <ul class:list={['mt-8 space-y-3 border-t pt-6 text-small', d.featured ? 'border-line-light' : 'rule']}>
+          {d.features.map((f) => (
+            <li class="flex gap-3"><span class="blaze mt-[0.3rem]" aria-hidden="true"></span><span>{fill(f)}</span></li>
+          ))}
+        </ul>
+        <div class="mt-auto pt-10">
+          <a href={href} class:list={['btn w-full', d.featured ? 'btn-coral' : 'btn-ghost']} {...ext(href)}>
+            {d.cta}<span class="trail" aria-hidden="true"></span>
+          </a>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<style is:global>
+  .plan { box-shadow: inset 0 0 0 1px var(--color-line-strong); }
+  .plan.bg-forest { box-shadow: var(--shadow-lift); }
+</style>

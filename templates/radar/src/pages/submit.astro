@@ -1,0 +1,361 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import { site } from '../site.config';
+import { getCategories } from '../lib/data';
+import { PRICE_BANDS, PRICE_LABEL } from '../lib/taxonomy';
+
+const sectorOptions = await getCategories();
+const endpoint: string = site.forms.submit;
+const action = endpoint || `mailto:${site.email}?subject=${encodeURIComponent('Tool submission')}`;
+
+const steps = [
+  { when: 'Day 0', what: 'Received', note: 'You get a reply with your place in the queue.' },
+  { when: 'Week 1–8', what: 'In the queue', note: 'Free submissions wait 6–8 weeks; fast-track starts within 10 working days.' },
+  { when: '+30 days', what: 'Tested', note: 'One editor uses the tool on real work and runs the sector bench.' },
+  { when: '+3 days', what: 'Plotted', note: 'Scores are checked by a second editor, the review is published and the tool joins the scope.' },
+];
+
+const faq = [
+  {
+    q: 'Does paying for fast-track change the score?',
+    a: 'No. Fast-track changes when testing starts, nothing else. The editor, the thirty days, the bench and the formula are the same. Some fast-tracked tools have scored lower than their makers hoped, and those scores were published.',
+  },
+  {
+    q: 'Will every submitted tool be listed?',
+    a: 'Every tool that works, is available to the public and is honest about what it does with user data gets tested and listed, whatever its score. We decline tools that clone voices without consent, hide their data practices or are not yet usable.',
+  },
+  {
+    q: 'Can I see the review before it goes live?',
+    a: 'Fast-track submissions get written feedback before publishing so you can correct factual errors such as prices or features. You cannot change the verdict or the score.',
+  },
+  {
+    q: 'How do I get a tool re-tested after a big update?',
+    a: `Write to ${site.email} with what changed. Major releases are re-tested within a month, and every listed tool is re-tested at least once a year at no cost.`,
+  },
+];
+
+const title = 'Submit an AI tool for review';
+const description = 'Submit your AI tool to the Sweepline directory. Every tool gets the same thirty-day test; fast-track only changes when testing starts, never the score.';
+const crumbs = [{ name: 'Submit a tool', href: '/submit/' }];
+const schema = [
+  {
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker="New contact · Submission desk"
+    title="Put your tool on the scope"
+    lede="Every tool is tested the same way: thirty days of real use, a fixed bench, a published formula. Submitting is free. Paying only moves you up the queue."
+  />
+
+  <section class="wrap tiers" aria-label="Ways to submit">
+    {site.submitTiers.map((tier, i) => {
+      const paid = Boolean(tier.payUrl);
+      return (
+        <div class:list={['tier', { 'tier-paid': paid }]}>
+          <p class="t-mono tier-k">{String(i + 1).padStart(2, '0')} · {tier.cadence}</p>
+          <h2 class="t-h3">{tier.name}</h2>
+          <p class="tier-price t-num">{tier.price}</p>
+          <ul>
+            {tier.points.map((p) => <li>{p}</li>)}
+          </ul>
+          {paid ? (
+            <ExternalLink class="btn" href={tier.payUrl}>
+              Pay {tier.price} and submit <span class="arrow arrow-ne" aria-hidden="true">↗</span>
+            </ExternalLink>
+          ) : (
+            <a class="btn btn-ink" href="#submit-form">Use the free form <span class="arrow" aria-hidden="true">↓</span></a>
+          )}
+        </div>
+      );
+    })}
+    <div class="tier tier-note">
+      <p class="t-mono tier-k">Already listed?</p>
+      <h2 class="t-h3">Sponsored placement</h2>
+      <p class="t-soft">
+        Pin a listed tool to the top of its sector, feature it in the newsletter or partner a best-of list. Clearly
+        labelled; never part of the score.
+      </p>
+      <a class="link-arrow" href="/advertise/">See placements <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="wrap section timeline-wrap" aria-labelledby="timeline-title">
+    <h2 class="t-h3" id="timeline-title">From contact to plotted</h2>
+    <ol class="timeline">
+      {steps.map((s) => (
+        <li>
+          <span class="tl-dot" aria-hidden="true" />
+          <p class="t-mono">{s.when}</p>
+          <h3 class="t-h4">{s.what}</h3>
+          <p class="t-soft">{s.note}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap ruled form-wrap" aria-labelledby="form-title" id="submit-form">
+    <div class="form-intro">
+      <h2 class="t-h2" id="form-title">Free submission</h2>
+      <p class="t-soft">
+        Tell us enough to decide which sector bench to use. We reply within three working days{endpoint ? '' : ' — this form opens your mail app, ready to send'}.
+      </p>
+    </div>
+    <form class="sform" action={action} method="post" enctype={endpoint ? undefined : 'text/plain'}>
+      <div class="field">
+        <label for="s-name">Tool name</label>
+        <input class="input" id="s-name" name="tool" required autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="s-url">Website</label>
+        <input class="input" id="s-url" name="website" type="url" required placeholder="https://" />
+      </div>
+      <div class="field">
+        <label for="s-cat">Sector</label>
+        <select class="input" id="s-cat" name="sector" required>
+          {sectorOptions.map((c) => <option value={c.id}>{c.data.name}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-price">Price band</label>
+        <select class="input" id="s-price" name="pricing" required>
+          {PRICE_BANDS.map((b) => <option value={b}>{PRICE_LABEL[b]}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-email">Your e-mail</label>
+        <input class="input" id="s-email" name="email" type="email" required autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="s-role">Your role</label>
+        <input class="input" id="s-role" name="role" placeholder="Founder, marketer, user…" />
+      </div>
+      <div class="field full">
+        <label for="s-pitch">What does it do, and for whom?</label>
+        <textarea class="input" id="s-pitch" name="pitch" required placeholder="Two or three sentences. Skip the adjectives; tell us the job it does."></textarea>
+      </div>
+      <label class="check full">
+        <input type="checkbox" name="understood" value="yes" required />
+        <span>I understand that the review and score are decided by the editors and cannot be bought.</span>
+      </label>
+      <div class="full">
+        <button class="btn btn-ink" type="submit">Send submission <span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="wrap section" aria-labelledby="faq-title">
+    <h2 class="t-h3" id="faq-title">Questions makers ask</h2>
+    <div class="faq">
+      {faq.map((f) => (
+        <details>
+          <summary>
+            <span>{f.q}</span>
+            <span class="faq-sign" aria-hidden="true" />
+          </summary>
+          <p class="t-soft">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--gutter);
+  }
+  .tier {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1.5px solid var(--color-ink);
+  }
+  .tier-paid {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .tier-paid .tier-k {
+    color: var(--color-signal);
+  }
+  .tier-paid li::before {
+    background: var(--color-signal) !important;
+  }
+  .tier-note {
+    border-style: dashed;
+  }
+  .tier-k {
+    font-size: 0.6rem;
+  }
+  .tier-price {
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .tier ul {
+    display: grid;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+  .tier li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: 0.95rem;
+  }
+  .tier li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-ink);
+  }
+  .tier .btn,
+  .tier .link-arrow {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 2rem var(--gutter);
+    margin-top: 2rem;
+    position: relative;
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    padding-top: 1.75rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+  .tl-dot {
+    position: absolute;
+    top: -0.45rem;
+    left: 0;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--color-signal);
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+  .timeline .t-mono {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  .timeline .t-soft {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .form-wrap {
+    margin-top: var(--section);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .form-wrap {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--gutter);
+    }
+  }
+  .form-intro .t-soft {
+    margin-top: 1rem;
+  }
+  .sform {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem var(--gutter);
+  }
+  @media (min-width: 40rem) {
+    .sform {
+      grid-template-columns: 1fr 1fr;
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+  .check {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    accent-color: var(--color-ink);
+    flex: none;
+  }
+
+  .faq {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .faq details {
+    border-bottom: 1px solid var(--rule);
+  }
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 650;
+    font-stretch: 106%;
+    font-size: var(--step-1);
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 3px;
+  }
+  .faq-sign {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.3rem;
+  }
+  .faq-sign::before,
+  .faq-sign::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 1px);
+    height: 2px;
+    background: var(--color-ink);
+    transition: transform 0.25s var(--ease-out-snap);
+  }
+  .faq-sign::after {
+    transform: rotate(90deg);
+  }
+  .faq details[open] .faq-sign::after {
+    transform: rotate(0deg);
+  }
+  .faq details p {
+    padding-bottom: 1.25rem;
+    max-width: 46rem;
+  }
+</style>

@@ -1,0 +1,589 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Scope from '../../components/Scope.astro';
+import ToolGlyph from '../../components/ToolGlyph.astro';
+import ToolRow from '../../components/ToolRow.astro';
+import SignalMeter from '../../components/SignalMeter.astro';
+import ExternalLink from '../../components/ExternalLink.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Avatar from '../../components/Avatar.astro';
+import { site } from '../../site.config';
+import { WEIGHTS, fmtDate, fmtMonth, getCategories, getEditor, getTools, tagLabel, type Tool } from '../../lib/data';
+import { brg } from '../../lib/scope';
+import { PLATFORM_LABEL, PRICE_HINT, PRICE_LABEL } from '../../lib/taxonomy';
+
+export const getStaticPaths = (async () => {
+  const all = await getTools();
+  return all.map((tool) => ({ params: { slug: tool.id }, props: { id: tool.id } }));
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.props as { id: string };
+const [tools, categories] = await Promise.all([getTools(), getCategories()]);
+const t = tools.find((x) => x.id === id)!;
+const d = t.data;
+const { Content } = await render(t.entry);
+const editor = await getEditor(d.reviewer.id);
+
+// Alternatives: the ones named in the file first, then the strongest tools in the same sector.
+const named = d.alternatives.map((r) => tools.find((x) => x.id === r.id)).filter((x): x is Tool => Boolean(x));
+const sameSector = tools.filter((x) => x.category.id === t.category.id && x.id !== t.id && !named.includes(x));
+const alternatives = [...named, ...sameSector].slice(0, 4);
+
+const scoreKeys = ['quality', 'value', 'ease', 'privacy'] as const;
+const scoreHint = {
+  quality: 'Output on the bench and in daily use',
+  value: 'What it costs for what it does',
+  ease: 'Time to a good result for a new user',
+  privacy: 'Where your data goes and who sees it',
+};
+
+const prices = d.plans
+  .map((p) => p.price.match(/\$([\d.,]+)/)?.[1])
+  .filter((v): v is string => Boolean(v))
+  .map((v) => Number(v.replace(/,/g, '')));
+const lowest = prices.length ? Math.min(...prices) : undefined;
+const appCategory =
+  { coding: 'DeveloperApplication', design: 'DesignApplication', video: 'MultimediaApplication', audio: 'MultimediaApplication' }[
+    t.category.id
+  ] ?? 'BusinessApplication';
+
+const crumbs = [
+  { name: 'Directory', href: '/tools/' },
+  { name: t.category.data.name, href: `/categories/${t.category.id}/` },
+  { name: d.name, href: t.href },
+];
+const title = `${d.name} review: ${d.tagline.replace(/\.$/, '')}`;
+const schema = [
+  {
+    '@type': 'SoftwareApplication',
+    name: d.name,
+    description: d.summary,
+    url: d.website,
+    applicationCategory: appCategory,
+    operatingSystem: d.platforms.map((p) => PLATFORM_LABEL[p]).join(', '),
+    ...(lowest !== undefined && { offers: { '@type': 'Offer', price: lowest, priceCurrency: 'USD' } }),
+    review: {
+      '@type': 'Review',
+      author: { '@type': 'Person', name: editor.data.name },
+      publisher: { '@type': 'Organization', name: site.name },
+      datePublished: d.tested.toISOString().slice(0, 10),
+      reviewBody: d.summary,
+      reviewRating: { '@type': 'Rating', ratingValue: t.signal, bestRating: 100, worstRating: 0 },
+    },
+  },
+];
+---
+
+<Base title={title} description={d.summary} crumbs={crumbs} schema={schema} type="article" modified={d.tested}>
+  <header class="wrap tool-head">
+    <nav aria-label="Breadcrumb" class="crumbs t-mono">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/tools/">Directory</a></li>
+        <li><a href={`/categories/${t.category.id}/`}>{t.category.data.name}</a></li>
+        <li><span aria-current="page">{d.name}</span></li>
+      </ol>
+    </nav>
+
+    <div class="th-grid">
+      <div class="th-main">
+        <div class="th-id">
+          <ToolGlyph mark={d.mark} tone={d.tone} name={d.name} size={84} />
+          <p class="t-mono th-coord">
+            <span>{t.category.data.name}</span>
+            <span>BRG {brg(t.bearing)}</span>
+            <span>RNG {t.ring} · {PRICE_LABEL[d.pricing]}</span>
+            {d.sponsored && <span class="chip chip-solid">Sponsored</span>}
+          </p>
+        </div>
+        <h1 class="t-h1 th-name">{d.name}</h1>
+        <p class="t-lede th-tag">{d.tagline}</p>
+        <div class="th-actions">
+          <ExternalLink class="btn" href={t.outUrl} sponsored={t.isAffiliate}>
+            Visit {d.name} <span class="arrow arrow-ne" aria-hidden="true">↗</span>
+          </ExternalLink>
+          <a class="btn btn-ghost" href="#alternatives">Compare alternatives</a>
+        </div>
+        {t.isAffiliate && <p class="t-mono aff-note">{site.affiliateNote}</p>}
+        {d.sponsored && (
+          <p class="t-mono aff-note">
+            {d.name} pays for a sponsored placement. That buys position only —{' '}
+            <a class="link-u" href="/blog/how-sweepline-makes-money/">read our policy</a>.
+          </p>
+        )}
+      </div>
+
+      <aside class="th-card" aria-label="Signal score">
+        <div class="th-card-top">
+          <SignalMeter signal={t.signal} size="lg" />
+          <p class="t-mono t-soft th-of">/ 100</p>
+        </div>
+        <dl class="th-scores">
+          {scoreKeys.map((k) => (
+            <div title={scoreHint[k]}>
+              <dt class="t-mono">
+                {k} <span class="t-soft">×{WEIGHTS[k]}</span>
+              </dt>
+              <dd>
+                <span class="seg" aria-hidden="true">
+                  {Array.from({ length: 10 }, (_, i) => <i class:list={{ on: i < d.scores[k] }} />)}
+                </span>
+                <span class="t-num">{d.scores[k]}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div class="th-by">
+          <Avatar name={editor.data.name} size={40} />
+          <p class="t-mono">
+            Tested by <a class="link-u" href="/about/#editors">{editor.data.name}</a>
+            <br /><span class="t-soft">30 days, ended {fmtDate(d.tested)}</span>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <div class="wrap ruled tool-body">
+    <article class="tb-main">
+      <section aria-labelledby="report">
+        <h2 class="t-mono tb-label" id="report">Field report · {fmtMonth(d.tested)}</h2>
+        <div class="prose-field">
+          <Content />
+        </div>
+      </section>
+
+      <section aria-labelledby="best" class="tb-block best">
+        <h2 class="t-mono tb-label" id="best">Best for</h2>
+        <p class="best-text">{d.bestFor}</p>
+      </section>
+
+      <section aria-labelledby="features" class="tb-block">
+        <h2 class="t-h3" id="features">What it does</h2>
+        <ol class="features">
+          {d.features.map((f, i) => (
+            <li>
+              <span class="t-mono">{String(i + 1).padStart(2, '0')}</span>
+              <p>{f}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="tb-block sig-split" aria-label="Strengths and weaknesses">
+        <div class="sig-col">
+          <h2 class="t-h3"><span class="sig-dot strong" aria-hidden="true"></span>Strong signal</h2>
+          <ul>{d.strengths.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="sig-col">
+          <h2 class="t-h3"><span class="sig-dot noise" aria-hidden="true"></span>Interference</h2>
+          <ul>{d.weaknesses.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="pricing" class="tb-block">
+        <h2 class="t-h3" id="pricing">Pricing</h2>
+        <p class="t-soft price-line">{d.priceLine} · {PRICE_HINT[d.pricing]}.</p>
+        <div class="plans">
+          {d.plans.map((p) => (
+            <div class="plan">
+              <p class="t-mono plan-name">{p.name}</p>
+              <p class="plan-price t-num">
+                {p.price.split(' / ')[0]}
+                {p.price.includes(' / ') && <span class="plan-unit">/ {p.price.split(' / ').slice(1).join(' / ')}</span>}
+              </p>
+              <p class="t-soft plan-detail">{p.detail}</p>
+            </div>
+          ))}
+        </div>
+        <p class="t-mono t-soft plans-note">Prices as checked on {fmtDate(d.tested)}. Always confirm on the maker's site.</p>
+      </section>
+
+      <AdSlot name="article" class="tb-ad" />
+    </article>
+
+    <aside class="tb-side" aria-label="Facts">
+      <figure class="side-scope">
+        <Scope
+          id="scope-tool"
+          tools={tools}
+          categories={categories}
+          mode="static"
+          focusTool={t.id}
+          label={`${d.name} sits at bearing ${brg(t.bearing)} in the ${t.category.data.name} sector, in the ${PRICE_LABEL[d.pricing]} ring.`}
+        />
+        <figcaption class="t-mono">
+          Position on the scope: {brg(t.bearing)} · ring {t.ring} of 4
+        </figcaption>
+      </figure>
+
+      <dl class="facts">
+        <div>
+          <dt class="t-mono">Sector</dt>
+          <dd><a class="link-u" href={`/categories/${t.category.id}/`}>{t.category.data.name}</a></dd>
+        </div>
+        <div>
+          <dt class="t-mono">Price band</dt>
+          <dd><a class="link-u" href={`/tools/?price=${d.pricing}`}>{PRICE_LABEL[d.pricing]}</a></dd>
+        </div>
+        <div>
+          <dt class="t-mono">Runs on</dt>
+          <dd>{d.platforms.map((p) => PLATFORM_LABEL[p]).join(', ')}</dd>
+        </div>
+        <div>
+          <dt class="t-mono">Tags</dt>
+          <dd class="fact-tags">
+            {d.tags.map((tag) => <a class="chip" href={`/tools/?tag=${tag}`}>{tagLabel(tag)}</a>)}
+          </dd>
+        </div>
+        <div>
+          <dt class="t-mono">Listed</dt>
+          <dd>{fmtDate(d.added)}</dd>
+        </div>
+        <div>
+          <dt class="t-mono">Website</dt>
+          <dd>
+            <ExternalLink class="link-u" href={d.website}>{new URL(d.website).hostname} ↗</ExternalLink>
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+
+  <section id="alternatives" class="wrap section alt" aria-labelledby="alt-title">
+    <div class="sec-head">
+      <div>
+        <p class="sec-kicker t-mono">
+          <span class="dial" style={`--brg:${Math.round(t.bearing)}deg`} aria-hidden="true"><i></i></span>
+          <span>{brg(t.bearing)}</span><span aria-hidden="true">—</span><span>Nearby contacts</span>
+        </p>
+        <h2 class="t-h2 alt-title" id="alt-title">Alternatives to {d.name}</h2>
+      </div>
+      <a class="link-arrow" href={`/categories/${t.category.id}/`}>All {t.category.data.name.toLowerCase()} tools <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ul class="rows">
+      {alternatives.map((a) => <ToolRow tool={a} />)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .tool-head {
+    padding-top: clamp(1.75rem, 4vw, 3rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.64rem;
+    color: var(--color-ink-soft);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    opacity: 0.5;
+  }
+  .crumbs a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+  .crumbs [aria-current] {
+    color: var(--color-ink);
+  }
+  .th-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  @media (min-width: 64rem) {
+    .th-grid {
+      grid-template-columns: minmax(0, 8fr) minmax(18rem, 4fr);
+      gap: var(--gutter);
+      align-items: end;
+    }
+  }
+  .th-id {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .th-coord {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-size: 0.64rem;
+  }
+  .th-coord {
+    gap: 0.35rem 1.25rem;
+  }
+  .th-name {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  .th-tag {
+    margin-top: 1rem;
+    color: var(--color-ink-soft);
+  }
+  .th-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2rem;
+  }
+  .aff-note {
+    margin-top: 0.9rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+    max-width: 36rem;
+    line-height: 1.7;
+  }
+
+  .th-card {
+    border: 1.5px solid var(--color-ink);
+    background: color-mix(in srgb, var(--color-paper) 60%, white);
+    padding: 1.4rem;
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .th-card-top {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+  }
+  .th-of {
+    font-size: 0.7rem;
+  }
+  .th-scores {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .th-scores div {
+    display: grid;
+    grid-template-columns: 6.2rem 1fr;
+    align-items: center;
+  }
+  .th-scores dt {
+    font-size: 0.6rem;
+  }
+  .th-scores dd {
+    display: grid;
+    grid-template-columns: 1fr 1.4rem;
+    gap: 0.6rem;
+    align-items: center;
+    text-align: right;
+    font-size: 0.8rem;
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 2px;
+  }
+  .seg i {
+    height: 0.7rem;
+    background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+  .seg i.on {
+    background: var(--color-ink);
+  }
+  .th-by {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .th-by p {
+    font-size: 0.6rem;
+    line-height: 1.7;
+  }
+
+  .tool-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    padding-top: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 64rem) {
+    .tool-body {
+      grid-template-columns: minmax(0, 8fr) minmax(18rem, 4fr);
+      gap: var(--gutter);
+    }
+    .tb-side {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      align-self: start;
+    }
+  }
+  .tb-main {
+    max-width: 46rem;
+  }
+  .tb-label {
+    margin-bottom: 1.5rem;
+    color: var(--color-ink-soft);
+  }
+  .tb-block {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+  .tb-block > h2.t-h3 {
+    margin-bottom: 1.25rem;
+  }
+  .best {
+    padding: 1.5rem;
+    background: var(--color-signal);
+    border: 1.5px solid var(--color-ink);
+  }
+  .best .tb-label {
+    margin-bottom: 0.6rem;
+    color: var(--color-ink);
+  }
+  .best-text {
+    font-size: var(--step-2);
+    font-stretch: 108%;
+    font-weight: 620;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .features {
+    border-top: 1px solid var(--rule);
+  }
+  .features li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .features .t-mono {
+    padding-top: 0.25rem;
+    color: var(--color-ink-soft);
+  }
+  .sig-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem var(--gutter);
+  }
+  @media (min-width: 40rem) {
+    .sig-split {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .sig-col h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .sig-dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    flex: none;
+  }
+  .sig-dot.strong {
+    background: var(--color-signal);
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+  .sig-dot.noise {
+    background-image: repeating-linear-gradient(-45deg, var(--color-ink) 0 1.5px, transparent 1.5px 4px);
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+  .sig-col ul {
+    border-top: 1px solid var(--rule);
+  }
+  .sig-col li {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    line-height: 1.5;
+  }
+  .price-line {
+    margin-bottom: 1.25rem;
+  }
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    border-top: 1.5px solid var(--color-ink);
+    border-left: 1px solid var(--rule);
+  }
+  .plan {
+    padding: 1.1rem;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .plan-name {
+    font-size: 0.64rem;
+    color: var(--color-ink-soft);
+  }
+  .plan-price {
+    margin-top: 0.5rem;
+    font-size: var(--step-2);
+    font-weight: 560;
+    line-height: 1.1;
+  }
+  .plan-unit {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 450;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-soft);
+  }
+  .plan-detail {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .plans-note {
+    margin-top: 0.9rem;
+    font-size: 0.58rem;
+  }
+  .tb-ad {
+    margin-top: 3rem;
+  }
+
+  .side-scope {
+    max-width: 24rem;
+  }
+  .side-scope figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  .facts {
+    margin-top: 2rem;
+    border-top: 2px solid var(--color-ink);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.92rem;
+  }
+  .facts dt {
+    font-size: 0.6rem;
+    padding-top: 0.2rem;
+    color: var(--color-ink-soft);
+  }
+  .fact-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .fact-tags .chip:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .alt-title {
+    margin-top: 1.1rem;
+  }
+  .rows {
+    border-top: 1px solid var(--rule);
+  }
+</style>

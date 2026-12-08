@@ -1,0 +1,16 @@
+---
+// An ad unit. Prints nothing at all until site.ads.adsenseClient is filled in
+// src/site.config.ts. `slot` picks the unit id from site.ads.slots.
+import { site } from '../site.config';
+interface Props { slot: keyof typeof site.ads.slots; class?: string }
+const { slot, class: cls = '' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const unit = site.ads.slots[slot];
+---
+{client && (
+  <aside class:list={['ad-slot my-12 rounded-[4px] border border-dashed rule p-4', cls]} aria-label="Advertisement">
+    <p class="label mb-3 text-moss">Advertisement</p>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={client} data-ad-slot={unit || undefined} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+)}

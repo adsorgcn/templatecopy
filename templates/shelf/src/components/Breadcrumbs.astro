@@ -1,0 +1,26 @@
+---
+import type { Crumb } from './Seo.astro';
+interface Props {
+  crumbs: Crumb[];
+  class?: string;
+}
+const { crumbs, class: cls = '' } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class:list={['text-xs text-umber', cls]}>
+  <ol class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+    <li><a href="/" class="wave">Home</a></li>
+    {
+      crumbs.map((c, i) => (
+        <li class="flex items-baseline gap-2">
+          <span aria-hidden="true" class="opacity-60">/</span>
+          {i === crumbs.length - 1 ? (
+            <span aria-current="page" class="text-espresso">{c.name}</span>
+          ) : (
+            <a href={c.path} class="wave">{c.name}</a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

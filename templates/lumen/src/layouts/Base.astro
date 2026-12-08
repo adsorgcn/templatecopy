@@ -1,0 +1,95 @@
+---
+/**
+ * Every page uses this layout: <head>, header, footer and the two tiny
+ * site-wide scripts (exposure reveal and the pointer torch on cards).
+ */
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2?url';
+import textFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import { site } from '../site.config';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { ComponentProps } from 'astro/types';
+
+type SeoProps = ComponentProps<typeof Seo>;
+interface Props extends SeoProps {
+  /** Hide header and footer (used by sign-in / sign-up) */
+  bare?: boolean;
+}
+
+const { bare = false, ...seo } = Astro.props;
+const adClient = site.ads.adsenseClient.trim();
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0908" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href="/blog/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} changelog`} href="/changelog/rss.xml" />
+    <Seo {...seo} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      adClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class="bg-night text-paper">
+    <a href="#main" class="skip">Skip to content</a>
+    {!bare && <Header />}
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+
+    <script>
+      // Exposure reveal: elements marked data-reveal go from dim to lit when they enter the view.
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window && items.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-lit');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-lit'));
+      }
+
+      // Torch: cards with .torch get a soft light that follows the pointer.
+      if (matchMedia('(hover: hover)').matches) {
+        document.addEventListener(
+          'pointermove',
+          (e) => {
+            const card = (e.target as HTMLElement).closest?.<HTMLElement>('.torch');
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--tx', `${e.clientX - r.left}px`);
+            card.style.setProperty('--ty', `${e.clientY - r.top}px`);
+          },
+          { passive: true },
+        );
+      }
+    </script>
+  </body>
+</html>

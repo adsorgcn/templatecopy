@@ -1,0 +1,42 @@
+---
+/**
+ * Section header used on the home page. Sections are numbered as bearings
+ * (000°, 045° …) and the little dial turns to its bearing as you scroll.
+ */
+interface Props {
+  bearing: number;
+  kicker: string;
+  title: string;
+  href?: string;
+  linkLabel?: string;
+  id?: string;
+}
+const { bearing, kicker, title, href, linkLabel, id } = Astro.props;
+const label = String(bearing).padStart(3, '0');
+---
+
+<div class="sec-head">
+  <div>
+    <p class="sec-kicker t-mono">
+      <span class="dial" style={`--brg:${bearing}deg`} aria-hidden="true"><i></i></span>
+      <span>{label}°</span>
+      <span aria-hidden="true">—</span>
+      <span>{kicker}</span>
+    </p>
+    <h2 class="t-h2 sec-title" id={id}>{title}</h2>
+    <slot />
+  </div>
+  {href && (
+    <a class="link-arrow" href={href}>
+      {linkLabel}
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  )}
+</div>
+
+<style>
+  .sec-title {
+    margin-top: 1.1rem;
+    max-width: 18ch;
+  }
+</style>

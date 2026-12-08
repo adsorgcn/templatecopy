@@ -1,0 +1,18 @@
+{
+  "name": "Season Pass",
+  "blurb": "For people building several skills this year.",
+  "price": 1290,
+  "interval": "per year",
+  "features": [
+    "Any four cohorts within 12 months",
+    "The full recording archive of every course",
+    "Monthly member office hours with all teachers",
+    "Seats reserved before public enrolment opens",
+    "Pay yearly, or monthly at no extra cost"
+  ],
+  "cta": "Get the Season Pass",
+  "action": "checkout",
+  "checkout": "https://pay.example.net/fernstep/season-pass",
+  "featured": true,
+  "order": 2
+}

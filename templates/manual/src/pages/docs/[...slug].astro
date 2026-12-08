@@ -1,0 +1,150 @@
+---
+import { render } from 'astro:content';
+import DocsShell from '../../layouts/DocsShell.astro';
+import Toc from '../../components/Toc.astro';
+import Pager from '../../components/Pager.astro';
+import Sponsored from '../../components/Sponsored.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { manual, formatDate, isoDate, absolute, type Section } from '../../lib/manual';
+
+export async function getStaticPaths(): Promise<{ params: { slug: string }; props: Props }[]> {
+  const { flat } = await manual();
+  return flat.map((section, i) => ({
+    params: { slug: section.entry.id },
+    props: { section, prev: flat[i - 1], next: flat[i + 1] },
+  }));
+}
+
+interface Props { section: Section; prev?: Section; next?: Section }
+const { section, prev, next } = Astro.props;
+const { entry, address, chapter, minutes } = section;
+const { headings, Content } = await render(entry);
+const markdown = `/docs/${entry.id}.md`;
+const editUrl = site.editBaseUrl ? `${site.editBaseUrl}${entry.filePath?.replace(/^src\/content\//, '') ?? ''}` : '';
+
+const schema = [
+  {
+    '@type': 'TechArticle',
+    headline: entry.data.title,
+    description: entry.data.description,
+    url: absolute(section.href),
+    dateModified: entry.data.updated.toISOString(),
+    inLanguage: site.lang,
+    proficiencyLevel: chapter.number === 1 ? 'Beginner' : 'Expert',
+    isPartOf: { '@type': 'WebSite', name: `${site.name} ${site.label}`, url: absolute('/') },
+    publisher: { '@type': 'Organization', name: site.company },
+  },
+];
+const crumbs = [
+  { name: 'Docs', href: '/docs/' },
+  { name: chapter.label, href: `/docs/#chapter-${chapter.number}` },
+  { name: entry.data.title, href: section.href },
+];
+const link = (s?: Section) => s && { href: s.href, address: s.address, title: s.title };
+---
+
+<DocsShell
+  title={entry.data.title}
+  description={entry.data.description}
+  type="article"
+  schema={schema}
+  crumbs={crumbs}
+  modified={entry.data.updated}
+  markdown={markdown}
+  here={{ address, title: entry.data.title }}
+>
+  <article class="doc">
+    <header class="doc-head">
+      <nav aria-label="Breadcrumb" class="label flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-3">
+        <a href="/docs/" class="crumb">Docs</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/docs/#chapter-${chapter.number}`} class="crumb">{chapter.number} {chapter.label}</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-cobalt" aria-current="page">§ {address}</span>
+      </nav>
+      <h1 class="doc-title">
+        <span class="doc-num addr" aria-hidden="true">{address}</span>
+        {entry.data.title}
+      </h1>
+      <p class="doc-lead">{entry.data.description}</p>
+      <dl class="doc-meta">
+        <div><dt>Address</dt><dd class="addr">§ {address}</dd></div>
+        <div><dt>Updated</dt><dd><time datetime={isoDate(entry.data.updated)}>{formatDate(entry.data.updated, 'short')}</time></dd></div>
+        <div><dt>Reading</dt><dd>{minutes} min</dd></div>
+        <div><dt>Plain text</dt><dd><a href={markdown} class="text-ink-2 underline decoration-rule-2 underline-offset-4 hover:text-ink">{entry.id.split('/').pop()}.md</a></dd></div>
+      </dl>
+    </header>
+
+    <div class="prose has-gutter" data-cite={address} style={`--doc: "${address}."`}>
+      <Content />
+    </div>
+
+    <Sponsored links={entry.data.sponsored} />
+    <AdSlot place="article" />
+
+    <footer class="doc-foot">
+      <p>Last checked against the API on <time datetime={isoDate(entry.data.updated)}>{formatDate(entry.data.updated)}</time>.</p>
+      {editUrl && <a href={editUrl} target="_blank" rel="noopener" class="underline decoration-rule-2 underline-offset-4 hover:text-ink">Suggest an edit</a>}
+    </footer>
+
+    <Pager prev={link(prev)} next={link(next)} />
+  </article>
+
+  <Toc slot="rail" address={address} headings={headings} markdown={markdown} />
+</DocsShell>
+
+<script>
+  import { initCite } from '../../scripts/cite';
+  import { initCopy } from '../../scripts/copy';
+  initCite();
+  initCopy();
+</script>
+
+<style>
+  .doc { max-width: calc(46rem + 4.5rem); }
+  .doc-head { padding-bottom: 2rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--color-rule); }
+  @media (min-width: 48rem) { .doc-head { padding-left: 4.5rem; } }
+  .crumb { text-decoration: none; transition: color 120ms; }
+  .crumb:hover { color: var(--color-ink); }
+  .doc-title {
+    position: relative;
+    margin-top: 1.25rem;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    font-weight: 600;
+    font-stretch: 92%;
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+  .doc-num {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-cobalt);
+  }
+  @media (min-width: 48rem) {
+    .doc-num { position: absolute; right: calc(100% + 1.6rem); top: 0.55em; margin: 0; }
+  }
+  .doc-lead { margin-top: 1rem; max-width: 60ch; font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); text-wrap: pretty; }
+  .doc-meta { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 1.75rem; }
+  .doc-meta div { display: grid; gap: 0.15rem; }
+  .doc-meta dt { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+  .doc-meta dd { font-size: var(--text-small); color: var(--color-ink); }
+  .doc-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 3.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  @media (min-width: 48rem) {
+    .doc :global(.sponsored), .doc :global(.ad), .doc-foot, .doc :global(.pager) { margin-left: 4.5rem; }
+  }
+</style>

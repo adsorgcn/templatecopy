@@ -1,0 +1,44 @@
+---
+// Previous / next section at the end of a page.
+interface Link { href: string; address: string; title: string }
+interface Props { prev?: Link; next?: Link }
+const { prev, next } = Astro.props;
+---
+
+{(prev || next) && (
+  <nav class="pager" aria-label="Previous and next">
+    {prev ? (
+      <a href={prev.href} class="pager-link reg" rel="prev">
+        <span class="label text-ink-3">← Previous</span>
+        <span class="pager-title"><span class="addr pager-addr">{prev.address}</span>{prev.title}</span>
+      </a>
+    ) : <span />}
+    {next ? (
+      <a href={next.href} class="pager-link reg is-next" rel="next">
+        <span class="label text-ink-3">Next →</span>
+        <span class="pager-title"><span class="addr pager-addr">{next.address}</span>{next.title}</span>
+      </a>
+    ) : <span />}
+  </nav>
+)}
+
+<style>
+  .pager { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 4rem; }
+  @media (min-width: 40rem) { .pager { grid-template-columns: 1fr 1fr; } }
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: var(--color-sheet);
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: border-color 140ms;
+  }
+  .pager-link:hover { border-color: var(--color-rule-2); }
+  .pager-link.is-next { text-align: right; align-items: flex-end; }
+  .pager-title { display: flex; align-items: baseline; gap: 0.6rem; font-weight: 580; font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .pager-addr { font-size: 0.75rem; font-weight: 500; color: var(--color-cobalt); }
+</style>

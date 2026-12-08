@@ -1,0 +1,63 @@
+---
+/** Title block for inside pages: a folio label, the headline and an introduction. */
+import Mark from './Mark.astro';
+
+interface Props {
+  label: string;
+  title: string;
+  /** Optional words set in vermilion italic after the title. */
+  accent?: string;
+  intro?: string;
+  mark?: 'pilcrow' | 'caret' | 'stet' | 'circle' | 'transpose' | 'hash';
+}
+const { label, title, accent, intro, mark } = Astro.props;
+---
+
+<header class="frame page-head">
+  <div class="page-head__rule">
+    <p class="label label--pencil">{label}</p>
+    {mark && <Mark name={mark} size="2.2rem" class="page-head__mark" delay={300} />}
+  </div>
+  <h1 class="headline page-head__title">
+    {title}{accent && <> <em>{accent}</em></>}
+  </h1>
+  {intro && <p class="dek page-head__intro">{intro}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-head {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: clamp(2.5rem, 7vw, 6rem);
+    padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .page-head__rule {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .page-head__rule :global(.page-head__mark) {
+    color: var(--color-vermilion);
+  }
+  .page-head__title {
+    max-width: 16ch;
+    font-size: var(--step-5);
+  }
+  .page-head__title em {
+    color: var(--color-vermilion);
+  }
+  .page-head__intro {
+    max-width: 40rem;
+    color: var(--color-ink-soft);
+  }
+  @media (min-width: 64rem) {
+    .page-head__title,
+    .page-head__intro,
+    .page-head > :global(:not(.page-head__rule)) {
+      margin-left: calc(25% + var(--col-gap) * 0.25);
+    }
+  }
+</style>

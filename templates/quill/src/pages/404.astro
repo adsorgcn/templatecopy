@@ -1,0 +1,94 @@
+---
+/** Not found: the page has been struck out by the editor. */
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { allPosts } from '../lib/content';
+
+const posts = (await allPosts()).slice(0, 3);
+---
+
+<Base title="Page not found" description="This page has been struck out. Try the archive, the topics, or one of the latest essays instead." noindex>
+  <section class="frame lost">
+    <p class="label label--pencil">Error 404 · struck out</p>
+    <h1 class="headline lost__title">
+      This <span class="lost__struck">page<Mark name="strike" class="lost__strike" delay={300} /></span> was cut in the edit.
+    </h1>
+    <p class="dek lost__dek">
+      The address may be mistyped, or the essay moved when we reorganised the archive. Nothing you underlined has been lost — it is still in
+      your <a class="ink-link" href="/commonplace/">commonplace book</a>.
+    </p>
+    <div class="lost__actions">
+      <a class="btn btn--solid" href="/">Front page <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn" href="/posts/">The archive</a>
+    </div>
+
+    <div class="lost__stet">
+      <p class="label">Stet — keep these instead</p>
+      <ul role="list">
+        {
+          posts.map((p) => (
+            <li>
+              <a href={`/posts/${p.id}/`}>
+                <span class="title-link">{p.data.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    padding-top: clamp(3rem, 9vw, 8rem);
+  }
+  .lost__title {
+    font-size: var(--step-5);
+    max-width: 15ch;
+  }
+  .lost__struck {
+    position: relative;
+    white-space: nowrap;
+    color: var(--color-ink-soft);
+  }
+  .lost__struck :global(.lost__strike) {
+    position: absolute;
+    left: -4%;
+    top: 46%;
+    width: 108%;
+    height: 0.3em;
+    color: var(--color-vermilion);
+  }
+  .lost__dek {
+    max-width: 36rem;
+  }
+  .lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .lost__stet {
+    width: 100%;
+    max-width: 40rem;
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .lost__stet ul {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+  .lost__stet a {
+    display: block;
+    padding-block: 0.7rem;
+    border-bottom: 1px dotted var(--color-rule);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+</style>

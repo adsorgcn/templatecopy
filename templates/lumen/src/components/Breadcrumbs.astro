@@ -1,0 +1,24 @@
+---
+/** Visible breadcrumb trail. Pair it with breadcrumbSchema() for search engines. */
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="readout text-faint">
+  <ol class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+    {
+      items.map((item, i) => (
+        <li class="flex items-center gap-2.5">
+          {i > 0 && <span aria-hidden="true" class="text-line">/</span>}
+          {item.href ? (
+            <a href={item.href} class="transition-colors hover:text-paper">{item.label}</a>
+          ) : (
+            <span aria-current="page" class="text-dim">{item.label}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

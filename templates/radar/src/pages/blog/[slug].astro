@@ -1,0 +1,291 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import ToolGlyph from '../../components/ToolGlyph.astro';
+import SignalMeter from '../../components/SignalMeter.astro';
+import NewsletterForm from '../../components/NewsletterForm.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { fmtDate, getEditor, getPosts, getTools, readingMinutes, type Tool } from '../../lib/data';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((p) => ({ params: { slug: p.id }, props: { id: p.id } }));
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.props as { id: string };
+const [posts, tools] = await Promise.all([getPosts(), getTools()]);
+const post = posts.find((p) => p.id === id)!;
+const { Content, headings } = await render(post);
+const author = await getEditor(post.data.author.id);
+const mentioned = post.data.tools.map((r) => tools.find((t) => t.id === r.id)).filter((t): t is Tool => Boolean(t));
+const toc = headings.filter((h) => h.depth === 2);
+const others = posts.filter((p) => p.id !== id).slice(0, 2);
+
+const crumbs = [
+  { name: 'Field notes', href: '/blog/' },
+  { name: post.data.title, href: `/blog/${id}/` },
+];
+const schema = [
+  {
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.published.toISOString().slice(0, 10),
+    dateModified: (post.data.updated ?? post.data.published).toISOString().slice(0, 10),
+    author: { '@type': 'Person', name: author.data.name, jobTitle: author.data.role },
+    publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: `${site.url}/favicon.svg` } },
+    mainEntityOfPage: `${site.url}/blog/${id}/`,
+    image: `${site.url}/og.png`,
+  },
+];
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  crumbs={crumbs}
+  schema={schema}
+  type="article"
+  published={post.data.published}
+  modified={post.data.updated ?? post.data.published}
+>
+  <article>
+    <header class="wrap post-head">
+      <nav aria-label="Breadcrumb" class="crumbs t-mono">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/blog/">Field notes</a></li>
+          <li><span aria-current="page">{post.data.kicker}</span></li>
+        </ol>
+      </nav>
+      <p class="t-mono post-k"><span class="chip chip-signal">{post.data.kicker}</span> {readingMinutes(post.body)} min read</p>
+      <h1 class="t-h1 post-title">{post.data.title}</h1>
+      <p class="t-lede t-soft post-desc">{post.data.description}</p>
+      <div class="post-by">
+        <Avatar name={author.data.name} size={44} />
+        <p class="t-mono">
+          {author.data.name} · {author.data.role}
+          <br />
+          <span class="t-soft">
+            Published {fmtDate(post.data.published)}
+            {post.data.updated && <> · Updated {fmtDate(post.data.updated)}</>}
+          </span>
+        </p>
+      </div>
+    </header>
+
+    <div class="wrap ruled post-body">
+      <aside class="post-aside" aria-label="On this page">
+        {toc.length > 1 && (
+          <nav class="toc" aria-labelledby="toc-title">
+            <p class="t-mono" id="toc-title">On this page</p>
+            <ol>
+              {toc.map((h, i) => (
+                <li>
+                  <a href={`#${h.slug}`}>
+                    <span class="t-mono">{String(i + 1).padStart(2, '0')}</span>
+                    {h.text.replace(/^d+.s*/, '')}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </aside>
+
+      <div class="post-main">
+        <div class="prose-field">
+          <Content />
+        </div>
+        <AdSlot name="article" class="post-ad" />
+      </div>
+
+      <aside class="post-tools" aria-labelledby="mentioned-title">
+        {mentioned.length > 0 && (
+          <div class="mentioned">
+            <p class="t-mono" id="mentioned-title">Tools in this note</p>
+            <ul>
+              {mentioned.map((t) => (
+                <li class="lock">
+                  <ToolGlyph mark={t.data.mark} tone={t.data.tone} name={t.data.name} size={36} />
+                  <a class="stretch" href={t.href}>{t.data.name}</a>
+                  <SignalMeter signal={t.signal} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </article>
+
+  <section class="wrap post-end" aria-labelledby="post-nl">
+    <div class="post-nl on-ink">
+      <h2 class="t-h3" id="post-nl">Get the next note on Sunday</h2>
+      <p class="t-soft">{site.newsletterName}: new contacts, re-tests and price changes, once a week.</p>
+      <NewsletterForm id="nl-post" onInk />
+    </div>
+    {others.length > 0 && (
+      <div class="post-more">
+        <p class="t-mono">Keep reading</p>
+        <ul>
+          {others.map((p) => (
+            <li class="lock row-hover">
+              <span class="t-mono t-soft">{p.data.kicker}</span>
+              <a class="stretch" href={`/blog/${p.id}/`}>{p.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </section>
+</Base>
+
+<style>
+  .post-head {
+    padding-top: clamp(1.75rem, 4vw, 3rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.64rem;
+    color: var(--color-ink-soft);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    opacity: 0.5;
+  }
+  .crumbs a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+  .crumbs [aria-current] {
+    color: var(--color-ink);
+  }
+  .post-k {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    font-size: 0.62rem;
+  }
+  .post-title {
+    margin-top: 1.25rem;
+    max-width: 18ch;
+    font-size: var(--step-5);
+  }
+  .post-desc {
+    margin-top: 1.4rem;
+  }
+  .post-by {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .post-by p {
+    font-size: 0.62rem;
+    line-height: 1.7;
+  }
+  .post-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .post-body {
+      grid-template-columns: minmax(10rem, 3fr) minmax(0, 6fr) minmax(12rem, 3fr);
+      gap: var(--gutter);
+    }
+    .post-aside,
+    .post-tools {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      align-self: start;
+    }
+    .post-main {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+  .toc .t-mono,
+  .mentioned > .t-mono,
+  .post-more > .t-mono {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.75rem;
+  }
+  .toc li a {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    gap: 0.25rem;
+    padding-block: 0.45rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .toc li a:hover {
+    background: var(--color-signal);
+  }
+  .toc .t-mono {
+    font-size: 0.58rem;
+    padding-top: 0.2rem;
+    margin: 0;
+    color: var(--color-ink-soft);
+  }
+  .mentioned ul {
+    border-top: 1px solid var(--rule);
+  }
+  .mentioned li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 650;
+  }
+  .post-ad {
+    margin-top: 2.5rem;
+  }
+  .post-end {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gutter);
+    margin-top: var(--section);
+  }
+  @media (min-width: 64rem) {
+    .post-end {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+  .post-nl {
+    display: grid;
+    gap: 0.9rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .post-more ul {
+    border-top: 1px solid var(--rule);
+  }
+  .post-more li {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 650;
+    font-stretch: 106%;
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .post-more .t-mono {
+    font-size: 0.58rem;
+    font-weight: 450;
+  }
+</style>

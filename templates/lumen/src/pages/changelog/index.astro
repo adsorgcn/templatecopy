@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Kinds from '../../components/Kinds.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const entries = (await getCollection('changelog')).sort((a, b) => +b.data.date - +a.data.date);
+const title = 'Changelog';
+---
+
+<Base
+  title={title}
+  description={`Every release of ${site.name}: new connectors, better citations, faster answers and the fixes that go with them.`}
+  schema={[webPage('CollectionPage', title, '/changelog/'), breadcrumbs([{ label: 'Home', href: '/' }, { label: title, href: '/changelog/' }])]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    title="What changed,"
+    lit="and when."
+    lead="New features, improvements and fixes, newest first. Subscribe with RSS to hear about releases the day they ship."
+  >
+    <a href="/changelog/rss.xml" class="btn btn-ghost mt-8">RSS feed</a>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell">
+      <ol class="log relative">
+        {
+          entries.map((e, i) => (
+            <li class="log-item relative grid gap-4 pb-16 pl-9 md:grid-cols-12 md:gap-8 md:pl-0" data-reveal>
+              <span class:list={['log-dot', i === 0 && 'is-latest']} aria-hidden="true" />
+              <div class="md:col-span-3 md:pl-10">
+                <p class="readout text-beam">v{e.data.version}</p>
+                <p class="mt-2 text-sm text-faint">
+                  <time datetime={isoDate(e.data.date)}>{shortDate(e.data.date)}</time>
+                </p>
+              </div>
+              <div class="md:col-span-8">
+                <Kinds kinds={e.data.kinds} />
+                <h2 class="headline mt-4 text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-[1.08]">
+                  <a href={`/changelog/${e.id}/`} class="transition-colors hover:text-filament">{e.data.title}</a>
+                </h2>
+                <p class="mt-4 max-w-[60ch] text-lg text-dim">{e.data.summary}</p>
+                <a href={`/changelog/${e.id}/`} class="link mt-5 inline-block text-sm" aria-label={`Read the release note: ${e.data.title}`}>Read the release note</a>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .log::before {
+    content: '';
+    position: absolute;
+    left: 0.4375rem;
+    top: 0.5rem;
+    bottom: 4rem;
+    width: 1px;
+    background: linear-gradient(180deg, var(--color-beam), var(--color-line) 18%, var(--color-line) 85%, transparent);
+  }
+  .log-dot {
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    border: 1px solid var(--color-line);
+    background: var(--color-night);
+  }
+  .log-dot.is-latest {
+    background: var(--color-beam);
+    border-color: var(--color-beam);
+    box-shadow: 0 0 0 5px rgba(255, 181, 94, 0.12), 0 0 22px 4px rgba(255, 181, 94, 0.5);
+  }
+</style>

@@ -1,0 +1,160 @@
+---
+/**
+ * Plan cards with a monthly / annual switch. Works without JavaScript:
+ * the switch is two radio buttons and CSS shows the matching price and button.
+ * Prices come from src/content/plans/, checkout links from site.config.ts.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { checkoutLink, linkAttrs } from '../lib/util';
+
+interface Props {
+  id?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { id = 'plans', headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+
+const plans = (await getCollection('plans')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const money = (n: number) => `${site.payments.symbol}${n % 1 ? n.toFixed(2) : n}`;
+const savings = plans
+  .filter((p) => p.monthly && p.annual)
+  .map((p) => Math.round((1 - (p.annual as number) / (p.monthly as number)) * 100));
+const save = savings.length ? Math.max(...savings) : 0;
+
+const buttonFor = (p: (typeof plans)[number], cycle: 'monthly' | 'annual') =>
+  p.contactSales ? site.cta.sales.href : checkoutLink(p.id, cycle);
+---
+
+<div class="plans" data-cycle-root>
+  <fieldset class="cycle mx-auto flex w-fit items-center rounded-full border border-line bg-soot p-1">
+    <legend class="sr-only">Billing period</legend>
+    <label class="cycle-opt">
+      <input type="radio" name={`${id}-cycle`} value="monthly" class="sr-only" />
+      <span>Monthly</span>
+    </label>
+    <label class="cycle-opt">
+      <input type="radio" name={`${id}-cycle`} value="annual" class="sr-only" checked />
+      <span>Annual {save > 0 && <em class="ml-1.5 not-italic text-beam">−{save}%</em>}</span>
+    </label>
+  </fieldset>
+
+  <div class="mt-12 grid gap-4 lg:grid-cols-3 lg:gap-5">
+    {
+      plans.map((p) => (
+        <article
+          class:list={[
+            'torch plan flex flex-col p-7 md:p-8',
+            p.featured && 'plan-featured',
+          ]}
+        >
+          <div class="flex items-center justify-between gap-4">
+            <H class="headline text-[1.9rem] leading-none">{p.name}</H>
+            {p.featured && <span class="readout rounded-full border border-beam/40 px-2.5 py-1 text-beam">Most teams</span>}
+          </div>
+          <p class="mt-3 min-h-[3.2em] text-dim">{p.blurb}</p>
+
+          <div class="mt-8 flex items-end gap-3">
+            {p.monthly === null ? (
+              <p class="price headline text-[3.6rem] leading-[0.9]">Custom</p>
+            ) : (
+              <p class="price headline text-[3.6rem] leading-[0.9] tabular-nums">
+                <span class="when-monthly">{money(p.monthly)}</span>
+                <span class="when-annual">{money(p.annual ?? p.monthly)}</span>
+              </p>
+            )}
+            <p class="pb-1.5 text-sm leading-tight text-faint">{p.unit}</p>
+          </div>
+          <p class="mt-2 text-sm text-faint">
+            {p.note ?? (
+              <>
+                <span class="when-monthly">billed monthly</span>
+                <span class="when-annual">billed yearly</span>
+              </>
+            )}
+          </p>
+
+          <div class="mt-7">
+            {(['monthly', 'annual'] as const).map((cycle) => (
+              <a
+                href={buttonFor(p, cycle)}
+                {...linkAttrs(buttonFor(p, cycle))}
+                class:list={['btn w-full', p.featured ? 'btn-lamp' : 'btn-ghost', `when-${cycle}`]}
+              >
+                {p.cta}
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+
+          <ul class="mt-8 space-y-3 border-t border-line pt-7 text-[0.9375rem]">
+            {p.features.map((f) => (
+              <li class="flex gap-3">
+                <svg viewBox="0 0 16 16" class="mt-[0.3em] size-3.5 shrink-0 text-beam" fill="none" aria-hidden="true">
+                  <path d="M2.5 8.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="text-paper/90">{f}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .cycle-opt {
+    position: relative;
+    cursor: pointer;
+  }
+  .cycle-opt span {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 540;
+    color: var(--color-dim);
+    transition: background-color 420ms var(--ease-lamp), color 160ms var(--ease-lamp), box-shadow 420ms var(--ease-lamp);
+  }
+  .cycle-opt:hover span {
+    color: var(--color-paper);
+  }
+  .cycle-opt input:checked + span {
+    background: var(--color-char);
+    color: var(--color-paper);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--color-beam) 35%, var(--color-line)),
+      0 0 1.25rem -0.4rem color-mix(in oklab, var(--color-beam) 55%, transparent);
+  }
+  .cycle-opt input:focus-visible + span {
+    outline: 2px solid var(--color-beam);
+    outline-offset: 2px;
+  }
+
+  /* Show the price and button for the selected billing period (no JavaScript needed) */
+  [data-cycle-root]:not(:has(input[value='monthly']:checked)) .when-monthly,
+  [data-cycle-root]:has(input[value='monthly']:checked) .when-annual {
+    display: none !important;
+  }
+  .price span {
+    display: inline-block;
+    animation: roll 520ms var(--ease-lamp) both;
+  }
+  @keyframes roll {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+      filter: blur(3px);
+    }
+  }
+
+  .plan-featured {
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(255, 181, 94, 0.12), transparent 70%),
+      var(--color-soot);
+    border-color: color-mix(in oklab, var(--color-beam) 40%, var(--color-line));
+    box-shadow: 0 2rem 6rem -3rem rgba(255, 181, 94, 0.35);
+  }
+</style>

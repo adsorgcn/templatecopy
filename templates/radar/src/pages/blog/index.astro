@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Avatar from '../../components/Avatar.astro';
+import { site } from '../../site.config';
+import { fmtDate, getEditor, getPosts, readingMinutes } from '../../lib/data';
+
+const posts = await getPosts();
+const authors = await Promise.all(posts.map((p) => getEditor(p.data.author.id)));
+const [lead, ...rest] = posts;
+const leadAuthor = authors[0];
+
+const title = 'Field notes';
+const description = 'Field notes from the Sweepline test bench: how we score AI tools, pricing traps to avoid and exactly how this site makes money.';
+const crumbs = [{ name: 'Field notes', href: '/blog/' }];
+const schema = [
+  {
+    '@type': 'Blog',
+    name: `${site.name} field notes`,
+    description,
+    url: `${site.url}/blog/`,
+    blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: `${site.url}/blog/${p.id}/` })),
+  },
+];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead
+    crumbs={crumbs}
+    kicker={`${posts.length} notes · RSS available`}
+    title="Field notes"
+    lede="Method, buying advice and disclosure — the writing that sits around the reviews and explains how they are made."
+  />
+
+  <section class="wrap" aria-label="All field notes">
+    {lead && leadAuthor && (
+      <article class="lead lock">
+        <p class="t-mono lead-k">
+          <span class="chip chip-signal">Latest</span>
+          {lead.data.kicker} · {readingMinutes(lead.body)} min read
+        </p>
+        <h2 class="t-h1 lead-title">
+          <a class="stretch" href={`/blog/${lead.id}/`}>{lead.data.title}</a>
+        </h2>
+        <p class="t-lede t-soft lead-desc">{lead.data.description}</p>
+        <div class="lead-by">
+          <Avatar name={leadAuthor.data.name} size={40} />
+          <p class="t-mono">{leadAuthor.data.name} · {fmtDate(lead.data.published)}</p>
+        </div>
+      </article>
+    )}
+
+    <ul class="notes">
+      {rest.map((p, i) => (
+        <li class="note lock">
+          <p class="t-mono note-k">{p.data.kicker} · {readingMinutes(p.body)} min</p>
+          <h2 class="t-h3">
+            <a class="stretch" href={`/blog/${p.id}/`}>{p.data.title}</a>
+          </h2>
+          <p class="t-soft note-d">{p.data.description}</p>
+          <p class="t-mono note-by">{authors[i + 1]!.data.name} · {fmtDate(p.data.published)}</p>
+        </li>
+      ))}
+    </ul>
+
+    <p class="t-mono rss">
+      Follow along: <a class="link-u" href="/rss.xml">RSS feed</a> or <a class="link-u" href="/newsletter/">{site.newsletterName}</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .lead {
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-top: 2px solid var(--color-ink);
+    border-bottom: 1px solid var(--rule);
+  }
+  .lead-k {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 0.62rem;
+  }
+  .lead-title {
+    margin-top: 1.5rem;
+    max-width: 20ch;
+    font-size: var(--step-4);
+  }
+  .lead-title a {
+    background: linear-gradient(var(--color-signal) 0 0) left 88% / 0 0.3em no-repeat;
+    transition: background-size 0.4s var(--ease-out-snap);
+  }
+  .lead:hover .lead-title a {
+    background-size: 100% 0.3em;
+  }
+  .lead-desc {
+    margin-top: 1.25rem;
+  }
+  .lead-by {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .lead-by p {
+    font-size: 0.62rem;
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--gutter);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .note {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .note-k {
+    font-size: 0.62rem;
+    margin-bottom: 0.9rem;
+  }
+  .note-d {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .note-by {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  .rss {
+    margin-top: 3rem;
+    font-size: 0.64rem;
+    color: var(--color-ink-soft);
+  }
+</style>

@@ -1,0 +1,214 @@
+---
+// The shop grid with category tabs, glaze filter and sort. Used by /shop/ and
+// /shop/<category>/.
+import ProductCard from './ProductCard.astro';
+import ThrowLine from './ThrowLine.astro';
+import { site } from '../site.config';
+import { longDate } from '../lib/format';
+import type { Product, Glaze, Category } from '../lib/shop';
+
+interface Props {
+  title: string;
+  intro: string;
+  products: Product[];
+  glazes: Map<string, Glaze>;
+  categories: Category[];
+  counts: Record<string, number>;
+  total: number;
+  active?: string;
+}
+const { title, intro, products, glazes, categories, counts, total, active } = Astro.props;
+const catName = new Map(categories.map((c) => [c.id, c.data.title]));
+const used = [...new Set(products.flatMap((p) => p.data.glazes.map((g) => g.id)))];
+const usedGlazes = [...glazes.values()].filter((g) => used.includes(g.id));
+---
+
+<section class="wrap pt-10 pb-10 md:pt-16">
+  <div class="grid12 items-end gap-y-6">
+    <div class="col-span-12 lg:col-span-7">
+      <p class="eyebrow text-terracotta">Firing No. {site.firing.number} · out of the kiln {longDate(new Date(site.firing.out))}</p>
+      <h1 class="display mt-4 text-4xl">{title}</h1>
+    </div>
+    <p class="lede col-span-12 lg:col-span-4 lg:col-start-9">{intro}</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <ThrowLine />
+  <nav aria-label="Shop categories" class="cats -mx-[var(--margin)] overflow-x-auto px-[var(--margin)]">
+    <ul class="flex min-w-max gap-2 py-5">
+      <li>
+        <a href="/shop/" class="cat" aria-current={!active ? 'page' : undefined}>
+          Everything <span class="tnum">{total}</span>
+        </a>
+      </li>
+      {
+        categories.map((c) => (
+          <li>
+            <a href={`/shop/${c.id}/`} class="cat" aria-current={active === c.id ? 'page' : undefined}>
+              {c.data.title} <span class="tnum">{counts[c.id] ?? 0}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="toolbar" data-shop-tools hidden>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2" role="group" aria-label="Filter by glaze">
+      <span class="eyebrow mr-1 text-umber">Glaze</span>
+      {
+        usedGlazes.map((g) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={g.id} style={`--dot:${g.data.color};--dot-edge:${g.data.edge}`}>
+            <span class="chip-dot" aria-hidden="true" />
+            {g.data.name}
+          </button>
+        ))
+      }
+    </div>
+    <div class="flex items-center gap-4">
+      <p class="text-sm text-umber" aria-live="polite" data-result-count>{products.length} pieces</p>
+      <label class="sr-only" for="sort">Sort by</label>
+      <select id="sort" class="sort" data-sort>
+        <option value="order">Studio order</option>
+        <option value="new">Newest first</option>
+        <option value="low">Price, low to high</option>
+        <option value="high">Price, high to low</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<section class="wrap pt-8 pb-24 md:pb-32" aria-label="Products">
+  <div class="grid grid-cols-2 gap-x-[var(--gutter)] gap-y-14 md:grid-cols-3 2xl:grid-cols-4" data-grid>
+    {products.map((p) => <ProductCard product={p} glazes={glazes} as="h2" categoryName={active ? undefined : catName.get(p.data.category.id)} />)}
+  </div>
+  <div class="py-20 text-center" data-empty hidden>
+    <p class="display text-xl">Nothing in that glaze here.</p>
+    <button type="button" class="btn btn-ghost btn-sm mt-6" data-clear>Show every glaze</button>
+  </div>
+</section>
+
+<script>
+  const tools = document.querySelector<HTMLElement>('[data-shop-tools]');
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  if (tools && grid) {
+    tools.hidden = false;
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-card]')];
+    const chips = [...tools.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const count = tools.querySelector('[data-result-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const sort = tools.querySelector<HTMLSelectElement>('[data-sort]')!;
+    const apply = () => {
+      const on = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.filter!);
+      let shown = 0;
+      for (const card of cards) {
+        const glazes = (card.dataset.glazes || '').split(' ');
+        const ok = on.length === 0 || on.some((g) => glazes.includes(g));
+        card.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = `${shown} ${shown === 1 ? 'piece' : 'pieces'}`;
+      empty.hidden = shown > 0;
+      const key = sort.value;
+      const val = (c: HTMLElement) =>
+        key === 'low' ? Number(c.dataset.price) : key === 'high' ? -Number(c.dataset.price) : key === 'new' ? (c.dataset.new === '1' ? 0 : 1) * 1000 + Number(c.dataset.order) : Number(c.dataset.order);
+      [...cards].sort((a, b) => val(a) - val(b)).forEach((c) => grid.appendChild(c));
+    };
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+        apply();
+      }),
+    );
+    sort.addEventListener('change', apply);
+    document.querySelector('[data-clear]')?.addEventListener('click', () => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+      apply();
+    });
+  }
+</script>
+
+<style>
+  .cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    box-shadow: inset 0 0 0 1px rgb(42 29 21 / 0.22);
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .cat span {
+    font-size: 0.75rem;
+    color: var(--color-umber);
+  }
+  .cat:hover {
+    box-shadow: inset 0 0 0 1.5px var(--color-espresso);
+  }
+  .cat[aria-current='page'] {
+    background: var(--color-espresso);
+    color: var(--color-bisque);
+    box-shadow: none;
+  }
+  .cat[aria-current='page'] span {
+    color: var(--color-oat);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: 1rem 0;
+    border-block: 1px solid rgb(42 29 21 / 0.12);
+  }
+  .toolbar[hidden] {
+    display: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0 0.8rem 0 0.45rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px rgb(42 29 21 / 0.18);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .chip:hover {
+    box-shadow: inset 0 0 0 1px var(--color-espresso);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-clay);
+    box-shadow: inset 0 0 0 1.5px var(--color-espresso);
+  }
+  .chip-dot {
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--dot) 70%, white), var(--dot) 55%, var(--dot-edge));
+    box-shadow: inset 0 0 0 1px rgb(42 29 21 / 0.2);
+  }
+  .sort {
+    min-height: 2.5rem;
+    padding: 0 2.2rem 0 0.95rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%232a1d15' stroke-width='1.5'/%3E%3C/svg%3E")
+      no-repeat right 0.9rem center;
+    box-shadow: inset 0 0 0 1px rgb(42 29 21 / 0.22);
+    font-size: 0.875rem;
+    font-weight: 500;
+    appearance: none;
+    cursor: pointer;
+  }
+</style>

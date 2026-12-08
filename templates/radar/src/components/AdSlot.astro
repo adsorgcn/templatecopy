@@ -1,0 +1,46 @@
+---
+/**
+ * Display ad slot. Renders NOTHING until `ads.adsenseClient` is set in
+ * src/site.config.ts. Pick which slot id to use with the `name` prop.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  name: keyof typeof site.ads.slots;
+  class?: string;
+}
+const { name, class: className = '' } = Astro.props;
+const client: string = site.ads.adsenseClient;
+const slot: string = site.ads.slots[name];
+const show = client.trim().length > 0;
+---
+
+{
+  show && (
+    <aside class={`ad-slot ${className}`} aria-label="Advertisement">
+      <p class="t-mono ad-label">Advertisement</p>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={client}
+        data-ad-slot={slot || undefined}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  )
+}
+
+<style>
+  .ad-slot {
+    padding: 1rem;
+    border: 1px dashed var(--rule-strong);
+    min-height: 7rem;
+  }
+  .ad-label {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.6rem;
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+// "Next departures": every upcoming cohort, soonest first, with seats left.
+// Reads the `cohorts` list of each course file.
+import { departures, seats } from '../lib/courses';
+import { dayMonth, isoDate } from '../lib/format';
+import { getEntry } from 'astro:content';
+
+interface Props { limit?: number }
+const { limit = 6 } = Astro.props;
+const list = await departures(limit);
+const rows = await Promise.all(
+  list.map(async (d) => ({ ...d, teacher: await getEntry(d.course.data.teacher), total: seats(d.course) })),
+);
+---
+{rows.length > 0 ? (
+  <ol class="departures border-t border-line-light">
+    {rows.map((r) => {
+      const { day, month } = dayMonth(r.start);
+      const taken = Math.max(0, r.total - r.seatsLeft);
+      const low = r.seatsLeft > 0 && r.seatsLeft <= Math.ceil(r.total / 3);
+      return (
+        <li class="dep stretch border-b border-line-light">
+          <time datetime={isoDate(r.start)} class="dep-date">
+            <span class="font-display text-[2.5rem] leading-none tabular">{day}</span>
+            <span class="label text-mist">{month}</span>
+          </time>
+          <div class="dep-course min-w-0">
+            <a href={`/courses/${r.course.id}/#enroll`} class="stretch-link font-display text-h3 text-paper no-underline">{r.course.data.title}</a>
+            <p class="mt-1 text-small text-mist">{r.course.data.weeks} weeks · with {r.teacher?.data.name}</p>
+          </div>
+          <div class="dep-seats">
+            <span class="seat-dots" aria-hidden="true">
+              {Array.from({ length: r.total }, (_, i) => <i class:list={[i < taken && 'taken']}></i>)}
+            </span>
+            <span class:list={['text-small tabular', low ? 'text-coral font-semibold' : 'text-mist']}>
+              {r.seatsLeft === 0 ? 'Full, waitlist open' : `${r.seatsLeft} of ${r.total} seats left`}
+            </span>
+          </div>
+          <span class="dep-go" aria-hidden="true">
+            <svg width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h30" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" /><circle cx="35" cy="6" r="4.5" fill="var(--color-coral)" /></svg>
+          </span>
+        </li>
+      );
+    })}
+  </ol>
+) : (
+  <p class="text-mist">New cohort dates are announced every season. Write to us and we will tell you first.</p>
+)}
+
+<style is:global>
+  .dep {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    padding: 1.4rem 0.25rem;
+    transition: background-color 0.3s var(--ease-trail), padding 0.3s var(--ease-trail);
+  }
+  .dep-date { display: flex; flex-direction: column; gap: 0.35rem; }
+  .dep-seats { grid-column: 2; display: flex; flex-direction: column; gap: 0.5rem; }
+  .dep-go { display: none; }
+  @media (min-width: 48rem) {
+    .dep { grid-template-columns: 6rem minmax(0, 1fr) 15rem 3rem; padding: 1.6rem 0.75rem; }
+    .dep-seats { grid-column: auto; }
+    .dep-go { display: block; color: var(--color-mist); transition: transform 0.4s var(--ease-trail); }
+    .dep:hover { background: rgb(242 236 223 / 0.06); }
+    .dep:hover .dep-go { transform: translateX(0.4rem); }
+  }
+  .seat-dots { display: flex; flex-wrap: wrap; gap: 4px; max-width: 13rem; }
+  .seat-dots i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-mist); }
+  .seat-dots i.taken { background: var(--color-mist); box-shadow: none; opacity: 0.55; }
+</style>

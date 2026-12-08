@@ -1,0 +1,23 @@
+---
+// Standard section opening: numbered label, title, optional intro and link.
+import Eyebrow from './Eyebrow.astro';
+interface Props { num?: string; eyebrow: string; title: string; intro?: string; link?: { href: string; label: string }; id?: string; dark?: boolean }
+const { num, eyebrow, title, intro, link, id, dark = false } = Astro.props;
+---
+<div class="grid-12 items-end gap-y-6">
+  <div class="col-span-12 lg:col-span-7">
+    <Eyebrow num={num}>{eyebrow}</Eyebrow>
+    <h2 id={id} class="mt-5 text-h2">{title}</h2>
+  </div>
+  {(intro || link) && (
+    <div class="col-span-12 lg:col-span-4 lg:col-start-9">
+      {intro && <p class:list={['text-body', dark ? 'text-mist' : 'text-moss']}>{intro}</p>}
+      {link && (
+        <a href={link.href} class="trail-link mt-4 inline-flex items-center gap-2 font-semibold">
+          {link.label}
+          <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5" /><circle cx="14.5" cy="5" r="3.5" fill="var(--color-coral)" /></svg>
+        </a>
+      )}
+    </div>
+  )}
+</div>

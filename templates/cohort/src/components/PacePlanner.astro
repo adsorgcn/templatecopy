@@ -1,0 +1,282 @@
+---
+// The pace planner: "how many hours a week do you actually have?"
+// Drag the slider and the route splits into weekly camps, the finish date is
+// recalculated from the next cohort, and the week-by-week plan rewrites itself.
+// Without JavaScript it shows the recommended pace (same maths, at build time).
+import type { Course } from '../lib/courses';
+import { chapterMinutes, hoursPerWeek, nextCohort, totalHours } from '../lib/courses';
+import { plan, chapterLabel, type PaceInput } from '../lib/pace';
+import { profile, yAt, WIDE } from '../lib/terrain';
+import { site } from '../site.config';
+import RouteProfile from './RouteProfile.astro';
+
+interface Props { course: Course; id?: string; class?: string }
+const { course, id = `pace-${course.id}`, class: cls = '' } = Astro.props;
+
+const minutes = chapterMinutes(course);
+const rec = hoursPerWeek(course);
+const next = nextCohort(course);
+const input: PaceInput = {
+  totalHours: totalHours(course),
+  cohortWeeks: course.data.weeks,
+  recommended: rec,
+  chapters: minutes,
+  start: next?.start.toISOString(),
+  locale: site.locale,
+  accessMonths: site.cohort.accessMonths,
+};
+const min = Math.max(1, Math.floor(rec / 2.5));
+const max = Math.max(rec + 6, 12);
+const first = plan(input, rec);
+const prof = profile(minutes, course.id, WIDE);
+const innerW = WIDE.width - WIDE.padX * 2;
+const camp = (f: number) => {
+  const x = WIDE.padX + innerW * f;
+  return { left: `${((x / WIDE.width) * 100).toFixed(3)}%`, top: `${((yAt(prof.samples, x) / WIDE.height) * 100).toFixed(3)}%` };
+};
+const xPct = (f: number) => ((WIDE.padX + innerW * f) / WIDE.width) * 100;
+const bands = first.weeks.map((w, i) => {
+  const from = xPct(i === 0 ? 0 : first.weeks[i - 1].end);
+  return { left: from.toFixed(3) + "%", width: (xPct(w.end) - from).toFixed(3) + "%" };
+});
+const frac = ((rec - min) / (max - min)).toFixed(3);
+const fill = `${(Number(frac) * 100).toFixed(1)}%`;
+---
+<div class:list={['pace', cls]} data-pace={JSON.stringify(input)}>
+  <div class="grid-12 items-end gap-y-10">
+    <div class="col-span-12 lg:col-span-5">
+      <label for={id} class="label text-moss">Hours you can give each week</label>
+      <p class="mt-3 flex items-baseline gap-3">
+        <output for={id} class="pace-hours font-display tabular" data-pace-hours>{rec}</output>
+        <span class="text-lead text-moss">hours a week</span>
+      </p>
+      <input
+        id={id}
+        type="range"
+        class="pace-range mt-4"
+        min={min}
+        max={max}
+        step="1"
+        value={rec}
+        style={`--p:${fill}`}
+        aria-describedby={`${id}-readout`}
+        data-pace-range
+      />
+      <div class="pace-scale label relative mt-1 h-8 text-moss tabular" aria-hidden="true">
+        <span class="absolute left-0 top-2">{min} h</span>
+        <span class="pace-rec" style={`--at:${frac}`}>Recommended {rec} h</span>
+        <span class="absolute right-0 top-2">{max} h</span>
+      </div>
+    </div>
+    <div class="col-span-12 lg:col-span-6 lg:col-start-7" id={`${id}-readout`} aria-live="polite">
+      <p class="font-display text-[clamp(1.5rem,1.1rem+1.4vw,2.375rem)] leading-[1.15]" data-pace-headline>{first.headline}</p>
+      <p class="mt-4 max-w-[36rem] text-moss" data-pace-detail>{first.detail}</p>
+    </div>
+  </div>
+
+  <RouteProfile variant="wide" markers="quiet" minutes={minutes} seed={course.id} titles={course.data.chapters.map((c) => c.title)} class="mt-14 md:mt-20">
+    <div class="pace-bands" data-pace-bands aria-hidden="true">
+      {bands.map((b) => <span class="band" style={"left:" + b.left + ";width:" + b.width}></span>)}
+    </div>
+    <div class="pace-layer" data-pace-camps aria-hidden="true">
+      {first.weeks.slice(0, -1).map((w) => (
+        <span class:list={['camp', w.late && 'camp-late']} style={`left:${camp(w.end).left};top:${camp(w.end).top}`}>
+          <span class="camp-tag tabular">W{w.n}</span>
+        </span>
+      ))}
+    </div>
+  </RouteProfile>
+
+  <ol class="pace-weeks mt-16 md:mt-20" data-pace-weeks>
+    {first.weeks.map((w) => (
+      <li class:list={[w.late && 'late']}>
+        <span class="label tabular">Week {w.n}</span>
+        <span class="text-small font-semibold">{chapterLabel(w.chapters)}</span>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style is:global>
+  .pace-hours {
+    font-size: clamp(4rem, 3rem + 4vw, 6.5rem);
+    line-height: 0.85;
+    min-width: 2ch;
+  }
+  .pace-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .pace-bands { position: absolute; inset: 6% 0 0; z-index: -1; pointer-events: none; }
+  .pace-bands .band { position: absolute; top: 0; bottom: 0; transition: left 0.45s var(--ease-trail), width 0.45s var(--ease-trail); }
+  .pace-bands .band:nth-child(odd) { background: linear-gradient(rgb(29 58 46 / 0), rgb(29 58 46 / 0.05)); }
+  .pace-bands .band.late:nth-child(odd) { background: linear-gradient(rgb(29 58 46 / 0), rgb(29 58 46 / 0.025)); }
+  .pace-layer .camp {
+    position: absolute;
+    width: 1.1rem;
+    height: 1rem;
+    transform: translate(-50%, -112%);
+    transition: left 0.45s var(--ease-trail), top 0.45s var(--ease-trail);
+  }
+  .pace-layer .camp-tag {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.3rem);
+    transform: translateX(-50%);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--color-forest);
+    white-space: nowrap;
+  }
+  .pace-layer .camp::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-forest);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .pace-layer .camp-late::before { background: var(--color-moss); opacity: 0.55; }
+  .pace-layer .demo-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 2px dashed var(--color-coral);
+    transition: left 0.45s var(--ease-trail);
+  }
+  .pace-layer .demo-line span {
+    position: absolute;
+    top: -0.25rem;
+    left: 0.4rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-coral);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pace-rec {
+    position: absolute;
+    top: 0.5rem;
+    left: calc(0.875rem + (100% - 1.75rem) * var(--at));
+    transform: translateX(-50%);
+    white-space: nowrap;
+    color: var(--color-forest);
+  }
+  .pace-rec::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -0.85rem;
+    height: 0.5rem;
+    border-left: 1.5px solid var(--color-coral);
+  }
+  .pace-weeks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.5rem;
+  }
+  .pace-weeks li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 4px;
+    background: var(--color-paper);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+  .pace-weeks li .label { color: var(--color-moss); }
+  .pace-weeks li.late { background: transparent; box-shadow: inset 0 0 0 1px var(--color-line); border: 1.5px dashed var(--color-line-strong); }
+</style>
+
+<script>
+  import { plan, chapterLabel, type PaceInput } from '../lib/pace';
+  import { yAt } from '../lib/terrain';
+
+  document.querySelectorAll<HTMLElement>('[data-pace]').forEach((root) => {
+    const input: PaceInput = JSON.parse(root.dataset.pace || '{}');
+    const range = root.querySelector<HTMLInputElement>('[data-pace-range]');
+    const hoursOut = root.querySelector<HTMLElement>('[data-pace-hours]');
+    const headline = root.querySelector<HTMLElement>('[data-pace-headline]');
+    const detail = root.querySelector<HTMLElement>('[data-pace-detail]');
+    const camps = root.querySelector<HTMLElement>('[data-pace-camps]');
+    const list = root.querySelector<HTMLElement>('[data-pace-weeks]');
+    const route = root.querySelector<HTMLElement>('[data-route]');
+    if (!range || !route || !camps || !list) return;
+
+    const W = Number(route.dataset.w);
+    const H = Number(route.dataset.h);
+    const samples: [number, number][] = JSON.parse(route.dataset.samples || '[]');
+    const padX = samples[0]?.[0] ?? 0;
+    const innerW = W - padX * 2;
+    const at = (f: number) => {
+      const x = padX + innerW * f;
+      return { left: `${(x / W) * 100}%`, top: `${(yAt(samples, x) / H) * 100}%`, x };
+    };
+
+    function render() {
+      const h = Number(range!.value);
+      const p = plan(input, h);
+      const min = Number(range!.min);
+      const max = Number(range!.max);
+      range!.style.setProperty('--p', `${((h - min) / (max - min)) * 100}%`);
+      range!.setAttribute('aria-valuetext', `${h} hours a week`);
+      if (hoursOut) hoursOut.textContent = String(h);
+      if (headline) headline.textContent = p.headline;
+      if (detail) detail.textContent = p.detail;
+
+      // reuse the camp markers so they glide to their new place
+      const wanted = p.weeks.slice(0, -1);
+      let nodes = [...camps!.querySelectorAll<HTMLElement>('.camp')];
+      while (nodes.length < wanted.length) {
+        const el = document.createElement('span');
+        el.className = 'camp';
+        el.innerHTML = '<span class="camp-tag"></span>';
+        const last = nodes[nodes.length - 1];
+        const from = last ? { left: last.style.left, top: last.style.top } : at(0);
+        el.style.left = from.left;
+        el.style.top = from.top;
+        camps!.appendChild(el);
+        nodes.push(el);
+      }
+      nodes.slice(wanted.length).forEach((n) => n.remove());
+      nodes = nodes.slice(0, wanted.length);
+      requestAnimationFrame(() => {
+        wanted.forEach((w, i) => {
+          const pos = at(w.end);
+          const el = nodes[i];
+          el.classList.toggle('camp-late', w.late);
+          el.style.left = pos.left;
+          el.style.top = pos.top;
+          el.firstElementChild!.textContent = `W${w.n}`;
+        });
+      });
+      // week bands behind the line
+      const bandRoot = root.querySelector<HTMLElement>('[data-pace-bands]');
+      if (bandRoot) {
+        const have = [...bandRoot.children] as HTMLElement[];
+        while (have.length < p.weeks.length) { const b = document.createElement('span'); b.className = 'band'; bandRoot.appendChild(b); have.push(b); }
+        have.slice(p.weeks.length).forEach((b) => b.remove());
+        p.weeks.forEach((w, i) => {
+          const from = at(i === 0 ? 0 : p.weeks[i - 1].end).x;
+          const to = at(w.end).x;
+          have[i].style.left = (from / W) * 100 + '%';
+          have[i].style.width = ((to - from) / W) * 100 + '%';
+          have[i].classList.toggle('late', w.late);
+        });
+      }
+      let demo = camps!.querySelector<HTMLElement>('.demo-line');
+      if (!p.onPace) {
+        if (!demo) {
+          demo = document.createElement('span');
+          demo.className = 'demo-line';
+          demo.innerHTML = '<span>Demo day</span>';
+          camps!.appendChild(demo);
+        }
+        demo.style.left = at(p.demoDay).left;
+      } else demo?.remove();
+
+      list!.innerHTML = p.weeks
+        .map((w) => `<li class="${w.late ? 'late' : ''}"><span class="label tabular">Week ${w.n}${w.late ? ' · after' : ''}</span><span class="text-small font-semibold">${chapterLabel(w.chapters)}</span></li>`)
+        .join('');
+    }
+
+    range.addEventListener('input', render);
+  });
+</script>

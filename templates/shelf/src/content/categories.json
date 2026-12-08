@@ -1,0 +1,30 @@
+[
+  {
+    "id": "tableware",
+    "title": "Tableware",
+    "blurb": "Bowls and plates for every meal of the day, sized for real portions and stacked without wobbling.",
+    "order": 1,
+    "art": { "form": "bowl", "glaze": "oat" }
+  },
+  {
+    "id": "drinkware",
+    "title": "Drinkware",
+    "blurb": "Mugs, tumblers and cups with walls thick enough to hold heat and thin enough to feel light in the hand.",
+    "order": 2,
+    "art": { "form": "mug", "glaze": "tidewater" }
+  },
+  {
+    "id": "serving",
+    "title": "Serving",
+    "blurb": "Jugs, platters and jars for the middle of the table, made to go from the kitchen straight to the guests.",
+    "order": 3,
+    "art": { "form": "jug", "glaze": "kelp" }
+  },
+  {
+    "id": "vessels",
+    "title": "Vessels",
+    "blurb": "Vases thrown with the same clay as our tableware, glazed inside so they hold water for good.",
+    "order": 4,
+    "art": { "form": "moon", "glaze": "persimmon" }
+  }
+]

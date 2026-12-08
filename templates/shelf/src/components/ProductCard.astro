@@ -1,0 +1,139 @@
+---
+// A product on the shelf: drawing (or first photo), name, price, stock and the
+// glaze dots. Clicking a dot re-dips the drawing and makes the link open the
+// product in that glaze.
+import PotArt from './PotArt.astro';
+import { money } from '../lib/format';
+import { productUrl, priceFrom, hasRange, glazesFor, stockNote, soldOut, type Product, type Glaze } from '../lib/shop';
+
+interface Props {
+  product: Product;
+  glazes: Map<string, Glaze>;
+  as?: 'h2' | 'h3';
+  categoryName?: string;
+  size?: 'md' | 'lg';
+}
+
+const { product, glazes, as: Tag = 'h3', categoryName, size = 'md' } = Astro.props;
+const d = product.data;
+const list = glazesFor(product, glazes);
+const first = list[0];
+const url = productUrl(product);
+const uid = `c-${product.id}`;
+const photo = d.photos[0];
+const out = soldOut(product);
+const note = stockNote(product);
+---
+
+<article
+  class:list={['card group relative flex flex-col', size === 'lg' && 'card-lg']}
+  data-card
+  data-price={priceFrom(product)}
+  data-order={d.order}
+  data-new={d.isNew ? '1' : '0'}
+  data-glazes={list.map((g) => g.id).join(' ')}
+>
+  <a href={url} class="card-link block" data-card-link data-base={url}>
+    <div class="stage card-stage">
+      {
+        photo ? (
+          <img src={photo.src} alt={photo.alt} width="800" height="800" loading="lazy" decoding="async" class="aspect-square w-full object-cover" />
+        ) : d.form ? (
+          <PotArt
+            id={uid}
+            form={d.form}
+            glaze={first.data}
+            clay={d.clay}
+            uid={uid}
+            dims={d.dimensions}
+            seed={product.id}
+            line={d.glazeLine}
+            label={`${d.title} in ${first.data.name} glaze`}
+            class="card-pot"
+          />
+        ) : null
+      }
+      <div class="absolute top-3 left-3 flex gap-1.5">
+        {d.isNew && !out && <span class="badge badge-dark">New</span>}
+        {out ? <span class="badge">Sold out</span> : d.left <= 5 && <span class="badge badge-accent">{note}</span>}
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <Tag class="display text-lg leading-tight transition-colors group-hover:text-terracotta">{d.title}</Tag>
+      <p class="tnum shrink-0 text-sm font-semibold">
+        {hasRange(product) && <span class="font-normal text-umber">from </span>}
+        {money(priceFrom(product))}
+      </p>
+    </div>
+  </a>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <p class="text-xs text-umber">
+      {categoryName && <span>{categoryName} · </span>}
+      <span class="tnum">{list.length} {list.length === 1 ? 'glaze' : 'glazes'}</span>
+    </p>
+    <div class="dots flex items-center gap-1.5" role="group" aria-label={`${d.title} glazes`}>
+      {
+        list.map((g, i) => (
+          <button
+            type="button"
+            class="dot"
+            style={`--dot:${g.data.color};--dot-edge:${g.data.edge}`}
+            aria-label={`Show ${d.title} in ${g.data.name}`}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            data-dip-swatch
+            data-dip-target={`#${uid}`}
+            data-glaze={JSON.stringify({ id: g.id, name: g.data.name, color: g.data.color, edge: g.data.edge, inside: g.data.inside })}
+            disabled={!d.form || !!photo}
+          />
+        ))
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .card-stage {
+    aspect-ratio: 1;
+    transition: background-color 0.4s;
+  }
+  .card-link :global(.card-pot .pot) {
+    transition: transform 0.7s var(--ease-out);
+    transform-origin: 50% 85%;
+  }
+  .card-link:hover :global(.card-pot .pot),
+  .card-link:focus-visible :global(.card-pot .pot) {
+    transform: translateY(-2%) scale(1.035);
+  }
+  .card-link:focus-visible {
+    outline: none;
+  }
+  .card-link:focus-visible .card-stage {
+    box-shadow: var(--ring);
+  }
+  .dot {
+    position: relative;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--dot) 70%, white), var(--dot) 55%, var(--dot-edge));
+    box-shadow: inset 0 0 0 1px rgb(42 29 21 / 0.25);
+    transition: transform 0.25s var(--ease-out);
+  }
+  .dot::after {
+    /* bigger hit area */
+    content: '';
+    position: absolute;
+    inset: -0.55rem -0.2rem;
+  }
+  .dot:hover {
+    transform: scale(1.18);
+  }
+  .dot[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px var(--color-bisque),
+      0 0 0 3.5px var(--color-espresso);
+  }
+  .dot:disabled {
+    cursor: default;
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ThrowLine from '../../components/ThrowLine.astro';
+import { site } from '../../site.config';
+import { itemList } from '../../lib/schema';
+
+const articles = (await getCollection('help')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Help center"
+  description="Shipping, returns, sizes, care and payment: straight answers about buying and living with handmade stoneware."
+  crumbs={[{ name: 'Help', path: '/help/' }]}
+  schema={[itemList('Help center', '/help/', articles.map((a) => ({ name: a.data.title, path: `/help/${a.id}/` })))]}
+>
+  <section class="wrap pt-10 pb-12 md:pt-16 md:pb-16">
+    <div class="grid12 items-end gap-y-6">
+      <div class="col-span-12 lg:col-span-7">
+        <p class="eyebrow text-terracotta">Help center</p>
+        <h1 class="display mt-4 text-4xl">How can we help?</h1>
+      </div>
+      <p class="lede col-span-12 lg:col-span-4 lg:col-start-9">
+        Answers to the questions we get most. Anything else, email <a href={`mailto:${site.email}`} class="link">{site.email}</a> and one of us will reply, usually within a working day.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap pb-28" aria-label="Help articles">
+    <ThrowLine class="mb-2" />
+    <ol class="help-list">
+      {
+        articles.map((a, i) => (
+          <li data-reveal style={`--delay:${i * 50}ms`}>
+            <a href={`/help/${a.id}/`} class="help-row group">
+              <span class="eyebrow tnum text-terracotta">{a.data.topic}</span>
+              <span class="display help-title">{a.data.title}</span>
+              <span class="help-sum">{a.data.summary}</span>
+              <span class="help-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .help-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 2rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid rgb(42 29 21 / 0.16);
+  }
+  .help-title {
+    grid-column: 1;
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.4rem);
+    line-height: 1.08;
+    transition: color 0.25s;
+  }
+  .help-sum {
+    grid-column: 1;
+    color: var(--color-umber);
+    max-width: 40rem;
+  }
+  .help-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    font-size: 1.5rem;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .help-row:hover .help-title,
+  .help-row:focus-visible .help-title {
+    color: var(--color-terracotta);
+  }
+  .help-row:hover .help-arrow {
+    transform: translateX(6px);
+  }
+  @media (min-width: 64rem) {
+    .help-row {
+      grid-template-columns: 10rem minmax(0, 1fr) minmax(0, 26rem) 3rem;
+      align-items: center;
+    }
+    .help-title {
+      grid-column: 2;
+    }
+    .help-sum {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .help-arrow {
+      grid-column: 4;
+      grid-row: 1;
+      justify-self: end;
+    }
+  }
+</style>

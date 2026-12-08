@@ -1,0 +1,54 @@
+---
+/** Two-panel layout shared by /signin/ and /signup/. */
+import { getCollection } from 'astro:content';
+import Mark from './Mark.astro';
+import LightStudy from './LightStudy.astro';
+import Avatar from './Avatar.astro';
+import { site } from '../site.config';
+
+interface Props {
+  variant: 'aperture' | 'slit';
+}
+const { variant } = Astro.props;
+const stories = (await getCollection('customers')).sort((a, b) => +b.data.date - +a.data.date);
+const story = variant === 'slit' ? stories[1] ?? stories[0] : stories[0];
+---
+
+<div class="grid min-h-dvh lg:grid-cols-2 lg:items-start">
+  <div class="flex min-h-dvh flex-col px-[var(--gutter)] py-8">
+    <a href="/" class="inline-flex items-center gap-2.5 self-start" aria-label={`${site.name} home`}>
+      <Mark size={28} />
+      <span class="headline text-[1.4rem] leading-none">{site.name}</span>
+    </a>
+    <div class="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-14">
+      <slot />
+    </div>
+    <p class="text-sm text-faint">
+      <a href="/privacy/" class="hover:text-paper">Privacy</a>
+      <span class="mx-2" aria-hidden="true">·</span>
+      <a href="/terms/" class="hover:text-paper">Terms</a>
+      <span class="mx-2" aria-hidden="true">·</span>
+      <a href="/help/" class="hover:text-paper">Help</a>
+    </p>
+  </div>
+  <div class="sticky top-0 hidden h-dvh overflow-hidden border-l border-line lg:block">
+    <LightStudy variant={variant} seed={`auth-${variant}`} class="absolute inset-0 h-full w-full" />
+    <div class="absolute inset-0 bg-gradient-to-t from-night from-15% via-night/75 via-45% to-transparent"></div>
+    {
+      story && (
+        <figure class="absolute inset-x-0 bottom-0 p-12 xl:p-16">
+          <blockquote class="headline max-w-[26ch] text-[clamp(1.6rem,1.2rem+1vw,2.3rem)] leading-[1.18]">
+            <p>“{story.data.quote.text}”</p>
+          </blockquote>
+          <figcaption class="mt-8 flex items-center gap-4">
+            <Avatar name={story.data.quote.name} size={44} />
+            <span class="text-sm">
+              <span class="block font-semibold">{story.data.quote.name}</span>
+              <span class="text-dim">{story.data.quote.role}, {story.data.company}</span>
+            </span>
+          </figcaption>
+        </figure>
+      )
+    }
+  </div>
+</div>

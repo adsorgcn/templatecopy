@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import { site } from '../site.config';
+import { byNewest, fmtDate, getPosts, getTools, lastSweep, weekNumber } from '../lib/data';
+import { brg } from '../lib/scope';
+import { PRICE_LABEL } from '../lib/taxonomy';
+
+const [tools, posts, sweep] = await Promise.all([getTools(), getPosts(), lastSweep()]);
+const fresh = [...tools].sort(byNewest).slice(0, 3);
+const retest = [...tools].sort((a, b) => b.data.tested.getTime() - a.data.tested.getTime()).find((t) => !fresh.includes(t));
+const note = posts[0];
+const subscribers = site.advertise.stats.find((s) => /newsletter/i.test(s.label))?.value;
+
+const promises = [
+  { k: 'New contacts', v: 'Every tool that finished its thirty-day test that week, with its score and one line on who it suits.' },
+  { k: 'Re-tests', v: 'Tools whose score moved after an update, and why it moved.' },
+  { k: 'Price changes', v: 'Plans that got cheaper, dearer or quietly lost a feature.' },
+  { k: 'One long read', v: 'A field note from the desk — method, buying advice or a correction.' },
+];
+
+const title = `${site.newsletterName}: the weekly AI tools briefing`;
+const description = `${site.newsletterName} is a free weekly e-mail from ${site.name}: newly tested AI tools, re-tests, price changes and one long read, every Sunday.`;
+const crumbs = [{ name: 'Newsletter', href: '/newsletter/' }];
+const schema = [{ '@type': 'WebPage', name: title, description, url: `${site.url}/newsletter/` }];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead crumbs={crumbs} kicker={`Every Sunday${subscribers ? ` · ${subscribers} readers` : ''}`} title={site.newsletterName}>
+    <p class="t-lede t-soft nl-lede">
+      One e-mail a week with everything that moved on the scope. Written by the editors who ran the tests, readable in
+      five minutes, and free.
+    </p>
+    <div class="nl-form-wrap">
+      <NewsletterForm id="nl-page" cta="Subscribe free" />
+    </div>
+  </PageHead>
+
+  <section class="wrap ruled nl-grid" aria-label="What you get">
+    <ul class="promises">
+      {promises.map((p, i) => (
+        <li>
+          <span class="t-mono">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h2 class="t-h4">{p.k}</h2>
+            <p class="t-soft">{p.v}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <figure class="issue" aria-labelledby="issue-cap">
+      <figcaption id="issue-cap" class="t-mono issue-cap">A recent issue, as it lands in your inbox</figcaption>
+      <div class="issue-sheet on-ink">
+        <p class="t-mono iss-head">
+          <span>{site.newsletterName}</span>
+          <span>No. {weekNumber(sweep)} · {fmtDate(sweep)}</span>
+        </p>
+        <p class="iss-title">Three new contacts, one fresh score and a pricing trap.</p>
+        <p class="t-mono iss-sec">New contacts ({fresh.length})</p>
+        <ul class="iss-list">
+          {fresh.map((t) => (
+            <li>
+              <span class="t-num iss-sig">{t.signal}</span>
+              <span>
+                <b>{t.data.name}</b> — {t.data.tagline}
+                <span class="t-mono iss-meta">{brg(t.bearing)} · {t.category.data.name} · {PRICE_LABEL[t.data.pricing]}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {retest && (
+          <>
+            <p class="t-mono iss-sec">Off the bench</p>
+            <p class="iss-p">
+              <b>{retest.data.name}</b> finished its thirty-day test on {fmtDate(retest.data.tested)}. Signal {retest.signal}.
+            </p>
+          </>
+        )}
+        {note && (
+          <>
+            <p class="t-mono iss-sec">Long read</p>
+            <p class="iss-p">
+              <b>{note.data.title}</b> — {note.data.description}
+            </p>
+          </>
+        )}
+        <p class="t-mono iss-foot">Unsubscribe · Update preferences · Sent from the {site.name} desk</p>
+      </div>
+    </figure>
+  </section>
+
+  <section class="wrap section small-print" aria-labelledby="sp-title">
+    <h2 class="t-h3" id="sp-title">The small print, in large type</h2>
+    <dl>
+      <div><dt class="t-mono">How often</dt><dd>Once a week, on Sunday morning (UTC). Nothing else.</dd></div>
+      <div><dt class="t-mono">Sponsors</dt><dd>At most one sponsored paragraph per issue, labelled. Sponsors never see the list.</dd></div>
+      <div><dt class="t-mono">Your address</dt><dd>Used only to send the newsletter. Never sold, never shared with tool makers.</dd></div>
+      <div><dt class="t-mono">Leaving</dt><dd>One click at the bottom of every issue. Your address is deleted within 30 days.</dd></div>
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .nl-lede {
+    margin-top: 1.4rem;
+  }
+  .nl-form-wrap {
+    margin-top: 2rem;
+  }
+  .nl-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    padding-top: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .nl-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--gutter);
+      align-items: start;
+    }
+  }
+  .promises li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .promises .t-mono {
+    padding-top: 0.3rem;
+    color: var(--color-ink-soft);
+  }
+  .promises .t-soft {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .issue-cap {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.75rem;
+  }
+  .issue-sheet {
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    box-shadow: 8px 8px 0 var(--color-signal);
+    border: 1.5px solid var(--color-ink);
+  }
+  .iss-head {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-paper) 25%, transparent);
+    font-size: 0.6rem;
+    color: var(--color-signal);
+  }
+  .iss-title {
+    margin-top: 1.25rem;
+    font-stretch: 115%;
+    font-weight: 760;
+    font-size: var(--step-3);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .iss-sec {
+    margin-top: 1.75rem;
+    font-size: 0.6rem;
+    color: var(--color-signal);
+  }
+  .iss-list li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--color-paper) 25%, transparent);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .iss-sig {
+    color: var(--color-signal);
+    font-size: 1.1rem;
+  }
+  .iss-meta {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.56rem;
+    color: color-mix(in srgb, var(--color-paper) 65%, transparent);
+  }
+  .iss-p {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .iss-foot {
+    margin-top: 2rem;
+    font-size: 0.54rem;
+    color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  }
+  .small-print dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.5rem var(--gutter);
+    margin-top: 1.5rem;
+  }
+  .small-print div {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .small-print dt {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  .small-print dd {
+    margin-top: 0.5rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+</style>

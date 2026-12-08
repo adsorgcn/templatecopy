@@ -1,0 +1,137 @@
+---
+/** One topic: its introduction and every essay filed under it. Data: src/content/topics/<id>.json */
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostCard from '../../components/PostCard.astro';
+import Mark from '../../components/Mark.astro';
+import { allPosts, allTopics, directory, type Topic } from '../../lib/content';
+import { breadcrumbs, collection } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const topics = await allTopics();
+  return topics.map((topic) => ({ params: { topic: topic.id }, props: { topic } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  topic: Topic;
+}
+const topic = Astro.props.topic;
+const posts = (await allPosts()).filter((p) => p.data.topic.id === topic.id);
+const dir = await directory();
+const others = dir.topics.filter((t) => t.id !== topic.id);
+const path = `/topics/${topic.id}/`;
+const description = `${topic.data.summary} ${posts.length} ${posts.length === 1 ? 'essay' : 'essays'} so far.`;
+---
+
+<Base
+  title={topic.data.name}
+  description={description}
+  jsonLd={[
+    collection({ path, name: topic.data.name, description, items: posts.map((p) => ({ name: p.data.title, path: `/posts/${p.id}/` })) }),
+    breadcrumbs([
+      { name: 'Topics', path: '/topics/' },
+      { name: topic.data.name, path },
+    ]),
+  ]}
+>
+  <PageHead label={`Topic · ${posts.length} ${posts.length === 1 ? 'essay' : 'essays'}`} title={topic.data.name} intro={topic.data.intro} mark={topic.data.mark} />
+
+  <div class="frame">
+    {
+      posts.length > 0 ? (
+        <div class="topic-grid">
+          {posts.map((post, i) => (
+            <div class:list={['topic-grid__item', i === 0 && 'topic-grid__item--first']} data-reveal style={`--delay:${(i % 3) * 80}ms`}>
+              <PostCard
+                post={post}
+                authorName={dir.author(post.data.author.id)?.data.name}
+                size={i === 0 ? 'lg' : 'md'}
+                headingLevel="h2"
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="dek">Nothing filed here yet. The first essay is on the desk.</p>
+      )
+    }
+
+    <nav class="folio folio-gap" aria-labelledby="other-topics">
+      <header class="folio__margin">
+        <p class="label">Elsewhere in the review</p>
+        <h2 id="other-topics" class="folio__title">Other topics</h2>
+      </header>
+      <ul class="folio__body others" role="list">
+        {
+          others.map((t) => (
+            <li>
+              <a href={`/topics/${t.id}/`}>
+                <Mark name={t.data.mark} size="1.6rem" />
+                <span class="others__name">{t.data.name}</span>
+                <span class="others__summary">{t.data.summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .topic-grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem) var(--col-gap);
+  }
+  @media (min-width: 48rem) {
+    .topic-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .topic-grid__item--first {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .topic-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .topic-grid__item--first {
+      grid-column: 1 / span 2;
+      grid-row: span 2;
+    }
+  }
+  .others {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0 var(--col-gap);
+  }
+  .others a {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.2rem 0.6rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .others a :global(svg) {
+    grid-row: span 2;
+    color: var(--color-vermilion);
+  }
+  .others__name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.1;
+    transition: color 0.2s;
+  }
+  .others a:hover .others__name {
+    color: var(--color-vermilion);
+  }
+  .others__summary {
+    font-size: 0.95rem;
+    color: var(--color-ink-soft);
+    line-height: 1.4;
+  }
+</style>

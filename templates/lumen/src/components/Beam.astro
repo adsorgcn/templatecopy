@@ -1,0 +1,106 @@
+---
+/**
+ * The decorative light cone. `from` is where the lamp sits, `angle` where it points
+ * (degrees, 180 = straight down), `spread` how wide the cone opens.
+ */
+interface Props {
+  x?: string;
+  y?: string;
+  angle?: number;
+  spread?: number;
+  strength?: number;
+  motes?: boolean;
+  class?: string;
+}
+const { x = '18%', y = '-10%', angle = 150, spread = 34, strength = 1, motes = false, class: cls = '' } = Astro.props;
+const half = spread / 2;
+const dots = motes
+  ? Array.from({ length: 16 }, (_, i) => ({
+      left: 8 + ((i * 37) % 84),
+      top: 10 + ((i * 53) % 80),
+      size: 1 + (i % 3) * 0.7,
+      dur: 14 + (i % 5) * 4,
+      delay: -((i * 7) % 18),
+    }))
+  : [];
+---
+
+<div
+  class:list={['beam pointer-events-none absolute inset-0 overflow-hidden', cls]}
+  style={`--bx:${x};--by:${y};--ba:${angle - half}deg;--bs:${spread}deg;--bh:${half}deg;--k:${strength}`}
+  aria-hidden="true"
+>
+  <div class="beam-cone"></div>
+  <div class="beam-core"></div>
+  {dots.length > 0 && (
+    <div class="beam-motes">
+      {dots.map((d) => (
+        <i style={`left:${d.left}%;top:${d.top}%;width:${d.size}px;height:${d.size}px;animation-duration:${d.dur}s;animation-delay:${d.delay}s`} />
+      ))}
+    </div>
+  )}
+</div>
+
+<style>
+  .beam-cone,
+  .beam-core,
+  .beam-motes {
+    position: absolute;
+    inset: 0;
+  }
+  .beam-cone {
+    background: conic-gradient(
+      from var(--ba) at var(--bx) var(--by),
+      transparent 0deg,
+      rgba(255, 181, 94, calc(0.07 * var(--k))) calc(var(--bh) * 0.35),
+      rgba(255, 214, 160, calc(0.16 * var(--k))) var(--bh),
+      rgba(255, 181, 94, calc(0.07 * var(--k))) calc(var(--bh) * 1.65),
+      transparent var(--bs),
+      transparent 360deg
+    );
+    mask-image: radial-gradient(130% 110% at var(--bx) var(--by), #000 10%, rgba(0, 0, 0, 0.5) 45%, transparent 80%);
+    filter: blur(14px);
+  }
+  .beam-core {
+    background: radial-gradient(22rem 16rem at var(--bx) var(--by), rgba(255, 230, 196, calc(0.32 * var(--k))), rgba(255, 181, 94, calc(0.08 * var(--k))) 45%, transparent 70%);
+  }
+  .beam-motes {
+    background: none;
+    mask-image: conic-gradient(
+      from var(--ba) at var(--bx) var(--by),
+      transparent 0deg,
+      #000 calc(var(--bh) * 0.5),
+      #000 calc(var(--bh) * 1.5),
+      transparent var(--bs),
+      transparent 360deg
+    );
+  }
+  .beam-motes i {
+    position: absolute;
+    border-radius: 50%;
+    background: #ffe6c4;
+    opacity: 0;
+    animation: mote linear infinite;
+  }
+  @keyframes mote {
+    0% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.8;
+    }
+    80% {
+      opacity: 0.5;
+    }
+    100% {
+      transform: translate3d(2.5rem, -4rem, 0);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beam-motes {
+      display: none;
+    }
+  }
+</style>

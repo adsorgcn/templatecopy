@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+.npmrc
+.DS_Store
+*.log
+*.tgz
+.tmp*/
+site/dist/
+# made by npm pack (scripts/pack-gitignore.mjs) and removed right after
+templates/*/_gitignore

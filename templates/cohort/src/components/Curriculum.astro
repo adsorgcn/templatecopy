@@ -1,0 +1,104 @@
+---
+// The curriculum as numbered legs of the route. Hover or open a chapter and the
+// matching leg lights up on the course profile above (data-linked route).
+import type { Course } from '../lib/courses';
+import { chapterMinutes } from '../lib/courses';
+import { duration, pad2 } from '../lib/format';
+
+interface Props { course: Course }
+const { course } = Astro.props;
+const mins = chapterMinutes(course);
+---
+<ol class="curriculum border-t rule" data-curriculum>
+  {course.data.chapters.map((ch, i) => (
+    <li class="border-b rule">
+      <details class="chapter group" data-chapter={i} open={i === 0}>
+        <summary class="grid grid-cols-[3.25rem_1fr_auto] items-start gap-x-4 py-6 sm:grid-cols-[5rem_1fr_auto] sm:gap-x-6 sm:py-7">
+          <span class="font-display text-[2rem] leading-none text-moss tabular sm:text-[2.75rem]" aria-hidden="true">{pad2(i + 1)}</span>
+          <span class="min-w-0">
+            <span class="sr-only">Chapter {i + 1}: </span>
+            <span class="block font-display text-h3">{ch.title}</span>
+            <span class="label mt-2 block text-moss tabular">
+              {ch.lessons.length} lessons · {duration(mins[i])}
+              {ch.lessons.some((l) => l.preview) && <span class="preview-flag">Free preview inside</span>}
+            </span>
+          </span>
+          <span class="plus mt-1" aria-hidden="true"></span>
+        </summary>
+        <div class="grid grid-cols-[3.25rem_1fr] gap-x-4 pb-8 sm:grid-cols-[5rem_1fr] sm:gap-x-6">
+          <div></div>
+          <div>
+            <p class="max-w-[40rem] text-moss">{ch.summary}</p>
+            <ul class="mt-5 border-t rule">
+              {ch.lessons.map((l, j) => (
+                <li class="flex items-baseline gap-4 border-b border-dashed rule py-3 text-small">
+                  <span class="w-8 flex-none text-moss tabular">{i + 1}.{j + 1}</span>
+                  <span class="min-w-0 flex-1">
+                    {l.preview ? (
+                      <a href={`/courses/${l.preview}/`} class="trail-link font-semibold">{l.title}</a>
+                    ) : (
+                      <span>{l.title}</span>
+                    )}
+                    {l.preview && <span class="preview-pill">Free</span>}
+                  </span>
+                  <span class="flex-none text-moss tabular">{l.minutes} min</span>
+                  {!l.preview && (
+                    <svg width="12" height="14" viewBox="0 0 12 14" class="flex-none self-center text-moss" role="img" aria-label="Enrolled students only"><rect x="1" y="6" width="10" height="7" rx="1.5" fill="currentColor" /><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+                  )}
+                  {l.preview && <span class="w-3 flex-none" aria-hidden="true"></span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
+    </li>
+  ))}
+</ol>
+
+<style is:global>
+  .chapter > summary { list-style: none; transition: color 0.2s; }
+  .chapter > summary:hover .font-display { color: var(--color-forest); }
+  .chapter[open] > summary > span:first-child { color: var(--color-forest); }
+  .preview-flag {
+    margin-left: 0.6rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-coral);
+    color: var(--color-forest);
+  }
+  .preview-pill {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-coral);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: 0.1em;
+  }
+</style>
+
+<script>
+  // Light up the matching leg on the course profile.
+  const route = document.querySelector<HTMLElement>('[data-route][data-linked]');
+  const list = document.querySelector<HTMLElement>('[data-curriculum]');
+  if (route && list) {
+    const legs = route.querySelectorAll<SVGElement>('[data-leg]');
+    const wps = route.querySelectorAll<HTMLElement>('[data-wp]');
+    const show = (i: number | null) => {
+      route.toggleAttribute('data-active', i !== null);
+      legs.forEach((l, k) => l.toggleAttribute('data-on', k === i));
+      wps.forEach((w, k) => w.toggleAttribute('data-on', i !== null && k === i + 1));
+    };
+    list.querySelectorAll<HTMLDetailsElement>('[data-chapter]').forEach((d) => {
+      const i = Number(d.dataset.chapter);
+      d.addEventListener('mouseenter', () => show(i));
+      d.addEventListener('focusin', () => show(i));
+      d.addEventListener('toggle', () => d.open && show(i));
+    });
+    list.addEventListener('mouseleave', () => show(null));
+  }
+</script>

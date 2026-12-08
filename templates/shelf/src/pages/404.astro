@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import { drawPot, glazeVars } from '../lib/pottery';
+
+// a bowl that did not survive the kiln
+const svg = drawPot({ form: 'bowl', uid: 'cracked', seed: 'cracked', label: 'A bowl with a crack running down from the rim' });
+---
+
+<Base title="Page not found" description="This page cracked in the kiln. Try the shop, the journal or the help center instead." noindex>
+  <section class="wrap grid12 items-center gap-y-10 py-16 md:py-24">
+    <div class="col-span-12 md:col-span-6">
+      <p class="eyebrow text-terracotta">Error 404</p>
+      <h1 class="display mt-4 text-4xl">This one cracked in the <em>kiln.</em></h1>
+      <p class="lede mt-6">
+        About one piece in twenty does not make it through a firing. This page did not make it at all. It may have moved, or the link may be mistyped.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/shop/" class="btn btn-accent">Go to the shop <span class="arrow" aria-hidden="true">→</span></a>
+        <a href="/" class="btn btn-ghost">Back to the start</a>
+      </div>
+      <p class="mt-8 text-sm text-umber">
+        Looking for something specific? Try the <a href="/help/" class="link">help center</a> or the <a href="/journal/" class="link">journal</a>.
+      </p>
+    </div>
+    <div class="col-span-12 md:col-span-5 md:col-start-8">
+      <div class="stage cracked" style={glazeVars({ color: '#9E4A26', edge: '#5C2A14', inside: '#8D4021' }, 'buff')}>
+        <Fragment set:html={svg} />
+        <svg class="crack" viewBox="0 0 400 400" aria-hidden="true">
+          <path d="M231 142l-6 22 9 15-11 24 7 18-8 26 5 12" fill="none" stroke="#1c130d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M231 142l-6 22 9 15-11 24 7 18-8 26 5 12" fill="none" stroke="#f2ece3" stroke-opacity=".5" stroke-width=".8" transform="translate(1.6 .4)"></path>
+        </svg>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cracked {
+    position: relative;
+  }
+  .crack {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .crack path:first-child {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    animation: crack 1.4s cubic-bezier(0.7, 0, 0.3, 1) 0.6s forwards;
+  }
+  @keyframes crack {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .crack path:first-child {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import RouteProfile from '../../components/RouteProfile.astro';
+import GradeGlyph from '../../components/GradeGlyph.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { allCourses, allPaths, chapterMinutes, totalHours, hoursPerWeek, nextCohort, checkoutFor } from '../../lib/courses';
+import { money, shortDate, pad2 } from '../../lib/format';
+import { ext } from '../../lib/links';
+import { graph, breadcrumbs, abs } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const paths = await allPaths();
+  return paths.map((path) => ({ params: { path: path.id }, props: { path } }));
+}) satisfies GetStaticPaths;
+
+const { path } = Astro.props;
+const p = path.data;
+const courses = await allCourses();
+const list = p.courses.map((r) => courses.find((c) => c.id === r.id)!).filter(Boolean);
+const stages = await Promise.all(list.map(async (c) => ({ c, teacher: await getEntry(c.data.teacher), next: nextCohort(c) })));
+const { Content } = await render(path);
+const weeks = list.reduce((a, c) => a + c.data.weeks, 0);
+const hours = list.reduce((a, c) => a + totalHours(c), 0);
+const separate = list.reduce((a, c) => a + c.data.price, 0);
+const checkout = checkoutFor(p.checkout);
+const url = `/paths/${path.id}/`;
+
+const jsonLd = graph(
+  breadcrumbs([{ name: 'Paths', path: '/paths/' }, { name: p.title, path: url }]),
+  {
+    '@type': 'Course',
+    name: p.title,
+    description: p.summary,
+    url: abs(url),
+    provider: { '@type': 'EducationalOrganization', name: site.name, url: abs('/') },
+    timeRequired: `PT${hours}H`,
+    hasPart: list.map((c) => ({ '@type': 'Course', name: c.data.title, url: abs(`/courses/${c.id}/`), description: c.data.summary })),
+    offers: { '@type': 'Offer', category: 'Paid', price: p.price, priceCurrency: site.currency, url: abs(url) },
+  },
+);
+---
+<Base title={p.title} description={p.summary} jsonLd={jsonLd}>
+  <section>
+    <div class="wrap grid-12 gap-y-12 pt-10 pb-16 md:pt-14 md:pb-24">
+      <div class="col-span-12 lg:col-span-7">
+        <Breadcrumbs items={[{ name: 'Paths', path: '/paths/' }, { name: p.title }]} />
+        <Eyebrow class="mt-10 md:mt-14">Learning path · {list.length} stages</Eyebrow>
+        <h1 class="mt-5 text-h1">{p.title}</h1>
+        <p class="mt-6 max-w-[40rem] text-lead text-moss">{p.summary}</p>
+        <div class="prose prose-trail mt-10"><Content /></div>
+      </div>
+      <aside class="col-span-12 lg:col-span-4 lg:col-start-9 lg:pt-24" aria-label="Buy the path">
+        <div class="on-forest rounded-[6px] bg-forest p-6 text-paper shadow-[var(--shadow-lift)] sm:p-8 lg:sticky lg:top-28">
+          <p class="label text-mist">All {list.length} courses</p>
+          <p class="mt-2 font-display text-[3.25rem] leading-none tabular">{money(p.price)}</p>
+          <p class="mt-3 text-small text-mist tabular"><s>{money(separate)}</s> separately · you save {money(separate - p.price)}</p>
+          <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-line-light pt-5 text-small">
+            <div><dt class="label text-mist">Cohort weeks</dt><dd class="mt-1 font-semibold tabular">{weeks}</dd></div>
+            <div><dt class="label text-mist">Total effort</dt><dd class="mt-1 font-semibold tabular">~{hours} h</dd></div>
+          </dl>
+          <a href={checkout} class="btn btn-coral mt-7 w-full" {...ext(checkout)}>Get the path<span class="trail" aria-hidden="true"></span></a>
+          <p class="mt-3 text-center text-[0.8125rem] text-mist">{site.payments.note}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-y bg-paper-deep" aria-labelledby="stages">
+    <div class="wrap">
+      <Eyebrow num="01">The stages</Eyebrow>
+      <h2 id="stages" class="mt-5 text-h2">One cohort at a time</h2>
+      <ol class="stage-list mt-14">
+        {stages.map(({ c, teacher, next }, i) => (
+          <li class="stage-item grid-12 gap-y-6">
+            <div class="stage-marker col-span-12 md:col-span-2">
+              <span class="stage-num font-display tabular">{pad2(i + 1)}</span>
+            </div>
+            <article class="stretch col-span-12 rounded-[6px] bg-paper p-6 sm:p-8 md:col-span-10" style="box-shadow: inset 0 0 0 1px var(--color-line)">
+              <div class="grid-12 gap-y-6">
+                <div class="col-span-12 lg:col-span-7">
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-moss">
+                    <span class="label">{c.data.track}</span>
+                    <GradeGlyph level={c.data.level} class="label" />
+                  </div>
+                  <h3 class="mt-3 font-display text-h3"><a href={`/courses/${c.id}/`} class="stretch-link no-underline">{c.data.title}</a></h3>
+                  <p class="mt-3 text-small text-moss">{c.data.summary}</p>
+                  <p class="mt-5 text-small"><span class="font-semibold">{c.data.weeks} weeks</span> · ~{hoursPerWeek(c)} h a week · with {teacher?.data.name}{next && <> · next start {shortDate(next.start)}</>}</p>
+                </div>
+                <div class="col-span-12 lg:col-span-5">
+                  <RouteProfile minutes={chapterMinutes(c)} seed={c.id} />
+                </div>
+              </div>
+            </article>
+          </li>
+        ))}
+        <li class="stage-item grid-12 gap-y-4">
+          <div class="stage-marker col-span-12 md:col-span-2">
+            <svg width="44" height="54" viewBox="0 0 44 54" aria-hidden="true"><path d="M6 52V5" stroke="var(--color-forest)" stroke-width="2.5" stroke-linecap="round" /><path d="M6 5h30l-7 8 7 8H6z" fill="var(--color-coral)" stroke="var(--color-forest)" stroke-width="2" stroke-linejoin="round" /></svg>
+          </div>
+          <div class="col-span-12 md:col-span-10">
+            <p class="label text-moss">Finish</p>
+            <p class="mt-2 font-display text-h3">{p.outcome}</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand title={`${money(p.price)} for the whole route`} text="Book each cohort's dates when you are ready. Your seat in every stage is guaranteed for 18 months." href={checkout} label="Get the path" secondary={{ href: '/paths/', label: 'Other paths' }} />
+</Base>
+
+<style is:global>
+  .stage-list { position: relative; display: flex; flex-direction: column; gap: 2rem; }
+  .stage-item { position: relative; }
+  .stage-num { font-size: clamp(2.5rem, 2rem + 2vw, 4rem); line-height: 1; color: var(--color-moss); }
+  @media (min-width: 48rem) {
+    .stage-list::before {
+      content: "";
+      position: absolute;
+      left: 1.6rem;
+      top: 4.5rem;
+      bottom: 4rem;
+      border-left: 2px dashed var(--color-coral);
+    }
+    .stage-marker { position: relative; padding-top: 0.5rem; }
+    .stage-num { background: var(--color-paper-deep); position: relative; padding-bottom: 0.5rem; }
+  }
+</style>

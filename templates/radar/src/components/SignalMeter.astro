@@ -1,0 +1,62 @@
+---
+/** Signal score shown as five reception bars plus the number. */
+interface Props {
+  signal: number;
+  size?: 'sm' | 'lg';
+  label?: boolean;
+}
+const { signal, size = 'sm', label = true } = Astro.props;
+const lit = Math.max(1, Math.min(5, Math.ceil((signal - 40) / 12)));
+const heights = [5, 8, 11, 14, 17];
+---
+
+<span class={`meter meter-${size}`}>
+  <svg viewBox="0 0 29 18" aria-hidden="true">
+    {heights.map((h, i) => (
+      <rect x={i * 6} y={18 - h} width="4" height={h} class={i < lit ? 'on' : 'off'} />
+    ))}
+  </svg>
+  <span class="num t-num" aria-hidden="true">{signal}</span>
+  <span class="sr-only">Signal score {signal} out of 100</span>
+  {label && size === 'lg' && <span class="t-mono word" aria-hidden="true">Signal</span>}
+</span>
+
+<style>
+  .meter {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    line-height: 1;
+  }
+  .meter svg {
+    width: 1.55rem;
+    height: auto;
+  }
+  .on {
+    fill: currentColor;
+  }
+  .off {
+    fill: currentColor;
+    opacity: 0.18;
+  }
+  .num {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .meter-lg {
+    gap: 0.75rem;
+    align-items: flex-end;
+  }
+  .meter-lg svg {
+    width: 3.4rem;
+  }
+  .meter-lg .num {
+    font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem);
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+  }
+  .word {
+    align-self: flex-start;
+  }
+</style>

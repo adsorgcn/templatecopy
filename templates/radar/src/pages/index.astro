@@ -1,0 +1,924 @@
+---
+import Base from '../layouts/Base.astro';
+import Scope from '../components/Scope.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ToolRow from '../components/ToolRow.astro';
+import ToolGlyph from '../components/ToolGlyph.astro';
+import SignalMeter from '../components/SignalMeter.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { site } from '../site.config';
+import {
+  WEIGHTS,
+  byNewest,
+  fmtDate,
+  getCategories,
+  getLists,
+  getPosts,
+  getTools,
+  lastSweep,
+  readingMinutes,
+  weekNumber,
+} from '../lib/data';
+import { polar, wedgePath, BAND_EDGES } from '../lib/scope';
+
+const [tools, categories, lists, posts, sweep] = await Promise.all([
+  getTools(),
+  getCategories(),
+  getLists(),
+  getPosts(),
+  lastSweep(),
+]);
+
+const newest = [...tools].sort(byNewest).slice(0, 5);
+const featured = tools.filter((t) => t.data.featured && !t.data.sponsored).slice(0, 4);
+const sponsored = tools.find((t) => t.data.sponsored);
+const example = featured[0] ?? tools[0]!;
+const toolById = new Map(tools.map((t) => [t.id, t]));
+const shortDate = (d: Date) => fmtDate(d).slice(0, 6);
+
+const sectors = categories.map((c) => {
+  const inSector = tools.filter((t) => t.category.id === c.id);
+  const avg = inSector.length ? Math.round(inSector.reduce((s, t) => s + t.signal, 0) / inSector.length) : 0;
+  return { c, inSector, avg, top: inSector[0] };
+});
+
+const popularTags = ['offline', 'open-source', 'team', 'multilingual', 'no-signup'];
+
+const schema = [
+  {
+    '@type': 'WebSite',
+    name: site.name,
+    url: site.url,
+    description: site.description,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${site.url}/tools/?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@type': 'Organization',
+    name: site.name,
+    url: site.url,
+    email: site.email,
+    logo: `${site.url}/favicon.svg`,
+  },
+];
+---
+
+<Base description={site.description} schema={schema}>
+  <!-- 000° hero -->
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="t-mono hero-kicker rise">
+          <span class="ping is-live" aria-hidden="true"></span>
+          Sweep No. {weekNumber(sweep)} · {fmtDate(sweep)}
+        </p>
+        <h1 id="hero-title" class="t-display hero-title rise" style="--i:1">
+          AI tools, tested and <span class="mark">plotted.</span>
+        </h1>
+        <p class="t-lede hero-lede rise" style="--i:2">
+          {site.name} tracks {tools.length} AI tools across {categories.length} sectors. An editor uses every one for
+          thirty days before it earns a signal score — and no sponsor can buy one.
+        </p>
+        <form class="hero-search rise" style="--i:3" action="/tools/" method="get" role="search">
+          <label for="hero-q" class="sr-only">Search the directory</label>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.6"></path></svg>
+          <input
+            id="hero-q"
+            name="q"
+            type="search"
+            placeholder="Try “captions” or “SQL”"
+            data-placeholder-narrow="Try “SQL”"
+            autocomplete="off"
+          />
+          <button class="btn btn-ink" type="submit">Scan <span class="arrow" aria-hidden="true">→</span></button>
+        </form>
+        <script is:inline>
+          // On phones the full hint does not fit next to the button, so a shorter one is used.
+          // Runs as soon as the field is parsed, so the long hint never flashes cut off.
+          (() => {
+            const q = document.getElementById('hero-q');
+            const wide = q.placeholder;
+            const narrow = matchMedia('(max-width: 26rem)');
+            const fit = () => (q.placeholder = narrow.matches ? q.dataset.placeholderNarrow : wide);
+            fit();
+            narrow.addEventListener('change', fit);
+          })();
+        </script>
+        <p class="hero-tags t-mono rise" style="--i:4">
+          <span class="t-soft">Frequent bearings</span>
+          {popularTags.map((tag) => <a href={`/tools/?tag=${tag}`}>{tag.replace('-', ' ')}</a>)}
+        </p>
+        <dl class="hero-stats rise" style="--i:5">
+          <div>
+            <dt class="t-mono">Tools on the scope</dt>
+            <dd class="t-num">{tools.length}</dd>
+          </div>
+          <div>
+            <dt class="t-mono">Days of testing each</dt>
+            <dd class="t-num">30</dd>
+          </div>
+          <div>
+            <dt class="t-mono">Scores sold</dt>
+            <dd class="t-num">0</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="hero-scope">
+        <Scope
+          id="scope-home"
+          tools={tools}
+          categories={categories}
+          mode="live"
+          label={`Scope of all ${tools.length} tools. Use the arrow keys to move between tools, Enter to open one.`}
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 045° new contacts -->
+  <section class="section wrap" aria-labelledby="new-title">
+    <SectionHead
+      bearing={45}
+      kicker="New contacts"
+      title="New on the scope"
+      id="new-title"
+      href="/tools/?sort=new"
+      linkLabel="All tools, newest first"
+    />
+    <ul class="rows">
+      {newest.map((t) => <ToolRow tool={t} showDate={`Added ${shortDate(t.data.added)}`} />)}
+    </ul>
+  </section>
+
+  <!-- 090° sectors -->
+  <section class="section wrap" aria-labelledby="sectors-title">
+    <SectionHead
+      bearing={90}
+      kicker="Sectors"
+      title="Eight sectors, one test bench each"
+      id="sectors-title"
+      href="/categories/"
+      linkLabel="How each sector is tested"
+    />
+    <ul class="sector-grid">
+      {sectors.map(({ c, inSector, avg, top }) => (
+        <li class="sector-card lock">
+          <svg class="mini-disc" viewBox="-112 -112 224 224" aria-hidden="true">
+            <circle r="100" class="md-disc" />
+            {BAND_EDGES.slice(1, 4).map((e) => <circle r={e * 100} class="md-ring" />)}
+            <path class="md-wedge" d={wedgePath(c.data.order * 45, c.data.order * 45 + 45, 0, 100)} />
+            {inSector.map((t) => {
+              const [x, y] = polar(t.bearing, t.dist * 100);
+              return t.data.sponsored ? <rect class="md-sq" x={x - 4} y={y - 4} width="8" height="8" /> : <circle class="md-blip" cx={x} cy={y} r="4.5" />;
+            })}
+          </svg>
+          <p class="t-mono sc-brg">{String(c.data.order * 45).padStart(3, '0')}°–{String(c.data.order * 45 + 45).padStart(3, '0')}°</p>
+          <h3 class="t-h3 sc-name">
+            <a class="stretch" href={`/categories/${c.id}/`}>{c.data.name}</a>
+          </h3>
+          <p class="sc-short">{c.data.short}</p>
+          <p class="t-mono sc-meta">
+            {inSector.length} tools · avg signal {avg}
+            {top && <span class="sc-top">Top: {top.data.name}</span>}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 135° editor's lock -->
+  <section class="section wrap" aria-labelledby="lock-title">
+    <SectionHead
+      bearing={135}
+      kicker="Editors' lock"
+      title="Strong signal, tested this year"
+      id="lock-title"
+      href="/tools/"
+      linkLabel="Sort the directory by signal"
+    />
+    <ul class="feature-grid">
+      {featured.map((t, i) => (
+        <li class="feature lock">
+          <div class="feature-top">
+            <ToolGlyph mark={t.data.mark} tone={t.data.tone} name={t.data.name} size={64} />
+            <span class="t-mono feature-cat">{t.category.data.name}</span>
+          </div>
+          <h3 class="t-h3 feature-name">
+            <a class="stretch" href={t.href}>{t.data.name}</a>
+          </h3>
+          <p class="feature-best">{t.data.bestFor}</p>
+          <dl class="feature-scores">
+            {(['quality', 'value', 'ease', 'privacy'] as const).map((k) => (
+              <div>
+                <dt class="t-mono">{k}</dt>
+                <dd>
+                  <span class="bar" style={`--v:${t.data.scores[k] * 10}%`} />
+                  <span class="t-num">{t.data.scores[k]}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div class="feature-foot">
+            <SignalMeter signal={t.signal} size="lg" />
+            <span class="t-mono t-soft">{`0${i + 1}`}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    {sponsored && (
+      <aside class="sponsor-strip lock" aria-label="Sponsored placement">
+        <div class="sponsor-hatch hatch" aria-hidden="true" />
+        <div class="sponsor-body">
+          <p class="t-mono">
+            <span class="chip chip-solid">Sponsored</span>
+            <span class="t-soft">Paid placement · score not for sale</span>
+          </p>
+          <div class="sponsor-row">
+            <ToolGlyph mark={sponsored.data.mark} tone={sponsored.data.tone} name={sponsored.data.name} size={52} />
+            <div>
+              <h3 class="t-h4">
+                <a class="stretch" href={sponsored.href}>{sponsored.data.name}</a>
+              </h3>
+              <p class="t-soft">{sponsored.data.tagline}</p>
+            </div>
+            <SignalMeter signal={sponsored.signal} />
+          </div>
+        </div>
+        <a class="link-arrow above sponsor-adv" href="/advertise/">Advertise here <span class="arrow" aria-hidden="true">→</span></a>
+      </aside>
+    )}
+  </section>
+
+  <!-- 180° lists -->
+  <section class="section wrap" aria-labelledby="lists-title">
+    <SectionHead
+      bearing={180}
+      kicker="Best-of lists"
+      title="Shortlists for a specific job"
+      id="lists-title"
+      href="/lists/"
+      linkLabel="All lists"
+    />
+    <ol class="list-rows">
+      {lists.map((l, i) => (
+        <li class="list-row lock row-hover">
+          <span class="lr-num t-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="lr-main">
+            <h3 class="t-h3">
+              <a class="stretch" href={`/lists/${l.id}/`}>{l.data.title}</a>
+            </h3>
+            <p class="t-soft lr-aud">For {l.data.audience.toLowerCase()}</p>
+          </div>
+          <div class="lr-stack" aria-hidden="true">
+            {l.data.picks.slice(0, 4).map((p) => {
+              const t = toolById.get(p.tool.id);
+              return t ? <ToolGlyph mark={t.data.mark} tone={t.data.tone} name={t.data.name} size={40} /> : null;
+            })}
+          </div>
+          <p class="t-mono lr-meta">{l.data.picks.length} picks · {fmtDate(l.data.updated)}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <AdSlot name="home" class="wrap" />
+
+  <!-- 225° method -->
+  <section class="method on-ink" aria-labelledby="method-title">
+    <div class="wrap method-inner">
+      <div class="method-head">
+        <p class="sec-kicker t-mono">
+          <span class="dial dial-ink" style="--brg:225deg" aria-hidden="true"><i></i></span>
+          <span>225°</span><span aria-hidden="true">—</span><span>Method</span>
+        </p>
+        <h2 class="t-h2 method-title" id="method-title">How a tool earns its signal</h2>
+        <ol class="method-steps">
+          <li>
+            <span class="t-mono">01</span>
+            <div><h3 class="t-h4">Contact</h3><p>Submitted by a maker or spotted by us. Joins a public queue.</p></div>
+          </li>
+          <li>
+            <span class="t-mono">02</span>
+            <div><h3 class="t-h4">Thirty days</h3><p>One editor uses it on real work and runs the sector's fixed bench.</p></div>
+          </li>
+          <li>
+            <span class="t-mono">03</span>
+            <div><h3 class="t-h4">Four scores</h3><p>Quality, value, ease and privacy, each from 1 to 10, checked by a second editor.</p></div>
+          </li>
+          <li>
+            <span class="t-mono">04</span>
+            <div><h3 class="t-h4">Plotted</h3><p>The formula sets the signal. The tool takes its place on the scope.</p></div>
+          </li>
+        </ol>
+      </div>
+      <div class="formula">
+        <p class="t-mono formula-k">The formula</p>
+        <p class="formula-eq t-num">
+          Signal = 10 × (<b>{WEIGHTS.quality.toFixed(2)}</b> Q + <b>{WEIGHTS.value.toFixed(2)}</b> V + <b>{WEIGHTS.ease.toFixed(2)}</b> E + <b>{WEIGHTS.privacy.toFixed(2)}</b> P)
+        </p>
+        <div class="formula-ex">
+          <p class="t-mono t-soft">Worked example · {example.data.name}</p>
+          <p class="t-num formula-work">
+            10 × ({WEIGHTS.quality}×{example.data.scores.quality} + {WEIGHTS.value}×{example.data.scores.value} + {WEIGHTS.ease}×{example.data.scores.ease} + {WEIGHTS.privacy}×{example.data.scores.privacy})
+            = <mark>{example.signal}</mark>
+          </p>
+        </div>
+        <a class="link-arrow formula-link" href="/blog/how-we-score-signal/">Read the full method <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 270° field notes -->
+  <section class="section wrap" aria-labelledby="notes-title">
+    <SectionHead
+      bearing={270}
+      kicker="Field notes"
+      title="Notes from the test bench"
+      id="notes-title"
+      href="/blog/"
+      linkLabel="All field notes"
+    />
+    <ul class="notes-grid">
+      {posts.slice(0, 3).map((p) => (
+        <li class="note lock">
+          <p class="t-mono note-k">{p.data.kicker} · {readingMinutes(p.body)} min</p>
+          <h3 class="t-h3">
+            <a class="stretch" href={`/blog/${p.id}/`}>{p.data.title}</a>
+          </h3>
+          <p class="t-soft note-d">{p.data.description}</p>
+          <p class="t-mono note-date">{fmtDate(p.data.published)}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 315° newsletter -->
+  <section class="wrap section" aria-labelledby="nl-title">
+    <div class="nl-panel">
+      <div>
+        <p class="sec-kicker t-mono">
+          <span class="dial" style="--brg:315deg" aria-hidden="true"><i></i></span>
+          <span>315°</span><span aria-hidden="true">—</span><span>Newsletter</span>
+        </p>
+        <h2 class="t-h2 nl-title" id="nl-title">{site.newsletterName}</h2>
+        <p class="t-lede nl-lede">
+          New contacts, re-tests and price changes, in one e-mail every Sunday morning. Five minutes to read, no
+          launch-day hype.
+        </p>
+      </div>
+      <div class="nl-side">
+        <NewsletterForm id="nl-home" inkButton />
+        <a class="link-arrow nl-more" href="/newsletter/">See a sample issue <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* hero */
+  .hero {
+    padding-top: clamp(2rem, 5vw, 4.5rem);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(3rem, 6vw, 4rem);
+    align-items: center;
+  }
+  @media (min-width: 64rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: var(--gutter);
+    }
+    .hero-scope {
+      padding-left: clamp(1rem, 3vw, 3rem);
+    }
+  }
+  .hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .hero-kicker .ping {
+    background: var(--color-ink);
+  }
+  .hero-title {
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .hero-lede {
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
+    color: var(--color-ink-soft);
+  }
+  .hero-search {
+    position: relative;
+    display: flex;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    max-width: 34rem;
+  }
+  .hero-search svg {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    width: 1.15rem;
+    height: 1.15rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .hero-search input {
+    flex: 1;
+    min-width: 0;
+    height: 3.5rem;
+    padding: 0 1rem 0 2.85rem;
+    background: color-mix(in srgb, var(--color-paper) 55%, white);
+    border: 1.5px solid var(--color-ink);
+    border-right: 0;
+    font-size: 1.02rem;
+  }
+  .hero-search input:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-signal);
+  }
+  .hero-search .btn {
+    min-height: 3.5rem;
+    padding-inline: 1.5rem;
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    margin-top: 1rem;
+    font-size: 0.64rem;
+  }
+  .hero-tags a {
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .hero-tags a:hover {
+    border-color: var(--color-ink);
+    background: var(--color-signal);
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: clamp(2rem, 4vw, 3rem);
+    max-width: 34rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .hero-stats div {
+    padding: 0.8rem 0.8rem 0 0;
+  }
+  .hero-stats div + div {
+    padding-left: 0.9rem;
+    border-left: 1px solid var(--rule);
+  }
+  .hero-stats dt {
+    font-size: 0.58rem;
+    color: var(--color-ink-soft);
+  }
+  .hero-stats dd {
+    font-size: var(--step-3);
+    font-weight: 500;
+    line-height: 1;
+    margin-top: 0.5rem;
+  }
+  .hero-scope {
+    max-width: 44rem;
+    width: 100%;
+    justify-self: center;
+  }
+
+  .rows {
+    border-top: 1px solid var(--rule);
+  }
+
+  /* sectors */
+  .sector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: var(--gutter);
+  }
+  .sector-card {
+    padding: 1.25rem 1.25rem 1.4rem;
+    border: 1px solid var(--rule-strong);
+    transition: background-color 0.2s;
+  }
+  .sector-card:hover {
+    background: color-mix(in srgb, var(--color-paper-deep) 70%, transparent);
+  }
+  .mini-disc {
+    width: 7.5rem;
+    height: 7.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .md-disc {
+    fill: var(--color-ink);
+  }
+  .md-ring {
+    fill: none;
+    stroke: var(--color-signal);
+    stroke-opacity: 0.22;
+    stroke-width: 1.5;
+  }
+  .md-wedge {
+    fill: var(--color-signal);
+    fill-opacity: 0.16;
+    stroke: var(--color-signal);
+    stroke-opacity: 0.6;
+    stroke-width: 1.2;
+  }
+  .md-blip {
+    fill: var(--color-signal);
+  }
+  .md-sq {
+    fill: none;
+    stroke: var(--color-signal);
+    stroke-width: 2;
+  }
+  .sc-brg {
+    color: var(--color-ink-soft);
+    font-size: 0.62rem;
+  }
+  .sc-name {
+    margin-top: 0.35rem;
+  }
+  .sc-short {
+    margin-top: 0.5rem;
+    font-size: 0.92rem;
+    color: var(--color-ink-soft);
+    line-height: 1.45;
+  }
+  .sc-meta {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.6rem;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .sc-top {
+    color: var(--color-ink-soft);
+  }
+
+  /* editors' lock */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--gutter);
+  }
+  .feature {
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem;
+    border: 1.5px solid var(--color-ink);
+    background: color-mix(in srgb, var(--color-paper) 60%, white);
+    transition: transform 0.25s var(--ease-out-snap), box-shadow 0.25s var(--ease-out-snap);
+  }
+  .feature:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .feature-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .feature-cat {
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  .feature-name {
+    margin-top: 1.25rem;
+  }
+  .feature-best {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+  .feature-scores {
+    margin-top: 1.25rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .feature-scores div {
+    display: grid;
+    grid-template-columns: 4.6rem 1fr;
+    align-items: center;
+  }
+  .feature-scores dt {
+    font-size: 0.58rem;
+    color: var(--color-ink-soft);
+  }
+  .feature-scores dd {
+    display: grid;
+    grid-template-columns: 1fr 1.4rem;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.72rem;
+    text-align: right;
+  }
+  .bar {
+    height: 6px;
+    background:
+      linear-gradient(var(--color-ink) 0 0) left / var(--v) 100% no-repeat,
+      color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+  .feature-foot {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .sponsor-strip {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    margin-top: var(--gutter);
+    border: 1.5px solid var(--color-ink);
+  }
+  .sponsor-hatch {
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    border-right: 1.5px solid var(--color-ink);
+    background-image: repeating-linear-gradient(-45deg, var(--color-ink) 0 1.5px, transparent 1.5px 6px);
+  }
+  .sponsor-body {
+    padding: 1.1rem 1.25rem;
+  }
+  .sponsor-body > p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    align-items: center;
+    font-size: 0.62rem;
+  }
+  .sponsor-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.9rem;
+  }
+  .sponsor-adv {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0 1.25rem 1.1rem;
+  }
+  @media (min-width: 52rem) {
+    .sponsor-strip {
+      grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .sponsor-adv {
+      grid-column: 3;
+      margin: 0 1.5rem;
+    }
+  }
+
+  /* lists */
+  .list-rows {
+    border-top: 1px solid var(--rule);
+  }
+  .list-row {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    grid-template-areas:
+      'num main'
+      'num stack'
+      'num meta';
+    gap: 0.6rem 1rem;
+    align-items: center;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .lr-num {
+    grid-area: num;
+    align-self: start;
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--color-ink-soft);
+  }
+  .lr-main {
+    grid-area: main;
+  }
+  .lr-aud {
+    margin-top: 0.3rem;
+    font-size: 0.92rem;
+  }
+  .lr-stack {
+    grid-area: stack;
+    display: flex;
+    gap: 3px;
+  }
+  .lr-stack :global(svg) {
+    transition: transform 0.25s var(--ease-out-snap);
+  }
+  .list-row:hover .lr-stack :global(svg:nth-child(2)) {
+    transform: translateX(0.3rem);
+  }
+  .list-row:hover .lr-stack :global(svg:nth-child(3)) {
+    transform: translateX(0.6rem);
+  }
+  .list-row:hover .lr-stack :global(svg:nth-child(4)) {
+    transform: translateX(0.9rem);
+  }
+  .lr-meta {
+    grid-area: meta;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+  @media (min-width: 52rem) {
+    .list-row {
+      grid-template-columns: 4.5rem minmax(0, 1fr) auto 10rem;
+      grid-template-areas: 'num main stack meta';
+      column-gap: 1.25rem;
+    }
+    .lr-num {
+      align-self: center;
+    }
+    .lr-meta {
+      text-align: right;
+    }
+  }
+
+  /* method */
+  .method {
+    margin-top: var(--section);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+  .method-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .method-inner {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--gutter);
+      align-items: end;
+    }
+  }
+  .dial-ink {
+    border-color: var(--color-signal);
+  }
+  .dial-ink::before,
+  .dial-ink i {
+    background: var(--color-signal);
+  }
+  .method .sec-kicker {
+    color: var(--color-signal);
+  }
+  .method-title {
+    margin-top: 1.1rem;
+    max-width: 14ch;
+  }
+  .method-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    max-width: 44rem;
+    gap: 1.5rem var(--gutter);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .method-steps li {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-paper) 30%, transparent);
+  }
+  .method-steps .t-mono {
+    color: var(--color-signal);
+  }
+  .method-steps p {
+    margin-top: 0.4rem;
+    font-size: 0.92rem;
+    color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+    line-height: 1.5;
+  }
+  .formula {
+    border: 1.5px solid var(--color-signal);
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .formula-k {
+    color: var(--color-signal);
+  }
+  .formula-eq {
+    margin-top: 1rem;
+    font-size: clamp(1rem, 0.8rem + 0.8vw, 1.45rem);
+    line-height: 1.55;
+  }
+  .formula-eq b {
+    color: var(--color-signal);
+    font-weight: 600;
+  }
+  .formula-ex {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed color-mix(in srgb, var(--color-paper) 30%, transparent);
+  }
+  .formula-work {
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+  .formula-work mark {
+    background: var(--color-signal);
+    color: var(--color-ink);
+    padding: 0.1em 0.35em;
+    font-weight: 700;
+  }
+  .formula-link {
+    margin-top: 1.5rem;
+    border-color: var(--color-signal);
+  }
+
+  /* notes */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--gutter);
+  }
+  .note {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-ink);
+  }
+  .note-k {
+    font-size: 0.62rem;
+    margin-bottom: 0.9rem;
+  }
+  .note h3 a {
+    background: linear-gradient(var(--color-signal) 0 0) left 92% / 0 0.4em no-repeat;
+    transition: background-size 0.35s var(--ease-out-snap);
+  }
+  .note:hover h3 a {
+    background-size: 100% 0.4em;
+  }
+  .note-d {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .note-date {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-size: 0.6rem;
+    color: var(--color-ink-soft);
+  }
+
+  /* newsletter */
+  .nl-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+    background: var(--color-signal);
+    border: 1.5px solid var(--color-ink);
+  }
+  @media (min-width: 64rem) {
+    .nl-panel {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: var(--gutter);
+    }
+  }
+  .nl-title {
+    margin-top: 1rem;
+  }
+  .nl-lede {
+    margin-top: 1rem;
+  }
+  .nl-side :global(.nl-small) {
+    color: var(--color-ink);
+  }
+  .nl-more {
+    margin-top: 1.25rem;
+  }
+
+  /* phones: sectors as a compact two-column grid */
+  @media (max-width: 39.99rem) {
+    .sector-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    .sector-card {
+      padding: 1rem;
+    }
+    .mini-disc {
+      width: 4.5rem;
+      height: 4.5rem;
+    }
+    .sc-short {
+      display: none;
+    }
+    .sc-name {
+      font-size: 1.05rem;
+      overflow-wrap: break-word;
+    }
+  }
+</style>

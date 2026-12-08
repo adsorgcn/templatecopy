@@ -1,0 +1,53 @@
+---
+// Glaze choices drawn as test tiles. They are real radio buttons, so they work
+// in a form without JavaScript; with it, picking one dips the target drawing.
+import { drawTile, glazeVars } from '../lib/pottery';
+
+interface TileGlaze {
+  id: string;
+  name: string;
+  code: string;
+  color: string;
+  edge: string;
+  inside: string;
+  note?: string;
+}
+
+interface Props {
+  glazes: TileGlaze[];
+  name: string;
+  legend: string;
+  /** CSS selector of the glaze scope(s) to dip */
+  target: string;
+  selected?: string;
+  clay?: string;
+  uid: string;
+  /** element that shows the chosen glaze's note */
+  note?: string;
+  showLegend?: boolean;
+}
+
+const { glazes, name, legend, target, selected = glazes[0]?.id, clay = 'buff', uid, note, showLegend = true } = Astro.props;
+---
+
+<fieldset class="tiles" data-tiles>
+  <legend class:list={['eyebrow mb-3 w-full', !showLegend && 'sr-only']}>{legend}</legend>
+  {
+    glazes.map((g, i) => (
+      <label class="tile" style={glazeVars(g, clay)}>
+        <input
+          type="radio"
+          name={name}
+          value={g.id}
+          checked={g.id === selected}
+          data-glaze-input
+          data-dip-target={target}
+          data-note-target={note}
+          data-glaze={JSON.stringify({ id: g.id, name: g.name, code: g.code, color: g.color, edge: g.edge, inside: g.inside, note: g.note ?? '' })}
+        />
+        <Fragment set:html={drawTile(`${uid}-${i}`, g.code, g.id)} />
+        <span class="tile-name">{g.name}</span>
+      </label>
+    ))
+  }
+</fieldset>

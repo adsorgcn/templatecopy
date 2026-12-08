@@ -1,0 +1,44 @@
+---
+// Light / dark switch. The choice is remembered in localStorage.
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dark theme">
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+    <circle cx="9" cy="9" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path class="theme-half" d="M9 2.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" />
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 4px;
+    color: var(--color-ink-2);
+    cursor: pointer;
+    transition: color 140ms, background-color 140ms;
+  }
+  .theme-toggle:hover { color: var(--color-ink); background: var(--color-sheet); }
+  .theme-half { transform-origin: 9px 9px; transition: transform 320ms var(--ease-instrument); }
+  :global([data-theme='dark']) .theme-half { transform: rotate(180deg); }
+</style>
+
+<script>
+  const KEY = 'manual-theme';
+  const root = document.documentElement;
+  const sync = () => {
+    const dark = root.dataset.theme === 'dark';
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(dark)));
+  };
+  sync();
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem(KEY, next); } catch {}
+      sync();
+    }),
+  );
+</script>

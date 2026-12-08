@@ -1,0 +1,344 @@
+---
+import { site } from '../site.config';
+import { fmtDate, getCategories, getTools, lastSweep, weekNumber } from '../lib/data';
+import BrandMark from './BrandMark.astro';
+
+const here = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? here === '/' : here.startsWith(href));
+const [tools, categories, sweep] = await Promise.all([getTools(), getCategories(), lastSweep()]);
+---
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="status on-ink">
+  <div class="wrap status-row t-mono">
+    <span class="status-live"><span class="ping is-live" aria-hidden="true"></span>Live sweep No.&nbsp;{weekNumber(sweep)}</span>
+    <span class="status-data"><span>{tools.length} tools</span><span>{categories.length} sectors</span><span class="hide-sm">Last sweep {fmtDate(sweep)}</span></span>
+    <a class="status-link" href="/blog/how-we-score-signal/">How we score →</a>
+  </div>
+</div>
+
+<header class="site-header" data-header>
+  <div class="wrap header-row">
+    <a href="/" class="brand" aria-label={`${site.name} home`}>
+      <BrandMark />
+      <span class="brand-name">{site.name}</span>
+    </a>
+
+    <nav class="nav-main" aria-label="Main">
+      <ul>
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-tools">
+      <form class="hdr-search" role="search" action="/tools/" method="get">
+        <label class="sr-only" for="hdr-q">Search tools</label>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.6"></path></svg>
+        <input id="hdr-q" name="q" type="search" placeholder={`Search ${tools.length} tools`} autocomplete="off" data-hotkey-fallback />
+        <kbd class="kbd" aria-hidden="true">/</kbd>
+      </form>
+      <a class="btn btn-sm hide-md" href="/submit/">Submit a tool</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" data-menu-button>
+        <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+        <span class="t-mono">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden data-menu>
+    <div class="wrap">
+      <form class="m-search" role="search" action="/tools/" method="get">
+        <label class="sr-only" for="m-q">Search tools</label>
+        <input id="m-q" class="input" name="q" type="search" placeholder={`Search ${tools.length} tools`} />
+        <button class="btn" type="submit">Scan</button>
+      </form>
+      <ul class="m-links">
+        {site.nav.map((item, i) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <span class="t-mono t-soft">{String(i * 45).padStart(3, '0')}°</span>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn-ink" href="/submit/">Submit a tool <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: var(--color-signal);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    border: 1.5px solid var(--color-ink);
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+
+  .status-row {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 2.1rem;
+    font-size: 0.64rem;
+    white-space: nowrap;
+  }
+  .status-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-signal);
+  }
+  .status-live .ping {
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--color-signal);
+  }
+  .status-live .ping::after {
+    border-color: var(--color-signal);
+  }
+  .status-data {
+    display: inline-flex;
+    gap: 1.25rem;
+    color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+  }
+  .status-link {
+    margin-left: auto;
+    color: var(--color-paper);
+  }
+  .status-link:hover {
+    color: var(--color-signal);
+  }
+  @media (max-width: 24rem) {
+    .status-data span:nth-child(2) {
+      display: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .hide-sm,
+    .status-link {
+      display: none;
+    }
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    border-bottom: 1px solid var(--rule);
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.4vw, 2.5rem);
+    height: var(--header-h);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex: none;
+  }
+  .brand-name {
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: -0.03em;
+  }
+
+  .nav-main {
+    display: none;
+  }
+  .nav-main ul {
+    display: flex;
+    gap: clamp(1rem, 1.6vw, 1.75rem);
+  }
+  .nav-main a {
+    position: relative;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding-block: 0.4rem;
+  }
+  .nav-main a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s var(--ease-out-snap);
+  }
+  .nav-main a:hover::after,
+  .nav-main a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  .nav-main a[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: -0.7rem;
+    top: 50%;
+    width: 0.38rem;
+    height: 0.38rem;
+    margin-top: -0.19rem;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 2px var(--color-signal);
+  }
+
+  .header-tools {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hdr-search {
+    display: none;
+    position: relative;
+    align-items: center;
+  }
+  .hdr-search svg {
+    position: absolute;
+    left: 0.7rem;
+    width: 1rem;
+    height: 1rem;
+    pointer-events: none;
+  }
+  .hdr-search input {
+    width: clamp(11rem, 14vw, 15rem);
+    height: 2.4rem;
+    padding: 0 2.3rem 0 2.2rem;
+    background: transparent;
+    border: 1px solid var(--rule-strong);
+    font-size: 0.88rem;
+    transition:
+      border-color 0.18s,
+      background-color 0.18s;
+  }
+  .hdr-search input:hover {
+    border-color: var(--color-ink);
+  }
+  .hdr-search input:focus-visible {
+    outline: none;
+    border-color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-paper) 50%, white);
+    box-shadow: 0 0 0 3px var(--color-signal);
+  }
+  .hdr-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .hdr-search .kbd {
+    position: absolute;
+    right: 0.55rem;
+    pointer-events: none;
+  }
+  .hdr-search input:focus + .kbd {
+    opacity: 0;
+  }
+
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 2.4rem;
+    padding: 0 0.8rem;
+    border: 1.5px solid var(--color-ink);
+    background: transparent;
+    cursor: pointer;
+  }
+  .menu-icon {
+    display: grid;
+    gap: 4px;
+    width: 1rem;
+  }
+  .menu-icon i {
+    display: block;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.25s var(--ease-out-snap);
+  }
+  .menu-btn[aria-expanded='true'] .menu-icon i:first-child {
+    transform: translateY(3px) rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] .menu-icon i:last-child {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--rule);
+    padding-block: 1.25rem 2rem;
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+  }
+  .m-search {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .m-links {
+    margin-bottom: 1.5rem;
+  }
+  .m-links a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    font-stretch: 118%;
+    font-weight: 720;
+    font-size: var(--step-3);
+    letter-spacing: -0.02em;
+  }
+  .m-links a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--color-signal);
+    text-underline-offset: 0.12em;
+  }
+
+  @media (min-width: 48rem) {
+    .hdr-search {
+      display: flex;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .hide-md {
+      display: none;
+    }
+  }
+  @media (min-width: 80rem) {
+    .nav-main {
+      display: block;
+    }
+    .menu-btn {
+      display: none;
+    }
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+</style>

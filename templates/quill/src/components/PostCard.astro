@@ -1,0 +1,67 @@
+---
+/** An essay as a card: cover plate, topic, headline, standfirst and byline. */
+import CoverPlate from './CoverPlate.astro';
+import { readingMinutes, formatDate, type Post } from '../lib/content';
+
+interface Props {
+  post: Post;
+  authorName?: string;
+  topicName?: string;
+  size?: 'md' | 'lg';
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, authorName, topicName, size = 'md', headingLevel = 'h3' } = Astro.props;
+const { data } = post;
+const Heading = headingLevel;
+---
+
+<article class:list={['card', `card--${size}`]}>
+  <a class="card__link" href={`/posts/${post.id}/`}>
+    <CoverPlate
+      seed={post.id}
+      style={data.plate.style}
+      glyph={data.plate.glyph}
+      caption={data.plate.caption}
+      ratio={size === 'lg' ? '4 / 3' : '3 / 2'}
+      transitionName={`plate-${post.id}`}
+    />
+    <div class="card__text">
+      {topicName && <p class="label label--pencil">{topicName}</p>}
+      <Heading class="card__title"><span class="title-link">{data.title}</span></Heading>
+      <p class="card__dek">{data.dek}</p>
+      <p class="meta">
+        {authorName && <span>{authorName}</span>}
+        <time datetime={data.published.toISOString()}>{formatDate(data.published)}</time>
+        <span>{readingMinutes(post.body)} min read</span>
+      </p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .card__link {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .card__text {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .card__title {
+    font-size: var(--step-3);
+    font-weight: 380;
+    line-height: 1.05;
+    letter-spacing: -0.022em;
+  }
+  .card--lg .card__title {
+    font-size: var(--step-4);
+  }
+  .card__dek {
+    color: var(--color-ink-soft);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

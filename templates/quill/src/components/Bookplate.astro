@@ -1,0 +1,130 @@
+---
+/**
+ * An ex-libris bookplate standing in for an author photo:
+ * an oval frame, an engraved field, a vermilion seal and the author's initials.
+ */
+import { site } from '../site.config';
+import { initials, seeded, r1 } from '../lib/content';
+
+interface Props {
+  name: string;
+  seed: string;
+  pattern?: 'rings' | 'hatch' | 'tide' | 'drops' | 'leaves' | 'glyph';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+  /** Hide from screen readers when the name is printed right next to it. */
+  decorative?: boolean;
+}
+const { name, seed, pattern = 'hatch', size = 'md', class: extra = '', decorative = true } = Astro.props;
+const rand = seeded(`bookplate:${seed}`);
+const letters = initials(name);
+const counter = globalThis as unknown as { __quillPlates?: number };
+counter.__quillPlates = (counter.__quillPlates ?? 0) + 1;
+const uid = `book${counter.__quillPlates}`;
+
+const W = 400;
+const H = 500;
+// Initials sized to sit inside the inner oval; the baseline drops by half the cap height to centre them.
+const initialsSize = size === 'sm' ? 162 : 128;
+const cx = W / 2;
+const cy = H / 2;
+
+const field: { d: string; w: number }[] = [];
+if (pattern === 'rings' || pattern === 'drops') {
+  for (let r = 30; r < 260; r += 15) field.push({ d: `M${cx - r} ${cy}a${r} ${r * 1.25} 0 1 0 ${r * 2} 0a${r} ${r * 1.25} 0 1 0 -${r * 2} 0`, w: 1.3 });
+} else if (pattern === 'tide') {
+  const phase = rand.range(0, 6);
+  for (let y = 60; y < H - 40; y += 13) {
+    let d = '';
+    for (let x = 20; x <= W - 20; x += 20) d += `${d ? 'L' : 'M'}${x} ${r1(y + Math.sin(x * 0.03 + phase + y * 0.02) * 4)}`;
+    field.push({ d, w: 1.3 });
+  }
+} else {
+  const slope = pattern === 'leaves' ? -0.6 : 0.6;
+  for (let o = -H; o < W + H; o += 11) field.push({ d: `M${o} 0L${r1(o + H * slope)} ${H}`, w: 1.2 });
+}
+const sealX = r1(cx + rand.range(-28, 28));
+const sealY = r1(cy + rand.range(10, 40));
+const motto = `Ex libris · ${site.name} · `;
+---
+
+<svg
+  class:list={['bookplate', `bookplate--${size}`, extra]}
+  viewBox={`0 0 ${W} ${H}`}
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : `Bookplate of ${name}`}
+  aria-hidden={decorative ? 'true' : undefined}
+  focusable="false"
+>
+  <defs>
+    <clipPath id={`${uid}-oval`}>
+      <ellipse cx={cx} cy={cy} rx="150" ry="196" />
+    </clipPath>
+    <path id={`${uid}-arc`} d={`M${cx - 172} ${cy}a172 218 0 1 1 344 0`} />
+  </defs>
+  <rect class="bp-ground" width={W} height={H} rx="6" />
+  <g clip-path={`url(#${uid}-oval)`}>
+    {field.map((l) => <path class="bp-field" d={l.d} stroke-width={l.w} />)}
+    <circle class="bp-seal" cx={sealX} cy={sealY} r="96" />
+  </g>
+  <ellipse class="bp-frame" cx={cx} cy={cy} rx="150" ry="196" stroke-width="3" />
+  <ellipse class="bp-frame" cx={cx} cy={cy} rx="186" ry="232" stroke-width="1.2" />
+  <text class="bp-motto" font-size="17" letter-spacing="4">
+    <textPath href={`#${uid}-arc`} startOffset="50%" text-anchor="middle">{motto.toUpperCase()}</textPath>
+  </text>
+  <text class="bp-initials" x={cx} y={cy + initialsSize * 0.335} text-anchor="middle" font-size={initialsSize}>{letters}</text>
+</svg>
+
+<style>
+  .bookplate {
+    display: block;
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+  .bookplate--sm {
+    width: 3.25rem;
+  }
+  .bookplate--md {
+    width: 100%;
+    max-width: 14rem;
+  }
+  .bookplate--lg {
+    width: 100%;
+    max-width: 20rem;
+  }
+  .bp-ground {
+    fill: var(--color-paper-deep);
+  }
+  .bp-field {
+    fill: none;
+    stroke: var(--color-ink);
+    opacity: 0.55;
+  }
+  .bp-seal {
+    fill: var(--color-vermilion-bright);
+    mix-blend-mode: multiply;
+  }
+  .bp-frame {
+    fill: none;
+    stroke: var(--color-ink);
+  }
+  .bp-motto {
+    fill: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+  .bp-initials {
+    fill: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -2px;
+    stroke: var(--color-paper-deep);
+    stroke-width: 14px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+  }
+  .bookplate--sm .bp-motto,
+  .bookplate--sm .bp-field {
+    display: none;
+  }
+</style>

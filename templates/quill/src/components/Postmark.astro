@@ -1,0 +1,57 @@
+---
+/** A vermilion postmark stamped on the newsletter panels: the letter's day and hour. */
+interface Props {
+  top?: string;
+  bottom?: string;
+  center?: string;
+  class?: string;
+}
+const { top = 'Sunday letter', bottom = 'Sent at 7 a.m.', center = 'SUN', class: extra = '' } = Astro.props;
+const counter = globalThis as unknown as { __quillPlates?: number };
+counter.__quillPlates = (counter.__quillPlates ?? 0) + 1;
+const uid = `pm${counter.__quillPlates}`;
+---
+
+<svg class:list={['postmark', extra]} viewBox="0 0 260 160" aria-hidden="true" focusable="false">
+  <defs>
+    <path id={`${uid}-top`} d="M28 80a52 52 0 0 1 104 0" />
+    <path id={`${uid}-bottom`} d="M22 80a58 58 0 0 0 116 0" />
+  </defs>
+  <g class="postmark__ink">
+    <circle cx="80" cy="80" r="66" stroke-width="3" />
+    <circle cx="80" cy="80" r="44" stroke-width="1.5" />
+    <text font-size="13" letter-spacing="2.5"><textPath href={`#${uid}-top`} startOffset="50%" text-anchor="middle">{top.toUpperCase()}</textPath></text>
+    <text font-size="13" letter-spacing="2.5"><textPath href={`#${uid}-bottom`} startOffset="50%" text-anchor="middle">{bottom.toUpperCase()}</textPath></text>
+    <text class="postmark__center" x="80" y="90" font-size="28" text-anchor="middle">{center}</text>
+    <path d="M150 52c18-8 36 8 54 0s36-8 52 0" stroke-width="3" />
+    <path d="M150 72c18-8 36 8 54 0s36-8 52 0" stroke-width="3" />
+    <path d="M150 92c18-8 36 8 54 0s36-8 52 0" stroke-width="3" />
+    <path d="M150 112c18-8 36 8 54 0s36-8 52 0" stroke-width="3" />
+  </g>
+</svg>
+
+<style>
+  .postmark {
+    display: block;
+    width: 12rem;
+    height: auto;
+    color: var(--color-vermilion);
+    transform: rotate(-8deg);
+    opacity: 0.88;
+  }
+  .postmark__ink {
+    fill: none;
+    stroke: currentColor;
+  }
+  .postmark__ink text {
+    fill: currentColor;
+    stroke: none;
+    font-family: var(--font-sans);
+    font-weight: 650;
+  }
+  .postmark__center {
+    font-family: var(--font-display) !important;
+    font-weight: 500 !important;
+    letter-spacing: 1px;
+  }
+</style>

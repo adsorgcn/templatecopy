@@ -1,0 +1,136 @@
+---
+import type { GetStaticPaths } from 'astro';
+// Free preview lessons: src/content/lessons/<course>/<lesson>.md
+// A course links to one by setting `preview: <course>/<lesson>` on a lesson.
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Eyebrow from '../../../components/Eyebrow.astro';
+import RouteProfile from '../../../components/RouteProfile.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import ReadTrail from '../../../components/ReadTrail.astro';
+import { site } from '../../../site.config';
+import { chapterMinutes, lessonCount, nextCohort, checkoutFor } from '../../../lib/courses';
+import { money, shortDate, longDate } from '../../../lib/format';
+import { ext } from '../../../lib/links';
+import { graph, breadcrumbs, abs } from '../../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const lessons = await getCollection('lessons');
+  return lessons.map((lesson) => {
+    const [course, ...rest] = lesson.id.split('/');
+    return { params: { course, lesson: rest.join('/') }, props: { lesson } };
+  });
+}) satisfies GetStaticPaths;
+
+const { lesson } = Astro.props;
+const l = lesson.data;
+const course = await getEntry(l.course);
+if (!course) throw new Error(`Lesson ${lesson.id} points to a course that does not exist: ${l.course.id}`);
+const c = course.data;
+const { Content: LessonBody } = await render(lesson);
+const next = nextCohort(course);
+const checkout = checkoutFor(c.checkout);
+const chapterIndex = l.chapter - 1;
+const url = `/courses/${lesson.id}/`;
+let n = 0;
+const outline = c.chapters.map((ch, i) => ({
+  ...ch,
+  i,
+  lessons: ch.lessons.map((x) => ({ ...x, n: ++n, current: x.preview === lesson.id })),
+}));
+const position = outline.flatMap((ch) => ch.lessons).find((x) => x.current)?.n ?? 1;
+
+const jsonLd = graph(
+  breadcrumbs([{ name: 'Courses', path: '/courses/' }, { name: c.title, path: `/courses/${course.id}/` }, { name: l.title, path: url }]),
+  {
+    '@type': 'LearningResource',
+    name: l.title,
+    description: l.description,
+    url: abs(url),
+    learningResourceType: 'Lesson',
+    isAccessibleForFree: true,
+    timeRequired: `PT${l.minutes}M`,
+    inLanguage: site.lang,
+    isPartOf: { '@type': 'Course', name: c.title, url: abs(`/courses/${course.id}/`) },
+    provider: { '@type': 'EducationalOrganization', name: site.name, url: abs('/') },
+  },
+);
+---
+<Base title={`${l.title} (free lesson)`} description={l.description} type="article" jsonLd={jsonLd}>
+  <ReadTrail />
+
+  <header class="wrap pt-10 pb-12 md:pt-14 md:pb-16">
+    <Breadcrumbs items={[{ name: 'Courses', path: '/courses/' }, { name: c.title, path: `/courses/${course.id}/` }, { name: 'Free lesson' }]} />
+    <div class="mt-10 flex flex-wrap items-center gap-3 md:mt-14">
+      <span class="label rounded-full bg-coral px-3 py-1.5 text-forest">Free preview</span>
+      <Eyebrow>Chapter {l.chapter} · lesson {position} of {lessonCount(course)} · {l.minutes} min</Eyebrow>
+    </div>
+    <h1 class="mt-6 max-w-[20ch] text-h1">{l.title}</h1>
+    <p class="mt-6 max-w-[42rem] text-lead text-moss">{l.description}</p>
+  </header>
+
+  <div class="wrap"><div class="grid-12 gap-y-16 border-t rule pt-12 pb-24 md:pt-16">
+    <article class="prose prose-trail col-span-12 lg:col-span-7" data-read>
+      <LessonBody />
+      <AdSlot slot="lesson" />
+    </article>
+
+    <aside class="col-span-12 lg:col-span-4 lg:col-start-9" aria-label="Course outline">
+      <div class="lg:sticky lg:top-28">
+        <p class="label text-moss">You are here</p>
+        <a href={`/courses/${course.id}/`} class="mt-3 block font-display text-h3 no-underline">{c.title}</a>
+        <RouteProfile minutes={chapterMinutes(course)} seed={course.id} here={chapterIndex} class="mt-5" />
+        <ol class="lesson-outline mt-6 max-h-[46vh] overflow-y-auto border-t rule pr-1 text-small">
+          {outline.map((ch) => (
+            <li class="border-b rule py-3">
+              <p class:list={['font-semibold', ch.i === chapterIndex ? 'text-forest' : 'text-moss']}>{ch.i + 1}. {ch.title}</p>
+              {ch.i === chapterIndex && (
+                <ul class="mt-2 space-y-1.5">
+                  {ch.lessons.map((x) => (
+                    <li class:list={['flex items-baseline gap-2', x.current && 'font-semibold']}>
+                      <span class="w-5 flex-none text-moss tabular">{x.n}</span>
+                      {x.current ? (
+                        <span aria-current="page" class="flex-1">{x.title}</span>
+                      ) : x.preview ? (
+                        <a href={`/courses/${x.preview}/`} class="trail-link flex-1">{x.title}</a>
+                      ) : (
+                        <span class="flex-1 text-moss">{x.title}</span>
+                      )}
+                      <span class="flex-none text-moss tabular">{x.minutes}′</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div class="on-forest mt-8 rounded-[6px] bg-forest p-6 text-paper">
+          <p class="font-display text-[1.375rem] leading-tight">Walk the whole route with a cohort.</p>
+          <p class="mt-2 text-small text-mist">{next ? `Next cohort ${longDate(next.start)}, ${next.seatsLeft} seats left.` : 'New dates are announced soon.'}</p>
+          <a href={next ? checkout : `/courses/${course.id}/`} class="btn btn-coral btn-sm mt-5 w-full" {...ext(next ? checkout : '')}>
+            {next ? `Enrol · ${money(c.price)}` : 'See the course'}<span class="trail" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div></div>
+
+  <section class="on-forest bg-forest text-paper" aria-labelledby="after">
+    <div class="wrap grid-12 items-end gap-y-8 py-20 md:py-24">
+      <div class="col-span-12 lg:col-span-8">
+        <p class="label text-mist">End of the free lesson</p>
+        <h2 id="after" class="mt-4 text-h2">The other {lessonCount(course) - 1} lessons open {next ? `on ${shortDate(next.start)}` : 'with the next cohort'}.</h2>
+        <p class="mt-5 max-w-[38rem] text-lead text-mist">Live sessions, written feedback on every assignment and a review group of three, for {c.weeks} weeks.</p>
+      </div>
+      <div class="col-span-12 flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+        <a href={`/courses/${course.id}/`} class="btn btn-coral">About the course<span class="trail" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .lesson-outline::-webkit-scrollbar { width: 4px; }
+  .lesson-outline::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 4px; }
+</style>

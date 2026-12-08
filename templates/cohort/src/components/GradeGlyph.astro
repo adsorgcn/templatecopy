@@ -1,0 +1,22 @@
+---
+// Difficulty drawn as one, two or three peaks, like the grade on a walking map.
+import { levelInfo } from '../lib/courses';
+interface Props { level: keyof typeof levelInfo; showLabel?: boolean; class?: string }
+const { level, showLabel = true, class: cls = '' } = Astro.props;
+const info = levelInfo[level];
+---
+<span class:list={['inline-flex items-center gap-2', cls]}>
+  <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true" class="flex-none">
+    {[0, 1, 2].map((i) => (
+      <path
+        d={`M${1 + i * 9.5} 11 L${5.5 + i * 9.5} 2.5 L${10 + i * 9.5} 11 Z`}
+        fill={i < info.peaks ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        stroke-width="1.3"
+        stroke-linejoin="round"
+        opacity={i < info.peaks ? 1 : 0.45}
+      />
+    ))}
+  </svg>
+  {showLabel ? <span>{info.label}</span> : <span class="sr-only">{info.label}</span>}
+</span>

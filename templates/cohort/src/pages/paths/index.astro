@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PathStops from '../../components/PathStops.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { allCourses, allPaths, totalHours } from '../../lib/courses';
+import { money, pad2 } from '../../lib/format';
+import { graph, breadcrumbs, itemList } from '../../lib/schema';
+
+const courses = await allCourses();
+const paths = await allPaths();
+const rows = paths.map((p) => {
+  const list = p.data.courses.map((r) => courses.find((c) => c.id === r.id)!).filter(Boolean);
+  return {
+    p,
+    list,
+    weeks: list.reduce((a, c) => a + c.data.weeks, 0),
+    hours: list.reduce((a, c) => a + totalHours(c), 0),
+    separate: list.reduce((a, c) => a + c.data.price, 0),
+  };
+});
+const jsonLd = graph(
+  breadcrumbs([{ name: 'Paths', path: '/paths/' }]),
+  itemList('Learning paths', paths.map((p) => ({ name: p.data.title, path: `/paths/${p.id}/` }))),
+);
+---
+<Base title="Learning paths" description="Three courses in a sensible order, sold together for less. Pick a longer route and walk it one cohort at a time." jsonLd={jsonLd}>
+  <PageHead eyebrow="Learning paths" title="Longer routes, walked in stages" lead="A path strings three cohorts together in the order that makes each one more useful. You join each cohort on its own dates and take a breather between stages to put the work into practice." seed="paths">
+    <Breadcrumbs slot="crumbs" items={[{ name: 'Paths', path: '/paths/' }]} />
+  </PageHead>
+
+  <section class="pb-24 md:pb-32" aria-label="Paths">
+    <ol class="wrap space-y-5">
+      {rows.map((r, i) => (
+        <li class="path-card stretch grid-12 gap-y-10 rounded-[6px] bg-paper-deep p-6 sm:p-10">
+          <div class="col-span-12 lg:col-span-5">
+            <p class="label text-moss tabular">Path {pad2(i + 1)} · {r.list.length} stages · about {r.weeks} weeks of cohorts</p>
+            <h2 class="mt-4 font-display text-[clamp(1.875rem,1.4rem+1.6vw,2.75rem)] leading-[1.05]">
+              <a href={`/paths/${r.p.id}/`} class="stretch-link no-underline">{r.p.data.title}</a>
+            </h2>
+            <p class="mt-4 max-w-[30rem] text-moss">{r.p.data.summary}</p>
+          </div>
+          <div class="col-span-12 flex flex-col justify-between gap-6 lg:col-span-3 lg:col-start-10 lg:items-end lg:text-right">
+            <div>
+              <p class="font-display text-[2.5rem] leading-none tabular">{money(r.p.data.price)}</p>
+              <p class="mt-2 text-small text-moss tabular"><s>{money(r.separate)}</s> if bought separately</p>
+            </div>
+            <p class="label text-moss tabular">~{r.hours} hours of work in total</p>
+          </div>
+          <div class="col-span-12 border-t rule pt-10">
+            <PathStops courses={r.list} outcome={r.p.data.outcome} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <CtaBand title="Rather take one course first?" text="Every course in a path can be taken on its own. If you continue later, we credit what you paid against the path price." href="/courses/" label="Browse single courses" />
+</Base>
+
+<style is:global>
+  .path-card { box-shadow: inset 0 0 0 1px var(--color-line); transition: box-shadow 0.3s, background-color 0.3s; }
+  .path-card:hover { box-shadow: inset 0 0 0 1px var(--color-forest); background: #ebe3d1; }
+</style>

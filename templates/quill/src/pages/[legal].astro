@@ -1,0 +1,83 @@
+---
+/**
+ * Legal pages: /privacy/, /terms/, /refund/ … one per file in src/content/pages/.
+ * In those files write {{site.name}}, {{site.email}}, {{site.url}} or
+ * {{site.publisher}} and the values from src/site.config.ts are filled in.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { formatDate, isoDate } from '../lib/content';
+import { breadcrumbs } from '../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { legal: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+const page = Astro.props.page;
+const fill = (text: string) =>
+  text
+    .replaceAll('{{site.name}}', site.name)
+    .replaceAll('{{site.email}}', site.email)
+    .replaceAll('{{site.url}}', site.url)
+    .replaceAll('{{site.publisher}}', site.publisher);
+const html = fill(page.rendered?.html ?? '').replaceAll('<!--ad-break-->', '');
+const others = (await getCollection('pages')).filter((p) => p.id !== page.id);
+---
+
+<Base title={page.data.title} description={fill(page.data.summary)} jsonLd={[breadcrumbs([{ name: page.data.title, path: `/${page.id}/` }])]}>
+  <PageHead label="The small print" title={page.data.title} intro={fill(page.data.summary)} />
+
+  <div class="frame folio">
+    <aside class="folio__margin legal-side">
+      <p class="label">
+        Last revised <time datetime={isoDate(page.data.updated)}>{formatDate(page.data.updated)}</time>
+      </p>
+      <p class="legal-side__q">
+        Questions? <a class="ink-link" href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+      {
+        others.length > 0 && (
+          <nav aria-label="Other policies">
+            <ul role="list">
+              {others.map((p) => (
+                <li>
+                  <a class="ink-link" href={`/${p.id}/`}>
+                    {p.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </aside>
+    <div class="folio__body prose legal" set:html={html} />
+  </div>
+</Base>
+
+<style>
+  .legal {
+    max-width: var(--measure);
+  }
+  .legal-side {
+    gap: 1rem;
+  }
+  .legal-side__q {
+    font-size: 0.95rem;
+  }
+  .legal-side ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    font: 500 0.9rem/1.3 var(--font-sans);
+  }
+</style>

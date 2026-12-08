@@ -1,0 +1,799 @@
+---
+/**
+ * Trace beam: the playable demo in the hero.
+ * Type a question; the answer streams in and, every time a citation is
+ * written, a beam swings from the citation to the passage that backs it.
+ * Questions, answers and sources come from src/content/demo/*.json.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+
+const demos = (await getCollection('demo')).map((d) => d.data).sort((a, b) => a.order - b.order);
+const first = demos[0];
+const paragraphs = (text: string) =>
+  text.split(/\n{2,}/).map((p) => p.split(/(\[\d+\])/).filter(Boolean));
+const payload = JSON.stringify(demos).replace(/</g, '\\u003c');
+const slug = site.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<div class="ask" data-ask>
+  <div class="ask-bar">
+    <span class="flex items-center gap-2.5">
+      <span class="ask-led" aria-hidden="true"></span>
+      <span class="readout whitespace-nowrap text-dim"><span class="hidden sm:inline">{slug} / </span>ask</span>
+    </span>
+    <span class="readout hidden text-faint sm:inline">scope: all sources</span>
+    <span class="readout whitespace-nowrap text-faint" data-ask-meter>{first.sources.length} sources · ready</span>
+  </div>
+
+  <div class="ask-body">
+    <div class="ask-main">
+      <form class="ask-form" data-ask-form action="/signup/" method="get">
+        <label for="ask-input" class="sr-only">Ask a question about your company's documents</label>
+        <input
+          id="ask-input"
+          name="q"
+          type="text"
+          autocomplete="off"
+          maxlength="160"
+          placeholder="Ask anything your team has written down…"
+          class="ask-input"
+          data-ask-input
+        />
+        <button type="submit" class="ask-go" aria-label="Ask">
+          <svg viewBox="0 0 20 20" class="size-[18px]" fill="none" aria-hidden="true">
+            <path d="M4 10h11M11 5.5 15.5 10 11 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+      </form>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2" data-ask-chips>
+        <span class="readout mr-1 text-faint">Try</span>
+        {
+          demos.map((d, i) => (
+            <button type="button" class="ask-chip" data-demo={i}>
+              {d.question}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="ask-thread" data-ask-thread>
+        <p class="ask-q" data-ask-q>{first.question}</p>
+        <p class="ask-note readout" data-ask-note hidden></p>
+        <div class="ask-a" data-ask-answer>
+          {
+            paragraphs(first.answer).map((parts) => (
+              <p>
+                {parts.map((part) => {
+                  const m = part.match(/^\[(\d+)\]$/);
+                  return m ? (
+                    <button type="button" class="cite is-on" data-cite={m[1]} aria-label={`Source ${m[1]}: ${first.sources[+m[1] - 1]?.title ?? ''}`}>
+                      {m[1]}
+                    </button>
+                  ) : (
+                    part
+                  );
+                })}
+              </p>
+            ))
+          }
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-ask-status></p>
+    </div>
+
+    <div class="ask-sources" data-ask-sources>
+      <p class="readout flex items-center justify-between text-faint">
+        <span>Sources</span>
+        <span data-ask-count>{first.sources.length} cited</span>
+      </p>
+      <ol class="mt-4 space-y-3" data-ask-list>
+        {
+          first.sources.map((s, i) => (
+            <li class="src has-lit" data-src={i + 1}>
+              <button type="button" class="src-head" aria-pressed="false">
+                <span class="src-n">{i + 1}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="src-title">{s.title}</span>
+                  <span class="src-where">{s.where} · {s.updated}</span>
+                </span>
+              </button>
+              <span class="src-lines">
+                {s.lines.map((line, j) => (
+                  <span class:list={['ln', j === s.cited && 'is-cited is-lit']}>{line}</span>
+                ))}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <div class="ask-beam" data-ask-beam aria-hidden="true"></div>
+  <script type="application/json" data-ask-data set:html={payload} />
+</div>
+
+<style is:global>
+  @property --trace-x {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --trace-y {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --trace-r {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 300px;
+  }
+
+  .ask {
+    position: relative;
+    isolation: isolate;
+    border-radius: 1.5rem;
+    border: 1px solid var(--color-line);
+    background:
+      radial-gradient(90% 70% at 0% 0%, rgba(255, 181, 94, 0.06), transparent 60%),
+      color-mix(in oklab, var(--color-soot) 92%, transparent);
+    box-shadow:
+      0 0 0 1px rgba(255, 230, 196, 0.03) inset,
+      0 3rem 8rem -4rem rgba(0, 0, 0, 0.9),
+      0 2rem 10rem -5rem rgba(255, 181, 94, 0.28);
+    backdrop-filter: blur(6px);
+  }
+  .ask-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .ask-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-beam);
+    box-shadow: 0 0 10px 2px rgba(255, 181, 94, 0.55);
+    transition: box-shadow 420ms var(--ease-lamp);
+  }
+  .ask.is-busy .ask-led {
+    animation: led 900ms ease-in-out infinite alternate;
+  }
+  @keyframes led {
+    to {
+      box-shadow: 0 0 16px 5px rgba(255, 181, 94, 0.9);
+    }
+  }
+  .ask-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 60rem) {
+    .ask-body {
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    }
+  }
+  .ask-main {
+    padding: clamp(1.1rem, 2.5vw, 2rem);
+  }
+  .ask-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .ask-input {
+    width: 100%;
+    min-height: 3.6rem;
+    padding: 0.9rem 3.9rem 0.9rem 1.15rem;
+    border-radius: 1rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-night);
+    color: var(--color-paper);
+    font: inherit;
+    font-size: 1.0625rem;
+    caret-color: var(--color-beam);
+    transition: border-color 160ms var(--ease-lamp), box-shadow 420ms var(--ease-lamp);
+  }
+  .ask-input::placeholder {
+    color: var(--color-faint);
+  }
+  .ask-input:focus {
+    outline: none;
+    border-color: color-mix(in oklab, var(--color-beam) 70%, var(--color-line));
+    box-shadow: 0 0 0 4px rgba(255, 181, 94, 0.14), 0 0 2.5rem -0.75rem rgba(255, 181, 94, 0.45);
+  }
+  .ask-go {
+    position: absolute;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background: var(--color-beam);
+    color: var(--color-on-beam);
+    transition: background-color 160ms var(--ease-lamp), box-shadow 420ms var(--ease-lamp);
+  }
+  .ask-go:hover {
+    background: var(--color-filament);
+    box-shadow: 0 0 1.5rem rgba(255, 181, 94, 0.55);
+  }
+  .ask-chip {
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--color-line);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--color-dim);
+    text-align: left;
+    transition: border-color 160ms var(--ease-lamp), color 160ms var(--ease-lamp), background-color 160ms var(--ease-lamp);
+  }
+  .ask-chip:hover,
+  .ask-chip[aria-pressed='true'] {
+    color: var(--color-paper);
+    border-color: color-mix(in oklab, var(--color-beam) 50%, var(--color-line));
+    background: rgba(255, 181, 94, 0.06);
+  }
+  .ask-thread {
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--color-line);
+    min-height: 15.5rem;
+  }
+  .js .ask:not(.is-ready) .ask-thread {
+    visibility: hidden;
+  }
+  .ask-q {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    color: var(--color-paper);
+  }
+  .ask-q:empty::before {
+    content: 'Waiting for a question';
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-faint);
+  }
+  .ask-note {
+    margin-top: 0.6rem;
+    color: var(--color-beam);
+  }
+  .ask-a {
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    color: color-mix(in oklab, var(--color-paper) 86%, var(--color-dim));
+  }
+  .ask-a p + p {
+    margin-top: 0.8em;
+  }
+  .ask.is-streaming .ask-a p:last-child::after {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 1.05em;
+    margin-left: 0.15em;
+    vertical-align: -0.15em;
+    background: var(--color-beam);
+    box-shadow: 0 0 10px rgba(255, 181, 94, 0.8);
+    animation: caret 700ms steps(2) infinite;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  .cite {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.35em;
+    height: 1.35em;
+    margin: 0 0.12em;
+    padding: 0 0.3em;
+    border-radius: 0.35em;
+    vertical-align: 0.12em;
+    font-family: var(--font-mono);
+    font-size: 0.68em;
+    line-height: 1;
+    font-weight: 600;
+    color: var(--color-beam);
+    background: rgba(255, 181, 94, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 181, 94, 0.35);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-lamp), color 160ms var(--ease-lamp), box-shadow 420ms var(--ease-lamp);
+  }
+  .cite.is-new {
+    animation: cite-in 600ms var(--ease-lamp);
+  }
+  @keyframes cite-in {
+    from {
+      transform: scale(1.6);
+      background: var(--color-filament);
+      color: var(--color-on-beam);
+    }
+  }
+  .cite:hover,
+  .cite:focus-visible,
+  .cite.is-match {
+    background: var(--color-beam);
+    color: var(--color-on-beam);
+    box-shadow: 0 0 1rem rgba(255, 181, 94, 0.7);
+  }
+
+  .ask-sources {
+    position: relative;
+    padding: clamp(1.1rem, 2.5vw, 2rem);
+    border-top: 1px solid var(--color-line);
+    background: color-mix(in oklab, var(--color-night) 70%, transparent);
+    border-radius: 0 0 1.5rem 1.5rem;
+  }
+  @media (min-width: 60rem) {
+    .ask-sources {
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+      border-radius: 0 0 1.5rem 0;
+    }
+  }
+  .ask.is-reading .ask-sources::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 30%;
+    top: 0;
+    background: linear-gradient(180deg, transparent, rgba(255, 181, 94, 0.1), transparent);
+    animation: scan 650ms var(--ease-lamp) both;
+    pointer-events: none;
+  }
+  @keyframes scan {
+    from {
+      transform: translateY(-40%);
+    }
+    to {
+      transform: translateY(260%);
+    }
+  }
+  .src {
+    border-radius: 0.9rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-soot);
+    padding: 0.85rem 0.95rem 0.95rem;
+    transition: border-color 420ms var(--ease-lamp), background-color 420ms var(--ease-lamp), opacity 420ms var(--ease-lamp);
+  }
+  .src.is-fresh {
+    animation: src-in 520ms var(--ease-lamp) both;
+  }
+  @keyframes src-in {
+    from {
+      opacity: 0;
+      filter: brightness(0.3);
+    }
+  }
+  .src.has-lit {
+    border-color: color-mix(in oklab, var(--color-beam) 30%, var(--color-line));
+  }
+  .src-head {
+    display: flex;
+    width: 100%;
+    gap: 0.75rem;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+  }
+  .src-n {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border-radius: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-dim);
+    border: 1px solid var(--color-line);
+    transition: all 420ms var(--ease-lamp);
+  }
+  .src.has-lit .src-n {
+    color: var(--color-on-beam);
+    background: var(--color-beam);
+    border-color: var(--color-beam);
+    box-shadow: 0 0 12px rgba(255, 181, 94, 0.55);
+  }
+  .src-title {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 560;
+    line-height: 1.3;
+    color: var(--color-paper);
+  }
+  .src-where {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+  .src-lines {
+    display: block;
+    margin-top: 0.7rem;
+    padding-left: 2.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+  .ln {
+    display: block;
+    padding: 0.12rem 0.45rem;
+    margin-left: -0.45rem;
+    border-radius: 0.3rem;
+    color: rgba(166, 157, 146, 0.42);
+    transition: color 700ms var(--ease-lamp), background-color 700ms var(--ease-lamp), box-shadow 700ms var(--ease-lamp);
+  }
+  .ln.was-lit {
+    color: rgba(244, 238, 230, 0.72);
+    background: rgba(255, 181, 94, 0.05);
+  }
+  .ln.is-lit {
+    color: var(--color-paper);
+    background: linear-gradient(90deg, rgba(255, 181, 94, 0.2), rgba(255, 181, 94, 0.05));
+    box-shadow: inset 2px 0 0 var(--color-beam);
+  }
+  @media (max-width: 59.99rem) {
+    .src-lines .ln:not(.is-cited):nth-child(3) {
+      display: none;
+    }
+  }
+
+  .ask-beam {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      circle var(--trace-r) at var(--trace-x) var(--trace-y),
+      rgba(255, 236, 205, 0.6),
+      rgba(255, 181, 94, 0.26) 30%,
+      rgba(255, 181, 94, 0.09) 85%,
+      rgba(255, 181, 94, 0.05)
+    );
+    filter: blur(1.5px);
+    transition:
+      clip-path 760ms var(--ease-lamp),
+      --trace-x 760ms var(--ease-lamp),
+      --trace-y 760ms var(--ease-lamp),
+      --trace-r 760ms var(--ease-lamp),
+      opacity 420ms var(--ease-lamp);
+  }
+  .ask-beam.is-on {
+    opacity: 1;
+  }
+  .ask-beam.is-resting {
+    opacity: 0.45;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ask-beam {
+      transition: opacity 0.01ms;
+    }
+  }
+</style>
+
+<script>
+  type Source = { title: string; where: string; updated: string; lines: string[]; cited: number };
+  type Demo = { order: number; question: string; keywords: string[]; answer: string; sources: Source[] };
+
+  const root = document.querySelector<HTMLElement>('[data-ask]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const data: Demo[] = JSON.parse($('[data-ask-data]').textContent || '[]');
+    const form = $<HTMLFormElement>('[data-ask-form]');
+    const input = $<HTMLInputElement>('[data-ask-input]');
+    const qEl = $('[data-ask-q]');
+    const noteEl = $('[data-ask-note]');
+    const answerEl = $('[data-ask-answer]');
+    const listEl = $('[data-ask-list]');
+    const countEl = $('[data-ask-count]');
+    const meter = $('[data-ask-meter]');
+    const status = $('[data-ask-status]');
+    const beam = $('[data-ask-beam]');
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-demo]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let run = 0;
+    let current: Demo = data[0];
+    let aimed: { cite: HTMLElement; n: number } | null = null;
+    let touched = false;
+    let typing = false;
+
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const words = (s: string) => s.toLowerCase().match(/[a-z0-9€$-]+/g) ?? [];
+
+    function pick(q: string) {
+      const text = q.toLowerCase();
+      const set = new Set(words(q));
+      let best = -1;
+      let score = 0;
+      data.forEach((d, i) => {
+        let s = 0;
+        d.keywords.forEach((k) => text.includes(k.toLowerCase()) && (s += 3));
+        words(d.question).forEach((w) => w.length > 3 && set.has(w) && (s += 1));
+        if (s > score) {
+          score = s;
+          best = i;
+        }
+      });
+      return { demo: data[best < 0 ? 0 : best], matched: best >= 0 };
+    }
+
+    function renderSources(d: Demo, fresh: boolean) {
+      listEl.innerHTML = '';
+      d.sources.forEach((s, i) => {
+        const li = document.createElement('li');
+        li.className = 'src' + (fresh ? ' is-fresh' : '');
+        li.dataset.src = String(i + 1);
+        li.style.animationDelay = `${i * 70}ms`;
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'src-head';
+        head.setAttribute('aria-pressed', 'false');
+        head.innerHTML = `<span class="src-n">${i + 1}</span><span class="min-w-0 flex-1"><span class="src-title"></span><span class="src-where"></span></span>`;
+        head.querySelector('.src-title')!.textContent = s.title;
+        head.querySelector('.src-where')!.textContent = `${s.where} · ${s.updated}`;
+        const lines = document.createElement('span');
+        lines.className = 'src-lines';
+        s.lines.forEach((line, j) => {
+          const ln = document.createElement('span');
+          ln.className = 'ln' + (j === s.cited ? ' is-cited' : '');
+          ln.textContent = line;
+          lines.append(ln);
+        });
+        li.append(head, lines);
+        listEl.append(li);
+      });
+      countEl.textContent = `${d.sources.length} cited`;
+    }
+
+    function passageFor(n: number) {
+      return listEl.querySelector<HTMLElement>(`[data-src="${n}"] .is-cited`);
+    }
+
+    function aim(cite: HTMLElement, n: number, mode: 'on' | 'resting' = 'on') {
+      const passage = passageFor(n);
+      if (!passage) return;
+      aimed = { cite, n };
+      const R = root.getBoundingClientRect();
+      const c = cite.getBoundingClientRect();
+      const p = passage.getBoundingClientRect();
+      const ax = c.left + c.width / 2 - R.left;
+      const ay = c.top + c.height / 2 - R.top;
+      const pl = p.left - R.left;
+      const pr = p.right - R.left;
+      const pt = p.top - R.top;
+      const pb = p.bottom - R.top;
+      const sideways = pl > ax + 24;
+      const pts = sideways
+        ? [[ax, ay - 1.5], [pl, pt], [pl, pb], [ax, ay + 1.5]]
+        : [[ax + 1.5, ay], [pr, pt], [pl, pt], [ax - 1.5, ay]];
+      beam.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+      beam.style.setProperty('--trace-x', `${ax.toFixed(1)}px`);
+      beam.style.setProperty('--trace-y', `${ay.toFixed(1)}px`);
+      beam.style.setProperty('--trace-r', `${Math.hypot((pl + pr) / 2 - ax, (pt + pb) / 2 - ay).toFixed(0)}px`);
+      beam.classList.toggle('is-on', mode === 'on');
+      beam.classList.toggle('is-resting', mode === 'resting');
+
+      listEl.querySelectorAll('.ln.is-lit').forEach((el) => {
+        el.classList.remove('is-lit');
+        el.classList.add('was-lit');
+      });
+      passage.classList.remove('was-lit');
+      passage.classList.add('is-lit');
+      passage.closest('.src')?.classList.add('has-lit');
+      answerEl.querySelectorAll('.cite.is-match').forEach((el) => el.classList.remove('is-match'));
+    }
+
+    function rest() {
+      if (aimed) aim(aimed.cite, aimed.n, 'resting');
+    }
+
+    function makeCite(n: number, d: Demo) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cite is-new';
+      b.dataset.cite = String(n);
+      b.textContent = String(n);
+      b.setAttribute('aria-label', `Source ${n}: ${d.sources[n - 1]?.title ?? ''}`);
+      return b;
+    }
+
+    async function play(d: Demo, asked?: string) {
+      const my = ++run;
+      typing = false;
+      current = d;
+      root.classList.add('is-ready', 'is-busy');
+      root.classList.remove('is-streaming');
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(data[+c.dataset.demo!] === d)));
+      qEl.textContent = d.question;
+      noteEl.hidden = !asked;
+      if (asked) noteEl.textContent = `Preview: answering the closest sample question to “${asked}”`;
+      answerEl.innerHTML = '';
+      answerEl.setAttribute('aria-busy', 'true');
+      beam.classList.remove('is-on', 'is-resting');
+      aimed = null;
+      renderSources(d, !reduce);
+      meter.textContent = `reading ${d.sources.length} sources…`;
+      status.textContent = '';
+      const t0 = performance.now();
+
+      if (!reduce) {
+        root.classList.add('is-reading');
+        await sleep(700);
+        if (my !== run) return;
+        root.classList.remove('is-reading');
+        root.classList.add('is-streaming');
+        meter.textContent = 'writing answer…';
+      }
+
+      const paras = d.answer.split(/\n{2,}/);
+      let firstCite: HTMLElement | null = null;
+      for (const para of paras) {
+        const p = document.createElement('p');
+        answerEl.append(p);
+        for (const part of para.split(/(\[\d+\])/).filter(Boolean)) {
+          const m = part.match(/^\[(\d+)\]$/);
+          if (m) {
+            const n = +m[1];
+            const cite = makeCite(n, d);
+            p.append(cite);
+            firstCite ??= cite;
+            if (!reduce) {
+              aim(cite, n);
+              await sleep(520);
+              if (my !== run) return;
+            }
+            continue;
+          }
+          if (reduce) {
+            p.append(part);
+            continue;
+          }
+          for (const w of part.split(/(\s+)/)) {
+            p.append(w);
+            if (!w.trim()) continue;
+            await sleep(16 + Math.random() * 34 + (/[.,;:]$/.test(w) ? 110 : 0));
+            if (my !== run) return;
+          }
+        }
+      }
+
+      root.classList.remove('is-streaming', 'is-busy');
+      answerEl.removeAttribute('aria-busy');
+      const secs = reduce ? '' : ` · ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+      meter.textContent = `${d.sources.length} sources${secs}`;
+      status.textContent = `Answer ready. ${answerEl.textContent?.replace(/\s+/g, ' ').trim()} ${d.sources.length} sources cited.`;
+      if (reduce && firstCite) aim(firstCite, +firstCite.dataset.cite!, 'resting');
+      else rest();
+    }
+
+    async function typeThenPlay(d: Demo) {
+      const my = ++run;
+      typing = true;
+      root.classList.add('is-busy');
+      input.value = '';
+      for (const ch of d.question) {
+        input.value += ch;
+        await sleep(28 + Math.random() * 46);
+        if (my !== run) return;
+      }
+      await sleep(260);
+      if (my !== run) return;
+      typing = false;
+      input.value = '';
+      play(d);
+    }
+
+    // Interactions
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      touched = true;
+      const q = input.value.trim();
+      if (!q) {
+        input.focus();
+        return;
+      }
+      const { demo, matched } = pick(q);
+      const plain = (t: string) => t.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[?.!\s]+$/, '');
+      const exact = plain(demo.question) === plain(q);
+      input.value = '';
+      play(demo, matched && exact ? undefined : q);
+    });
+    input.addEventListener('focus', () => {
+      touched = true;
+      if (typing) {
+        // The visitor takes over while the intro is still typing: stop it and hand them the box.
+        run++;
+        typing = false;
+        input.value = '';
+        root.classList.remove('is-busy');
+      }
+    });
+    input.addEventListener('keydown', () => {
+      touched = true;
+    });
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        touched = true;
+        play(data[+chip.dataset.demo!]);
+      }),
+    );
+    answerEl.addEventListener('pointerover', (e) => {
+      const cite = (e.target as HTMLElement).closest<HTMLElement>('.cite');
+      if (cite && !root.classList.contains('is-streaming')) aim(cite, +cite.dataset.cite!);
+    });
+    answerEl.addEventListener('pointerout', (e) => {
+      if ((e.target as HTMLElement).closest('.cite') && !root.classList.contains('is-streaming')) rest();
+    });
+    answerEl.addEventListener('focusin', (e) => {
+      const cite = (e.target as HTMLElement).closest<HTMLElement>('.cite');
+      if (cite && !root.classList.contains('is-streaming')) aim(cite, +cite.dataset.cite!);
+    });
+    answerEl.addEventListener('click', (e) => {
+      const cite = (e.target as HTMLElement).closest<HTMLElement>('.cite');
+      if (!cite) return;
+      aim(cite, +cite.dataset.cite!);
+      const card = listEl.querySelector<HTMLElement>(`[data-src="${cite.dataset.cite}"]`);
+      if (card && card.getBoundingClientRect().top > innerHeight) card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    });
+    listEl.addEventListener('click', (e) => {
+      const head = (e.target as HTMLElement).closest<HTMLButtonElement>('.src-head');
+      if (!head || root.classList.contains('is-streaming')) return;
+      const n = head.closest<HTMLElement>('.src')!.dataset.src!;
+      const cites = [...answerEl.querySelectorAll<HTMLElement>(`.cite[data-cite="${n}"]`)];
+      listEl.querySelectorAll('.src-head').forEach((h) => h.setAttribute('aria-pressed', String(h === head)));
+      if (cites[0]) aim(cites[0], +n);
+      cites.forEach((c) => c.classList.add('is-match'));
+    });
+    addEventListener(
+      'resize',
+      () => {
+        if (aimed) aim(aimed.cite, aimed.n, beam.classList.contains('is-resting') ? 'resting' : 'on');
+      },
+      { passive: true },
+    );
+
+    // Start: reduced motion keeps the server-rendered answer; otherwise play the first sample once in view.
+    if (reduce) {
+      root.classList.add('is-ready');
+      renderSources(current, false);
+      const first = answerEl.querySelector<HTMLElement>('.cite');
+      requestAnimationFrame(() => first && aim(first, +first.dataset.cite!, 'resting'));
+      return;
+    }
+    qEl.textContent = '';
+    answerEl.innerHTML = '';
+    renderSources(current, false);
+    root.classList.add('is-ready');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          setTimeout(() => !touched && typeThenPlay(data[0]), 500);
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(root);
+  }
+</script>

@@ -1,0 +1,190 @@
+---
+/** The podcast: show art, where to listen, and every episode. Data: src/content/episodes/*.md */
+import Base from '../../layouts/Base.astro';
+import ShowArt from '../../components/ShowArt.astro';
+import Waveform from '../../components/Waveform.astro';
+import { allEpisodes, directory, folio, formatDate } from '../../lib/content';
+import { breadcrumbs, podcastSeries } from '../../lib/schema';
+import { site } from '../../site.config';
+
+const episodes = await allEpisodes();
+const dir = await directory();
+---
+
+<Base
+  title={`${site.podcast.name} — the podcast`}
+  description={site.podcast.description}
+  jsonLd={[podcastSeries('/podcast/'), breadcrumbs([{ name: 'Podcast', path: '/podcast/' }])]}
+>
+  <section class="show" aria-labelledby="show-title">
+    <div class="frame show__grid">
+      <div class="show__art">
+        <ShowArt />
+      </div>
+      <div class="show__text">
+        <p class="label show__label">The podcast · {episodes.length} episodes</p>
+        <h1 id="show-title" class="headline show__title">{site.podcast.name}</h1>
+        <p class="dek show__dek">{site.podcast.description}</p>
+        <ul class="show__listen" role="list">
+          {
+            site.podcast.platforms.map((p) => (
+              <li>
+                <a class="btn btn--small show__btn" href={p.href} target="_blank" rel="noopener">
+                  {p.label} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame folio folio-gap folio--sticky" aria-labelledby="eps-title">
+    <header class="folio__margin">
+      <p class="label label--pencil">Episodes</p>
+      <h2 id="eps-title" class="folio__title">Recorded at the desk</h2>
+      <p class="folio__aside">New episodes every other Thursday. Members hear them a week early, with full transcripts.</p>
+    </header>
+    <ol class="folio__body episodes" role="list">
+      {
+        episodes.map((e, i) => (
+          <li data-reveal style={`--delay:${i * 60}ms`}>
+            <a class="ep" href={`/podcast/${e.id}/`}>
+              <span class="ep__num">{folio(e.data.number)}</span>
+              <span class="ep__main">
+                <span class="ep__title">
+                  <span class="title-link">{e.data.title}</span>
+                </span>
+                <span class="ep__guest">
+                  {e.data.guest.name} · {e.data.guest.role}
+                </span>
+                <Waveform seed={e.id} duration={e.data.duration} chapters={e.data.chapters} bars={90} class="ep__wave" />
+              </span>
+              <span class="ep__meta meta">
+                <time datetime={e.data.published.toISOString()}>{formatDate(e.data.published)}</time>
+                <span>{e.data.duration}</span>
+                <span>Host: {dir.author(e.data.host.id)?.data.name}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .show {
+    padding-block: clamp(3rem, 8vw, 6.5rem);
+    background: var(--color-ink) var(--grain);
+    color: var(--color-paper);
+  }
+  .show__grid {
+    display: grid;
+    gap: 2.5rem var(--col-gap);
+    align-items: center;
+  }
+  .show__art {
+    max-width: 24rem;
+  }
+  .show__text {
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
+  }
+  .show__label {
+    color: var(--color-vermilion-night);
+  }
+  .show__title {
+    font-size: var(--step-6);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+  }
+  .show__dek {
+    max-width: 36rem;
+    color: var(--color-paper);
+  }
+  .show__listen {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .show__btn {
+    --btn-ink: var(--color-paper);
+    --btn-fg: var(--color-paper);
+    --btn-fill-fg: var(--color-ink);
+  }
+  .episodes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .ep {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.75rem 1.25rem;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .ep__num {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--color-vermilion);
+  }
+  .ep__main {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .ep__title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .ep__guest {
+    font-style: italic;
+    color: var(--color-ink-soft);
+  }
+  .ep__main :global(.ep__wave) {
+    height: 2.75rem;
+    margin-top: 0.4rem;
+    opacity: 0.85;
+  }
+  .ep__meta {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  @media (min-width: 48rem) {
+    .ep {
+      grid-template-columns: 4rem minmax(0, 1fr) 11rem;
+    }
+    .ep__meta {
+      grid-column: 3;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+    }
+    .ep__meta > * + *::before {
+      content: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .show__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .show__art {
+      grid-column: 1 / span 4;
+    }
+    .show__text {
+      grid-column: 6 / -1;
+    }
+  }
+</style>

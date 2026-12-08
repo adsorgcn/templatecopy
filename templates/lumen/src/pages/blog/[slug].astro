@@ -1,0 +1,135 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LightStudy from '../../components/LightStudy.astro';
+import Avatar from '../../components/Avatar.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      related: posts
+        .filter((p) => p.id !== post.id)
+        .sort((a, b) => b.data.tags.filter((t) => post.data.tags.includes(t)).length - a.data.tags.filter((t) => post.data.tags.includes(t)).length)
+        .slice(0, 2),
+    },
+  }));
+};
+
+const { post, related } = Astro.props;
+const { Content, headings } = await render(post);
+const author = await getEntry(post.data.author);
+const path = `/blog/${post.id}/`;
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: post.data.title, href: path },
+];
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated}
+  schema={[
+    article({ title: post.data.title, description: post.data.description, path, date: post.data.date, updated: post.data.updated, author: author?.data.name }),
+    breadcrumbs(crumbs),
+  ]}
+>
+  <article>
+    <header class="shell pt-12 md:pt-16">
+      <Breadcrumbs items={[crumbs[0], crumbs[1], { label: post.data.title }]} />
+      <div class="mt-14 grid gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-9">
+          <p class="readout flex flex-wrap gap-x-3 gap-y-1 text-faint">
+            <span class="text-beam">{post.data.tags.join(' · ')}</span>
+            <span aria-hidden="true" class="text-line">/</span>
+            <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+            <span>{readMinutes(post.body)} min read</span>
+          </p>
+          <h1 class="headline mt-5 text-display-l">{post.data.title}</h1>
+          <p class="mt-7 max-w-[56ch] text-lg text-dim md:text-xl">{post.data.description}</p>
+        </div>
+      </div>
+      {
+        author && (
+          <div class="mt-10 flex items-center gap-4">
+            <Avatar name={author.data.name} size={44} />
+            <p class="text-sm">
+              <span class="block font-semibold text-paper">{author.data.name}</span>
+              <span class="text-faint">{author.data.role}</span>
+            </p>
+          </div>
+        )
+      }
+      <div class="relative mt-12 aspect-[21/9] overflow-hidden rounded-3xl border border-line">
+        <LightStudy variant={post.data.cover} seed={post.id} class="absolute inset-0 h-full w-full" />
+      </div>
+    </header>
+
+    <div class="shell section-y grid gap-12 lg:grid-cols-12">
+      {
+        toc.length > 1 && (
+          <aside class="hidden lg:col-span-3 lg:block" aria-label="In this article">
+            <nav class="sticky top-28">
+              <p class="readout text-faint">In this article</p>
+              <ol class="mt-4 space-y-2.5 border-l border-line">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="-ml-px block border-l border-transparent pl-4 text-sm text-dim transition-colors hover:border-beam hover:text-paper">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+        )
+      }
+      <div class:list={['min-w-0', toc.length > 1 ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-3']}>
+        <div class="prose-lit">
+          <Content />
+        </div>
+        <AdSlot name="article" />
+        {
+          author && (
+            <aside class="torch mt-16 flex flex-col gap-5 p-7 sm:flex-row sm:items-start" aria-label="About the author">
+              <Avatar name={author.data.name} size={56} />
+              <div>
+                <p class="font-semibold">{author.data.name}</p>
+                <p class="text-sm text-faint">{author.data.role}</p>
+                <p class="mt-3 max-w-[56ch] text-dim">{author.data.bio}</p>
+              </div>
+            </aside>
+          )
+        }
+      </div>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="border-t border-line bg-soot/40 py-20" aria-labelledby="related-title">
+        <div class="shell">
+          <h2 id="related-title" class="headline text-display-s">Keep reading</h2>
+          <div class="mt-10 grid gap-5 md:grid-cols-2">
+            {related.map((p) => <PostCard post={p} headingLevel="h3" />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand />
+</Base>

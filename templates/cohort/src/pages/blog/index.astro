@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import TerrainCover from '../../components/TerrainCover.astro';
+import { allTeachers } from '../../lib/courses';
+import { longDate, readingMinutes } from '../../lib/format';
+import { graph, breadcrumbs, itemList } from '../../lib/schema';
+
+const posts = (await getCollection('posts', (p) => !p.data.draft)).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const teachers = await allTeachers();
+const author = (id: string) => teachers.find((t) => t.id === id)?.data.name ?? '';
+const [lead, ...rest] = posts;
+const jsonLd = graph(
+  breadcrumbs([{ name: 'Journal', path: '/blog/' }]),
+  itemList('Journal', posts.map((p) => ({ name: p.data.title, path: `/blog/${p.id}/` }))),
+);
+---
+<Base title="Journal" description="Field notes from our teachers on writing, search, pricing, automation and teaching in small cohorts." jsonLd={jsonLd}>
+  <PageHead eyebrow="Journal" title="Field notes" lead="Short, practical pieces from the people who teach here: what we see in cohorts, what we got wrong, and what we would do on Monday." seed="journal">
+    <Breadcrumbs slot="crumbs" items={[{ name: 'Journal', path: '/blog/' }]} />
+  </PageHead>
+
+  <section class="pb-24 md:pb-32" aria-label="Articles">
+    <div class="wrap">
+      {lead && (
+        <article class="post-lead stretch grid-12 items-center gap-y-8 border-t rule pt-10 md:pt-14">
+          <TerrainCover seed={lead.id} class="col-span-12 aspect-[16/10] rounded-[6px] lg:col-span-7" />
+          <div class="col-span-12 lg:col-span-4 lg:col-start-9">
+            <p class="label text-moss"><time datetime={lead.data.pubDate.toISOString()}>{longDate(lead.data.pubDate)}</time> · {readingMinutes(lead.body)} min read</p>
+            <h2 class="mt-4 font-display text-[clamp(1.875rem,1.4rem+1.6vw,2.75rem)] leading-[1.05]">
+              <a href={`/blog/${lead.id}/`} class="stretch-link no-underline">{lead.data.title}</a>
+            </h2>
+            <p class="mt-4 text-moss">{lead.data.description}</p>
+            <p class="mt-6 text-small font-semibold">{author(lead.data.author.id)}</p>
+          </div>
+        </article>
+      )}
+
+      <ul class="mt-16 grid gap-x-5 gap-y-14 md:mt-24 md:grid-cols-2 lg:grid-cols-3">
+        {rest.map((p, i) => (
+          <li class="post-card stretch">
+            <TerrainCover seed={p.id} dark={i % 3 === 1} class="aspect-[4/3] rounded-[6px]" />
+            <p class="label mt-6 text-moss"><time datetime={p.data.pubDate.toISOString()}>{longDate(p.data.pubDate)}</time> · {readingMinutes(p.body)} min</p>
+            <h2 class="mt-3 font-display text-h3"><a href={`/blog/${p.id}/`} class="stretch-link no-underline">{p.data.title}</a></h2>
+            <p class="mt-3 text-small text-moss">{p.data.description}</p>
+            <p class="mt-4 text-small font-semibold">{author(p.data.author.id)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .post-lead svg, .post-card svg { transition: transform 1.2s var(--ease-trail); }
+  .post-lead:hover svg, .post-card:hover svg { transform: scale(1.05); }
+  .post-lead h2 a, .post-card h2 a {
+    background: linear-gradient(var(--color-coral), var(--color-coral)) 0 92% / 0 0.1em no-repeat;
+    transition: background-size 0.45s var(--ease-trail);
+  }
+  .post-lead:hover h2 a, .post-card:hover h2 a { background-size: 100% 0.1em; }
+</style>

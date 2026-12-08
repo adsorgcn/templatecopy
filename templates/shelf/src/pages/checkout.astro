@@ -1,0 +1,193 @@
+---
+import Base from '../layouts/Base.astro';
+import ThrowLine from '../components/ThrowLine.astro';
+import { site } from '../site.config';
+import { money } from '../lib/format';
+
+const rates = site.shipping.rates;
+---
+
+<Base title="Checkout" description="Review your shelf, choose delivery and continue to our secure payment page." noindex crumbs={[{ name: 'Checkout', path: '/checkout/' }]}>
+  <section class="wrap pt-10 pb-10 md:pt-16">
+    <p class="eyebrow text-terracotta">Checkout</p>
+    <h1 class="display mt-4 text-4xl">Nearly yours.</h1>
+  </section>
+
+  <section class="wrap grid12 gap-y-12 pb-28">
+    <div class="col-span-12 lg:col-span-7">
+      <div data-checkout-empty>
+        <ThrowLine />
+        <p class="display mt-10 text-2xl">Your shelf is empty.</p>
+        <p class="mt-3 text-umber">Add something from the shop first, then come back here to pay.</p>
+        <a href="/shop/" class="btn mt-8">Browse the shop <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+
+      <ol class="steps-co" data-checkout-steps hidden>
+        <li>
+          <ThrowLine />
+          <h2 class="step-h"><span class="tnum">01</span> Your pieces</h2>
+          <ul class="lines" data-co-lines></ul>
+          <a href="/cart/" class="wave mt-4 inline-block text-sm font-semibold">Edit your shelf</a>
+        </li>
+        <li>
+          <ThrowLine />
+          <h2 class="step-h"><span class="tnum">02</span> Delivery</h2>
+          <fieldset class="grid gap-3">
+            <legend class="sr-only">Delivery speed</legend>
+            {
+              rates.map((r, i) => (
+                <label class="rate">
+                  <input type="radio" name="rate" value={r.id} data-price={r.price} checked={i === 0} />
+                  <span class="rate-box">
+                    <span>
+                      <span class="block font-semibold">{r.label}</span>
+                      <span class="block text-sm text-umber">{r.detail}</span>
+                    </span>
+                    <span class="tnum font-semibold" data-rate-price={r.price}>{money(r.price)}</span>
+                  </span>
+                </label>
+              ))
+            }
+          </fieldset>
+          <p class="mt-4 text-sm text-umber">{site.shipping.dispatch}. Standard shipping is free over {money(site.shipping.freeOver)}. Your address is entered on the payment page.</p>
+        </li>
+        <li>
+          <ThrowLine />
+          <h2 class="step-h"><span class="tnum">03</span> Payment</h2>
+          <p class="max-w-xl text-umber">
+            Payment is taken on our secure payment page, which opens in a new tab. Have this summary to hand: the payment page will ask for the pieces and the total below. We never see your card details.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href={site.checkoutUrl} target="_blank" rel="noopener" class="btn btn-accent" data-pay>
+              Continue to payment <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href={`mailto:${site.email}`} class="wave text-sm font-semibold" data-invoice>Prefer an invoice? Email us this order</a>
+          </div>
+          <div class="mt-8" data-direct hidden>
+            <p class="eyebrow mb-3 text-umber">Or pay for a single piece directly</p>
+            <ul class="flex flex-wrap gap-2" data-direct-list></ul>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <aside class="col-span-12 lg:col-span-4 lg:col-start-9" data-co-summary hidden>
+      <div class="sticky top-[calc(var(--header-h)+2rem)] bg-espresso p-6 text-bisque md:p-8">
+        <h2 class="display text-xl">Order summary</h2>
+        <dl class="mt-6 grid grid-cols-[1fr_auto] gap-y-3 text-sm">
+          <dt class="text-oat">Pieces</dt>
+          <dd class="tnum" data-co-count></dd>
+          <dt class="text-oat">Subtotal</dt>
+          <dd class="tnum" data-co-subtotal></dd>
+          <dt class="text-oat">Shipping</dt>
+          <dd class="tnum" data-co-ship></dd>
+          <dt class="border-t border-bisque/20 pt-4 font-semibold">Total</dt>
+          <dd class="tnum border-t border-bisque/20 pt-4 text-xl font-semibold" data-co-total></dd>
+        </dl>
+        <p class="mt-6 text-xs text-oat">Prices in {site.currency}. Import duties, if any, are charged by your country on delivery.</p>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<script>
+  import { read, mini, lineMeta, money, subtotal, count } from '../scripts/cart';
+  const root = document.documentElement;
+  const freeOver = Number(root.dataset.freeOver || 0);
+  const steps = document.querySelector<HTMLElement>('[data-checkout-steps]')!;
+  const empty = document.querySelector<HTMLElement>('[data-checkout-empty]')!;
+  const summary = document.querySelector<HTMLElement>('[data-co-summary]')!;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  const render = () => {
+    const lines = read();
+    const has = lines.length > 0;
+    steps.hidden = !has;
+    summary.hidden = !has;
+    empty.hidden = has;
+    if (!has) return;
+    const sub = subtotal(lines);
+    const rate = document.querySelector<HTMLInputElement>('input[name="rate"]:checked');
+    const rateId = rate?.value;
+    let ship = Number(rate?.dataset.price || 0);
+    if (rateId === 'standard' && freeOver && sub >= freeOver) ship = 0;
+    document.querySelectorAll<HTMLElement>('[data-rate-price]').forEach((el) => {
+      const isStd = el.closest('label')?.querySelector('input')?.value === 'standard';
+      el.textContent = isStd && freeOver && sub >= freeOver ? 'Free' : money(Number(el.dataset.ratePrice));
+    });
+    document.querySelector('[data-co-lines]')!.innerHTML = lines
+      .map(
+        (l) => `<li class="line"><span class="line-thumb">${mini(l, 'line-pot')}</span><div class="line-body"><div class="line-top"><span class="line-title">${esc(l.title)}${l.qty > 1 ? ` × ${l.qty}` : ''}</span><span class="line-price tnum">${money(l.price * l.qty)}</span></div><p class="line-meta">${lineMeta(l)}</p></div></li>`,
+      )
+      .join('');
+    document.querySelector('[data-co-count]')!.textContent = String(count(lines));
+    document.querySelector('[data-co-subtotal]')!.textContent = money(sub);
+    document.querySelector('[data-co-ship]')!.textContent = ship === 0 ? 'Free' : money(ship);
+    document.querySelector('[data-co-total]')!.textContent = money(sub + ship);
+
+    // a plain-text order for the invoice email
+    const text = lines.map((l) => `${l.qty} × ${l.title} (${[l.glazeName, l.size].filter(Boolean).join(', ')}) ${money(l.price * l.qty)}`).join('\n');
+    const inv = document.querySelector<HTMLAnchorElement>('[data-invoice]')!;
+    const to = inv.href.split('?')[0];
+    inv.href = `${to}?subject=${encodeURIComponent('Invoice request')}&body=${encodeURIComponent(`${text}\n\nShipping: ${rateId}\nTotal: ${money(sub + ship)}\n\nNote: ${localStorage.getItem('shelf.note.v1') ?? ''}`)}`;
+
+    const direct = lines.filter((l) => l.buyUrl);
+    const wrap = document.querySelector<HTMLElement>('[data-direct]')!;
+    wrap.hidden = direct.length === 0;
+    document.querySelector('[data-direct-list]')!.innerHTML = direct
+      .map((l) => `<li><a class="btn btn-ghost btn-sm" href="${esc(l.buyUrl!)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a></li>`)
+      .join('');
+  };
+  render();
+  document.addEventListener('cart:change', render);
+  document.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'rate') render();
+  });
+</script>
+
+<style>
+  .steps-co > li + li {
+    margin-top: 3.5rem;
+  }
+  .step-h {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 1.5rem 0 1.25rem;
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2.1rem);
+  }
+  .step-h span {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-terracotta);
+  }
+  .rate {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .rate input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+  }
+  .rate-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgb(42 29 21 / 0.22);
+    transition: box-shadow 0.2s, background 0.2s;
+  }
+  .rate input:checked + .rate-box {
+    background: var(--color-clay);
+    box-shadow: inset 0 0 0 1.5px var(--color-espresso);
+  }
+  .rate input:focus-visible + .rate-box {
+    box-shadow: inset 0 0 0 1.5px var(--color-espresso), var(--ring);
+  }
+</style>

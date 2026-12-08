@@ -1,0 +1,215 @@
+---
+// The whole manual drawn as one scale. Every doc and endpoint is a
+// graduation; chapters are labelled spans. Built from the collections,
+// so it redraws itself when content changes.
+import { manual, reference } from '../lib/manual';
+
+const { chapters, flat } = await manual();
+const { flat: endpoints } = await reference();
+const segments = [
+  ...chapters.map((c) => ({ key: String(c.number), label: c.label, items: c.items.map((s) => ({ href: s.href, address: s.address, title: s.title, note: `${s.minutes} min read` })) })),
+  { key: 'A', label: 'API reference', items: endpoints.map((r) => ({ href: r.href, address: r.address, title: r.title, note: `${r.entry.data.method} ${r.entry.data.path}` })) },
+];
+let i = 0;
+const total = flat.length + endpoints.length;
+---
+
+<figure class="ruler" aria-labelledby="ruler-caption">
+  <figcaption id="ruler-caption" class="ruler-head">
+    <span class="label text-ink-3">The manual on one scale · {total} graduations</span>
+    <span class="ruler-readout" data-readout aria-hidden="true">
+      <span class="addr ruler-readout-addr" data-r-addr>0.0</span>
+      <span class="ruler-readout-title" data-r-title>Point at a graduation to read it</span>
+      <span class="ruler-readout-note" data-r-note></span>
+    </span>
+  </figcaption>
+
+  <div class="ruler-scroll">
+    <ol class="ruler-track">
+      {segments.map((seg) => (
+        <li class:list={['seg', seg.key === 'A' && 'is-appendix']} style={`--n:${seg.items.length}`}>
+          <span class="seg-label"><span class="addr">{seg.key}</span>{seg.label}</span>
+          <ol class="ticks">
+            {seg.items.map((it) => (
+              <li>
+                <a
+                  href={it.href}
+                  class="tick"
+                  style={`--i:${i++}`}
+                  data-addr={it.address}
+                  data-title={it.title}
+                  data-note={it.note}
+                >
+                  <span class="tick-line" aria-hidden="true"></span>
+                  <span class="tick-num addr" aria-hidden="true">{it.address}</span>
+                  <span class="sr-only">{it.address} {it.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
+  </div>
+</figure>
+
+<style>
+  .ruler { margin-top: 4rem; }
+  .ruler-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-bottom: 1.25rem;
+  }
+  .ruler-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 1.5rem;
+    font-size: 0.9375rem;
+  }
+  .ruler-readout-addr {
+    min-width: 2.75rem;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 3px;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--color-ink-3);
+    transition: color 120ms, border-color 120ms;
+  }
+  .ruler.is-reading .ruler-readout-addr { color: var(--color-cobalt); border-color: var(--color-cobalt); }
+  .ruler-readout-title { font-weight: 560; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ruler-readout-note { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--color-ink-3); white-space: nowrap; }
+  @media (max-width: 47.99rem) { .ruler-readout-note { display: none; } }
+
+  .ruler-scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+  }
+  .ruler-scroll::-webkit-scrollbar { display: none; }
+  .ruler-track {
+    display: flex;
+    min-width: 46rem;
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .seg {
+    position: relative;
+    flex: var(--n) 1 0;
+    display: flex;
+    flex-direction: column;
+    padding-left: 0.75rem;
+  }
+  /* Chapter boundary: a full-height major graduation. */
+  .seg::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 100%;
+    background: var(--color-ink);
+  }
+  .seg:last-child::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    height: 100%;
+    background: var(--color-ink);
+  }
+  .seg-label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.1rem 0 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 580;
+    white-space: nowrap;
+    color: var(--color-ink);
+  }
+  .seg-label .addr { font-size: 0.6875rem; color: var(--color-ink-3); }
+  .is-appendix .seg-label .addr { color: var(--color-cobalt); }
+  .ticks {
+    display: flex;
+    height: 4.75rem;
+    margin-left: -0.75rem;
+    background-image: repeating-linear-gradient(to right, var(--color-rule-2) 0 1px, transparent 1px 8px);
+    background-size: 100% 7px;
+    background-position: left bottom;
+    background-repeat: no-repeat;
+  }
+  .ticks > li { flex: 1 1 0; display: flex; justify-content: center; }
+  .tick {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    min-width: 1.75rem;
+    height: 100%;
+    text-decoration: none;
+    outline-offset: -2px;
+  }
+  .tick-line {
+    width: 1px;
+    height: 2.75rem;
+    background: var(--color-ink);
+    transform-origin: bottom center;
+    transition: height 180ms var(--ease-instrument), background-color 140ms, width 140ms;
+    animation: tick-rise 520ms var(--ease-instrument) both;
+    animation-delay: calc(var(--i) * 16ms + 120ms);
+  }
+  @keyframes tick-rise { from { transform: scaleY(0); } }
+  .tick-num {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    font-size: 0.625rem;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+    transition: color 120ms;
+  }
+  .tick:hover .tick-line,
+  .tick:focus-visible .tick-line { height: 4.25rem; width: 2px; background: var(--color-cobalt); }
+  .tick:hover .tick-num,
+  .tick:focus-visible .tick-num { color: var(--color-cobalt); }
+  .ruler-scroll { padding-bottom: 2rem; }
+  @media (max-width: 63.99rem) {
+    .tick-num { display: none; }
+    .ticks > li:nth-child(1) .tick-num { display: block; }
+    .ruler-scroll { padding-bottom: 1.75rem; }
+  }
+</style>
+
+<script>
+  const ruler = document.querySelector<HTMLElement>('.ruler');
+  if (ruler) {
+    const addr = ruler.querySelector<HTMLElement>('[data-r-addr]')!;
+    const title = ruler.querySelector<HTMLElement>('[data-r-title]')!;
+    const note = ruler.querySelector<HTMLElement>('[data-r-note]')!;
+    const initial = [addr.textContent, title.textContent, note.textContent];
+    const read = (t: HTMLElement) => {
+      ruler.classList.add('is-reading');
+      addr.textContent = t.dataset.addr ?? '';
+      title.textContent = t.dataset.title ?? '';
+      note.textContent = t.dataset.note ?? '';
+    };
+    const reset = () => {
+      ruler.classList.remove('is-reading');
+      [addr.textContent, title.textContent, note.textContent] = initial;
+    };
+    ruler.querySelectorAll<HTMLElement>('.tick').forEach((t) => {
+      t.addEventListener('pointerenter', () => read(t));
+      t.addEventListener('focus', () => read(t));
+    });
+    ruler.querySelector('.ruler-track')?.addEventListener('pointerleave', reset);
+    ruler.addEventListener('focusout', (e) => { if (!ruler.contains((e as FocusEvent).relatedTarget as Node)) reset(); });
+  }
+</script>

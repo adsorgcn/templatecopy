@@ -1,0 +1,17 @@
+{
+  "name": "templatecopy",
+  "description": "Template Copy: original Astro site templates any AI agent can turn into your own site, with one skill that builds it.",
+  "owner": {
+    "name": "Eastsoft Inc.",
+    "url": "https://templatecopy.com"
+  },
+  "plugins": [
+    {
+      "name": "templatecopy",
+      "source": "./",
+      "description": "Say \"build a site\" or 建站 and Claude picks one of six original Astro templates (AI tools directory, SaaS site, blog and newsletter, online courses, docs, storefront), copies it once you agree, edits it into your site and deploys it to your Cloudflare.",
+      "category": "development",
+      "tags": ["website", "astro", "templates", "cloudflare", "建站"]
+    }
+  ]
+}

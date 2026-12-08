@@ -1,0 +1,152 @@
+---
+/** The archive: every essay, newest first, grouped by month like a bound volume's contents page. */
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostRow from '../../components/PostRow.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { allPosts, directory, formatMonth, readingMinutes } from '../../lib/content';
+import { breadcrumbs, collection } from '../../lib/schema';
+import { site } from '../../site.config';
+
+const posts = await allPosts();
+const dir = await directory();
+const groups = new Map<string, typeof posts>();
+for (const post of posts) {
+  const key = formatMonth(post.data.published);
+  groups.set(key, [...(groups.get(key) ?? []), post]);
+}
+const totalMinutes = posts.reduce((sum, p) => sum + readingMinutes(p.body), 0);
+const readingTime = totalMinutes < 120 ? `about ${totalMinutes} minutes` : `roughly ${Math.round(totalMinutes / 60)} hours`;
+const description = `Every essay published in ${site.name}, newest first: ${posts.length} essays and ${readingTime} of reading.`;
+let n = posts.length + 1;
+---
+
+<Base
+  title="Archive"
+  description={description}
+  jsonLd={[
+    collection({
+      path: '/posts/',
+      name: 'Archive',
+      description,
+      items: posts.map((p) => ({ name: p.data.title, path: `/posts/${p.id}/` })),
+    }),
+    breadcrumbs([{ name: 'Essays', path: '/posts/' }]),
+  ]}
+>
+  <PageHead
+    label="The archive"
+    title="Every essay,"
+    accent="newest first."
+    intro={`${posts.length} essays, ${readingTime} of reading. Numbered in the order they were sent; filed under ${dir.topics.length} topics.`}
+  >
+    <nav class="filters" aria-label="Browse by topic">
+      <span class="label">Browse by topic</span>
+      <ul role="list">
+        {
+          dir.topics.map((t) => (
+            <li>
+              <a class="chip" href={`/topics/${t.id}/`}>
+                {t.data.name} <span class="chip__count">{posts.filter((p) => p.data.topic.id === t.id).length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHead>
+
+  <div class="frame archive">
+    {
+      [...groups.entries()].map(([month, items], gi) => (
+        <section class="folio folio--sticky archive__group" aria-labelledby={`m-${gi}`}>
+          <header class="folio__margin">
+            <h2 id={`m-${gi}`} class="archive__month">
+              {month.split(' ')[0]} <span>{month.split(' ')[1]}</span>
+            </h2>
+            <p class="label">
+              {items.length} {items.length === 1 ? 'essay' : 'essays'}
+            </p>
+          </header>
+          <div class="folio__body">
+            <ol class="archive__list" role="list">
+              {items.map((post) => {
+                n -= 1;
+                return (
+                  <PostRow
+                    post={post}
+                    index={n}
+                    authorName={dir.author(post.data.author.id)?.data.name}
+                    topicName={dir.topic(post.data.topic.id)?.data.name}
+                    thumb
+                    showDate
+                  />
+                );
+              })}
+            </ol>
+            {gi === 0 && <AdSlot slot="archive" />}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .filters {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .filters ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.8rem 0.5rem 0.95rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 999px;
+    font: 550 0.88rem/1 var(--font-sans);
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+  .chip:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .chip__count {
+    font-size: 0.75rem;
+    color: var(--color-vermilion);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip:hover .chip__count {
+    color: var(--color-vermilion-night);
+  }
+  .archive__group + .archive__group {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .archive__month {
+    font-size: var(--step-3);
+    font-weight: 380;
+    line-height: 1;
+  }
+  .archive__month span {
+    display: block;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-vermilion);
+  }
+  .archive__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+</style>

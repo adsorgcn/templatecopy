@@ -1,0 +1,17 @@
+{
+  "name": "Single route",
+  "blurb": "One course, one cohort. The right place to start.",
+  "price": 420,
+  "pricePrefix": "from",
+  "interval": "one-time, per course",
+  "features": [
+    "Six weeks of live sessions with your cohort",
+    "Written feedback on every assignment",
+    "Recordings and feedback open for 12 months",
+    "A review group of three for the whole course",
+    "Full refund within %REFUND_DAYS% days of the start date"
+  ],
+  "cta": "Choose a course",
+  "action": "/courses/",
+  "order": 1
+}

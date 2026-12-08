@@ -1,0 +1,72 @@
+---
+/** Closing call to action: the brightest point of every page. */
+import { site } from '../site.config';
+import Lux from './Lux.astro';
+
+interface Props {
+  title?: string;
+  lit?: string;
+  text?: string;
+}
+const {
+  title = 'Turn the',
+  lit = 'lights on.',
+  text = 'Connect one source, ask the question everyone keeps asking, and read where the answer came from. Free for up to five people.',
+} = Astro.props;
+---
+
+<section class="cta relative overflow-hidden border-t border-line" aria-labelledby="cta-title">
+  <div class="cta-sun" aria-hidden="true"></div>
+  <div class="cta-rays" aria-hidden="true"></div>
+  <div class="shell relative flex flex-col items-center pb-[clamp(7rem,16vw,13rem)] pt-[clamp(6rem,12vw,10rem)] text-center">
+    <Lux lux={100000} label="Direct sun" />
+    <h2 id="cta-title" class="headline mt-7 max-w-[13ch] text-display-l" data-reveal>
+      {title} <em class="lit">{lit}</em>
+    </h2>
+    <p class="mt-7 max-w-[46ch] text-lg text-dim" data-reveal style="--d:1">{text}</p>
+    <div class="mt-10 flex flex-wrap justify-center gap-3" data-reveal style="--d:2">
+      <a href={site.cta.primary.href} class="btn btn-lamp px-6">{site.cta.primary.label} <span class="arrow" aria-hidden="true">→</span></a>
+      <a href={site.cta.sales.href} class="btn btn-ghost px-6">{site.cta.sales.label}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    background: linear-gradient(180deg, var(--color-night) 0%, #16110c 100%);
+  }
+  .cta-sun {
+    position: absolute;
+    left: 50%;
+    bottom: -78%;
+    width: max(130%, 60rem);
+    height: 130%;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 236, 205, 0.55),
+      rgba(255, 181, 94, 0.32) 38%,
+      rgba(255, 181, 94, 0.1) 70%,
+      transparent
+    );
+    filter: blur(8px);
+  }
+  .cta-rays {
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(from 0deg at 50% 125%, rgba(255, 230, 196, 0.05) 0deg 1.2deg, transparent 1.2deg 6deg);
+    mask-image: radial-gradient(70% 90% at 50% 110%, #000, transparent 75%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cta-rays {
+      animation: rays 60s linear infinite;
+      transform-origin: 50% 125%;
+    }
+    @keyframes rays {
+      to {
+        rotate: 6deg;
+      }
+    }
+  }
+</style>
