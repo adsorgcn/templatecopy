@@ -1,0 +1,126 @@
+---
+/**
+ * Architectural masthead & primary navigation bar.
+ * Includes optional top survey announcement bar and 320px-safe mobile sheet.
+ */
+import { site } from '../site.config';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => {
+  if (href === '/') return path === '/';
+  const clean = href.split('?')[0];
+  return path === clean || path.startsWith(clean);
+};
+---
+
+{
+  site.announcement.text && (
+    <div class="border-b border-carbon bg-carbon text-limestone">
+      <div class="shell flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+        <p class="stamp text-limestone">{site.announcement.text}</p>
+        {site.announcement.href && (
+          <a
+            href={site.announcement.href}
+            class="stamp underline decoration-limestone/60 underline-offset-4 hover:text-white"
+          >
+            Inspect schedule →
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<header class="sticky top-0 z-50 border-b border-carbon bg-limestone/95 backdrop-blur-sm">
+  <div class="shell flex min-h-[4.25rem] items-center justify-between gap-4">
+    <!-- Brand survey stamp (never h1 so each page owns a single semantic h1) -->
+    <a href="/" class="group flex items-center gap-3 py-2" aria-label={`${site.name} — Home`}>
+      <span
+        class="flex h-8 w-8 shrink-0 items-center justify-center border border-carbon bg-vellum transition-colors group-hover:border-blueprint"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none">
+          <rect x="2" y="2" width="20" height="20" stroke="#131413" stroke-width="1.5" />
+          <line x1="2" y1="8" x2="22" y2="8" stroke="#131413" stroke-width="1.2" />
+          <polygon points="12,10 15,19 12,17 9,19" fill="#1A43B5" />
+        </svg>
+      </span>
+      <span class="flex flex-col">
+        <span class="heading-arch text-base leading-none text-carbon">{site.name}</span>
+        <span class="stamp mt-0.5 hidden text-[0.65rem] text-mortar sm:inline">
+          ARCHITECTURAL BROKERAGE · M² LEDGER
+        </span>
+      </span>
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav aria-label="Primary" class="hidden items-center gap-1 lg:flex">
+      {
+        site.nav.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors',
+                active
+                  ? 'bg-plaster font-semibold text-blueprint underline decoration-blueprint decoration-2 underline-offset-8'
+                  : 'text-carbon hover:bg-plaster hover:text-blueprint',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- Desktop CTAs -->
+    <div class="hidden items-center gap-2.5 md:flex">
+      <a href="/contact/" class="btn btn-subtle">Contact</a>
+      <a href={site.cta.primary.href} class="btn btn-primary">{site.cta.primary.label}</a>
+    </div>
+
+    <!-- Mobile accessible disclosure menu (320px safe, works even before JS) -->
+    <details class="group relative lg:hidden" data-mobile-nav>
+      <summary
+        class="btn btn-outline list-none px-3 py-2 text-xs [&::-webkit-details-marker]:hidden"
+        aria-label="Toggle navigation menu"
+      >
+        <span>Menu</span>
+        <span aria-hidden="true" class="font-mono text-sm leading-none group-open:hidden">+</span>
+        <span aria-hidden="true" class="hidden font-mono text-sm leading-none group-open:inline">×</span>
+      </summary>
+      <div
+        class="absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] border border-carbon bg-vellum p-4 shadow-lg"
+      >
+        <p class="stamp border-b border-rule pb-2 text-mortar">Navigation Index</p>
+        <nav aria-label="Mobile Primary" class="mt-2 flex flex-col divide-y divide-rule">
+          {
+            site.nav.map((item) => (
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class:list={[
+                  'py-2.5 font-mono text-xs uppercase tracking-wider',
+                  isActive(item.href) ? 'font-semibold text-blueprint' : 'text-carbon',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a href="/contact/" class="py-2.5 font-mono text-xs uppercase tracking-wider text-carbon">
+            Contact Desk
+          </a>
+        </nav>
+        <div class="mt-4 border-t border-carbon pt-3">
+          <a href={site.cta.primary.href} class="btn btn-primary w-full">
+            {site.cta.primary.label}
+          </a>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>

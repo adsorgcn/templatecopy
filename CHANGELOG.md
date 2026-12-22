@@ -3,6 +3,38 @@
 Every release is published to npm as `tplcopy` and tagged `v<version>` on the same commit.
 每次发包都打 tag `v<版本>`，tag 和发包是同一个提交。
 
+## 1.1.0 (2026-12-22)
+
+Twelve new original Astro templates, bringing the library from six to eighteen. Every template ships as a standalone static site project with local Fontsource variable typography, generative SVG illustrations, one playable signature interaction, an I-Lang v5.0 `AGENTS.md` engineering book, `npm run check:site` and `npm run deploy` to Cloudflare Workers, verified at desktop and 320px phone widths:
+
+- atelier: design studio, agency and consultancy portfolio (redline before/after loupe and live scope caliper).
+- ledger: light editorial B2B SaaS, fintech and API product site (live double-entry API sandbox and fee reconciler).
+- roster: job board and remote hiring directory (salary-floor and UTC timezone overlap horizon ruler, plus live listing preview).
+- linen: clinic, wellness studio and local practice (body-and-goal triage map with coverage out-of-pocket fee estimator).
+- summit: conference, summit, festival and event site (multi-hall clash detector, smart pass recommender and client-side `.ics` calendar export).
+- pocket: mobile and desktop app download site (playable coded device inside the hero bezel with handset, slate and desktop chassis morph).
+- harbor: boutique hotel, guesthouse and cabin stay (four-season daylight dial, architectural headland floorplan picker and direct-vs-portal tariff comparison).
+- bistro: restaurant, cafe, bakery and wine bar (dietary adaptation stamp engine and shared table check builder with per-guest split).
+- parcel: real estate listings, architecture and space brokerage (07:00–19:30 sun-path floorplan compass and live m² / monthly payment ledger).
+- airwave: podcast, online radio and audio creator site (built-in Web Audio studio synth deck, 48-bar waveform scrubber and timestamped transcript jump).
+- benchmark: comparison leaderboard, review matrix and data hub (four-weight composite score re-ranker, Cost-vs-Latency Pareto frontier and 3-way contender diff).
+- launchpad: open-source CLI, developer tool and software license site (site-wide install channel switcher and interactive terminal with synchronized millisecond SVG flamegraph).
+
+新增十二套原创 Astro 模板，全库从六套扩至十八套。每套均为独立静态站项目，配本地 Fontsource 可变字体、生成式 SVG 插画、一项独家可玩交互、I-Lang v5.0 `AGENTS.md` 工程书、`npm run check:site` 自检与发到 Cloudflare Workers 的 `npm run deploy`，全部通过桌面与 320px 窄屏实测：
+
+- atelier：设计开发工作室、外包机构与顾问接单站（红线前后对比审图尺 + 工期报价卡尺）。
+- ledger：浅色棉纸 B2B SaaS、金融计费与 API 产品官网（首屏复式记账接口沙盒与实时平账器）。
+- roster：垂直招聘站与远程工作榜单（期望底薪与 UTC 时区重合度天际尺 + 发职位实时预览）。
+- linen：诊所、康养工作室、律所顾问与本地预约门店（人体诉求分诊图 + 医保档位实付测算）。
+- summit：大会、峰会、展览节庆与活动售票站（多会场时间撞车检测、票种推荐与纯前端导出 `.ics` 日历）。
+- pocket：手机 App、桌面软件与工具下载买断站（首屏纯代码可玩真机 + 掌机/平板/桌面外壳全页联动）。
+- harbor：精品酒店、民宿客栈、度假木屋与空间直订站（四季光线盘 + 海角户型平面图选房与直订省佣金对比）。
+- bistro：餐厅、咖啡馆、烘焙坊与小酒馆餐饮站（后厨忌口改法印章引擎 + 整桌拼单小票与人均账单）。
+- parcel：房产租售、买手经纪、建筑空间与园区招商站（户型图日照朝向时间滑块 + 单价与月供租售比账本）。
+- airwave：播客节目、独立电台与音频创作者站（内置 Web Audio 合成真发声调音台 + 48 轨波形与逐字稿时间戳跳播）。
+- benchmark：测评比价排行榜与结构化数据站（四维权重实时重排榜单 + 成本延迟帕累托前沿与三家逐格对比）。
+- launchpad：开源项目、命令行工具、插件与软件激活码官网（多渠道安装命令全页同步变形 + 首屏可交互终端与毫秒级构建火焰图）。
+
 ## 1.0.1 (2026-12-08)
 
 Cross-browser fixes found by testing in WebKit (Safari engine), Firefox and Chromium at desktop and phone widths.

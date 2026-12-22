@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const endpoint = site.formEndpoint.trim();
+
+const rawDesks: Array<{ label: string; email: string; note: string } | false | ''> = [
+  { label: 'General Lab Desk', email: site.email, note: 'Reader questions & press citations' },
+  Boolean(site.emails.methodology) && {
+    label: 'Harness & Reproduction',
+    email: site.emails.methodology,
+    note: 'CLI flags, sysctl configs & raw Parquet verification',
+  },
+  Boolean(site.emails.corrections) && {
+    label: 'Version Audit & Re-Test',
+    email: site.emails.corrections,
+    note: 'Submit new GA tags or driver flag evidence',
+  },
+  Boolean(site.emails.partnerships) && {
+    label: 'Dataset Pro & Sponsorship',
+    email: site.emails.partnerships,
+    note: 'Enterprise CSV seats & category sponsor slots',
+  },
+];
+const desks = rawDesks.filter((x): x is { label: string; email: string; note: string } => Boolean(x));
+
+const schema = [
+  webPage('ContactPage', `Contact ${site.name}`, '/contact/'),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'Contact', href: '/contact/' },
+  ]),
+];
+---
+
+<Base
+  title="Contact the Lab Desk"
+  description={`Reach ${site.name} for benchmark reproduction inquiries, version re-test requests, Raw Dataset Pro enterprise seats, or sponsorship slots.`}
+  schema={schema}
+>
+  <div class="py-10 sm:py-12">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="telemetry mb-3 text-xs text-slate">
+        <a href="/" class="hover:text-probe hover:underline">Home</a>
+        <span class="mx-1.5">/</span>
+        <span class="text-carbon">Contact</span>
+      </nav>
+
+      <div class="grid gap-10 lg:grid-cols-12">
+        <!-- Left Column: Direct Departmental Desks -->
+        <div class="space-y-6 lg:col-span-5">
+          <div>
+            <span class="badge badge-frontier">Direct Engineering Desks</span>
+            <h1 class="mt-2.5 text-display-m font-extrabold text-carbon">Contact {site.name}</h1>
+            <p class="mt-2 text-sm leading-relaxed text-slate sm:text-base">
+              We respond to reproducible telemetry reports, Dataset Pro seat requests, and Priority Re-Test bookings within two business days.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            {
+              desks.map((d) => (
+                <div class="sheet p-4">
+                  <p class="stamp text-slate">{d.label}</p>
+                  <a
+                    href={`mailto:${d.email}`}
+                    class="telemetry mt-1 inline-block text-sm font-bold text-probe hover:underline"
+                  >
+                    {d.email}
+                  </a>
+                  <p class="mt-0.5 text-xs text-slate">{d.note}</p>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="tray p-4 text-xs leading-relaxed text-slate">
+            <p class="stamp text-carbon">Laboratory Address</p>
+            <p class="mt-1 font-medium text-carbon">{site.company.legalName}</p>
+            <p>{site.company.address}</p>
+          </div>
+        </div>
+
+        <!-- Right Column: Structured Inquiry Form -->
+        <div class="sheet p-6 sm:p-8 lg:col-span-7">
+          <p class="stamp text-probe">Structured Dispatch</p>
+          <h2 class="mt-0.5 text-xl font-bold text-carbon">Send a Message to the Lab</h2>
+          <p class="mt-1 text-xs text-slate">
+            {
+              endpoint
+                ? 'Submits directly to our lab ticket queue.'
+                : `No third-party form backend configured — submitting opens a pre-formatted email to ${site.email}.`
+            }
+          </p>
+
+          <form
+            class="mt-6 space-y-4"
+            method={endpoint ? 'POST' : 'GET'}
+            action={endpoint || `mailto:${site.email}`}
+            data-contact-form
+            data-fallback-email={site.email}
+            data-has-endpoint={endpoint ? 'true' : 'false'}
+          >
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="c-name" class="mb-1.5 block text-xs font-semibold text-carbon">
+                  Your Name *
+                </label>
+                <input
+                  id="c-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Alex Chen"
+                  class="field"
+                />
+              </div>
+
+              <div>
+                <label for="c-email" class="mb-1.5 block text-xs font-semibold text-carbon">
+                  Work Email *
+                </label>
+                <input
+                  id="c-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="alex@company.example.org"
+                  class="field"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="c-topic" class="mb-1.5 block text-xs font-semibold text-carbon">
+                Inquiry Topic
+              </label>
+              <select id="c-topic" name="topic" class="field" data-topic-select>
+                <option value="methodology">Harness Reproduction &amp; Methodology</option>
+                <option value="retest">Version Audit / Priority Re-Test Request</option>
+                <option value="commercial">Raw Dataset Pro &amp; Sponsorship Slots</option>
+                <option value="general">General Lab Inquiry</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="c-message" class="mb-1.5 block text-xs font-semibold text-carbon">
+                Technical Context or Plan Details *
+              </label>
+              <textarea
+                id="c-message"
+                name="message"
+                rows="5"
+                required
+                placeholder="Include contender version, runHash, or desired Dataset Pro billing cadence..."
+                class="field"
+                data-message-input
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-frontier">
+              Send Dispatch →
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (form) {
+      const topicSel = form.querySelector<HTMLSelectElement>('[data-topic-select]')!;
+      const msgIn = form.querySelector<HTMLTextAreaElement>('[data-message-input]')!;
+      const params = new URLSearchParams(window.location.search);
+
+      const topic = params.get('topic');
+      if (topic && Array.from(topicSel.options).some((o) => o.value === topic)) {
+        topicSel.value = topic;
+      }
+
+      const plan = params.get('plan');
+      const billing = params.get('billing');
+      if (plan && !msgIn.value) {
+        msgIn.value = `Hello Scalebench Desk,\n\nI would like to set up "${plan}" (${billing || 'monthly'} billing).\n\nOrganization:\nNotes:`;
+      }
+
+      if (form.dataset.hasEndpoint !== 'true') {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = form.dataset.fallbackEmail || 'hello@example.com';
+          const fd = new FormData(form);
+          const subject = `[Scalebench ${fd.get('topic')}] from ${fd.get('name')}`;
+          const body = `Name: ${fd.get('name')}\nEmail: ${fd.get('email')}\nTopic: ${fd.get('topic')}\n\n${fd.get('message')}`;
+          window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        });
+      }
+    }
+  </script>
+</Base>

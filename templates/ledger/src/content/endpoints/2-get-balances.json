@@ -1,0 +1,17 @@
+{
+  "order": 2,
+  "method": "GET",
+  "path": "/v1/balances",
+  "title": "Read posted & pending account balances",
+  "summary": "Returns real-time posted, held and available minor-unit balances at head or at any historical sequence number.",
+  "status": "200 OK",
+  "idempotent": true,
+  "fields": [
+    { "name": "account", "type": "string", "note": "Account identifier such as acct_rev_saas_arr or acct_tax_eu_vat." },
+    { "name": "as_of_sequence", "type": "integer (optional)", "note": "Point-in-time snapshot sequence for exact historical audit cutoffs." },
+    { "name": "include_holds", "type": "boolean", "note": "Includes active escrow holds broken out from spendable balance." }
+  ],
+  "requestJson": "GET /v1/balances?account=acct_vnd_halcyon_eu&include_holds=true\nAuthorization: Bearer cb_live_99a1... (redacted)\nAccept: application/json",
+  "responseJson": "{\n  \"account\": \"acct_vnd_halcyon_eu\",\n  \"currency\": \"EUR\",\n  \"normal_side\": \"credit\",\n  \"posted_minor\": 18425000,\n  \"pending_holds_minor\": 480000,\n  \"available_minor\": 17945000,\n  \"as_of_sequence\": 48201,\n  \"as_of_time\": \"2026-12-01T14:22:09.004Z\"\n}",
+  "ledgerEffect": "Read-only MVCC snapshot query against materialized account checkpoints; sub-2ms p99 with zero lock contention on concurrent writers."
+}

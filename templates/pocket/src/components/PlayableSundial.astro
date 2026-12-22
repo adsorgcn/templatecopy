@@ -1,0 +1,925 @@
+---
+/**
+ * PlayableSundial.astro — Signature Interaction for the `pocket` template.
+ *
+ * 1) Hardware Form-Factor Switch (`Handset · Touch` / `Slate · Split` / `Desktop · Window`)
+ *    morphs the anodized chassis proportions, reveals a dual-pane live Markdown rail on wide
+ *    containers, updates input/gesture hints, and retargets primary download CTAs across the page.
+ * 2) Genuinely playable miniature Sundial application inside the OLED screen,
+ *    100% data-driven from `src/content/screens.json`.
+ */
+import { site, type FormFactorId } from '../site.config';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  screens: CollectionEntry<'screens'>[];
+}
+
+const { screens } = Astro.props;
+const sorted = [...screens].sort((a, b) => a.data.position - b.data.position);
+
+const todayScreen = sorted.find((s) => s.data.id === 'today')!;
+const dialScreen = sorted.find((s) => s.data.id === 'dial')!;
+const ledgerScreen = sorted.find((s) => s.data.id === 'ledger')!;
+const plainScreen = sorted.find((s) => s.data.id === 'plaintext')!;
+
+const initialTasks = todayScreen.data.tasks ?? [];
+const dialConfig = dialScreen.data.dial ?? {
+  presets: [15, 25, 45],
+  defaultMinutes: 25,
+  activeLabel: 'Anchor focus session',
+  cadenceNote: 'Appends to local .md log on completion.',
+};
+const ledgerConfig = ledgerScreen.data.ledger ?? { streakDays: 19, monthMinutes: 1140, days: [] };
+const plainConfig = plainScreen.data.plaintext ?? {
+  path: '~/Sundial/2026-12-22.md',
+  encoding: 'UTF-8 · LF',
+  syncState: 'Local vault',
+};
+
+const formFactors: FormFactorId[] = ['handset', 'slate', 'desktop'];
+
+// Pre-render initial Markdown preview string so SSR HTML is complete before JS hydrates
+const initialMarkdown = [
+  '---',
+  'date: 2026-12-22',
+  `anchor: "${(initialTasks.find((t) => t.primary)?.text ?? 'Daily anchor').replace(/"/g, '\\"')}"`,
+  `focus_min: ${dialConfig.defaultMinutes}`,
+  '---',
+  '',
+  ...initialTasks.map(
+    (t) => `- [${t.done ? 'x' : ' '}] ${t.primary ? '**Anchor:** ' : ''}${t.text} ${t.tag} (${t.estimate})`,
+  ),
+].join('\n');
+
+// 60 dial tick coordinates for crisp SSR SVG
+const dialTicks = Array.from({ length: 60 }, (_, i) => {
+  const angle = (i * 6 - 90) * (Math.PI / 180);
+  const major = i % 5 === 0;
+  const rInner = major ? 79 : 83;
+  const rOuter = 88;
+  return {
+    i,
+    major,
+    x1: (110 + Math.cos(angle) * rInner).toFixed(2),
+    y1: (110 + Math.sin(angle) * rInner).toFixed(2),
+    x2: (110 + Math.cos(angle) * rOuter).toFixed(2),
+    y2: (110 + Math.sin(angle) * rOuter).toFixed(2),
+  };
+});
+
+const defaultMinutes = dialConfig.defaultMinutes;
+const circumference = 2 * Math.PI * 66; // r = 66 => ~414.69
+const initialFraction = defaultMinutes / 60;
+const initialDashoffset = circumference * (1 - initialFraction);
+const initialKnobAngle = (initialFraction * 360 - 90) * (Math.PI / 180);
+const initialKnobX = (110 + Math.cos(initialKnobAngle) * 66).toFixed(2);
+const initialKnobY = (110 + Math.sin(initialKnobAngle) * 66).toFixed(2);
+---
+
+<div
+  class="flex flex-col items-center"
+  data-sundial-playground
+  data-downloads={JSON.stringify(site.downloads)}
+  data-initial-tasks={JSON.stringify(initialTasks)}
+  data-default-minutes={String(defaultMinutes)}
+>
+  {/* 1. Hardware Form-Factor Rocker Switch */}
+  <div class="mb-4 flex flex-col items-center gap-2">
+    <div class="rocker-group" role="group" aria-label="Hardware form-factor switch">
+      {
+        formFactors.map((ff, idx) => (
+          <button
+            type="button"
+            class="rocker-btn"
+            data-ff-btn={ff}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            <span
+              class="rocker-dot h-1.5 w-1.5 rounded-full bg-graphite/50 transition-colors"
+              aria-hidden="true"
+            />
+            <span>{site.downloads[ff].switchLabel}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  {/* 2. Morphing Anodized Hardware Chassis */}
+  <div
+    class="sundial-chassis w-full max-w-[24rem]"
+    data-chassis="handset"
+  >
+    <div class="bezel-shell">
+      {/* Handset physical earpiece slit (shown in handset mode) */}
+      <div class="chassis-earpiece mb-2 flex items-center justify-center gap-2 pt-0.5" aria-hidden="true">
+        <span class="h-1.5 w-14 rounded-full bg-[#15171b]" />
+        <span class="h-1.5 w-1.5 rounded-full bg-[#15171b]" />
+      </div>
+
+      {/* Slate sensor pill (shown in slate mode) */}
+      <div class="chassis-sensor mb-1.5 hidden items-center justify-center pt-0.5" aria-hidden="true">
+        <span class="h-1.5 w-9 rounded-full bg-[#15171b]" />
+      </div>
+
+      <div class="oled-screen">
+        {/* Desktop titlebar chrome (shown in desktop mode) */}
+        <div
+          class="chassis-titlebar hidden items-center justify-between gap-2 border-b border-oled-line bg-oled-surface/95 px-3.5 py-2"
+        >
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="h-2.5 w-2.5 rounded-full border border-oled-line bg-[#2a2f3a]" />
+            <span class="h-2.5 w-2.5 rounded-full border border-oled-line bg-[#2a2f3a]" />
+            <span class="h-2.5 w-2.5 rounded-full border border-oled-line bg-[#2a2f3a]" />
+          </div>
+          <span class="truncate font-mono text-[0.6875rem] text-oled-muted">
+            {plainConfig.path} — Sundial {site.release.version}
+          </span>
+          <span class="font-mono text-[0.65rem] text-phosphor">⌘K READY</span>
+        </div>
+
+        {/* Top OLED telemetry bar */}
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-oled-line bg-[#14171d] px-3.5 py-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-block h-2 w-2 rounded-full bg-phosphor" data-led-indicator aria-hidden="true" />
+            <span class="font-mono text-[0.675rem] tracking-wider text-oled-muted" data-status-line>
+              {todayScreen.data.statusLine}
+            </span>
+          </div>
+          <span class="font-mono text-[0.675rem] text-led" data-debt-badge>
+            2 OWED TODAY
+          </span>
+        </div>
+
+        {/* Accessible 4-Tab Bar */}
+        <div
+          role="tablist"
+          aria-label="Sundial application screens"
+          class="flex overflow-x-auto border-b border-oled-line bg-obsidian px-2"
+        >
+          {
+            sorted.map((scr, idx) => (
+              <button
+                type="button"
+                role="tab"
+                id={`hero-tab-${scr.data.id}`}
+                data-app-tab={scr.data.id}
+                data-status={scr.data.statusLine}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? 0 : -1}
+                class="oled-tab"
+              >
+                <span class="text-[0.62rem] opacity-65">0{idx + 1}</span>
+                <span>{scr.data.tabLabel}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        {/* Split-capable OLED Workspace */}
+        <div class="oled-workspace grid grid-cols-1">
+          <div class="min-w-0 p-3.5 sm:p-4">
+            {/* PANEL 1: TODAY */}
+            <div
+              role="tabpanel"
+              id="hero-panel-today"
+              aria-labelledby="hero-tab-today"
+              data-app-panel="today"
+            >
+              <div class="space-y-2" data-task-list>
+                {
+                  initialTasks.map((task) => (
+                    <label
+                      class:list={[
+                        'flex cursor-pointer items-start justify-between gap-2.5 rounded-xl border p-2.5 transition-colors',
+                        task.primary
+                          ? 'border-led/40 bg-oled-surface'
+                          : 'border-oled-line bg-oled-surface/55 hover:border-oled-muted/40',
+                      ]}
+                      data-task-row={task.id}
+                    >
+                      <span class="flex min-w-0 items-start gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={task.done}
+                          data-task-check={task.id}
+                          class="mt-0.5 h-4 w-4 shrink-0 rounded border-oled-muted bg-obsidian accent-[#FF8748]"
+                        />
+                        <span class="min-w-0">
+                          {task.primary && (
+                            <span class="mb-0.5 block font-mono text-[0.625rem] uppercase tracking-wider text-led">
+                              Anchor · Single Debt
+                            </span>
+                          )}
+                          <span
+                            data-task-text
+                            class:list={[
+                              'block text-xs sm:text-[0.8125rem] leading-snug',
+                              task.done ? 'text-oled-muted line-through' : 'text-oled-text',
+                            ]}
+                          >
+                            {task.text}
+                          </span>
+                        </span>
+                      </span>
+                      <span class="shrink-0 text-right font-mono text-[0.65rem] text-oled-muted">
+                        <span class="block text-led/90">{task.estimate}</span>
+                        <span>{task.tag}</span>
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+
+              <form class="mt-3 flex gap-2" data-add-task-form>
+                <label for="hero-new-task" class="sr-only">Add a quiet task for today</label>
+                <input
+                  id="hero-new-task"
+                  type="text"
+                  maxlength="64"
+                  placeholder="Add errand (max 4 lines)…"
+                  class="min-h-[2.35rem] min-w-0 flex-1 rounded-xl border border-oled-line bg-[#0c0e12] px-3 text-xs text-oled-text placeholder:text-oled-muted/70 focus:border-led focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  class="min-h-[2.35rem] shrink-0 rounded-xl border border-oled-line bg-oled-surface px-3 font-mono text-xs font-medium text-oled-text transition-colors hover:border-led hover:text-led"
+                >
+                  + Add
+                </button>
+              </form>
+              <p class="mt-2 font-mono text-[0.675rem] text-oled-muted" data-cap-feedback aria-live="polite">
+                {todayScreen.data.shortcut}
+              </p>
+            </div>
+
+            {/* PANEL 2: FOCUS DIAL */}
+            <div
+              role="tabpanel"
+              id="hero-panel-dial"
+              aria-labelledby="hero-tab-dial"
+              data-app-panel="dial"
+              hidden
+            >
+              <div class="flex flex-col items-center">
+                <p class="max-w-[28ch] truncate text-center font-mono text-[0.7rem] text-oled-muted" data-dial-task-label>
+                  {dialConfig.activeLabel}
+                </p>
+
+                <svg
+                  viewBox="0 0 220 220"
+                  class="mt-1.5 h-48 w-48 touch-none select-none cursor-grab active:cursor-grabbing"
+                  data-dial-svg
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Focus duration in minutes"
+                  aria-valuemin="5"
+                  aria-valuemax="60"
+                  aria-valuenow={defaultMinutes}
+                >
+                  <circle cx="110" cy="110" r="96" fill="#161920" stroke="#2B303B" stroke-width="1.5" />
+                  {
+                    dialTicks.map((t) => (
+                      <line
+                        x1={t.x1}
+                        y1={t.y1}
+                        x2={t.x2}
+                        y2={t.y2}
+                        stroke={t.major ? '#525866' : '#2B303B'}
+                        stroke-width={t.major ? '1.8' : '1.1'}
+                        stroke-linecap="round"
+                      />
+                    ))
+                  }
+                  <circle cx="110" cy="110" r="66" fill="none" stroke="#252A34" stroke-width="7" />
+                  <circle
+                    cx="110"
+                    cy="110"
+                    r="66"
+                    fill="none"
+                    stroke="#FF8748"
+                    stroke-width="7"
+                    stroke-linecap="round"
+                    stroke-dasharray={circumference.toFixed(2)}
+                    stroke-dashoffset={initialDashoffset.toFixed(2)}
+                    transform="rotate(-90 110 110)"
+                    data-dial-arc
+                  />
+                  <circle
+                    cx={initialKnobX}
+                    cy={initialKnobY}
+                    r="6.5"
+                    fill="#F3F4F6"
+                    stroke="#FF8748"
+                    stroke-width="2.5"
+                    data-dial-knob
+                  />
+                  <text
+                    x="110"
+                    y="108"
+                    text-anchor="middle"
+                    dominant-baseline="middle"
+                    fill="#F3F4F6"
+                    font-family="JetBrains Mono Variable, monospace"
+                    font-size="30"
+                    font-weight="600"
+                    data-dial-readout
+                  >
+                    {String(defaultMinutes).padStart(2, '0')}:00
+                  </text>
+                  <text
+                    x="110"
+                    y="133"
+                    text-anchor="middle"
+                    fill="#5CE0A0"
+                    font-family="JetBrains Mono Variable, monospace"
+                    font-size="9.5"
+                    letter-spacing="1.2"
+                    data-dial-state
+                  >
+                    READY · DRAG RIM
+                  </text>
+                </svg>
+
+                {/* Preset duration buttons + Start / Reset */}
+                <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                  {
+                    dialConfig.presets.map((min) => (
+                      <button
+                        type="button"
+                        data-dial-preset={min}
+                        aria-pressed={min === defaultMinutes ? 'true' : 'false'}
+                        class="min-h-[2.1rem] rounded-lg border border-oled-line bg-oled-surface px-2.5 py-1 font-mono text-xs text-oled-muted transition-colors hover:text-oled-text aria-pressed:border-led aria-pressed:text-led"
+                      >
+                        {min}m
+                      </button>
+                    ))
+                  }
+                  <button
+                    type="button"
+                    data-dial-toggle
+                    class="min-h-[2.1rem] rounded-lg bg-[#FF8748] px-3.5 py-1 font-mono text-xs font-semibold text-[#111317] transition-opacity hover:opacity-90"
+                  >
+                    Start
+                  </button>
+                  <button
+                    type="button"
+                    data-dial-reset
+                    class="min-h-[2.1rem] rounded-lg border border-oled-line bg-obsidian px-2.5 py-1 font-mono text-xs text-oled-muted hover:text-oled-text"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* PANEL 3: STREAK LEDGER */}
+            <div
+              role="tabpanel"
+              id="hero-panel-ledger"
+              aria-labelledby="hero-tab-ledger"
+              data-app-panel="ledger"
+              hidden
+            >
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-oled-line bg-oled-surface px-3 py-2">
+                <div>
+                  <span class="block font-mono text-[0.625rem] uppercase text-oled-muted">Active Rhythm</span>
+                  <span class="font-mono text-base font-semibold text-led">{ledgerConfig.streakDays} days</span>
+                </div>
+                <div class="text-right">
+                  <span class="block font-mono text-[0.625rem] uppercase text-oled-muted">28-Day Total</span>
+                  <span class="font-mono text-base font-semibold text-phosphor">{ledgerConfig.monthMinutes} min</span>
+                </div>
+              </div>
+
+              <div class="mt-3 grid grid-cols-7 gap-1.5" role="group" aria-label="Recent 14 ledger days">
+                {
+                  ledgerConfig.days.map((day, i) => {
+                    const isLast = i === ledgerConfig.days.length - 1;
+                    return (
+                      <button
+                        type="button"
+                        data-ledger-day={JSON.stringify(day)}
+                        aria-pressed={isLast ? 'true' : 'false'}
+                        class="flex min-h-[2.4rem] flex-col items-center justify-center gap-1 rounded-lg border border-oled-line bg-oled-surface/65 p-1 transition-colors hover:border-oled-muted aria-pressed:border-led aria-pressed:bg-oled-surface"
+                        aria-label={`${day.date}: ${day.cleared ? `${day.minutes} minutes — ${day.task}` : day.task}`}
+                      >
+                        {day.cleared ? (
+                          <span class="h-2.5 w-2.5 rounded-full bg-led" aria-hidden="true" />
+                        ) : (
+                          <span class="h-2.5 w-2.5 rounded-full border-2 border-oled-muted" aria-hidden="true" />
+                        )}
+                        <span class="font-mono text-[0.58rem] text-oled-muted">{day.date.split(' ')[1]}</span>
+                      </button>
+                    );
+                  })
+                }
+              </div>
+
+              <div
+                class="mt-3 rounded-xl border border-oled-line bg-[#0c0e12] px-3 py-2.5 font-mono text-xs"
+                data-ledger-inspector
+                aria-live="polite"
+              >
+                <span class="text-led">Dec 22 · 40m</span>
+                <span class="mt-0.5 block text-oled-text">Draft acoustic enclosure tolerances</span>
+              </div>
+            </div>
+
+            {/* PANEL 4: PLAINTEXT */}
+            <div
+              role="tabpanel"
+              id="hero-panel-plaintext"
+              aria-labelledby="hero-tab-plaintext"
+              data-app-panel="plaintext"
+              hidden
+            >
+              <div class="flex items-center justify-between gap-2 pb-2">
+                <span class="truncate font-mono text-[0.7rem] text-phosphor">{plainConfig.path}</span>
+                <span class="copy-wrap">
+                  <button
+                    type="button"
+                    class="copy-btn rounded-lg border border-oled-line bg-oled-surface px-2.5 py-1 font-mono text-[0.68rem] text-oled-text hover:border-led"
+                    {...({ command: '--copy', commandfor: 'hero-live-md' } as Record<string, string>)}
+                  >
+                    Copy .md
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre
+                id="hero-live-md"
+                data-live-markdown
+                class="max-h-52 overflow-auto rounded-xl border border-oled-line bg-[#0b0d11] p-3 font-mono text-[0.71rem] leading-relaxed text-oled-text"
+              >{initialMarkdown}</pre>
+              <p class="mt-2 font-mono text-[0.66rem] text-oled-muted">
+                {plainConfig.encoding} · {plainConfig.syncState}
+              </p>
+            </div>
+          </div>
+
+          {/* SPLIT-PANE LIVE MARKDOWN RAIL (Automatically revealed in Slate & Desktop form factors!) */}
+          <aside
+            class="oled-split-rail hidden border-t border-oled-line bg-[#0d0f14] p-3.5 sm:border-t-0 sm:border-l"
+            aria-label="Live split-pane Markdown mirror"
+          >
+            <div class="flex items-center justify-between gap-2 pb-2">
+              <span class="font-mono text-[0.65rem] uppercase tracking-wider text-oled-muted">
+                Live Disk Mirror
+              </span>
+              <span class="font-mono text-[0.65rem] text-phosphor">fsync 0.4ms</span>
+            </div>
+            <pre
+              data-live-markdown-mirror
+              class="max-h-56 overflow-auto rounded-xl border border-oled-line bg-obsidian p-2.5 font-mono text-[0.68rem] leading-relaxed text-oled-muted"
+            >{initialMarkdown}</pre>
+          </aside>
+        </div>
+
+        {/* Bottom gesture / status bar inside OLED */}
+        <div class="flex items-center justify-between gap-2 border-t border-oled-line bg-[#14171d] px-3.5 py-2 font-mono text-[0.65rem] text-oled-muted">
+          <span>NO ACCOUNT · OFFLINE</span>
+          <span data-timer-mini-pill class="text-oled-text">DIAL {defaultMinutes}:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* 3. Dynamic Input / Shortcut Hint Bar below the Hardware Chassis */}
+  <p
+    class="mt-3.5 max-w-[44ch] text-center font-mono text-xs text-graphite"
+    data-shortcut-hint
+    aria-live="polite"
+  >
+    {site.downloads.handset.shortcutHint}
+  </p>
+</div>
+
+<style>
+  .sundial-chassis {
+    transition: max-width 360ms var(--ease-detent);
+  }
+  .sundial-chassis[data-chassis='handset'] {
+    max-width: 23.5rem;
+  }
+  .sundial-chassis[data-chassis='slate'] {
+    max-width: 38rem;
+  }
+  .sundial-chassis[data-chassis='desktop'] {
+    max-width: 43rem;
+  }
+
+  .sundial-chassis[data-chassis='slate'] .chassis-earpiece,
+  .sundial-chassis[data-chassis='desktop'] .chassis-earpiece {
+    display: none;
+  }
+  .sundial-chassis[data-chassis='slate'] .chassis-sensor {
+    display: flex;
+  }
+  .sundial-chassis[data-chassis='desktop'] .chassis-titlebar {
+    display: flex;
+  }
+
+  /* When the OLED container widens in Slate or Desktop mode, show the live split-pane Markdown rail */
+  @container oled (min-width: 31rem) {
+    .oled-workspace {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+    .oled-split-rail {
+      display: block;
+    }
+  }
+
+  [data-dial-preset][aria-pressed='true'] {
+    border-color: var(--color-led);
+    color: var(--color-led);
+  }
+  [data-ledger-day][aria-pressed='true'] {
+    border-color: var(--color-led);
+    background: var(--color-oled-surface);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sundial-chassis {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  interface TaskItem {
+    id: string;
+    text: string;
+    tag: string;
+    estimate: string;
+    done: boolean;
+    primary: boolean;
+  }
+
+  interface PlatformInfo {
+    primaryCta: string;
+    href: string;
+    shortcutHint: string;
+    label: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-sundial-playground]');
+  if (root) {
+    const downloads = JSON.parse(root.dataset.downloads || '{}') as Record<string, PlatformInfo>;
+    let tasks: TaskItem[] = JSON.parse(root.dataset.initialTasks || '[]');
+    const defaultMin = Number(root.dataset.defaultMinutes || '25');
+
+    const chassis = root.querySelector<HTMLElement>('[data-chassis]');
+    const ffBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ff-btn]'));
+    const shortcutHint = root.querySelector<HTMLElement>('[data-shortcut-hint]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-app-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-app-panel]'));
+    const statusLine = root.querySelector<HTMLElement>('[data-status-line]');
+    const debtBadge = root.querySelector<HTMLElement>('[data-debt-badge]');
+    const taskList = root.querySelector<HTMLElement>('[data-task-list]');
+    const addForm = root.querySelector<HTMLFormElement>('[data-add-task-form]');
+    const addInput = addForm?.querySelector<HTMLInputElement>('input');
+    const capFeedback = root.querySelector<HTMLElement>('[data-cap-feedback]');
+    const mdBlocks = Array.from(root.querySelectorAll<HTMLElement>('[data-live-markdown], [data-live-markdown-mirror]'));
+
+    // Dial elements
+    const dialSvg = root.querySelector<SVGSVGElement>('[data-dial-svg]');
+    const dialArc = root.querySelector<SVGCircleElement>('[data-dial-arc]');
+    const dialKnob = root.querySelector<SVGCircleElement>('[data-dial-knob]');
+    const dialReadout = root.querySelector<SVGTextElement>('[data-dial-readout]');
+    const dialState = root.querySelector<SVGTextElement>('[data-dial-state]');
+    const dialTaskLabel = root.querySelector<HTMLElement>('[data-dial-task-label]');
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dial-preset]'));
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-dial-toggle]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-dial-reset]');
+    const miniPill = root.querySelector<HTMLElement>('[data-timer-mini-pill]');
+
+    const CIRC = 2 * Math.PI * 66;
+    let selectedMinutes = defaultMin;
+    let remainingMs = selectedMinutes * 60 * 1000;
+    let running = false;
+    let lastFrameTime = 0;
+    let rafId = 0;
+
+    function formatClock(ms: number) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function syncMarkdownAndCounters() {
+      const owed = tasks.filter((t) => !t.done).length;
+      if (debtBadge) {
+        debtBadge.textContent = owed === 0 ? 'ALL CLEARED' : `${owed} OWED TODAY`;
+      }
+      const anchor = tasks.find((t) => t.primary) ?? tasks[0];
+      if (dialTaskLabel && anchor) {
+        dialTaskLabel.textContent = anchor.text;
+      }
+      const md = [
+        '---',
+        'date: 2026-12-22',
+        `anchor: "${(anchor?.text ?? 'Daily anchor').replace(/"/g, '\\"')}"`,
+        `focus_min: ${selectedMinutes}`,
+        '---',
+        '',
+        ...tasks.map(
+          (t) => `- [${t.done ? 'x' : ' '}] ${t.primary ? '**Anchor:** ' : ''}${t.text} ${t.tag} (${t.estimate})`,
+        ),
+      ].join('\n');
+      for (const block of mdBlocks) {
+        block.textContent = md;
+      }
+    }
+
+    function renderTasks() {
+      if (!taskList) return;
+      taskList.innerHTML = '';
+      for (const task of tasks) {
+        const label = document.createElement('label');
+        label.className = [
+          'flex cursor-pointer items-start justify-between gap-2.5 rounded-xl border p-2.5 transition-colors',
+          task.primary
+            ? 'border-led/40 bg-oled-surface'
+            : 'border-oled-line bg-oled-surface/55 hover:border-oled-muted/40',
+        ].join(' ');
+
+        const left = document.createElement('span');
+        left.className = 'flex min-w-0 items-start gap-2.5';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.done;
+        checkbox.className = 'mt-0.5 h-4 w-4 shrink-0 rounded border-oled-muted bg-obsidian accent-[#FF8748]';
+        checkbox.addEventListener('change', () => {
+          task.done = checkbox.checked;
+          renderTasks();
+          syncMarkdownAndCounters();
+        });
+
+        const textWrap = document.createElement('span');
+        textWrap.className = 'min-w-0';
+        if (task.primary) {
+          const badge = document.createElement('span');
+          badge.className = 'mb-0.5 block font-mono text-[0.625rem] uppercase tracking-wider text-led';
+          badge.textContent = 'Anchor · Single Debt';
+          textWrap.appendChild(badge);
+        }
+        const title = document.createElement('span');
+        title.className = `block text-xs sm:text-[0.8125rem] leading-snug ${
+          task.done ? 'text-oled-muted line-through' : 'text-oled-text'
+        }`;
+        title.textContent = task.text;
+        textWrap.appendChild(title);
+
+        left.append(checkbox, textWrap);
+
+        const right = document.createElement('span');
+        right.className = 'shrink-0 text-right font-mono text-[0.65rem] text-oled-muted';
+        const est = document.createElement('span');
+        est.className = 'block text-led/90';
+        est.textContent = task.estimate;
+        const tag = document.createElement('span');
+        tag.textContent = task.tag;
+        right.append(est, tag);
+
+        label.append(left, right);
+        taskList.appendChild(label);
+      }
+    }
+
+    // Bind initial SSR checkboxes cleanly
+    root.querySelectorAll<HTMLInputElement>('[data-task-check]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const id = input.dataset.taskCheck;
+        const found = tasks.find((t) => t.id === id);
+        if (found) found.done = input.checked;
+        renderTasks();
+        syncMarkdownAndCounters();
+      });
+    });
+
+    addForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = addInput?.value.trim() ?? '';
+      if (!val) return;
+      if (tasks.length >= 4) {
+        if (capFeedback) {
+          capFeedback.textContent = 'Daily cap reached (1 anchor + 3 errands). Check off an item or save the rest for tomorrow.';
+        }
+        return;
+      }
+      tasks.push({
+        id: `t${Date.now()}`,
+        text: val,
+        tag: '#today',
+        estimate: '15m',
+        done: false,
+        primary: false,
+      });
+      if (addInput) addInput.value = '';
+      if (capFeedback) capFeedback.textContent = `Logged to ~/Sundial/2026-12-22.md (${tasks.length}/4 lines used)`;
+      renderTasks();
+      syncMarkdownAndCounters();
+    });
+
+    // Form-factor morphing + cross-page primary CTA updates
+    function setFormFactor(ff: string) {
+      if (chassis) chassis.dataset.chassis = ff;
+      for (const btn of ffBtns) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.ffBtn === ff));
+      }
+      const info = downloads[ff];
+      if (!info) return;
+      if (shortcutHint) shortcutHint.textContent = info.shortcutHint;
+      document.querySelectorAll<HTMLAnchorElement>('[data-platform-cta]').forEach((anchor) => {
+        const labelSpan = anchor.querySelector<HTMLElement>('[data-platform-cta-label]');
+        if (labelSpan) labelSpan.textContent = info.primaryCta;
+        anchor.href = info.href;
+      });
+      document.querySelectorAll<HTMLElement>('[data-platform-subtext]').forEach((el) => {
+        el.textContent = info.label;
+      });
+    }
+
+    ffBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.ffBtn) setFormFactor(btn.dataset.ffBtn);
+      });
+    });
+
+    // Accessible 4-Tab Switching with roving tabindex & Left/Right arrow navigation
+    function activateTab(nextTab: HTMLButtonElement, moveFocus = false) {
+      const targetId = nextTab.dataset.appTab;
+      for (const tab of tabs) {
+        const selected = tab === nextTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.appPanel !== targetId;
+      }
+      if (statusLine && nextTab.dataset.status) {
+        statusLine.textContent = nextTab.dataset.status;
+      }
+      if (moveFocus) {
+        nextTab.focus();
+        nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTab(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault();
+        let nextIdx = idx;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        if (e.key === 'Home') nextIdx = 0;
+        if (e.key === 'End') nextIdx = tabs.length - 1;
+        activateTab(tabs[nextIdx], true);
+      });
+    });
+
+    // Focus Dial rendering & interactive radial scrubbing
+    function updateDialVisual() {
+      const maxMs = 60 * 60 * 1000;
+      const fraction = Math.max(0, Math.min(1, remainingMs / maxMs));
+      const offset = CIRC * (1 - fraction);
+      if (dialArc) dialArc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+
+      const angleRad = (fraction * 360 - 90) * (Math.PI / 180);
+      const kx = 110 + Math.cos(angleRad) * 66;
+      const ky = 110 + Math.sin(angleRad) * 66;
+      if (dialKnob) {
+        dialKnob.setAttribute('cx', kx.toFixed(2));
+        dialKnob.setAttribute('cy', ky.toFixed(2));
+      }
+
+      const clock = formatClock(remainingMs);
+      if (dialReadout) dialReadout.textContent = clock;
+      if (miniPill) miniPill.textContent = `${running ? 'TICKING' : 'DIAL'} ${clock}`;
+      if (dialSvg) dialSvg.setAttribute('aria-valuenow', String(Math.round(remainingMs / 60000)));
+    }
+
+    function setDurationMinutes(mins: number) {
+      const clamped = Math.max(5, Math.min(60, mins));
+      running = false;
+      window.cancelAnimationFrame(rafId);
+      selectedMinutes = clamped;
+      remainingMs = clamped * 60 * 1000;
+      if (toggleBtn) toggleBtn.textContent = 'Start';
+      if (dialState) dialState.textContent = 'READY · DRAG RIM';
+      for (const b of presetBtns) {
+        b.setAttribute('aria-pressed', String(Number(b.dataset.dialPreset) === clamped));
+      }
+      updateDialVisual();
+      syncMarkdownAndCounters();
+    }
+
+    function tickLoop(now: number) {
+      if (!running) return;
+      const dt = now - lastFrameTime;
+      lastFrameTime = now;
+      remainingMs = Math.max(0, remainingMs - dt);
+      updateDialVisual();
+      if (remainingMs <= 0) {
+        running = false;
+        if (toggleBtn) toggleBtn.textContent = 'Start';
+        if (dialState) dialState.textContent = 'SESSION LOGGED';
+        return;
+      }
+      rafId = window.requestAnimationFrame(tickLoop);
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+      if (running) {
+        running = false;
+        window.cancelAnimationFrame(rafId);
+        toggleBtn.textContent = 'Resume';
+        if (dialState) dialState.textContent = 'PAUSED';
+        updateDialVisual();
+      } else {
+        if (remainingMs <= 0) remainingMs = selectedMinutes * 60 * 1000;
+        running = true;
+        lastFrameTime = performance.now();
+        toggleBtn.textContent = 'Pause';
+        if (dialState) dialState.textContent = 'ACTIVE · TICKING';
+        rafId = window.requestAnimationFrame(tickLoop);
+      }
+    });
+
+    resetBtn?.addEventListener('click', () => setDurationMinutes(selectedMinutes));
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setDurationMinutes(Number(btn.dataset.dialPreset || '25')));
+    });
+
+    // Pointer / touch scrubbing around the SVG bezel ring
+    let draggingDial = false;
+    function scrubFromPointer(e: PointerEvent) {
+      if (!dialSvg) return;
+      const rect = dialSvg.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let deg = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
+      if (deg < 0) deg += 360;
+      const rawMins = Math.round(((deg / 360) * 60) / 5) * 5;
+      setDurationMinutes(rawMins === 0 ? 60 : rawMins);
+    }
+
+    dialSvg?.addEventListener('pointerdown', (e) => {
+      draggingDial = true;
+      dialSvg.setPointerCapture(e.pointerId);
+      scrubFromPointer(e);
+    });
+    dialSvg?.addEventListener('pointermove', (e) => {
+      if (draggingDial) scrubFromPointer(e);
+    });
+    dialSvg?.addEventListener('pointerup', () => {
+      draggingDial = false;
+    });
+    dialSvg?.addEventListener('pointercancel', () => {
+      draggingDial = false;
+    });
+    dialSvg?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setDurationMinutes(selectedMinutes + 5);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setDurationMinutes(selectedMinutes - 5);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        toggleBtn?.click();
+      }
+    });
+
+    // Streak Ledger day inspector
+    const dayBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ledger-day]'));
+    const inspector = root.querySelector<HTMLElement>('[data-ledger-inspector]');
+    dayBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        for (const b of dayBtns) b.setAttribute('aria-pressed', String(b === btn));
+        const info = JSON.parse(btn.dataset.ledgerDay || '{}') as {
+          date: string;
+          minutes: number;
+          task: string;
+          cleared: boolean;
+        };
+        if (inspector && info.date) {
+          inspector.innerHTML = '';
+          const head = document.createElement('span');
+          head.className = info.cleared ? 'text-led' : 'text-oled-muted';
+          head.textContent = info.cleared ? `${info.date} · ${info.minutes}m focus logged` : `${info.date} · Planned rest ring`;
+          const body = document.createElement('span');
+          body.className = 'mt-0.5 block text-oled-text';
+          body.textContent = info.task;
+          inspector.append(head, body);
+        }
+      });
+    });
+  }
+</script>

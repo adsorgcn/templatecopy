@@ -1,0 +1,13 @@
+{
+  "code": "BRK-03",
+  "name": "Nadia Osei",
+  "role": "Director · Commercial Studios & Courtyard Releases",
+  "background": "Advises design studios, fabrication workshops and small-batch residential developers on floor-plate efficiency, three-phase loading specs and unit-by-unit $/m² pricing.",
+  "specialtyDistricts": ["foundry-wharf", "canal-quarter"],
+  "languages": ["English", "Dutch"],
+  "email": "nadia.demo@example.com",
+  "phone": "+1 (555) 014-8203",
+  "licenseCode": "CS-BRK-112 (Fictional Demo ID)",
+  "portraitVariant": "cantilever",
+  "order": 3
+}

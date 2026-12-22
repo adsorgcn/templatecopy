@@ -1,0 +1,157 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Woodcut from '../components/Woodcut.astro';
+import { site } from '../site.config';
+import { configuredPaymentUrl, linkAttrs, money } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const items = (await getCollection('pantry')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['All Larder', 'Morning Loaves', 'Jars & Ferments', 'Gift Hampers'] as const;
+const bakeryEmail = site.emails.bakery || site.email;
+---
+
+<Base
+  title="Morning Bakery Window & House Pantry"
+  description={`Pre-order warm Red Fife sourdough loaves, hand-paddled cultured butter, fermented chili crisp, preserves and gift hampers from ${site.name}.`}
+  schema={[
+    webPage('CollectionPage', `${site.name} Bakery & Pantry Larder`, '/pantry/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Pantry', href: '/pantry/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Pantry' }]}
+    eyebrow="Thursday – Sunday · 08:00 to 13:00 · Kilnstone Alley Sash Window"
+    title="Bakery Window & House Larder"
+    lead="Stone-milled sourdough loaves baked on the wood oven’s morning deck warmth, churned Jersey butter, fermented condiments and wooden gift crates for local pickup."
+    woodcut="country-loaf"
+  />
+
+  <section class="section-y" data-pantry-root>
+    <div class="shell">
+      <p class="sr-only" aria-live="polite" data-pantry-announcer></p>
+
+      {/* Filter Bar & Pickup Note */}
+      <div class="mb-8 flex flex-col gap-4 rounded border border-border-strong bg-crumb/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter pantry categories">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                class="diet-stamp"
+                data-pantry-filter={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+        <p class="text-xs text-umber">
+          Standing bread orders &amp; hampers: <a href={`mailto:${bakeryEmail}`} class="link font-semibold">{bakeryEmail}</a>
+        </p>
+      </div>
+
+      {/* Pantry Grid */}
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          items.map((entry) => {
+            const item = entry.data;
+            const payUrl = configuredPaymentUrl(item.paymentKey);
+            const fallbackHref = `/contact/?topic=pantry&item=${encodeURIComponent(item.name)}`;
+            return (
+              <article
+                class="menu-sheet flex flex-col justify-between p-6"
+                data-pantry-card
+                data-category={item.category}
+              >
+                <div>
+                  <div class="flex items-start justify-between gap-4">
+                    <Woodcut name={item.woodcut} size={68} />
+                    <div class="text-right">
+                      <span class="price-num block text-2xl text-iron">{money(item.price)}</span>
+                      <span class="readout text-claret">{item.weight}</span>
+                    </div>
+                  </div>
+
+                  <p class="readout mt-5 text-herb">{item.schedule}</p>
+                  <h2 class="headline mt-1.5 text-2xl text-iron">{item.name}</h2>
+                  <p class="mt-2.5 text-sm leading-relaxed text-umber">{item.summary}</p>
+
+                  <dl class="mt-5 space-y-2 border-t border-rule pt-4 text-xs">
+                    <div>
+                      <dt class="inline font-semibold text-iron">Ingredients: </dt>
+                      <dd class="inline text-umber">{item.ingredients}</dd>
+                    </div>
+                    <div>
+                      <dt class="inline font-semibold text-iron">Allergens: </dt>
+                      <dd class="inline text-claret">{item.allergens}</dd>
+                    </div>
+                    <div>
+                      <dt class="inline font-semibold text-iron">Keeping: </dt>
+                      <dd class="inline text-umber">{item.storage}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="mt-6 pt-2">
+                  {payUrl ? (
+                    <a href={payUrl} {...linkAttrs(payUrl)} class="btn btn-claret w-full">
+                      Order for window pickup ↗
+                    </a>
+                  ) : (
+                    <a href={fallbackHref} class="btn btn-press w-full">
+                      Reserve for window pickup →
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      {/* Pickup & Community Fridge Note */}
+      <div class="mt-12 rounded border border-rule bg-paper p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div class="max-w-[62ch]">
+          <h2 class="headline text-xl text-iron">How Alley Window Pre-Orders Work</h2>
+          <p class="mt-1.5 text-sm text-umber">
+            Place pre-orders at least 48 hours ahead so our baker can scale the levain build. Reserved loaves are held in linen behind the sash window until 13:00, and at the evening host stand until 18:00.
+          </p>
+        </div>
+        <a href="/refund/" class="link mt-4 inline-block shrink-0 text-sm font-semibold sm:mt-0">
+          Larder cancellation policy →
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-pantry-root]');
+  if (root) {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-pantry-filter]');
+    const cards = root.querySelectorAll<HTMLElement>('[data-pantry-card]');
+    const announcer = root.querySelector<HTMLElement>('[data-pantry-announcer]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.pantryFilter || 'All Larder';
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        let shown = 0;
+        cards.forEach((c) => {
+          const match = target === 'All Larder' || c.dataset.category === target;
+          c.hidden = !match;
+          if (match) shown++;
+        });
+        if (announcer) {
+          announcer.textContent = `Showing ${shown} ${target.toLowerCase()} item${shown === 1 ? '' : 's'}.`;
+        }
+      });
+    });
+  }
+</script>

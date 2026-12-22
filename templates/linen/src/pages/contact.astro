@@ -1,0 +1,384 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { telHref } from '../lib/util';
+import { breadcrumbs, webPageSchema } from '../lib/schema';
+
+const formAction = site.formEndpoint.trim();
+const bookingsEmail = site.emails.bookings || site.email;
+const billingEmail = site.emails.billing || site.email;
+---
+
+<Base
+  title="Hours, Linden Mews Map & Contact"
+  description={`Opening hours, illustrated neighbourhood street map, step-free transit directions and direct contact form for ${site.name}.`}
+  schema={[
+    webPageSchema('ContactPage', `Contact ${site.name}`, '/contact/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Contact', href: '/contact/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact & Directions' }]}
+    eyebrow={site.company.neighbourhood}
+    title="Find our courtyard door on Linden Mews."
+    lead="Tucked half a block back from the Canal Walk towpath, with level courtyard paving, covered bicycle hoops right outside the window and quiet tram access two minutes away."
+    asideTitle="Direct Reception"
+    asideBody={site.company.address}
+    asideTone="birch"
+  >
+    <div slot="aside" class="grid gap-2 text-sm">
+      <a href={`mailto:${site.email}`} class="btn btn-linen w-full text-sm">
+        {site.email}
+      </a>
+      {
+        site.phone && (
+          <a href={telHref(site.phone)} class="btn btn-plum w-full text-sm tnum">
+            {site.phone}
+          </a>
+        )
+      }
+    </div>
+  </PageHead>
+
+  <!-- 1. Illustrated SVG Neighbourhood Map + Opening Hours Table -->
+  <section class="shell pt-2">
+    <div class="grid gap-2 lg:grid-cols-12">
+      <!-- Illustrated SVG Street Map Tile -->
+      <div class="rounded-xl bg-oatmeal p-6 sm:p-8 lg:col-span-7 flex flex-col justify-between gap-5">
+        <div>
+          <p class="eyebrow text-rose">Neighbourhood Wayfinding</p>
+          <h2 class="mt-2 font-display text-2xl sm:text-3xl font-medium text-plum">
+            28 Linden Mews · Ground Floor Courtyard
+          </h2>
+        </div>
+
+        <div class="rounded-lg bg-linen p-3 sm:p-4">
+          <svg
+            viewBox="0 0 560 340"
+            role="img"
+            aria-label="Illustrated neighbourhood street map showing Canal Walk, Alder Street, Tram Line 4 Linden Stop, covered bicycle racks, step-free drop-off and Birchroom at 28 Linden Mews"
+            class="w-full h-auto"
+          >
+            <!-- Soft map background blocks -->
+            <rect width="560" height="340" rx="10" fill="#F8F4EC" />
+            <!-- Canal waterway across top -->
+            <path d="M0 44C140 36 360 54 560 40V76C360 90 140 72 0 80Z" fill="#E2D5C1" />
+            <path d="M18 58C150 51 360 68 542 56" fill="none" stroke="#614E59" stroke-width="1.2" stroke-dasharray="5 6" />
+            <text x="28" y="32" fill="#614E59" font-size="10" font-weight="600" letter-spacing="1.4">
+              NORTHBRIDGE CANAL &amp; TOWPATH WALK
+            </text>
+
+            <!-- City blocks in oatmeal -->
+            <rect x="24" y="102" width="154" height="96" rx="8" fill="#EFE8DC" />
+            <rect x="210" y="102" width="186" height="96" rx="8" fill="#EFE8DC" />
+            <rect x="428" y="102" width="108" height="96" rx="8" fill="#EFE8DC" />
+            <rect x="24" y="228" width="154" height="88" rx="8" fill="#EFE8DC" />
+            <rect x="210" y="228" width="326" height="88" rx="8" fill="#EFE8DC" />
+
+            <!-- Courtyard inset inside central block -->
+            <rect x="256" y="128" width="96" height="52" rx="6" fill="#F8F4EC" stroke="#8E3646" stroke-width="1.4" />
+
+            <!-- Street labels & fine centre lines -->
+            <g fill="none" stroke="#D8CCC0" stroke-width="1.2" stroke-dasharray="4 4">
+              <line x1="194" y1="84" x2="194" y2="326" />
+              <line x1="412" y1="84" x2="412" y2="326" />
+              <line x1="16" y1="213" x2="544" y2="213" />
+            </g>
+
+            <text x="304" y="209" text-anchor="middle" fill="#614E59" font-size="10" font-weight="600" letter-spacing="1.6">
+              LINDEN MEWS (PEDESTRIAN &amp; DROP-OFF)
+            </text>
+            <text
+              x="190"
+              y="162"
+              text-anchor="middle"
+              fill="#614E59"
+              font-size="9.5"
+              font-weight="600"
+              letter-spacing="1.4"
+              transform="rotate(-90 190 162)"
+            >
+              ALDER ST
+            </text>
+
+            <!-- Tram Line 4 stop marker -->
+            <g transform="translate(88 266)">
+              <rect x="-54" y="-16" width="108" height="32" rx="8" fill="#2A1C26" />
+              <text x="0" y="4" text-anchor="middle" fill="#F8F4EC" font-size="9.5" font-weight="600" letter-spacing="0.8">
+                TRAM 4 · 2 MIN
+              </text>
+            </g>
+
+            <!-- Walking path from Tram 4 to Birchroom door -->
+            <path
+              d="M142 266H194V213H304V180"
+              fill="none"
+              stroke="#8E3646"
+              stroke-width="1.8"
+              stroke-dasharray="4 4"
+              stroke-linecap="round"
+            />
+
+            <!-- Covered bike hoops & accessible drop-off tags -->
+            <g transform="translate(482 150)">
+              <rect x="-42" y="-14" width="84" height="28" rx="6" fill="#E2D5C1" />
+              <text x="0" y="4" text-anchor="middle" fill="#2A1C26" font-size="9" font-weight="600">
+                BIKE HOOPS
+              </text>
+            </g>
+
+            <!-- Birchroom Practice Pin -->
+            <g transform="translate(304 152)">
+              <circle cx="0" cy="0" r="18" fill="#8E3646" fill-opacity="0.18" />
+              <circle cx="0" cy="0" r="10" fill="#8E3646" />
+              <circle cx="0" cy="0" r="3.5" fill="#F8F4EC" />
+            </g>
+            <text x="304" y="121" text-anchor="middle" fill="#2A1C26" font-size="11" font-weight="700">
+              {site.name.toUpperCase()} · No. 28
+            </text>
+          </svg>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-3 text-xs">
+          <div class="rounded-lg bg-linen p-3.5">
+            <p class="font-semibold text-plum">Tram &amp; Foot</p>
+            <p class="mt-1 text-mulberry">2-minute level walk from Linden Stop (Line 4) along Alder Street.</p>
+          </div>
+          <div class="rounded-lg bg-linen p-3.5">
+            <p class="font-semibold text-plum">Bicycle</p>
+            <p class="mt-1 text-mulberry">Six covered Sheffield hoops inside the courtyard visible from reception.</p>
+          </div>
+          <div class="rounded-lg bg-linen p-3.5">
+            <p class="font-semibold text-plum">Car &amp; Step-Free Drop-Off</p>
+            <p class="mt-1 text-mulberry">15-minute patient drop-off bay at the courtyard gate; 2h parking on Alder St.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opening Hours & Department Contacts -->
+      <div class="grid gap-2 lg:col-span-5 content-start">
+        <div class="rounded-xl bg-birch p-6 sm:p-7">
+          <p class="eyebrow text-mulberry">Weekly Schedule</p>
+          <h2 class="mt-2 font-display text-2xl font-medium text-plum">
+            Opening hours
+          </h2>
+
+          <div
+            tabindex="0"
+            role="region"
+            aria-labelledby="hours-table-caption"
+            class="table-region mt-4"
+          >
+            <table class="linen-table">
+              <caption id="hours-table-caption" class="visually-hidden">
+                Weekly practice opening hours and appointment notes
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Days</th>
+                  <th scope="col">Hours</th>
+                  <th scope="col">Room Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  site.hours.map((row) => (
+                    <tr>
+                      <th scope="row">{row.days}</th>
+                      <td data-label="Hours" class="font-semibold text-rose whitespace-nowrap">{row.time}</td>
+                      <td data-label="Note" class="text-xs text-mulberry">{row.note}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-plum p-6 text-linen surface-plum grid gap-3 text-sm">
+          <p class="eyebrow text-blush">Direct Desks</p>
+          <div class="rounded-lg bg-mulberry/40 p-3.5">
+            <p class="text-xs text-flax">General Reception</p>
+            <a href={`mailto:${site.email}`} class="font-semibold link-inline">{site.email}</a>
+          </div>
+          <div class="rounded-lg bg-mulberry/40 p-3.5">
+            <p class="text-xs text-flax">Appointments &amp; Waitlist</p>
+            <a href={`mailto:${bookingsEmail}`} class="font-semibold link-inline">{bookingsEmail}</a>
+          </div>
+          <div class="rounded-lg bg-mulberry/40 p-3.5">
+            <p class="text-xs text-flax">Benefit Receipts &amp; Statements</p>
+            <a href={`mailto:${billingEmail}`} class="font-semibold link-inline">{billingEmail}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. General Contact Form -->
+  <section class="shell pt-10 sm:pt-14">
+    <div class="grid gap-2 lg:grid-cols-12">
+      <div class="rounded-xl bg-plum p-6 text-linen surface-plum sm:p-9 lg:col-span-5 flex flex-col justify-between gap-4">
+        <div>
+          <p class="eyebrow text-blush">Ask Before Booking</p>
+          <h2 id="contact-form-heading" class="mt-2 font-display text-3xl font-medium text-linen">
+            Send a note to our reception desk
+          </h2>
+          <p class="mt-3 text-sm text-flax leading-relaxed">
+            Not sure whether physiotherapy is the right starting place for your symptom, or need a receipt reissued for your benefit plan? Write below and we reply within one business day.
+          </p>
+        </div>
+        <p class="text-xs text-flax">
+          Ready to reserve a time right away? Use our{' '}
+          <a href="/book/#request-visit" class="link-inline">appointment booking form</a> instead.
+        </p>
+      </div>
+
+      <div class="rounded-xl bg-oatmeal p-6 sm:p-9 lg:col-span-7">
+        <form
+          action={formAction || `mailto:${site.email}`}
+          method={formAction ? 'POST' : 'GET'}
+          aria-labelledby="contact-form-heading"
+          class="grid gap-4"
+          data-contact-form
+          data-form-endpoint={formAction}
+          data-fallback-email={site.email}
+        >
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-1.5">
+              <label for="contact-name" class="text-sm font-semibold text-plum">
+                Full name <span class="text-rose" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="contact-name"
+                name="name"
+                autocomplete="name"
+                required
+                placeholder="Your name"
+                class="input-linen"
+              />
+            </div>
+
+            <div class="grid gap-1.5">
+              <label for="contact-email" class="text-sm font-semibold text-plum">
+                Email address <span class="text-rose" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                id="contact-email"
+                name="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                placeholder="you@example.org"
+                class="input-linen"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-1.5">
+            <label for="contact-topic" class="text-sm font-semibold text-plum">
+              Topic
+            </label>
+            <select id="contact-topic" name="topic" class="input-linen">
+              <option value="Clinical question before booking">Clinical question before booking</option>
+              <option value="Rescheduling an existing visit">Rescheduling an existing visit</option>
+              <option value="Receipt or benefit plan statement">Receipt or benefit plan statement</option>
+              <option value="Accessibility or room accommodation">Accessibility or room accommodation</option>
+            </select>
+          </div>
+
+          <div class="grid gap-1.5">
+            <label for="contact-message" class="text-sm font-semibold text-plum">
+              Message <span class="text-rose" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="contact-message"
+              name="message"
+              required
+              placeholder="How can we help?"
+              class="input-linen"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="submit" class="btn btn-rose">
+              <span>Send message</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <span class="text-xs text-mulberry">Replies Monday – Saturday during reception hours</span>
+          </div>
+
+          <div
+            role="status"
+            aria-live="polite"
+            hidden
+            class="rounded-lg bg-birch p-4 text-sm font-medium text-plum"
+            data-contact-status
+          />
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const statusEl = form.querySelector<HTMLElement>('[data-contact-status]');
+    form.addEventListener('submit', async (e) => {
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        form.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+
+      const endpoint = form.dataset.formEndpoint || '';
+      const fallbackEmail = form.dataset.fallbackEmail || 'hello@example.com';
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const topic = String(fd.get('topic') || 'Inquiry').trim();
+      const message = String(fd.get('message') || '').trim();
+
+      if (endpoint) {
+        e.preventDefault();
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            body: fd,
+            headers: { Accept: 'application/json' },
+          });
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.textContent = res.ok
+              ? `Thank you, ${name}. Your note has been delivered to reception and we will reply to ${email} within one business day.`
+              : `Could not submit right now — please email ${fallbackEmail} directly.`;
+          }
+          if (res.ok) form.reset();
+        } catch {
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.textContent = `Connection unavailable — please email ${fallbackEmail}.`;
+          }
+        }
+        return;
+      }
+
+      e.preventDefault();
+      const subject = encodeURIComponent(`${topic} — from ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`);
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = `Opening your email app addressed to ${fallbackEmail}. If nothing opens, send your message directly to ${fallbackEmail}.`;
+      }
+      window.location.href = `mailto:${fallbackEmail}?subject=${subject}&body=${body}`;
+    });
+  }
+</script>

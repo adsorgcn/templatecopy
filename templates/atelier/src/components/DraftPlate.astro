@@ -1,0 +1,428 @@
+---
+/**
+ * Generative Architectural Vector Plates (640x360).
+ * Zero stock photos, zero external assets.
+ *
+ * Every plate supports two registered states in identical coordinates:
+ * - mode="before": Redlined wireframe bottleneck state (vermilion dashed callouts, fragmented steps)
+ * - mode="shipped": Shipped engineered outcome (crisp graphite architecture, caliper highlight fills)
+ */
+import type { plates } from '../content.config';
+
+interface Props {
+  plate: (typeof plates)[number];
+  mode?: 'shipped' | 'before';
+  class?: string;
+}
+
+const { plate, mode = 'shipped', class: cls = '' } = Astro.props;
+const isBefore = mode === 'before';
+const bg = isBefore ? '#EFE7E2' : '#F4F1EA';
+const sheet = isBefore ? '#E7DCD5' : '#EAE5DA';
+const ink = '#151514';
+const red = '#B83018';
+const rule = '#D5CFC2';
+const caliper = '#D8F537';
+---
+
+<svg
+  viewBox="0 0 640 360"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  class:list={['block w-full h-auto select-none', cls]}
+  aria-hidden="true"
+>
+  <rect width="640" height="360" fill={bg} />
+
+  <!-- Architectural Drafting Grid Ticks -->
+  <line x1="20" y1="20" x2="620" y2="20" stroke={rule} stroke-width="1" />
+  <line x1="20" y1="340" x2="620" y2="340" stroke={rule} stroke-width="1" />
+  <line x1="20" y1="20" x2="20" y2="340" stroke={rule} stroke-width="1" />
+  <line x1="620" y1="20" x2="620" y2="340" stroke={rule} stroke-width="1" />
+  <!-- Registration Crosshairs -->
+  <path d="M14 20H26M20 14V26M614 20H626M620 14V26M14 340H26M20 334V346M614 340H626M620 334V346" stroke={ink} stroke-width="1.25" />
+
+  {plate === 'checkout-flow' && (
+    isBefore ? (
+      <g>
+        <!-- Redline Bottleneck: 4 fragmented wizard modals + late duty ambush -->
+        <text x="36" y="46" fill={red} font-family="monospace" font-size="11" font-weight="700">
+          REDLINE // 4-STEP MODAL FRAGMENTATION · 58.8% ABANDONMENT
+        </text>
+        {[0, 1, 2, 3].map((i) => {
+          const x = 36 + i * 145;
+          return (
+            <g>
+              <rect
+                x={x}
+                y="68"
+                width="126"
+                height="168"
+                fill="#F7F2EE"
+                stroke={i === 3 ? red : '#7A746B'}
+                stroke-width={i === 3 ? '2' : '1.25'}
+                stroke-dasharray={i === 3 ? '5 3' : '3 3'}
+              />
+              <text x={x + 12} y="90" fill={i === 3 ? red : '#57544D'} font-family="monospace" font-size="10">
+                {`STEP 0${i + 1}`}
+              </text>
+              <rect x={x + 12} y="104" width="102" height="16" fill={sheet} stroke={rule} />
+              <rect x={x + 12} y="128" width="102" height="16" fill={sheet} stroke={rule} />
+              {i === 1 && (
+                <rect x={x + 12} y="152" width="102" height="22" fill="#F2D7D0" stroke={red} stroke-width="1.2" />
+              )}
+              {i === 3 && (
+                <>
+                  <rect x={x + 10} y="154" width="106" height="44" fill="#F2D7D0" stroke={red} stroke-width="1.5" />
+                  <text x={x + 16} y="172" fill={red} font-family="monospace" font-size="9.5" font-weight="700">
+                    + DUTY SURCHARGE
+                  </text>
+                  <text x={x + 16} y="188" fill={red} font-family="monospace" font-size="9.5">
+                    37% DROP HERE
+                  </text>
+                </>
+              )}
+              {i < 3 && (
+                <path d={`M${x + 128} 152 H${x + 143}`} stroke={red} stroke-width="1.5" stroke-dasharray="2 2" />
+              )}
+            </g>
+          );
+        })}
+        <!-- Blocking JS Waterfall Bar -->
+        <rect x="36" y="262" width="568" height="54" fill="#F2D7D0" stroke={red} stroke-width="1.5" stroke-dasharray="5 3" />
+        <text x="50" y="284" fill={red} font-family="monospace" font-size="10.5" font-weight="700">
+          BLOCKING MAIN THREAD: 1,120 KB TARIFF BUNDLE · P75 LCP 3.4s · CLS 0.24
+        </text>
+        <rect x="50" y="294" width="490" height="10" fill={red} opacity="0.75" />
+      </g>
+    ) : (
+      <g>
+        <!-- Shipped Ledger: Single two-column tariff sheet + live landed cost rail -->
+        <text x="36" y="46" fill={ink} font-family="monospace" font-size="11" font-weight="700">
+          SHIPPED // SINGLE-SHEET TARIFF LEDGER · P75 LCP 0.8s · +38.4% COMPLETION
+        </text>
+        <rect x="36" y="64" width="364" height="184" fill="#FAF8F3" stroke={ink} stroke-width="2" />
+        <line x1="36" y1="96" x2="400" y2="96" stroke={ink} stroke-width="1.5" />
+        <text x="50" y="84" fill={ink} font-family="monospace" font-size="10.5" font-weight="700">
+          01 // LANE &amp; PALLET SPECIFICATION
+        </text>
+        <rect x="50" y="110" width="160" height="28" fill={sheet} stroke={ink} stroke-width="1" />
+        <text x="60" y="128" fill={ink} font-family="monospace" font-size="10">NL-RTM → CH-BSL</text>
+        <rect x="224" y="110" width="162" height="28" fill={sheet} stroke={ink} stroke-width="1" />
+        <text x="234" y="128" fill={ink} font-family="monospace" font-size="10">HS 8479.89 · VERIFIED</text>
+        <rect x="50" y="150" width="336" height="32" fill={bg} stroke={rule} stroke-width="1" />
+        <text x="60" y="170" fill="#57544D" font-family="monospace" font-size="10">4 EURO PALLETS · 1,420 KG · EDGE LOOKUP 14ms</text>
+        <rect x="50" y="196" width="176" height="34" fill={ink} />
+        <text x="66" y="217" fill={caliper} font-family="monospace" font-size="10.5" font-weight="700">
+          CONFIRM DISPATCH →
+        </text>
+
+        <!-- Sticky Right Landed Cost Rail -->
+        <rect x="416" y="64" width="188" height="184" fill={sheet} stroke={ink} stroke-width="2" />
+        <rect x="416" y="64" width="188" height="32" fill={caliper} stroke={ink} stroke-width="1.5" />
+        <text x="428" y="84" fill={ink} font-family="monospace" font-size="10.5" font-weight="700">
+          LANDED COST LEDGER
+        </text>
+        <text x="428" y="118" fill="#57544D" font-family="monospace" font-size="10">LINEHAUL     $1,480</text>
+        <text x="428" y="140" fill="#57544D" font-family="monospace" font-size="10">CUSTOMS       $165</text>
+        <text x="428" y="162" fill="#57544D" font-family="monospace" font-size="10">FUEL INDEX     $92</text>
+        <line x1="428" y1="178" x2="590" y2="178" stroke={ink} stroke-width="1.5" />
+        <text x="428" y="204" fill={ink} font-family="monospace" font-size="13" font-weight="700">TOTAL       $1,737</text>
+        <text x="428" y="228" fill="#57544D" font-family="monospace" font-size="9.5">ZERO HIDDEN STEP-4 FEES</text>
+
+        <!-- Sub-second Edge Bar -->
+        <rect x="36" y="264" width="568" height="52" fill={sheet} stroke={ink} stroke-width="1.5" />
+        <text x="50" y="285" fill={ink} font-family="monospace" font-size="10.5" font-weight="700">
+          CRITICAL PATH: 31 KB ISLAND · P75 LCP 0.8s · CLS 0.00
+        </text>
+        <rect x="50" y="295" width="118" height="10" fill={ink} />
+        <rect x="168" y="295" width="58" height="10" fill={caliper} stroke={ink} stroke-width="1" />
+      </g>
+    )
+  )}
+
+  {plate === 'token-grid' && (
+    isBefore ? (
+      <g>
+        <text x="36" y="46" fill={red} font-family="monospace" font-size="11" font-weight="700">
+          REDLINE // 3 FORKED UI KITS · 47 UNTRACKED HEX GREYS · 2.6:1 FAILING CONTRAST
+        </text>
+        {[0, 1, 2].map((col) => {
+          const x = 38 + col * 194;
+          return (
+            <g>
+              <rect x={x} y="68" width="176" height="244" fill="#F7F2EE" stroke={red} stroke-width="1.4" stroke-dasharray="5 3" />
+              <text x={x + 14} y="92" fill={red} font-family="monospace" font-size="10" font-weight="700">
+                {`PORTAL FORK 0${col + 1}`}
+              </text>
+              <rect x={x + 14} y="108" width="148" height="32" fill={sheet} stroke="#9E988E" />
+              <text x={x + 22} y="128" fill="#8E887E" font-family="monospace" font-size="10">LOW CONTRAST 2.6:1</text>
+              <rect x={x + 14} y="156" width="148" height="58" fill="#F2D7D0" stroke={red} stroke-dasharray="3 2" />
+              <text x={x + 22} y="180" fill={red} font-family="monospace" font-size="9.5">HARDCODED HEX DRIFT</text>
+              <text x={x + 22} y="198" fill={red} font-family="monospace" font-size="9.5">FOCUS TRAP BROKEN</text>
+              <line x1={x + 14} y1="234" x2={x + 162} y2="290" stroke={red} stroke-width="1.25" />
+              <line x1={x + 162} y1="234" x2={x + 14} y2="290" stroke={red} stroke-width="1.25" />
+            </g>
+          );
+        })}
+      </g>
+    ) : (
+      <g>
+        <text x="36" y="46" fill={ink} font-family="monospace" font-size="11" font-weight="700">
+          SHIPPED // COMPILED W3C TOKEN LEDGER → 28 WCAG 2.2 AA PRIMITIVES
+        </text>
+        <!-- Token Source Column -->
+        <rect x="36" y="68" width="196" height="244" fill={ink} />
+        <text x="50" y="94" fill={caliper} font-family="monospace" font-size="10.5" font-weight="700">
+          tokens.w3c.json
+        </text>
+        <text x="50" y="124" fill="#F4F1EA" font-family="monospace" font-size="10">--surface-vellum</text>
+        <text x="50" y="146" fill="#F4F1EA" font-family="monospace" font-size="10">--ink-graphite 15.8:1</text>
+        <text x="50" y="168" fill="#F4F1EA" font-family="monospace" font-size="10">--ink-lead      6.8:1</text>
+        <text x="50" y="190" fill="#F4F1EA" font-family="monospace" font-size="10">--accent-red    5.7:1</text>
+        <rect x="50" y="216" width="168" height="28" fill={caliper} />
+        <text x="60" y="234" fill={ink} font-family="monospace" font-size="10" font-weight="700">CI LINT: 0 RAW HEX</text>
+        <text x="50" y="276" fill="#D5CFC2" font-family="monospace" font-size="9.5">SINGLE BUILD SOURCE</text>
+
+        <!-- Leader Arrows -->
+        <line x1="232" y1="130" x2="268" y2="130" stroke={ink} stroke-width="2" />
+        <line x1="232" y1="240" x2="268" y2="240" stroke={ink} stroke-width="2" />
+
+        <!-- Compiled Component Matrix -->
+        <rect x="268" y="68" width="336" height="244" fill="#FAF8F3" stroke={ink} stroke-width="2" />
+        <line x1="268" y1="102" x2="604" y2="102" stroke={ink} stroke-width="1.5" />
+        <text x="284" y="89" fill={ink} font-family="monospace" font-size="10.5" font-weight="700">
+          VERIFIED PRIMITIVE MATRIX (100% AA)
+        </text>
+        {[0, 1].map((row) =>
+          [0, 1].map((col) => {
+            const cx = 284 + col * 156;
+            const cy = 116 + row * 92;
+            const labels = ['<Dialog />', '<DataGrid />', '<FieldSet />', '<StatusTag />'];
+            const idx = row * 2 + col;
+            return (
+              <g>
+                <rect x={cx} y={cy} width="144" height="78" fill={sheet} stroke={ink} stroke-width="1.25" />
+                <text x={cx + 12} y={cy + 24} fill={ink} font-family="monospace" font-size="11" font-weight="700">
+                  {labels[idx]}
+                </text>
+                <text x={cx + 12} y={cy + 46} fill="#57544D" font-family="monospace" font-size="9.5">
+                  KBD + ARIA LOCKED
+                </text>
+                <rect x={cx + 12} y={cy + 56} width="66" height="12" fill={caliper} stroke={ink} stroke-width="0.8" />
+              </g>
+            );
+          }),
+        )}
+      </g>
+    )
+  )}
+
+  {plate === 'cad-elevation' && (
+    isBefore ? (
+      <g>
+        <text x="36" y="46" fill={red} font-family="monospace" font-size="11" font-weight="700">
+          REDLINE // EMPTY FIRST-RUN CANVAS + 290ms MAIN-THREAD INPUT JANK
+        </text>
+        <rect x="36" y="68" width="356" height="244" fill="#F7F2EE" stroke={red} stroke-width="1.5" stroke-dasharray="6 4" />
+        <text x="112" y="182" fill={red} font-family="monospace" font-size="12" font-weight="700">
+          [ BLANK VIEWPORT: UPLOAD .STEP ]
+        </text>
+        <text x="122" y="204" fill="#57544D" font-family="monospace" font-size="10">
+          69% BOUNCED BEFORE FIRST QUOTE
+        </text>
+        <rect x="408" y="68" width="196" height="244" fill="#F2D7D0" stroke={red} stroke-width="1.5" />
+        <text x="422" y="92" fill={red} font-family="monospace" font-size="10" font-weight="700">
+          140 CONTROLS RE-RENDER
+        </text>
+        {[0, 1, 2, 3, 4].map((r) => (
+          <rect x="422" y={110 + r * 36} width="168" height="24" fill="#FAF4F2" stroke={red} stroke-dasharray="3 2" />
+        ))}
+        <text x="422" y="300" fill={red} font-family="monospace" font-size="10" font-weight="700">
+          P75 INP: 290ms STALL
+        </text>
+      </g>
+    ) : (
+      <g>
+        <text x="36" y="46" fill={ink} font-family="monospace" font-size="11" font-weight="700">
+          SHIPPED // PRE-LOADED CHASSIS SPECIMEN + 36ms ISOLATED DIMENSION STORE
+        </text>
+        <rect x="36" y="68" width="356" height="244" fill="#FAF8F3" stroke={ink} stroke-width="2" />
+        <!-- Isometric / Orthographic Sheet-Metal Bracket Elevation -->
+        <polygon points="110,240 214,274 330,218 330,136 226,102 110,158" fill={sheet} stroke={ink} stroke-width="2" />
+        <line x1="110" y1="158" x2="214" y2="192" stroke={ink} stroke-width="1.5" />
+        <line x1="214" y1="192" x2="330" y2="136" stroke={ink} stroke-width="1.5" />
+        <line x1="214" y1="192" x2="214" y2="274" stroke={ink} stroke-width="1.5" />
+        <circle cx="164" cy="198" r="11" fill={bg} stroke={ink} stroke-width="1.5" />
+        <circle cx="272" cy="196" r="11" fill={bg} stroke={ink} stroke-width="1.5" />
+        <!-- Dimension Leader Line -->
+        <line x1="110" y1="292" x2="330" y2="292" stroke={red} stroke-width="1.5" />
+        <line x1="110" y1="286" x2="110" y2="298" stroke={red} stroke-width="1.5" />
+        <line x1="330" y1="286" x2="330" y2="298" stroke={red} stroke-width="1.5" />
+        <text x="176" y="287" fill={red} font-family="monospace" font-size="10" font-weight="700">142.0 mm ±0.1</text>
+
+        <!-- Fast Inspector Rail -->
+        <rect x="408" y="68" width="196" height="244" fill={sheet} stroke={ink} stroke-width="2" />
+        <rect x="408" y="68" width="196" height="32" fill={caliper} stroke={ink} stroke-width="1.5" />
+        <text x="422" y="88" fill={ink} font-family="monospace" font-size="10.5" font-weight="700">
+          36ms P75 INSPECTOR
+        </text>
+        <text x="422" y="124" fill={ink} font-family="monospace" font-size="10">ALLOY     5052-H32</text>
+        <text x="422" y="150" fill={ink} font-family="monospace" font-size="10">GAUGE       2.5 mm</text>
+        <text x="422" y="176" fill={ink} font-family="monospace" font-size="10">BEND R      3.0 mm</text>
+        <line x1="422" y1="196" x2="588" y2="196" stroke={ink} stroke-width="1.5" />
+        <text x="422" y="224" fill={ink} font-family="monospace" font-size="13" font-weight="700">UNIT    $18.40</text>
+        <rect x="422" y="252" width="168" height="36" fill={ink} />
+        <text x="444" y="274" fill={caliper} font-family="monospace" font-size="10.5" font-weight="700">
+          INSTANT BOM QUOTE →
+        </text>
+      </g>
+    )
+  )}
+
+  {plate === 'funnel-arch' && (
+    isBefore ? (
+      <g>
+        <text x="36" y="46" fill={red} font-family="monospace" font-size="11" font-weight="700">
+          REDLINE // 18 MB HERO VIDEO SPA + ZERO FEE BANDS + UNQUALIFIED INBOX
+        </text>
+        <rect x="36" y="68" width="568" height="122" fill="#F2D7D0" stroke={red} stroke-width="1.5" stroke-dasharray="6 4" />
+        <text x="152" y="126" fill={red} font-family="monospace" font-size="12" font-weight="700">
+          [ 18.4 MB AUTOPLAY VIDEO · 4.1s MOBILE LCP ]
+        </text>
+        <text x="196" y="148" fill="#57544D" font-family="monospace" font-size="10">
+          ZERO SPECIFICATION OR FEE CLARITY
+        </text>
+        <rect x="36" y="210" width="568" height="102" fill="#F7F2EE" stroke={red} stroke-width="1.5" stroke-dasharray="4 3" />
+        <text x="54" y="242" fill={red} font-family="monospace" font-size="10.5" font-weight="700">
+          EMPTY &quot;TELL US ABOUT YOUR PROJECT&quot; TEXTAREA → 60% MISMATCHED CALLS
+        </text>
+        <text x="54" y="268" fill="#57544D" font-family="monospace" font-size="10">
+          3 DISCOVERY MEETINGS REQUIRED JUST TO ESTABLISH MINIMUM BUDGET
+        </text>
+      </g>
+    ) : (
+      <g>
+        <text x="36" y="46" fill={ink} font-family="monospace" font-size="11" font-weight="700">
+          SHIPPED // STATIC ARCHITECTURAL MONOGRAPH + RFP CAPACITY CALIPER (2.6× BRIEFS)
+        </text>
+        {[0, 1, 2].map((i) => {
+          const x = 36 + i * 194;
+          const titles = ['01 // SPEC SHEET', '02 // FEE LEDGER', '03 // RFP CALIPER'];
+          const notes = ['0.7s STATIC SVG', 'PUBLISHED BANDS', 'PRE-SCOPED BRIEF'];
+          return (
+            <g>
+              <rect x={x} y="68" width="180" height="136" fill="#FAF8F3" stroke={ink} stroke-width="2" />
+              <rect x={x} y="68" width="180" height="30" fill={i === 2 ? caliper : sheet} stroke={ink} stroke-width="1.5" />
+              <text x={x + 12} y="87" fill={ink} font-family="monospace" font-size="10" font-weight="700">
+                {titles[i]}
+              </text>
+              <line x1={x + 14} y1="124" x2={x + 164} y2="124" stroke={rule} stroke-width="6" />
+              <line x1={x + 14} y1="144" x2={x + 132} y2="144" stroke={rule} stroke-width="6" />
+              <text x={x + 14} y="182" fill={ink} font-family="monospace" font-size="10.5" font-weight="700">
+                {notes[i]}
+              </text>
+            </g>
+          );
+        })}
+        <rect x="36" y="224" width="568" height="88" fill={ink} />
+        <text x="54" y="258" fill={caliper} font-family="monospace" font-size="12" font-weight="700">
+          QUALIFIED RFP BRIEFS: 11 → 29 / QUARTER (2.6×) · −22 DAYS TO SOW SIGN-OFF
+        </text>
+        <text x="54" y="284" fill="#F4F1EA" font-family="monospace" font-size="10">
+          BUYERS ARRIVE WITH VOLTAGE TIER, TIMELINE &amp; BUDGET PRE-SELECTED
+        </text>
+      </g>
+    )
+  )}
+
+  {plate === 'latency-pipe' && (
+    isBefore ? (
+      <g>
+        <text x="36" y="46" fill={red} font-family="monospace" font-size="11" font-weight="700">
+          REDLINE // UNBUDGETED THIRD-PARTY TAG WATERFALL · 3.8s TIME TO INTERACTIVE
+        </text>
+        {[
+          { label: 'EXTERNAL FONT CDN', w: 210, x: 170 },
+          { label: 'TAG MANAGER + 6 PIXELS', w: 340, x: 200 },
+          { label: 'UNSPLIT HYDRATION BUNDLE', w: 390, x: 180 },
+          { label: 'HERO RASTER PNG (1.4 MB)', w: 370, x: 210 },
+        ].map((row, idx) => (
+          <g>
+            <text x="36" y={98 + idx * 56} fill={ink} font-family="monospace" font-size="10">
+              {row.label}
+            </text>
+            <rect
+              x={row.x}
+              y={82 + idx * 56}
+              width={row.w}
+              height="24"
+              fill="#F2D7D0"
+              stroke={red}
+              stroke-width="1.5"
+              stroke-dasharray="4 2"
+            />
+          </g>
+        ))}
+      </g>
+    ) : (
+      <g>
+        <text x="36" y="46" fill={ink} font-family="monospace" font-size="11" font-weight="700">
+          SHIPPED // ENFORCED ARCHITECTURAL LOAD BUDGET · P75 LCP 0.78s · 0 EXTERNAL CDNS
+        </text>
+        {[
+          { label: 'STATIC HTML + INLINE SVG', w: 88, budget: '24 KB' },
+          { label: 'SELF-HOSTED WOFF2 PRELOAD', w: 112, budget: '49 KB' },
+          { label: 'SCOPED ISLAND TYPESCRIPT', w: 72, budget: '14 KB' },
+          { label: 'THIRD-PARTY REQUESTS', w: 12, budget: '0 KB' },
+        ].map((row, idx) => (
+          <g>
+            <text x="36" y={98 + idx * 56} fill={ink} font-family="monospace" font-size="10" font-weight="700">
+              {row.label}
+            </text>
+            <rect x="248" y={82 + idx * 56} width={row.w} height="24" fill={idx === 0 ? caliper : ink} stroke={ink} stroke-width="1.5" />
+            <text x={260 + row.w} y={98 + idx * 56} fill="#57544D" font-family="monospace" font-size="10.5" font-weight="700">
+              {row.budget}
+            </text>
+          </g>
+        ))}
+        <line x1="430" y1="68" x2="430" y2="312" stroke={red} stroke-width="1.5" stroke-dasharray="4 3" />
+        <text x="442" y="88" fill={red} font-family="monospace" font-size="10" font-weight="700">
+          0.9s LCP HARD CEILING
+        </text>
+      </g>
+    )
+  )}
+
+  {plate === 'type-specimen' && (
+    <g>
+      <text x="36" y="46" fill={ink} font-family="monospace" font-size="11" font-weight="700">
+        SPECIMEN // SWISS ARCHITECTURAL PROPORTION &amp; TABULAR FIGURE LEDGER
+      </text>
+      <rect x="36" y="68" width="268" height="244" fill="#FAF8F3" stroke={ink} stroke-width="2" />
+      <line x1="36" y1="196" x2="304" y2="196" stroke={red} stroke-width="1" stroke-dasharray="3 3" />
+      <text x="56" y="186" fill={ink} font-family="sans-serif" font-size="108" font-weight="700">Ag</text>
+      <text x="56" y="232" fill="#57544D" font-family="monospace" font-size="10.5">SPACE GROTESK · −0.03em</text>
+      <rect x="56" y="252" width="212" height="32" fill={caliper} stroke={ink} stroke-width="1.5" />
+      <text x="68" y="272" fill={ink} font-family="monospace" font-size="10.5" font-weight="700">
+        CONTRAST 15.8 : 1 AAA
+      </text>
+
+      <rect x="324" y="68" width="280" height="244" fill={sheet} stroke={ink} stroke-width="2" />
+      <text x="344" y="98" fill={ink} font-family="monospace" font-size="10.5" font-weight="700">
+        TABULAR-NUMS ALIGNMENT
+      </text>
+      <line x1="344" y1="112" x2="584" y2="112" stroke={ink} stroke-width="1.5" />
+      <text x="344" y="146" fill={ink} font-family="monospace" font-size="18" font-weight="700">$14,500.00 / MO</text>
+      <text x="344" y="180" fill={ink} font-family="monospace" font-size="18" font-weight="700">$28,000.00 / SOW</text>
+      <text x="344" y="214" fill={red} font-family="monospace" font-size="18" font-weight="700">+00,038.40 % LIFT</text>
+      <line x1="344" y1="236" x2="584" y2="236" stroke={rule} stroke-width="1" />
+      <text x="344" y="264" fill="#57544D" font-family="monospace" font-size="10">
+        JETBRAINS MONO · ZERO DRIFT
+      </text>
+      <text x="344" y="286" fill="#57544D" font-family="monospace" font-size="10">
+        PLUS JAKARTA SANS · 68CH PROSE
+      </text>
+    </g>
+  )}
+</svg>

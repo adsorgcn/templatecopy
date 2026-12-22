@@ -1,0 +1,18 @@
+{
+  "id": "audit",
+  "code": "ENG-01",
+  "name": "Redline & Speed Audit",
+  "blurb": "A fixed seven-day diagnostic of your live marketing funnel, checkout flow or core product interface with ranked engineering redlines.",
+  "price": 4800,
+  "unit": "fixed fee · 100% credited if you book a sprint within 45 days",
+  "turnaround": "7 business days",
+  "deliverables": [
+    "Annotated architectural redline deck covering UX friction, copy hierarchy and layout shifts",
+    "Core Web Vitals & bundle waterfall teardown (LCP, INP, CLS, third-party script tax)",
+    "Prioritized 30-day patch backlog sorted by projected revenue impact vs engineering days",
+    "60-minute live walkthrough with two founding principals and your engineering lead"
+  ],
+  "cta": "Commission audit",
+  "featured": false,
+  "order": 1
+}

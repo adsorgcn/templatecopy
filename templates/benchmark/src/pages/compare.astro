@@ -1,0 +1,527 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { DEFAULT_WEIGHTS, computeCompositeScore } from '../lib/scoring';
+import { resolveContenderOutbound, linkAttrs } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const entries = await getCollection('contenders');
+
+const contenders = entries
+  .map((e) => {
+    const out = resolveContenderOutbound(e.data);
+    const defaultScore = computeCompositeScore(
+      {
+        slug: e.id,
+        speedScore: e.data.speedScore,
+        costScore: e.data.costScore,
+        reliabilityScore: e.data.reliabilityScore,
+        opennessScore: e.data.opennessScore,
+        costPerMillion: e.data.costPerMillion,
+        p99Ms: e.data.p99Ms,
+      },
+      DEFAULT_WEIGHTS,
+    );
+    return {
+      slug: e.id,
+      ...e.data,
+      defaultScore,
+      outboundHref: out.href,
+      sponsored: out.sponsored,
+    };
+  })
+  .sort((a, b) => b.defaultScore - a.defaultScore);
+
+const initialThree = ['voltstore', 'stratakv', 'borealcache']
+  .map((slug) => contenders.find((c) => c.slug === slug)!)
+  .filter(Boolean);
+
+const matchupPresets = [
+  { label: 'Edge KV Trio (VoltStore vs StrataKV vs BorealCache)', slugs: 'voltstore,stratakv,borealcache' },
+  { label: 'SQL Showdown (LoomSQL vs QuarryDB)', slugs: 'loomsql,quarrydb' },
+  { label: 'Inference Speed (HelixRun vs KestrelMesh)', slugs: 'helixrun,kestrelmesh' },
+  { label: 'Vector & Event (AnvilStream vs CinderVec vs TideGraph)', slugs: 'anvilstream,cindervec,tidegraph' },
+];
+
+const schema = [
+  webPage('WebPage', 'Head-to-Head 14-Dimension Contender Comparison', '/compare/'),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'Compare Contenders', href: '/compare/' },
+  ]),
+];
+---
+
+<Base
+  title="Head-to-Head Comparison Matrix (14 Measured Dimensions)"
+  description="Compare any 2 or 3 benchmarked cloud stores and inference engines side by side across 14 reproducible latency, cost, durability, and portability dimensions."
+  schema={schema}
+>
+  <section class="py-10 sm:py-12" data-compare-page data-contenders={JSON.stringify(contenders)}>
+    <div class="shell space-y-6">
+      <nav aria-label="Breadcrumb" class="telemetry text-xs text-slate">
+        <a href="/" class="hover:text-probe hover:underline">Home</a>
+        <span class="mx-1.5">/</span>
+        <span class="text-carbon">Compare</span>
+      </nav>
+
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-3xl">
+          <span class="badge badge-frontier">Dual &amp; Triple Contender Diff · {site.harness.cycle}</span>
+          <h1 class="mt-2.5 text-display-m font-extrabold text-carbon">
+            14-Dimension Head-to-Head Matrix
+          </h1>
+          <p class="mt-2 text-sm leading-relaxed text-slate sm:text-base">
+            Select any two or three benchmarked platforms below (or load a popular architecture matchup) to inspect cell-by-cell category winners, latency multipliers, and billing trade-offs.
+          </p>
+        </div>
+        <button type="button" class="btn btn-outline text-xs" data-copy-compare-url>
+          <span class="telemetry">Copy Comparison URL</span>
+        </button>
+      </div>
+
+      <!-- Quick Matchup Presets -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="stamp text-slate">Matchups:</span>
+        {
+          matchupPresets.map((m) => (
+            <button type="button" class="btn-chip text-xs" data-matchup={m.slugs}>
+              {m.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- 3 Selector Dropdowns -->
+      <div class="sheet grid gap-4 p-4 sm:grid-cols-3 sm:p-5">
+        <div>
+          <label for="cmp-slot-a" class="stamp mb-1.5 block text-slate">Contender A</label>
+          <select id="cmp-slot-a" class="field telemetry text-sm" data-slot="0">
+            {
+              contenders.map((c) => (
+                <option value={c.slug} selected={c.slug === 'voltstore'}>
+                  {c.name} ({c.defaultScore.toFixed(1)} · {c.category})
+                </option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="cmp-slot-b" class="stamp mb-1.5 block text-slate">Contender B</label>
+          <select id="cmp-slot-b" class="field telemetry text-sm" data-slot="1">
+            {
+              contenders.map((c) => (
+                <option value={c.slug} selected={c.slug === 'stratakv'}>
+                  {c.name} ({c.defaultScore.toFixed(1)} · {c.category})
+                </option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="cmp-slot-c" class="stamp mb-1.5 block text-slate">Contender C (Optional 3rd)</label>
+          <select id="cmp-slot-c" class="field telemetry text-sm" data-slot="2">
+            <option value="">— None (2-way comparison) —</option>
+            {
+              contenders.map((c) => (
+                <option value={c.slug} selected={c.slug === 'borealcache'}>
+                  {c.name} ({c.defaultScore.toFixed(1)} · {c.category})
+                </option>
+              ))
+            }
+          </select>
+        </div>
+      </div>
+
+      <p class="visually-hidden" role="status" aria-live="polite" data-compare-status></p>
+
+      <!-- 14-Dimension Comparison Table (Server-Rendered Initial Trio + Live JS Diffing) -->
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="14-dimension head-to-head comparison matrix"
+        class="table-region"
+      >
+        <table class="data-table">
+          <thead data-cmp-thead>
+            <tr>
+              <th scope="col">Measured Dimension</th>
+              {initialThree.map((c) => <th scope="col">{c.name} (v{c.versionTested})</th>)}
+              <th scope="col">Category Winner &amp; Delta</th>
+            </tr>
+          </thead>
+          <tbody data-cmp-tbody>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">Balanced Composite Score</th>
+              {
+                initialThree.map((c, idx) => (
+                  <td class:list={['telemetry', idx === 0 ? 'font-bold text-frontier' : 'text-carbon']}>
+                    {c.defaultScore.toFixed(1)} / 100 {idx === 0 ? '★' : ''}
+                  </td>
+                ))
+              }
+              <td class="telemetry text-xs text-frontier">VoltStore leads default 35/30/20/15 weights</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">1. Median Latency (p50 @ 64T)</th>
+              {initialThree.map((c) => <td class="telemetry text-carbon">{c.p50Ms.toFixed(1)} ms ± {c.p50CiMs}</td>)}
+              <td class="telemetry text-xs text-frontier">VoltStore (1.81× faster p50)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">2. Tail Latency (p99 @ 64T)</th>
+              {initialThree.map((c) => <td class="telemetry text-carbon">{c.p99Ms.toFixed(1)} ms ± {c.p99CiMs}</td>)}
+              <td class="telemetry text-xs text-frontier">VoltStore (2.19× faster p99)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">3. Cold Start to First Byte</th>
+              {initialThree.map((c) => <td class="telemetry text-carbon">{c.coldStartMs.toFixed(1)} ms</td>)}
+              <td class="telemetry text-xs text-frontier">StrataKV (4.2 ms cold wake)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">4. Sustained Throughput (64T)</th>
+              {initialThree.map((c) => <td class="telemetry text-carbon">{c.throughputOps.toLocaleString('en-US')} ops/s</td>)}
+              <td class="telemetry text-xs text-frontier">VoltStore (194,000 ops/s)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">5. Normalized Cost ($ / 1M ops)</th>
+              {initialThree.map((c) => <td class="telemetry text-carbon">${c.costPerMillion.toFixed(2)}</td>)}
+              <td class="telemetry text-xs text-frontier">BorealCache (67% lower $/1M)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">6. Monthly Idle Minimum</th>
+              {initialThree.map((c) => <td class="telemetry text-carbon">${c.idleFloorMonthly.toFixed(2)}/mo</td>)}
+              <td class="telemetry text-xs text-frontier">Tie ($0.00 scale-to-zero)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">7. Outbound Egress Rate</th>
+              {initialThree.map((c) => <td class="telemetry text-carbon">${c.egressPerGb.toFixed(2)}/GiB</td>)}
+              <td class="telemetry text-xs text-frontier">BorealCache ($0.02/GiB)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">8. 90-Day Measured Availability</th>
+              {initialThree.map((c) => <td class="telemetry text-carbon">{c.uptimePct.toFixed(3)}%</td>)}
+              <td class="telemetry text-xs text-frontier">VoltStore (99.988%)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">9. Crash-Recovery RPO</th>
+              {initialThree.map((c) => <td class="text-xs text-carbon">{c.durabilityRpo}</td>)}
+              <td class="telemetry text-xs text-slate">Compare durability guarantee</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">10. Active Regions</th>
+              {initialThree.map((c) => <td class="text-xs text-carbon">{c.replicationRegions}</td>)}
+              <td class="telemetry text-xs text-slate">Global footprint</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">11. License Model</th>
+              {initialThree.map((c) => <td class="telemetry text-xs text-carbon">{c.license}</td>)}
+              <td class="telemetry text-xs text-frontier">StrataKV / BorealCache (MIT)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">12. Self-Hostable</th>
+              {initialThree.map((c) => <td class="text-xs text-carbon">{c.selfHostable}</td>)}
+              <td class="telemetry text-xs text-slate">Deployment portability</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">13. Wire Compatibility</th>
+              {initialThree.map((c) => <td class="text-xs text-carbon">{c.wireProtocol}</td>)}
+              <td class="telemetry text-xs text-slate">Client protocol</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">14. Snapshot &amp; Export</th>
+              {initialThree.map((c) => <td class="text-xs text-carbon">{c.exportFormat}</td>)}
+              <td class="telemetry text-xs text-slate">Exit format</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-carbon">Audit Sheet &amp; Vendor Link</th>
+              {
+                initialThree.map((c) => (
+                  <td>
+                    <div class="flex flex-wrap gap-1.5">
+                      <a href={`/reviews/${c.slug}/`} class="btn btn-outline px-2.5 py-1 text-xs">
+                        Review
+                      </a>
+                      <a
+                        href={c.outboundHref}
+                        {...linkAttrs(c.outboundHref, c.sponsored)}
+                        class="btn btn-frontier px-2.5 py-1 text-xs"
+                      >
+                        Visit ↗
+                      </a>
+                    </div>
+                  </td>
+                ))
+              }
+              <td class="text-xs text-slate">{site.disclosure.shortNote}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    interface CmpContender {
+      slug: string;
+      name: string;
+      versionTested: string;
+      category: string;
+      license: string;
+      defaultScore: number;
+      speedScore: number;
+      costScore: number;
+      reliabilityScore: number;
+      opennessScore: number;
+      p50Ms: number;
+      p50CiMs: number;
+      p99Ms: number;
+      p99CiMs: number;
+      coldStartMs: number;
+      throughputOps: number;
+      costPerMillion: number;
+      idleFloorMonthly: number;
+      egressPerGb: number;
+      uptimePct: number;
+      durabilityRpo: string;
+      replicationRegions: string;
+      selfHostable: string;
+      wireProtocol: string;
+      exportFormat: string;
+      outboundHref: string;
+      sponsored: boolean;
+    }
+
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    document.querySelectorAll<HTMLElement>('[data-compare-page]').forEach((root) => {
+      const list: CmpContender[] = JSON.parse(root.dataset.contenders || '[]');
+      const bySlug = new Map(list.map((c) => [c.slug, c]));
+
+      const selects = [
+        root.querySelector<HTMLSelectElement>('[data-slot="0"]')!,
+        root.querySelector<HTMLSelectElement>('[data-slot="1"]')!,
+        root.querySelector<HTMLSelectElement>('[data-slot="2"]')!,
+      ];
+
+      const thead = root.querySelector<HTMLElement>('[data-cmp-thead]')!;
+      const tbody = root.querySelector<HTMLElement>('[data-cmp-tbody]')!;
+      const status = root.querySelector<HTMLElement>('[data-compare-status]')!;
+
+      // Hydrate from ?c=a,b,c
+      const q = new URLSearchParams(window.location.search).get('c');
+      if (q) {
+        const slugs = q
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => bySlug.has(s));
+        if (slugs.length >= 1) selects[0].value = slugs[0];
+        if (slugs.length >= 2) selects[1].value = slugs[1];
+        selects[2].value = slugs[2] ?? '';
+      }
+
+      function renderTable(announce = false) {
+        const uniqueSlugs: string[] = [];
+        for (const sel of selects) {
+          if (sel.value && bySlug.has(sel.value) && !uniqueSlugs.includes(sel.value)) {
+            uniqueSlugs.push(sel.value);
+          }
+        }
+        // Ensure at least 2 distinct contenders
+        if (uniqueSlugs.length < 2) {
+          const fallback = list.find((c) => !uniqueSlugs.includes(c.slug));
+          if (fallback) uniqueSlugs.push(fallback.slug);
+        }
+
+        const chosen = uniqueSlugs.map((s) => bySlug.get(s)!);
+        const params = new URLSearchParams();
+        params.set('c', chosen.map((c) => c.slug).join(','));
+        window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+
+        thead.innerHTML = `<tr>
+          <th scope="col">Measured Dimension</th>
+          ${chosen.map((c) => `<th scope="col">${esc(c.name)} <span class="text-slate">(v${esc(c.versionTested)})</span></th>`).join('')}
+          <th scope="col">Category Winner &amp; Measured Delta</th>
+        </tr>`;
+
+        function numericRow(
+          label: string,
+          vals: number[],
+          fmt: (v: number, c: CmpContender) => string,
+          lowerBetter: boolean,
+          deltaFn: (best: number, worst: number, winnerName: string) => string,
+        ) {
+          const best = lowerBetter ? Math.min(...vals) : Math.max(...vals);
+          const worst = lowerBetter ? Math.max(...vals) : Math.min(...vals);
+          const winners = chosen.filter((_, i) => vals[i] === best);
+          const tie = winners.length === chosen.length;
+          const deltaText = tie
+            ? `Tie (${fmt(best, winners[0])})`
+            : deltaFn(best, worst, winners.map((w) => w.name).join(' & '));
+
+          return `<tr>
+            <th scope="row" class="font-medium text-carbon">${label}</th>
+            ${chosen
+              .map((c, i) => {
+                const win = !tie && vals[i] === best;
+                return `<td class="telemetry ${win ? 'font-bold text-frontier' : 'text-carbon'}">${fmt(vals[i], c)}${win ? ' ★' : ''}</td>`;
+              })
+              .join('')}
+            <td class="telemetry text-xs text-frontier">${esc(deltaText)}</td>
+          </tr>`;
+        }
+
+        function textRow(label: string, getter: (c: CmpContender) => string, note: string, highlightFn?: (c: CmpContender) => boolean) {
+          return `<tr>
+            <th scope="row" class="font-medium text-carbon">${label}</th>
+            ${chosen
+              .map((c) => {
+                const win = highlightFn ? highlightFn(c) : false;
+                return `<td class="text-xs ${win ? 'font-bold text-frontier' : 'text-carbon'}">${esc(getter(c))}${win ? ' ★' : ''}</td>`;
+              })
+              .join('')}
+            <td class="telemetry text-xs text-slate">${esc(note)}</td>
+          </tr>`;
+        }
+
+        const maxOpen = Math.max(...chosen.map((c) => c.opennessScore));
+        const maxRel = Math.max(...chosen.map((c) => c.reliabilityScore));
+
+        const rowsHtml = [
+          numericRow(
+            'Balanced Composite Score (35/30/20/15)',
+            chosen.map((c) => c.defaultScore),
+            (v) => `${v.toFixed(1)} / 100`,
+            false,
+            (best, worst, w) => `${w} leads by +${(best - worst).toFixed(1)} pts`,
+          ),
+          numericRow(
+            '1. Median Latency (p50 @ 64T)',
+            chosen.map((c) => c.p50Ms),
+            (v, c) => `${v.toFixed(1)} ms ± ${c.p50CiMs}`,
+            true,
+            (best, worst, w) => `${w} is ${(worst / best).toFixed(2)}× faster p50`,
+          ),
+          numericRow(
+            '2. Tail Latency (p99 @ 64T)',
+            chosen.map((c) => c.p99Ms),
+            (v, c) => `${v.toFixed(1)} ms ± ${c.p99CiMs}`,
+            true,
+            (best, worst, w) => `${w} is ${(worst / best).toFixed(2)}× faster p99`,
+          ),
+          numericRow(
+            '3. Cold Start to First Byte',
+            chosen.map((c) => c.coldStartMs),
+            (v) => `${v.toFixed(1)} ms`,
+            true,
+            (best, worst, w) => `${w} wakes ${(worst / best).toFixed(2)}× faster`,
+          ),
+          numericRow(
+            '4. Sustained Throughput (64T)',
+            chosen.map((c) => c.throughputOps),
+            (v) => `${v.toLocaleString('en-US')} ops/s`,
+            false,
+            (best, worst, w) => `${w} pushes ${(best / worst).toFixed(2)}× higher ops/s`,
+          ),
+          numericRow(
+            '5. Normalized Cost ($ / 1M ops)',
+            chosen.map((c) => c.costPerMillion),
+            (v) => `$${v.toFixed(2)}`,
+            true,
+            (best, worst, w) => `${w} is ${Math.round(((worst - best) / worst) * 100)}% lower $/1M`,
+          ),
+          numericRow(
+            '6. Monthly Idle Floor',
+            chosen.map((c) => c.idleFloorMonthly),
+            (v) => (v === 0 ? '$0.00 (scale-to-zero)' : `$${v.toFixed(2)}/mo`),
+            true,
+            (best, worst, w) => `${w} saves $${(worst - best).toFixed(0)}/mo idle base`,
+          ),
+          numericRow(
+            '7. Outbound Egress Tariff',
+            chosen.map((c) => c.egressPerGb),
+            (v) => `$${v.toFixed(2)}/GiB`,
+            true,
+            (best, worst, w) => `${w} is ${Math.round(((worst - best) / worst) * 100)}% cheaper egress`,
+          ),
+          numericRow(
+            '8. 90-Day Measured Availability',
+            chosen.map((c) => c.uptimePct),
+            (v) => `${v.toFixed(3)}%`,
+            false,
+            (best, worst, w) => `${w} (+${(best - worst).toFixed(3)}% uptime)`,
+          ),
+          textRow(
+            '9. Crash-Recovery RPO',
+            (c) => c.durabilityRpo,
+            `Top reliability score: ${chosen.find((c) => c.reliabilityScore === maxRel)?.name} (${maxRel}/100)`,
+            (c) => c.reliabilityScore === maxRel,
+          ),
+          textRow('10. Active Replication Footprint', (c) => c.replicationRegions, 'Verified active regions'),
+          textRow(
+            '11. License Classification',
+            (c) => c.license,
+            chosen.map((c) => c.license).join(' vs '),
+            (c) => c.license === 'MIT' || c.license === 'Apache-2.0',
+          ),
+          textRow(
+            '12. Self-Hosting Capability',
+            (c) => c.selfHostable,
+            `Top openness: ${chosen.find((c) => c.opennessScore === maxOpen)?.name} (${maxOpen}/100)`,
+            (c) => c.opennessScore === maxOpen,
+          ),
+          textRow('13. Wire Compatibility', (c) => c.wireProtocol, 'Socket / RPC transport'),
+          textRow('14. Snapshot & Export Format', (c) => c.exportFormat, 'Migration & backup path'),
+          `<tr>
+            <th scope="row" class="font-medium text-carbon">Audit Sheet &amp; Vendor Link</th>
+            ${chosen
+              .map((c) => {
+                const rel = c.sponsored ? 'sponsored noopener' : 'noopener';
+                return `<td>
+                  <div class="flex flex-wrap gap-1.5">
+                    <a href="/reviews/${encodeURIComponent(c.slug)}/" class="btn btn-outline px-2.5 py-1 text-xs">Review</a>
+                    <a href="${esc(c.outboundHref)}" target="_blank" rel="${rel}" class="btn btn-frontier px-2.5 py-1 text-xs">Visit ↗</a>
+                  </div>
+                  ${c.sponsored ? '<div class="telemetry mt-1 text-[0.62rem] text-slate">Sponsored referral</div>' : '<div class="telemetry mt-1 text-[0.62rem] text-slate">Direct vendor link</div>'}
+                </td>`;
+              })
+              .join('')}
+            <td class="text-xs text-slate">Commissions never alter lab measurements or rank.</td>
+          </tr>`,
+        ];
+
+        tbody.innerHTML = rowsHtml.join('');
+
+        if (announce) {
+          status.textContent = `Comparing ${chosen.map((c) => c.name).join(' versus ')} across 14 dimensions.`;
+        }
+      }
+
+      selects.forEach((sel) => sel.addEventListener('change', () => renderTable(true)));
+
+      root.querySelectorAll<HTMLButtonElement>('[data-matchup]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slugs = (btn.dataset.matchup || '').split(',');
+          selects[0].value = slugs[0] || 'voltstore';
+          selects[1].value = slugs[1] || 'stratakv';
+          selects[2].value = slugs[2] || '';
+          renderTable(true);
+        });
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-copy-compare-url]')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget as HTMLButtonElement;
+        await navigator.clipboard?.writeText(window.location.href);
+        const sp = btn.querySelector('span')!;
+        const prev = sp.textContent;
+        sp.textContent = 'Copied URL ✓';
+        setTimeout(() => (sp.textContent = prev), 1800);
+      });
+
+      renderTable(false);
+    });
+  </script>
+</Base>

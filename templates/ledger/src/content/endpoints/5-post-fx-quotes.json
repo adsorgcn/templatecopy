@@ -1,0 +1,18 @@
+{
+  "order": 5,
+  "method": "POST",
+  "path": "/v1/fx/quotes",
+  "title": "Lock a cross-currency settlement quote",
+  "summary": "Freezes an exact conversion ratio for 15 minutes and records both currency legs through dual clearing pools.",
+  "status": "201 Created",
+  "idempotent": true,
+  "fields": [
+    { "name": "sell_currency", "type": "ISO-4217 code", "note": "Origin currency debited from the payer or clearing account." },
+    { "name": "buy_currency", "type": "ISO-4217 code", "note": "Target settlement currency credited to the recipient account." },
+    { "name": "sell_amount", "type": "integer (minor units)", "note": "Exact origin minor units to convert under the locked rate." },
+    { "name": "lock_seconds", "type": "integer (60..900)", "note": "Duration during which the quote ID may be executed inside /v1/entries." }
+  ],
+  "requestJson": "{\n  \"idempotency_key\": \"idem_fxq_3301\",\n  \"sell_currency\": \"EUR\",\n  \"buy_currency\": \"USD\",\n  \"sell_amount\": 100000,\n  \"lock_seconds\": 900\n}",
+  "responseJson": "{\n  \"quote_id\": \"fxq_01JEFB7M4K9Q2P5H\",\n  \"rate_scaled_e8\": 108420000,\n  \"sell_currency\": \"EUR\",\n  \"sell_amount\": 100000,\n  \"buy_currency\": \"USD\",\n  \"buy_amount\": 108420,\n  \"rounding_minor\": 0,\n  \"valid_until\": \"2026-12-01T14:37:09Z\"\n}",
+  "ledgerEffect": "Reserves FX liquidity pool capacity; executing the quote generates balanced EUR and USD double-entry pairs bridged via acct_fx_position."
+}

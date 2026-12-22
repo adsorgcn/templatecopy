@@ -1,0 +1,122 @@
+---
+/**
+ * Hairline-divided architectural listing card with elevation plate,
+ * measured m², $/m² readout, true compass aspect and open-house badge.
+ */
+import type { CollectionEntry } from 'astro:content';
+import ElevationArt from './ElevationArt.astro';
+import { compassLabel, formatListingPrice, formatSqmRate, pricePerSqm } from '../lib/util';
+
+interface Props {
+  entry: CollectionEntry<'listings'>;
+  districtName: string;
+}
+
+const { entry, districtName } = Astro.props;
+const d = entry.data;
+const href = `/listings/${entry.id}/`;
+const sqmRate = pricePerSqm(d.price, d.areaSqm);
+const tenureBadge =
+  d.tenure === 'sale' ? 'For Sale' : d.tenure === 'rent' ? 'To Let' : 'Sold Reference';
+---
+
+<article
+  class="group flex flex-col border border-carbon bg-vellum transition-colors hover:border-blueprint"
+  data-listing-card
+  data-tenure={d.tenure}
+  data-district={d.district.id}
+  data-rooms={d.rooms}
+  data-bedrooms={d.bedrooms}
+  data-price={d.price}
+  data-sqm={d.areaSqm}
+  data-sqm-rate={sqmRate}
+  data-use={d.useType}
+>
+  <!-- Top lot ledger bar -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-plaster px-4 py-2.5">
+    <div class="flex items-center gap-2">
+      <span class="stamp font-semibold text-carbon">{d.lotCode}</span>
+      <span class="text-rule-strong" aria-hidden="true">·</span>
+      <span class="stamp text-mortar">{districtName}</span>
+    </div>
+    <span
+      class:list={[
+        'spec-chip',
+        d.tenure === 'sale' && 'spec-chip-blueprint',
+        d.tenure === 'rent' && 'spec-chip-verdigris',
+      ]}
+    >
+      {tenureBadge}
+    </span>
+  </div>
+
+  <!-- Architectural elevation plate -->
+  <a href={href} class="block border-b border-rule overflow-hidden" tabindex="-1" aria-hidden="true">
+    <ElevationArt
+      variant={d.elevation}
+      lotCode={d.lotCode}
+      ceilingHeightM={d.ceilingHeightM}
+      floorLabel={d.floorLabel}
+    />
+  </a>
+
+  <!-- Title, street & open-house / sold notice -->
+  <div class="flex flex-1 flex-col p-5">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="stamp text-mortar">{d.useType}</span>
+      {
+        d.openHouse && d.tenure !== 'sold' && (
+          <span class="spec-chip spec-chip-blueprint">Open House · {d.openHouse}</span>
+        )
+      }
+      {d.soldNote && <span class="spec-chip">{d.soldNote}</span>}
+    </div>
+
+    <h3 class="heading-arch mt-2.5 text-lg leading-snug text-carbon group-hover:text-blueprint">
+      <a href={href} class="focus:outline-none">
+        {d.title}
+      </a>
+    </h3>
+    <p class="mt-1 text-xs font-mono text-mortar">{d.street}</p>
+    <p class="mt-3 line-clamp-2 text-sm text-mortar">{d.summary}</p>
+
+    <!-- Hairline-divided specification matrix -->
+    <dl class="mt-5 grid grid-cols-2 gap-px border border-rule bg-rule text-xs sm:grid-cols-4">
+      <div class="bg-limestone px-2.5 py-2">
+        <dt class="stamp text-[0.65rem] text-mortar">Area</dt>
+        <dd class="tabular mt-0.5 font-semibold text-carbon">{d.areaSqm} m²</dd>
+      </div>
+      <div class="bg-limestone px-2.5 py-2">
+        <dt class="stamp text-[0.65rem] text-mortar">Rate</dt>
+        <dd class="tabular mt-0.5 font-semibold text-blueprint">
+          {formatSqmRate(d.price, d.areaSqm, d.tenure)}
+        </dd>
+      </div>
+      <div class="bg-limestone px-2.5 py-2">
+        <dt class="stamp text-[0.65rem] text-mortar">Rooms</dt>
+        <dd class="tabular mt-0.5 font-semibold text-carbon">
+          {d.rooms} rm{d.bedrooms > 0 ? ` · ${d.bedrooms} bd` : ' · Studio'}
+        </dd>
+      </div>
+      <div class="bg-limestone px-2.5 py-2">
+        <dt class="stamp text-[0.65rem] text-mortar">Aspect</dt>
+        <dd class="tabular mt-0.5 font-semibold text-carbon">{compassLabel(d.aspectDegrees)}</dd>
+      </div>
+    </dl>
+
+    <!-- Price & Floorplan Dossier Link -->
+    <div class="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4">
+      <div>
+        <span class="stamp block text-[0.65rem] text-mortar">
+          {d.tenure === 'rent' ? 'Monthly Rent' : d.tenure === 'sold' ? 'Recorded Sale' : 'Guide Price'}
+        </span>
+        <span class="tabular text-lg font-semibold text-carbon">
+          {formatListingPrice(d.price, d.tenure)}
+        </span>
+      </div>
+      <a href={href} class="btn btn-outline px-3.5 py-2 text-xs">
+        Floorplan →
+      </a>
+    </div>
+  </div>
+</article>

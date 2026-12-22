@@ -1,0 +1,35 @@
+---
+/**
+ * Conditional AdSense placement on update dispatches.
+ * Emits zero HTML when site.ads.adsenseClient is empty.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+const { name, class: cls = '' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slot = (site.ads.slots[name] ?? '').trim();
+---
+
+{
+  client && (
+    <aside
+      class:list={['my-10 border-2 border-night bg-paper-tint p-4', cls]}
+      aria-label="Advertisement"
+    >
+      <p class="stamp-mono mb-3 text-slate">ADVERTISEMENT // SPONSORED SLOT</p>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={client}
+        data-ad-slot={slot || undefined}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  )
+}

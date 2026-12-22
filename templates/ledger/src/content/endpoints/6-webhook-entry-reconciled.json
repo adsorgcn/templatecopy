@@ -1,0 +1,17 @@
+{
+  "order": 6,
+  "method": "WEBHOOK",
+  "path": "event: entry.reconciled",
+  "title": "Commit-ordered reconciliation webhook",
+  "summary": "Dispatched from the transactional outbox only after all debit and credit legs flush durably, signed with HMAC-SHA256.",
+  "status": "HMAC Signed",
+  "idempotent": true,
+  "fields": [
+    { "name": "Clearbook-Signature", "type": "HTTP Header", "note": "Timestamped HMAC-SHA256 signature v1=<hex> preventing replay attacks." },
+    { "name": "account_sequences", "type": "Record<string,int>", "note": "Per-account monotonic counter so consumers can ignore stale deliveries." },
+    { "name": "data.entry", "type": "EntryObject", "note": "Complete committed journal entry including cryptographic chain hash." }
+  ],
+  "requestJson": "POST https://hooks.customer.example.org/clearbook\nClearbook-Signature: t=1796134929,v1=6e2a94c1f08b...\nClearbook-Event-Id: evt_01JEFC2R8N5V3X7B\nContent-Type: application/json",
+  "responseJson": "{\n  \"id\": \"evt_01JEFC2R8N5V3X7B\",\n  \"type\": \"entry.reconciled\",\n  \"created_at\": \"2026-12-01T14:22:09.011Z\",\n  \"account_sequences\": {\n    \"acct_cus_northloom\": 109,\n    \"acct_rev_saas_arr\": 14820\n  },\n  \"data\": {\n    \"entry_id\": \"ent_01JEF8Q9V2M7X4K8\",\n    \"currency\": \"USD\",\n    \"delta\": 0,\n    \"hash\": \"sha256:9b4f1c8e2a0d77...\"\n  }\n}",
+  "ledgerEffect": "Outbox worker retries with exponential backoff across 24 hours until your endpoint returns HTTP 2xx."
+}

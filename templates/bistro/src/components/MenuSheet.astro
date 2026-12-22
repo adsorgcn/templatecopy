@@ -1,0 +1,1320 @@
+---
+/**
+ * MenuSheet.astro — Signature Interaction for Bistro (`Ember & Salt`)
+ *
+ * 1) Live Kitchen Dietary Stamps (`Vegetarian`, `Vegan-Adaptable`, `Gluten-Free`,
+ *    `Dairy-Free`, `Zero-Proof Pairings`) & Table Party Size (`2`, `4`, `6`, `8`):
+ *    - Dishes that fit natively remain crisp.
+ *    - Dishes the kitchen can adapt reveal an inline herb-green Chef's Adaptation Stamp.
+ *    - Incompatible dishes softly strike and dim with a clear kitchen note.
+ * 2) Tactile Printed Guest Check:
+ *    - Tallies selected dishes & pours, checks plate pacing against party size,
+ *      recommends cellar or zero-proof pairings, computes per-person total, and
+ *      carries `?party=&picks=&diet=` into `/reserve/`.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import Woodcut from './Woodcut.astro';
+
+interface Props {
+  mode?: 'hero' | 'full';
+}
+
+const { mode = 'full' } = Astro.props;
+
+const allDishes = (await getCollection('dishes'))
+  .map((d) => d.data)
+  .sort((a, b) => a.position - b.position);
+
+const allPours = (await getCollection('pours'))
+  .map((p) => p.data)
+  .sort((a, b) => a.position - b.position);
+
+const pourById = new Map(allPours.map((p) => [p.id, p]));
+
+const eveningDishes = allDishes.filter((d) => d.menu === 'evening' && (mode === 'full' || d.heroFeatured));
+const sundayDishes = allDishes.filter((d) => d.menu === 'sunday');
+const winePours = allPours.filter((p) => !p.zeroProof && (mode === 'full' || p.heroFeatured));
+const zeroProofPours = allPours.filter((p) => p.zeroProof && (mode === 'full' || p.heroFeatured));
+
+const eveningCourses = [
+  { key: 'small', roman: 'I', title: 'Small Plates & From the Larder' },
+  { key: 'hearth', roman: 'II', title: 'From the Wood Oven' },
+  { key: 'sweet', roman: 'III', title: 'Sweet & Farmhouse Cheese' },
+] as const;
+
+const sundayCourses = [
+  { key: 'small', roman: 'I', title: 'Midday Starters & Skillet Eggs' },
+  { key: 'hearth', roman: 'II', title: 'Sunday Wood-Oven Roasts' },
+  { key: 'sweet', roman: 'III', title: 'Warm Puddings' },
+] as const;
+
+const pourGroups = [
+  { key: 'sparkling-white', roman: 'I', title: 'Sparkling, Coastal Whites & Keeved Cider' },
+  { key: 'skin-red', roman: 'II', title: 'Skin-Contact & Cellar-Cool Reds' },
+  { key: 'sweet-digestif', roman: 'III', title: 'Late-Harvest & Sweet' },
+] as const;
+
+const dietaryStamps = [
+  { id: 'vegetarian', label: 'Vegetarian', short: 'V' },
+  { id: 'vegan', label: 'Vegan-Adaptable', short: 'VG' },
+  { id: 'gf', label: 'Gluten-Free', short: 'GF' },
+  { id: 'df', label: 'Dairy-Free', short: 'DF' },
+  { id: 'zeroproof', label: 'Zero-Proof Pairings', short: '0.0%' },
+] as const;
+
+const partySizes = [2, 4, 6, 8] as const;
+
+const catalogJson = JSON.stringify({
+  symbol: site.payments.symbol,
+  defaultPicks: allDishes.filter((d) => d.heroPreselected).map((d) => d.id),
+  dishes: allDishes.map((d) => ({
+    id: d.id,
+    kind: 'dish',
+    name: d.name,
+    price: d.price,
+    course: d.course,
+    menu: d.menu,
+    nativeDiet: d.nativeDiet,
+    adaptations: d.adaptations,
+    pairingId: d.pairingId,
+    zeroProofPairingId: d.zeroProofPairingId,
+  })),
+  pours: allPours.map((p) => ({
+    id: p.id,
+    kind: 'pour',
+    name: p.name,
+    price: p.glassPrice,
+    pourSize: p.pourSize,
+    vintage: p.vintage,
+    zeroProof: p.zeroProof,
+    vegan: p.vegan,
+  })),
+}).replace(/</g, '\\u003c');
+
+const dietBadgeLabel: Record<string, string> = {
+  vegetarian: 'V',
+  vegan: 'VG',
+  gf: 'GF',
+  df: 'DF',
+};
+---
+
+<div class="bistro-menu-engine" data-menu-engine data-mode={mode}>
+  <script type="application/json" data-menu-catalog set:html={catalogJson} />
+
+  <p class="sr-only" aria-live="polite" aria-atomic="true" data-check-announcer></p>
+
+  {/* Controls Ledger: Table Party Size & Kitchen Dietary Stamps */}
+  <div class="mb-6 rounded border border-border-strong bg-crumb/85 p-4 sm:p-5">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      {/* Party Size Picker */}
+      <fieldset class="min-w-0">
+        <legend class="readout mb-2 text-umber">1 · Table Party Size (for pacing & per-guest check)</legend>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Party size">
+          {
+            partySizes.map((n) => (
+              <button
+                type="button"
+                class="party-btn inline-flex min-h-9 min-w-[4.4rem] items-center justify-center rounded border border-border-strong bg-cream px-3 py-1.5 text-sm font-semibold text-iron transition-colors hover:bg-paper aria-pressed:border-claret aria-pressed:bg-claret aria-pressed:text-cream"
+                data-party-btn={n}
+                aria-pressed={n === 4 ? 'true' : 'false'}
+              >
+                <span class="price-num mr-1">{n}</span> guests
+              </button>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      {/* Dietary Stamps */}
+      <fieldset class="min-w-0 lg:max-w-[62%]">
+        <legend class="readout mb-2 text-umber">
+          2 · Stamp Kitchen Dietary Needs (reveals inline chef modifications)
+        </legend>
+        <div class="flex flex-wrap gap-2">
+          {
+            dietaryStamps.map((s) => (
+              <button
+                type="button"
+                class="diet-stamp"
+                data-diet-btn={s.id}
+                data-stamp={s.id}
+                aria-pressed="false"
+              >
+                <span
+                  class="stamp-box inline-flex size-4 items-center justify-center rounded-xs border border-current text-[0.68rem] leading-none"
+                  aria-hidden="true"
+                >
+                  ✓
+                </span>
+                <span>{s.label}</span>
+              </button>
+            ))
+          }
+          <button
+            type="button"
+            class="inline-flex min-h-9 items-center px-2.5 py-1 text-xs font-semibold text-claret underline underline-offset-4 hover:text-claret-deep"
+            data-clear-stamps
+            hidden
+          >
+            Clear stamps
+          </button>
+        </div>
+      </fieldset>
+    </div>
+
+    {/* Filter Status Line */}
+    <p class="mt-3.5 border-t border-rule/80 pt-2.5 text-xs text-umber" data-filter-summary>
+      Showing full kitchen sheet · Toggle any dietary stamp above to inspect native dishes and chef adaptations before you sit down.
+    </p>
+  </div>
+
+  <div class="grid items-start gap-8 lg:grid-cols-12">
+    {/* LEFT: Letterpress Menu Sheet */}
+    <div class="min-w-0 lg:col-span-7 xl:col-span-8">
+      <div class="menu-sheet menu-sheet-corners p-5 sm:p-8 md:p-10">
+        {/* Printed Sheet Masthead */}
+        <div class="border-b border-rule pb-6 text-center">
+          <p class="readout text-claret">
+            {mode === 'hero' ? 'Evening Hearth Sheet № 14 · Sample Selection' : 'Seasonal Kitchen & Cellar Ledger · Sheet № 14'}
+          </p>
+          <h2 class="headline mt-2 text-display-s text-iron">
+            {mode === 'hero' ? "Tonight's Wood-Oven Courses" : `${site.name} Seasonal Menu`}
+          </h2>
+          <p class="course-head mt-1 text-base text-umber">
+            Milled, roasted over split white oak & seasoned applewood, and poured in 125ml measures
+          </p>
+        </div>
+
+        {/* Full Menu Tabs (only in /menu/ full mode) */}
+        {
+          mode === 'full' && (
+            <div class="mt-6">
+              <div class="menu-tabs" role="tablist" aria-label="Seasonal menu sections" data-menu-tablist>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-evening"
+                  class="menu-tab"
+                  aria-selected="true"
+                  data-tab-target="panel-evening"
+                >
+                  Evening Hearth
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-cellar"
+                  class="menu-tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-tab-target="panel-cellar"
+                >
+                  By the Glass & Cellar
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-sunday"
+                  class="menu-tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-tab-target="panel-sunday"
+                >
+                  Sunday Lunch
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-zeroproof"
+                  class="menu-tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-tab-target="panel-zeroproof"
+                >
+                  Zero-Proof
+                </button>
+              </div>
+            </div>
+          )
+        }
+
+        {/* PANEL 1: EVENING HEARTH (always visible in hero mode; tabpanel in full mode) */}
+        <div
+          id="panel-evening"
+          role={mode === 'full' ? 'tabpanel' : undefined}
+          aria-labelledby={mode === 'full' ? 'tab-evening' : undefined}
+          data-menu-panel="evening"
+        >
+          <div class="pt-7">
+            {
+              eveningCourses.map((course, cIdx) => {
+                const courseDishes = eveningDishes.filter((d) => d.course === course.key);
+                return (
+                  <div class:list={[cIdx > 0 && 'mt-10 border-t border-rule/80 pt-8']}>
+                    <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 class="course-head text-xl text-claret sm:text-2xl">
+                        <span class="font-mono text-sm not-italic tracking-widest text-umber">{course.roman} ·</span>{' '}
+                        {course.title}
+                      </h3>
+                      <span class="readout text-umber">
+                        {course.key === 'small' ? 'Shared across the table' : course.key === 'hearth' ? 'Roasted to order' : 'Residual deck warmth'}
+                      </span>
+                    </div>
+
+                    <ul class="space-y-6">
+                      {courseDishes.map((dish) => {
+                        const wine = pourById.get(dish.pairingId);
+                        const zp = pourById.get(dish.zeroProofPairingId);
+                        return (
+                          <li
+                            class="dish-item rounded-xs border-b border-rule/45 pb-5 last:border-b-0 last:pb-0"
+                            data-dish-row
+                            data-dish-id={dish.id}
+                          >
+                            <div class="flex items-baseline gap-2">
+                              <h4 class="dish-title font-display text-[1.125rem] leading-snug font-medium text-iron sm:text-[1.1875rem]">
+                                {dish.name}
+                              </h4>
+                              <span class="price-leader" aria-hidden="true" />
+                              <span class="price-num shrink-0 text-base text-iron">{dish.price}</span>
+                            </div>
+
+                            <p class="mt-1 text-sm leading-relaxed text-umber">{dish.notes}</p>
+
+                            {/* Native dietary monograms & allergen line */}
+                            <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-umber">
+                              {dish.nativeDiet.map((tag) => (
+                                <span class="inline-flex items-center rounded-xs border border-rule bg-cream px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium text-herb">
+                                  {dietBadgeLabel[tag]}
+                                </span>
+                              ))}
+                              <span>Allergens: {dish.allergens}</span>
+                            </div>
+
+                            {/* Dynamic Chef's Adaptation Stamp */}
+                            <div class="mt-2.5" data-chef-stamp hidden></div>
+
+                            {/* Pairing & Add-to-Table Row */}
+                            <div class="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                              <div class="min-w-0 text-xs text-umber">
+                                {wine && (
+                                  <span data-wine-pairing>
+                                    <strong class="font-semibold text-claret">Cellar pair:</strong> {wine.name} ({wine.pourSize},{' '}
+                                    <span class="price-num">${wine.glassPrice}</span>)
+                                    <button
+                                      type="button"
+                                      class="ml-1.5 inline-flex min-h-6 items-center font-semibold text-claret underline underline-offset-3 hover:text-claret-deep"
+                                      data-add-item={wine.id}
+                                      aria-label={`Add pairing glass ${wine.name} to table`}
+                                    >
+                                      + glass
+                                    </button>
+                                  </span>
+                                )}
+                                {zp && (
+                                  <span data-zp-pairing hidden>
+                                    <strong class="font-semibold text-herb">Zero-proof pair:</strong> {zp.name} ({zp.pourSize},{' '}
+                                    <span class="price-num">${zp.glassPrice}</span>)
+                                    <button
+                                      type="button"
+                                      class="ml-1.5 inline-flex min-h-6 items-center font-semibold text-herb underline underline-offset-3 hover:opacity-85"
+                                      data-add-item={zp.id}
+                                      aria-label={`Add zero-proof pairing ${zp.name} to table`}
+                                    >
+                                      + pour
+                                    </button>
+                                  </span>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                class="add-btn inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded border border-border-strong bg-cream px-3 py-1.5 text-xs font-semibold text-iron transition-colors hover:border-claret hover:bg-crumb sm:self-auto"
+                                data-add-item={dish.id}
+                                data-item-label={dish.name}
+                              >
+                                + Add to table
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })
+            }
+
+            {/* In Hero Mode, also include a compact Cellar & Zero-Proof Pours Tasting Band right on the sheet */}
+            {
+              mode === 'hero' && (
+                <div class="mt-10 border-t-2 border-double border-rule pt-8">
+                  <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="course-head text-xl text-claret sm:text-2xl">
+                      <span class="font-mono text-sm not-italic tracking-widest text-umber">IV ·</span> Poured Tonight by the Glass
+                    </h3>
+                    <span class="readout text-umber">Cellar & House Fermentary</span>
+                  </div>
+
+                  <ul class="space-y-4">
+                    {[...winePours.slice(0, 3), ...zeroProofPours.slice(0, 2)].map((pour) => (
+                      <li
+                        class="dish-item flex flex-col gap-2 border-b border-rule/45 pb-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                        data-pour-row
+                        data-pour-id={pour.id}
+                        data-zero-proof={String(pour.zeroProof)}
+                      >
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-baseline gap-2">
+                            <h4 class="dish-title font-display text-base font-medium text-iron">{pour.name}</h4>
+                            {pour.zeroProof && (
+                              <span class="rounded-xs border border-herb/50 bg-herb-tint px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold text-herb">
+                                0.0% FERMENT
+                              </span>
+                            )}
+                            <span class="price-leader" aria-hidden="true" />
+                            <span class="price-num shrink-0 text-sm text-iron">
+                              {pour.pourSize} · {pour.glassPrice}
+                            </span>
+                          </div>
+                          <p class="mt-0.5 text-xs text-umber">
+                            {pour.grower} · {pour.notes}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          class="add-btn inline-flex min-h-9 shrink-0 items-center justify-center self-start rounded border border-border-strong bg-cream px-3 py-1 text-xs font-semibold text-iron transition-colors hover:border-claret hover:bg-crumb sm:self-center"
+                          data-add-item={pour.id}
+                          data-item-label={pour.name}
+                        >
+                          + Add glass
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-5">
+                    <p class="text-xs text-umber">
+                      Full seasonal ledger includes 16 hearth & Sunday roast dishes plus 12 cellar & zero-proof pours.
+                    </p>
+                    <a href="/menu/" class="link text-sm font-semibold">
+                      Open complete seasonal menu →
+                    </a>
+                  </div>
+                </div>
+              )
+            }
+          </div>
+        </div>
+
+        {/* FULL MODE EXTRA PANELS */}
+        {
+          mode === 'full' && (
+            <>
+              {/* PANEL 2: BY THE GLASS & CELLAR */}
+              <div
+                id="panel-cellar"
+                role="tabpanel"
+                aria-labelledby="tab-cellar"
+                data-menu-panel="cellar"
+                hidden="until-found"
+              >
+                <div class="pt-7">
+                  <div class="mb-6 flex items-center gap-4 rounded border border-rule bg-crumb/60 p-4">
+                    <Woodcut name="wine-carafe" size={58} framed={false} />
+                    <p class="text-sm text-umber">
+                      All cellar wines are farmed organically or biodynamically, fermented with native yeasts and poured at
+                      13–15 °C. Corkage for personal bottles: <strong class="text-iron">{site.policy.corkage}</strong>.
+                    </p>
+                  </div>
+
+                  {pourGroups.map((grp, gIdx) => {
+                    const items = allPours.filter((p) => p.category === grp.key);
+                    return (
+                      <div class:list={[gIdx > 0 && 'mt-9 border-t border-rule/80 pt-7']}>
+                        <h3 class="course-head mb-5 text-xl text-claret sm:text-2xl">
+                          <span class="font-mono text-sm not-italic tracking-widest text-umber">{grp.roman} ·</span>{' '}
+                          {grp.title}
+                        </h3>
+                        <ul class="space-y-5">
+                          {items.map((pour) => (
+                            <li
+                              class="dish-item border-b border-rule/45 pb-4 last:border-b-0 last:pb-0"
+                              data-pour-row
+                              data-pour-id={pour.id}
+                              data-zero-proof="false"
+                            >
+                              <div class="flex items-baseline gap-2">
+                                <h4 class="dish-title font-display text-[1.1rem] font-medium text-iron">{pour.name}</h4>
+                                <span class="font-mono text-xs text-umber">({pour.vintage})</span>
+                                <span class="price-leader" aria-hidden="true" />
+                                <span class="price-num shrink-0 text-sm text-iron">
+                                  {pour.pourSize} {pour.glassPrice}
+                                  {pour.bottlePrice ? ` / Btl ${pour.bottlePrice}` : ''}
+                                </span>
+                              </div>
+                              <p class="mt-1 text-xs font-medium text-claret">{pour.grower}</p>
+                              <div class="mt-2 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                                <p class="text-sm text-umber">{pour.notes}</p>
+                                <button
+                                  type="button"
+                                  class="add-btn inline-flex min-h-9 shrink-0 items-center justify-center self-start rounded border border-border-strong bg-cream px-3 py-1.5 text-xs font-semibold text-iron transition-colors hover:border-claret hover:bg-crumb sm:self-auto"
+                                  data-add-item={pour.id}
+                                  data-item-label={pour.name}
+                                >
+                                  + Add glass
+                                </button>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* PANEL 3: SUNDAY LUNCH */}
+              <div
+                id="panel-sunday"
+                role="tabpanel"
+                aria-labelledby="tab-sunday"
+                data-menu-panel="sunday"
+                hidden="until-found"
+              >
+                <div class="pt-7">
+                  <div class="mb-6 rounded border border-rule bg-crumb/60 p-4 text-sm text-umber">
+                    Poured and roasted <strong class="text-iron">Sundays 12:00 – 15:00</strong>. In the evening at 18:30, the
+                    dining room gathers for our ticketed{' '}
+                    <a href="/reserve/#tickets" class="link font-semibold">
+                      Sunday Long-Table Hearth Supper
+                    </a>
+                    .
+                  </div>
+
+                  {sundayCourses.map((course, cIdx) => {
+                    const items = sundayDishes.filter((d) => d.course === course.key);
+                    return (
+                      <div class:list={[cIdx > 0 && 'mt-9 border-t border-rule/80 pt-7']}>
+                        <h3 class="course-head mb-5 text-xl text-claret sm:text-2xl">
+                          <span class="font-mono text-sm not-italic tracking-widest text-umber">{course.roman} ·</span>{' '}
+                          {course.title}
+                        </h3>
+                        <ul class="space-y-6">
+                          {items.map((dish) => {
+                            const wine = pourById.get(dish.pairingId);
+                            const zp = pourById.get(dish.zeroProofPairingId);
+                            return (
+                              <li
+                                class="dish-item border-b border-rule/45 pb-5 last:border-b-0 last:pb-0"
+                                data-dish-row
+                                data-dish-id={dish.id}
+                              >
+                                <div class="flex items-baseline gap-2">
+                                  <h4 class="dish-title font-display text-[1.125rem] font-medium text-iron">{dish.name}</h4>
+                                  <span class="price-leader" aria-hidden="true" />
+                                  <span class="price-num shrink-0 text-base text-iron">{dish.price}</span>
+                                </div>
+                                <p class="mt-1 text-sm text-umber">{dish.notes}</p>
+                                <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-umber">
+                                  {dish.nativeDiet.map((tag) => (
+                                    <span class="inline-flex items-center rounded-xs border border-rule bg-cream px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium text-herb">
+                                      {dietBadgeLabel[tag]}
+                                    </span>
+                                  ))}
+                                  <span>Allergens: {dish.allergens}</span>
+                                </div>
+                                <div class="mt-2.5" data-chef-stamp hidden></div>
+                                <div class="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                                  <div class="text-xs text-umber">
+                                    {wine && (
+                                      <span data-wine-pairing>
+                                        <strong class="font-semibold text-claret">Midday pair:</strong> {wine.name} ({wine.pourSize},{' '}
+                                        <span class="price-num">${wine.glassPrice}</span>)
+                                      </span>
+                                    )}
+                                    {zp && (
+                                      <span data-zp-pairing hidden>
+                                        <strong class="font-semibold text-herb">Zero-proof pair:</strong> {zp.name} ({zp.pourSize},{' '}
+                                        <span class="price-num">${zp.glassPrice}</span>)
+                                      </span>
+                                    )}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    class="add-btn inline-flex min-h-9 shrink-0 items-center justify-center self-start rounded border border-border-strong bg-cream px-3 py-1.5 text-xs font-semibold text-iron transition-colors hover:border-claret hover:bg-crumb sm:self-auto"
+                                    data-add-item={dish.id}
+                                    data-item-label={dish.name}
+                                  >
+                                    + Add to table
+                                  </button>
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* PANEL 4: ZERO-PROOF FERMENTS */}
+              <div
+                id="panel-zeroproof"
+                role="tabpanel"
+                aria-labelledby="tab-zeroproof"
+                data-menu-panel="zeroproof"
+                hidden="until-found"
+              >
+                <div class="pt-7">
+                  <div class="mb-6 flex items-center gap-4 rounded border border-herb/40 bg-herb-tint p-4">
+                    <Woodcut name="fig-branch" size={58} framed={false} />
+                    <p class="text-sm text-herb">
+                      Brewed in stoneware crocks from unripe vineyard verjus, cooling-oven smoked fruit and toasted grains.
+                      Dry, structured and built for food rather than sweet syrups.
+                    </p>
+                  </div>
+
+                  <h3 class="course-head mb-5 text-xl text-herb sm:text-2xl">
+                    <span class="font-mono text-sm not-italic tracking-widest text-umber">I ·</span> House Shrubs, Kvass & Botanical Cordials
+                  </h3>
+
+                  <ul class="space-y-5">
+                    {allPours
+                      .filter((p) => p.zeroProof)
+                      .map((pour) => (
+                        <li
+                          class="dish-item border-b border-rule/45 pb-4 last:border-b-0 last:pb-0"
+                          data-pour-row
+                          data-pour-id={pour.id}
+                          data-zero-proof="true"
+                        >
+                          <div class="flex items-baseline gap-2">
+                            <h4 class="dish-title font-display text-[1.1rem] font-medium text-iron">{pour.name}</h4>
+                            <span class="rounded-xs border border-herb/50 bg-herb-tint px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold text-herb">
+                              0.0%
+                            </span>
+                            <span class="price-leader" aria-hidden="true" />
+                            <span class="price-num shrink-0 text-sm text-iron">
+                              {pour.pourSize} · {pour.glassPrice}
+                            </span>
+                          </div>
+                          <p class="mt-1 text-xs font-medium text-herb">{pour.grower}</p>
+                          <div class="mt-2 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                            <p class="text-sm text-umber">{pour.notes}</p>
+                            <button
+                              type="button"
+                              class="add-btn inline-flex min-h-9 shrink-0 items-center justify-center self-start rounded border border-border-strong bg-cream px-3 py-1.5 text-xs font-semibold text-iron transition-colors hover:border-herb hover:bg-crumb sm:self-auto"
+                              data-add-item={pour.id}
+                              data-item-label={pour.name}
+                            >
+                              + Add pour
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              </div>
+            </>
+          )
+        }
+      </div>
+    </div>
+
+    {/* RIGHT: Tactile Printed Guest Check */}
+    <aside class="min-w-0 lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4" aria-label="Shared table guest check">
+      <div class="guest-check rounded-xs">
+        <div class="guest-check-perf" aria-hidden="true"></div>
+
+        <div class="p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-2 border-b border-border-strong/50 pb-3.5">
+            <div>
+              <p class="readout text-claret">Shared Table Check · № 104</p>
+              <h3 class="headline mt-0.5 text-xl text-iron">
+                Table for <span class="price-num" data-check-party>4</span> Guests
+              </h3>
+            </div>
+            <button
+              type="button"
+              class="min-h-8 rounded border border-border-strong/70 bg-cream px-2.5 py-1 text-xs font-semibold text-umber transition-colors hover:border-claret hover:text-claret"
+              data-clear-check
+            >
+              Clear slip
+            </button>
+          </div>
+
+          {/* Active Kitchen Dietary Stamps on Ticket */}
+          <div class="mt-3 rounded-xs border border-rule bg-cream/85 px-3 py-2 text-xs" data-ticket-stamps>
+            <span class="font-mono text-[0.6875rem] uppercase tracking-wider text-umber">Kitchen stamp:</span>{' '}
+            <span class="font-medium text-iron" data-ticket-stamps-text>Standard open-hearth ticket</span>
+          </div>
+
+          {/* Selected Courses List */}
+          <div class="mt-4">
+            <ul class="divide-y divide-rule/80" data-check-list aria-label="Selected dishes and pours">
+              {/* Populated cleanly by script on load from preselected signature courses or sessionStorage */}
+            </ul>
+            <p class="py-6 text-center text-sm italic text-umber" data-check-empty hidden>
+              Your table slip is blank. Click “+ Add to table” beside any dish or glass on the menu sheet.
+            </p>
+          </div>
+
+          {/* Kitchen Pacing Recommendation */}
+          <div class="mt-4 rounded-xs border border-herb/45 bg-herb-tint p-3 text-xs leading-relaxed text-herb" data-pacing-box>
+            <p class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider">Hearth Pacing Note</p>
+            <p class="mt-1 font-medium" data-pacing-text>
+              For 4 guests we suggest 3 small plates + 2 hearth mains · 1 more small plate & 1 more main recommended.
+            </p>
+          </div>
+
+          {/* Sommelier / Zero-Proof Pairing Prompt */}
+          <div class="mt-3 rounded-xs border border-claret/35 bg-paper p-3 text-xs" data-pairing-box>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-claret" data-pairing-head>
+                Suggested Cellar Pour
+              </span>
+              <button
+                type="button"
+                class="min-h-7 rounded border border-claret bg-cream px-2 py-0.5 font-semibold text-claret transition-colors hover:bg-claret hover:text-cream"
+                data-pairing-add
+              >
+                + Add glass
+              </button>
+            </div>
+            <p class="mt-1 text-iron" data-pairing-text>
+              Clos du Ruisseau Dry Chenin Blanc (125ml · $17) alongside your charred leek.
+            </p>
+          </div>
+
+          {/* Totals & Per-Person Split */}
+          <div class="mt-5 space-y-2 border-t-2 border-double border-border-strong pt-4">
+            <div class="flex items-baseline justify-between text-sm text-umber">
+              <span>Table subtotal (<span data-check-count>3</span> items)</span>
+              <span class="price-num font-semibold text-iron" data-check-subtotal>$65</span>
+            </div>
+            <div class="flex items-baseline justify-between text-base font-semibold text-iron">
+              <span>Estimated per guest</span>
+              <span class="price-num text-lg text-claret" data-check-per-guest>$16.25 / guest</span>
+            </div>
+            <p class="text-[0.72rem] text-umber">
+              Menu planning estimate before local tax & discretionary gratuity.
+            </p>
+          </div>
+
+          {/* Carry into /reserve/ */}
+          <div class="mt-5">
+            <a href="/reserve/?party=4" class="btn btn-claret w-full" data-reserve-cta>
+              Carry selection to Reserve →
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<style>
+  .diet-stamp .stamp-box {
+    opacity: 0.45;
+  }
+  .diet-stamp[aria-pressed='true'] .stamp-box {
+    opacity: 1;
+    background: rgba(250, 245, 235, 0.16);
+  }
+  .add-btn.is-added {
+    background: var(--color-herb);
+    border-color: var(--color-herb);
+    color: var(--color-cream);
+  }
+</style>
+
+<script>
+  type DietKey = 'vegetarian' | 'vegan' | 'gf' | 'df';
+  type StampKey = DietKey | 'zeroproof';
+
+  interface CatalogDish {
+    id: string;
+    kind: 'dish';
+    name: string;
+    price: number;
+    course: 'small' | 'hearth' | 'sweet';
+    menu: 'evening' | 'sunday';
+    nativeDiet: DietKey[];
+    adaptations: Partial<Record<DietKey, string>>;
+    pairingId: string;
+    zeroProofPairingId: string;
+  }
+
+  interface CatalogPour {
+    id: string;
+    kind: 'pour';
+    name: string;
+    price: number;
+    pourSize: string;
+    vintage: string;
+    zeroProof: boolean;
+    vegan: boolean;
+  }
+
+  interface Catalog {
+    symbol: string;
+    defaultPicks: string[];
+    dishes: CatalogDish[];
+    pours: CatalogPour[];
+  }
+
+  interface StoredState {
+    party: number;
+    stamps: StampKey[];
+    items: Record<string, number>;
+    initialized?: boolean;
+  }
+
+  const STORAGE_KEY = 'bistro-table-check-v1';
+
+  const stampNames: Record<StampKey, string> = {
+    vegetarian: 'Vegetarian',
+    vegan: 'Vegan-Adaptable',
+    gf: 'Gluten-Free',
+    df: 'Dairy-Free',
+    zeroproof: 'Zero-Proof Pairings',
+  };
+
+  const pacingTargets: Record<number, { small: number; hearth: number }> = {
+    2: { small: 2, hearth: 2 },
+    4: { small: 3, hearth: 2 },
+    6: { small: 4, hearth: 3 },
+    8: { small: 6, hearth: 4 },
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-menu-engine]').forEach((root) => {
+    const rawCatalog = root.querySelector<HTMLScriptElement>('[data-menu-catalog]')?.textContent;
+    if (!rawCatalog) return;
+    const catalog: Catalog = JSON.parse(rawCatalog);
+
+    const dishMap = new Map(catalog.dishes.map((d) => [d.id, d]));
+    const pourMap = new Map(catalog.pours.map((p) => [p.id, p]));
+
+    // Load or seed session state
+    let state: StoredState = {
+      party: 4,
+      stamps: [],
+      items: {},
+      initialized: false,
+    };
+
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as StoredState;
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            party: [2, 4, 6, 8].includes(parsed.party) ? parsed.party : 4,
+            stamps: Array.isArray(parsed.stamps) ? parsed.stamps : [],
+            items: parsed.items && typeof parsed.items === 'object' ? parsed.items : {},
+            initialized: true,
+          };
+        }
+      }
+    } catch {
+      /* sessionStorage unavailable */
+    }
+
+    if (!state.initialized) {
+      for (const id of catalog.defaultPicks) state.items[id] = 1;
+      state.initialized = true;
+    }
+
+    const save = () => {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const announcer = root.querySelector<HTMLElement>('[data-check-announcer]');
+    const announce = (msg: string) => {
+      if (!announcer) return;
+      announcer.textContent = '';
+      requestAnimationFrame(() => {
+        announcer.textContent = msg;
+      });
+    };
+
+    const fmtMoney = (n: number) => `${catalog.symbol}${n % 1 ? n.toFixed(2) : n}`;
+
+    /** Evaluate a dish against active food dietary stamps */
+    const evaluateDish = (dish: CatalogDish, activeFoodStamps: DietKey[]) => {
+      if (!activeFoodStamps.length) {
+        return { status: 'native' as const, notes: [] as string[], missing: [] as DietKey[] };
+      }
+      const notes: string[] = [];
+      const missing: DietKey[] = [];
+
+      for (const req of activeFoodStamps) {
+        // Vegan implies vegetarian
+        const satisfiedNatively =
+          dish.nativeDiet.includes(req) || (req === 'vegetarian' && dish.nativeDiet.includes('vegan'));
+        if (satisfiedNatively) continue;
+
+        const mod = dish.adaptations[req] || (req === 'vegetarian' ? dish.adaptations.vegan : undefined);
+        if (mod) {
+          if (!notes.includes(mod)) notes.push(mod);
+        } else {
+          missing.push(req);
+        }
+      }
+
+      if (missing.length > 0) return { status: 'incompatible' as const, notes, missing };
+      if (notes.length > 0) return { status: 'adapted' as const, notes, missing };
+      return { status: 'native' as const, notes, missing };
+    };
+
+    const partyBtns = root.querySelectorAll<HTMLButtonElement>('[data-party-btn]');
+    const dietBtns = root.querySelectorAll<HTMLButtonElement>('[data-diet-btn]');
+    const clearStampsBtn = root.querySelector<HTMLButtonElement>('[data-clear-stamps]');
+    const filterSummary = root.querySelector<HTMLElement>('[data-filter-summary]');
+    const checkParty = root.querySelector<HTMLElement>('[data-check-party]');
+    const ticketStampsText = root.querySelector<HTMLElement>('[data-ticket-stamps-text]');
+    const checkList = root.querySelector<HTMLUListElement>('[data-check-list]');
+    const checkEmpty = root.querySelector<HTMLElement>('[data-check-empty]');
+    const pacingText = root.querySelector<HTMLElement>('[data-pacing-text]');
+    const pairingBox = root.querySelector<HTMLElement>('[data-pairing-box]');
+    const pairingHead = root.querySelector<HTMLElement>('[data-pairing-head]');
+    const pairingText = root.querySelector<HTMLElement>('[data-pairing-text]');
+    const pairingAddBtn = root.querySelector<HTMLButtonElement>('[data-pairing-add]');
+    const checkCountEl = root.querySelector<HTMLElement>('[data-check-count]');
+    const checkSubtotalEl = root.querySelector<HTMLElement>('[data-check-subtotal]');
+    const checkPerGuestEl = root.querySelector<HTMLElement>('[data-check-per-guest]');
+    const reserveCta = root.querySelector<HTMLAnchorElement>('[data-reserve-cta]');
+    const clearCheckBtn = root.querySelector<HTMLButtonElement>('[data-clear-check]');
+
+    let currentSuggestedPourId = '';
+
+    const render = () => {
+      const zeroProofOn = state.stamps.includes('zeroproof');
+      const foodStamps = state.stamps.filter((s): s is DietKey => s !== 'zeroproof');
+
+      // 1) Sync party & stamp buttons
+      partyBtns.forEach((btn) => {
+        const p = Number(btn.dataset.partyBtn);
+        btn.setAttribute('aria-pressed', String(p === state.party));
+      });
+
+      dietBtns.forEach((btn) => {
+        const key = btn.dataset.dietBtn as StampKey;
+        btn.setAttribute('aria-pressed', String(state.stamps.includes(key)));
+      });
+
+      if (clearStampsBtn) clearStampsBtn.hidden = state.stamps.length === 0;
+
+      // 2) Update every dish row on the sheet
+      let nativeCount = 0;
+      let adaptedCount = 0;
+      let incompatibleCount = 0;
+
+      root.querySelectorAll<HTMLElement>('[data-dish-row]').forEach((row) => {
+        const id = row.dataset.dishId || '';
+        const dish = dishMap.get(id);
+        if (!dish) return;
+
+        const res = evaluateDish(dish, foodStamps);
+        if (res.status === 'native') nativeCount++;
+        else if (res.status === 'adapted') adaptedCount++;
+        else incompatibleCount++;
+
+        row.classList.toggle('is-incompatible', res.status === 'incompatible');
+
+        const stampBox = row.querySelector<HTMLElement>('[data-chef-stamp]');
+        if (stampBox) {
+          stampBox.replaceChildren();
+          if (foodStamps.length === 0) {
+            stampBox.hidden = true;
+          } else if (res.status === 'adapted') {
+            stampBox.hidden = false;
+            const wrap = document.createElement('div');
+            wrap.className = 'chef-stamp';
+            const badge = document.createElement('span');
+            badge.className = 'font-mono text-[0.68rem] font-bold uppercase tracking-wider shrink-0 mt-0.5';
+            badge.textContent = '★ Stamp';
+            const copy = document.createElement('span');
+            copy.textContent = res.notes.join(' · ');
+            wrap.append(badge, copy);
+            stampBox.append(wrap);
+          } else if (res.status === 'incompatible') {
+            stampBox.hidden = false;
+            const note = document.createElement('p');
+            note.className = 'text-xs font-medium text-claret';
+            note.textContent = `Kitchen note: cannot be modified for ${res.missing.map((m) => stampNames[m]).join(' / ')}.`;
+            stampBox.append(note);
+          } else {
+            stampBox.hidden = false;
+            const ok = document.createElement('p');
+            ok.className = 'text-xs font-semibold text-herb';
+            ok.textContent = `✓ Fits ${foodStamps.map((f) => stampNames[f]).join(' & ')} natively as plated.`;
+            stampBox.append(ok);
+          }
+        }
+
+        // Toggle wine vs zero-proof pairing line
+        const wineLine = row.querySelector<HTMLElement>('[data-wine-pairing]');
+        const zpLine = row.querySelector<HTMLElement>('[data-zp-pairing]');
+        if (wineLine && zpLine) {
+          wineLine.hidden = zeroProofOn;
+          zpLine.hidden = !zeroProofOn;
+        }
+      });
+
+      // Dim alcoholic wine rows slightly when Zero-Proof Pairings is active
+      root.querySelectorAll<HTMLElement>('[data-pour-row]').forEach((row) => {
+        const isZp = row.dataset.zeroProof === 'true';
+        row.classList.toggle('is-incompatible', zeroProofOn && !isZp);
+      });
+
+      // Update "+ Add to table" button states across dishes & pours
+      root.querySelectorAll<HTMLButtonElement>('[data-add-item]').forEach((btn) => {
+        const id = btn.dataset.addItem || '';
+        const qty = state.items[id] || 0;
+        if (!btn.classList.contains('add-btn')) return;
+        const isPour = pourMap.has(id);
+        btn.classList.toggle('is-added', qty > 0);
+        btn.textContent = qty > 0 ? `✓ On table (${qty})` : isPour ? '+ Add glass' : '+ Add to table';
+      });
+
+      // 3) Filter Summary Line
+      if (filterSummary) {
+        if (state.stamps.length === 0) {
+          filterSummary.textContent =
+            'Showing full kitchen sheet · Toggle any dietary stamp above to inspect native dishes and chef adaptations before you sit down.';
+        } else {
+          const parts: string[] = [];
+          if (foodStamps.length) {
+            parts.push(
+              `${nativeCount} fit natively · ${adaptedCount} with Chef’s Adaptation Stamp · ${incompatibleCount} incompatible`,
+            );
+          }
+          if (zeroProofOn) {
+            parts.push('Zero-proof house ferments paired to every course');
+          }
+          filterSummary.textContent = parts.join(' — ');
+        }
+      }
+
+      // 4) Render Printed Guest Check
+      if (checkParty) checkParty.textContent = String(state.party);
+      if (ticketStampsText) {
+        ticketStampsText.textContent = state.stamps.length
+          ? state.stamps.map((s) => stampNames[s]).join(' · ')
+          : 'Standard open-hearth ticket';
+      }
+
+      let subtotal = 0;
+      let totalCount = 0;
+      let smallCount = 0;
+      let hearthCount = 0;
+      const chosenDishes: CatalogDish[] = [];
+
+      if (checkList) {
+        checkList.replaceChildren();
+        const entries = Object.entries(state.items).filter(([, q]) => q > 0);
+
+        if (checkEmpty) checkEmpty.hidden = entries.length > 0;
+
+        for (const [id, qty] of entries) {
+          const dish = dishMap.get(id);
+          const pour = pourMap.get(id);
+          const item = dish ?? pour;
+          if (!item) continue;
+
+          totalCount += qty;
+          const lineTotal = item.price * qty;
+          subtotal += lineTotal;
+
+          if (dish) {
+            chosenDishes.push(dish);
+            if (dish.course === 'small') smallCount += qty;
+            if (dish.course === 'hearth') hearthCount += qty;
+          }
+
+          const li = document.createElement('li');
+          li.className = 'py-2.5 text-sm';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-start justify-between gap-2';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'min-w-0 flex-1';
+          const nameSpan = document.createElement('p');
+          nameSpan.className = 'font-medium leading-snug text-iron';
+          nameSpan.textContent = item.name;
+          titleWrap.append(nameSpan);
+
+          if (pour) {
+            const sub = document.createElement('p');
+            sub.className = 'font-mono text-[0.7rem] text-umber';
+            sub.textContent = `${pour.pourSize} pour${pour.zeroProof ? ' · Zero-Proof' : ''}`;
+            titleWrap.append(sub);
+          }
+
+          if (dish && foodStamps.length > 0) {
+            const checkEval = evaluateDish(dish, foodStamps);
+            if (checkEval.status === 'adapted') {
+              const modP = document.createElement('p');
+              modP.className = 'mt-0.5 text-xs font-medium text-herb';
+              modP.textContent = `★ ${checkEval.notes[0]}`;
+              titleWrap.append(modP);
+            } else if (checkEval.status === 'incompatible') {
+              const warnP = document.createElement('p');
+              warnP.className = 'mt-0.5 text-xs font-semibold text-claret';
+              warnP.textContent = `⚠ Conflicts with ${checkEval.missing.map((m) => stampNames[m]).join('/')}`;
+              titleWrap.append(warnP);
+            }
+          }
+
+          const rightWrap = document.createElement('div');
+          rightWrap.className = 'flex shrink-0 items-center gap-1.5';
+
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.className =
+            'inline-flex size-7 items-center justify-center rounded border border-border-strong bg-cream font-mono text-xs font-bold text-iron hover:border-claret';
+          minus.textContent = '−';
+          minus.setAttribute('aria-label', `Remove one ${item.name}`);
+          minus.addEventListener('click', () => {
+            if ((state.items[id] || 0) <= 1) delete state.items[id];
+            else state.items[id]--;
+            save();
+            render();
+            announce(`Removed ${item.name} from table check.`);
+          });
+
+          const qtyEl = document.createElement('span');
+          qtyEl.className = 'price-num min-w-5 text-center text-xs text-iron';
+          qtyEl.textContent = String(qty);
+
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.className =
+            'inline-flex size-7 items-center justify-center rounded border border-border-strong bg-cream font-mono text-xs font-bold text-iron hover:border-claret';
+          plus.textContent = '+';
+          plus.setAttribute('aria-label', `Add another ${item.name}`);
+          plus.addEventListener('click', () => {
+            state.items[id] = (state.items[id] || 0) + 1;
+            save();
+            render();
+            announce(`Added another ${item.name} (${state.items[id]} on table).`);
+          });
+
+          const priceEl = document.createElement('span');
+          priceEl.className = 'price-num ml-1 min-w-9 text-right text-sm text-iron';
+          priceEl.textContent = fmtMoney(lineTotal);
+
+          rightWrap.append(minus, qtyEl, plus, priceEl);
+          top.append(titleWrap, rightWrap);
+          li.append(top);
+          checkList.append(li);
+        }
+      }
+
+      // 5) Pacing guidance calculation
+      const target = pacingTargets[state.party] || pacingTargets[4];
+      if (pacingText) {
+        const needSmall = Math.max(0, target.small - smallCount);
+        const needHearth = Math.max(0, target.hearth - hearthCount);
+        const base = `For ${state.party} guests we suggest ${target.small} small plates + ${target.hearth} hearth mains`;
+        if (needSmall === 0 && needHearth === 0) {
+          const extra = smallCount + hearthCount > target.small + target.hearth + 2;
+          pacingText.textContent = extra
+            ? `${base} · Generous feast selected (${smallCount} small, ${hearthCount} mains).`
+            : `${base} · Table is well-paced! Leave room for burnt honey tart or ewe cheese.`;
+        } else {
+          const missingBits: string[] = [];
+          if (needSmall > 0) missingBits.push(`${needSmall} more small plate${needSmall > 1 ? 's' : ''}`);
+          if (needHearth > 0) missingBits.push(`${needHearth} more main${needHearth > 1 ? 's' : ''}`);
+          pacingText.textContent = `${base} · ${missingBits.join(' & ')} recommended.`;
+        }
+      }
+
+      // 6) Dynamic Pairing Suggestion Box
+      let suggestedPour: CatalogPour | undefined;
+      let pairedDishName = '';
+      for (const d of chosenDishes) {
+        const candidateId = zeroProofOn ? d.zeroProofPairingId : d.pairingId;
+        if (!state.items[candidateId]) {
+          suggestedPour = pourMap.get(candidateId);
+          pairedDishName = d.name;
+          if (suggestedPour) break;
+        }
+      }
+      if (!suggestedPour) {
+        const fallbackList = catalog.pours.filter((p) => (zeroProofOn ? p.zeroProof : !p.zeroProof));
+        suggestedPour = fallbackList.find((p) => !state.items[p.id]) || fallbackList[0];
+      }
+
+      if (pairingBox && suggestedPour && pairingHead && pairingText && pairingAddBtn) {
+        currentSuggestedPourId = suggestedPour.id;
+        pairingHead.textContent = zeroProofOn ? 'Suggested Zero-Proof Ferment' : 'Suggested Cellar Pour';
+        pairingText.textContent = pairedDishName
+          ? `${suggestedPour.name} (${suggestedPour.pourSize} · ${fmtMoney(suggestedPour.price)}) paired with your ${pairedDishName.toLowerCase()}.`
+          : `${suggestedPour.name} (${suggestedPour.pourSize} · ${fmtMoney(suggestedPour.price)}) to open the evening.`;
+        pairingAddBtn.textContent = `+ Add (${fmtMoney(suggestedPour.price)})`;
+      }
+
+      // 7) Totals & Reserve URL
+      if (checkCountEl) checkCountEl.textContent = String(totalCount);
+      if (checkSubtotalEl) checkSubtotalEl.textContent = fmtMoney(subtotal);
+      if (checkPerGuestEl) {
+        const per = state.party > 0 ? subtotal / state.party : subtotal;
+        checkPerGuestEl.textContent = `${catalog.symbol}${per.toFixed(2)} / guest`;
+      }
+
+      if (reserveCta) {
+        const params = new URLSearchParams();
+        params.set('party', String(state.party));
+        const pickTokens = Object.entries(state.items)
+          .filter(([, q]) => q > 0)
+          .map(([id, q]) => `${id}:${q}`);
+        if (pickTokens.length) params.set('picks', pickTokens.join(','));
+        if (state.stamps.length) params.set('diet', state.stamps.join(','));
+        reserveCta.href = `/reserve/?${params.toString()}`;
+      }
+    };
+
+    // Event bindings
+    partyBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.party = Number(btn.dataset.partyBtn) || 4;
+        save();
+        render();
+        announce(`Party size set to ${state.party} guests.`);
+      });
+    });
+
+    dietBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.dietBtn as StampKey;
+        const idx = state.stamps.indexOf(key);
+        if (idx >= 0) state.stamps.splice(idx, 1);
+        else state.stamps.push(key);
+        save();
+        render();
+        announce(
+          `${stampNames[key]} stamp ${idx >= 0 ? 'removed' : 'applied'}. ${filterSummary?.textContent || ''}`,
+        );
+      });
+    });
+
+    clearStampsBtn?.addEventListener('click', () => {
+      state.stamps = [];
+      save();
+      render();
+      announce('Cleared all dietary stamps.');
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-add-item]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.addItem || '';
+        if (!id) return;
+        const item = dishMap.get(id) ?? pourMap.get(id);
+        if (!item) return;
+
+        // Main row button toggles 0 <-> 1 (steppers on check adjust 2+), quick "+ glass" adds 1
+        if (btn.classList.contains('add-btn') && (state.items[id] || 0) > 0) {
+          delete state.items[id];
+          save();
+          render();
+          announce(`Removed ${item.name} from table check.`);
+        } else {
+          state.items[id] = (state.items[id] || 0) + 1;
+          save();
+          render();
+          announce(`Added ${item.name} to table check.`);
+        }
+      });
+    });
+
+    pairingAddBtn?.addEventListener('click', () => {
+      if (!currentSuggestedPourId) return;
+      const pour = pourMap.get(currentSuggestedPourId);
+      state.items[currentSuggestedPourId] = (state.items[currentSuggestedPourId] || 0) + 1;
+      save();
+      render();
+      if (pour) announce(`Added suggested pairing ${pour.name} to table check.`);
+    });
+
+    clearCheckBtn?.addEventListener('click', () => {
+      state.items = {};
+      save();
+      render();
+      announce('Cleared all items from table guest check.');
+    });
+
+    // Accessible Tabs in Full Mode (selection follows focus, hidden="until-found" + beforematch)
+    const tablist = root.querySelector<HTMLElement>('[data-menu-tablist]');
+    if (tablist) {
+      const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const panels = tabs
+        .map((t) => root.querySelector<HTMLElement>(`#${t.dataset.tabTarget}`))
+        .filter((p): p is HTMLElement => Boolean(p));
+
+      const activateTab = (nextTab: HTMLButtonElement, moveFocus = false) => {
+        for (const tab of tabs) {
+          const selected = tab === nextTab;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          const panel = root.querySelector<HTMLElement>(`#${tab.dataset.tabTarget}`);
+          if (panel) {
+            if (selected) panel.removeAttribute('hidden');
+            else panel.setAttribute('hidden', 'until-found');
+          }
+        }
+        if (moveFocus) {
+          nextTab.focus();
+          nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      };
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => activateTab(tab, false));
+        tab.addEventListener('keydown', (e) => {
+          let targetIdx = -1;
+          if (e.key === 'ArrowRight') targetIdx = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') targetIdx = 0;
+          else if (e.key === 'End') targetIdx = tabs.length - 1;
+          if (targetIdx >= 0) {
+            e.preventDefault();
+            activateTab(tabs[targetIdx], true);
+          }
+        });
+      });
+
+      // Sync tab selection when browser Find-in-Page reveals a hidden="until-found" panel
+      panels.forEach((panel) => {
+        panel.addEventListener('beforematch', () => {
+          const matchingTab = tabs.find((t) => t.dataset.tabTarget === panel.id);
+          if (matchingTab) activateTab(matchingTab, false);
+        });
+      });
+
+      // Honor URL hash (#cellar, #sunday, #zeroproof, #evening)
+      const applyHash = () => {
+        const hash = window.location.hash.replace(/^#/, '');
+        if (!hash) return;
+        const match = tabs.find(
+          (t) => t.id === `tab-${hash}` || t.dataset.tabTarget === `panel-${hash}`,
+        );
+        if (match) activateTab(match, false);
+      };
+      applyHash();
+      window.addEventListener('hashchange', applyHash);
+    }
+
+    render();
+  });
+</script>

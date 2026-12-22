@@ -1,0 +1,86 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Engraving from '../../components/Engraving.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { webPage, breadcrumbs } from '../../lib/schema';
+
+const rawPosts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const posts = await Promise.all(
+  rawPosts.map(async (post) => ({
+    post,
+    author: await getEntry(post.data.author),
+    minutes: readMinutes(post.body),
+  })),
+);
+
+const title = 'Engineering Journal';
+const description = `Articles from the ${site.name} engineering team on double-entry invariants, cryptographic idempotency, multi-currency rounding and commit-ordered webhooks.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    webPage('CollectionPage', title, '/blog/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Blog', href: '/blog/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Blog' }]}
+    folio="DISPATCHES"
+    folioLabel="LEDGER ENGINEERING JOURNAL"
+    title="Notes on invariants, rounding &"
+    accent="distributed money."
+    lead="Practical essays written by the engineers who build and operate our serializable storage engine."
+  >
+    <p class="mt-6 font-mono text-xs text-slate">
+      Subscribe via <a href="/blog/rss.xml" class="link">RSS feed (/blog/rss.xml)</a>
+    </p>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell grid gap-8 md:grid-cols-2">
+      {
+        posts.map(({ post, author, minutes }) => (
+          <article class="folio flex">
+            <a
+              href={`/blog/${post.id}/`}
+              class="sheet group flex flex-1 flex-col justify-between p-6 sm:p-8 transition-colors hover:bg-cotton/75"
+            >
+              <div>
+                <Engraving variant={post.data.cover} seedKey={`blog-${post.id}`} aspect="card" class="mb-6 h-44" />
+                <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate">
+                  <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>{minutes} min read</span>
+                  {post.data.tags[0] && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span class="text-copper">{post.data.tags[0]}</span>
+                    </>
+                  )}
+                </div>
+                <h2 class="headline mt-3 text-2xl text-ink group-hover:text-banknote sm:text-3xl">
+                  {post.data.title}
+                </h2>
+                <p class="mt-3 text-[0.95rem] leading-relaxed text-slate">{post.data.description}</p>
+              </div>
+
+              <p class="mt-6 border-t border-ruling/80 pt-4 font-mono text-xs text-slate">
+                By <span class="font-medium text-ink">{author.data.name}</span> · {author.data.role}
+              </p>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>

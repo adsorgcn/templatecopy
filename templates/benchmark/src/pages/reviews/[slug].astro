@@ -1,0 +1,472 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ReviewCharts from '../../components/ReviewCharts.astro';
+import { site } from '../../site.config';
+import { DEFAULT_WEIGHTS, computeCompositeScore, computeParetoFrontier } from '../../lib/scoring';
+import { linkAttrs, resolveContenderOutbound, shortDate } from '../../lib/util';
+import { breadcrumbs, techArticle } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const contenders = await getCollection('contenders');
+  return contenders.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, allContenders: contenders },
+  }));
+}
+
+const { entry, allContenders } = Astro.props;
+const { Content } = await render(entry);
+const c = entry.data;
+const out = resolveContenderOutbound(c);
+
+// Compute default composite score, overall rank, and Pareto frontier status
+const scoredAll = allContenders
+  .map((item) => ({
+    item,
+    score: computeCompositeScore(
+      {
+        slug: item.id,
+        speedScore: item.data.speedScore,
+        costScore: item.data.costScore,
+        reliabilityScore: item.data.reliabilityScore,
+        opennessScore: item.data.opennessScore,
+        costPerMillion: item.data.costPerMillion,
+        p99Ms: item.data.p99Ms,
+      },
+      DEFAULT_WEIGHTS,
+    ),
+  }))
+  .sort((a, b) => b.score - a.score || a.item.data.p99Ms - b.item.data.p99Ms);
+
+const rank = scoredAll.findIndex((s) => s.item.id === entry.id) + 1;
+const composite = scoredAll[rank - 1].score;
+
+const paretoSet = new Set(
+  computeParetoFrontier(
+    allContenders.map((item) => ({
+      slug: item.id,
+      speedScore: item.data.speedScore,
+      costScore: item.data.costScore,
+      reliabilityScore: item.data.reliabilityScore,
+      opennessScore: item.data.opennessScore,
+      costPerMillion: item.data.costPerMillion,
+      p99Ms: item.data.p99Ms,
+    })),
+  ).map((p) => p.slug),
+);
+const isPareto = paretoSet.has(entry.id);
+
+// Suggested head-to-head rivals (same category first, then closest composite score)
+const rivals = scoredAll
+  .filter((s) => s.item.id !== entry.id)
+  .sort((a, b) => {
+    const aSame = a.item.data.category === c.category ? 1 : 0;
+    const bSame = b.item.data.category === c.category ? 1 : 0;
+    if (aSame !== bSame) return bSame - aSame;
+    return Math.abs(a.score - composite) - Math.abs(b.score - composite);
+  })
+  .slice(0, 3);
+
+// Initial monthly estimate for default calculator state (80M ops, 50 GiB storage, 40 GiB egress)
+const initOps = 80;
+const initStorage = 50;
+const initEgress = 40;
+const billableInitOps = Math.max(0, initOps - c.pricingModel.freeOpsMillions);
+const initEstimate =
+  c.pricingModel.baseMonthly +
+  billableInitOps * c.pricingModel.perMillionOps +
+  initStorage * c.pricingModel.perGbStorage +
+  initEgress * c.pricingModel.perGbEgress;
+
+const specRows = [
+  { label: '1. Median Latency (p50 @ 64T)', value: `${c.p50Ms.toFixed(1)} ms ± ${c.p50CiMs} ms (95% CI)` },
+  { label: '2. Tail Latency (p99 @ 64T)', value: `${c.p99Ms.toFixed(1)} ms ± ${c.p99CiMs} ms (95% CI)` },
+  { label: '3. Cold Start to First Byte', value: `${c.coldStartMs.toFixed(1)} ms` },
+  { label: '4. Sustained Throughput (64T)', value: `${c.throughputOps.toLocaleString('en-US')} ops/s` },
+  { label: '5. Normalized Cost ($ / 1M ops)', value: `$${c.costPerMillion.toFixed(2)} per 1M (4 KB payload)` },
+  { label: '6. Monthly Idle Floor', value: c.idleFloorMonthly === 0 ? '$0.00 / month (scales to zero)' : `$${c.idleFloorMonthly.toFixed(2)} / month` },
+  { label: '7. Outbound Egress Tariff', value: `$${c.egressPerGb.toFixed(2)} / GiB` },
+  { label: '8. 90-Day Measured Availability', value: `${c.uptimePct.toFixed(3)}%` },
+  { label: '9. Crash-Recovery RPO', value: c.durabilityRpo },
+  { label: '10. Active Replication Footprint', value: c.replicationRegions },
+  { label: '11. License Classification', value: c.license },
+  { label: '12. Self-Hosting Capability', value: c.selfHostable },
+  { label: '13. Wire Protocol', value: c.wireProtocol },
+  { label: '14. Snapshot & Export Format', value: c.exportFormat },
+];
+
+// Editorial lab review structured data — NO fake user aggregateRating!
+const schema = [
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'Leaderboard', href: '/leaderboard/' },
+    { label: `${c.name} Lab Review`, href: `/reviews/${entry.id}/` },
+  ]),
+  techArticle({
+    title: `${c.name} v${c.versionTested} Benchmark Review & Latency Audit`,
+    description: c.summary,
+    path: `/reviews/${entry.id}/`,
+    date: c.testedAt,
+  }),
+];
+---
+
+<Base
+  title={`${c.name} Benchmark Review (p99 ${c.p99Ms}ms, $${c.costPerMillion.toFixed(2)}/1M)`}
+  description={c.summary}
+  type="article"
+  published={c.testedAt}
+  schema={schema}
+>
+  <article class="py-10 sm:py-12">
+    <div class="shell space-y-8">
+      <!-- Breadcrumb & Calibration Stamp -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <nav aria-label="Breadcrumb" class="telemetry text-xs text-slate">
+          <a href="/" class="hover:text-probe hover:underline">Home</a>
+          <span class="mx-1.5">/</span>
+          <a href="/leaderboard/" class="hover:text-probe hover:underline">Leaderboard</a>
+          <span class="mx-1.5">/</span>
+          <span class="text-carbon">{c.name}</span>
+        </nav>
+        <div class="telemetry text-xs text-slate">
+          Run Hash: <span class="font-semibold text-carbon">{c.runHash}</span> · Tested {shortDate(c.testedAt)}
+        </div>
+      </div>
+
+      <!-- Review Hero Card -->
+      <header class="sheet p-6 sm:p-8">
+        <div class="grid gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge badge-neutral">Rank #{String(rank).padStart(2, '0')} Default</span>
+              <span class="badge badge-neutral">{c.category}</span>
+              <span class="badge badge-probe">{c.license}</span>
+              {isPareto && <span class="badge badge-frontier">Pareto Frontier Optimal</span>}
+              {c.awardBadge && <span class="badge badge-frontier">{c.awardBadge}</span>}
+            </div>
+
+            <h1 class="mt-3 text-display-m font-extrabold text-carbon">
+              {c.name} <span class="telemetry text-xl font-medium text-slate">v{c.versionTested}</span>
+            </h1>
+            <p class="mt-2 text-base font-medium text-carbon sm:text-lg">{c.tagline}</p>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate">{c.summary}</p>
+
+            <!-- Best For / Avoid If -->
+            <div class="mt-5 grid gap-3 sm:grid-cols-2">
+              <div class="tray p-3.5 text-xs">
+                <p class="stamp text-frontier">Optimal Workload Fit</p>
+                <p class="mt-1 leading-relaxed text-carbon">{c.bestFor}</p>
+              </div>
+              <div class="tray p-3.5 text-xs">
+                <p class="stamp text-warn">When to Pick Another Engine</p>
+                <p class="mt-1 leading-relaxed text-carbon">{c.avoidIf}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Telemetry & Transparent Affiliate CTA Box -->
+          <div class="tray flex flex-col justify-between p-5 lg:col-span-4">
+            <div>
+              <div class="flex items-baseline justify-between border-b border-grid pb-3">
+                <span class="stamp text-slate">Composite Score</span>
+                <span class="telemetry text-3xl font-extrabold text-frontier">
+                  {composite.toFixed(1)}<span class="text-sm font-normal text-slate"> / 100</span>
+                </span>
+              </div>
+
+              <dl class="telemetry mt-3.5 grid grid-cols-2 gap-3 text-xs">
+                <div class="sheet p-2.5">
+                  <dt class="text-[0.65rem] text-slate">p99 LATENCY</dt>
+                  <dd class="mt-0.5 text-base font-bold text-carbon">{c.p99Ms} ms</dd>
+                  <dd class="text-[0.68rem] text-slate">±{c.p99CiMs}ms 95% CI</dd>
+                </div>
+                <div class="sheet p-2.5">
+                  <dt class="text-[0.65rem] text-slate">COST / 1M OPS</dt>
+                  <dd class="mt-0.5 text-base font-bold text-carbon">${c.costPerMillion.toFixed(2)}</dd>
+                  <dd class="text-[0.68rem] text-slate">
+                    {c.idleFloorMonthly === 0 ? '$0 idle floor' : `$${c.idleFloorMonthly}/mo floor`}
+                  </dd>
+                </div>
+                <div class="sheet p-2.5">
+                  <dt class="text-[0.65rem] text-slate">COLD START</dt>
+                  <dd class="mt-0.5 text-base font-bold text-carbon">{c.coldStartMs} ms</dd>
+                  <dd class="text-[0.68rem] text-slate">first verified byte</dd>
+                </div>
+                <div class="sheet p-2.5">
+                  <dt class="text-[0.65rem] text-slate">90D UPTIME</dt>
+                  <dd class="mt-0.5 text-base font-bold text-carbon">{c.uptimePct.toFixed(3)}%</dd>
+                  <dd class="text-[0.68rem] text-slate">continuous probe</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="mt-5 space-y-2 border-t border-grid pt-4">
+              <a
+                href={out.href}
+                {...linkAttrs(out.href, out.sponsored)}
+                class="btn btn-frontier w-full"
+              >
+                Visit {c.name} {out.sponsored ? '(Sponsored) ↗' : '↗'}
+              </a>
+              <a
+                href={`/compare/?c=${entry.id},${rivals[0].item.id}`}
+                class="btn btn-outline w-full text-xs"
+              >
+                Compare vs. {rivals[0].item.data.name} →
+              </a>
+              <p class="text-[0.7rem] leading-snug text-slate">
+                {out.sponsored ? site.disclosure.shortNote : 'Direct non-affiliate vendor link. Editorial lab scores are never for sale.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 4-Axis Radar & Concurrency Workload Latency Curve -->
+      <ReviewCharts
+        name={c.name}
+        speedScore={c.speedScore}
+        costScore={c.costScore}
+        reliabilityScore={c.reliabilityScore}
+        opennessScore={c.opennessScore}
+        workloadCurve={c.workloadCurve}
+      />
+
+      <!-- Pros & Trade-Offs Grid -->
+      <div class="grid gap-5 md:grid-cols-2">
+        <section class="sheet p-5">
+          <p class="stamp text-frontier">Verified Strengths</p>
+          <h2 class="mt-0.5 text-lg font-bold text-carbon">Where {c.name} Excels</h2>
+          <ul class="mt-3.5 space-y-2.5 text-sm text-carbon">
+            {
+              c.pros.map((pro) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="telemetry mt-0.5 font-bold text-frontier">+</span>
+                  <span>{pro}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="sheet p-5">
+          <p class="stamp text-warn">Measured Trade-Offs</p>
+          <h2 class="mt-0.5 text-lg font-bold text-carbon">Constraints &amp; Caveats</h2>
+          <ul class="mt-3.5 space-y-2.5 text-sm text-carbon">
+            {
+              c.tradeoffs.map((con) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="telemetry mt-0.5 font-bold text-warn">−</span>
+                  <span>{con}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <!-- 14-Dimension Spec Table + Interactive Monthly Cost Estimator -->
+      <div class="grid gap-6 lg:grid-cols-12">
+        <section class="lg:col-span-7">
+          <div class="mb-3">
+            <p class="stamp text-probe">Complete Telemetry Sheet</p>
+            <h2 class="text-xl font-bold text-carbon">14 Measured Harness Dimensions</h2>
+          </div>
+          <div
+            tabindex="0"
+            role="region"
+            aria-label={`${c.name} 14-dimension benchmark specification sheet`}
+            class="table-region"
+          >
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Measured Dimension</th>
+                  <th scope="col">Harness Result ({site.harness.cycle})</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  specRows.map((row) => (
+                    <tr>
+                      <th scope="row" class="font-medium text-carbon">{row.label}</th>
+                      <td class="telemetry text-carbon">{row.value}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Interactive Monthly Cost Calculator for this Contender -->
+        <section
+          class="sheet flex flex-col justify-between p-5 lg:col-span-5"
+          data-cost-calc
+          data-model={JSON.stringify(c.pricingModel)}
+        >
+          <div>
+            <p class="stamp text-frontier">Audited Billing Model</p>
+            <h2 class="mt-0.5 text-xl font-bold text-carbon">{c.name} Monthly Cost Estimator</h2>
+            <p class="mt-1 text-xs leading-relaxed text-slate">
+              Includes <span class="telemetry font-semibold text-carbon">{c.pricingModel.freeOpsMillions}M</span> free ops/mo,{' '}
+              <span class="telemetry font-semibold text-carbon">${c.pricingModel.baseMonthly}</span> base floor,{' '}
+              <span class="telemetry font-semibold text-carbon">${c.pricingModel.perMillionOps.toFixed(2)}/1M</span> ops,{' '}
+              <span class="telemetry font-semibold text-carbon">${c.pricingModel.perGbStorage.toFixed(2)}/GiB</span> storage, and{' '}
+              <span class="telemetry font-semibold text-carbon">${c.pricingModel.perGbEgress.toFixed(2)}/GiB</span> egress.
+            </p>
+
+            <div class="mt-5 space-y-4">
+              <div>
+                <div class="flex justify-between text-xs">
+                  <label for="calc-ops" class="font-semibold text-carbon">Monthly Operations (4 KB)</label>
+                  <span class="telemetry font-bold text-frontier" data-calc-ops-out>80M ops</span>
+                </div>
+                <input
+                  id="calc-ops"
+                  type="range"
+                  class="metro-slider"
+                  min="5"
+                  max="500"
+                  step="5"
+                  value="80"
+                  data-calc-ops
+                />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs">
+                  <label for="calc-storage" class="font-semibold text-carbon">Stored Dataset Footprint</label>
+                  <span class="telemetry font-bold text-frontier" data-calc-storage-out>50 GiB</span>
+                </div>
+                <input
+                  id="calc-storage"
+                  type="range"
+                  class="metro-slider"
+                  min="5"
+                  max="500"
+                  step="5"
+                  value="50"
+                  data-calc-storage
+                />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs">
+                  <label for="calc-egress" class="font-semibold text-carbon">Outbound Network Egress</label>
+                  <span class="telemetry font-bold text-frontier" data-calc-egress-out>40 GiB</span>
+                </div>
+                <input
+                  id="calc-egress"
+                  type="range"
+                  class="metro-slider"
+                  min="0"
+                  max="300"
+                  step="10"
+                  value="40"
+                  data-calc-egress
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="tray mt-6 p-4">
+            <div class="flex items-baseline justify-between">
+              <span class="stamp text-slate">Estimated Monthly Bill</span>
+              <span class="telemetry text-2xl font-extrabold text-carbon" data-calc-total>
+                ${initEstimate.toFixed(2)}<span class="text-xs font-normal text-slate"> / mo</span>
+              </span>
+            </div>
+            <p class="telemetry mt-2 text-[0.72rem] text-slate" data-calc-breakdown>
+              Base ${c.pricingModel.baseMonthly.toFixed(2)} + Ops ${(billableInitOps * c.pricingModel.perMillionOps).toFixed(2)} + Storage ${(initStorage * c.pricingModel.perGbStorage).toFixed(2)} + Egress ${(initEgress * c.pricingModel.perGbEgress).toFixed(2)}
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Editorial Deep-Dive Prose & Head-to-Head Shortcuts -->
+      <div class="grid gap-8 border-t border-grid pt-8 lg:grid-cols-12">
+        <div class="prose-lab lg:col-span-8">
+          <Content />
+        </div>
+
+        <aside class="space-y-4 lg:col-span-4">
+          <div class="sheet p-5">
+            <p class="stamp text-probe">Direct Matchups</p>
+            <h2 class="mt-0.5 text-base font-bold text-carbon">Compare {c.name} Head-to-Head</h2>
+            <ul class="mt-3.5 space-y-2.5 text-sm">
+              {
+                rivals.map((r) => (
+                  <li>
+                    <a
+                      href={`/compare/?c=${entry.id},${r.item.id}`}
+                      class="tray flex items-center justify-between p-2.5 text-xs font-medium text-carbon hover:border-probe"
+                    >
+                      <span>{c.name} vs. <strong>{r.item.data.name}</strong></span>
+                      <span class="telemetry text-probe">Diff 14 dims →</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="tray p-4 text-xs leading-relaxed text-slate">
+            <p class="stamp text-carbon">Audit Verification</p>
+            <p class="mt-1.5">
+              Spot a newer GA release or driver flag for {c.name}? Submit reproducible CLI evidence via our{' '}
+              <a href="/contact/?topic=retest" class="font-medium text-probe underline">re-test desk</a>.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    function syncRange(el: HTMLInputElement) {
+      el.style.setProperty('--attr-min', el.min || '0');
+      el.style.setProperty('--attr-max', el.max || '100');
+      el.style.setProperty('--control-value', el.value);
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-cost-calc]').forEach((box) => {
+      const model = JSON.parse(box.dataset.model || '{}');
+      const opsIn = box.querySelector<HTMLInputElement>('[data-calc-ops]')!;
+      const stoIn = box.querySelector<HTMLInputElement>('[data-calc-storage]')!;
+      const egrIn = box.querySelector<HTMLInputElement>('[data-calc-egress]')!;
+
+      const opsOut = box.querySelector<HTMLElement>('[data-calc-ops-out]')!;
+      const stoOut = box.querySelector<HTMLElement>('[data-calc-storage-out]')!;
+      const egrOut = box.querySelector<HTMLElement>('[data-calc-egress-out]')!;
+      const totalEl = box.querySelector<HTMLElement>('[data-calc-total]')!;
+      const breakdownEl = box.querySelector<HTMLElement>('[data-calc-breakdown]')!;
+
+      function recalc() {
+        [opsIn, stoIn, egrIn].forEach(syncRange);
+        const ops = Number(opsIn.value);
+        const sto = Number(stoIn.value);
+        const egr = Number(egrIn.value);
+
+        opsOut.textContent = `${ops}M ops`;
+        stoOut.textContent = `${sto} GiB`;
+        egrOut.textContent = `${egr} GiB`;
+
+        const billableOps = Math.max(0, ops - (model.freeOpsMillions || 0));
+        const baseCost = model.baseMonthly || 0;
+        const opsCost = billableOps * (model.perMillionOps || 0);
+        const stoCost = sto * (model.perGbStorage || 0);
+        const egrCost = egr * (model.perGbEgress || 0);
+        const total = baseCost + opsCost + stoCost + egrCost;
+
+        totalEl.innerHTML = `$${total.toFixed(2)}<span class="text-xs font-normal text-slate"> / mo</span>`;
+        breakdownEl.textContent = `Base $${baseCost.toFixed(2)} + Ops $${opsCost.toFixed(2)} + Storage $${stoCost.toFixed(2)} + Egress $${egrCost.toFixed(2)}`;
+      }
+
+      [opsIn, stoIn, egrIn].forEach((el) => el.addEventListener('input', recalc));
+      recalc();
+    });
+  </script>
+</Base>

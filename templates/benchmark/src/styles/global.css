@@ -1,0 +1,616 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/outfit/wght.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/fira-code/wght.css';
+
+/* -------------------------------------------------------------------------
+   Metrology Calibration Sheet Design Tokens
+   Change colors or fonts here; every chart, table, and badge follows.
+   ------------------------------------------------------------------------- */
+@theme {
+  --color-paper: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-tray: #e7ebf0;
+  --color-well: #dce1e9;
+  --color-grid: #cbd2dc;
+  --color-rule-strong: #6d7788;
+  --color-carbon: #10151d;
+  --color-slate: #4a5464;
+  --color-frontier: #06684a;
+  --color-warn: #984b07;
+  --color-probe: #1c3faa;
+  --color-on-accent: #ffffff;
+
+  --font-display: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Fira Code Variable', ui-monospace, 'Cascadia Code', Menlo, monospace;
+
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.35;
+  --text-display-s: clamp(1.5rem, 1.25rem + 1.1vw, 2.05rem);
+  --text-display-s--line-height: 1.12;
+  --text-display-m: clamp(1.95rem, 1.5rem + 2vw, 2.85rem);
+  --text-display-m--line-height: 1.08;
+  --text-display-l: clamp(2.3rem, 1.65rem + 3vw, 3.85rem);
+  --text-display-l--line-height: 1.04;
+
+  --ease-instrument: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 3.5vw, 2.5rem);
+    --max: 84rem;
+    accent-color: var(--color-frontier);
+  }
+
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-carbon);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--color-grid) 38%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--color-grid) 38%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: top center;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-probe) 20%, transparent);
+    color: var(--color-carbon);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-probe);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Layout & Telemetry Utilities
+   ------------------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+}
+
+@utility stamp {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   Components: Calibration Panels, Sliders, Responsive Data Tables & Prose
+   ------------------------------------------------------------------------- */
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4.5rem;
+    z-index: 100;
+    padding: 0.7rem 1.1rem;
+    background: var(--color-carbon);
+    color: var(--color-on-accent);
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: top 150ms var(--ease-instrument);
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Laboratory sheet cards */
+  .sheet {
+    background: var(--color-surface);
+    border: 1px solid var(--color-grid);
+    border-radius: 0.625rem;
+    box-shadow: 0 1px 2px rgba(16, 21, 29, 0.04);
+  }
+
+  .tray {
+    background: var(--color-tray);
+    border: 1px solid var(--color-grid);
+    border-radius: 0.625rem;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.625rem;
+    padding: 0.55rem 1rem;
+    border-radius: 0.4375rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--ease-instrument),
+      border-color 140ms var(--ease-instrument),
+      color 140ms var(--ease-instrument),
+      transform 120ms var(--ease-instrument);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-frontier {
+    background: var(--color-frontier);
+    color: var(--color-on-accent);
+    border: 1px solid var(--color-frontier);
+  }
+  .btn-frontier:hover {
+    background: color-mix(in oklab, var(--color-frontier) 88%, var(--color-carbon));
+  }
+
+  .btn-carbon {
+    background: var(--color-carbon);
+    color: var(--color-on-accent);
+    border: 1px solid var(--color-carbon);
+  }
+  .btn-carbon:hover {
+    background: color-mix(in oklab, var(--color-carbon) 86%, var(--color-probe));
+  }
+
+  .btn-outline {
+    background: var(--color-surface);
+    color: var(--color-carbon);
+    border: 1px solid var(--color-rule-strong);
+  }
+  .btn-outline:hover {
+    background: var(--color-tray);
+    border-color: var(--color-carbon);
+  }
+
+  .btn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.125rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: var(--color-surface);
+    color: var(--color-slate);
+    border: 1px solid var(--color-grid);
+    cursor: pointer;
+    transition:
+      background-color 130ms var(--ease-instrument),
+      color 130ms var(--ease-instrument),
+      border-color 130ms var(--ease-instrument);
+  }
+  .btn-chip:hover {
+    color: var(--color-carbon);
+    border-color: var(--color-rule-strong);
+  }
+  .btn-chip[aria-pressed='true'],
+  .btn-chip.is-active {
+    background: var(--color-carbon);
+    color: var(--color-on-accent);
+    border-color: var(--color-carbon);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.175rem 0.5rem;
+    border-radius: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .badge-frontier {
+    background: color-mix(in oklab, var(--color-frontier) 12%, var(--color-surface));
+    color: var(--color-frontier);
+    border: 1px solid color-mix(in oklab, var(--color-frontier) 34%, transparent);
+  }
+  .badge-probe {
+    background: color-mix(in oklab, var(--color-probe) 10%, var(--color-surface));
+    color: var(--color-probe);
+    border: 1px solid color-mix(in oklab, var(--color-probe) 30%, transparent);
+  }
+  .badge-warn {
+    background: color-mix(in oklab, var(--color-warn) 11%, var(--color-surface));
+    color: var(--color-warn);
+    border: 1px solid color-mix(in oklab, var(--color-warn) 32%, transparent);
+  }
+  .badge-neutral {
+    background: var(--color-tray);
+    color: var(--color-slate);
+    border: 1px solid var(--color-grid);
+  }
+
+  /* Brand-Consistent Native Range Slider (WebKit & Firefox separated per spec) */
+  input[type='range'].metro-slider {
+    --slider-track-size: 0.4375rem;
+    --slider-thumb-size: 1.125rem;
+    --slider-track-radius: 999px;
+    --slider-thumb-radius: 50%;
+    --slider-track-color: var(--color-rule-strong);
+    --slider-fill-color: var(--color-frontier);
+    --slider-thumb-color: var(--color-carbon);
+    --slider-direction: to right;
+    --attr-min: attr(min type(<number>), 0);
+    --attr-max: attr(max type(<number>), 100);
+    --control-value: attr(value type(<number>), 35);
+    --slider-progress: calc(progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%);
+
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type='range'].metro-slider:dir(rtl) {
+    --slider-direction: to left;
+  }
+
+  @supports not (opacity: progress(1, 0, 100)) {
+    input[type='range'].metro-slider {
+      --slider-progress: calc(
+        (var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%
+      );
+    }
+  }
+
+  input[type='range'].metro-slider::-webkit-slider-runnable-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: linear-gradient(
+      var(--slider-direction),
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress)
+    );
+  }
+
+  input[type='range'].metro-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border: 2px solid var(--color-surface);
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+    box-shadow: 0 1px 3px rgba(16, 21, 29, 0.3);
+  }
+
+  input[type='range'].metro-slider::-moz-range-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-track-color);
+  }
+
+  input[type='range'].metro-slider::-moz-range-progress {
+    block-size: var(--slider-track-size);
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-fill-color);
+  }
+
+  input[type='range'].metro-slider::-moz-range-thumb {
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    border: 2px solid var(--color-surface);
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+    box-shadow: 0 1px 3px rgba(16, 21, 29, 0.3);
+  }
+
+  input[type='range'].metro-slider:focus-visible {
+    outline: 2px solid var(--color-probe);
+    outline-offset: 4px;
+  }
+
+  /* Fallback for browsers without accent-color support on checkboxes */
+  @supports not (accent-color: #06684a) {
+    input[type='checkbox'].compare-check {
+      appearance: none;
+      width: 1.05rem;
+      height: 1.05rem;
+      border: 1.5px solid var(--color-rule-strong);
+      border-radius: 0.25rem;
+      background: var(--color-surface);
+      display: inline-grid;
+      place-content: center;
+    }
+    input[type='checkbox'].compare-check:checked {
+      background: var(--color-frontier);
+      border-color: var(--color-frontier);
+    }
+    input[type='checkbox'].compare-check:checked::before {
+      content: '✓';
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+  }
+
+  /* Accessible Scrollable Data Table Region (320px safe, sticky headers) */
+  .table-region {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border: 1px solid var(--color-grid);
+    border-radius: 0.625rem;
+    background: var(--color-surface);
+    container-type: inline-size;
+  }
+  .table-region:focus-visible {
+    outline: 2px solid var(--color-probe);
+    outline-offset: 2px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+  }
+
+  .data-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--color-tray);
+    border-bottom: 1px solid var(--color-grid);
+    padding: 0.7rem 0.875rem;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+    white-space: nowrap;
+  }
+
+  .data-table tbody td,
+  .data-table tbody th {
+    padding: 0.8rem 0.875rem;
+    border-bottom: 1px solid var(--color-grid);
+    vertical-align: middle;
+  }
+
+  .data-table tbody tr:last-child td,
+  .data-table tbody tr:last-child th {
+    border-bottom: 0;
+  }
+
+  .data-table tbody tr {
+    transition: background-color 140ms var(--ease-instrument);
+  }
+  .data-table tbody tr:hover {
+    background-color: color-mix(in oklab, var(--color-tray) 55%, var(--color-surface));
+  }
+  .data-table tbody tr.is-top-rank {
+    background-color: color-mix(in oklab, var(--color-frontier) 5%, var(--color-surface));
+  }
+
+  /* View transition support for live row reordering */
+  .leaderboard-row {
+    view-transition-name: match-element;
+  }
+
+  /* Form inputs */
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.4375rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule-strong);
+    color: var(--color-carbon);
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+  .field::placeholder {
+    color: var(--color-slate);
+    opacity: 0.75;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-probe);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-probe) 16%, transparent);
+  }
+
+  /* Editorial & Report Prose */
+  .prose-lab {
+    max-width: 70ch;
+    color: var(--color-carbon);
+    font-size: 1.03125rem;
+    line-height: 1.74;
+  }
+  .prose-lab > * + * {
+    margin-top: 1.2em;
+  }
+  .prose-lab h2 {
+    margin-top: 2.1em;
+    padding-top: 0.75em;
+    border-top: 1px solid var(--color-grid);
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--color-carbon);
+  }
+  .prose-lab h3 {
+    margin-top: 1.6em;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 650;
+    color: var(--color-carbon);
+  }
+  .prose-lab p,
+  .prose-lab li {
+    color: color-mix(in oklab, var(--color-carbon) 90%, var(--color-slate));
+  }
+  .prose-lab a {
+    color: var(--color-probe);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    font-weight: 500;
+  }
+  .prose-lab a:hover {
+    color: var(--color-frontier);
+  }
+  .prose-lab strong {
+    color: var(--color-carbon);
+    font-weight: 650;
+  }
+  .prose-lab ul {
+    list-style: disc;
+    padding-left: 1.35em;
+  }
+  .prose-lab ol {
+    list-style: decimal;
+    padding-left: 1.45em;
+  }
+  .prose-lab li + li {
+    margin-top: 0.4em;
+  }
+  .prose-lab code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.15em 0.4em;
+    border-radius: 0.25rem;
+    background: var(--color-tray);
+    border: 1px solid var(--color-grid);
+    color: var(--color-carbon);
+  }
+  .prose-lab pre {
+    padding: 1.1rem 1.25rem;
+    border-radius: 0.5rem;
+    background: var(--color-tray) !important;
+    border: 1px solid var(--color-grid);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+  .prose-lab pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .prose-lab blockquote {
+    padding: 0.85rem 1.15rem;
+    background: var(--color-tray);
+    border-left: 3px solid var(--color-frontier);
+    border-radius: 0 0.375rem 0.375rem 0;
+    font-size: 0.96rem;
+    color: var(--color-slate);
+  }
+  .prose-lab table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-lab th,
+  .prose-lab td {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-grid);
+    text-align: left;
+  }
+  .prose-lab th {
+    background: var(--color-tray);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

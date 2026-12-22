@@ -9,7 +9,7 @@
     {
       "name": "templatecopy",
       "source": "./",
-      "description": "Say \"build a site\" or 建站 and Claude picks one of six original Astro templates (AI tools directory, SaaS site, blog and newsletter, online courses, docs, storefront), copies it once you agree, edits it into your site and deploys it to your Cloudflare.",
+      "description": "Say \"build a site\" or 建站 and Claude picks one of eighteen original Astro templates (directory, dark/light SaaS, fintech API, magazine, courses, docs, shop, agency, job board, clinic, conference, app, hotel, restaurant, real estate, podcast, benchmarks, CLI/OSS), copies it once you agree, edits it into your site and deploys it to your Cloudflare.",
       "category": "development",
       "tags": ["website", "astro", "templates", "cloudflare", "建站"]
     }

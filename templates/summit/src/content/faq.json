@@ -1,0 +1,50 @@
+[
+  {
+    "id": "faq-workshops",
+    "question": "How do Room C hands-on workshops work, and do I need to pre-register?",
+    "answer": "Room C labs are capped at 30 to 36 physical benches so every attendee gets hardware and instructor time. A Full + Workshops pass ($640) guarantees bench seating across all three days; two weeks before doors open, passholders receive a single-click bench reservation link to lock their preferred afternoon lab.",
+    "on": ["home", "tickets"]
+  },
+  {
+    "id": "faq-refunds",
+    "question": "What if my travel plans change—can I get a refund or transfer my badge?",
+    "answer": "Passes are 100% refundable up to 30 calendar days before Day 01 (until 14 September 2027) with no restocking fee. After that cutoff, or at any time up to 72 hours before doors open, you can transfer your badge to a colleague at zero cost.",
+    "on": ["home", "tickets"]
+  },
+  {
+    "id": "faq-teams",
+    "question": "How do team discounts and corporate purchase-order invoices work?",
+    "answer": "Teams of 3–4 attendees automatically save 10%, teams of 5–9 save 15% (matching our Team 5-Pack at $390/seat), and groups of 10 or more save 20%. You do not need everyone's names at checkout—reserve the seat block now on a single VAT invoice and assign names later.",
+    "on": ["home", "tickets"]
+  },
+  {
+    "id": "faq-recordings",
+    "question": "Are Stage A and Stage B talks recorded and captioned?",
+    "answer": "Yes. Both Stage A (Main Hall) and Stage B (Foundry) feature real-time human stenography displayed on dedicated side ledgers, and 1080p direct-feed talk recordings are delivered DRM-free to all passholders within ten days of the closing keynote. Room C workshops are not filmed so participants can ask candid questions.",
+    "on": ["home", "tickets"]
+  },
+  {
+    "id": "faq-accessibility",
+    "question": "Is Messehalle Nord step-free, and what accessibility provisions exist?",
+    "answer": "All three spaces—Stage A, Stage B and the Mezzanine Drafting Bay (Room C, served by a 16-person freight-grade passenger lift)—are 100% step-free. We provide reserved wheelchair sightline bays, induction hearing loops on both stages, a quiet low-sensory room on the ground floor and free companion passes on request.",
+    "on": ["home", "venue"]
+  },
+  {
+    "id": "faq-transit",
+    "question": "Does my conference badge really cover Basel trams and buses?",
+    "answer": "Yes. Your printed badge includes a validated 3-day Basel Tarifverbund Zone 10 transit pass covering trams from Basel SBB and Badischer Bahnhof directly to the Werkstrasse stop 120 metres from the North Entrance.",
+    "on": ["venue"]
+  },
+  {
+    "id": "faq-sponsor-talks",
+    "question": "Can sponsors buy a speaking slot on Stage A or Stage B?",
+    "answer": "Never. Editorial selection and commercial sponsorship are strictly separated. Every speaker is chosen on technical merit; sponsors showcase their engineering at dedicated hardware teardown and live-demo benches in the North Concourse.",
+    "on": ["sponsors"]
+  },
+  {
+    "id": "faq-grants",
+    "question": "Do you offer student, independent maker or underrepresented-engineer passes?",
+    "answer": "We reserve 45 grant and discounted community passes ($140 admission, plus ten €300 rail-stipend micro-grants) underwritten by our Supporter & Guild partners. Applications open alongside Batch 01 and are reviewed fortnightly.",
+    "on": ["tickets", "sponsors"]
+  }
+]

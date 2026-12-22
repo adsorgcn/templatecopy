@@ -1,0 +1,301 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { DISCIPLINES, DISCIPLINE_LIST, formatK, formatUsd } from '../lib/util';
+import { breadcrumbSchema, webPageSchema } from '../lib/schema';
+
+const rows = (await getCollection('salaries')).sort((a, b) => a.data.position - b.data.position);
+const totalSamples = rows.reduce((sum, r) => sum + r.data.sampleSize, 0);
+---
+
+<Base
+  title="2026 Remote Salary Benchmarks (P25–P90)"
+  description="Interactive compensation benchmark guide comparing P25, P50, P75, and P90 remote base salaries across Engineering, Design, Product, and Data."
+  schema={[
+    webPageSchema(
+      'Dataset',
+      '2026 Remote Salary Benchmarks (P25–P90)',
+      '/salaries/',
+      'Annual USD base salary percentiles across remote Engineering, Design, Product, and Data roles.',
+    ),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'Salary Benchmarks', href: '/salaries/' },
+    ]),
+  ]}
+>
+  <PageHead
+    kicker={`Pay-Band Telemetry · ${totalSamples.toLocaleString('en-US')} Verified Listings`}
+    title="2026 Remote Pay-Band Index."
+    lead="Annual USD base salary percentiles compiled from verified remote and hybrid listings with narrow, finance-approved pay spreads. Slide your target salary below to see where you land against P25, P50, P75, and P90."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Salaries' }]}
+  >
+    <a href="/jobs/" class="btn-amber text-sm">
+      Browse open roles →
+    </a>
+  </PageHead>
+
+  <section class="shell section-y">
+    {/* Interactive Benchmark Calibrator */}
+    <div class="border border-line bg-bay p-5 sm:p-6" id="salary-calibrator">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-6">
+          <div class="flex items-baseline justify-between gap-2">
+            <label for="benchmark-target-slider" class="telemetry text-mist">
+              Compare a base salary figure
+            </label>
+            <output
+              id="benchmark-target-output"
+              for="benchmark-target-slider"
+              class="mono-num text-lg font-semibold text-amber"
+            >
+              $165,000 / yr
+            </output>
+          </div>
+          <input
+            id="benchmark-target-slider"
+            type="range"
+            min="95"
+            max="255"
+            step="5"
+            value="165"
+            class="horizon-slider mt-1"
+          />
+          <div class="flex justify-between font-mono text-[11px] text-slate" aria-hidden="true">
+            <span>$95k</span>
+            <span>$135k</span>
+            <span>$175k</span>
+            <span>$215k</span>
+            <span>$255k</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <p class="telemetry mb-2 text-mist">Filter discipline</p>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Filter salary benchmarks by discipline">
+            <button
+              type="button"
+              data-sal-disc="all"
+              aria-pressed="true"
+              class="min-h-9 border border-amber bg-berth px-3 py-1.5 text-xs font-medium text-chalk"
+            >
+              All ({rows.length})
+            </button>
+            {
+              DISCIPLINE_LIST.map((d) => (
+                <button
+                  type="button"
+                  data-sal-disc={d.id}
+                  aria-pressed="false"
+                  class="inline-flex min-h-9 items-center gap-2 border border-line bg-tarmac px-3 py-1.5 text-xs font-medium text-mist hover:border-track hover:text-chalk"
+                >
+                  <span class="disc-sq" data-disc={d.id} aria-hidden="true" />
+                  <span>{d.label}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Semantic Accessible Benchmark Table */}
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="salary-table-caption"
+      class="mt-8 overflow-x-auto border border-line bg-tarmac"
+    >
+      <table class="w-full min-w-[760px] border-collapse text-left text-sm">
+        <caption id="salary-table-caption" class="border-b border-line bg-bay px-5 py-3.5 text-left">
+          <span class="telemetry text-chalk">Annual Base Compensation Percentiles (USD, Excludes Equity &amp; Bonus)</span>
+        </caption>
+        <thead class="border-b border-line bg-bay font-mono text-xs uppercase text-slate">
+          <tr>
+            <th scope="col" class="px-5 py-3.5">Discipline &amp; Level</th>
+            <th scope="col" class="px-3 py-3.5">P25</th>
+            <th scope="col" class="px-3 py-3.5">P50 Median</th>
+            <th scope="col" class="px-3 py-3.5 text-amber">P75 Target</th>
+            <th scope="col" class="px-3 py-3.5">P90</th>
+            <th scope="col" class="w-64 px-5 py-3.5">Horizon ($95k–$255k)</th>
+            <th scope="col" class="px-5 py-3.5 text-right">Your Standing</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {
+            rows.map((row) => {
+              const d = row.data;
+              const disc = DISCIPLINES[d.discipline];
+              const scaleMin = 95000;
+              const scaleSpan = 160000;
+              const barLeft = ((d.p25 - scaleMin) / scaleSpan) * 100;
+              const barWidth = ((d.p90 - d.p25) / scaleSpan) * 100;
+              const p50Left = ((d.p50 - scaleMin) / scaleSpan) * 100;
+              const p75Left = ((d.p75 - scaleMin) / scaleSpan) * 100;
+              const defaultTick = ((165000 - scaleMin) / scaleSpan) * 100;
+
+              return (
+                <tr
+                  data-sal-row
+                  data-disc={d.discipline}
+                  data-p25={d.p25}
+                  data-p50={d.p50}
+                  data-p75={d.p75}
+                  data-p90={d.p90}
+                  class="transition-colors hover:bg-bay/70"
+                >
+                  <th scope="row" class="px-5 py-4 font-normal">
+                    <div class="flex items-center gap-2.5">
+                      <span class="disc-sq" data-disc={d.discipline} aria-hidden="true" />
+                      <span class="font-semibold text-chalk">{disc.label}</span>
+                      <span class="text-slate">·</span>
+                      <span class="text-chalk">{d.level}</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate">
+                      {d.yearsTypical} · {d.overlapTypical} · n={d.sampleSize}
+                    </p>
+                  </th>
+                  <td class="mono-num px-3 py-4 text-mist">{formatK(d.p25)}</td>
+                  <td class="mono-num px-3 py-4 font-medium text-chalk">{formatK(d.p50)}</td>
+                  <td class="mono-num px-3 py-4 font-semibold text-amber">{formatK(d.p75)}</td>
+                  <td class="mono-num px-3 py-4 text-mist">{formatK(d.p90)}</td>
+                  <td class="px-5 py-4" aria-hidden="true">
+                    <div class="relative h-3 w-full bg-bay">
+                      <span
+                        class="absolute top-0.5 bottom-0.5 border-x border-track bg-berth"
+                        style={`left:${barLeft.toFixed(1)}%;width:${barWidth.toFixed(1)}%;`}
+                      />
+                      <span
+                        class="absolute top-0 bottom-0 w-0.5 bg-mist"
+                        style={`left:${p50Left.toFixed(1)}%;`}
+                      />
+                      <span
+                        class="absolute top-0 bottom-0 w-0.5 bg-amber"
+                        style={`left:${p75Left.toFixed(1)}%;`}
+                      />
+                      <span
+                        data-sal-tick
+                        class="absolute -top-1 -bottom-1 w-0.5 bg-chalk"
+                        style={`left:${defaultTick.toFixed(1)}%;`}
+                      />
+                    </div>
+                  </td>
+                  <td class="mono-num px-5 py-4 text-right text-xs" data-sal-standing>
+                    {165000 >= d.p75 ? '≥ P75' : 165000 >= d.p50 ? 'P50–P75' : 'Below P50'}
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <AdSlot name="salaries" />
+
+    {/* Methodology Notes */}
+    <div class="mt-14 grid gap-8 border-t border-line pt-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="telemetry text-amber">Methodology &amp; Scope</p>
+        <h2 class="mt-2 text-2xl font-semibold text-chalk">
+          How these percentiles are compiled.
+        </h2>
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:col-span-8">
+        <div class="border border-line bg-bay p-6">
+          <h3 class="text-base font-semibold text-chalk">Base cash only, narrow spreads</h3>
+          <p class="mt-2 text-sm leading-relaxed text-mist">
+            Figures reflect annual guaranteed base pay converted to {formatUsd(100000).slice(0, 1)}USD equivalents, excluding illiquid option grants or discretionary year-end bonuses. Any listing with a min-to-max spread wider than 25% is excluded from the index.
+          </p>
+        </div>
+        <div class="border border-line bg-bay p-6">
+          <h3 class="text-base font-semibold text-chalk">Location-independent bias</h3>
+          <p class="mt-2 text-sm leading-relaxed text-mist">
+            Roughly 78% of verified employers on our board operate a single location-independent rate card across their accepted UTC corridor rather than local cost-of-living discounts, anchoring P75 near tier-one remote market rates.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const slider = document.getElementById('benchmark-target-slider') as HTMLInputElement | null;
+  const output = document.getElementById('benchmark-target-output');
+  const discBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sal-disc]'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-sal-row]'));
+
+  let activeDisc = 'all';
+
+  function updateSalaries() {
+    const valK = slider ? Number(slider.value) : 165;
+    const valUsd = valK * 1000;
+    if (slider) {
+      slider.style.setProperty('--attr-min', slider.min || '95');
+      slider.style.setProperty('--attr-max', slider.max || '255');
+      slider.style.setProperty('--control-value', slider.value);
+    }
+    if (output) {
+      output.textContent = `$${valUsd.toLocaleString('en-US')} / yr`;
+    }
+
+    const tickPct = Math.max(0, Math.min(100, ((valUsd - 95000) / 160000) * 100));
+
+    for (const row of rows) {
+      const rowDisc = row.dataset.disc || '';
+      row.hidden = activeDisc !== 'all' && rowDisc !== activeDisc;
+
+      const p25 = Number(row.dataset.p25 || 0);
+      const p50 = Number(row.dataset.p50 || 0);
+      const p75 = Number(row.dataset.p75 || 0);
+      const p90 = Number(row.dataset.p90 || 0);
+
+      const tick = row.querySelector<HTMLElement>('[data-sal-tick]');
+      if (tick) tick.style.left = `${tickPct.toFixed(1)}%`;
+
+      const standing = row.querySelector<HTMLElement>('[data-sal-standing]');
+      if (standing) {
+        let label = 'Below P25';
+        let tone = 'text-slate';
+        if (valUsd >= p90) {
+          label = 'Above P90';
+          tone = 'text-amber font-semibold';
+        } else if (valUsd >= p75) {
+          label = 'P75 – P90';
+          tone = 'text-amber';
+        } else if (valUsd >= p50) {
+          label = 'P50 – P75';
+          tone = 'text-chalk';
+        } else if (valUsd >= p25) {
+          label = 'P25 – P50';
+          tone = 'text-mist';
+        }
+        standing.className = `mono-num px-5 py-4 text-right text-xs ${tone}`;
+        standing.textContent = label;
+      }
+    }
+  }
+
+  slider?.addEventListener('input', updateSalaries);
+
+  for (const btn of discBtns) {
+    btn.addEventListener('click', () => {
+      activeDisc = btn.dataset.salDisc || 'all';
+      for (const b of discBtns) {
+        const sel = b === btn;
+        b.setAttribute('aria-pressed', String(sel));
+        b.classList.toggle('border-amber', sel);
+        b.classList.toggle('bg-berth', sel);
+        b.classList.toggle('text-chalk', sel);
+        b.classList.toggle('border-line', !sel);
+        b.classList.toggle('bg-tarmac', !sel);
+        b.classList.toggle('text-mist', !sel);
+      }
+      updateSalaries();
+    });
+  }
+
+  updateSalaries();
+</script>

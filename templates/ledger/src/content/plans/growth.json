@@ -1,0 +1,22 @@
+{
+  "id": "growth",
+  "name": "Growth Ledger",
+  "blurb": "For production SaaS, usage billing and marketplaces reconciling daily multi-currency payouts.",
+  "monthly": 240,
+  "annual": 190,
+  "unit": "per month",
+  "rateNote": "$250k/mo included, then tiered 0.25% -> 0.18%",
+  "note": "Save 20% on annual commitment",
+  "features": [
+    "$250,000/mo posted volume included in base fee",
+    "Multi-party marketplace & tax reserve splits",
+    "Expiring escrow holds & partial captures",
+    "15-minute locked cross-currency FX quotes",
+    "Daily CSV/Parquet audit trail export",
+    "One-business-day engineering support"
+  ],
+  "cta": "Start 14-day trial",
+  "featured": true,
+  "contactSales": false,
+  "order": 2
+}

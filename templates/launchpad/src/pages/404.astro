@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const routes = [
+  { label: 'Return to /', href: '/', primary: true },
+  { label: '5-min Quickstart', href: '/quickstart/', primary: false },
+  { label: 'Plugin Directory', href: '/plugins/', primary: false },
+  { label: 'Binary Releases', href: '/releases/', primary: false },
+];
+---
+
+<Base
+  title="404 — Route not resolved"
+  description={`The requested path could not be resolved in ${site.name}'s routing manifest. Jump back to the CLI quickstart, plugins or binary releases.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell flex min-h-[65vh] items-center justify-center">
+      <div class="chassis-card chassis-rivets w-full max-w-2xl overflow-hidden">
+        <div class="flex items-center justify-between border-b border-wire bg-chassis px-4 py-2.5 font-mono text-xs">
+          <span class="text-crimson">ERR_ROUTE_UNRESOLVED // EXIT 404</span>
+          <span class="text-slate">{site.binary} check --links</span>
+        </div>
+
+        <div class="p-6 sm:p-10">
+          <p class="font-mono text-xs text-mint">$ {site.binary} resolve --strict $REQUEST_PATH</p>
+          <h1 class="display-heading mt-4 text-display-m text-bone">
+            404: Target route is missing from the manifest.
+          </h1>
+          <p class="mt-4 max-w-[52ch] text-alloy">
+            The URL may have been renamed in a major release or typed without its canonical path.
+            Pick a verified entrypoint below:
+          </p>
+
+          <div class="mt-6 rounded border border-wire bg-chassis p-3.5 font-mono text-xs leading-relaxed text-slate">
+            <div>diag: checked 312 static entries in 0.4 ms</div>
+            <div class="text-flame">hint: directory routes always end with a trailing slash (/)</div>
+          </div>
+
+          <ul class="mt-7 flex flex-wrap gap-3">
+            {
+              routes.map((r) => (
+                <li>
+                  <a href={r.href} class:list={['btn', r.primary ? 'btn-mint' : 'btn-cap']}>
+                    {r.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

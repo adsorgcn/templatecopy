@@ -1,0 +1,36 @@
+{
+  "name": "summit",
+  "version": "1.0.0",
+  "description": "Summit — an Astro conference, festival and event ticket template with a Swiss punch-card timetable and .ics calendar exporter.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "og": "node scripts/make-og.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "deploy": "npm run build && npx wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/inter": "^5.1.0",
+    "@fontsource-variable/oswald": "^5.1.0",
+    "@fontsource/ibm-plex-mono": "^5.1.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/oswald": "^5.1.0",
+    "opentype.js": "1.3.4",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT",
+  "author": "Eastsoft Inc."
+}

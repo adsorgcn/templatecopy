@@ -1,0 +1,193 @@
+---
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import Mark from './Mark.astro';
+
+const path = Astro.url.pathname;
+const current = (href: string) => {
+  const base = href.split('#')[0];
+  return base !== '/' && base.length > 1 && path.startsWith(base);
+};
+const { announcement } = site;
+---
+
+{
+  announcement.text && (
+    <div class="relative z-50 border-b border-ruling/80 bg-stone">
+      <div class="shell flex min-h-10 items-center justify-center py-2 text-center text-[0.8125rem] text-slate">
+        <a href={announcement.href} {...linkAttrs(announcement.href)} class="group inline-flex flex-wrap items-center justify-center gap-2 hover:text-ink">
+          <span class="hidden size-1.5 shrink-0 rounded-full bg-banknote sm:inline-block" aria-hidden="true" />
+          <span>
+            {announcement.text}
+            <span class="ml-1 inline-block text-banknote transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">→</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  )
+}
+
+<header
+  data-header
+  class="sticky top-0 z-40 border-b border-ruling/60 bg-cotton/90 backdrop-blur-md transition-[background-color,border-color] duration-200"
+>
+  <div class="shell flex h-[4.25rem] items-center gap-4">
+    <a href="/" class="mr-auto flex min-w-0 items-center gap-2.5 rounded-md lg:mr-6" aria-label={`${site.name} home`}>
+      <Mark size={28} />
+      <span class="headline truncate text-[1.45rem] leading-none tracking-[-0.015em] text-ink">{site.name}</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                {...linkAttrs(item.href)}
+                aria-current={current(item.href) ? 'page' : undefined}
+                class="nav-link relative block rounded-lg px-3.5 py-2 text-[0.9375rem] text-slate transition-colors duration-150 hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="ml-auto hidden items-center gap-2.5 lg:flex">
+      <a
+        href={site.cta.secondary.href}
+        {...linkAttrs(site.cta.secondary.href)}
+        class="rounded-lg px-3.5 py-2 text-[0.9375rem] font-medium text-slate transition-colors hover:text-ink"
+      >
+        {site.cta.secondary.label}
+      </a>
+      <a href={site.cta.primary.href} {...linkAttrs(site.cta.primary.href)} class="btn btn-banknote min-h-10 px-4 py-2">
+        {site.cta.primary.label}
+      </a>
+    </div>
+
+    <button
+      type="button"
+      class="menu-btn -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink lg:hidden"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-menu-button
+    >
+      <span class="sr-only">Menu</span>
+      <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div id="site-menu" class="mobile-menu border-t border-ruling bg-cotton lg:hidden" data-menu hidden>
+    <nav aria-label="Mobile" class="shell pb-8 pt-3">
+      <ul class="divide-y divide-ruling/70">
+        {
+          site.nav.map((item, i) => (
+            <li>
+              <a
+                href={item.href}
+                {...linkAttrs(item.href)}
+                class="flex items-center justify-between py-3.5 text-[1.3rem] headline text-ink"
+              >
+                <span>{item.label}</span>
+                <span class="readout text-slate" aria-hidden="true">0{i + 1}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-6 grid grid-cols-1 gap-2.5 xs:grid-cols-2">
+        <a href={site.cta.secondary.href} {...linkAttrs(site.cta.secondary.href)} class="btn btn-paper w-full">
+          {site.cta.secondary.label}
+        </a>
+        <a href={site.cta.primary.href} {...linkAttrs(site.cta.primary.href)} class="btn btn-banknote w-full">
+          {site.cta.primary.label}
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  [data-header].is-scrolled,
+  [data-header].is-open {
+    background: color-mix(in oklab, var(--color-cotton) 95%, white);
+    border-color: var(--color-ruling);
+  }
+  .nav-link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.75rem 0.25rem;
+    border-block-end: 2px solid var(--color-banknote);
+  }
+  .menu-icon {
+    position: relative;
+    display: block;
+    width: 1.25rem;
+    height: 0.75rem;
+  }
+  .menu-icon i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform 240ms var(--ease-ledger),
+      top 240ms var(--ease-ledger);
+  }
+  .menu-icon i:first-child {
+    top: 0;
+  }
+  .menu-icon i:last-child {
+    top: calc(100% - 1.5px);
+  }
+  [aria-expanded='true'] .menu-icon i:first-child {
+    top: calc(50% - 0.75px);
+    transform: rotate(45deg);
+  }
+  [aria-expanded='true'] .menu-icon i:last-child {
+    top: calc(50% - 0.75px);
+    transform: rotate(-45deg);
+  }
+  .mobile-menu {
+    max-height: calc(100dvh - 4.25rem);
+    overflow-y: auto;
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    onScroll();
+    addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  if (header && button && menu) {
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      header.classList.toggle('is-open', open);
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+</script>

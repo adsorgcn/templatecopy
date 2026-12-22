@@ -1,0 +1,186 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Woodcut from '../../components/Woodcut.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { shortDate, isoDate, readMinutes, initials, money } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('journal', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[idx + 1] ?? null,
+      next: posts[idx - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+const authorEntry = await getEntry(post.data.author);
+const author = authorEntry?.data;
+
+const allDishes = (await getCollection('dishes')).map((d) => d.data);
+const related = post.data.relatedDishes
+  .map((id) => allDishes.find((d) => d.id === id))
+  .filter((d): d is (typeof allDishes)[number] => Boolean(d));
+
+const path = `/journal/${post.id}/`;
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated ?? post.data.date}
+  schema={[
+    article({
+      title: post.data.title,
+      description: post.data.description,
+      path,
+      date: post.data.date,
+      updated: post.data.updated,
+      author: author?.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+      { label: post.data.title, href: path },
+    ]),
+  ]}
+>
+  <article class="section-y">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-2 text-xs font-medium text-umber">
+          <li><a href="/" class="hover:text-claret hover:underline">Home</a></li>
+          <li aria-hidden="true" class="text-rule">/</li>
+          <li><a href="/journal/" class="hover:text-claret hover:underline">Journal</a></li>
+          <li aria-hidden="true" class="text-rule">/</li>
+          <li aria-current="page" class="text-iron">{post.data.category}</li>
+        </ol>
+      </nav>
+
+      <header class="menu-sheet menu-sheet-corners p-6 sm:p-10 md:p-12">
+        <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div class="max-w-[62ch]">
+            <p class="readout text-claret">
+              {post.data.category} · <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time> ·{' '}
+              {readMinutes(post.body)} min read
+            </p>
+            <h1 class="headline mt-3 text-display-m text-iron">{post.data.title}</h1>
+            <p class="mt-4 text-lg leading-relaxed text-umber">{post.data.description}</p>
+          </div>
+          <div class="shrink-0">
+            <Woodcut name={post.data.woodcut} size={102} />
+          </div>
+        </div>
+
+        {
+          author && (
+            <div class="mt-7 flex items-center gap-3.5 border-t border-rule pt-5">
+              <span
+                class="flex size-10 shrink-0 items-center justify-center rounded-full border border-claret bg-crumb font-mono text-xs font-bold text-claret"
+                aria-hidden="true"
+              >
+                {initials(author.name)}
+              </span>
+              <div class="text-sm">
+                <p class="font-semibold text-iron">{author.name}</p>
+                <p class="text-xs text-umber">
+                  {author.role} · {author.station}
+                </p>
+              </div>
+            </div>
+          )
+        }
+      </header>
+
+      <div class="mt-12 grid items-start gap-10 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-8">
+          <div class="prose-press">
+            <Content />
+          </div>
+
+          <AdSlot name="journal" />
+
+          {/* Prev / Next Dispatch Navigation */}
+          <nav aria-label="Adjacent journal dispatches" class="mt-12 grid gap-4 border-t border-rule pt-8 sm:grid-cols-2">
+            {
+              prev ? (
+                <a href={`/journal/${prev.id}/`} class="rounded border border-rule bg-paper p-4 transition-colors hover:border-claret">
+                  <span class="readout text-umber">← Earlier Dispatch</span>
+                  <span class="headline mt-1 block text-lg text-iron">{prev.data.title}</span>
+                </a>
+              ) : (
+                <div />
+              )
+            }
+            {
+              next && (
+                <a
+                  href={`/journal/${next.id}/`}
+                  class="rounded border border-rule bg-paper p-4 text-left transition-colors hover:border-claret sm:text-right"
+                >
+                  <span class="readout text-umber">Newer Dispatch →</span>
+                  <span class="headline mt-1 block text-lg text-iron">{next.data.title}</span>
+                </a>
+              )
+            }
+          </nav>
+        </div>
+
+        {/* Sidebar: Related Dishes on Tonight's Sheet */}
+        <aside class="space-y-6 lg:sticky lg:top-24 lg:col-span-4" aria-label="Related menu courses">
+          {
+            related.length > 0 && (
+              <div class="guest-check rounded-xs">
+                <div class="guest-check-perf" aria-hidden="true" />
+                <div class="p-5">
+                  <p class="readout text-claret">On Tonight’s Hearth Sheet</p>
+                  <h2 class="headline mt-1 text-xl text-iron">Taste This Note at the Table</h2>
+                  <ul class="mt-4 divide-y divide-rule/80 text-sm">
+                    {related.map((d) => (
+                      <li class="py-3">
+                        <div class="flex items-baseline justify-between gap-2">
+                          <span class="font-display font-medium text-iron">{d.name}</span>
+                          <span class="price-num text-claret">{money(d.price)}</span>
+                        </div>
+                        <p class="mt-1 text-xs text-umber">{d.notes}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="mt-4 flex flex-col gap-2">
+                    <a href="/menu/" class="btn btn-press w-full text-xs">
+                      Add to table check on menu →
+                    </a>
+                    <a href="/reserve/" class="btn btn-claret w-full text-xs">
+                      Reserve a table
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )
+          }
+
+          {
+            author && (
+              <div class="rounded border border-rule bg-paper p-5 text-sm">
+                <p class="readout text-herb">About the Author</p>
+                <p class="headline mt-1 text-lg text-iron">{author.name}</p>
+                <p class="mt-2 text-xs leading-relaxed text-umber">{author.bio}</p>
+                <a href="/about/" class="link mt-3 inline-block text-xs font-semibold">
+                  Meet the full kitchen &amp; cellar team →
+                </a>
+              </div>
+            )
+          }
+        </aside>
+      </div>
+    </div>
+  </article>
+</Base>

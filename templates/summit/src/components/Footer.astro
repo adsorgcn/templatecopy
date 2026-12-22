@@ -1,0 +1,99 @@
+---
+/**
+ * Deep-night Swiss colophon footer with 4 columns, organizer coordinates and outbound link attributes.
+ */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+import { linkAttrs } from '../lib/util';
+---
+
+<footer class="relative z-10 border-t-2 border-night bg-night text-paper">
+  <div class="border-b border-paper/15 bg-cobalt text-white">
+    <div class="shell flex flex-col justify-between gap-4 py-6 md:flex-row md:items-center">
+      <div>
+        <p class="stamp-mono text-paper/85">
+          EDITION {site.event.edition} // {site.event.datesLabel} · {site.event.venueName.toUpperCase()}
+        </p>
+        <p class="poster-head mt-1 text-2xl text-white md:text-3xl">
+          640 SEATS. THREE STAGES. ZERO SPONSORED TALKS.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href={site.cta.secondary.href} class="btn btn-on-cobalt">
+          {site.cta.secondary.label}
+        </a>
+        <a href={site.cta.primary.href} class="btn btn-punch border-white">
+          {site.cta.primary.label} →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell py-14">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-3 text-paper">
+          <Mark inverted />
+          <div>
+            <span class="poster-head block text-2xl text-paper">{site.name}</span>
+            <span class="stamp-mono block text-paper/70">{site.event.city}</span>
+          </div>
+        </a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-paper/80">
+          {site.footer.blurb}
+        </p>
+        <address class="mt-6 border-l-2 border-cobalt pl-3 text-xs not-italic leading-relaxed text-paper/70">
+          <strong class="font-semibold text-paper">{site.company.legalName}</strong><br />
+          {site.company.address}<br />
+          <a href={`mailto:${site.email}`} class="text-paper underline decoration-cobalt underline-offset-4 hover:text-white">
+            {site.email}
+          </a>
+        </address>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <h2 class="stamp-mono border-b border-paper/20 pb-2 text-paper/65">{col.title}</h2>
+              <ul class="mt-4 space-y-2.5">
+                {col.links.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      {...linkAttrs(link.href)}
+                      class="text-sm text-paper/85 transition-colors hover:text-white hover:underline"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col justify-between gap-4 border-t border-paper/15 pt-6 sm:flex-row sm:items-center">
+      <p class="stamp-mono text-paper/65">
+        © {site.event.year} {site.company.legalName} · {site.company.registrationNote}
+      </p>
+      <ul class="flex flex-wrap items-center gap-4">
+        {
+          site.social.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                {...linkAttrs(s.href)}
+                class="stamp-mono text-paper/75 underline decoration-paper/30 underline-offset-4 hover:text-white hover:decoration-punch"
+              >
+                {s.label} ↗
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

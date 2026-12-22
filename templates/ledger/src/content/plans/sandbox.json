@@ -1,0 +1,21 @@
+{
+  "id": "sandbox",
+  "name": "Sandbox & Seed",
+  "blurb": "Full double-entry API, test webhooks and up to $25k in monthly live reconciled volume.",
+  "monthly": 0,
+  "annual": 0,
+  "unit": "per month",
+  "rateNote": "0% platform fee on first $25k/mo, then 0.45%",
+  "note": "Unlimited sandbox entries",
+  "features": [
+    "Up to $25,000/mo live posted volume included",
+    "Unlimited test-mode accounts & simulated FX",
+    "38 ISO currencies & minor-unit rounding rules",
+    "72-hour idempotency key store",
+    "Signed HMAC webhook delivery with 8 retries"
+  ],
+  "cta": "Start free sandbox",
+  "featured": false,
+  "contactSales": false,
+  "order": 1
+}

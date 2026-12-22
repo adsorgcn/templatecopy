@@ -1,0 +1,19 @@
+{
+  "id": "gift-hour-voucher",
+  "name": "Unhurried Hour Gift Voucher",
+  "sessions": 1,
+  "price": 140,
+  "savingsNote": "Covers any 60-minute initial visit or 45-minute baseline + credit",
+  "validity": "Never expires",
+  "summary": "A heavy cotton-linen printed envelope (or instant digital card) gifting someone an unhurried hour in our daylight rooms.",
+  "perks": [
+    "Redeemable for any 60-minute assessment or movement session",
+    "Collect a ribboned linen card at reception or send digitally",
+    "Recipient chooses their own practitioner and preferred day",
+    "No expiry date and transferable prior to booking"
+  ],
+  "ctaLabel": "Order gift voucher",
+  "featured": false,
+  "kind": "voucher",
+  "order": 3
+}

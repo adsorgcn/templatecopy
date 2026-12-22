@@ -1,0 +1,10 @@
+{
+  "name": "Tomas Halvorsen",
+  "role": "Design Systems Lead",
+  "studio": "Zurich",
+  "discipline": "Accessible Component Primitives",
+  "yearsActive": 9,
+  "geometry": "isometric",
+  "bio": "Builds keyboard-complete, zero-dependency interface primitives tested against screen readers and high-contrast modes before any visual polish is signed off.",
+  "order": 5
+}

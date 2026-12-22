@@ -1,0 +1,62 @@
+[
+  {
+    "id": "cmp-stages",
+    "group": "Program Access",
+    "feature": "Stage A (Main Hall) & Stage B (Foundry) talks",
+    "values": { "early-bird": true, "conference": true, "workshop": true, "team-pack": true }
+  },
+  {
+    "id": "cmp-exhibition",
+    "group": "Program Access",
+    "feature": "Instrument teardown benches & sponsor floor",
+    "values": { "early-bird": true, "conference": true, "workshop": true, "team-pack": true }
+  },
+  {
+    "id": "cmp-room-c",
+    "group": "Program Access",
+    "feature": "Room C hands-on workshops (capped at 30–36 seats)",
+    "values": { "early-bird": false, "conference": false, "workshop": "Up to 3 labs", "team-pack": "+$160 / seat" }
+  },
+  {
+    "id": "cmp-kits",
+    "group": "Program Access",
+    "feature": "Take-home CAN-bus board & detent specimen block",
+    "values": { "early-bird": false, "conference": false, "workshop": true, "team-pack": false }
+  },
+  {
+    "id": "cmp-reception",
+    "group": "Hospitality & Transit",
+    "feature": "Thursday evening speakers & instructors reception",
+    "values": { "early-bird": false, "conference": false, "workshop": true, "team-pack": false }
+  },
+  {
+    "id": "cmp-catering",
+    "group": "Hospitality & Transit",
+    "feature": "Hot lunch, espresso bar & afternoon bakery",
+    "values": { "early-bird": true, "conference": true, "workshop": true, "team-pack": true }
+  },
+  {
+    "id": "cmp-transit",
+    "group": "Hospitality & Transit",
+    "feature": "3-day Basel tram & bus transit pass",
+    "values": { "early-bird": true, "conference": true, "workshop": true, "team-pack": true }
+  },
+  {
+    "id": "cmp-handbook",
+    "group": "Archives & Billing",
+    "feature": "48-page sewn timetable manual & 1080p offline archive",
+    "values": { "early-bird": true, "conference": true, "workshop": true, "team-pack": true }
+  },
+  {
+    "id": "cmp-invoice",
+    "group": "Archives & Billing",
+    "feature": "VAT invoice & purchase-order billing",
+    "values": { "early-bird": "Card receipt", "conference": true, "workshop": true, "team-pack": "Consolidated PO" }
+  },
+  {
+    "id": "cmp-transfer",
+    "group": "Archives & Billing",
+    "feature": "Free colleague badge transfer until 72h prior",
+    "values": { "early-bird": true, "conference": true, "workshop": true, "team-pack": true }
+  }
+]

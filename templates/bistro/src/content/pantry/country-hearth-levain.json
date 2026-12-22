@@ -1,0 +1,15 @@
+{
+  "name": "Country Hearth Levain",
+  "category": "Morning Loaves",
+  "weight": "850g boule",
+  "price": 11,
+  "schedule": "Thu–Sun · Warm from the deck at 08:00",
+  "summary": "Forty-hour naturally leavened sourdough milled from whole Red Fife berries and high-extraction white flour, baked directly on the wood-oven hearth.",
+  "ingredients": "Stone-milled organic Red Fife wheat, white bread flour, filtered water, bay sea salt, house sourdough culture.",
+  "allergens": "Gluten (wheat)",
+  "storage": "Keeps four days cut-side down on a wooden board; freezes cleanly sliced.",
+  "woodcut": "country-loaf",
+  "paymentKey": "levainLoaf",
+  "featured": true,
+  "order": 1
+}

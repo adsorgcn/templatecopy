@@ -1,0 +1,166 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PipelineSvg from '../../components/PipelineSvg.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate, readMinutes, initials } from '../../lib/util';
+import { breadcrumbs, article } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+    (a, b) => +b.data.date - +a.data.date,
+  );
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newer: posts[idx - 1] ?? null,
+      older: posts[idx + 1] ?? null,
+    },
+  }));
+};
+
+const { post, newer, older } = Astro.props;
+const author = await getEntry(post.data.author);
+const { Content, headings } = await render(post);
+const minutes = readMinutes(post.body);
+const path = `/blog/${post.id}/`;
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated}
+  schema={[
+    article({
+      type: 'BlogPosting',
+      title: post.data.title,
+      description: post.data.description,
+      path,
+      date: post.data.date,
+      updated: post.data.updated,
+      author: author.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Notes', href: '/blog/' },
+      { label: post.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    index={post.data.readout}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Notes', href: '/blog/' },
+      { label: 'Article' },
+    ]}
+    title={post.data.title}
+    lead={post.data.description}
+    narrow
+  >
+    <div class="mt-6 flex flex-wrap items-center gap-3 font-mono text-xs text-slate">
+      <span class="inline-flex items-center gap-2 text-bone">
+        <span class="inline-flex size-6 items-center justify-center rounded border border-wire bg-cap text-[0.6875rem] text-mint">
+          {initials(author.data.name)}
+        </span>
+        <span>{author.data.name}</span>
+      </span>
+      <span aria-hidden="true">·</span>
+      <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{minutes} min read</span>
+      {post.data.tags.map((t) => <span class="badge">{t}</span>)}
+    </div>
+  </PageHead>
+
+  <article class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left: Essay Body + Optional AdSlot -->
+      <div class="min-w-0 lg:col-span-8">
+        <PipelineSvg variant={post.data.diagram} class="mb-8 max-w-xl" />
+
+        <div class="prose-anvil">
+          <Content />
+        </div>
+
+        <AdSlot name="article" />
+
+        <!-- Maintainer Bio Card -->
+        <div class="chassis-card mt-12 flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
+          <div class="inline-flex size-12 shrink-0 items-center justify-center rounded border border-mint/40 bg-cap font-mono text-sm font-semibold text-mint">
+            {initials(author.data.name)}
+          </div>
+          <div>
+            <p class="font-display text-base font-semibold text-bone">
+              {author.data.name}{' '}
+              <span class="ml-1 font-mono text-xs font-normal text-slate">{author.data.role}</span>
+            </p>
+            <p class="mt-1 text-sm text-alloy">{author.data.bio}</p>
+          </div>
+        </div>
+
+        <!-- Next / Previous Notes -->
+        <nav aria-label="More engineering notes" class="mt-8 grid gap-4 sm:grid-cols-2">
+          {
+            newer ? (
+              <a href={`/blog/${newer.id}/`} class="chassis-card block p-5 hover:border-mint/50">
+                <span class="readout text-slate">← Newer note</span>
+                <span class="display-heading mt-1 block text-base text-bone">{newer.data.title}</span>
+              </a>
+            ) : (
+              <div />
+            )
+          }
+          {
+            older && (
+              <a href={`/blog/${older.id}/`} class="chassis-card block p-5 sm:text-right hover:border-mint/50">
+                <span class="readout text-slate">Older note →</span>
+                <span class="display-heading mt-1 block text-base text-bone">{older.data.title}</span>
+              </a>
+            )
+          }
+        </nav>
+      </div>
+
+      <!-- Right: Sticky Outline -->
+      <aside class="lg:col-span-4" aria-label="Article outline">
+        <div class="chassis-card p-5 lg:sticky lg:top-24">
+          <p class="readout text-mint">ON THIS PAGE</p>
+          {
+            toc.length > 0 && (
+              <ol class="mt-3.5 space-y-2 border-l border-wire">
+                {toc.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      class="-ml-px block border-l border-transparent pl-3.5 text-sm text-alloy transition-colors hover:border-mint hover:text-bone"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )
+          }
+          <div class="mt-6 border-t border-wire pt-4">
+            <p class="readout text-slate">TRY IT LOCALLY</p>
+            <p class="mt-1.5 text-xs text-alloy">
+              Benchmark these exact algorithms on your own HTML output with the MIT Core binary.
+            </p>
+            <a href="/quickstart/" class="btn btn-cap mt-3 w-full text-xs">
+              5-minute quickstart →
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <CtaBand snippetId={`blog-cta-${post.id}`} />
+</Base>

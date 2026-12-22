@@ -1,0 +1,153 @@
+---
+/**
+ * Engraved line-drawn geometric vinyl & tape sleeve SVG plates:
+ * oscilloscope | tonearm | ribbon-mic | patchbay | tape-reel | shortwave
+ * Zero stock photos, zero external assets.
+ */
+import type { sleeves } from '../content.config';
+
+interface Props {
+  kind: (typeof sleeves)[number];
+  code?: string;
+  class?: string;
+}
+
+const { kind, code = '', class: cls = '' } = Astro.props;
+---
+
+<div
+  class:list={[
+    'relative aspect-square overflow-hidden rounded-xl border border-wire bg-booth select-none',
+    cls,
+  ]}
+  aria-hidden="true"
+>
+  <svg viewBox="0 0 160 160" class="h-full w-full" fill="none">
+    <!-- Calibration corner hairlines -->
+    <rect x="8" y="8" width="144" height="144" rx="8" stroke="#28303D" stroke-width="1" />
+    <path d="M16 24V16h8M136 16h8v8M16 136v8h8M136 144h8v-8" stroke="#98A1B0" stroke-opacity="0.45" stroke-width="1" />
+
+    {
+      kind === 'tonearm' && (
+        <g>
+          <circle cx="72" cy="86" r="46" stroke="#28303D" stroke-width="1.2" />
+          <circle cx="72" cy="86" r="36" stroke="#98A1B0" stroke-opacity="0.4" stroke-dasharray="3 3" />
+          <circle cx="72" cy="86" r="24" stroke="#28303D" stroke-width="1.2" />
+          <circle cx="72" cy="86" r="11" stroke="#FF6B4A" stroke-width="1.5" />
+          <circle cx="72" cy="86" r="2.5" fill="#F2EFE8" />
+          <!-- Tonearm pivot & headshell -->
+          <circle cx="128" cy="36" r="9" stroke="#F2EFE8" stroke-width="1.4" />
+          <circle cx="128" cy="36" r="3" fill="#FF6B4A" />
+          <path d="M128 36 L112 96 L94 106" stroke="#F2EFE8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="87" y="102" width="10" height="6" rx="1" transform="rotate(-26 87 102)" fill="#FF6B4A" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'oscilloscope' && (
+        <g>
+          <rect x="24" y="32" width="112" height="96" rx="10" stroke="#28303D" stroke-width="1.4" />
+          <line x1="24" y1="80" x2="136" y2="80" stroke="#28303D" stroke-dasharray="2 4" />
+          <line x1="80" y1="32" x2="80" y2="128" stroke="#28303D" stroke-dasharray="2 4" />
+          <path
+            d="M28 80 C40 80, 44 44, 54 44 C64 44, 68 116, 80 116 C92 116, 96 48, 106 48 C116 48, 120 80, 132 80"
+            stroke="#FF6B4A"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path
+            d="M28 80 C42 80, 48 60, 60 60 C72 60, 86 100, 98 100 C110 100, 118 80, 132 80"
+            stroke="#F2EFE8"
+            stroke-opacity="0.55"
+            stroke-width="1.2"
+            stroke-linecap="round"
+          />
+          <circle cx="54" cy="44" r="2.5" fill="#F2EFE8" />
+          <circle cx="106" cy="48" r="2.5" fill="#FF6B4A" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'ribbon-mic' && (
+        <g>
+          <rect x="60" y="28" width="40" height="76" rx="20" stroke="#F2EFE8" stroke-width="1.5" />
+          <line x1="64" y1="46" x2="96" y2="46" stroke="#28303D" stroke-width="1.2" />
+          <line x1="62" y1="56" x2="98" y2="56" stroke="#28303D" stroke-width="1.2" />
+          <line x1="62" y1="66" x2="98" y2="66" stroke="#28303D" stroke-width="1.2" />
+          <line x1="64" y1="76" x2="96" y2="76" stroke="#28303D" stroke-width="1.2" />
+          <!-- Corrugated ribbon element inside -->
+          <path d="M80 38 l-4 5 8 6 -8 6 8 6 -8 6 8 6 -4 5" stroke="#FF6B4A" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Yoke mount -->
+          <path d="M48 68 A32 32 0 0 0 112 68" stroke="#98A1B0" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="80" y1="100" x2="80" y2="134" stroke="#F2EFE8" stroke-width="1.8" stroke-linecap="round" />
+          <line x1="62" y1="134" x2="98" y2="134" stroke="#98A1B0" stroke-width="1.6" stroke-linecap="round" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'patchbay' && (
+        <g>
+          {[46, 80, 114].map((x) =>
+            [48, 80, 112].map((y) => (
+              <g>
+                <circle cx={x} cy={y} r="9" stroke="#28303D" stroke-width="1.4" />
+                <circle cx={x} cy={y} r="3.5" stroke="#98A1B0" stroke-opacity="0.6" stroke-width="1.1" />
+              </g>
+            )),
+          )}
+          <!-- Patch cables -->
+          <path d="M46 48 C46 92, 114 36, 114 80" stroke="#FF6B4A" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M80 48 C80 76, 46 86, 46 112" stroke="#F2EFE8" stroke-width="1.7" stroke-linecap="round" />
+          <circle cx="46" cy="48" r="4" fill="#FF6B4A" />
+          <circle cx="114" cy="80" r="4" fill="#FF6B4A" />
+          <circle cx="80" cy="48" r="3.5" fill="#F2EFE8" />
+          <circle cx="46" cy="112" r="3.5" fill="#F2EFE8" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'tape-reel' && (
+        <g>
+          <circle cx="54" cy="74" r="28" stroke="#F2EFE8" stroke-width="1.4" />
+          <circle cx="54" cy="74" r="9" stroke="#FF6B4A" stroke-width="1.5" />
+          <circle cx="106" cy="74" r="28" stroke="#F2EFE8" stroke-width="1.4" />
+          <circle cx="106" cy="74" r="9" stroke="#FF6B4A" stroke-width="1.5" />
+          <!-- Reel flanges -->
+          <line x1="54" y1="48" x2="54" y2="62" stroke="#98A1B0" stroke-width="1.2" />
+          <line x1="33" y1="88" x2="45" y2="80" stroke="#98A1B0" stroke-width="1.2" />
+          <line x1="75" y1="88" x2="63" y2="80" stroke="#98A1B0" stroke-width="1.2" />
+          <line x1="106" y1="48" x2="106" y2="62" stroke="#98A1B0" stroke-width="1.2" />
+          <line x1="85" y1="88" x2="97" y2="80" stroke="#98A1B0" stroke-width="1.2" />
+          <line x1="127" y1="88" x2="115" y2="80" stroke="#98A1B0" stroke-width="1.2" />
+          <!-- Tape path across headstack -->
+          <path d="M36 96 L64 122 L96 122 L124 96" stroke="#FF6B4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="73" y="114" width="14" height="10" rx="2" fill="#14181F" stroke="#F2EFE8" stroke-width="1.2" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'shortwave' && (
+        <g>
+          <circle cx="80" cy="116" r="4" fill="#FF6B4A" />
+          <line x1="80" y1="116" x2="80" y2="136" stroke="#F2EFE8" stroke-width="1.6" />
+          <path d="M58 98 A30 30 0 0 1 102 98" stroke="#FF6B4A" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M44 82 A48 48 0 0 1 116 82" stroke="#F2EFE8" stroke-opacity="0.85" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M30 66 A66 66 0 0 1 130 66" stroke="#98A1B0" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="3 4" stroke-linecap="round" />
+          <line x1="28" y1="136" x2="132" y2="136" stroke="#28303D" stroke-width="1.4" />
+        </g>
+      )
+    }
+  </svg>
+  {
+    code && (
+      <span class="readout absolute right-2.5 bottom-2 rounded bg-deck/90 px-1.5 py-0.5 text-[0.65rem] text-cue border border-wire">
+        {code}
+      </span>
+    )
+  }
+</div>

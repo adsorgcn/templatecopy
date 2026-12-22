@@ -1,0 +1,331 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LeaderboardWorkbench from '../components/LeaderboardWorkbench.astro';
+import ReportFigure from '../components/ReportFigure.astro';
+import { site } from '../site.config';
+import { DEFAULT_WEIGHTS, computeCompositeScore, computeParetoFrontier } from '../lib/scoring';
+import { linkAttrs, resolveContenderOutbound, shortDate, readMinutes } from '../lib/util';
+import { organization, website, datasetSchema, leaderboardList } from '../lib/schema';
+
+const [contenders, reports] = await Promise.all([
+  getCollection('contenders'),
+  getCollection('reports', (r) => !r.data.draft),
+]);
+
+const sortedReports = [...reports].sort((a, b) => +b.data.date - +a.data.date);
+
+const scored = contenders
+  .map((c) => ({
+    entry: c,
+    score: computeCompositeScore(
+      {
+        slug: c.id,
+        speedScore: c.data.speedScore,
+        costScore: c.data.costScore,
+        reliabilityScore: c.data.reliabilityScore,
+        opennessScore: c.data.opennessScore,
+        costPerMillion: c.data.costPerMillion,
+        p99Ms: c.data.p99Ms,
+      },
+      DEFAULT_WEIGHTS,
+    ),
+  }))
+  .sort((a, b) => b.score - a.score || a.entry.data.p99Ms - b.entry.data.p99Ms);
+
+const paretoCount = computeParetoFrontier(
+  contenders.map((c) => ({
+    slug: c.id,
+    speedScore: c.data.speedScore,
+    costScore: c.data.costScore,
+    reliabilityScore: c.data.reliabilityScore,
+    opennessScore: c.data.opennessScore,
+    costPerMillion: c.data.costPerMillion,
+    p99Ms: c.data.p99Ms,
+  })),
+).length;
+
+const awardOrder = ['Best Overall', 'Best Value', 'Fastest Cold Start', 'Best Self-Hosted'];
+const categoryWinners = awardOrder
+  .map((badge) => scored.find((s) => s.entry.data.awardBadge === badge))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+const homeSchema = [
+  organization(),
+  website(),
+  datasetSchema({
+    name: `${site.name} Cloud Store & Inference Runtime Telemetry (${site.harness.cycle})`,
+    description: site.description,
+    path: '/',
+    contenderCount: contenders.length,
+  }),
+  leaderboardList(
+    scored.map((s, idx) => ({
+      name: s.entry.data.name,
+      slug: s.entry.id,
+      position: idx + 1,
+      summary: s.entry.data.summary,
+    })),
+  ),
+];
+
+const harnessSteps = [
+  {
+    step: '01',
+    title: 'Bare-Metal Isolation',
+    spec: '64-Core x86_64 · 256 GiB ECC',
+    body: 'Dedicated non-virtualized nodes with CPU frequency governor pinned and NUMA-local Gen5 NVMe queues.',
+  },
+  {
+    step: '02',
+    title: '50-Run Cold & Warm Sweep',
+    spec: '16T → 64T → 256T → 1,024T',
+    body: 'Each point executes 50 independent sweeps across steady-state quorum traffic and cold-hibernation bursts.',
+  },
+  {
+    step: '03',
+    title: 'Bootstrap 95% Intervals',
+    spec: '10,000 Resamples · ±ms CI',
+    body: 'Every median and p99 bar reports its 95% confidence whisker so noise is never mistaken for architectural edge.',
+  },
+  {
+    step: '04',
+    title: 'Invoice vs. Wire Audit',
+    spec: 'Settled Bill / Verified Ops',
+    body: 'We audit post-run billing statements against client-side wire bytes to surface egress and compaction multipliers.',
+  },
+];
+---
+
+<Base schema={homeSchema}>
+  <!-- Metrology Hero & Interactive Calibration Workbench -->
+  <section class="pt-8 pb-14 sm:pt-11">
+    <div class="shell">
+      <div class="mb-7 grid items-end gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-frontier">{site.harness.cycle} Verified</span>
+            <span class="badge badge-neutral">Harness {site.harness.version}</span>
+            <span class="badge badge-probe">{paretoCount} Pareto-Optimal Platforms</span>
+          </div>
+          <h1 class="mt-3 text-display-l font-extrabold tracking-tight text-carbon">
+            {site.tagline}.
+          </h1>
+          <p class="mt-3 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">
+            Drag the four priority weights below to recompute every platform’s composite score on the spot, trace the non-dominated <strong class="font-semibold text-carbon">Cost-vs-Latency Pareto Frontier</strong>, or check <strong class="font-semibold text-carbon">Diff</strong> on any 2–3 contenders.
+          </p>
+        </div>
+
+        <div class="sheet grid grid-cols-3 divide-x divide-grid p-3.5 text-center lg:col-span-4">
+          <div class="px-2">
+            <p class="stamp text-[0.65rem] text-slate">Contenders</p>
+            <p class="telemetry mt-1 text-xl font-bold text-carbon">{contenders.length}</p>
+            <p class="telemetry text-[0.68rem] text-frontier">14 dims each</p>
+          </div>
+          <div class="px-2">
+            <p class="stamp text-[0.65rem] text-slate">Runs / Point</p>
+            <p class="telemetry mt-1 text-xl font-bold text-carbon">{site.harness.runsPerPoint}</p>
+            <p class="telemetry text-[0.68rem] text-probe">{site.harness.confidenceLevel}</p>
+          </div>
+          <div class="px-2">
+            <p class="stamp text-[0.65rem] text-slate">Best p99</p>
+            <p class="telemetry mt-1 text-xl font-bold text-carbon">2.4ms</p>
+            <p class="telemetry text-[0.68rem] text-slate">±0.1ms CI</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playable Signature Interaction Workbench -->
+      <LeaderboardWorkbench contenders={contenders} mode="hero" />
+    </div>
+  </section>
+
+  <!-- Category Winners Strip -->
+  <section class="border-y border-grid bg-tray/75 py-16">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="stamp text-frontier">Calibration Award Sheet · {site.harness.cycle}</p>
+          <h2 class="mt-1 text-display-m font-bold text-carbon">Verified Category Winners</h2>
+        </div>
+        <a href="/compare/" class="btn btn-outline text-xs">
+          Compare Any 2–3 Platforms →
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          categoryWinners.map(({ entry, score }) => {
+            const c = entry.data;
+            const out = resolveContenderOutbound(c);
+            return (
+              <article class="sheet flex flex-col justify-between p-5">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="badge badge-frontier">{c.awardBadge}</span>
+                    <span class="telemetry text-xs font-semibold text-slate">{c.license}</span>
+                  </div>
+
+                  <h3 class="mt-3 text-xl font-bold text-carbon">
+                    <a href={`/reviews/${entry.id}/`} class="hover:text-probe hover:underline">
+                      {c.name}
+                    </a>
+                  </h3>
+                  <p class="mt-1.5 text-xs leading-relaxed text-slate">{c.tagline}</p>
+
+                  <dl class="tray telemetry mt-4 grid grid-cols-3 gap-2 p-2.5 text-center text-xs">
+                    <div>
+                      <dt class="text-[0.65rem] text-slate">SCORE</dt>
+                      <dd class="mt-0.5 font-bold text-frontier">{score.toFixed(1)}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-[0.65rem] text-slate">p99 TAIL</dt>
+                      <dd class="mt-0.5 font-bold text-carbon">{c.p99Ms}ms</dd>
+                    </div>
+                    <div>
+                      <dt class="text-[0.65rem] text-slate">$/1M OPS</dt>
+                      <dd class="mt-0.5 font-bold text-carbon">${c.costPerMillion.toFixed(2)}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="mt-5 space-y-2 border-t border-grid pt-3.5">
+                  <div class="grid grid-cols-2 gap-2">
+                    <a href={`/reviews/${entry.id}/`} class="btn btn-outline py-1.5 text-xs">
+                      Lab Review
+                    </a>
+                    <a
+                      href={out.href}
+                      {...linkAttrs(out.href, out.sponsored)}
+                      class="btn btn-frontier py-1.5 text-xs"
+                    >
+                      Visit ↗
+                    </a>
+                  </div>
+                  <p class="telemetry text-center text-[0.65rem] text-slate">
+                    {out.sponsored ? 'Sponsored referral · score unaffected' : 'Direct project link · no referral'}
+                  </p>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Reproducible Test Harness Methodology Section -->
+  <section class="py-16">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="stamp text-probe">Reproducible Metrology Protocol</p>
+          <h2 class="mt-1 text-display-m font-bold text-carbon">
+            Same bare-metal harness. Zero vendor-supplied numbers.
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate sm:text-base">
+            We never republish press-release benchmarks. Every platform is provisioned from scratch, stressed from 16 to 1,024 threads, and audited against settled billing statements.
+          </p>
+        </div>
+        <a href="/methodology/" class="btn btn-carbon text-xs">
+          Inspect Full Methodology &amp; Firewall →
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          harnessSteps.map((s) => (
+            <div class="sheet p-5">
+              <div class="flex items-center justify-between">
+                <span class="telemetry text-xs font-bold text-frontier">STAGE {s.step}</span>
+                <span class="badge badge-neutral">{s.spec}</span>
+              </div>
+              <h3 class="mt-3 text-base font-bold text-carbon">{s.title}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate">{s.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Deep-Dive Lab Reports -->
+  <section class="border-t border-grid bg-tray/60 py-16">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="stamp text-frontier">Empirical Dispatches</p>
+          <h2 class="mt-1 text-display-m font-bold text-carbon">Latest Lab Reports</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/reports/rss.xml" class="btn btn-outline text-xs">
+            RSS Feed
+          </a>
+          <a href="/reports/" class="btn btn-outline text-xs">
+            All Dispatches →
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {
+          sortedReports.map((rep) => (
+            <article class="sheet flex flex-col justify-between p-5">
+              <div>
+                <ReportFigure kind={rep.data.figure} />
+                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate">
+                  <time datetime={rep.data.date.toISOString()} class="telemetry font-medium text-carbon">
+                    {shortDate(rep.data.date)}
+                  </time>
+                  <span>·</span>
+                  <span class="telemetry">{readMinutes(rep.body)} min read</span>
+                  {rep.data.tags.slice(0, 2).map((t) => (
+                    <span class="badge badge-neutral">{t}</span>
+                  ))}
+                </div>
+                <h3 class="mt-2.5 text-xl font-bold text-carbon">
+                  <a href={`/reports/${rep.id}/`} class="hover:text-probe hover:underline">
+                    {rep.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate">{rep.data.description}</p>
+              </div>
+
+              <div class="tray mt-4 p-3 text-xs">
+                <span class="stamp text-frontier">Key Finding: </span>
+                <span class="text-carbon">{rep.data.keyFinding}</span>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Dataset Pro & Sponsored Re-Test Queue CTA -->
+  <section class="py-16">
+    <div class="shell">
+      <div class="sheet border-2 border-carbon bg-surface p-6 sm:p-10">
+        <div class="grid items-center gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <span class="badge badge-frontier">Raw Telemetry &amp; Audit Queue</span>
+            <h2 class="mt-3 text-display-s font-bold text-carbon">
+              Need the raw 50-run Parquet distributions or a verified bare-metal re-test?
+            </h2>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
+              Engineering teams subscribe to <strong class="text-carbon">Raw Dataset Pro</strong> for weekly microsecond histograms and billing audits. Platform vendors can book expedited bare-metal version verification under our strict non-interference scoring firewall.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+            <a href="/advertise/" class="btn btn-frontier">
+              Dataset Pro &amp; Audit Slots →
+            </a>
+            <a href="/leaderboard/" class="btn btn-outline">
+              Export Free CSV
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

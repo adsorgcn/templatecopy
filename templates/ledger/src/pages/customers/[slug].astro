@@ -1,0 +1,123 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Engraving from '../../components/Engraving.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const stories = await getCollection('customers');
+  return stories.map((story) => ({ params: { slug: story.id }, props: { story } }));
+};
+
+const { story } = Astro.props;
+const { Content } = await render(story);
+const path = `/customers/${story.id}/`;
+---
+
+<Base
+  title={`${story.data.company} Customer Story`}
+  description={story.data.summary}
+  type="article"
+  published={story.data.date}
+  schema={[
+    article({
+      type: 'Article',
+      title: story.data.headline,
+      description: story.data.summary,
+      path,
+      date: story.data.date,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Customers', href: '/customers/' },
+      { label: story.data.company, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Customers', href: '/customers/' },
+      { label: story.data.company },
+    ]}
+    folio={`AUDIT CASE // ${story.data.company.toUpperCase()}`}
+    folioLabel={story.data.industry}
+    title={story.data.headline}
+    lead={story.data.summary}
+  >
+    <div class="mt-8 grid gap-4 sm:grid-cols-3">
+      {
+        story.data.stats.map((st) => (
+          <div class="folio">
+            <div class="sheet p-5">
+              <p class="headline tabular text-3xl text-banknote">{st.value}</p>
+              <p class="mt-1 text-xs text-slate">{st.label}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <aside class="lg:col-span-4">
+        <div class="folio lg:sticky lg:top-24">
+          <div class="sheet p-6">
+            <Engraving variant={story.data.cover} seedKey={`cust-detail-${story.id}`} aspect="card" class="mb-5" />
+            <dl class="divide-y divide-ruling/80 text-sm">
+              <div class="flex justify-between py-2.5">
+                <dt class="text-slate">Organization</dt>
+                <dd class="font-medium text-ink">{story.data.company}</dd>
+              </div>
+              <div class="flex justify-between py-2.5">
+                <dt class="text-slate">Industry</dt>
+                <dd class="font-medium text-ink">{story.data.industry}</dd>
+              </div>
+              <div class="flex justify-between py-2.5">
+                <dt class="text-slate">Team size</dt>
+                <dd class="font-medium text-ink">{story.data.size}</dd>
+              </div>
+              <div class="flex justify-between py-2.5">
+                <dt class="text-slate">Region</dt>
+                <dd class="font-medium text-ink">{story.data.region}</dd>
+              </div>
+              <div class="flex justify-between py-2.5">
+                <dt class="text-slate">Published</dt>
+                <dd class="font-mono text-xs text-ink">
+                  <time datetime={isoDate(story.data.date)}>{shortDate(story.data.date)}</time>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </aside>
+
+      <div class="min-w-0 lg:col-span-7 lg:col-start-6">
+        <div class="folio mb-10">
+          <figure class="sheet p-6 sm:p-8">
+            <blockquote class="headline text-2xl italic leading-snug text-ink">
+              “{story.data.quote.text}”
+            </blockquote>
+            <figcaption class="mt-4 font-mono text-xs text-slate">
+              — <strong class="text-ink">{story.data.quote.name}</strong>, {story.data.quote.role}
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="prose-ledger">
+          <Content />
+        </div>
+
+        <div class="mt-12 border-t border-ruling pt-6">
+          <a href="/customers/" class="link text-sm font-medium">← All customer stories</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

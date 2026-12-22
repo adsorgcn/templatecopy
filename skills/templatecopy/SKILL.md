@@ -1,7 +1,7 @@
 ---
 name: templatecopy
-description: "建站：用户说「建站」「建站：<要什么站>」「做个网站」，或说 build a site、make me a website 时加载。从六套原创 Astro 模板里按一句话挑一套（radar AI 工具导航目录、lumen AI SaaS 官网、quill 博客杂志 Newsletter、cohort 网课训练营、manual 产品文档、shelf 卖实物独立站），说清选哪套和理由，用户点头才取模板，照那套的 AGENTS.md 改成用户的站、自检、本机预览；用户说上线并自己设好 Cloudflare 令牌后才部署。Build a site from six original Astro templates (AI tools directory, AI SaaS site, blog and newsletter, online courses, product docs, storefront): pick one from the user's one line, copy it only after they agree, edit, check and preview it locally, and deploy to their own Cloudflare when they say go."
-whenToUse: "用户说建站、建站：<要什么站>、做个网站、搭个站、要个网站模板，或说 build a site、make me a website、I need a site template 时；要的是导航站、SaaS 官网、博客、Newsletter、杂志、网课、文档站、卖货独立站之一时。"
+description: "建站：用户说「建站」「建站：<要什么站>」「做个网站」，或说 build a site、make me a website 时加载。从十八套原创 Astro 模板里按一句话挑一套（导航目录、深浅色 SaaS 与金融 API、博客周刊杂志、网课训练营、产品文档、实物电商、工作室机构接单、垂直招聘榜单、诊所门店预约、大会活动售票、App 软件下载、酒店民宿直订、餐厅咖啡酒馆、房产空间租售、播客电台、测评比价排行榜、开源 CLI 与软件授权），说清选哪套和理由，用户点头才取模板，照那套的 AGENTS.md 改成用户的站、自检、本机预览；用户说上线并自己设好 Cloudflare 令牌后才部署。Build a site from eighteen original Astro templates: pick one from the user's one line, copy it only after they agree, edit, check and preview it locally, and deploy to their own Cloudflare when they say go."
+whenToUse: "用户说建站、建站：<要什么站>、做个网站、搭个站、要个网站模板，或说 build a site、make me a website、I need a site template 时；涵盖导航、SaaS、博客、网课、文档、电商、工作室、招聘、诊所门店、活动峰会、App 下载、酒店民宿、餐饮、房产、播客、测评比价、开源工具等站型。"
 license: MIT
 metadata:
   author: Eastsoft Inc.
@@ -12,13 +12,13 @@ metadata:
 
 # templatecopy · 建站
 
-用户说「建站」或 build a site 时，你照工程书 TEMPLATECOPY 做：从六套原创 Astro 模板里挑一套、用户点头、取下来、照那套自己的 AGENTS.md 改成用户的站、本机预览、用户说上线后部署到他自己的 Cloudflare。挑法、点头、取模板、部署、出错怎么办都在书里，这里不复述；书里的规矩高于这里的话。
+用户说「建站」或 build a site 时，你照工程书 TEMPLATECOPY 做：从十八套原创 Astro 模板里挑一套、用户点头、取下来、照那套自己的 AGENTS.md 改成用户的站、本机预览、用户说上线后部署到他自己的 Cloudflare。挑法、点头、取模板、部署、出错怎么办都在书里，这里不复述；书里的规矩高于这里的话。
 
 ## 书在哪
 
 按顺序找，找到第一处就从那里读：
 
-1. 在 DeepSeek Harness 里（装了插件 tplcopy）：调用工具 `templatecopy_book`，先 `part=toc` 看目录，再按目录一段一段取：`head` → 各模块（`FLOW`，取不到模板时 `GET`）→ `tail`。一段分了多页就按提示接着取 `段名#2`。目录最后几行列出六套模板和随插件带的本机命令 `node "<包目录>/bin/templatecopy.mjs" <模板名> <目录>`，取模板用它，不联网。
+1. 在 DeepSeek Harness 里（装了插件 tplcopy）：调用工具 `templatecopy_book`，先 `part=toc` 看目录，再按目录一段一段取：`head` → 各模块（`FLOW`，取不到模板时 `GET`）→ `tail`。一段分了多页就按提示接着取 `段名#2`。目录最后几行列出十八套模板和随插件带的本机命令 `node "<包目录>/bin/templatecopy.mjs" <模板名> <目录>`，取模板用它，不联网。
 2. 本文件往上两级目录里的 `books/BOOK.md`，读全文（在 templatecopy 仓库或别的插件目录里时就在那里）。
 3. 运行 `npx tplcopy book`，它把整本书打印出来。
 4. 读 https://github.com/adsorgcn/templatecopy/blob/main/books/BOOK.md 。

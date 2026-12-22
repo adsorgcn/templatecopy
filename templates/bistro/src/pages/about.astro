@@ -1,0 +1,170 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Woodcut from '../components/Woodcut.astro';
+import { site } from '../site.config';
+import { initials } from '../lib/util';
+import { breadcrumbs, restaurant, webPage } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const producers = (await getCollection('producers'))
+  .map((p) => p.data)
+  .sort((a, b) => a.position - b.position);
+---
+
+<Base
+  title="Our Hearth, Team & Growers"
+  description={`Meet the cooks, morning bakers, sommelier and six regional farms and dayboat fisheries behind ${site.name}.`}
+  schema={[
+    webPage('AboutPage', `About ${site.name}`, '/about/'),
+    restaurant(),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'About', href: '/about/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    eyebrow={`Founded ${site.company.founded} · ${site.company.seats} Seats · Stone Mill & Refractory Brick Oven`}
+    title="One Fire, Two Shifts"
+    lead="We built Ember & Salt around a single refractory masonry dome so nothing goes to waste: evening hardwood flames roast dinner, cooling overnight coals smoke fruit for our zero-proof crocks, and morning radiant stone bakes neighbourhood bread."
+    woodcut="cheese-wheel"
+  />
+
+  {/* HOUSE STORY & CRAFT NUMBERS */}
+  <section class="section-y border-b border-rule">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div class="prose-press lg:col-span-7">
+        <h2>Why we cook without gas burners</h2>
+        <p>
+          Before opening on Kilnstone Alley in {site.company.founded}, our kitchen and cellar crew spent years in large dining rooms where menus stayed frozen for three months regardless of whether the boats landed early or rain delayed the chicory harvest. We wanted a thirty-six-seat room small enough to rewrite the evening sheet at three-thirty every afternoon.
+        </p>
+        <p>
+          Everything in the kitchen passes across two pieces of stone: a granite-burr grain mill in the back prep room that grinds whole Red Fife and spelt berries before dawn, and a three-ton refractory brick hearth fed exclusively with seasoned white oak and orchard fruitwood prunings.
+        </p>
+        <blockquote>
+          Thirty-six chairs is large enough for a lively room at eight o’clock, and small enough that one fisherman’s crate of rope mussels feeds the whole evening.
+        </blockquote>
+      </div>
+
+      <div class="guest-check rounded-xs lg:col-span-5">
+        <div class="guest-check-perf" aria-hidden="true"></div>
+        <div class="p-6 sm:p-7">
+          <p class="readout text-claret">House Specifications</p>
+          <h2 class="headline mt-1 text-2xl text-iron">By the Numbers</h2>
+
+          <dl class="mt-5 grid grid-cols-2 gap-5 border-t border-rule pt-5">
+            <div>
+              <dt class="readout text-umber">Main Room</dt>
+              <dd class="headline mt-1 text-3xl text-iron">{site.company.seats} seats</dd>
+              <dd class="text-xs text-umber">Plus 8 walk-in bar stools</dd>
+            </div>
+            <div>
+              <dt class="readout text-umber">Cellar Vault</dt>
+              <dd class="headline mt-1 text-3xl text-iron">{site.company.privateRoomSeats} seats</dd>
+              <dd class="text-xs text-umber">Single white-oak board</dd>
+            </div>
+            <div>
+              <dt class="readout text-umber">Hearth Deck</dt>
+              <dd class="headline mt-1 text-3xl text-claret">380 °C</dd>
+              <dd class="text-xs text-umber">Drifts to 255 °C for bread</dd>
+            </div>
+            <div>
+              <dt class="readout text-umber">Sourcing Radius</dt>
+              <dd class="headline mt-1 text-3xl text-herb">52 miles</dd>
+              <dd class="text-xs text-umber">Grain, dairy, fish &amp; wood</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* KITCHEN, MILL, CELLAR & DINING ROOM TEAM */}
+  <section class="section-y border-b border-rule bg-crumb/45">
+    <div class="shell">
+      <div class="mb-10 max-w-[58ch]">
+        <p class="readout text-claret">People Behind the Service</p>
+        <h2 class="headline mt-2 text-display-m text-iron">Kitchen, Mill &amp; Cellar Leads</h2>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          team.map((member) => (
+            <article class="menu-sheet flex flex-col justify-between p-6">
+              <div>
+                <div class="flex items-center justify-between gap-3">
+                  <span
+                    class="flex size-11 items-center justify-center rounded-full border border-claret bg-crumb font-mono text-sm font-bold text-claret"
+                    aria-hidden="true"
+                  >
+                    {initials(member.data.name)}
+                  </span>
+                  <span class="readout text-herb">{member.data.station}</span>
+                </div>
+                <h3 class="headline mt-4 text-2xl text-iron">{member.data.name}</h3>
+                <p class="course-head text-base text-claret">{member.data.role}</p>
+                <p class="mt-3 text-sm leading-relaxed text-umber">{member.data.bio}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* FARM, MILL & FISHERY SOURCING LEDGER (Accessible Semantic Table) */}
+  <section class="section-y">
+    <div class="shell">
+      <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-[60ch]">
+          <p class="readout text-herb">Direct Grower &amp; Dayboat Ledger</p>
+          <h2 class="headline mt-2 text-display-m text-iron">Who Feeds Our Hearth</h2>
+          <p class="mt-3 text-base text-umber">
+            We buy whole harvests, whole grain sacks and direct dayboat landings rather than anonymous wholesale cartons.
+          </p>
+        </div>
+        <Woodcut name="country-loaf" size={72} />
+      </div>
+
+      <div
+        class="menu-sheet overflow-x-auto p-4 sm:p-6"
+        role="region"
+        aria-label="Regional farms, mills and fisheries ledger"
+        tabindex="0"
+      >
+        <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
+          <caption class="sr-only">
+            Regional farms, grain mills, orchards and fisheries supplying {site.name}
+          </caption>
+          <thead>
+            <tr class="border-b-2 border-rule text-umber">
+              <th scope="col" class="readout py-3 pr-4">Farm / Fishery</th>
+              <th scope="col" class="readout px-4 py-3">Stewards</th>
+              <th scope="col" class="readout px-4 py-3">Distance</th>
+              <th scope="col" class="readout px-4 py-3">What They Bring Us</th>
+              <th scope="col" class="readout py-3 pl-4">Cadence</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule/75">
+            {
+              producers.map((p) => (
+                <tr>
+                  <th scope="row" class="py-3.5 pr-4 font-display text-base font-medium text-iron">
+                    {p.name}
+                  </th>
+                  <td class="px-4 py-3.5 text-umber">{p.steward}</td>
+                  <td class="price-num px-4 py-3.5 text-xs text-claret">{p.distance}</td>
+                  <td class="px-4 py-3.5 text-iron">{p.harvest}</td>
+                  <td class="py-3.5 pl-4 text-xs text-umber">{p.season}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>

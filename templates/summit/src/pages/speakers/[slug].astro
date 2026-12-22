@@ -1,0 +1,156 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SpeakerPortrait from '../../components/SpeakerPortrait.astro';
+import CornerTicks from '../../components/CornerTicks.astro';
+import { getDayMeta, getRoomMeta, linkAttrs, toMinutes } from '../../lib/util';
+import { webPage, breadcrumbs } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const [speakers, sessions] = await Promise.all([
+    getCollection('speakers'),
+    getCollection('sessions'),
+  ]);
+  return speakers.map((speaker) => ({
+    params: { slug: speaker.id },
+    props: {
+      speaker,
+      talks: sessions
+        .filter((s) => s.data.speaker.id === speaker.id)
+        .sort((a, b) => toMinutes(a.data.start) - toMinutes(b.data.start)),
+    },
+  }));
+}
+
+const { speaker, talks } = Astro.props;
+const { Content } = await render(speaker);
+const path = `/speakers/${speaker.id}/`;
+---
+
+<Base
+  title={`${speaker.data.name} (${speaker.data.org})`}
+  description={`${speaker.data.name}, ${speaker.data.role} at ${speaker.data.org} (${speaker.data.city}): ${speaker.data.topic}.`}
+  schema={[
+    webPage('ProfilePage', speaker.data.name, path),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Speakers', href: '/speakers/' },
+      { label: speaker.data.name, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${speaker.data.serial} // ${speaker.data.city.toUpperCase()}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Speakers', href: '/speakers/' },
+      { label: speaker.data.name },
+    ]}
+    title={speaker.data.name}
+    accent={`${speaker.data.role} · ${speaker.data.org}`}
+    lead={speaker.data.topic}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left 4-col Geometric Poster Portrait & Links -->
+      <aside class="lg:col-span-4">
+        <div class="border-2 border-night bg-paper">
+          <SpeakerPortrait
+            motif={speaker.data.portrait}
+            serial={speaker.data.serial}
+            name={speaker.data.name}
+          />
+          <div class="p-5">
+            <dl class="space-y-3 text-sm">
+              <div>
+                <dt class="stamp-mono text-xs text-slate">ORGANIZATION</dt>
+                <dd class="font-semibold text-night">{speaker.data.org}</dd>
+              </div>
+              <div>
+                <dt class="stamp-mono text-xs text-slate">BASE</dt>
+                <dd class="font-semibold text-night">{speaker.data.city}</dd>
+              </div>
+            </dl>
+
+            {
+              speaker.data.links.length > 0 && (
+                <div class="mt-5 border-t border-night/20 pt-4">
+                  <p class="stamp-mono text-xs text-slate">EXTERNAL REFERENCES</p>
+                  <ul class="mt-2.5 space-y-2">
+                    {speaker.data.links.map((l) => (
+                      <li>
+                        <a
+                          href={l.href}
+                          {...linkAttrs(l.href)}
+                          class="stamp-mono inline-flex items-center gap-1.5 text-cobalt underline decoration-2 underline-offset-4 hover:text-punch"
+                        >
+                          <span>{l.label}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right 8-col Bio & Sessions -->
+      <div class="lg:col-span-8">
+        <div class="prose-swiss">
+          <h2>Biography</h2>
+          <Content />
+        </div>
+
+        <div class="mt-12 border-t-2 border-night pt-8">
+          <p class="stamp-mono text-cobalt">ON THE TIMETABLE</p>
+          <h2 class="poster-head mt-1 text-3xl text-night">
+            SESSIONS BY {speaker.data.name.toUpperCase()}
+          </h2>
+
+          <div class="mt-5 grid gap-4">
+            {
+              talks.map((t) => {
+                const d = getDayMeta(t.data.day);
+                const r = getRoomMeta(t.data.room);
+                return (
+                  <article class="grid-cell p-5">
+                    <CornerTicks />
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="stamp-mono font-semibold text-cobalt">
+                        {d.code} · {r.code} · {t.data.start}–{t.data.end}
+                      </span>
+                      <span
+                        class:list={[
+                          'stamp-mono px-2 py-0.5',
+                          t.data.requiresWorkshop ? 'bg-punch text-white' : 'bg-night text-paper',
+                        ]}
+                      >
+                        {t.data.track}
+                      </span>
+                    </div>
+                    <h3 class="poster-head mt-3 text-2xl text-night">
+                      <a href={`/sessions/${t.id}/`} class="hover:text-cobalt">
+                        {t.data.title}
+                      </a>
+                    </h3>
+                    <p class="mt-2 text-sm text-slate">{t.data.summary}</p>
+                    <div class="mt-4">
+                      <a href={`/sessions/${t.id}/`} class="btn btn-outline min-h-9 px-3.5 py-1.5 text-xs">
+                        SESSION ABSTRACT &amp; STAR →
+                      </a>
+                    </div>
+                  </article>
+                );
+              })
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

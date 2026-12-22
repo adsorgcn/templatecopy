@@ -1,0 +1,226 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import MovementStudy from '../../components/MovementStudy.astro';
+import PractitionerPlate from '../../components/PractitionerPlate.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import { bookingHref, isoDate, linkAttrs, money, readMinutes, shortDate } from '../../lib/util';
+import { articleSchema, breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const guides = await getCollection('guides', (g) => !g.data.draft);
+  return guides.map((guide) => ({
+    params: { slug: guide.id },
+    props: { guide },
+  }));
+};
+
+const { guide } = Astro.props;
+const { Content } = await render(guide);
+const author = await getEntry(guide.data.author);
+const [allTreatments, allGuides] = await Promise.all([
+  getCollection('treatments'),
+  getCollection('guides', (g) => !g.data.draft),
+]);
+
+const matchingTreatment = allTreatments.find((t) => t.data.bodyArea === guide.data.bodyArea) ?? allTreatments[0];
+const moreGuides = allGuides
+  .filter((g) => g.id !== guide.id)
+  .sort((a, b) => +b.data.date - +a.data.date)
+  .slice(0, 3);
+
+const path = `/guides/${guide.id}/`;
+const mins = readMinutes(guide.body);
+---
+
+<Base
+  title={guide.data.title}
+  description={guide.data.description}
+  type="article"
+  published={guide.data.date}
+  modified={guide.data.updated ?? guide.data.date}
+  schema={[
+    articleSchema({
+      title: guide.data.title,
+      description: guide.data.description,
+      path,
+      date: guide.data.date,
+      updated: guide.data.updated,
+      authorName: author?.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Care Guides', href: '/guides/' },
+      { label: guide.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Care Guides', href: '/guides/' },
+      { label: guide.data.title },
+    ]}
+    eyebrow={`${guide.data.bodyArea} · ${guide.data.routineMinutes}`}
+    title={guide.data.title}
+    lead={guide.data.description}
+    asideTitle="At-Home Setup"
+    asideBody={`Needed: ${guide.data.equipment}. Reading time: ${mins} minutes.`}
+    asideTone="birch"
+  >
+    <div slot="aside" class="rounded-lg bg-linen p-3.5 text-xs text-mulberry">
+      Published <time datetime={isoDate(guide.data.date)} class="font-semibold text-plum">{shortDate(guide.data.date)}</time>
+      {author && (
+        <p class="mt-1">
+          Reviewed by{' '}
+          <a href={`/team/${author.id}/`} class="font-semibold link-inline">
+            {author.data.name}, {author.data.credentials}
+          </a>
+        </p>
+      )}
+    </div>
+  </PageHead>
+
+  <section class="shell pt-2">
+    <div class="grid gap-2 lg:grid-cols-12">
+      <!-- Main Article Column -->
+      <div class="grid gap-2 lg:col-span-8 content-start">
+        <!-- Key Takeaways Tile -->
+        <div class="rounded-xl bg-birch p-6 sm:p-8">
+          <p class="eyebrow text-mulberry">Three Things to Keep in Mind</p>
+          <ol class="mt-3.5 grid gap-2.5 text-sm text-plum">
+            {
+              guide.data.keyTakeaways.map((point, idx) => (
+                <li class="flex items-start gap-3 rounded-lg bg-linen p-3.5">
+                  <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose text-xs font-bold text-linen tnum">
+                    {idx + 1}
+                  </span>
+                  <span class="leading-relaxed">{point}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <article class="rounded-xl bg-oatmeal p-6 sm:p-10">
+          <div class="prose-linen">
+            <Content />
+          </div>
+
+          <AdSlot name="guide" />
+
+          <div class="mt-8 rounded-lg bg-linen p-5 text-xs text-mulberry leading-relaxed">
+            <strong class="text-plum">Educational care note:</strong> This illustrated routine is shared for general movement education and is not an individualized medical diagnosis. Stop any drill that causes sharp pain, numbness, tingling or dizziness, and consult a registered clinician.
+          </div>
+        </article>
+      </div>
+
+      <!-- Sidebar: Anatomical Plate + Clinician Author + Related Treatment -->
+      <aside class="grid gap-2 lg:col-span-4 content-start" aria-label="Guide diagram and clinician author">
+        <div class="rounded-xl bg-plum p-6 text-linen surface-plum">
+          <p class="eyebrow text-blush">Movement Study</p>
+          <div class="mt-3">
+            <MovementStudy
+              study={guide.data.study}
+              tone="dark"
+              label={`Anatomical study for ${guide.data.title}`}
+            />
+          </div>
+        </div>
+
+        {
+          author && (
+            <div class="rounded-xl bg-oatmeal p-6 flex flex-col justify-between gap-4">
+              <div>
+                <p class="eyebrow text-rose">Written &amp; Illustrated By</p>
+                <div class="mt-3">
+                  <PractitionerPlate
+                    name={author.data.name}
+                    portrait={author.data.portrait}
+                    room={author.data.room}
+                  />
+                </div>
+                <h2 class="mt-4 font-display text-xl font-medium text-plum">
+                  <a href={`/team/${author.id}/`} class="hover:underline underline-offset-4">
+                    {author.data.name}
+                  </a>
+                </h2>
+                <p class="text-xs font-semibold text-rose">{author.data.credentials}</p>
+                <p class="mt-2 text-xs text-mulberry leading-relaxed">{author.data.summary}</p>
+              </div>
+              <a href={`/team/${author.id}/`} class="btn btn-birch w-full text-xs">
+                View clinician profile →
+              </a>
+            </div>
+          )
+        }
+
+        {
+          matchingTreatment && (
+            <div class="rounded-xl bg-birch p-6 flex flex-col justify-between gap-4">
+              <div>
+                <p class="eyebrow text-mulberry">In-Room Assessment</p>
+                <h2 class="mt-2 font-display text-xl font-medium text-plum">
+                  {matchingTreatment.data.title}
+                </h2>
+                <p class="mt-1 text-xs font-semibold text-rose tnum">
+                  {matchingTreatment.data.duration} min · {money(matchingTreatment.data.fee)}
+                </p>
+                <p class="mt-2 text-xs text-mulberry leading-relaxed">
+                  {matchingTreatment.data.summary}
+                </p>
+              </div>
+              <a
+                href={bookingHref(matchingTreatment.id)}
+                {...linkAttrs(bookingHref(matchingTreatment.id))}
+                class="btn btn-rose w-full text-xs"
+              >
+                <span>Book this 1:1 session</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  <!-- More Guides Strip -->
+  <section class="shell pt-10">
+    <div class="grid gap-2">
+      <div class="rounded-xl bg-oatmeal p-5 sm:p-6 flex items-center justify-between gap-4">
+        <h2 class="font-display text-2xl font-medium text-plum">More home movement guides</h2>
+        <a href="/guides/" class="text-sm font-semibold link-inline">All guides →</a>
+      </div>
+      <div class="grid gap-2 md:grid-cols-3">
+        {
+          moreGuides.map((mg, idx) => (
+            <a
+              href={`/guides/${mg.id}/`}
+              class:list={[
+                'rounded-xl p-5 flex flex-col justify-between gap-3 transition-colors',
+                idx === 1 ? 'bg-plum text-linen surface-plum' : 'bg-birch text-plum hover:bg-oatmeal',
+              ]}
+            >
+              <div>
+                <span class:list={['text-xs font-semibold', idx === 1 ? 'text-blush' : 'text-rose']}>
+                  {mg.data.bodyArea} · {mg.data.routineMinutes}
+                </span>
+                <h3 class:list={['mt-1 font-display text-xl font-medium', idx === 1 ? 'text-linen' : 'text-plum']}>
+                  {mg.data.title}
+                </h3>
+              </div>
+              <span class:list={['text-xs font-semibold underline underline-offset-4', idx === 1 ? 'text-flax' : 'text-mulberry']}>
+                Read routine →
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <BookingBand treatmentSlug={matchingTreatment?.id} />
+</Base>

@@ -1,0 +1,130 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { initials } from '../lib/util';
+import { breadcrumbs, webPage, organization } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+
+const facts = [
+  { label: 'Founded', value: String(site.company.founded) },
+  { label: 'Resident idle RAM', value: '< 5 MB' },
+  { label: 'Telemetry SDKs', value: '0' },
+  { label: 'File lock-in', value: 'Plain .md' },
+];
+
+const tenets = [
+  {
+    title: 'Software should age like hand tools',
+    body: 'We ship small native binaries without bundled browser runtimes so a ten-year-old laptop runs Sundial as effortlessly as a brand-new workstation.',
+  },
+  {
+    title: 'Your disk comes before our servers',
+    body: 'Every task and timer log writes to your local filesystem first. If our domain went offline tomorrow, your notes and offline .lic keyfile would keep working without noticing.',
+  },
+  {
+    title: 'Funded by customers, never surveillance',
+    body: 'Sundial has no outside venture investors pushing engagement metrics. Revenue comes straightforwardly from Lifetime Keys and Pro Annual relay subscriptions.',
+  },
+];
+
+const schemas = [
+  webPage('AboutPage', `About ${site.name}`, '/about/'),
+  organization(),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'About', href: '/about/' },
+  ]),
+];
+---
+
+<Base
+  title="About the Studio"
+  description={`Meet ${site.company.legalName} — the independent software studio building ${site.name}, a calm, local-first daily focus and plain-text log tool.`}
+  schema={schemas}
+>
+  <section class="border-b border-stone pb-14 pt-10 sm:pb-20 sm:pt-14">
+    <div class="shell">
+      <p class="stamp text-signal-ink">INDEPENDENT SOFTWARE STUDIO · EST. {site.company.founded}</p>
+      <h1 class="headline mt-2.5 max-w-[20ch] text-display-l">
+        Small software made to stay out of your way.
+      </h1>
+      <p class="mt-5 max-w-[58ch] text-base leading-relaxed text-graphite sm:text-lg">
+        {site.company.legalName} is a three-person engineering and design practice based in Burlington. We started {site.name} because we wanted a daily focus timer that respected battery life, kept data in ordinary UTF-8 Markdown files, and could be bought once like a durable pocket instrument.
+      </p>
+
+      <dl class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {
+          facts.map((f, idx) => (
+            <div class="tray-card p-5" data-reveal style={`--d:${idx}`}>
+              <dt class="stamp text-[0.65rem] text-graphite">{f.label}</dt>
+              <dd class="headline mt-2 text-2xl text-obsidian sm:text-3xl">{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section-y border-b border-stone" aria-labelledby="tenets-heading">
+    <div class="shell">
+      <div class="max-w-2xl" data-reveal>
+        <p class="stamp text-signal-ink">OPERATING RULES</p>
+        <h2 id="tenets-heading" class="headline mt-2 text-display-m">
+          Three rules we hold every release against.
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        {
+          tenets.map((t, idx) => (
+            <article class="paper-card p-6 sm:p-7" data-reveal style={`--d:${idx}`}>
+              <span class="stamp text-signal-ink">0{idx + 1}</span>
+              <h3 class="headline mt-3 text-xl text-obsidian">{t.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-graphite">{t.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y" aria-labelledby="team-heading">
+    <div class="shell">
+      <div class="max-w-2xl" data-reveal>
+        <p class="stamp text-signal-ink">PEOPLE</p>
+        <h2 id="team-heading" class="headline mt-2 text-display-m">
+          Who builds &amp; supports {site.name}.
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        {
+          team.map((member, idx) => (
+            <article class="paper-card flex flex-col justify-between p-6 sm:p-7" data-reveal style={`--d:${idx}`}>
+              <div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-obsidian font-mono text-sm font-semibold text-led"
+                    aria-hidden="true"
+                  >
+                    {initials(member.data.name)}
+                  </span>
+                  <div>
+                    <h3 class="headline text-lg text-obsidian">{member.data.name}</h3>
+                    <p class="text-xs text-graphite">{member.data.role}</p>
+                  </div>
+                </div>
+                <p class="mt-4 text-sm leading-relaxed text-graphite">{member.data.bio}</p>
+              </div>
+              <p class="stamp mt-5 border-t border-pebble pt-3 text-[0.65rem] text-signal-ink">
+                {member.data.focus}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

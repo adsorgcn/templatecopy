@@ -1,7 +1,7 @@
 {
   "name": "templatecopy",
-  "version": "1.0.1",
-  "description": "Build a website from original Astro templates: an AI tools directory, an AI SaaS product site, a blog and newsletter, an online course school, a docs site or a storefront. One skill picks the template from one line, copies it once you agree, follows the template's own AGENTS.md to edit, check and preview, and deploys to your own Cloudflare.",
+  "version": "1.1.0",
+  "description": "Build a website from eighteen original Astro templates: directory, dark and light SaaS, fintech API, blog and magazine, online courses, docs, storefront, agency studio, job board, clinic practice, conference summit, app download, boutique hotel, restaurant, real estate, podcast, benchmark leaderboard or CLI tool. One skill picks the template from one line, copies it once you agree, follows the template's own AGENTS.md to edit, check and preview, and deploys to your own Cloudflare.",
   "author": {
     "name": "Eastsoft Inc.",
     "url": "https://templatecopy.com"

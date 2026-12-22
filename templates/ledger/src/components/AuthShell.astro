@@ -1,0 +1,43 @@
+---
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+import Engraving from './Engraving.astro';
+import type { engravings } from '../content.config';
+
+interface Props {
+  variant?: (typeof engravings)[number];
+}
+const { variant = 'webhook-seal' } = Astro.props;
+---
+
+<div class="min-h-[100dvh] bg-stone/55 py-10 sm:py-16">
+  <div class="shell">
+    <div class="mb-8 flex items-center justify-between">
+      <a href="/" class="inline-flex items-center gap-2.5">
+        <Mark size={28} />
+        <span class="headline text-[1.45rem] leading-none text-ink">{site.name}</span>
+      </a>
+      <a href="/" class="text-sm font-medium text-slate hover:text-banknote">← Back to home</a>
+    </div>
+
+    <div class="folio mx-auto max-w-4xl">
+      <div class="sheet grid overflow-hidden lg:grid-cols-12">
+        <div class="p-6 sm:p-10 lg:col-span-7">
+          <slot />
+        </div>
+        <div class="hidden border-l border-ruling bg-stone/45 p-8 lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+          <div>
+            <p class="readout text-copper">LEDGER INVARIANT</p>
+            <p class="headline mt-3 text-2xl text-ink">
+              Every API write validates <em class="banknote-em">zero-sum parity</em> before commit.
+            </p>
+          </div>
+          <Engraving variant={variant} seedKey={`auth-${variant}`} aspect="square" class="my-6" />
+          <p class="font-mono text-xs text-slate">
+            TLS 1.3 · HMAC-SHA256 webhooks · 38 ISO currencies
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

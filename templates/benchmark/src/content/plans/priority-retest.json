@@ -1,0 +1,19 @@
+{
+  "id": "priority-retest",
+  "kind": "audit",
+  "name": "Priority Bare-Metal Re-Test",
+  "blurb": "Expedited laboratory verification slot for newly shipped engine versions so vendors do not wait for the standard quarterly rotation.",
+  "monthly": 390,
+  "annual": 320,
+  "unit": "per scheduled audit",
+  "deliverables": [
+    "Bare-metal 50-run calibration sweep initiated within 5 business days of GA tag",
+    "Identical public harness script — zero custom tuning flags hidden from competitors",
+    "Pre-publication factual telemetry check (48-hour window to verify CLI flags)",
+    "Full public run hash and updated review sheet published regardless of final rank"
+  ],
+  "cta": "Book Priority Re-Test",
+  "featured": false,
+  "firewallNote": "Pays strictly for dedicated bare-metal lab hours; scores and Pareto status cannot be altered or suppressed.",
+  "order": 2
+}

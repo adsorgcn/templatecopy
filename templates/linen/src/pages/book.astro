@@ -1,0 +1,531 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import TriageEstimator from '../components/TriageEstimator.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { linkAttrs, money, packagePaymentLink, telHref } from '../lib/util';
+import { breadcrumbs, faqSchema, webPageSchema } from '../lib/schema';
+
+const [rawTreatments, rawPackages, rawTiers, rawFaq] = await Promise.all([
+  getCollection('treatments'),
+  getCollection('packages'),
+  getCollection('coverageTiers'),
+  getCollection('faq'),
+]);
+
+const treatments = rawTreatments.sort((a, b) => a.data.order - b.data.order);
+const packages = rawPackages.sort((a, b) => a.data.order - b.data.order);
+const tiers = rawTiers.sort((a, b) => a.data.position - b.data.position);
+const bookFaqs = rawFaq
+  .filter((f) => f.data.on.includes('book'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((f) => ({ question: f.data.question, answer: f.data.answer }));
+
+const bookingRecipient = site.emails.bookings || site.email;
+const externalBookingUrl = site.bookingUrl.trim();
+const formAction = site.formEndpoint.trim();
+---
+
+<Base
+  title="Fees, Packages & Appointment Booking"
+  description="Transparent single-session physiotherapy fees, 5-session and 10-session packs, gift vouchers, out-of-pocket benefit estimator and appointment request form."
+  schema={[
+    webPageSchema('WebPage', 'Fees, Packages & Appointment Booking', '/book/'),
+    faqSchema(bookFaqs),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Fees & Booking', href: '/book/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Fees & Booking' }]}
+    eyebrow="Transparent Care & Receipts"
+    title="Every fee posted clearly before you step into a room."
+    lead="No room surcharges, no extra charge for taping or handheld dynamometer strength testing, and an itemized registered-physiotherapy receipt emailed immediately after every session."
+    asideTitle={`${site.cancellationHours}-Hour Calm Notice`}
+    asideBody={`Move or cancel any single appointment free of charge with ${site.cancellationHours} hours’ notice. Sudden fever or severe weather is always waived.`}
+    asideTone="birch"
+  >
+    <a slot="aside" href="#request-visit" class="btn btn-rose w-full text-sm">
+      <span>Jump to booking request</span>
+      <span aria-hidden="true">↓</span>
+    </a>
+  </PageHead>
+
+  <!-- 1. Interactive Triage & Out-of-Pocket Estimator -->
+  <section id="estimator" class="shell pt-8 sm:pt-10" aria-label="Benefit coverage and out-of-pocket fee estimator">
+    <TriageEstimator instanceId="book" defaultRegionId="lower-back" defaultTierId="standard-70" />
+  </section>
+
+  <!-- 2. Complete Single-Session Fee Schedule Table -->
+  <section class="shell pt-10 sm:pt-14">
+    <div class="rounded-xl bg-oatmeal p-6 sm:p-8">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p class="eyebrow text-rose">Single Appointments</p>
+          <h2 class="mt-2 font-display text-2xl sm:text-3xl font-medium text-plum">
+            Complete 2026–2027 fee schedule
+          </h2>
+        </div>
+        <p class="text-xs text-mulberry">
+          All amounts in {site.payments.currency} · Card, tap &amp; HSA cards accepted
+        </p>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="fee-schedule-caption"
+        class="table-region mt-5"
+      >
+        <table class="linen-table">
+          <caption id="fee-schedule-caption" class="visually-hidden">
+            Single-visit physiotherapy session durations, initial fees, follow-up fees and estimated 70% plan out-of-pocket amounts
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Session</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Initial Visit</th>
+              <th scope="col">Follow-Up</th>
+              <th scope="col">Est. 70% Plan Net</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              treatments.map((tr) => {
+                const net70 = tr.data.fee - Math.round(tr.data.fee * 0.7);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={`/treatments/${tr.id}/`} class="hover:text-rose underline-offset-4 hover:underline">
+                        {tr.data.title}
+                      </a>
+                    </th>
+                    <td data-label="Duration">{tr.data.duration} min · 1:1</td>
+                    <td data-label="Initial Visit" class="font-semibold text-plum">{money(tr.data.fee)}</td>
+                    <td data-label="Follow-Up" class="text-mulberry">{money(tr.data.followUpFee)}</td>
+                    <td data-label="Est. 70% Plan Net" class="font-semibold text-rose">{money(net70)} today</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Multi-Session Packs & Gift Voucher Cards -->
+  <section id="packages" class="shell pt-10 sm:pt-14">
+    <div class="grid gap-2">
+      <div class="rounded-xl bg-birch p-6 sm:p-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p class="eyebrow text-mulberry">Multi-Session Packs &amp; Vouchers</p>
+          <h2 class="mt-2 font-display text-3xl sm:text-4xl font-medium text-plum">
+            Lower per-visit rates for longer rehab seasons
+          </h2>
+        </div>
+        <p class="text-xs text-mulberry max-w-sm">
+          Unused package balances remain refundable pro-rata at any time. See our{' '}
+          <a href="/refund/" class="link-inline">refund policy</a>.
+        </p>
+      </div>
+
+      <div class="grid gap-2 lg:grid-cols-3">
+        {
+          packages.map((pkg, idx) => {
+            const payUrl = packagePaymentLink(pkg.data.id);
+            const dark = pkg.data.featured;
+            const toneClass = dark
+              ? 'bg-plum text-linen surface-plum'
+              : idx === 0
+                ? 'bg-oatmeal text-plum'
+                : 'bg-birch text-plum';
+            return (
+              <article class:list={['rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6', toneClass]}>
+                <div>
+                  <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+                    <span
+                      class:list={[
+                        'rounded-md px-2.5 py-1',
+                        dark ? 'bg-rose text-linen' : 'bg-linen text-rose',
+                      ]}
+                    >
+                      {pkg.data.kind === 'voucher' ? 'Gift Card' : `${pkg.data.sessions} × 60-Min Pack`}
+                    </span>
+                    <span class={dark ? 'text-flax' : 'text-mulberry'}>{pkg.data.validity}</span>
+                  </div>
+
+                  <h3 class:list={['mt-4 font-display text-2xl font-medium', dark ? 'text-linen' : 'text-plum']}>
+                    {pkg.data.name}
+                  </h3>
+
+                  <div class="mt-3 flex items-baseline gap-2.5 tnum">
+                    <span class="font-display text-4xl font-semibold">{money(pkg.data.price)}</span>
+                    <span class:list={['text-xs font-medium', dark ? 'text-blush' : 'text-rose']}>
+                      {pkg.data.savingsNote}
+                    </span>
+                  </div>
+
+                  <p class:list={['mt-3 text-sm leading-relaxed', dark ? 'text-flax' : 'text-mulberry']}>
+                    {pkg.data.summary}
+                  </p>
+
+                  <ul class="mt-5 grid gap-2 text-xs" role="list">
+                    {pkg.data.perks.map((perk) => (
+                      <li class="flex items-start gap-2">
+                        <span class={dark ? 'text-blush' : 'text-rose'} aria-hidden="true">✓</span>
+                        <span class={dark ? 'text-linen/95' : 'text-plum'}>{perk}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  {payUrl ? (
+                    <a href={payUrl} {...linkAttrs(payUrl)} class="btn btn-rose w-full text-sm">
+                      <span>{pkg.data.ctaLabel} ({money(pkg.data.price)})</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    <a
+                      href={`#request-visit`}
+                      data-select-package={pkg.data.id}
+                      class:list={['btn w-full text-sm', dark ? 'btn-linen' : 'btn-plum']}
+                    >
+                      <span>Request at reception ({money(pkg.data.price)})</span>
+                      <span aria-hidden="true">↓</span>
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Appointment & Package Request Form -->
+  <section id="request-visit" class="shell pt-10 sm:pt-14">
+    <div class="grid gap-2 lg:grid-cols-12">
+      <div class="rounded-xl bg-plum p-6 text-linen surface-plum sm:p-9 lg:col-span-5 flex flex-col justify-between gap-6">
+        <div>
+          <p class="eyebrow text-blush">Book Your Room</p>
+          <h2 id="booking-form-heading" class="mt-2 font-display text-3xl font-medium text-linen">
+            Request an appointment or package
+          </h2>
+          <p class="mt-3 text-sm text-flax leading-relaxed">
+            Tell us which days suit you best. Reception replies within four working hours with two exact room times to pick from — zero prepayment required for single visits.
+          </p>
+
+          {
+            externalBookingUrl && (
+              <div class="mt-5 rounded-lg bg-mulberry/40 p-4">
+                <p class="text-xs font-semibold text-blush uppercase tracking-wider">Instant Live Calendar</p>
+                <p class="mt-1 text-xs text-flax">Prefer picking an exact time slot immediately?</p>
+                <a href={externalBookingUrl} {...linkAttrs(externalBookingUrl)} class="btn btn-rose mt-3 w-full text-sm">
+                  <span>Open live booking calendar</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )
+          }
+        </div>
+
+        <dl class="grid gap-2.5 text-sm">
+          <div class="rounded-lg bg-mulberry/35 p-3.5">
+            <dt class="eyebrow text-flax">Direct Bookings Desk</dt>
+            <dd class="mt-1 font-medium text-linen">
+              <a href={`mailto:${bookingRecipient}`} class="link-inline">{bookingRecipient}</a>
+            </dd>
+          </div>
+          {
+            site.phone && (
+              <div class="rounded-lg bg-mulberry/35 p-3.5">
+                <dt class="eyebrow text-flax">Prefer Calling?</dt>
+                <dd class="mt-1 font-medium text-linen tnum">
+                  <a href={telHref(site.phone)} class="link-inline">{site.phone}</a>
+                </dd>
+              </div>
+            )
+          }
+          <div class="rounded-lg bg-mulberry/35 p-3.5 text-xs text-flax leading-relaxed">
+            <strong class="text-linen">Privacy note:</strong> Please keep symptom notes brief (1–2 sentences). Detailed clinical history is taken privately in your room.
+          </div>
+        </dl>
+      </div>
+
+      <div class="rounded-xl bg-birch p-6 sm:p-9 lg:col-span-7">
+        <form
+          action={formAction || `mailto:${bookingRecipient}`}
+          method={formAction ? 'POST' : 'GET'}
+          aria-labelledby="booking-form-heading"
+          class="grid gap-4"
+          data-booking-form
+          data-form-endpoint={formAction}
+          data-fallback-email={bookingRecipient}
+        >
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-1.5">
+              <label for="book-name" class="text-sm font-semibold text-plum">
+                Full name <span class="text-rose" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="book-name"
+                name="name"
+                autocomplete="name"
+                required
+                placeholder="e.g. Clara Lindqvist"
+                class="input-linen"
+              />
+            </div>
+
+            <div class="grid gap-1.5">
+              <label for="book-email" class="text-sm font-semibold text-plum">
+                Email address <span class="text-rose" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                id="book-email"
+                name="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                placeholder="you@example.org"
+                class="input-linen"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-1.5">
+              <label for="book-phone" class="text-sm font-semibold text-plum">
+                Telephone (optional)
+              </label>
+              <input
+                type="tel"
+                id="book-phone"
+                name="phone"
+                autocomplete="tel"
+                placeholder="+1 (555) 019-2834"
+                class="input-linen"
+              />
+            </div>
+
+            <div class="grid gap-1.5">
+              <label for="book-window" class="text-sm font-semibold text-plum">
+                Preferred time of day
+              </label>
+              <select id="book-window" name="preferred_window" class="input-linen">
+                <option value="Early morning (07:30 – 10:00)">Early morning (07:30 – 10:00)</option>
+                <option value="Midday daylight (10:00 – 14:30)">Midday daylight (10:00 – 14:30)</option>
+                <option value="Late afternoon / evening (15:00 – 19:30)">Late afternoon / evening (15:00 – 19:30)</option>
+                <option value="Saturday morning (08:30 – 14:30)">Saturday morning (08:30 – 14:30)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-1.5">
+              <label for="book-treatment" class="text-sm font-semibold text-plum">
+                Session or package
+              </label>
+              <select
+                id="book-treatment"
+                name="treatment"
+                class="input-linen"
+                data-booking-treatment
+              >
+                <optgroup label="Single 1:1 Appointments">
+                  {treatments.map((tr) => (
+                    <option value={tr.id}>
+                      {tr.data.title} ({tr.data.duration} min · {money(tr.data.fee)})
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Packs & Gift Vouchers">
+                  {packages.map((pkg) => (
+                    <option value={pkg.data.id}>
+                      {pkg.data.name} ({money(pkg.data.price)})
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="grid gap-1.5">
+              <label for="book-tier" class="text-sm font-semibold text-plum">
+                Benefit plan tier
+              </label>
+              <select
+                id="book-tier"
+                name="coverage"
+                class="input-linen"
+                data-booking-tier
+              >
+                {tiers.map((t) => (
+                  <option value={t.id}>{t.data.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-1.5">
+            <label for="book-notes" class="text-sm font-semibold text-plum">
+              Brief note on what you would like help with
+            </label>
+            <span id="book-notes-hint" class="text-xs text-mulberry">
+              One or two plain sentences (for example, “Left shoulder pinches reaching overhead for three weeks” or “Ordering a printed gift voucher”).
+            </span>
+            <textarea
+              id="book-notes"
+              name="notes"
+              aria-describedby="book-notes-hint"
+              placeholder="Preferred days of the week and a brief note on your goal…"
+              class="input-linen"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button type="submit" class="btn btn-rose">
+              <span>Send appointment request</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <p class="text-xs text-mulberry">
+              No card charged online · {site.cancellationHours}h free rescheduling
+            </p>
+          </div>
+
+          <div
+            role="status"
+            aria-live="polite"
+            hidden
+            class="rounded-lg bg-linen p-4 text-sm font-medium text-plum"
+            data-booking-status
+          />
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Billing & Booking FAQs -->
+  <section class="shell pt-10 sm:pt-14">
+    <div class="grid gap-2">
+      <div class="rounded-xl bg-oatmeal p-6 sm:p-8">
+        <p class="eyebrow text-rose">Billing &amp; Receipts</p>
+        <h2 class="mt-2 font-display text-3xl font-medium text-plum">
+          Common questions about fees, benefit plans and packs
+        </h2>
+      </div>
+      <FaqList items={bookFaqs} />
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-booking-form]');
+  if (form) {
+    const treatmentSelect = form.querySelector<HTMLSelectElement>('[data-booking-treatment]');
+    const tierSelect = form.querySelector<HTMLSelectElement>('[data-booking-tier]');
+    const statusBox = form.querySelector<HTMLElement>('[data-booking-status]');
+
+    // Pre-fill from URL parameters (?treatment=...&tier=...&package=...)
+    const params = new URLSearchParams(window.location.search);
+    const wantedItem = params.get('package') || params.get('treatment');
+    const wantedTier = params.get('tier');
+
+    if (wantedItem && treatmentSelect) {
+      const exists = Array.from(treatmentSelect.options).some((o) => o.value === wantedItem);
+      if (exists) treatmentSelect.value = wantedItem;
+    }
+    if (wantedTier && tierSelect) {
+      const exists = Array.from(tierSelect.options).some((o) => o.value === wantedTier);
+      if (exists) tierSelect.value = wantedTier;
+    }
+
+    // Wire package card quick-select buttons
+    document.querySelectorAll<HTMLAnchorElement>('[data-select-package]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pkgId = btn.dataset.selectPackage;
+        if (pkgId && treatmentSelect) {
+          treatmentSelect.value = pkgId;
+        }
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      const endpoint = form.dataset.formEndpoint || '';
+      const fallbackEmail = form.dataset.fallbackEmail || 'hello@example.com';
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        const firstBad = form.querySelector<HTMLElement>(':invalid');
+        firstBad?.focus();
+        return;
+      }
+
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const windowPref = String(fd.get('preferred_window') || '').trim();
+      const selectedLabel =
+        treatmentSelect?.selectedOptions[0]?.textContent?.trim() || String(fd.get('treatment') || '');
+      const tierLabel =
+        tierSelect?.selectedOptions[0]?.textContent?.trim() || String(fd.get('coverage') || '');
+      const notes = String(fd.get('notes') || '').trim();
+
+      if (endpoint) {
+        e.preventDefault();
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            body: fd,
+            headers: { Accept: 'application/json' },
+          });
+          if (statusBox) {
+            statusBox.hidden = false;
+            statusBox.textContent = res.ok
+              ? `Thank you, ${name}. Reception has received your request for ${selectedLabel} and will reply to ${email} within four working hours.`
+              : `We could not reach the form server right now. Please email ${fallbackEmail} directly.`;
+          }
+          if (res.ok) form.reset();
+        } catch {
+          if (statusBox) {
+            statusBox.hidden = false;
+            statusBox.textContent = `Network unavailable — please write directly to ${fallbackEmail}.`;
+          }
+        }
+        return;
+      }
+
+      // Clean mailto: fallback when no static form backend is configured
+      e.preventDefault();
+      const subject = encodeURIComponent(`Appointment request: ${selectedLabel}`);
+      const lines = [
+        `Name: ${name}`,
+        `Email: ${email}`,
+        phone ? `Phone: ${phone}` : '',
+        `Requested session / pack: ${selectedLabel}`,
+        `Benefit tier: ${tierLabel}`,
+        `Preferred window: ${windowPref}`,
+        notes ? `\nNotes:\n${notes}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      if (statusBox) {
+        statusBox.hidden = false;
+        statusBox.textContent = `Opening your email draft to ${fallbackEmail} with "${selectedLabel}" pre-filled. If no mail app opens, send these details to ${fallbackEmail}.`;
+      }
+      window.location.href = `mailto:${fallbackEmail}?subject=${subject}&body=${encodeURIComponent(lines)}`;
+    });
+  }
+</script>

@@ -1,0 +1,246 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import RoomPlan from '../../components/RoomPlan.astro';
+import RailSection from '../../components/RailSection.astro';
+import { site } from '../../site.config';
+import { money, portalTotal, directSavings } from '../../lib/format';
+import { roomSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const rooms = await getCollection('rooms');
+  return rooms.map((room) => ({
+    params: { slug: room.id },
+    props: { room, allRooms: rooms },
+  }));
+}
+
+interface Props {
+  room: CollectionEntry<'rooms'>;
+  allRooms: CollectionEntry<'rooms'>[];
+}
+
+const { room, allRooms } = Astro.props;
+const { Content } = await render(room);
+const d = room.data;
+
+const ratesList = [d.rates.winter, d.rates.spring, d.rates.autumn, d.rates.summer];
+const minRate = Math.min(...ratesList);
+const maxRate = Math.max(...ratesList);
+
+const otherRooms = [...allRooms]
+  .filter((r) => r.id !== room.id)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+---
+
+<Base
+  title={`${d.title} (${d.roomNumber})`}
+  description={d.summary}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Rooms', href: '/rooms/' },
+    { label: d.title, href: `/rooms/${room.id}/` },
+  ]}
+  schema={[
+    roomSchema({
+      slug: room.id,
+      title: d.title,
+      summary: d.summary,
+      areaSqm: d.areaSqm,
+      maxGuests: d.maxGuests,
+      bed: d.bed,
+      minRate,
+      maxRate,
+      amenities: d.amenities,
+    }),
+  ]}
+>
+  <PageHead
+    eyebrow={`${d.roomNumber} · ${d.wing}`}
+    title={d.title}
+    lead={d.summary}
+    datum={`${d.areaSqm} m² · ${d.aspect}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Rooms', href: '/rooms/' },
+      { label: d.title, href: `/rooms/${room.id}/` },
+    ]}
+  >
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <a
+        href={`/book/?room=${room.id}&season=${site.defaultSeason}&nights=${site.defaultNights}`}
+        class="btn-beacon"
+      >
+        <span>Reserve {d.title} direct</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <span class="readout text-xs text-pebble">
+        From {money(minRate)} / night · 0% portal fee
+      </span>
+    </div>
+  </PageHead>
+
+  <!-- Architectural Floorplan & Measured Dossier -->
+  <RailSection
+    id="floorplan"
+    eyebrow="01 · Architectural Plan"
+    title="Measured layout &"
+    italic="coastal aspect."
+    note={d.highlightPerk}
+    datum={`${d.dimensions.widthM} m × ${d.dimensions.depthM} m · ${d.dimensions.ceilingM} m ceiling`}
+  >
+    <div class="grid gap-6">
+      <RoomPlan
+        planId={d.planId}
+        title={d.title}
+        areaSqm={d.areaSqm}
+        widthM={d.dimensions.widthM}
+        depthM={d.dimensions.depthM}
+        aspect={d.aspect}
+      />
+
+      <dl class="paper-panel grid grid-cols-2 gap-4 p-5 sm:grid-cols-4 text-xs">
+        <div>
+          <dt class="readout text-pebble">Floor Area</dt>
+          <dd class="mono-num mt-1 text-sm font-semibold text-slate">{d.areaSqm} m²</dd>
+        </div>
+        <div>
+          <dt class="readout text-pebble">Sleeping</dt>
+          <dd class="mt-1 font-medium text-slate">{d.bed}</dd>
+        </div>
+        <div>
+          <dt class="readout text-pebble">Occupancy</dt>
+          <dd class="mt-1 font-medium text-slate">{d.occupancy}</dd>
+        </div>
+        <div>
+          <dt class="readout text-pebble">Dog Policy</dt>
+          <dd class="mt-1 font-medium text-slate">
+            {d.dogsWelcome ? '1 quiet dog welcome ($25)' : 'Pet-free allergy room'}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </RailSection>
+
+  <!-- Room Story & Amenities -->
+  <RailSection
+    id="details"
+    eyebrow="02 · Room Notes & Fittings"
+    title="Materials, light"
+    italic="and amenities."
+    note="Every direct booking includes morning larder breakfast (07:30 – 10:00) and a daily sixty-minute firing of the cedar jetty sauna."
+  >
+    <div class="prose-harbor">
+      <Content />
+    </div>
+
+    <div class="mt-10 border-t border-rail pt-8">
+      <h3 class="serif-h3 text-slate">Fittings & direct inclusions</h3>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+        {
+          d.amenities.map((item) => (
+            <li class="chalk-panel flex items-start gap-2.5 p-3.5">
+              <span class="mt-1 h-2 w-2 shrink-0 rounded-full border border-beacon bg-sand" aria-hidden="true" />
+              <span class="text-slate">{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    {
+      d.guestNote && (
+        <blockquote class="mt-8 paper-panel p-6">
+          <p class="font-serif text-2xl italic leading-snug text-slate">“{d.guestNote.quote}”</p>
+          <footer class="mt-3 text-xs text-pebble">
+            <strong class="text-slate">{d.guestNote.guest}</strong> · {d.guestNote.origin} ({d.guestNote.season})
+          </footer>
+        </blockquote>
+      )
+    }
+  </RailSection>
+
+  <!-- Four-Season Direct Tariff & Savings Table for This Room -->
+  <RailSection
+    id="rates"
+    eyebrow="03 · Seasonal Tariff"
+    title="Direct nightly rates"
+    italic={`vs ${site.stay.portalMarkupPct}% portal markup.`}
+    note="Select any season below to pre-fill the commission-free direct reservation desk for a 3-night stay."
+  >
+    <div class="table-scroll" tabindex="0" role="region" aria-label={`Seasonal rates for ${d.title}`}>
+      <table class="tariff-table">
+        <thead>
+          <tr>
+            <th scope="col">Season</th>
+            <th scope="col">Nightly Direct</th>
+            <th scope="col">3 Nights Direct</th>
+            <th scope="col">3 Nights on Portals</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            site.seasons.map((s) => {
+              const rate = d.rates[s.id];
+              const threeDirect = rate * 3;
+              const threePortal = portalTotal(threeDirect);
+              const saved = directSavings(threeDirect);
+              return (
+                <tr>
+                  <th scope="row">
+                    <span>{s.name}</span>
+                    <span class="readout block text-[0.65rem] font-normal text-pebble">
+                      {s.months} · {s.daylight} light
+                    </span>
+                  </th>
+                  <td class="mono-num font-semibold text-slate">{money(rate)}</td>
+                  <td class="mono-num text-slate">
+                    {money(threeDirect)}{' '}
+                    <span class="readout block text-[0.64rem] text-beacon">Save {money(saved)}</span>
+                  </td>
+                  <td class="mono-num text-pebble line-through">{money(threePortal)}</td>
+                  <td>
+                    <a
+                      href={`/book/?room=${room.id}&season=${s.id}&nights=3`}
+                      class="btn-beacon !min-h-[2.2rem] !px-3 !py-1 !text-xs"
+                    >
+                      Reserve {s.id} →
+                    </a>
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </RailSection>
+
+  <!-- Neighboring Rooms on the Headland -->
+  <RailSection
+    id="other-rooms"
+    eyebrow="04 · Neighboring Rooms"
+    title="Elsewhere on"
+    italic="the headland."
+  >
+    <div class="grid gap-5 sm:grid-cols-3">
+      {
+        otherRooms.map((r) => (
+          <a href={`/rooms/${r.id}/`} class="chalk-panel group flex flex-col justify-between p-4 hover:border-beacon transition-colors">
+            <div>
+              <p class="readout text-beacon">{r.data.roomNumber} · {r.data.areaSqm} m²</p>
+              <h3 class="serif-h3 mt-1.5 text-slate group-hover:text-beacon">{r.data.title}</h3>
+              <p class="mt-2 text-xs leading-relaxed text-pebble">{r.data.wing}</p>
+            </div>
+            <p class="mono-num mt-4 border-t border-rail pt-2.5 text-xs font-medium text-slate">
+              From {money(Math.min(r.data.rates.winter, r.data.rates.spring))} / night →
+            </p>
+          </a>
+        ))
+      }
+    </div>
+  </RailSection>
+</Base>

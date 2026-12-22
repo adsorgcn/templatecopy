@@ -1,0 +1,10 @@
+{
+  "name": "Lukas Brenner",
+  "role": "Staff Performance Engineer",
+  "studio": "Zurich",
+  "discipline": "Runtime Budgets & Critical Rendering Path",
+  "yearsActive": 11,
+  "geometry": "vernier",
+  "bio": "Measures user interfaces in kilobytes and milliseconds. Specializes in stripping main-thread JavaScript bloat from complex B2B checkouts, configuration tools and data tables.",
+  "order": 3
+}

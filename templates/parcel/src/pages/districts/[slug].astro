@@ -1,0 +1,214 @@
+---
+/**
+ * /districts/[slug]/ — Individual Neighbourhood Architectural Guide
+ * Displays median $/m², era, transit minutes, walking landmarks, figure-ground map,
+ * optional AdSense slot (`guide`), specialist brokers and district property listings.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageMasthead from '../../components/PageMasthead.astro';
+import DistrictMap from '../../components/DistrictMap.astro';
+import ListingCard from '../../components/ListingCard.astro';
+import BrokerPlate from '../../components/BrokerPlate.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { breadcrumbs, webPage } from '../../lib/schema';
+import { formatMoney } from '../../lib/util';
+
+export async function getStaticPaths() {
+  const districts = await getCollection('districts');
+  return districts.map((district) => ({
+    params: { slug: district.id },
+    props: { district },
+  }));
+}
+
+const { district } = Astro.props;
+const d = district.data;
+const { Content } = await render(district);
+
+const [allListings, allAgents, allDistricts] = await Promise.all([
+  getCollection('listings'),
+  getCollection('agents'),
+  getCollection('districts'),
+]);
+
+const districtListings = allListings
+  .filter((l) => l.data.district.id === district.id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const districtAgents = allAgents
+  .filter((a) => a.data.specialtyDistricts.some((ref) => ref.id === district.id))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const otherDistricts = allDistricts
+  .filter((o) => o.id !== district.id)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title={`${d.name} Neighbourhood & $/m² Guide`}
+  description={d.summary}
+  schema={[
+    webPage('WebPage', `${d.name} Neighbourhood & $/m² Guide`, `/districts/${district.id}/`, d.summary),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Districts', href: '/districts/' },
+      { label: d.name },
+    ]),
+  ]}
+>
+  <PageMasthead
+    sheetCode={`${d.code} · MEDIAN ${formatMoney(d.medianSqmSale)} / M²`}
+    title={`${d.name} — architectural & $/m² dossier`}
+    lead={d.tagline}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Districts', href: '/districts/' },
+      { label: d.name },
+    ]}
+  >
+    <dl class="mt-8 grid grid-cols-2 gap-px border border-carbon bg-carbon sm:grid-cols-4">
+      <div class="bg-vellum p-3.5">
+        <dt class="stamp text-mortar">Median Sale Rate</dt>
+        <dd class="tabular mt-1 text-lg font-bold text-carbon">
+          {formatMoney(d.medianSqmSale)} / m² <span class="text-xs text-verdigris">{d.yoyChange}</span>
+        </dd>
+      </div>
+      <div class="bg-vellum p-3.5">
+        <dt class="stamp text-mortar">Median Studio / Flat Let</dt>
+        <dd class="tabular mt-1 text-lg font-bold text-blueprint">${d.medianSqmRent} / m² · mo</dd>
+      </div>
+      <div class="bg-vellum p-3.5">
+        <dt class="stamp text-mortar">Typical Ceiling</dt>
+        <dd class="tabular mt-1 text-lg font-bold text-carbon">{d.ceilingTypical}</dd>
+      </div>
+      <div class="bg-vellum p-3.5">
+        <dt class="stamp text-mortar">Central Exchange</dt>
+        <dd class="tabular mt-1 text-lg font-bold text-carbon">{d.transitMinutes} min rail</dd>
+      </div>
+    </dl>
+  </PageMasthead>
+
+  <section class="section-y border-b border-carbon">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div class="border border-carbon bg-vellum p-3">
+          <DistrictMap variant={d.mapVariant} code={d.code} name={d.name} />
+        </div>
+
+        <div class="prose-survey mt-8">
+          <Content />
+        </div>
+
+        <AdSlot name="guide" />
+      </div>
+
+      <aside class="space-y-6 lg:col-span-5">
+        <!-- Walking Landmarks & Schools Ledger -->
+        <div class="border border-carbon bg-vellum p-5">
+          <p class="stamp text-blueprint">WALKING RADIUS LEDGER</p>
+          <h2 class="heading-arch mt-1 text-lg text-carbon">Transit, parks &amp; daily provisions</h2>
+          <dl class="mt-4 space-y-2 border-t border-rule pt-3 text-xs">
+            <div>
+              <dt class="stamp inline text-mortar">Primary Station: </dt>
+              <dd class="inline font-medium text-carbon">{d.transitStation} ({d.transitMinutes} min to city core)</dd>
+            </div>
+            <div>
+              <dt class="stamp inline text-mortar">Open Parkland: </dt>
+              <dd class="inline font-medium text-carbon">{d.greenSpace}</dd>
+            </div>
+            <div>
+              <dt class="stamp inline text-mortar">Dominant Stock: </dt>
+              <dd class="inline text-mortar">{d.dominantStock}</dd>
+            </div>
+          </dl>
+
+          <ul class="mt-4 divide-y divide-rule border-t border-carbon">
+            {
+              d.landmarks.map((lm) => (
+                <li class="flex items-baseline justify-between gap-3 py-2.5 text-xs">
+                  <div>
+                    <p class="font-medium text-carbon">{lm.name}</p>
+                    <p class="stamp text-[0.65rem] text-mortar">{lm.kind}</p>
+                  </div>
+                  <span class="spec-chip shrink-0">{lm.walkMinutes} min walk</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <!-- District Specialist Surveyors -->
+        <div class="border border-carbon bg-plaster p-5">
+          <p class="stamp text-mortar">DISTRICT SURVEY DESK</p>
+          <h2 class="heading-arch mt-1 text-lg text-carbon">Specialists covering {d.name}</h2>
+          <div class="mt-4 space-y-4">
+            {
+              districtAgents.map((ag) => (
+                <div class="grid grid-cols-4 items-center gap-3 border border-rule bg-vellum p-3">
+                  <div class="col-span-1">
+                    <BrokerPlate
+                      variant={ag.data.portraitVariant}
+                      name={ag.data.name}
+                      code={ag.data.code}
+                    />
+                  </div>
+                  <div class="col-span-3">
+                    <p class="heading-arch text-sm text-carbon">{ag.data.name}</p>
+                    <p class="text-xs text-mortar">{ag.data.role}</p>
+                    <a
+                      href={`/contact/?topic=valuation&district=${district.id}`}
+                      class="arch-link mt-1.5 inline-block font-mono text-xs uppercase"
+                    >
+                      Request {d.name} Appraisal →
+                    </a>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Neighboring Districts -->
+        <div class="border border-rule bg-vellum p-5">
+          <p class="stamp text-mortar">COMPARE OTHER DISTRICTS</p>
+          <ul class="mt-3 divide-y divide-rule text-sm">
+            {
+              otherDistricts.map((o) => (
+                <li class="flex items-baseline justify-between py-2">
+                  <a href={`/districts/${o.id}/`} class="arch-link font-medium">
+                    {o.data.name}
+                  </a>
+                  <span class="tabular text-xs text-mortar">{formatMoney(o.data.medianSqmSale)} / m²</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ACTIVE & BENCHMARK LISTINGS IN THIS DISTRICT -->
+  <section class="section-y bg-plaster" aria-labelledby="district-lots-heading">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-carbon pb-3">
+        <div>
+          <p class="stamp text-blueprint">{d.code} · MEASURED INVENTORY</p>
+          <h2 id="district-lots-heading" class="heading-arch mt-1 text-display-s text-carbon">
+            Properties in {d.name}
+          </h2>
+        </div>
+        <a href="/valuation/" class="btn btn-primary">Estimate Your {d.name} Home →</a>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {
+          districtListings.map((entry) => (
+            <ListingCard entry={entry} districtName={d.name} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

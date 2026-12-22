@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import RailSection from '../../components/RailSection.astro';
+import JournalIllustration from '../../components/JournalIllustration.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { formatDate, seasonMeta } from '../../lib/format';
+
+const posts = (await getCollection('journal', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const title = 'Tide & Field Journal';
+const description =
+  'Coastal field notes from Tidehouse: winter sauna tide tables, the seven-mile North Ness headland loop, autumn seaweed gathering and Outer Skerry mail-boat sailings.';
+---
+
+<Base
+  title={title}
+  description={description}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: title, href: '/journal/' },
+  ]}
+>
+  <PageHead
+    eyebrow="Headland Log & Surroundings"
+    title="Field notes from"
+    italic="pier, cliff and larder."
+    lead="Practical seasonal guides written by our house team for cold-water swimmers, car-free rail travellers and coastal walkers."
+    datum={`${posts.length} Field Notes · RSS Feed Available`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: title, href: '/journal/' },
+    ]}
+  >
+    <div class="mt-5">
+      <a href="/journal/rss.xml" class="text-link text-xs">
+        <span>Subscribe via RSS (/journal/rss.xml)</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </PageHead>
+
+  <RailSection
+    id="notes"
+    eyebrow="01 · All Seasonal Dispatches"
+    title="Logged across"
+    italic="four coastal seasons."
+    note="Every walk and pier swimming note begins on foot from the drystone gate of Tidehouse."
+  >
+    <div class="grid gap-8">
+      {
+        posts.map((post) => {
+          const s = seasonMeta(post.data.season);
+          return (
+            <article class="chalk-panel grid grid-cols-1 gap-6 p-5 sm:p-6 xl:grid-cols-12">
+              <div class="xl:col-span-5">
+                <a href={`/journal/${post.id}/`} class="block">
+                  <JournalIllustration motif={post.data.motif} title={post.data.title} />
+                </a>
+              </div>
+
+              <div class="flex flex-col justify-between xl:col-span-7">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="readout text-beacon">
+                      {s.name} · {post.data.fieldDatum}
+                    </span>
+                    <time
+                      datetime={post.data.date.toISOString()}
+                      class="readout text-[0.68rem] text-pebble"
+                    >
+                      {formatDate(post.data.date)}
+                    </time>
+                  </div>
+
+                  <h3 class="serif-h2 mt-2 text-slate">
+                    <a href={`/journal/${post.id}/`} class="hover:text-beacon transition-colors">
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-pebble">{post.data.description}</p>
+                </div>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-rail pt-3.5 text-xs">
+                  <span class="readout text-[0.66rem] text-pebble">
+                    By {post.data.author} · {post.data.coordinates}
+                  </span>
+                  <a href={`/journal/${post.id}/`} class="text-link">
+                    <span>Read dispatch ({post.data.readingMinutes} min)</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <AdSlot name="journal" />
+  </RailSection>
+</Base>

@@ -1,0 +1,18 @@
+{
+  "order": 4,
+  "method": "POST",
+  "path": "/v1/holds",
+  "title": "Place an expiring escrow hold",
+  "summary": "Encumbers funds in a dedicated pending sub-balance until milestone release, partial capture or automatic expiry.",
+  "status": "201 Created",
+  "idempotent": true,
+  "fields": [
+    { "name": "account", "type": "string", "note": "Source account whose available balance is encumbered." },
+    { "name": "escrow_account", "type": "string", "note": "Segregated pending escrow liability account." },
+    { "name": "amount", "type": "integer (minor units)", "note": "Amount to hold; rejected with HTTP 422 if available_minor is insufficient." },
+    { "name": "expires_at", "type": "RFC-3339 timestamp", "note": "Automatic void timestamp if neither captured nor voided earlier." }
+  ],
+  "requestJson": "{\n  \"idempotency_key\": \"idem_hld_5520_ customs\",\n  \"currency\": \"EUR\",\n  \"account\": \"acct_buyer_vespera\",\n  \"escrow_account\": \"acct_escrow_customs\",\n  \"amount\": 480000,\n  \"expires_at\": \"2026-12-15T23:59:59Z\"\n}",
+  "responseJson": "{\n  \"hold_id\": \"hld_01JEFA3D9S1L8Z2V\",\n  \"state\": \"active\",\n  \"currency\": \"EUR\",\n  \"held_minor\": 480000,\n  \"captured_minor\": 0,\n  \"expires_at\": \"2026-12-15T23:59:59Z\"\n}",
+  "ledgerEffect": "Atomically checks available_minor >= 480,000, posts a pending encumbrance journal pair, and schedules an automatic reversal timer at expires_at."
+}

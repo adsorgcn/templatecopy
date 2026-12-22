@@ -1,0 +1,39 @@
+---
+interface Item {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="divide-y divide-wire rounded-md border border-wire bg-pane">
+  {
+    items.map((item, idx) => (
+      <details class="group p-5 sm:p-6" open={idx === 0}>
+        <summary class="flex cursor-pointer list-none items-start justify-between gap-4 font-display text-base font-semibold text-bone sm:text-lg">
+          <span>{item.question}</span>
+          <span
+            class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded border border-wire bg-cap font-mono text-sm text-mint transition-transform group-open:rotate-45"
+            aria-hidden="true"
+          >
+            +
+          </span>
+        </summary>
+        <p class="mt-3.5 max-w-[66ch] text-sm leading-relaxed text-alloy sm:text-[0.96875rem]">
+          {item.answer}
+        </p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

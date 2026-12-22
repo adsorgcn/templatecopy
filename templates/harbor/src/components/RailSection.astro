@@ -1,0 +1,79 @@
+---
+/**
+ * Signature 12-column (`4 + 8`) architectural rail section.
+ * Hangs a hollow copper ring directly on the vertical rail hairline at the section title.
+ */
+interface Props {
+  id?: string;
+  eyebrow: string;
+  title: string;
+  italic?: string;
+  note?: string;
+  datum?: string;
+  dark?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  italic,
+  note,
+  datum,
+  dark = false,
+  class: cls = '',
+} = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={[dark ? 'rail-band-dark' : 'rail-band', cls]}
+  aria-labelledby={id ? `${id}-heading` : undefined}
+>
+  <div class="shell">
+    <div class="rail-grid">
+      <div class="rail-left">
+        <div class="rail-ring-anchor">
+          <span class="rail-ring" aria-hidden="true"></span>
+          <p class:list={['readout', dark ? 'text-lantern' : 'text-beacon']}>{eyebrow}</p>
+        </div>
+
+        <h2
+          id={id ? `${id}-heading` : undefined}
+          class:list={['serif-h2 mt-3', dark ? 'text-chalk' : 'text-slate']}
+        >
+          {title}
+          {italic && <> <em>{italic}</em></>}
+        </h2>
+
+        {
+          note && (
+            <p class:list={['mt-3.5 text-sm leading-relaxed', dark ? 'text-mist' : 'text-pebble']}>
+              {note}
+            </p>
+          )
+        }
+
+        {
+          datum && (
+            <p
+              class:list={[
+                'readout mt-6 inline-block border-t pt-3 text-[0.7rem]',
+                dark ? 'border-chalk/15 text-mist' : 'border-rail text-pebble',
+              ]}
+            >
+              {datum}
+            </p>
+          )
+        }
+
+        <slot name="rail" />
+      </div>
+
+      <div class="rail-right">
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>

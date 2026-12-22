@@ -1,0 +1,64 @@
+---
+import type { Crumb } from './Seo.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  italic?: string;
+  lead: string;
+  datum?: string;
+  crumbs?: Crumb[];
+}
+
+const { eyebrow, title, italic, lead, datum, crumbs = [] } = Astro.props;
+---
+
+<section class="bg-sand/45">
+  <div class="shell">
+    <div class="rail-grid">
+      <div class="rail-left !py-8 lg:!py-14">
+        {
+          crumbs.length > 0 && (
+            <nav aria-label="Breadcrumb" class="mb-5">
+              <ol class="flex flex-wrap items-center gap-1.5 text-xs text-pebble">
+                {crumbs.map((c, idx) => {
+                  const last = idx === crumbs.length - 1;
+                  return (
+                    <li class="inline-flex items-center gap-1.5">
+                      {idx > 0 && <span aria-hidden="true">/</span>}
+                      {last ? (
+                        <span aria-current="page" class="font-medium text-slate">
+                          {c.label}
+                        </span>
+                      ) : (
+                        <a href={c.href} class="hover:text-beacon hover:underline">
+                          {c.label}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          )
+        }
+
+        <div class="rail-ring-anchor">
+          <span class="rail-ring" aria-hidden="true"></span>
+          <p class="readout text-beacon">{eyebrow}</p>
+        </div>
+
+        {datum && <p class="readout mt-3 text-[0.7rem] text-pebble">{datum}</p>}
+      </div>
+
+      <div class="rail-right !pt-2 !pb-10 lg:!py-14">
+        <h1 class="serif-h1 text-slate">
+          {title}
+          {italic && <> <em>{italic}</em></>}
+        </h1>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-pebble sm:text-lg">{lead}</p>
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>

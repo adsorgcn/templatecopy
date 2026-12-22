@@ -1,0 +1,495 @@
+---
+/**
+ * SIGNATURE INTERACTION: Hero Double-Entry API Sandbox & Fee Reconciler.
+ * Data-driven from `src/content/sandbox/*.json`.
+ * Lets visitors choose from 4 billing events, drag an accessible monthly-volume
+ * slider ($10k to $2M/mo), or click "Post entry" to watch the POST /v1/entries
+ * JSON payload and Double-Entry T-Account Ledger reconcile to 0.00 Δ in real time.
+ */
+import { getCollection } from 'astro:content';
+
+const scenarios = (await getCollection('sandbox'))
+  .map((s) => ({ id: s.id, ...s.data }))
+  .sort((a, b) => a.order - b.order);
+
+const first = scenarios[0];
+const initialFeeBps = 25; // $250k/mo default slider position -> 0.25% (25 bps)
+const initialTax = Math.round((first.amountCents * first.taxRateBps) / 10000);
+const initialFee = Math.round((first.amountCents * initialFeeBps) / 10000);
+const initialNet = first.amountCents - initialTax - initialFee;
+
+const fmtMoney = (cents: number, sym: string) =>
+  `${sym}${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const initialJson = JSON.stringify(
+  {
+    idempotency_key: `${first.idempotencyPrefix}_01`,
+    event: first.eventType,
+    currency: first.currency,
+    legs: [
+      { account: first.accounts.receivable, side: 'debit', amount: first.amountCents },
+      { account: first.accounts.fee, side: 'credit', amount: initialFee },
+      { account: first.accounts.tax, side: 'credit', amount: initialTax },
+      { account: first.accounts.payout, side: 'credit', amount: initialNet },
+    ],
+  },
+  null,
+  2,
+);
+
+const serialized = JSON.stringify(scenarios).replace(/</g, '\\u003c');
+---
+
+<div class="folio" data-ledger-sandbox>
+  <script type="application/json" data-sandbox-json set:html={serialized} />
+
+  <!-- Top Controls Sheet: Scenario Selector + Monthly Volume Slider + Post Entry CTA -->
+  <div class="sheet p-4 sm:p-6">
+    <div class="flex flex-col gap-4 border-b border-ruling/80 pb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="readout text-copper">SELECT BILLING EVENT</span>
+        <span class="font-mono text-xs text-slate" data-sb-desc>{first.description}</span>
+      </div>
+
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Sample billing events">
+        {
+          scenarios.map((sc, idx) => (
+            <button
+              type="button"
+              data-sb-event={idx}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class="sb-chip rounded-lg border border-ruling bg-cotton px-3 py-2 text-left font-mono text-xs font-medium text-ink transition-colors hover:border-banknote"
+            >
+              {sc.chipLabel}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-4 grid gap-4 md:grid-cols-12 md:items-center">
+      <div class="md:col-span-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <label for="hero-sandbox-vol" class="text-xs font-mono uppercase tracking-wider text-slate">
+            Monthly volume tier (<span class="text-banknote font-semibold" data-sb-rate>0.25% · 25 bps</span>)
+          </label>
+          <output for="hero-sandbox-vol" class="font-mono text-sm font-semibold tabular text-ink" data-sb-vol-out>
+            $250,000 / mo
+          </output>
+        </div>
+        <input
+          id="hero-sandbox-vol"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="42"
+          aria-valuetext="$250,000 monthly volume, 0.25% effective platform fee"
+          class="ledger-slider mt-1"
+          data-sb-slider
+        />
+      </div>
+
+      <div class="flex items-center justify-end md:col-span-4">
+        <button type="button" class="btn btn-banknote w-full md:w-auto" data-sb-post>
+          <span>Post entry</span>
+          <span class="font-mono text-xs opacity-85" aria-hidden="true">↵</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Dual-Pane Workspace: API Request JSON (Left) + Live Double-Entry T-Account (Right) -->
+  <div class="mt-2 grid gap-2 lg:grid-cols-12">
+    <!-- Left Pane: POST /v1/entries live payload -->
+    <div class="sheet min-w-0 flex flex-col justify-between overflow-hidden p-4 sm:p-5 lg:col-span-5">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ruling/80 pb-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="rounded bg-banknote px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-on-banknote">
+              POST
+            </span>
+            <code class="font-mono text-xs font-semibold text-ink">/v1/entries</code>
+          </div>
+          <span class="font-mono text-xs text-banknote" data-sb-http>201 Created · 3.4 ms</span>
+        </div>
+
+        <pre
+          class="mt-3 overflow-x-auto rounded-lg bg-stone/65 p-3.5 font-mono text-[0.76rem] leading-[1.6] text-ink ring-1 ring-ruling/70"
+          aria-label="Live API request JSON payload"><code data-sb-code>{initialJson}</code></pre>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 font-mono text-[0.7rem] text-slate">
+        <span>KEY: <strong class="text-ink" data-sb-key>{first.idempotencyPrefix}_01</strong></span>
+        <span data-sb-tax-pill>TAX RULE: {first.taxJurisdiction}</span>
+      </div>
+    </div>
+
+    <!-- Right Pane: Live Double-Entry T-Account Ledger -->
+    <div class="sheet ruled-paper relative min-w-0 flex flex-col justify-between overflow-hidden p-4 sm:p-6 lg:col-span-7">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center gap-2">
+            <span class="readout text-ink">T-ACCOUNT JOURNAL</span>
+            <span class="rounded bg-stone px-2 py-0.5 font-mono text-[0.6875rem] text-slate" data-sb-seq>
+              SEQ #48201
+            </span>
+          </div>
+          <span class="font-mono text-xs font-medium text-copper" data-sb-mode>
+            Standard Settlement
+          </span>
+        </div>
+
+        <!-- Animated T-Account Horizontal Crossbar & Sweep Pulse -->
+        <div class="t-crossbar relative mt-3 h-[3px] w-full overflow-hidden rounded-full bg-ink/85" aria-hidden="true">
+          <div class="t-sweep h-full w-full" data-sb-sweep></div>
+        </div>
+
+        <!-- T-Account Columns -->
+        <div class="mt-2 overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="border-b border-ruling text-[0.7rem] font-mono uppercase tracking-wider text-slate">
+                <th scope="col" class="py-2 pr-2 font-medium">Ledger Account</th>
+                <th scope="col" class="w-24 border-l border-ruling/80 py-2 px-2.5 text-right font-semibold text-copper sm:w-28">
+                  Debit (DR)
+                </th>
+                <th scope="col" class="w-24 border-l border-ruling/80 py-2 pl-2.5 text-right font-semibold text-banknote sm:w-28">
+                  Credit (CR)
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ruling/65 text-sm" data-sb-rows>
+              <tr>
+                <th scope="row" class="py-2.5 pr-2 font-normal">
+                  <span class="block font-medium text-ink">{first.accounts.receivableName}</span>
+                  <code class="font-mono text-[0.7rem] text-slate">{first.accounts.receivable}</code>
+                </th>
+                <td class="tabular border-l border-ruling/80 py-2.5 px-2.5 text-right font-mono text-xs font-semibold text-copper sm:text-sm">
+                  {fmtMoney(first.amountCents, first.symbol)}
+                </td>
+                <td class="tabular border-l border-ruling/80 py-2.5 pl-2.5 text-right font-mono text-xs text-slate/60 sm:text-sm">
+                  —
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="py-2.5 pr-2 font-normal">
+                  <span class="block font-medium text-ink">{first.accounts.feeName}</span>
+                  <code class="font-mono text-[0.7rem] text-slate">{first.accounts.fee}</code>
+                </th>
+                <td class="tabular border-l border-ruling/80 py-2.5 px-2.5 text-right font-mono text-xs text-slate/60 sm:text-sm">
+                  —
+                </td>
+                <td class="tabular border-l border-ruling/80 py-2.5 pl-2.5 text-right font-mono text-xs font-semibold text-banknote sm:text-sm">
+                  {fmtMoney(initialFee, first.symbol)}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="py-2.5 pr-2 font-normal">
+                  <span class="block font-medium text-ink">{first.accounts.taxName}</span>
+                  <code class="font-mono text-[0.7rem] text-slate">{first.accounts.tax}</code>
+                </th>
+                <td class="tabular border-l border-ruling/80 py-2.5 px-2.5 text-right font-mono text-xs text-slate/60 sm:text-sm">
+                  —
+                </td>
+                <td class="tabular border-l border-ruling/80 py-2.5 pl-2.5 text-right font-mono text-xs font-semibold text-banknote sm:text-sm">
+                  {fmtMoney(initialTax, first.symbol)}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="py-2.5 pr-2 font-normal">
+                  <span class="block font-medium text-ink">{first.accounts.payoutName}</span>
+                  <code class="font-mono text-[0.7rem] text-slate">{first.accounts.payout}</code>
+                </th>
+                <td class="tabular border-l border-ruling/80 py-2.5 px-2.5 text-right font-mono text-xs text-slate/60 sm:text-sm">
+                  —
+                </td>
+                <td class="tabular border-l border-ruling/80 py-2.5 pl-2.5 text-right font-mono text-xs font-semibold text-banknote sm:text-sm">
+                  {fmtMoney(initialNet, first.symbol)}
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="double-rule bg-cotton/90 font-mono">
+                <th scope="row" class="py-3 pr-2 text-xs font-semibold uppercase tracking-wider text-ink">
+                  Trial Balance
+                </th>
+                <td
+                  class="tabular border-l border-ruling/80 py-3 px-2.5 text-right text-xs font-bold text-copper sm:text-sm"
+                  data-sb-tot-dr
+                >
+                  {fmtMoney(first.amountCents, first.symbol)}
+                </td>
+                <td
+                  class="tabular border-l border-ruling/80 py-3 pl-2.5 text-right text-xs font-bold text-banknote sm:text-sm"
+                  data-sb-tot-cr
+                >
+                  {fmtMoney(first.amountCents, first.symbol)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Balanced Status Bar -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone/80 px-3.5 py-2.5 ring-1 ring-banknote/25">
+        <div class="inline-flex items-center gap-2">
+          <span class="size-2 rounded-full bg-banknote" data-sb-dot aria-hidden="true"></span>
+          <span class="font-mono text-xs font-semibold text-banknote" data-sb-status>
+            Debits == Credits · Balanced 0.00 Δ
+          </span>
+        </div>
+        <span class="font-mono text-[0.7rem] text-slate" data-sb-eff>
+          Effective fee: {fmtMoney(initialFee, first.symbol)} (0.25%)
+        </span>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-sb-live></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sb-chip[aria-pressed='true'] {
+    background: var(--color-stone);
+    border-color: var(--color-banknote);
+    color: var(--color-ink);
+    box-shadow: inset 0 -2px 0 var(--color-banknote);
+  }
+
+  .t-sweep {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--color-copper) 35%,
+      var(--color-banknote) 70%,
+      transparent 100%
+    );
+    transform: translateX(-105%);
+  }
+
+  .t-sweep.is-sweeping {
+    animation: balance-sweep 560ms var(--ease-ledger) forwards;
+  }
+
+  @keyframes balance-sweep {
+    from {
+      transform: translateX(-105%);
+    }
+    to {
+      transform: translateX(105%);
+    }
+  }
+</style>
+
+<script>
+  interface Scenario {
+    id: string;
+    order: number;
+    chipLabel: string;
+    eventType: string;
+    description: string;
+    currency: string;
+    symbol: string;
+    amountCents: number;
+    taxRateBps: number;
+    taxJurisdiction: string;
+    isReversal: boolean;
+    idempotencyPrefix: string;
+    accounts: {
+      receivable: string;
+      receivableName: string;
+      fee: string;
+      feeName: string;
+      tax: string;
+      taxName: string;
+      payout: string;
+      payoutName: string;
+    };
+  }
+
+  const volumeFromSlider = (step: number) => {
+    const minLog = Math.log(10000);
+    const maxLog = Math.log(2000000);
+    const raw = Math.exp(minLog + (step / 100) * (maxLog - minLog));
+    if (raw < 50000) return Math.round(raw / 5000) * 5000;
+    if (raw < 500000) return Math.round(raw / 10000) * 10000;
+    return Math.round(raw / 50000) * 50000;
+  };
+
+  // Effective platform fee rate in basis points by monthly volume
+  const effectiveBpsForVol = (vol: number) => {
+    if (vol <= 50000) return 45;
+    if (vol <= 150000) return 35;
+    if (vol <= 750000) return 25;
+    return 18;
+  };
+
+  const money = (cents: number, symbol: string) =>
+    `${symbol}${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  const esc = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  document.querySelectorAll<HTMLElement>('[data-ledger-sandbox]').forEach((root) => {
+    const dataTag = root.querySelector<HTMLScriptElement>('[data-sandbox-json]');
+    if (!dataTag?.textContent) return;
+    const scenarios: Scenario[] = JSON.parse(dataTag.textContent);
+    if (!scenarios.length) return;
+
+    const chips = root.querySelectorAll<HTMLButtonElement>('[data-sb-event]');
+    const slider = root.querySelector<HTMLInputElement>('[data-sb-slider]');
+    const postBtn = root.querySelector<HTMLButtonElement>('[data-sb-post]');
+    const descEl = root.querySelector<HTMLElement>('[data-sb-desc]');
+    const rateEl = root.querySelector<HTMLElement>('[data-sb-rate]');
+    const volOut = root.querySelector<HTMLElement>('[data-sb-vol-out]');
+    const codeEl = root.querySelector<HTMLElement>('[data-sb-code]');
+    const keyEl = root.querySelector<HTMLElement>('[data-sb-key]');
+    const taxPill = root.querySelector<HTMLElement>('[data-sb-tax-pill]');
+    const httpEl = root.querySelector<HTMLElement>('[data-sb-http]');
+    const seqEl = root.querySelector<HTMLElement>('[data-sb-seq]');
+    const modeEl = root.querySelector<HTMLElement>('[data-sb-mode]');
+    const rowsEl = root.querySelector<HTMLElement>('[data-sb-rows]');
+    const totDrEl = root.querySelector<HTMLElement>('[data-sb-tot-dr]');
+    const totCrEl = root.querySelector<HTMLElement>('[data-sb-tot-cr]');
+    const effEl = root.querySelector<HTMLElement>('[data-sb-eff]');
+    const sweepEl = root.querySelector<HTMLElement>('[data-sb-sweep]');
+    const liveEl = root.querySelector<HTMLElement>('[data-sb-live]');
+
+    let activeIdx = 0;
+    let postCounter = 1;
+    let seqNum = 48201;
+    const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const triggerSweep = () => {
+      if (!sweepEl || reducedMotion()) return;
+      sweepEl.classList.remove('is-sweeping');
+      void sweepEl.offsetWidth;
+      sweepEl.classList.add('is-sweeping');
+    };
+
+    const render = (announce: boolean, animate: boolean) => {
+      const sc = scenarios[activeIdx];
+      const step = slider ? Number(slider.value) : 42;
+      if (slider) {
+        slider.style.setProperty('--attr-min', slider.min || '0');
+        slider.style.setProperty('--attr-max', slider.max || '100');
+        slider.style.setProperty('--control-value', String(step));
+      }
+
+      const vol = volumeFromSlider(step);
+      const bps = effectiveBpsForVol(vol);
+      const ratePct = (bps / 100).toFixed(2);
+
+      const gross = sc.amountCents;
+      const tax = Math.round((gross * sc.taxRateBps) / 10000);
+      const fee = Math.round((gross * bps) / 10000);
+      const net = gross - tax - fee; // Guaranteed integer conservation: fee + tax + net === gross
+
+      const idemSuffix = String(postCounter).padStart(2, '0');
+      const idemKey = `${sc.idempotencyPrefix}_${idemSuffix}`;
+
+      if (descEl) descEl.textContent = sc.description;
+      if (rateEl) rateEl.textContent = `${ratePct}% · ${bps} bps`;
+      if (volOut) volOut.textContent = `$${vol.toLocaleString('en-US')} / mo`;
+      if (slider) {
+        slider.setAttribute(
+          'aria-valuetext',
+          `$${vol.toLocaleString('en-US')} monthly volume, ${ratePct}% effective platform fee`,
+        );
+      }
+      if (keyEl) keyEl.textContent = idemKey;
+      if (taxPill) taxPill.textContent = `TAX RULE: ${sc.taxJurisdiction}`;
+      if (seqEl) seqEl.textContent = `SEQ #${seqNum}`;
+      if (modeEl) modeEl.textContent = sc.isReversal ? 'Contra-Entry Reversal' : 'Standard Settlement';
+      if (httpEl) {
+        const ms = (3.1 + ((seqNum % 7) * 0.2)).toFixed(1);
+        httpEl.textContent = `201 Created · ${ms} ms`;
+      }
+
+      const legs = sc.isReversal
+        ? [
+            { account: sc.accounts.payout, name: sc.accounts.payoutName, side: 'debit' as const, amount: net },
+            { account: sc.accounts.tax, name: sc.accounts.taxName, side: 'debit' as const, amount: tax },
+            { account: sc.accounts.fee, name: sc.accounts.feeName, side: 'debit' as const, amount: fee },
+            { account: sc.accounts.receivable, name: sc.accounts.receivableName, side: 'credit' as const, amount: gross },
+          ]
+        : [
+            { account: sc.accounts.receivable, name: sc.accounts.receivableName, side: 'debit' as const, amount: gross },
+            { account: sc.accounts.fee, name: sc.accounts.feeName, side: 'credit' as const, amount: fee },
+            { account: sc.accounts.tax, name: sc.accounts.taxName, side: 'credit' as const, amount: tax },
+            { account: sc.accounts.payout, name: sc.accounts.payoutName, side: 'credit' as const, amount: net },
+          ];
+
+      if (codeEl) {
+        codeEl.textContent = JSON.stringify(
+          {
+            idempotency_key: idemKey,
+            event: sc.eventType,
+            currency: sc.currency,
+            legs: legs.map((l) => ({ account: l.account, side: l.side, amount: l.amount })),
+          },
+          null,
+          2,
+        );
+      }
+
+      if (rowsEl) {
+        rowsEl.innerHTML = legs
+          .map((l) => {
+            const drCell =
+              l.side === 'debit'
+                ? `<td class="tabular border-l border-ruling/80 py-2.5 px-2.5 text-right font-mono text-xs font-semibold text-copper sm:text-sm">${esc(money(l.amount, sc.symbol))}</td>`
+                : `<td class="tabular border-l border-ruling/80 py-2.5 px-2.5 text-right font-mono text-xs text-slate/60 sm:text-sm">—</td>`;
+            const crCell =
+              l.side === 'credit'
+                ? `<td class="tabular border-l border-ruling/80 py-2.5 pl-2.5 text-right font-mono text-xs font-semibold text-banknote sm:text-sm">${esc(money(l.amount, sc.symbol))}</td>`
+                : `<td class="tabular border-l border-ruling/80 py-2.5 pl-2.5 text-right font-mono text-xs text-slate/60 sm:text-sm">—</td>`;
+            return `<tr>
+              <th scope="row" class="py-2.5 pr-2 font-normal">
+                <span class="block font-medium text-ink">${esc(l.name)}</span>
+                <code class="font-mono text-[0.7rem] text-slate">${esc(l.account)}</code>
+              </th>
+              ${drCell}
+              ${crCell}
+            </tr>`;
+          })
+          .join('');
+      }
+
+      const fmtTotal = money(gross, sc.symbol);
+      if (totDrEl) totDrEl.textContent = fmtTotal;
+      if (totCrEl) totCrEl.textContent = fmtTotal;
+      if (effEl) effEl.textContent = `Effective fee: ${money(fee, sc.symbol)} (${ratePct}%)`;
+
+      if (animate) triggerSweep();
+      if (announce && liveEl) {
+        liveEl.textContent = `Posted ${sc.eventType}: debits ${fmtTotal} equal credits ${fmtTotal}, balanced with zero delta at ${ratePct}% effective fee.`;
+      }
+    };
+
+    chips.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        activeIdx = idx;
+        postCounter = 1;
+        seqNum += 1;
+        chips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === idx)));
+        render(true, true);
+      });
+    });
+
+    if (slider) {
+      slider.addEventListener('input', () => render(false, false));
+      slider.addEventListener('change', () => render(true, true));
+    }
+
+    if (postBtn) {
+      postBtn.addEventListener('click', () => {
+        postCounter += 1;
+        seqNum += 1;
+        render(true, true);
+      });
+    }
+  });
+</script>

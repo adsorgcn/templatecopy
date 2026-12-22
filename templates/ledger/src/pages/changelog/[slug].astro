@@ -1,0 +1,65 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { shortDate, isoDate } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const notes = await getCollection('changelog');
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+};
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const path = `/changelog/${note.id}/`;
+---
+
+<Base
+  title={`v${note.data.version}: ${note.data.title}`}
+  description={note.data.summary}
+  type="article"
+  published={note.data.date}
+  schema={[
+    article({
+      type: 'TechArticle',
+      title: `v${note.data.version}: ${note.data.title}`,
+      description: note.data.summary,
+      path,
+      date: note.data.date,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Changelog', href: '/changelog/' },
+      { label: `v${note.data.version}`, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Changelog', href: '/changelog/' },
+      { label: `v${note.data.version}` },
+    ]}
+    folio={`RELEASE v${note.data.version}`}
+    folioLabel={shortDate(note.data.date)}
+    title={note.data.title}
+    lead={note.data.summary}
+    narrow
+  >
+    <p class="mt-6 font-mono text-xs text-slate">
+      Shipped <time datetime={isoDate(note.data.date)}>{shortDate(note.data.date)}</time> · Tags: {note.data.kinds.join(', ')}
+    </p>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell">
+      <div class="prose-ledger mx-auto">
+        <Content />
+      </div>
+      <div class="mx-auto mt-12 max-w-[68ch] border-t border-ruling pt-6">
+        <a href="/changelog/" class="link text-sm font-medium">← Back to full changelog</a>
+      </div>
+    </div>
+  </section>
+</Base>

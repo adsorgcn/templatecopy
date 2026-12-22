@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="5" fill="#0A0D0C"/>
+  <rect x="1" y="1" width="30" height="30" rx="4" stroke="#26322D" stroke-width="1"/>
+  <!-- Machined Anvil profile + phosphor prompt spark -->
+  <path d="M5 11H24L27 14H19V19L23 23H9L13 19V14H7L5 11Z" fill="#ECF2EE"/>
+  <rect x="8" y="24.5" width="16" height="2" fill="#3CE08D"/>
+  <circle cx="25.5" cy="7.5" r="2" fill="#F5A345"/>
+</svg>

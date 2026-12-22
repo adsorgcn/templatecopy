@@ -1,0 +1,19 @@
+{
+  "id": "featured-slot",
+  "kind": "sponsorship",
+  "name": "Sponsored Matrix & Report Slot",
+  "blurb": "Clearly labeled partner card above one category view and in weekly lab report dispatches, reaching high-intent infrastructure buyers.",
+  "monthly": 650,
+  "annual": 540,
+  "unit": "per month (exclusive category)",
+  "deliverables": [
+    "Single exclusive Sponsored Partner callout card on one selected category filter",
+    "Labeled sponsor block in four weekly Lab Report RSS & web dispatches",
+    "Transparent UTM or rel=\"sponsored noopener\" outbound attribution link",
+    "Aggregated monthly click-through summary without third-party tracking pixels"
+  ],
+  "cta": "Reserve Sponsor Slot",
+  "featured": false,
+  "firewallNote": "Visually separated in an instrument tray marked SPONSORED — never alters row order, sub-scores, or Pareto curves.",
+  "order": 3
+}

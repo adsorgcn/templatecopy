@@ -1,0 +1,655 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { computeOverlap, computePayPosition, linkAttrs } from '../lib/util';
+import { breadcrumbSchema, webPageSchema } from '../lib/schema';
+
+const tiers = site.payments.tiers;
+const postEndpoint = site.forms.postJob.trim();
+const employerEmail = site.emails.employers || site.email;
+
+const demoOverlap = computeOverlap(-5, 13, 21, -8, 1, 4);
+const demoPay = computePayPosition(140, 165000, 195000);
+---
+
+<Base
+  title="Post a Role — Employer Pricing & Live Departure Preview"
+  description="Publish a verified remote or hybrid role on Dayshift. Preview your exact departure-board row, pay-band gauge, and 24-hour UTC overlap strip in real time."
+  schema={[
+    webPageSchema('WebPage', 'Post a Role on Dayshift', '/post-a-job/'),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'Post a Role', href: '/post-a-job/' },
+    ]),
+  ]}
+>
+  <PageHead
+    kicker="Employer Desk · 30-Day Verified Berths"
+    title="Reach builders who already fit your pay band and UTC hours."
+    lead="Every listing goes live within one business day after our desk confirms a narrow base salary spread and clear synchronous working hours. Preview your departure row live below."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Post a Role' }]}
+  >
+    <a href="/refund/" class="telemetry text-amber hover:underline">
+      100% editorial refund pledge →
+    </a>
+  </PageHead>
+
+  {/* PRICING TIERS */}
+  <section class="border-b border-line py-12 lg:py-16">
+    <div class="shell">
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          tiers.map((tier) => {
+            const checkoutHref = (site.payments.links[tier.id] ?? '').trim();
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between border p-7',
+                  tier.featured
+                    ? 'border-amber bg-bay'
+                    : 'border-line bg-tarmac',
+                ]}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="mono-num text-xs text-slate">{tier.code}</span>
+                    {tier.featured && (
+                      <span class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-amber">
+                        <span class="pinned-hatch inline-block h-2.5 w-3.5 border border-amber/40" aria-hidden="true" />
+                        Most Chosen
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 class="mt-3 text-xl font-semibold text-chalk">{tier.name}</h2>
+                  <div class="mt-3 flex items-baseline gap-2">
+                    <span class="mono-num text-3xl font-semibold text-chalk">
+                      {site.payments.symbol}{tier.price}
+                    </span>
+                    <span class="font-mono text-xs text-slate">{tier.unit}</span>
+                  </div>
+
+                  <p class="mt-4 text-sm leading-relaxed text-mist">
+                    {tier.summary}
+                  </p>
+
+                  <ul class="mt-6 space-y-2.5 border-t border-line pt-5 text-sm text-mist" role="list">
+                    {tier.features.map((feat) => (
+                      <li class="flex items-start gap-2.5">
+                        <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 bg-amber" aria-hidden="true" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-8 pt-2">
+                  {checkoutHref ? (
+                    <a
+                      href={checkoutHref}
+                      {...linkAttrs(checkoutHref)}
+                      class:list={[
+                        'w-full',
+                        tier.featured ? 'btn-amber' : 'btn-ghost',
+                      ]}
+                    >
+                      Pay {site.payments.symbol}{tier.price} &amp; book {tier.name} ↗
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      data-select-tier={tier.id}
+                      class:list={[
+                        'w-full cursor-pointer',
+                        tier.featured ? 'btn-amber' : 'btn-ghost',
+                      ]}
+                    >
+                      Draft {tier.name} ({site.payments.symbol}{tier.price}) ↓
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* LIVE LISTING CARD PREVIEW + SUBMISSION FORM */}
+  <section id="submit-form" class="shell section-y">
+    <div class="mb-8 max-w-2xl">
+      <p class="telemetry text-amber">Interactive Departure-Row Builder</p>
+      <h2 class="mt-2 text-display-s text-chalk">
+        Draft &amp; preview your listing in real time.
+      </h2>
+      <p class="mt-2 text-sm text-mist">
+        Type your role details below to verify pay-band spread compliance and inspect how candidates at <span class="mono-num text-chalk">UTC-5</span> ($140k ask baseline) see your departure row.
+      </p>
+    </div>
+
+    {/* Sticky Live Departure Row Preview */}
+    <div class="mb-10 border border-line bg-bay p-5 sm:p-6">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+        <span class="telemetry text-amber">Live Nocturnal Board Preview (Visitor @ UTC-5 · $140k ask)</span>
+        <span id="preview-spread-check" class="mono-num text-xs text-chalk">
+          Spread: 18% (Passes ≤25% editorial rule)
+        </span>
+      </div>
+
+      <div class="py-3">
+        <div class="grid gap-5 lg:grid-cols-12 lg:items-center lg:gap-6">
+          <div class="flex items-start gap-3.5 lg:col-span-5">
+            <div
+              id="preview-monogram"
+              class="mt-0.5 flex h-9.5 w-9.5 shrink-0 items-center justify-center border border-line bg-berth font-mono text-xs font-semibold text-amber"
+              aria-hidden="true"
+            >
+              AC
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="mono-num text-xs text-slate">DS-NEW</span>
+                <span
+                  id="preview-pinned-badge"
+                  class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-amber"
+                >
+                  <span class="pinned-hatch inline-block h-2.5 w-3.5 border border-amber/40" aria-hidden="true" />
+                  Pinned
+                </span>
+                <span class="mono-num text-xs text-slate">Today</span>
+              </div>
+
+              <p id="preview-title" class="mt-1 text-base font-semibold leading-snug text-chalk sm:text-[1.0625rem]">
+                Senior Systems Engineer
+              </p>
+
+              <p class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-mist">
+                <span class="inline-flex items-center gap-1.5 text-chalk">
+                  <span id="preview-disc-sq" class="disc-sq" data-disc="engineering" aria-hidden="true" />
+                  <span id="preview-disc-label">Engineering</span>
+                </span>
+                <span aria-hidden="true" class="text-slate">·</span>
+                <span id="preview-level">Senior</span>
+                <span aria-hidden="true" class="text-slate">·</span>
+                <span id="preview-company">Alder Compute</span>
+                <span aria-hidden="true" class="text-slate">·</span>
+                <span id="preview-utc-span" class="mono-num text-xs text-slate">
+                  Remote UTC-8 to UTC+1
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4">
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="preview-overlap-readout" class="mono-num text-xs text-chalk">
+                {demoOverlap.windowLabel}
+              </span>
+              <span class="mono-num text-[11px] text-slate">min 4h</span>
+            </div>
+            <div class="hour-strip mt-2" aria-hidden="true" id="preview-hour-strip">
+              {demoOverlap.blocks.map((st, idx) => (
+                <span class="hour-cell" data-preview-hour={idx} data-state={st} />
+              ))}
+            </div>
+            <div class="mt-1 flex justify-between font-mono text-[10px] text-slate" aria-hidden="true">
+              <span>00</span>
+              <span>09</span>
+              <span>17</span>
+              <span>24h</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="preview-band-text" class="mono-num text-sm font-semibold text-chalk sm:text-base">
+                $165k–$195k
+              </span>
+              <span id="preview-pay-readout" class="mono-num text-xs text-amber">
+                {demoPay.readout}
+              </span>
+            </div>
+            <div id="preview-pay-gauge" class="pay-gauge mt-2" data-pay-status={demoPay.status} aria-hidden="true">
+              <span
+                id="preview-pay-bar"
+                class="pay-gauge-band"
+                style={`left:${demoPay.barLeftPct.toFixed(2)}%;width:${demoPay.barWidthPct.toFixed(2)}%;`}
+              />
+              <span
+                class="pay-gauge-tick"
+                style={`left:${demoPay.tickLeftPct.toFixed(2)}%;`}
+              />
+            </div>
+            <div class="mt-1 flex justify-between font-mono text-[10px] text-slate" aria-hidden="true">
+              <span>$90k</span>
+              <span>Base / yr</span>
+              <span>$240k</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Employer Submission Form */}
+    <form
+      id="employer-post-form"
+      action={postEndpoint || `mailto:${employerEmail}`}
+      method="POST"
+      data-mailto-fallback={postEndpoint ? '' : employerEmail}
+      class="grid gap-8 border border-line bg-bay p-6 sm:p-8 lg:grid-cols-12"
+      aria-label="Submit a role listing"
+    >
+      <div class="space-y-5 lg:col-span-6">
+        <div>
+          <label for="job-tier" class="telemetry mb-1.5 block text-mist">Listing tier *</label>
+          <select
+            id="job-tier"
+            name="tier"
+            required
+            class="min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+          >
+            {tiers.map((t) => (
+              <option value={t.id} selected={t.featured}>
+                {t.name} — {site.payments.symbol}{t.price} ({t.unit})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="job-title" class="telemetry mb-1.5 block text-mist">Role title *</label>
+          <input
+            id="job-title"
+            name="title"
+            type="text"
+            required
+            value="Senior Systems Engineer"
+            class="min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+          />
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="job-company" class="telemetry mb-1.5 block text-mist">Company name *</label>
+            <input
+              id="job-company"
+              name="company"
+              type="text"
+              required
+              autocomplete="organization"
+              value="Alder Compute"
+              class="min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+            />
+          </div>
+          <div>
+            <label for="job-email" class="telemetry mb-1.5 block text-mist">Hiring contact email *</label>
+            <input
+              id="job-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="hiring@company.org"
+              class="min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk placeholder:text-slate"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="job-discipline" class="telemetry mb-1.5 block text-mist">Discipline *</label>
+            <select
+              id="job-discipline"
+              name="discipline"
+              class="min-h-12 w-full border border-line bg-berth px-3 text-base text-chalk"
+            >
+              <option value="engineering">Engineering</option>
+              <option value="design">Design</option>
+              <option value="product">Product</option>
+              <option value="data">Data</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="job-level" class="telemetry mb-1.5 block text-mist">Seniority *</label>
+            <select
+              id="job-level"
+              name="level"
+              class="min-h-12 w-full border border-line bg-berth px-3 text-base text-chalk"
+            >
+              <option value="Mid-level">Mid-level</option>
+              <option value="Senior" selected>Senior</option>
+              <option value="Staff">Staff</option>
+              <option value="Principal">Principal</option>
+              <option value="Lead">Lead</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="job-mode" class="telemetry mb-1.5 block text-mist">Arrangement *</label>
+            <select
+              id="job-mode"
+              name="workMode"
+              class="min-h-12 w-full border border-line bg-berth px-3 text-base text-chalk"
+            >
+              <option value="Remote" selected>Remote</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-5 lg:col-span-6">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="job-min-k" class="telemetry mb-1.5 block text-mist">
+              Min annual base ($k USD) *
+            </label>
+            <input
+              id="job-min-k"
+              name="salaryMinK"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]+"
+              required
+              value="165"
+              class="mono-num min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+            />
+          </div>
+          <div>
+            <label for="job-max-k" class="telemetry mb-1.5 block text-mist">
+              Max annual base ($k USD) *
+            </label>
+            <input
+              id="job-max-k"
+              name="salaryMaxK"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]+"
+              required
+              value="195"
+              class="mono-num min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="job-utc-min" class="telemetry mb-1.5 block text-mist">
+              Westernmost zone (UTC)
+            </label>
+            <input
+              id="job-utc-min"
+              name="utcMin"
+              type="number"
+              min="-12"
+              max="14"
+              value="-8"
+              class="mono-num min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+            />
+          </div>
+          <div>
+            <label for="job-utc-max" class="telemetry mb-1.5 block text-mist">
+              Easternmost zone (UTC)
+            </label>
+            <input
+              id="job-utc-max"
+              name="utcMax"
+              type="number"
+              min="-12"
+              max="14"
+              value="1"
+              class="mono-num min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="job-core-start" class="telemetry mb-1.5 block text-mist">
+              Team core start hour (0–23 UTC)
+            </label>
+            <input
+              id="job-core-start"
+              name="coreStartUtc"
+              type="number"
+              min="0"
+              max="23"
+              value="13"
+              class="mono-num min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+            />
+          </div>
+          <div>
+            <label for="job-core-end" class="telemetry mb-1.5 block text-mist">
+              Team core end hour (0–23 UTC)
+            </label>
+            <input
+              id="job-core-end"
+              name="coreEndUtc"
+              type="number"
+              min="0"
+              max="23"
+              value="21"
+              class="mono-num min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="job-apply-url" class="telemetry mb-1.5 block text-mist">
+            Direct application URL or spec link *
+          </label>
+          <input
+            id="job-apply-url"
+            name="applyUrl"
+            type="url"
+            required
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="https://careers.yourcompany.org/role"
+            class="min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk placeholder:text-slate"
+          />
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="btn-amber w-full">
+            Submit role for verification &amp; invoice →
+          </button>
+          <p id="employer-post-status" role="status" aria-live="polite" class="mt-2.5 text-xs text-amber" hidden />
+        </div>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('employer-post-form') as HTMLFormElement | null;
+  if (form) {
+    const tierSelect = document.getElementById('job-tier') as HTMLSelectElement;
+    const titleIn = document.getElementById('job-title') as HTMLInputElement;
+    const companyIn = document.getElementById('job-company') as HTMLInputElement;
+    const discSelect = document.getElementById('job-discipline') as HTMLSelectElement;
+    const levelSelect = document.getElementById('job-level') as HTMLSelectElement;
+    const modeSelect = document.getElementById('job-mode') as HTMLSelectElement;
+    const minKIn = document.getElementById('job-min-k') as HTMLInputElement;
+    const maxKIn = document.getElementById('job-max-k') as HTMLInputElement;
+    const utcMinIn = document.getElementById('job-utc-min') as HTMLInputElement;
+    const utcMaxIn = document.getElementById('job-utc-max') as HTMLInputElement;
+    const coreStartIn = document.getElementById('job-core-start') as HTMLInputElement;
+    const coreEndIn = document.getElementById('job-core-end') as HTMLInputElement;
+
+    const pTitle = document.getElementById('preview-title');
+    const pCompany = document.getElementById('preview-company');
+    const pMonogram = document.getElementById('preview-monogram');
+    const pPinned = document.getElementById('preview-pinned-badge');
+    const pDiscSq = document.getElementById('preview-disc-sq');
+    const pDiscLabel = document.getElementById('preview-disc-label');
+    const pLevel = document.getElementById('preview-level');
+    const pUtcSpan = document.getElementById('preview-utc-span');
+    const pOverlap = document.getElementById('preview-overlap-readout');
+    const pBandText = document.getElementById('preview-band-text');
+    const pPayReadout = document.getElementById('preview-pay-readout');
+    const pPayGauge = document.getElementById('preview-pay-gauge');
+    const pPayBar = document.getElementById('preview-pay-bar');
+    const pSpread = document.getElementById('preview-spread-check');
+    const hourCells = Array.from(document.querySelectorAll<HTMLElement>('[data-preview-hour]'));
+
+    const discNames: Record<string, string> = {
+      engineering: 'Engineering',
+      design: 'Design',
+      product: 'Product',
+      data: 'Data',
+    };
+
+    const fmtUtc = (n: number) => `UTC${n >= 0 ? `+${n}` : n}`;
+    const padHr = (h: number) => `${String(((h % 24) + 24) % 24).padStart(2, '0')}:00`;
+
+    // Preselect tier from URL ?tier=... or pricing buttons
+    const qsTier = new URLSearchParams(window.location.search).get('tier');
+    if (qsTier && ['standard', 'pinned', 'pack'].includes(qsTier)) {
+      tierSelect.value = qsTier;
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-select-tier]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tid = btn.dataset.selectTier;
+        if (tid) tierSelect.value = tid;
+        syncPreview();
+        document.getElementById('submit-form')?.scrollIntoView({ behavior: 'smooth' });
+        titleIn?.focus();
+      });
+    });
+
+    function syncPreview() {
+      const title = titleIn.value.trim() || 'Untitled Role';
+      const company = companyIn.value.trim() || 'Your Company';
+      const disc = discSelect.value || 'engineering';
+      const level = levelSelect.value || 'Senior';
+      const mode = modeSelect.value || 'Remote';
+      const tier = tierSelect.value;
+
+      const minK = Math.max(40, Number(minKIn.value) || 140);
+      const maxK = Math.max(minK, Number(maxKIn.value) || minK + 25);
+      const utcMin = Number(utcMinIn.value) || -8;
+      const utcMax = Number(utcMaxIn.value) || 1;
+      const coreStart = ((Number(coreStartIn.value) || 0) % 24 + 24) % 24;
+      const coreEnd = ((Number(coreEndIn.value) || 0) % 24 + 24) % 24;
+
+      if (pTitle) pTitle.textContent = title;
+      if (pCompany) pCompany.textContent = company;
+      if (pMonogram) {
+        const initials = company
+          .split(/\s+/)
+          .map((w) => w[0] || '')
+          .join('')
+          .slice(0, 2)
+          .toUpperCase();
+        pMonogram.textContent = initials || 'CO';
+      }
+      if (pPinned) pPinned.hidden = tier === 'standard';
+      if (pDiscSq) pDiscSq.setAttribute('data-disc', disc);
+      if (pDiscLabel) pDiscLabel.textContent = discNames[disc] || 'Engineering';
+      if (pLevel) pLevel.textContent = level;
+      if (pUtcSpan) pUtcSpan.textContent = `${mode} ${fmtUtc(utcMin)} to ${fmtUtc(utcMax)}`;
+      if (pBandText) pBandText.textContent = `$${minK}k–$${maxK}k`;
+
+      // Spread compliance check
+      const spreadPct = Math.round(((maxK - minK) / minK) * 100);
+      if (pSpread) {
+        const ok = spreadPct <= 25;
+        pSpread.textContent = ok
+          ? `Spread: ${spreadPct}% (Passes ≤25% editorial rule)`
+          : `Spread: ${spreadPct}% (Wider than 25% — narrow band before review)`;
+        pSpread.className = `mono-num text-xs ${ok ? 'text-chalk' : 'text-amber'}`;
+      }
+
+      // Pay gauge vs visitor $140k ask
+      const askK = 140;
+      const barLeft = Math.max(0, Math.min(100, ((minK - 90) / 150) * 100));
+      const barRight = Math.max(barLeft + 2, Math.min(100, ((maxK - 90) / 150) * 100));
+      if (pPayBar) {
+        pPayBar.style.left = `${barLeft.toFixed(2)}%`;
+        pPayBar.style.width = `${(barRight - barLeft).toFixed(2)}%`;
+      }
+      let status = 'above-band';
+      let label = `Above band · -$${askK - maxK}k`;
+      if (askK < minK) {
+        status = 'clears';
+        label = `Clears ask · +$${minK - askK}k floor`;
+      } else if (askK <= maxK) {
+        status = 'in-band';
+        label = askK === maxK ? 'At band ceiling' : `In band · +$${maxK - askK}k headroom`;
+      }
+      if (pPayGauge) pPayGauge.dataset.payStatus = status;
+      if (pPayReadout) pPayReadout.textContent = label;
+
+      // 24h overlap vs visitor UTC-5
+      const visitorTz = -5;
+      const shared: number[] = [];
+      for (const cell of hourCells) {
+        const localHr = Number(cell.dataset.previewHour || 0);
+        const inWork = localHr >= 9 && localHr < 17;
+        const utcHr = (((localHr - visitorTz) % 24) + 24) % 24;
+        const inTeam =
+          coreStart < coreEnd
+            ? utcHr >= coreStart && utcHr < coreEnd
+            : utcHr >= coreStart || utcHr < coreEnd;
+        let st = 'off';
+        if (inWork && inTeam) {
+          st = 'overlap';
+          shared.push(localHr);
+        } else if (inTeam) {
+          st = 'team';
+        } else if (inWork) {
+          st = 'you';
+        }
+        cell.dataset.state = st;
+      }
+
+      if (pOverlap) {
+        pOverlap.textContent =
+          shared.length > 0
+            ? `${shared.length}h overlap · ${padHr(shared[0])}–${padHr(shared[shared.length - 1] + 1)} your time`
+            : '0h sync · async only';
+      }
+    }
+
+    form.addEventListener('input', syncPreview);
+    form.addEventListener('change', syncPreview);
+    syncPreview();
+
+    const fallback = form.dataset.mailtoFallback;
+    const statusEl = document.getElementById('employer-post-status');
+    if (fallback) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const subject = encodeURIComponent(
+          `[Role Submission · ${data.get('tier')}] ${data.get('title')} at ${data.get('company')}`,
+        );
+        const lines = [
+          `Tier: ${data.get('tier')}`,
+          `Role: ${data.get('title')}`,
+          `Company: ${data.get('company')}`,
+          `Contact: ${data.get('email')}`,
+          `Discipline & Level: ${data.get('discipline')} · ${data.get('level')} (${data.get('workMode')})`,
+          `Verified Base Band: $${data.get('salaryMinK')}k – $${data.get('salaryMaxK')}k USD`,
+          `Accepted UTC Span: UTC${data.get('utcMin')} to UTC${data.get('utcMax')}`,
+          `Core Sync Hours: ${data.get('coreStartUtc')}:00–${data.get('coreEndUtc')}:00 UTC`,
+          `Apply URL: ${data.get('applyUrl')}`,
+        ];
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = 'Opening your email app with your formatted role specification…';
+        }
+        window.location.href = `mailto:${fallback}?subject=${subject}&body=${encodeURIComponent(lines.join('\n'))}`;
+      });
+    }
+  }
+</script>

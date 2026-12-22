@@ -1,0 +1,19 @@
+{
+  "id": "five-session-pack",
+  "name": "Five-Hour Continuity Pack",
+  "sessions": 5,
+  "price": 535,
+  "savingsNote": "Saves $40 vs five single follow-up hours ($107 / visit)",
+  "validity": "Valid for 12 months",
+  "summary": "Designed for stubborn tendon, shoulder or recurring lumbar issues that benefit from steady fortnightly progression.",
+  "perks": [
+    "Five 60-minute one-on-one sessions with any practitioner",
+    "Itemized receipt issued after each completed visit for plan claims",
+    "Shareable with one partner or household family member",
+    "Unused balance refundable pro-rata at standard single-visit rates"
+  ],
+  "ctaLabel": "Purchase 5-session pack",
+  "featured": false,
+  "kind": "package",
+  "order": 1
+}

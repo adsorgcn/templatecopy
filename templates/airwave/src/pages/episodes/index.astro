@@ -1,0 +1,160 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EpisodeRow from '../../components/EpisodeRow.astro';
+import { site } from '../../site.config';
+import { linkAttrs } from '../../lib/util';
+import { webPage, breadcrumbs, podcastSeries } from '../../lib/schema';
+
+const [rawEpisodes, rawSeries, rawGuests] = await Promise.all([
+  getCollection('episodes', (e) => !e.data.draft),
+  getCollection('series'),
+  getCollection('guests'),
+]);
+
+const episodes = rawEpisodes.sort((a, b) => b.data.episodeNumber - a.data.episodeNumber);
+const seriesList = rawSeries.sort((a, b) => a.data.position - b.data.position);
+const guestMap = new Map(rawGuests.map((g) => [g.id, g.data]));
+const seriesMap = new Map(seriesList.map((s) => [s.data.id, s.data]));
+---
+
+<Base
+  title="Episodes"
+  description={`Browse all ${episodes.length} episodes of ${site.name} with interactive chapter markers, gear picks and complete searchable transcripts.`}
+  schema={[
+    webPage('CollectionPage', 'Episodes', '/episodes/'),
+    podcastSeries(),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Episodes', href: '/episodes/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Episodes' }]}
+    eyebrow={`BROADCAST ARCHIVE · ${episodes.length} TAPES`}
+    title="Every episode, chaptered & transcribed"
+    lead="Filter by series format or search across episode titles, guests and studio bench topics. Subscribe directly via open RSS."
+  >
+    <div class="mt-6 flex flex-wrap gap-2">
+      {
+        site.feeds.map((feed) => (
+          <a href={feed.href} {...linkAttrs(feed.href)} class="btn btn-channel min-h-9 px-3 py-1.5 text-xs">
+            <span class="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
+            {feed.label}
+          </a>
+        ))
+      }
+    </div>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- Search & Series Filter Console Bar -->
+      <div class="console-panel mb-8 flex flex-col justify-between gap-4 p-4 lg:flex-row lg:items-center">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter episodes by series">
+          <button
+            type="button"
+            data-series-filter="all"
+            aria-pressed="true"
+            class="btn btn-coral min-h-10 px-3.5 py-1.5 text-xs"
+          >
+            All Tapes ({episodes.length})
+          </button>
+          {
+            seriesList.map((s) => {
+              const count = episodes.filter((e) => e.data.series === s.data.id).length;
+              return (
+                <button
+                  type="button"
+                  data-series-filter={s.data.id}
+                  aria-pressed="false"
+                  class="btn btn-channel min-h-10 px-3.5 py-1.5 text-xs"
+                >
+                  {s.data.title} ({count})
+                </button>
+              );
+            })
+          }
+        </div>
+
+        <div class="w-full lg:max-w-xs">
+          <label for="ep-search" class="sr-only">Search episodes by title, guest or topic</label>
+          <input
+            id="ep-search"
+            type="search"
+            data-episode-search
+            placeholder="Search title, guest or topic…"
+            class="field min-h-10 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <!-- Episode List -->
+      <div class="grid gap-3.5" data-episode-list>
+        {
+          episodes.map((ep) => (
+            <EpisodeRow
+              episode={ep}
+              guestName={guestMap.get(ep.data.guest.id)?.name ?? 'Studio Guest'}
+              seriesTitle={seriesMap.get(ep.data.series)?.title ?? ep.data.series}
+            />
+          ))
+        }
+      </div>
+
+      <!-- Empty search state -->
+      <div
+        hidden
+        data-episode-empty
+        class="channel-card mt-6 p-8 text-center"
+      >
+        <p class="readout text-coral">NO MATCHING TAPE</p>
+        <p class="mt-2 text-sm text-cue">No episodes matched your filter. Reset the series filter or try another keyword.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-series-filter]'));
+  const searchInput = document.querySelector<HTMLInputElement>('[data-episode-search]');
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-episode-item]'));
+  const emptyBox = document.querySelector<HTMLElement>('[data-episode-empty]');
+
+  let activeSeries = new URLSearchParams(window.location.search).get('series') || 'all';
+  if (!filterBtns.some((b) => b.dataset.seriesFilter === activeSeries)) activeSeries = 'all';
+
+  function applyFilter() {
+    const query = (searchInput?.value || '').trim().toLowerCase();
+    let visible = 0;
+
+    filterBtns.forEach((btn) => {
+      const selected = btn.dataset.seriesFilter === activeSeries;
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      btn.classList.toggle('btn-coral', selected);
+      btn.classList.toggle('btn-channel', !selected);
+    });
+
+    items.forEach((el) => {
+      const matchesSeries = activeSeries === 'all' || el.dataset.series === activeSeries;
+      const matchesQuery = !query || (el.dataset.search || '').includes(query);
+      const show = matchesSeries && matchesQuery;
+      el.hidden = !show;
+      if (show) visible++;
+    });
+
+    if (emptyBox) emptyBox.hidden = visible > 0;
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeSeries = btn.dataset.seriesFilter || 'all';
+      applyFilter();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilter);
+  applyFilter();
+</script>

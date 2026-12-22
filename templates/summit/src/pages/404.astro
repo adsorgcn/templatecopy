@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const links = [
+  { label: 'Home Poster', href: '/' },
+  { label: '3-Day Schedule', href: '/schedule/' },
+  { label: 'Speakers', href: '/speakers/' },
+  { label: 'Ticket Passes', href: '/tickets/' },
+];
+---
+
+<Base
+  title="404 — Coordinate Not Found"
+  description={`This page address does not exist on ${site.name}, or the session slug moved. Jump straight to the live schedule or ticket passes.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell">
+      <div class="border-2 border-night bg-paper p-8 md:p-14">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-night pb-4">
+          <span class="stamp-mono bg-punch px-2.5 py-1 font-semibold text-white">
+            ERR // 404 UNMAPPED GRID CELL
+          </span>
+          <span class="stamp-mono text-slate">
+            {site.name.toUpperCase()} · {site.event.datesLabel}
+          </span>
+        </div>
+
+        <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-8">
+            <h1 class="poster-head text-display-xl text-night">
+              404: THIS HALL DOES NOT <span class="text-cobalt">EXIST.</span>
+            </h1>
+            <p class="mt-5 max-w-xl text-base leading-relaxed text-slate md:text-lg">
+              The coordinate you requested is outside our three-stage matrix. Return to the main timetable, browse speaker profiles or reserve a symposium pass below.
+            </p>
+            <ul class="mt-8 flex flex-wrap gap-3">
+              {
+                links.map((l, idx) => (
+                  <li>
+                    <a href={l.href} class:list={['btn', idx === 0 ? 'btn-cobalt' : 'btn-outline']}>
+                      {l.label} →
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 border-2 border-night bg-paper-tint p-5 lg:col-span-4" aria-hidden="true">
+            <div class="aspect-square bg-cobalt"></div>
+            <div class="aspect-square border-2 border-night bg-paper"></div>
+            <div class="aspect-square bg-night"></div>
+            <div class="aspect-square border-2 border-cobalt bg-paper"></div>
+            <div class="aspect-square bg-punch"></div>
+            <div class="aspect-square border-2 border-cobalt bg-paper"></div>
+            <div class="aspect-square bg-night"></div>
+            <div class="aspect-square bg-cobalt"></div>
+            <div class="aspect-square border-2 border-night bg-paper"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

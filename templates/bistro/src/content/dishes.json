@@ -1,0 +1,270 @@
+[
+  {
+    "id": "country-levain-butter",
+    "menu": "evening",
+    "course": "small",
+    "name": "Warm hearth levain & cultured sea-salt butter",
+    "notes": "Stone-milled Red Fife sourdough blistered on the deck, whipped meadow butter, flaky bay salt",
+    "price": 9,
+    "heroFeatured": true,
+    "heroPreselected": true,
+    "nativeDiet": ["vegetarian"],
+    "adaptations": {
+      "vegan": "Vegan kitchen note: served with first-press cold olive oil & roasted garlic confit instead of butter",
+      "df": "DF kitchen note: served with first-press cold olive oil & smoked sea salt instead of butter"
+    },
+    "allergens": "Gluten (wheat), dairy",
+    "pairingId": "chalkridge-crémant",
+    "zeroProofPairingId": "charred-rosemary-tonic"
+  },
+  {
+    "id": "charred-leek-hazelnut",
+    "menu": "evening",
+    "course": "small",
+    "name": "Charred leek, hazelnut & brown butter",
+    "notes": "Coal-tender young leeks, toasted orchard hazelnuts, caper brine, aged ewe curd on grilled sourdough",
+    "price": 18,
+    "heroFeatured": true,
+    "heroPreselected": true,
+    "nativeDiet": ["vegetarian"],
+    "adaptations": {
+      "gf": "GF kitchen note: served on grilled flint-corn polenta cake instead of sourdough toast",
+      "df": "DF kitchen note: dressed in toasted hazelnut oil & lemon peel; plated without ewe curd",
+      "vegan": "Vegan kitchen note: dressed in roasted hazelnut vinaigrette & capers without butter or curd"
+    },
+    "allergens": "Alliums, tree nuts (hazelnut), dairy, gluten",
+    "pairingId": "limestone-chenin",
+    "zeroProofPairingId": "verjus-fig-leaf-shrub"
+  },
+  {
+    "id": "coal-roasted-beets",
+    "menu": "evening",
+    "course": "small",
+    "name": "Ember-roasted ruby beets, smoked labneh & dill seed",
+    "notes": "Slow-buried in oak ash, strained whey labneh, pickled green walnut, toasted fennel & dill pollen",
+    "price": 17,
+    "heroFeatured": true,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian", "gf"],
+    "adaptations": {
+      "vegan": "Vegan kitchen note: plated over whipped almond tarator instead of strained labneh",
+      "df": "DF kitchen note: plated over whipped almond tarator instead of strained labneh"
+    },
+    "allergens": "Dairy (or tree nuts when modified), walnut",
+    "pairingId": "orchard-skin-contact",
+    "zeroProofPairingId": "smoked-damson-kvass"
+  },
+  {
+    "id": "smoked-mussels-cider",
+    "menu": "evening",
+    "course": "small",
+    "name": "Wood-smoked rope mussels, dry cider & lovage",
+    "notes": "Coldwater cove mussels opened in cast iron over applewood embers, dry orchard cider broth, grilled country crumb",
+    "price": 21,
+    "heroFeatured": true,
+    "heroPreselected": false,
+    "nativeDiet": [],
+    "adaptations": {
+      "gf": "GF kitchen note: steamed without bread crumb; served with charred lemon",
+      "df": "DF kitchen note: finished with lovage oil instead of cultured butter"
+    },
+    "allergens": "Shellfish (molluscs), sulfites, dairy, gluten",
+    "pairingId": "saltmarsh-albariño",
+    "zeroProofPairingId": "charred-rosemary-tonic"
+  },
+  {
+    "id": "artichoke-anchovy-skillet",
+    "menu": "evening",
+    "course": "small",
+    "name": "Crisp purple artichokes, preserved lemon & white anchovy",
+    "notes": "Halved thorny artichokes blistered in olive oil, salt-cured anchovy fillet, fried sage leaves",
+    "price": 19,
+    "heroFeatured": false,
+    "heroPreselected": false,
+    "nativeDiet": ["gf", "df"],
+    "adaptations": {
+      "vegetarian": "Vegetarian kitchen note: anchovy omitted; dressed with crushed green olive & caper leaf",
+      "vegan": "Vegan kitchen note: anchovy omitted; dressed with crushed green olive & caper leaf"
+    },
+    "allergens": "Fish (anchovy, unless modified)",
+    "pairingId": "saltmarsh-albariño",
+    "zeroProofPairingId": "verjus-fig-leaf-shrub"
+  },
+  {
+    "id": "hearth-roasted-halibut",
+    "menu": "evening",
+    "course": "hearth",
+    "name": "Hearth-roasted dayboat halibut, saffron fennel & clam broth",
+    "notes": "Line-caught halibut on the bone, braised sea fennel, littleneck clams, saffron & charred orange peel",
+    "price": 36,
+    "heroFeatured": true,
+    "heroPreselected": false,
+    "nativeDiet": ["gf", "df"],
+    "adaptations": {},
+    "allergens": "Fish, shellfish (clams)",
+    "pairingId": "limestone-chenin",
+    "zeroProofPairingId": "verjus-fig-leaf-shrub"
+  },
+  {
+    "id": "charred-hispi-polenta",
+    "menu": "evening",
+    "course": "hearth",
+    "name": "Wood-charred sweetheart cabbage, stone-ground polenta & chanterelles",
+    "notes": "Caramelized over fruitwood coals, creamy heirloom flint-corn polenta, wild chanterelles, thyme jus",
+    "price": 27,
+    "heroFeatured": true,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian", "gf"],
+    "adaptations": {
+      "vegan": "Vegan kitchen note: polenta finished with cold-pressed olive oil & roasted mushroom stock instead of butter",
+      "df": "DF kitchen note: polenta finished with cold-pressed olive oil & roasted mushroom stock instead of butter"
+    },
+    "allergens": "Dairy (unless modified), mushrooms",
+    "pairingId": "cinder-slope-gamay",
+    "zeroProofPairingId": "smoked-damson-kvass"
+  },
+  {
+    "id": "wood-fired-duck-crown",
+    "menu": "evening",
+    "course": "hearth",
+    "name": "Wood-fired pasture duck crown, black fig & bitter radicchio",
+    "notes": "Dry-aged duck breast roasted skin-down near the mouth of the oven, fig-leaf verjus glaze, tardivo radicchio",
+    "price": 38,
+    "heroFeatured": true,
+    "heroPreselected": true,
+    "nativeDiet": ["gf", "df"],
+    "adaptations": {},
+    "allergens": "None of the major nine (cooked in shared hearth)",
+    "pairingId": "rocca-rossa-nebbiolo",
+    "zeroProofPairingId": "smoked-damson-kvass"
+  },
+  {
+    "id": "chestnut-tagliatelle",
+    "menu": "evening",
+    "course": "hearth",
+    "name": "Hand-cut chestnut tagliatelle, roasted squash & sage crumb",
+    "notes": "Fresh chestnut-wheat ribbons, caramelized winter squash, brown-butter sage, 24-month mountain cheese",
+    "price": 28,
+    "heroFeatured": false,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian"],
+    "adaptations": {},
+    "allergens": "Gluten (wheat), eggs, dairy, tree nuts (chestnut)",
+    "pairingId": "orchard-skin-contact",
+    "zeroProofPairingId": "roasted-barley-amazake"
+  },
+  {
+    "id": "burnt-honey-basque-tart",
+    "menu": "evening",
+    "course": "sweet",
+    "name": "Hearth-blistered burnt honey cheesecake & roasted quince",
+    "notes": "Crustless baked cream cheese & heather honey tart set in residual oven heat, spooned with ruby quince",
+    "price": 14,
+    "heroFeatured": true,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian", "gf"],
+    "adaptations": {},
+    "allergens": "Dairy, eggs",
+    "pairingId": "amber-late-harvest",
+    "zeroProofPairingId": "roasted-barley-amazake"
+  },
+  {
+    "id": "dark-chocolate-olive-oil",
+    "menu": "evening",
+    "course": "sweet",
+    "name": "Bittersweet buckwheat mousse, green olive oil & flaky salt",
+    "notes": "72% stone-ground cacao whipped with aquafaba, toasted buckwheat crunch, peppery harvest olive oil",
+    "price": 13,
+    "heroFeatured": true,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian", "vegan", "gf", "df"],
+    "adaptations": {},
+    "allergens": "Legumes (chickpea aquafaba)",
+    "pairingId": "rocca-rossa-nebbiolo",
+    "zeroProofPairingId": "smoked-damson-kvass"
+  },
+  {
+    "id": "aged-ewe-cheese-plate",
+    "menu": "evening",
+    "course": "sweet",
+    "name": "High-meadow aged ewe cheese, damson paste & seeded cracker",
+    "notes": "Two raw-milk farmhouse cheeses at cellar temperature, house damson quince paste, rye-flax wafer",
+    "price": 16,
+    "heroFeatured": false,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian"],
+    "adaptations": {
+      "gf": "GF kitchen note: plated with crisp buckwheat-seed wafers instead of rye crackers"
+    },
+    "allergens": "Dairy, sesame, gluten (unless modified)",
+    "pairingId": "amber-late-harvest",
+    "zeroProofPairingId": "verjus-fig-leaf-shrub"
+  },
+  {
+    "id": "sunday-baked-eggs-greens",
+    "menu": "sunday",
+    "course": "small",
+    "name": "Wood-oven skillet eggs, braised chard & chili crisp",
+    "notes": "Two pasture eggs baked in smoky tomato-braised Swiss chard, house shallot-chili oil, grilled levain",
+    "price": 19,
+    "heroFeatured": false,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian"],
+    "adaptations": {
+      "gf": "GF kitchen note: served without levain toast; paired with crispy ember-roasted potatoes",
+      "df": "DF kitchen note: baked solely in olive oil without cultured butter finish"
+    },
+    "allergens": "Eggs, sesame, alliums, gluten (unless modified)",
+    "pairingId": "bracken-dry-cider",
+    "zeroProofPairingId": "charred-rosemary-tonic"
+  },
+  {
+    "id": "bitter-leaves-walnut-pear",
+    "menu": "sunday",
+    "course": "small",
+    "name": "Castelfranco leaves, conference pear & pickled walnut",
+    "notes": "Speckled winter chicories, shaved orchard pear, toasted walnuts, verjus-mustard dressing",
+    "price": 16,
+    "heroFeatured": false,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian", "vegan", "gf", "df"],
+    "adaptations": {},
+    "allergens": "Tree nuts (walnut), mustard",
+    "pairingId": "chalkridge-crémant",
+    "zeroProofPairingId": "verjus-fig-leaf-shrub"
+  },
+  {
+    "id": "sunday-porchetta-fennel",
+    "menu": "sunday",
+    "course": "hearth",
+    "name": "Slow-turned heritage porchetta, wild fennel pollen & salsa verde",
+    "notes": "Rolled saddle & crackling roasted four hours over oak logs, white beans in pan juices, herb salsa verde",
+    "price": 32,
+    "heroFeatured": false,
+    "heroPreselected": false,
+    "nativeDiet": ["gf", "df"],
+    "adaptations": {},
+    "allergens": "Alliums, mustard",
+    "pairingId": "cinder-slope-gamay",
+    "zeroProofPairingId": "charred-rosemary-tonic"
+  },
+  {
+    "id": "sunday-quince-oat-crumble",
+    "menu": "sunday",
+    "course": "sweet",
+    "name": "Wood-roasted quince & bay leaf crumble with Jersey cream",
+    "notes": "Spiced orchard quince bubbling in stoneware under rolled oat & brown-sugar crust, cold pouring cream",
+    "price": 13,
+    "heroFeatured": false,
+    "heroPreselected": false,
+    "nativeDiet": ["vegetarian"],
+    "adaptations": {
+      "gf": "GF kitchen note: baked with certified gluten-free rolled oats & almond meal topping",
+      "vegan": "Vegan kitchen note: crumble bound with olive oil; served without pouring cream",
+      "df": "DF kitchen note: crumble bound with olive oil; served without pouring cream"
+    },
+    "allergens": "Oats, dairy (unless modified)",
+    "pairingId": "amber-late-harvest",
+    "zeroProofPairingId": "roasted-barley-amazake"
+  }
+]

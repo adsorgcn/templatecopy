@@ -1,0 +1,57 @@
+---
+/**
+ * Standard architectural survey sheet masthead for inner pages.
+ * Renders the single semantic <h1> on that page plus breadcrumb ledger and sheet code.
+ */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  sheetCode: string;
+  title: string;
+  lead?: string;
+  crumbs?: Crumb[];
+}
+
+const { sheetCode, title, lead, crumbs = [] } = Astro.props;
+---
+
+<section class="border-b border-carbon bg-plaster">
+  <div class="shell py-10 md:py-14">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3">
+      {
+        crumbs.length > 0 ? (
+          <nav aria-label="Breadcrumb">
+            <ol class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-mortar">
+              {crumbs.map((c, idx) => (
+                <li class="flex items-center gap-2">
+                  {idx > 0 && <span aria-hidden="true">/</span>}
+                  {c.href ? (
+                    <a href={c.href} class="hover:text-blueprint">
+                      {c.label}
+                    </a>
+                  ) : (
+                    <span class="text-carbon" aria-current="page">
+                      {c.label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : (
+          <span class="stamp text-mortar">ARCHITECTURAL SURVEY DOSSIER</span>
+        )
+      }
+      <p class="stamp text-blueprint">{sheetCode}</p>
+    </div>
+
+    <div class="mt-6 max-w-4xl">
+      <h1 class="heading-arch text-display-m text-carbon">{title}</h1>
+      {lead && <p class="mt-4 max-w-2xl text-base text-mortar md:text-lg">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

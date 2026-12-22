@@ -1,0 +1,152 @@
+---
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import RailSection from '../../components/RailSection.astro';
+import JournalIllustration from '../../components/JournalIllustration.astro';
+import RoomPlan from '../../components/RoomPlan.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { formatDate, money, seasonMeta } from '../../lib/format';
+import { articleSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', (p) => !p.data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, allPosts: posts },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  allPosts: CollectionEntry<'journal'>[];
+}
+
+const { post, allPosts } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const s = seasonMeta(d.season);
+
+const relatedRoom = d.relatedRoom ? await getEntry(d.relatedRoom) : undefined;
+const furtherReading = [...allPosts]
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 2);
+---
+
+<Base
+  title={d.title}
+  description={d.description}
+  type="article"
+  published={d.date}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Journal', href: '/journal/' },
+    { label: d.title, href: `/journal/${post.id}/` },
+  ]}
+  schema={[
+    articleSchema({
+      slug: post.id,
+      title: d.title,
+      description: d.description,
+      date: d.date,
+      author: d.author,
+    }),
+  ]}
+>
+  <PageHead
+    eyebrow={`${s.name} · ${d.fieldDatum}`}
+    title={d.title}
+    lead={d.description}
+    datum={`${formatDate(d.date)} · ${d.readingMinutes} min read · ${d.coordinates}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+      { label: d.title, href: `/journal/${post.id}/` },
+    ]}
+  />
+
+  <RailSection
+    id="article"
+    eyebrow={`Logged by ${d.author}`}
+    title="Field note &"
+    italic="coastal chart."
+    note={`Season window: ${s.months} (${s.daylight} daylight, ${s.seaTemp} sea temperature).`}
+    datum={d.coordinates}
+  >
+    <div slot="rail" class="mt-6">
+      {
+        relatedRoom && (
+          <div class="paper-panel p-4">
+            <p class="readout text-beacon">Paired Room</p>
+            <p class="serif-h3 mt-1 text-slate">{relatedRoom.data.title}</p>
+            <p class="mt-1 text-xs text-pebble">
+              {relatedRoom.data.areaSqm} m² · {money(relatedRoom.data.rates[d.season])} / night in {s.name}
+            </p>
+            <div class="mt-3">
+              <RoomPlan
+                planId={relatedRoom.data.planId}
+                title={relatedRoom.data.title}
+                areaSqm={relatedRoom.data.areaSqm}
+                widthM={relatedRoom.data.dimensions.widthM}
+                depthM={relatedRoom.data.dimensions.depthM}
+                aspect={relatedRoom.data.aspect}
+                compact={true}
+              />
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2 text-xs">
+              <a href={`/rooms/${relatedRoom.id}/`} class="text-link">Room dossier</a>
+              <a
+                href={`/book/?room=${relatedRoom.id}&season=${d.season}&nights=3`}
+                class="btn-beacon !min-h-[2.1rem] !px-3 !py-1 !text-xs"
+              >
+                Reserve →
+              </a>
+            </div>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="max-w-2xl">
+      <div class="mb-8">
+        <JournalIllustration motif={d.motif} title={d.title} />
+      </div>
+
+      <div class="prose-harbor">
+        <Content />
+      </div>
+
+      <AdSlot name="journal" />
+    </div>
+  </RailSection>
+
+  {
+    furtherReading.length > 0 && (
+      <RailSection
+        id="more-notes"
+        eyebrow="Further Reading"
+        title="More from the"
+        italic="headland log."
+      >
+        <div class="grid gap-5 sm:grid-cols-2">
+          {furtherReading.map((p) => (
+            <a
+              href={`/journal/${p.id}/`}
+              class="chalk-panel group flex flex-col justify-between p-5 hover:border-beacon transition-colors"
+            >
+              <div>
+                <p class="readout text-beacon">{p.data.fieldDatum}</p>
+                <h3 class="serif-h3 mt-2 text-slate group-hover:text-beacon">{p.data.title}</h3>
+                <p class="mt-2 text-sm text-pebble">{p.data.description}</p>
+              </div>
+              <p class="readout mt-4 border-t border-rail pt-3 text-[0.68rem] text-pebble">
+                {formatDate(p.data.date)} · {p.data.readingMinutes} min →
+              </p>
+            </a>
+          ))}
+        </div>
+      </RailSection>
+    )
+  }
+</Base>

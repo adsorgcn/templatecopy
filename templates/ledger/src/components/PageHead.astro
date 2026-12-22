@@ -1,0 +1,62 @@
+---
+/**
+ * Standardized editorial header for inner pages, ensuring a single semantic <h1>.
+ */
+import FolioTag from './FolioTag.astro';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs: Crumb[];
+  folio?: string;
+  folioLabel?: string;
+  title: string;
+  accent?: string;
+  lead?: string;
+  narrow?: boolean;
+}
+
+const {
+  crumbs,
+  folio = 'FOLIO 01',
+  folioLabel = 'SPECIFICATION',
+  title,
+  accent,
+  lead,
+  narrow = false,
+} = Astro.props;
+---
+
+<section class="border-b border-ruling/80 bg-stone/45 pt-10 pb-14 md:pt-14 md:pb-20">
+  <div class="shell">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate">
+        {
+          crumbs.map((c, i) => (
+            <li class="inline-flex items-center gap-2">
+              {i > 0 && <span class="text-ruling" aria-hidden="true">/</span>}
+              {c.href ? (
+                <a href={c.href} class="hover:text-banknote hover:underline">{c.label}</a>
+              ) : (
+                <span class="text-ink" aria-current="page">{c.label}</span>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <FolioTag folio={folio} label={folioLabel} />
+
+    <h1 class:list={['headline mt-4 text-display-l text-ink', narrow ? 'max-w-[20ch]' : 'max-w-[24ch]']}>
+      {title}
+      {accent && <> <em class="banknote-em">{accent}</em></>}
+    </h1>
+
+    {lead && <p class="mt-5 max-w-[60ch] text-lg leading-relaxed text-slate">{lead}</p>}
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,274 @@
+---
+/**
+ * /contact/ — Viewing Bookings, Seller Appraisal Desk & Developer Mandates
+ * Automatically reads URL query parameters (`?listing=`, `?topic=`, `?package=`, `?agent=`).
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/PageMasthead.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const listings = (await getCollection('listings')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Contact & Book a Viewing"
+  description={`Book a private architectural viewing, schedule a measured seller appraisal or contact ${site.name}'s studio leasing and developer mandate desk.`}
+  schema={[
+    webPage('ContactPage', 'Contact & Book a Viewing', '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact' }]),
+  ]}
+>
+  <PageMasthead
+    sheetCode="SURVEY DESK DISPATCH"
+    title="Book a viewing or speak with a surveyor"
+    lead="Private viewings run Monday to Saturday with the partner assigned to the building. Use the dispatch form below or write directly to the relevant desk."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left 7 Columns: Context-Aware Viewing / Inquiry Form -->
+      <div class="border-2 border-carbon bg-vellum p-6 md:p-8 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+          <p class="stamp font-semibold text-carbon">DIRECT INQUIRY SHEET</p>
+          <span class="spec-chip spec-chip-blueprint" id="contact-context-badge">General / Viewing Desk</span>
+        </div>
+
+        <form
+          id="contact-form"
+          action={site.formEndpoint || undefined}
+          method={site.formEndpoint ? 'post' : 'get'}
+          data-fallback-email={site.email}
+          class="mt-6 space-y-4"
+        >
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="c-name" class="survey-label">Full Name</label>
+              <input
+                id="c-name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder="Henrik Solberg"
+                class="survey-input"
+              />
+            </div>
+
+            <div>
+              <label for="c-email" class="survey-label">Email Address</label>
+              <input
+                id="c-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="buyer@example.org"
+                class="survey-input"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="c-topic" class="survey-label">Inquiry Type</label>
+              <select id="c-topic" name="topic" class="survey-select">
+                <option value="viewing">Book a Property Viewing</option>
+                <option value="valuation">Request Seller Valuation</option>
+                <option value="lettings">Commercial Studio / Residential Let</option>
+                <option value="developer">Developer Featured-Listing Package</option>
+                <option value="general">General Architectural Inquiry</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="c-listing" class="survey-label">Lot Reference (Optional)</label>
+              <select id="c-listing" name="listing" class="survey-select">
+                <option value="">Not tied to a specific lot</option>
+                {
+                  listings.map((l) => (
+                    <option value={l.data.lotCode}>
+                      {l.data.lotCode} — {l.data.title}
+                    </option>
+                  ))
+                }
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="c-window" class="survey-label">Preferred Day / Viewing Light Window</label>
+            <input
+              id="c-window"
+              name="preferred_time"
+              type="text"
+              placeholder="e.g. Saturday open house or weekday 15:30 afternoon light check"
+              class="survey-input"
+            />
+          </div>
+
+          <div>
+            <label for="c-message" class="survey-label">Message &amp; Requirements</label>
+            <textarea
+              id="c-message"
+              name="message"
+              rows="4"
+              required
+              placeholder="Tell us which floorplans you are comparing, or share approximate m² and street if selling."
+              class="survey-textarea"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full sm:w-auto">
+            Transmit Inquiry →
+          </button>
+
+          <p class="text-xs text-mortar" id="contact-feedback" aria-live="polite">
+            {
+              site.formEndpoint
+                ? 'Your inquiry is sent directly to our survey desk.'
+                : `No third-party form tracker is loaded; submitting prepares an email to ${site.email}.`
+            }
+          </p>
+        </form>
+      </div>
+
+      <!-- Right 5 Columns: Direct Desk Emails, Office Address & Hours -->
+      <aside class="space-y-6 lg:col-span-5">
+        <div class="border border-carbon bg-plaster p-6">
+          <p class="stamp text-blueprint">DIRECT DESK ADDRESSES</p>
+          <h2 class="heading-arch mt-1 text-lg text-carbon">Write directly by department</h2>
+          <dl class="mt-4 divide-y divide-rule text-sm">
+            <div class="py-3">
+              <dt class="stamp text-mortar">Main Viewing &amp; Sales Desk</dt>
+              <dd class="mt-1">
+                <a href={`mailto:${site.email}`} class="arch-link font-mono">{site.email}</a>
+              </dd>
+            </div>
+            {
+              site.emails.valuations && (
+                <div class="py-3">
+                  <dt class="stamp text-mortar">Seller Valuations &amp; Appraisals</dt>
+                  <dd class="mt-1">
+                    <a href={`mailto:${site.emails.valuations}`} class="arch-link font-mono">
+                      {site.emails.valuations}
+                    </a>
+                  </dd>
+                </div>
+              )
+            }
+            {
+              site.emails.lettings && (
+                <div class="py-3">
+                  <dt class="stamp text-mortar">Studio Workshops &amp; Residential Lettings</dt>
+                  <dd class="mt-1">
+                    <a href={`mailto:${site.emails.lettings}`} class="arch-link font-mono">
+                      {site.emails.lettings}
+                    </a>
+                  </dd>
+                </div>
+              )
+            }
+            {
+              site.emails.developers && (
+                <div class="py-3">
+                  <dt class="stamp text-mortar">Developer Releases &amp; CAD Floorplans</dt>
+                  <dd class="mt-1">
+                    <a href={`mailto:${site.emails.developers}`} class="arch-link font-mono">
+                      {site.emails.developers}
+                    </a>
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
+        </div>
+
+        <div class="border border-carbon bg-vellum p-6">
+          <p class="stamp text-mortar">SURVEY OFFICE</p>
+          <h2 class="heading-arch mt-1 text-lg text-carbon">{site.company.legalName}</h2>
+          {site.company.address && <p class="mt-2 text-sm text-carbon">{site.company.address}</p>}
+          {site.company.officeHours && <p class="mt-1 font-mono text-xs text-mortar">{site.company.officeHours}</p>}
+          <p class="mt-4 border-t border-rule pt-3 text-xs leading-relaxed text-mortar">
+            Printed A3 floorplans and district <code class="font-mono">$/m²</code> ledgers are available for inspection
+            at our Canal Quarter table without appointment on Saturdays.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const topicSel = document.querySelector<HTMLSelectElement>('#c-topic');
+  const lotSel = document.querySelector<HTMLSelectElement>('#c-listing');
+  const msgBox = document.querySelector<HTMLTextAreaElement>('#c-message');
+  const badge = document.querySelector<HTMLElement>('#contact-context-badge');
+
+  const listingParam = params.get('listing');
+  const topicParam = params.get('topic');
+  const pkgParam = params.get('package');
+  const agentParam = params.get('agent');
+  const districtParam = params.get('district');
+
+  if (lotSel && listingParam) {
+    const match = Array.from(lotSel.options).find(
+      (o) => o.value.toLowerCase() === listingParam.toLowerCase(),
+    );
+    if (match) {
+      lotSel.value = match.value;
+      if (topicSel) topicSel.value = 'viewing';
+      if (badge) badge.textContent = `Viewing · ${match.value}`;
+      if (msgBox && !msgBox.value) {
+        msgBox.value = `I would like to arrange a viewing for ${match.textContent?.trim()}.`;
+      }
+    }
+  }
+
+  if (topicSel && topicParam) {
+    if (Array.from(topicSel.options).some((o) => o.value === topicParam)) {
+      topicSel.value = topicParam;
+    }
+    if (badge) badge.textContent = `Topic · ${topicParam.toUpperCase()}`;
+    if (msgBox && !msgBox.value) {
+      if (topicParam === 'developer' && pkgParam) {
+        msgBox.value = `Enquiring about developer featured-listing package (${pkgParam}).`;
+      } else if (topicParam === 'valuation') {
+        msgBox.value = `Requesting an on-site measured valuation${districtParam ? ` in ${districtParam}` : ''}.`;
+      }
+    }
+  }
+
+  if (agentParam && msgBox && !msgBox.value) {
+    if (badge) badge.textContent = `Advisor · ${agentParam}`;
+    msgBox.value = `Attention ${agentParam}: `;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const feedback = document.querySelector<HTMLElement>('#contact-feedback');
+  if (form && !form.getAttribute('action')) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const to = form.dataset.fallbackEmail || 'hello@example.com';
+      const lot = fd.get('listing') ? ` [${fd.get('listing')}]` : '';
+      const subject = `Cornerstone Inquiry (${fd.get('topic') || 'general'})${lot}`;
+      const body = [
+        `Name: ${fd.get('name') || ''}`,
+        `Email: ${fd.get('email') || ''}`,
+        `Topic: ${fd.get('topic') || ''}`,
+        `Lot Reference: ${fd.get('listing') || 'N/A'}`,
+        `Preferred Window: ${fd.get('preferred_time') || ''}`,
+        '',
+        String(fd.get('message') || ''),
+      ].join('\n');
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      if (feedback) {
+        feedback.textContent = `Opened your email client addressed to ${to}.`;
+      }
+    });
+  }
+</script>

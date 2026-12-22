@@ -1,0 +1,100 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Engraving from '../../components/Engraving.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate, readMinutes, initials } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const posts = await getCollection('blog', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+};
+
+const { post } = Astro.props;
+const author = await getEntry(post.data.author);
+const { Content } = await render(post);
+const minutes = readMinutes(post.body);
+const path = `/blog/${post.id}/`;
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated}
+  schema={[
+    article({
+      type: 'BlogPosting',
+      title: post.data.title,
+      description: post.data.description,
+      path,
+      date: post.data.date,
+      updated: post.data.updated,
+      author: author.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Blog', href: '/blog/' },
+      { label: post.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Blog', href: '/blog/' },
+      { label: 'Article' },
+    ]}
+    folio={post.data.tags[0]?.toUpperCase() ?? 'JOURNAL'}
+    folioLabel={`${minutes} MIN READ`}
+    title={post.data.title}
+    lead={post.data.description}
+  >
+    <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-slate">
+      <span class="inline-flex size-8 items-center justify-center rounded-full bg-banknote font-mono text-xs font-semibold text-on-banknote" aria-hidden="true">
+        {initials(author.data.name)}
+      </span>
+      <span>
+        <strong class="font-medium text-ink">{author.data.name}</strong> · {author.data.role}
+      </span>
+      <span aria-hidden="true">·</span>
+      <time class="font-mono text-xs" datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+    </div>
+  </PageHead>
+
+  <article class="section-y">
+    <div class="shell max-w-4xl">
+      <div class="folio mb-12">
+        <div class="sheet p-3">
+          <Engraving variant={post.data.cover} seedKey={`blog-hero-${post.id}`} aspect="wide" />
+        </div>
+      </div>
+
+      <div class="prose-ledger mx-auto">
+        <Content />
+      </div>
+
+      <div class="mx-auto max-w-[68ch]">
+        <AdSlot name="article" />
+
+        <div class="folio mt-12">
+          <div class="sheet p-6">
+            <p class="readout text-copper">ABOUT THE AUTHOR</p>
+            <p class="mt-2 font-semibold text-ink">{author.data.name} · <span class="font-normal text-slate">{author.data.role}</span></p>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate">{author.data.bio}</p>
+          </div>
+        </div>
+
+        <div class="mt-10 border-t border-ruling pt-6">
+          <a href="/blog/" class="link text-sm font-medium">← All engineering articles</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <CtaBand />
+</Base>

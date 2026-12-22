@@ -1,0 +1,185 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import {
+  DISCIPLINES,
+  briefDate,
+  computeOverlap,
+  computePayPosition,
+  formatBand,
+  formatUtcSpan,
+  isoDate,
+} from '../lib/util';
+import { site } from '../site.config';
+import CompanyMark from './CompanyMark.astro';
+
+interface Props {
+  job: CollectionEntry<'jobs'>;
+  company: CollectionEntry<'companies'>;
+  showPinned?: boolean;
+}
+
+const { job, company, showPinned = true } = Astro.props;
+const d = job.data;
+const c = company.data;
+const disc = DISCIPLINES[d.discipline];
+
+const defaultAskK = site.horizonDefaults.minSalaryK;
+const defaultUtc = site.horizonDefaults.utcOffset;
+
+const overlap = computeOverlap(
+  defaultUtc,
+  d.teamCoreStartUtc,
+  d.teamCoreEndUtc,
+  d.utcMin,
+  d.utcMax,
+  d.minOverlapHours,
+);
+
+const pay = computePayPosition(defaultAskK, d.salaryMin, d.salaryMax);
+const matchesDefault = overlap.qualifies && pay.matchesPay;
+
+const searchBlob = [
+  d.code,
+  d.title,
+  c.name,
+  disc.label,
+  d.level,
+  d.workMode,
+  d.locationNote,
+  ...d.stack,
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<article
+  class="job-row py-5 sm:py-6"
+  data-job-row
+  data-code={d.code}
+  data-discipline={d.discipline}
+  data-level={d.level}
+  data-mode={d.workMode.toLowerCase()}
+  data-min-k={pay.minK}
+  data-max-k={pay.maxK}
+  data-utc-min={d.utcMin}
+  data-utc-max={d.utcMax}
+  data-core-start={d.teamCoreStartUtc}
+  data-core-end={d.teamCoreEndUtc}
+  data-min-overlap={d.minOverlapHours}
+  data-pinned={d.pinned ? 'true' : 'false'}
+  data-search={searchBlob}
+  data-dimmed={matchesDefault ? 'false' : 'true'}
+>
+  <div class="grid gap-5 lg:grid-cols-12 lg:items-center lg:gap-6">
+    {/* Column 1: Company Mark + Role Title + Plain-Text Discipline Metadata */}
+    <div class="flex items-start gap-3.5 lg:col-span-5">
+      <CompanyMark mark={c.mark} size={38} class="mt-0.5" />
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="mono-num text-xs text-slate">{d.code}</span>
+          {
+            showPinned && d.pinned && (
+              <span class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-amber">
+                <span class="pinned-hatch inline-block h-2.5 w-3.5 border border-amber/40" aria-hidden="true" />
+                Pinned
+              </span>
+            )
+          }
+          <time datetime={isoDate(d.posted)} class="mono-num text-xs text-slate">
+            {briefDate(d.posted)}
+          </time>
+        </div>
+
+        <h3 class="mt-1 text-base font-semibold leading-snug text-chalk sm:text-[1.0625rem]">
+          <a href={`/jobs/${job.id}/`} class=" transition-colors hover:text-amber">
+            {d.title}
+          </a>
+        </h3>
+
+        <p class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-mist sm:text-[0.8125rem]">
+          <span class="inline-flex items-center gap-1.5 text-chalk">
+            <span class="disc-sq" data-disc={d.discipline} aria-hidden="true" />
+            <span>{disc.label}</span>
+          </span>
+          <span aria-hidden="true" class="text-slate">·</span>
+          <span>{d.level}</span>
+          <span aria-hidden="true" class="text-slate">·</span>
+          <span>{c.name}</span>
+          <span aria-hidden="true" class="text-slate">·</span>
+          <span class="mono-num text-xs text-slate">
+            {d.workMode} {formatUtcSpan(d.utcMin, d.utcMax)}
+          </span>
+        </p>
+      </div>
+    </div>
+
+    {/* Column 2: 24-Hour Synchronous Overlap Telemetry */}
+    <div class="lg:col-span-4">
+      <div class="flex items-baseline justify-between gap-2">
+        <span
+          data-overlap-readout
+          class:list={[
+            'mono-num text-xs',
+            overlap.qualifies ? 'text-chalk' : 'text-slate',
+          ]}
+        >
+          {overlap.windowLabel}
+        </span>
+        <span class="mono-num text-[11px] text-slate" data-overlap-req>
+          {overlap.inUtcSpan ? `min ${d.minOverlapHours}h` : 'outside UTC span'}
+        </span>
+      </div>
+
+      <div class="hour-strip mt-2" aria-hidden="true">
+        {
+          overlap.blocks.map((state, idx) => (
+            <span class="hour-cell" data-hour={idx} data-state={state} />
+          ))
+        }
+      </div>
+
+      <div class="mt-1 flex justify-between font-mono text-[10px] text-slate" aria-hidden="true">
+        <span>00</span>
+        <span>09</span>
+        <span>17</span>
+        <span>24h</span>
+      </div>
+    </div>
+
+    {/* Column 3: Verified Pay-Band Horizon Gauge */}
+    <div class="lg:col-span-3">
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="mono-num text-sm font-semibold text-chalk sm:text-base">
+          {formatBand(d.salaryMin, d.salaryMax)}
+        </span>
+        <span
+          data-pay-readout
+          class:list={[
+            'mono-num text-xs',
+            pay.matchesPay ? 'text-amber' : 'text-slate',
+          ]}
+        >
+          {pay.readout}
+        </span>
+      </div>
+
+      <div class="pay-gauge mt-2" data-pay-gauge data-pay-status={pay.status} aria-hidden="true">
+        <span
+          class="pay-gauge-band"
+          style={`left:${pay.barLeftPct.toFixed(2)}%;width:${pay.barWidthPct.toFixed(2)}%;`}
+        />
+        <span
+          class="pay-gauge-tick"
+          data-pay-tick
+          style={`left:${pay.tickLeftPct.toFixed(2)}%;`}
+        />
+      </div>
+
+      <div class="mt-1 flex justify-between font-mono text-[10px] text-slate" aria-hidden="true">
+        <span>${site.horizonDefaults.scaleMinK}k</span>
+        <span>Base / yr</span>
+        <span>${site.horizonDefaults.scaleMaxK}k</span>
+      </div>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,42 @@
+---
+/**
+ * Renders a scannable ISO/IEC 18004 vector QR code inline as crisp SVG paths.
+ * Zero external requests, zero raster blur at any zoom level.
+ */
+import { encodeQrSvgPath } from '../lib/qr';
+
+interface Props {
+  url: string;
+  label?: string;
+  size?: number;
+  dark?: boolean;
+}
+
+const { url, label = 'Scan QR code to download on mobile', size = 108, dark = false } = Astro.props;
+const qr = encodeQrSvgPath(url);
+const pad = 3;
+const total = qr.size + pad * 2;
+---
+
+<div
+  class:list={[
+    'inline-flex flex-col items-center gap-2 rounded-2xl border p-2.5',
+    dark ? 'border-oled-line bg-oled-surface text-oled-text' : 'border-stone bg-white text-obsidian',
+  ]}
+>
+  <svg
+    width={size}
+    height={size}
+    viewBox={`${-pad} ${-pad} ${total} ${total}`}
+    role="img"
+    aria-label={label}
+    class="rounded-lg bg-white"
+    shape-rendering="crispEdges"
+  >
+    <rect x={-pad} y={-pad} width={total} height={total} fill="#FFFFFF" />
+    <path d={qr.path} fill="#111317" />
+  </svg>
+  <span class:list={['stamp text-[0.65rem]', dark ? 'text-oled-muted' : 'text-graphite']}>
+    SCAN · DIRECT PKG
+  </span>
+</div>

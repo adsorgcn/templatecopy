@@ -1,0 +1,19 @@
+{
+  "id": "free",
+  "name": "Free Forever",
+  "badge": "Single Device",
+  "blurb": "The complete daily task queue, radial focus dial and local Markdown folder on one device — no trial clock, no account wall.",
+  "price": 0,
+  "cadence": "forever",
+  "note": "No account required. Unlimited local .md files forever.",
+  "features": [
+    "Daily anchor task + 3 supporting errands",
+    "Zero-wake radial Focus Dial (15m / 25m / 45m)",
+    "28-day local Streak Ledger derived from disk",
+    "Plain UTF-8 Markdown files in your own folder",
+    "Works permanently offline with zero telemetry"
+  ],
+  "cta": "Download Free",
+  "featured": false,
+  "order": 1
+}

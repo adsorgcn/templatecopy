@@ -1,0 +1,18 @@
+{
+  "id": "retainer",
+  "code": "ENG-03",
+  "name": "Dedicated Principal Retainer",
+  "blurb": "Ongoing senior design systems, conversion experiments and frontend architecture embedded directly inside your product cadence.",
+  "price": 14500,
+  "unit": "per month · two-month minimum · pause or cancel with 15 days notice",
+  "turnaround": "Weekly shipping rhythm",
+  "deliverables": [
+    "Two named Plumbline principals shipping directly via pull requests in your repository",
+    "Weekly Monday scope lock and Friday production release with measured delta notes",
+    "Continuous funnel instrumentation, A/B test engineering and design system stewardship",
+    "Async architectural reviews within 24 business hours across CET and EST time zones"
+  ],
+  "cta": "Start retainer brief",
+  "featured": false,
+  "order": 3
+}

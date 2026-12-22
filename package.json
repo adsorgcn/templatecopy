@@ -1,7 +1,7 @@
 {
   "name": "tplcopy",
-  "version": "1.0.1",
-  "description": "Original Astro site templates any AI agent can turn into your own site: an AI tools directory, a SaaS product site, a blog and newsletter, an online course school, a docs site and a storefront. Static, no third-party assets, deploys to Cloudflare. Also a DeepSeek Harness plugin: say 建站 and DSH picks a template, edits it into your site and previews it locally.",
+  "version": "1.1.0",
+  "description": "Eighteen original Astro site templates any AI agent can turn into your own site: directory, dark and light SaaS, fintech API, magazine, courses, docs, storefront, agency, job board, clinic, conference, app, hotel, restaurant, real estate, podcast, benchmarks and CLI tool. Static, no third-party assets, deploys to Cloudflare. Also a DeepSeek Harness plugin: say 建站 and DSH picks a template, edits it into your site and previews it locally.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

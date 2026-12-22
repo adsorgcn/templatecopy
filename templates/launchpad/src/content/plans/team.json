@@ -1,0 +1,22 @@
+{
+  "id": "team",
+  "name": "Team Commercial",
+  "badge": "ORG FLOATING CI KEY",
+  "blurb": "Floating organization key for engineering teams running shared remote caches and air-gapped CI pipelines.",
+  "priceOnce": 340,
+  "priceAnnual": 290,
+  "unit": "up to 15 seats · unlimited CI runners",
+  "note": "Single organization-scoped $ANVIL_LICENSE_KEY secret works across ephemeral runners without seat lockouts.",
+  "features": [
+    "Everything in Anvil Pro Solo for up to 15 engineers",
+    "Unlimited concurrent ephemeral CI build runners",
+    "Private air-gapped WASI plugin mirror support",
+    "CycloneDX SBOM & SLSA v1.0 provenance attestation",
+    "Shared read/write remote cache namespace locking",
+    "Priority maintainer bug triage within 1 business day"
+  ],
+  "cta": "Buy Team license",
+  "featured": false,
+  "contactSales": false,
+  "order": 3
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Letterpress Dining & Larder Gift Card",
+  "subtitle": "Redeemable for dinner service, cellar bottles, Sunday lunch or morning loaves",
+  "price": 100,
+  "unit": "voucher",
+  "when": "No expiry · Digital code or wax-sealed envelope at the host stand",
+  "includes": [
+    "Valid across evening dining, Sunday roasts and the Thursday–Sunday bakery window",
+    "Heavyweight cotton gift card printed on our platen press for local pickup",
+    "Balance carries across visits until spent in full"
+  ],
+  "paymentKey": "giftCard",
+  "woodcut": "wine-carafe",
+  "featured": false,
+  "order": 3
+}

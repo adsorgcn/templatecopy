@@ -1,0 +1,8 @@
+{
+  "name": "Tomas Lindqvist",
+  "role": "Tape Engineer & Mastering Lead",
+  "desk": "Channel B · Mastering Rack",
+  "bio": "Restores quarter-inch broadcast decks, cuts room impulse responses and mixes every episode to -16 LUFS without brickwall limiting so quiet breaths stay intact.",
+  "signalChain": "Monolith 1/4-inch Transport → Passive Tilt EQ → Optical Bus Limiter",
+  "order": 2
+}

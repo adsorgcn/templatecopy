@@ -112,5 +112,233 @@
     "demo": "https://shelf.templatecopy.com/",
     "path": "templates/shelf",
     "version": "1.0.0"
+  },
+  {
+    "name": "atelier",
+    "title": "Atelier",
+    "kind": {
+      "en": "Design studio, agency and consultancy portfolio",
+      "zh": "设计开发工作室、外包机构与顾问接单站"
+    },
+    "earns": {
+      "en": "Client retainers, fixed-scope engagements and paid audits",
+      "zh": "接定制项目、包月顾问服务、付费诊断预约"
+    },
+    "signature": {
+      "en": "Drag the redline bar across any case study to peel the shipped build back to week-one wireframes, then check deliverables on the scope caliper to price and date your project.",
+      "zh": "拖动红线审图尺把成品切回首周线框稿看实测增幅；勾选交付项，工期卡尺当场算出报价区间与排期周次"
+    },
+    "demo": "https://atelier.templatecopy.com/",
+    "path": "templates/atelier",
+    "version": "1.0.0"
+  },
+  {
+    "name": "ledger",
+    "title": "Ledger",
+    "kind": {
+      "en": "B2B SaaS, fintech and API product site, light",
+      "zh": "B2B SaaS、金融计费与 API 产品官网（浅色）"
+    },
+    "earns": {
+      "en": "SaaS subscriptions, usage-based API plans and enterprise contracts",
+      "zh": "卖软件订阅、按量计费 API、企业年单"
+    },
+    "signature": {
+      "en": "Post a billing event or slide monthly volume in the hero sandbox: the API payload updates on the left while every debit, tax split and payout row balances to the cent on the right.",
+      "zh": "首屏触发计费事件或拖动月交易量，左侧流出接口报文，右侧借贷科目、税费分账与净额实时平账到分"
+    },
+    "demo": "https://ledger.templatecopy.com/",
+    "path": "templates/ledger",
+    "version": "1.0.0"
+  },
+  {
+    "name": "roster",
+    "title": "Roster",
+    "kind": {
+      "en": "Job board and remote hiring directory",
+      "zh": "垂直招聘站、远程工作榜单"
+    },
+    "earns": {
+      "en": "Paid job postings, pinned featured roles, sponsor banners and AdSense",
+      "zh": "付费发职位、置顶加急位、赞助广告位、谷歌广告"
+    },
+    "signature": {
+      "en": "Set your minimum salary and UTC timezone on the horizon bar: every listing plots where your ask lands in its verified pay band and lights the working hours you share with the team.",
+      "zh": "拨动最低期望薪资与所在 UTC 时区，每条职位当场标出薪资落点，并点亮你与团队重合的工作时段"
+    },
+    "demo": "https://roster.templatecopy.com/",
+    "path": "templates/roster",
+    "version": "1.0.0"
+  },
+  {
+    "name": "linen",
+    "title": "Linen",
+    "kind": {
+      "en": "Clinic, wellness studio and local practice",
+      "zh": "诊所、康养工作室、律所顾问与本地预约门店"
+    },
+    "earns": {
+      "en": "Appointment bookings, multi-session packages and gift vouchers",
+      "zh": "到店预约客单、疗程次卡套餐、咨询费、礼品卡"
+    },
+    "signature": {
+      "en": "Tap where it hurts on the movement map and pick your coverage tier: the triage card names the right first session, the clinician who leads it, and your out-of-pocket fee.",
+      "zh": "在人体与诉求分诊图上点选部位并选医保档位，当场匹配初诊项目、主理人与报销后的实付费用"
+    },
+    "demo": "https://linen.templatecopy.com/",
+    "path": "templates/linen",
+    "version": "1.0.0"
+  },
+  {
+    "name": "summit",
+    "title": "Summit",
+    "kind": {
+      "en": "Conference, summit, festival and event site",
+      "zh": "大会、峰会、展览节庆与活动售票站"
+    },
+    "earns": {
+      "en": "Ticket and pass sales, corporate sponsorships and workshop add-ons",
+      "zh": "卖门票与通票、企业赞助席位、工作坊加购"
+    },
+    "signature": {
+      "en": "Star talks across parallel halls on the timetable: it flags time clashes on the spot, works out which pass covers your picks, and exports a personal .ics calendar file.",
+      "zh": "在多会场时刻表勾选场次，实时标出时间撞车、算出最划算票种，并在浏览器内直出个人 .ics 日历"
+    },
+    "demo": "https://summit.templatecopy.com/",
+    "path": "templates/summit",
+    "version": "1.0.0"
+  },
+  {
+    "name": "pocket",
+    "title": "Pocket",
+    "kind": {
+      "en": "Mobile and desktop app download site",
+      "zh": "手机 App、桌面软件与独立工具下载买断站"
+    },
+    "earns": {
+      "en": "Store downloads, one-time lifetime license keys and Pro subscriptions",
+      "zh": "应用下载转化、买断激活码、Pro 会员订阅"
+    },
+    "signature": {
+      "en": "Operate a working miniature of the app right inside the hero bezel—check off tasks or run the radial timer—and flip between handset, slate and desktop chassis.",
+      "zh": "首屏外壳里嵌着可玩的代码真机，直接打卡或拨动计时盘，切换掌机、平板与桌面形态时全页联动"
+    },
+    "demo": "https://pocket.templatecopy.com/",
+    "path": "templates/pocket",
+    "version": "1.0.0"
+  },
+  {
+    "name": "harbor",
+    "title": "Harbor",
+    "kind": {
+      "en": "Boutique hotel, guesthouse and cabin stay",
+      "zh": "精品酒店、民宿客栈、度假木屋与空间直订站"
+    },
+    "earns": {
+      "en": "Commission-free direct room bookings, seasonal packages and gift vouchers",
+      "zh": "免平台抽成的直订房费、季节套票、餐饮预订、礼品卡"
+    },
+    "signature": {
+      "en": "Turn the four-season daylight dial and tap any room on the headland floorplan to inspect its CAD layout, seasonal rate and direct-booking savings over portals.",
+      "zh": "转动四季光线盘并点选海角平面图上的房间，查看户型尺寸、当季房价与直订省下的平台佣金"
+    },
+    "demo": "https://harbor.templatecopy.com/",
+    "path": "templates/harbor",
+    "version": "1.0.0"
+  },
+  {
+    "name": "bistro",
+    "title": "Bistro",
+    "kind": {
+      "en": "Restaurant, cafe, bakery and wine bar",
+      "zh": "餐厅、咖啡馆、烘焙坊与小酒馆餐饮站"
+    },
+    "earns": {
+      "en": "Table reservations, private dining deposits, supper tickets and pantry goods",
+      "zh": "订座引流、包场宴会定金、主厨品鉴席位、自制食杂售卖"
+    },
+    "signature": {
+      "en": "Stamp dietary needs onto the printed menu to reveal chef adaptations for each dish, then tap plates and pours to build a shared table check with per-guest split.",
+      "zh": "在活字餐单上加盖忌口章即可显示后厨改法，点选菜品与杯卖酒实时拼出整桌菜单与人均账单"
+    },
+    "demo": "https://bistro.templatecopy.com/",
+    "path": "templates/bistro",
+    "version": "1.0.0"
+  },
+  {
+    "name": "parcel",
+    "title": "Parcel",
+    "kind": {
+      "en": "Real estate listings, architecture and space brokerage",
+      "zh": "房产租售、买手经纪、建筑空间与园区招商站"
+    },
+    "earns": {
+      "en": "Sales and leasing commissions, seller valuation leads and developer mandates",
+      "zh": "卖房租房佣金、业主估价线索、开发商精选房源置顶"
+    },
+    "signature": {
+      "en": "Scrub the solar clock from sunrise to dusk over any property's measured floorplan to watch daylight sweep each room by compass bearing, beside a live m² and payment ledger.",
+      "zh": "拖动日照时钟滑块，按真实罗盘朝向看阳光从早到晚扫过户型图每个房间，联动单价与月供租售比账本"
+    },
+    "demo": "https://parcel.templatecopy.com/",
+    "path": "templates/parcel",
+    "version": "1.0.0"
+  },
+  {
+    "name": "airwave",
+    "title": "Airwave",
+    "kind": {
+      "en": "Podcast, online radio and audio creator site",
+      "zh": "播客节目、独立电台与音频创作者站"
+    },
+    "earns": {
+      "en": "Episode sponsorships, listener club memberships, affiliate gear picks and AdSense",
+      "zh": "单集口播赞助、听众付费会员、节目推荐联盟佣金、谷歌广告"
+    },
+    "signature": {
+      "en": "Cue the Web-Audio studio deck right on the page, scrub the 48-bar waveform or click any chapter and transcript timestamp to jump the playhead with live twin VU meters.",
+      "zh": "内置 Web Audio 合成真发声调音台，拖动 48 轨波形或点任意章节与逐字稿时间戳即刻跳播并驱动双轨电平表"
+    },
+    "demo": "https://airwave.templatecopy.com/",
+    "path": "templates/airwave",
+    "version": "1.0.0"
+  },
+  {
+    "name": "benchmark",
+    "title": "Benchmark",
+    "kind": {
+      "en": "Comparison leaderboard, review matrix and data hub",
+      "zh": "测评比价排行榜、参数对比与结构化数据站"
+    },
+    "earns": {
+      "en": "Affiliate commissions, sponsored re-test slots, dataset Pro plans and AdSense",
+      "zh": "高转化测评联盟佣金、商业置顶评测位、数据集订阅、谷歌广告"
+    },
+    "signature": {
+      "en": "Drag four priority weight sliders to recompute composite scores, re-rank the leaderboard live on the Cost-vs-Latency Pareto frontier, and diff any three contenders cell by cell.",
+      "zh": "拖动四项权重滑块实时重算总分并重排榜单、绘制成本延迟帕累托前沿，勾选三家即可逐项对比胜负差值"
+    },
+    "demo": "https://benchmark.templatecopy.com/",
+    "path": "templates/benchmark",
+    "version": "1.0.0"
+  },
+  {
+    "name": "launchpad",
+    "title": "Launchpad",
+    "kind": {
+      "en": "Open-source CLI, developer tool and software license site",
+      "zh": "开源项目、命令行工具、插件与软件激活码官网"
+    },
+    "earns": {
+      "en": "Pro and Team commercial license keys, sponsorships and enterprise support",
+      "zh": "卖 Pro 激活码与团队商业授权、开源赞助、企业技术支持"
+    },
+    "signature": {
+      "en": "Switch install channels to morph every snippet on the page, and run commands in the hero terminal to inspect a synchronized millisecond SVG build flamegraph.",
+      "zh": "切换安装渠道全页命令同步变形，在首屏终端输入或点按命令即可运行并检视联动的毫秒级 SVG 构建火焰图"
+    },
+    "demo": "https://launchpad.templatecopy.com/",
+    "path": "templates/launchpad",
+    "version": "1.0.0"
   }
 ]

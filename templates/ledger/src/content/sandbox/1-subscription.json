@@ -1,0 +1,23 @@
+{
+  "order": 1,
+  "chipLabel": "Subscription Renewal · $240.00",
+  "eventType": "subscription.renewed",
+  "description": "Annual workspace seat renewal with US state sales tax reserve and instant ARR recognition.",
+  "currency": "USD",
+  "symbol": "$",
+  "amountCents": 24000,
+  "taxRateBps": 825,
+  "taxJurisdiction": "US-MA 8.25%",
+  "isReversal": false,
+  "idempotencyPrefix": "idem_sub_8841",
+  "accounts": {
+    "receivable": "acct_cus_northloom",
+    "receivableName": "Customer Receivable",
+    "fee": "acct_fee_clearbook",
+    "feeName": "Platform Fee",
+    "tax": "acct_tax_us_ma",
+    "taxName": "Jurisdiction Tax Reserve",
+    "payout": "acct_rev_saas_arr",
+    "payoutName": "Merchant Net Payout"
+  }
+}

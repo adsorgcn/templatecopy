@@ -1,0 +1,50 @@
+[
+  {
+    "id": "private-rss",
+    "question": "How does the private Nightband Club feed work?",
+    "answer": "Right after joining, you receive a personal RSS URL that works in any standards-compliant podcast catcher on desktop or mobile. No proprietary app or walled login is required.",
+    "on": ["membership"]
+  },
+  {
+    "id": "cancel-anytime",
+    "question": "Can I switch cycles or cancel my membership whenever I want?",
+    "answer": "Yes. You can cancel in one click from your billing receipt or by emailing members@example.com. Your private feed stays active through the end of your paid billing period.",
+    "on": ["membership"]
+  },
+  {
+    "id": "refund-window",
+    "question": "What if I join by mistake or change my mind?",
+    "answer": "Write to us within 14 days of any initial or annual charge and we will issue a full refund, no hoops or retention scripts.",
+    "on": ["membership"]
+  },
+  {
+    "id": "free-transcripts",
+    "question": "Will main-desk episodes and transcripts stay free?",
+    "answer": "Always. Supporter memberships underwrite studio time and travel so our Thursday flagship conversations and full accessible transcripts remain free and unlocked on the open web.",
+    "on": ["membership"]
+  },
+  {
+    "id": "host-read-only",
+    "question": "Do you run programmatic or dynamically injected third-party audio ads?",
+    "answer": "Never. Every sponsor message on Nightband is written and read in our own studio voice by Maren Solis, baked cleanly into the public episode with zero listener tracking pixels.",
+    "on": ["sponsors"]
+  },
+  {
+    "id": "sponsor-categories",
+    "question": "What kinds of sponsors fit the Nightband audience?",
+    "answer": "Audio hardware, precision tools, independent publishers, developer and design software, acoustic furnishings and thoughtful physical goods. We decline fast-turnaround ad networks, crypto schemes and surveillance tools.",
+    "on": ["sponsors"]
+  },
+  {
+    "id": "exclusivity",
+    "question": "How many sponsors appear in a single episode?",
+    "answer": "At most two: one 30-second Pre-Roll credit at the top of the broadcast and one 60-second Mid-Roll story read at a natural chapter break. Season Partners receive category exclusivity.",
+    "on": ["sponsors"]
+  },
+  {
+    "id": "sponsor-lead-time",
+    "question": "How far ahead should we book a slot and send talking points?",
+    "answer": "We lock broadcast scripts ten days before air date so you can review a draft transcript of the read and test your custom landing URL before the tape goes live.",
+    "on": ["sponsors"]
+  }
+]

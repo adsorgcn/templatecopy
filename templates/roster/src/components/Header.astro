@@ -1,0 +1,143 @@
+---
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import BrandMark from './BrandMark.astro';
+
+const pathname = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href);
+---
+
+{
+  site.announcement.text && (
+    <div class="border-b border-line bg-bay text-xs text-mist">
+      <div class="shell flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+        <p class="flex items-center gap-2.5">
+          <span class="inline-block h-1.5 w-1.5 bg-amber" aria-hidden="true" />
+          <span>{site.announcement.text}</span>
+        </p>
+        {site.announcement.href && (
+          <a
+            href={site.announcement.href}
+            {...linkAttrs(site.announcement.href)}
+            class="telemetry text-amber hover:underline"
+          >
+            Inspect index →
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<header class="sticky top-0 z-40 border-b border-line bg-tarmac/95 backdrop-blur-md">
+  <div class="shell flex h-16 items-center justify-between gap-4">
+    <div class="flex items-center gap-6">
+      <a href="/" class="flex items-center gap-2.5 text-chalk" aria-label={`${site.name} home`}>
+        <BrandMark size={24} />
+        <span class="text-lg font-semibold tracking-tight">{site.name}</span>
+      </a>
+      <span
+        class="hidden border-l border-line pl-4 font-mono text-xs text-slate xl:inline-block"
+        data-utc-clock
+      >
+        BOARD · UTC LIVE
+      </span>
+    </div>
+
+    <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+      {
+        site.nav.map((item) => {
+          const active = isCurrent(item.href);
+          return (
+            <a
+              href={item.href}
+              {...linkAttrs(item.href)}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'px-3 py-2 text-sm font-medium transition-colors',
+                active ? 'text-amber' : 'text-mist hover:text-chalk',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="hidden items-center gap-3 md:flex">
+      <a href={site.cta.primary.href} class="btn-amber text-sm">
+        {site.cta.primary.label}
+      </a>
+    </div>
+
+    <button
+      id="mobile-menu-toggle"
+      type="button"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center border border-line bg-bay px-3 text-xs font-mono uppercase tracking-wider text-chalk md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-nav-drawer"
+    >
+      Menu
+    </button>
+  </div>
+
+  <nav
+    id="mobile-nav-drawer"
+    aria-label="Mobile"
+    hidden
+    class="border-t border-line bg-bay md:hidden"
+  >
+    <div class="shell flex flex-col divide-y divide-line py-2">
+      {
+        site.nav.map((item) => {
+          const active = isCurrent(item.href);
+          return (
+            <a
+              href={item.href}
+              {...linkAttrs(item.href)}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'py-3.5 text-base font-medium',
+                active ? 'text-amber' : 'text-chalk',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+      <div class="py-4">
+        <a href={site.cta.primary.href} class="btn-amber w-full">
+          {site.cta.primary.label}
+        </a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (btn && drawer) {
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      btn.textContent = open ? 'Menu' : 'Close';
+      drawer.hidden = open;
+    });
+  }
+
+  const clockEl = document.querySelector<HTMLElement>('[data-utc-clock]');
+  if (clockEl) {
+    const tick = () => {
+      const now = new Date();
+      const hh = String(now.getUTCHours()).padStart(2, '0');
+      const mm = String(now.getUTCMinutes()).padStart(2, '0');
+      clockEl.textContent = `DESK ${hh}:${mm} UTC`;
+    };
+    tick();
+    setInterval(tick, 30000);
+  }
+</script>

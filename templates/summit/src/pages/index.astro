@@ -1,0 +1,526 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TimetableBuilder from '../components/TimetableBuilder.astro';
+import SpeakerPortrait from '../components/SpeakerPortrait.astro';
+import SponsorMark from '../components/SponsorMark.astro';
+import HallPlan from '../components/HallPlan.astro';
+import CornerTicks from '../components/CornerTicks.astro';
+import { site } from '../site.config';
+import {
+  formatMoney,
+  passCheckoutHref,
+  linkAttrs,
+  shortDate,
+  isoDate,
+  getDayMeta,
+  getRoomMeta,
+} from '../lib/util';
+import { organization, website, conferenceEvent, faqPage } from '../lib/schema';
+
+const [rawSpeakers, rawSessions, rawPasses, rawSponsors, rawUpdates, rawFaq] = await Promise.all([
+  getCollection('speakers'),
+  getCollection('sessions'),
+  getCollection('passes'),
+  getCollection('sponsors'),
+  getCollection('updates', (u) => !u.data.draft),
+  getCollection('faq'),
+]);
+
+const speakers = [...rawSpeakers].sort((a, b) => a.data.order - b.data.order);
+const passes = [...rawPasses].sort((a, b) => a.data.order - b.data.order);
+const sponsors = [...rawSponsors].sort((a, b) => a.data.position - b.data.position);
+const updates = [...rawUpdates].sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const homeFaq = [...rawFaq]
+  .filter((f) => f.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const sessionsBySpeaker = new Map<string, typeof rawSessions>();
+for (const s of rawSessions) {
+  const list = sessionsBySpeaker.get(s.data.speaker.id) ?? [];
+  list.push(s);
+  sessionsBySpeaker.set(s.data.speaker.id, list);
+}
+---
+
+<Base
+  schema={[
+    organization(),
+    website(),
+    conferenceEvent(
+      passes.map((p) => ({ id: p.data.id, name: p.data.name, price: p.data.price })),
+      speakers.map((s) => ({ id: s.id, name: s.data.name })),
+    ),
+    faqPage(homeFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <!-- SWISS INTERNATIONAL STYLE POSTER HERO -->
+  <section class="border-b-2 border-night bg-paper">
+    <div class="shell py-10 md:py-16">
+      <!-- Top Coordinate Ledger -->
+      <div class="grid border-2 border-night bg-cobalt text-white md:grid-cols-12">
+        <div class="flex items-center gap-3 border-b border-paper/25 px-4 py-3 md:col-span-5 md:border-r md:border-b-0">
+          <span class="inline-block h-3.5 w-3.5 shrink-0 bg-punch" aria-hidden="true"></span>
+          <span class="stamp-mono font-semibold">
+            {site.name.toUpperCase()} // EDITION {site.event.edition}
+          </span>
+        </div>
+        <div class="border-b border-paper/25 px-4 py-3 md:col-span-4 md:border-r md:border-b-0">
+          <span class="stamp-mono">{site.event.datesLabel} · {site.event.city}</span>
+        </div>
+        <div class="px-4 py-3 md:col-span-3">
+          <span class="stamp-mono">{site.event.venueName.toUpperCase()}</span>
+        </div>
+      </div>
+
+      <!-- Main 12-Col Poster Headline & Punch-Card Matrix -->
+      <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-stretch">
+        <div class="flex flex-col justify-between lg:col-span-8">
+          <div>
+            <p class="stamp-mono text-cobalt">
+              ANNUAL SYMPOSIUM ON SOFTWARE ARCHITECTURE, INDUSTRIAL DESIGN &amp; TYPE
+            </p>
+            <h1 class="poster-head mt-3 text-display-xl text-night">
+              THREE DAYS OF SYSTEMS,{' '}<span class="text-cobalt">TYPE AND MACHINES</span>{' '}THAT LAST.
+            </h1>
+            <div class="mt-5 h-2.5 w-24 bg-punch" aria-hidden="true"></div>
+            <p class="mt-6 max-w-2xl text-base leading-relaxed text-slate md:text-lg">
+              {site.description} Six hundred and forty engineers, typemakers and hardware builders across two zero-bleed lecture stages and one 40-bench drafting lab.
+            </p>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="/tickets/" class="btn btn-punch px-6 py-3.5 text-sm">
+              GET PASSES (FROM {formatMoney(passes[0]?.data.price ?? 340)}) →
+            </a>
+            <a href="#timetable" class="btn btn-cobalt px-6 py-3.5 text-sm">
+              BUILD CLASH-FREE SCHEDULE ↓
+            </a>
+            <a href="/sponsors/#prospectus" class="btn btn-outline px-5 py-3.5 text-sm">
+              2027 PROSPECTUS
+            </a>
+          </div>
+        </div>
+
+        <!-- Right 4-Column Punch-Card Telemetry Panel -->
+        <aside
+          class="flex flex-col justify-between border-2 border-night bg-paper-tint p-5 lg:col-span-4"
+          aria-label="Symposium specifications"
+        >
+          <div>
+            <div class="flex items-center justify-between border-b-2 border-night pb-3">
+              <span class="stamp-mono font-semibold text-night">PUNCH-CARD // SPEC 09</span>
+              <span class="stamp-mono bg-night px-2 py-0.5 text-paper">47.56°N 7.59°E</span>
+            </div>
+
+            <!-- Architectural geometric punch-card grid -->
+            <div class="my-5 grid grid-cols-4 gap-2.5" aria-hidden="true">
+              <div class="aspect-square bg-cobalt"></div>
+              <div class="aspect-square bg-night"></div>
+              <div class="aspect-square border-2 border-cobalt bg-paper"></div>
+              <div class="aspect-square bg-cobalt"></div>
+              <div class="aspect-square border-2 border-night bg-paper"></div>
+              <div class="aspect-square bg-punch"></div>
+              <div class="aspect-square bg-cobalt"></div>
+              <div class="aspect-square border-2 border-cobalt bg-paper"></div>
+            </div>
+          </div>
+
+          <dl class="grid grid-cols-2 gap-px border-2 border-night bg-night">
+            <div class="bg-paper p-3">
+              <dt class="stamp-mono text-[0.6875rem] text-slate">ATTENDANCE CAP</dt>
+              <dd class="poster-head mt-1 text-3xl text-night">{site.event.capacity}</dd>
+            </div>
+            <div class="bg-paper p-3">
+              <dt class="stamp-mono text-[0.6875rem] text-slate">STAGES &amp; LABS</dt>
+              <dd class="poster-head mt-1 text-3xl text-cobalt">03 HALLS</dd>
+            </div>
+            <div class="bg-paper p-3">
+              <dt class="stamp-mono text-[0.6875rem] text-slate">PROGRAM</dt>
+              <dd class="poster-head mt-1 text-3xl text-night">{rawSessions.length} TALKS</dd>
+            </div>
+            <div class="bg-paper p-3">
+              <dt class="stamp-mono text-[0.6875rem] text-slate">PAY-TO-SPEAK</dt>
+              <dd class="poster-head mt-1 text-3xl text-punch">00 SLOTS</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <!-- Quick Pass Strip -->
+      <div class="mt-10 grid border-2 border-night bg-night gap-0.5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          passes.map((p) => (
+            <div class="flex items-center justify-between gap-3 bg-paper px-4 py-3">
+              <div>
+                <p class="stamp-mono text-[0.6875rem] text-cobalt">{p.data.code}</p>
+                <p class="poster-head text-lg text-night">{p.data.name}</p>
+              </div>
+              <a
+                href={`/tickets/?pass=${p.data.id}`}
+                class="stamp-mono border border-night bg-paper-tint px-2.5 py-1.5 font-semibold text-night hover:border-cobalt hover:bg-cobalt hover:text-white"
+              >
+                {formatMoney(p.data.price)} →
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNATURE INTERACTION: MULTI-STAGE CLASH-FREE TIMETABLE BUILDER & .ICS EXPORTER -->
+  <section id="timetable" class="section-y border-b-2 border-night">
+    <div class="shell">
+      <div class="mb-8 grid gap-4 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="stamp-mono text-cobalt">01 // INTERACTIVE SCHEDULE &amp; PASS MATCHER</p>
+          <h2 class="poster-head mt-2 text-display-m text-night">
+            STAR YOUR TALKS. SPOT TIME CLASHES. EXPORT .ICS.
+          </h2>
+        </div>
+        <p class="text-sm leading-relaxed text-slate lg:col-span-4">
+          Bookmark sessions across Stage A, Stage B and Room C. Overlapping picks trigger an instant clash badge, compute your required ticket tier and export offline as an RFC 5545 calendar.
+        </p>
+      </div>
+
+      <TimetableBuilder mode="hero" />
+    </div>
+  </section>
+
+  <!-- FEATURED SPEAKERS DUOTONE GRID -->
+  <section class="section-y border-b-2 border-night bg-paper-tint/60">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="stamp-mono text-cobalt">02 // PRACTITIONERS ON STAGE</p>
+          <h2 class="poster-head mt-2 text-display-m text-night">
+            EIGHT ENGINEERS, TYPEMAKERS &amp; MACHINISTS
+          </h2>
+        </div>
+        <a href="/speakers/" class="btn btn-outline">
+          ALL {speakers.length} SPEAKER PROFILES →
+        </a>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          speakers.map((sp) => {
+            const talks = sessionsBySpeaker.get(sp.id) ?? [];
+            const firstTalk = talks[0];
+            return (
+              <article class="grid-cell flex flex-col justify-between bg-paper">
+                <CornerTicks />
+                <div>
+                  <a href={`/speakers/${sp.id}/`} class="block">
+                    <SpeakerPortrait
+                      motif={sp.data.portrait}
+                      serial={sp.data.serial}
+                      name={sp.data.name}
+                    />
+                  </a>
+                  <div class="p-4">
+                    <p class="stamp-mono text-[0.6875rem] text-cobalt">
+                      {sp.data.org} · {sp.data.city}
+                    </p>
+                    <h3 class="poster-head mt-1.5 text-2xl text-night">
+                      <a href={`/speakers/${sp.id}/`} class="hover:text-cobalt">
+                        {sp.data.name}
+                      </a>
+                    </h3>
+                    <p class="mt-1 text-xs font-medium text-slate">{sp.data.role}</p>
+                    <p class="mt-3 text-sm leading-relaxed text-night/90">{sp.data.topic}</p>
+                  </div>
+                </div>
+
+                {firstTalk && (
+                  <div class="border-t border-night/20 bg-paper-tint px-4 py-3">
+                    <p class="stamp-mono text-[0.6875rem] text-slate">
+                      {getDayMeta(firstTalk.data.day).code} · {getRoomMeta(firstTalk.data.room).code} · {firstTalk.data.start}
+                    </p>
+                    <a
+                      href={`/sessions/${firstTalk.id}/`}
+                      class="mt-1 block text-xs font-semibold text-night underline decoration-cobalt underline-offset-4 hover:text-cobalt"
+                    >
+                      {firstTalk.data.title}
+                    </a>
+                  </div>
+                )}
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- VENUE & ARCHITECTURAL FLOORPLAN -->
+  <section class="section-y border-b-2 border-night">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="stamp-mono text-cobalt">03 // VENUE &amp; ACOUSTIC ISOLATION</p>
+          <h2 class="poster-head mt-2 text-display-m text-night">
+            {site.event.venueName.toUpperCase()} · {site.event.city}
+          </h2>
+        </div>
+        <a href="/venue/" class="btn btn-outline">
+          TRANSIT, HOTELS &amp; ACCESSIBILITY →
+        </a>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <HallPlan />
+        </div>
+        <div class="flex flex-col justify-between gap-4 lg:col-span-4">
+          {
+            site.event.rooms.map((rm) => (
+              <div class="border-2 border-night bg-paper p-5">
+                <div class="flex items-center justify-between">
+                  <span
+                    class:list={[
+                      'stamp-mono px-2 py-0.5 text-white',
+                      rm.kind === 'workshop' ? 'bg-punch' : 'bg-cobalt',
+                    ]}
+                  >
+                    {rm.code}
+                  </span>
+                  <span class="stamp-mono text-slate">{rm.seats} SEATS</span>
+                </div>
+                <h3 class="poster-head mt-3 text-2xl text-night">{rm.name}</h3>
+                <p class="stamp-mono mt-1 text-xs text-slate">{rm.floor}</p>
+                <p class="mt-2.5 text-sm text-night/85">
+                  {rm.kind === 'workshop'
+                    ? 'Grounded ESD benches, 230V strips every 1.2m, wired gigabit drops and take-home hardware kits.'
+                    : 'Dual 4:3 matte projection ledgers, dedicated human stenography caption screen and induction hearing loop.'}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKET PASSES COMPARISON -->
+  <section class="section-y border-b-2 border-night bg-cobalt text-white">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="stamp-mono text-paper/85">04 // ADMISSION &amp; TEAM PACKS</p>
+          <h2 class="poster-head mt-2 text-display-m text-white">
+            HONEST PASSES. FULL CATERING &amp; BASEL TRANSIT INCLUDED.
+          </h2>
+        </div>
+        <a href="/tickets/#group-calculator" class="btn btn-on-cobalt">
+          TEAM DISCOUNT CALCULATOR (1–15 SEATS) →
+        </a>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        {
+          passes.map((p) => {
+            const href = passCheckoutHref(p.data.id);
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between border-2 p-6',
+                  p.data.featured
+                    ? 'border-white bg-night text-paper'
+                    : 'border-night bg-paper text-night',
+                ]}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="stamp-mono text-xs opacity-75">{p.data.code}</span>
+                    <span
+                      class:list={[
+                        'stamp-mono px-2 py-0.5 text-[0.6875rem] font-semibold',
+                        p.data.featured
+                          ? 'bg-punch text-white'
+                          : 'bg-cobalt text-white',
+                      ]}
+                    >
+                      {p.data.badge}
+                    </span>
+                  </div>
+
+                  <h3 class="poster-head mt-4 text-2xl">{p.data.name}</h3>
+
+                  <div class="mt-4 flex items-baseline gap-2.5 border-y border-current/20 py-3">
+                    <span class="poster-head text-4xl">{formatMoney(p.data.price)}</span>
+                    {p.data.regularPrice && (
+                      <span class="stamp-mono text-xs line-through opacity-65">
+                        {formatMoney(p.data.regularPrice)}
+                      </span>
+                    )}
+                  </div>
+                  <p class="stamp-mono mt-2 text-[0.6875rem] opacity-75">{p.data.unit}</p>
+                  <p class="mt-3 text-sm leading-relaxed opacity-90">{p.data.blurb}</p>
+
+                  <ul class="mt-4 space-y-2 text-xs leading-relaxed">
+                    {p.data.features.map((feat) => (
+                      <li class="flex items-start gap-2">
+                        <span
+                          class:list={[
+                            'mt-1 inline-block h-2 w-2 shrink-0',
+                            p.data.featured ? 'bg-punch' : 'bg-cobalt',
+                          ]}
+                          aria-hidden="true"
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <a
+                  href={href}
+                  {...linkAttrs(href)}
+                  class:list={[
+                    'btn mt-6 w-full',
+                    p.data.featured ? 'btn-punch' : 'btn-cobalt',
+                  ]}
+                >
+                  {p.data.cta} →
+                </a>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SPONSOR MATRIX -->
+  <section class="section-y border-b-2 border-night">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="stamp-mono text-cobalt">05 // HARDWARE &amp; FOUNDRY PARTNERS</p>
+          <h2 class="poster-head mt-2 text-display-m text-night">
+            SUPPORTED BY TOOLMAKERS, NOT LEAD SCANNERS
+          </h2>
+        </div>
+        <a href="/sponsors/#prospectus" class="btn btn-outline">
+          SPONSOR 2027 EDITION →
+        </a>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          sponsors.map((sp) => (
+            <a
+              href={sp.data.href}
+              {...linkAttrs(sp.data.href)}
+              class="grid-cell group flex items-start gap-4 p-5"
+            >
+              <CornerTicks />
+              <SponsorMark mark={sp.data.mark} />
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span
+                    class:list={[
+                      'stamp-mono px-1.5 py-0.5 text-[0.6875rem]',
+                      sp.data.tier === 'Keystone'
+                        ? 'bg-cobalt text-white'
+                        : sp.data.tier === 'Stage'
+                          ? 'bg-night text-paper'
+                          : 'bg-paper-tint text-night',
+                    ]}
+                  >
+                    {sp.data.tier}
+                  </span>
+                  <span class="stamp-mono text-[0.6875rem] text-slate">{sp.data.sector}</span>
+                </div>
+                <h3 class="poster-head mt-2 text-xl text-night group-hover:text-cobalt">
+                  {sp.data.name} <span class="text-sm" aria-hidden="true">↗</span>
+                </h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate">{sp.data.blurb}</p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- DISPATCH UPDATES & SYMPOSIUM FAQ -->
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Dispatches (5 cols) -->
+      <div class="lg:col-span-5">
+        <div class="flex items-baseline justify-between border-b-2 border-night pb-3">
+          <div>
+            <p class="stamp-mono text-cobalt">06 // DISPATCHES</p>
+            <h2 class="poster-head mt-1 text-3xl text-night">PRODUCTION LOG</h2>
+          </div>
+          <a href="/updates/" class="stamp-mono text-cobalt underline underline-offset-4 hover:text-night">
+            ALL UPDATES →
+          </a>
+        </div>
+
+        <div class="mt-5 space-y-4">
+          {
+            updates.map((u) => (
+              <article class="grid-cell p-5">
+                <CornerTicks />
+                <div class="flex items-center justify-between gap-2">
+                  <span class="stamp-mono bg-paper-tint px-2 py-0.5 text-night">
+                    {u.data.code} · {u.data.category}
+                  </span>
+                  <time datetime={isoDate(u.data.date)} class="stamp-mono text-slate">
+                    {shortDate(u.data.date)}
+                  </time>
+                </div>
+                <h3 class="poster-head mt-3 text-xl text-night">
+                  <a href={`/updates/${u.id}/`} class="hover:text-cobalt">
+                    {u.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate">{u.data.description}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- FAQ (7 cols) -->
+      <div class="lg:col-span-7">
+        <div class="flex items-baseline justify-between border-b-2 border-night pb-3">
+          <div>
+            <p class="stamp-mono text-cobalt">07 // PRACTICALITIES</p>
+            <h2 class="poster-head mt-1 text-3xl text-night">FREQUENT QUESTIONS</h2>
+          </div>
+          <a href="/contact/" class="stamp-mono text-cobalt underline underline-offset-4 hover:text-night">
+            ASK THE DESK →
+          </a>
+        </div>
+
+        <div class="mt-5 divide-y-2 divide-night border-2 border-night bg-paper">
+          {
+            homeFaq.map((item, idx) => (
+              <details class="group p-5" open={idx === 0}>
+                <summary class="flex cursor-pointer list-none items-start justify-between gap-4">
+                  <span class="poster-head text-xl text-night group-hover:text-cobalt">
+                    {item.data.question}
+                  </span>
+                  <span
+                    class="stamp-mono shrink-0 border border-night bg-paper-tint px-2 py-0.5 text-night group-open:bg-cobalt group-open:text-white"
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p class="mt-3 border-t border-night/15 pt-3 text-sm leading-relaxed text-slate">
+                  {item.data.answer}
+                </p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,15 @@
+{
+  "name": "Hand-Paddled Cultured Sea-Salt Butter",
+  "category": "Jars & Ferments",
+  "weight": "220g wax wrap",
+  "price": 13,
+  "schedule": "Thu–Sun · Churned Wednesdays",
+  "summary": "High-meadow Jersey cream ripened for thirty-six hours with live buttermilk cultures, churned and hand-paddled with flaky bay salt.",
+  "ingredients": "Pasteurized grass-fed Jersey cream, live lactic cultures, flaky sea salt.",
+  "allergens": "Dairy",
+  "storage": "Keep refrigerated up to three weeks; temper twenty minutes before serving.",
+  "woodcut": "cheese-wheel",
+  "paymentKey": "culturedButter",
+  "featured": true,
+  "order": 3
+}

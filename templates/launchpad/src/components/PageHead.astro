@@ -1,0 +1,56 @@
+---
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  index?: string;
+  crumbs?: Crumb[];
+  title: string;
+  accent?: string;
+  lead?: string;
+  narrow?: boolean;
+}
+
+const { index = '01 // MODULE', crumbs = [], title, accent, lead, narrow = false } = Astro.props;
+---
+
+<section class="border-b border-wire bg-pane/70 py-12 md:py-16">
+  <div class="shell">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      {
+        crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb">
+            <ol class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate">
+              {crumbs.map((c, i) => (
+                <li class="flex items-center gap-2">
+                  {i > 0 && <span aria-hidden="true">/</span>}
+                  {c.href ? (
+                    <a href={c.href} class="text-alloy transition-colors hover:text-mint">
+                      {c.label}
+                    </a>
+                  ) : (
+                    <span class="text-bone" aria-current="page">
+                      {c.label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <p class="readout text-mint">[{index}]</p>
+    </div>
+
+    <div class:list={['mt-5', narrow ? 'max-w-3xl' : 'max-w-4xl']}>
+      <h1 class="display-heading text-display-l text-bone">
+        {title}
+        {accent && <span class="text-mint"> {accent}</span>}
+      </h1>
+      {lead && <p class="mt-4 max-w-[62ch] text-base leading-relaxed text-alloy md:text-lg">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

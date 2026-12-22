@@ -1,0 +1,8 @@
+{
+  "name": "Maren Solberg",
+  "role": "Co-founder · Core Engine & Cryptography",
+  "handle": "msolberg",
+  "bio": "Spent nine years writing low-power embedded telemetry loggers for alpine weather stations before co-founding Sundial to build software that leaves the CPU alone.",
+  "focus": "Monotonic timers, atomic file watchers & XChaCha20 sync",
+  "order": 1
+}

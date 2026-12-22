@@ -1,0 +1,166 @@
+---
+/**
+ * Coded HTML/SVG miniature UI specimen of any of Sundial's 4 screens:
+ * `today`, `dial`, `ledger` or `plaintext`.
+ * Used across the 4 Feature Deep-Dives on `/` and every release note on `/changelog/`.
+ */
+import DeviceFrame from './DeviceFrame.astro';
+import type { FormFactorId } from '../site.config';
+
+interface Props {
+  screen: 'today' | 'dial' | 'ledger' | 'plaintext';
+  variant?: FormFactorId;
+  badge?: string;
+  metric?: string;
+  compact?: boolean;
+}
+
+const {
+  screen,
+  variant = screen === 'plaintext' ? 'desktop' : screen === 'ledger' ? 'slate' : 'handset',
+  badge,
+  metric,
+  compact = false,
+} = Astro.props;
+
+const ledgerCells = [
+  1, 1, 1, 1, 0, 1, 1,
+  1, 1, 1, 1, 1, 0, 1,
+  1, 1, 1, 1, 0, 1, 1,
+  1, 1, 1, 1, 1, 0, 2,
+]; // 1 = cleared, 0 = rest ring, 2 = active today
+---
+
+<DeviceFrame variant={variant}>
+  <div class:list={[compact ? 'p-3.5' : 'p-4 sm:p-5']}>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-oled-line pb-2.5">
+      <span class="font-mono text-[0.68rem] uppercase tracking-wider text-oled-muted">
+        {badge ?? (screen === 'today' ? 'TODAY · SINGLE DEBT' : screen === 'dial' ? 'FOCUS DIAL · 1 HZ' : screen === 'ledger' ? '28-DAY DOT LEDGER' : 'PLAINTEXT · UTF-8')}
+      </span>
+      <span class="font-mono text-[0.68rem] text-led">
+        {metric ?? (screen === 'today' ? '1 / 3 DONE' : screen === 'dial' ? '24:15 REM' : screen === 'ledger' ? '19D RHYTHM' : '412 BYTES')}
+      </span>
+    </div>
+
+    {
+      screen === 'today' && (
+        <div class="mt-3 space-y-2">
+          <div class="rounded-xl border border-led/35 bg-oled-surface p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[0.65rem] uppercase tracking-wider text-led">Anchor Task · Owed Today</span>
+              <span class="font-mono text-[0.68rem] text-oled-muted">45m</span>
+            </div>
+            <p class="mt-1 text-sm font-medium text-oled-text">
+              Draft acoustic enclosure tolerances for rev C
+            </p>
+          </div>
+          <div class="flex items-center justify-between gap-2 rounded-lg border border-oled-line px-3 py-2 text-xs text-oled-muted line-through">
+            <span class="flex items-center gap-2">
+              <span class="inline-block h-2 w-2 rounded-full bg-phosphor" aria-hidden="true" />
+              Sign SHA-256 winter firmware manifest
+            </span>
+            <span class="font-mono text-[0.68rem] text-phosphor">DONE</span>
+          </div>
+          {!compact && (
+            <div class="flex items-center justify-between gap-2 rounded-lg border border-oled-line px-3 py-2 text-xs text-oled-text">
+              <span class="flex items-center gap-2">
+                <span class="inline-block h-2 w-2 rounded-full border border-oled-muted" aria-hidden="true" />
+                Send calibration notes to river station
+              </span>
+              <span class="font-mono text-[0.68rem] text-oled-muted">25m</span>
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    {
+      screen === 'dial' && (
+        <div class="mt-3 flex flex-col items-center py-1">
+          <svg width={compact ? 132 : 164} height={compact ? 132 : 164} viewBox="0 0 164 164" aria-hidden="true">
+            <circle cx="82" cy="82" r="72" fill="#1A1D24" stroke="#2B303B" stroke-width="1.5" />
+            <circle cx="82" cy="82" r="54" fill="none" stroke="#2B303B" stroke-width="5" />
+            <circle
+              cx="82"
+              cy="82"
+              r="54"
+              fill="none"
+              stroke="#FF8748"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-dasharray="339.29"
+              stroke-dashoffset="78"
+              transform="rotate(-90 82 82)"
+            />
+            <text
+              x="82"
+              y="84"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              fill="#F3F4F6"
+              font-family="JetBrains Mono Variable, monospace"
+              font-size="24"
+              font-weight="600"
+            >
+              24:15
+            </text>
+            <text
+              x="82"
+              y="105"
+              text-anchor="middle"
+              fill="#5CE0A0"
+              font-family="JetBrains Mono Variable, monospace"
+              font-size="9"
+              letter-spacing="1"
+            >
+              SLEEP-SAFE
+            </text>
+          </svg>
+          <div class="mt-2 flex items-center gap-2 font-mono text-[0.68rem] text-oled-muted">
+            <span class="rounded border border-oled-line px-2 py-0.5">15m</span>
+            <span class="rounded border border-led/50 bg-oled-surface px-2 py-0.5 text-led">25m</span>
+            <span class="rounded border border-oled-line px-2 py-0.5">45m</span>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      screen === 'ledger' && (
+        <div class="mt-3">
+          <div class="grid grid-cols-7 gap-2 rounded-xl border border-oled-line bg-oled-surface p-3" aria-hidden="true">
+            {ledgerCells.map((state) => (
+              <div class="flex items-center justify-center py-0.5">
+                {state === 1 && <span class="h-3 w-3 rounded-full bg-led" />}
+                {state === 0 && <span class="h-3 w-3 rounded-full border-2 border-oled-muted bg-transparent" />}
+                {state === 2 && <span class="h-3 w-3 rounded-full bg-phosphor ring-2 ring-phosphor/35" />}
+              </div>
+            ))}
+          </div>
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[0.68rem] text-oled-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-led" /> Cleared
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full border border-oled-muted" /> Planned rest
+            </span>
+            <span class="text-phosphor">1,140 min / 28d</span>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      screen === 'plaintext' && (
+        <div class="mt-3 rounded-xl border border-oled-line bg-[#0c0e12] p-3 font-mono text-[0.72rem] leading-relaxed">
+          <p class="text-oled-muted">---</p>
+          <p><span class="text-led">date:</span> <span class="text-oled-text">2026-12-22</span></p>
+          <p><span class="text-led">focus_min:</span> <span class="text-phosphor">45</span></p>
+          <p class="text-oled-muted">---</p>
+          <p class="mt-1.5 text-oled-text">- [ ] **Anchor:** Acoustic rev C</p>
+          {!compact && <p class="text-oled-muted">- [x] Sign winter SHA-256 manifest</p>}
+        </div>
+      )
+    }
+  </div>
+</DeviceFrame>

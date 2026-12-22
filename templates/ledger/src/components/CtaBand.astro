@@ -1,0 +1,36 @@
+---
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import FolioTag from './FolioTag.astro';
+import Engraving from './Engraving.astro';
+---
+
+<section class="section-y" aria-labelledby="closing-cta-title">
+  <div class="shell">
+    <div class="folio">
+      <div class="sheet ruled-paper grid items-center gap-10 p-7 sm:p-11 lg:grid-cols-12 lg:p-14">
+        <div class="lg:col-span-7">
+          <FolioTag folio="FOLIO 07" label="CLOSE THE BOOKS IN REAL TIME" />
+          <h2 id="closing-cta-title" class="headline mt-4 text-display-m text-ink">
+            Post your first balanced entry <em class="banknote-em">in four minutes.</em>
+          </h2>
+          <p class="mt-4 max-w-[52ch] text-base leading-relaxed text-slate">
+            Free up to $25,000 in monthly live reconciled volume, with unlimited test accounts and simulated multi-currency FX locks.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href={site.cta.primary.href} {...linkAttrs(site.cta.primary.href)} class="btn btn-banknote">
+              {site.cta.primary.label}
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href={site.cta.sales.href} {...linkAttrs(site.cta.sales.href)} class="btn btn-paper">
+              {site.cta.sales.label}
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <Engraving variant="settlement-ring" seedKey="cta-settlement" aspect="card" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

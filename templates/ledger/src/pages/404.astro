@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import FolioTag from '../components/FolioTag.astro';
+import Engraving from '../components/Engraving.astro';
+import { site } from '../site.config';
+---
+
+<Base
+  title="404 — Folio Not Found"
+  description={`The requested ledger page does not exist on ${site.name}. Return to the home sandbox or API reference.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell">
+      <div class="folio mx-auto max-w-4xl">
+        <div class="sheet ruled-paper grid items-center gap-10 p-7 sm:p-12 lg:grid-cols-12">
+          <div class="lg:col-span-7">
+            <FolioTag folio="HTTP 404" label="UNREFERENCED ACCOUNT" />
+            <h1 class="headline mt-4 text-display-m text-ink">
+              This folio is <em class="copper-em">blank.</em>
+            </h1>
+            <p class="mt-4 text-base leading-relaxed text-slate">
+              No journal entry or documentation route matches that address. Every committed balance remains intact.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="/" class="btn btn-banknote">Return to home ledger</a>
+              <a href="/reference/" class="btn btn-paper">Open API reference</a>
+            </div>
+          </div>
+          <div class="lg:col-span-5">
+            <Engraving variant="escrow-vault" seedKey="404-vault" aspect="square" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

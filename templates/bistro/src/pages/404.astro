@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Woodcut from '../components/Woodcut.astro';
+import { site } from '../site.config';
+
+const shortcuts = [
+  { label: 'Home & Tonight’s Sheet', href: '/' },
+  { label: 'Full Seasonal Menu', href: '/menu/' },
+  { label: 'Reserve a Table', href: '/reserve/' },
+  { label: 'Bakery & Pantry', href: '/pantry/' },
+];
+---
+
+<Base
+  title="Table 404 — Course Not Found"
+  description={`That page is not on the current sheet at ${site.name}. Return to tonight's menu, table reservations or the morning bakery larder.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell max-w-2xl">
+      <div class="menu-sheet menu-sheet-corners px-6 py-14 text-center sm:px-12">
+        <div class="flex justify-center">
+          <Woodcut name="wine-carafe" size={88} />
+        </div>
+        <p class="readout mt-6 text-claret">Table № 404 · Off Tonight’s Sheet</p>
+        <h1 class="headline mt-2 text-display-m text-iron">That course has already cleared</h1>
+        <p class="mx-auto mt-4 max-w-[44ch] text-base text-umber">
+          The page you asked for moved to a different seasonal sheet or the link has a misprint. Let us seat you somewhere warm:
+        </p>
+        <ul class="mt-8 flex flex-wrap justify-center gap-3">
+          {
+            shortcuts.map((s, idx) => (
+              <li>
+                <a href={s.href} class:list={['btn', idx === 0 ? 'btn-claret' : 'btn-press']}>
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

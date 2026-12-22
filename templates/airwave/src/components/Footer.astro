@@ -1,0 +1,94 @@
+---
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="mt-16 border-t border-wire bg-deck/70">
+  <div class="shell py-14">
+    <!-- Top feed subscription bar -->
+    <div class="mb-12 flex flex-col justify-between gap-6 border-b border-wire pb-10 lg:flex-row lg:items-center">
+      <div>
+        <p class="readout flex items-center gap-2 text-coral">
+          <span class="led-cue" aria-hidden="true" />
+          OPEN SYNDICATION · NO WALLED GARDENS
+        </p>
+        <p class="mt-1.5 text-sm text-cue">
+          Copy the direct RSS feed into any open podcast app or browse full transcripts online.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {
+          site.feeds.map((feed) => (
+            <a
+              href={feed.href}
+              {...linkAttrs(feed.href)}
+              class="btn btn-channel min-h-10 px-3.5 py-2 text-xs font-medium"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
+              {feed.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Main footer columns -->
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-2.5 font-display text-xl font-bold text-tape">
+          <span>{site.name}</span>
+        </a>
+        <p class="mt-3 max-w-sm text-sm leading-relaxed text-cue">{site.footer.blurb}</p>
+        <p class="readout mt-5 text-cue">
+          {site.station.callSign} · {site.station.audioSpec}
+        </p>
+        {
+          site.company.address && (
+            <address class="mt-3 text-xs not-italic text-cue">
+              {site.company.legalName} — {site.company.address}
+            </address>
+          )
+        }
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <h2 class="readout text-tape">{col.title}</h2>
+              <ul class="mt-4 space-y-2.5">
+                {col.links.map((l) => (
+                  <li>
+                    <a
+                      href={l.href}
+                      {...linkAttrs(l.href)}
+                      class="text-sm text-cue transition-colors hover:text-tape"
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Sign-off bar -->
+    <div class="mt-12 flex flex-col justify-between gap-4 border-t border-wire pt-6 text-xs text-cue sm:flex-row sm:items-center">
+      <p>© {year} {site.company.legalName}. All episodes & transcripts published from Halifax.</p>
+      <div class="flex flex-wrap items-center gap-5">
+        {
+          site.social.map((s) => (
+            <a href={s.href} {...linkAttrs(s.href)} class="readout text-cue hover:text-tape">
+              {s.label} ↗
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,389 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import MenuSheet from '../components/MenuSheet.astro';
+import Woodcut from '../components/Woodcut.astro';
+import { site } from '../site.config';
+import { linkAttrs, money, shortDate, isoDate, readMinutes } from '../lib/util';
+import { restaurant, website } from '../lib/schema';
+
+const pantryItems = (await getCollection('pantry'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .filter((p) => p.data.featured)
+  .slice(0, 4);
+
+const dispatches = (await getCollection('journal', (p) => !p.data.draft))
+  .sort((a, b) => +b.data.date - +a.data.date)
+  .slice(0, 3);
+
+const teamEntries = await getCollection('team');
+const teamMap = new Map(teamEntries.map((t) => [t.id, t.data]));
+
+const openDaysJson = JSON.stringify(site.hours.openDays);
+---
+
+<Base description={site.description} schema={[restaurant(), website()]}>
+  {/* 1 · LETTERPRESS NAMEPLATE HERO */}
+  <section class="border-b border-rule bg-paper/80 pt-10 pb-14 sm:pt-14 sm:pb-20">
+    <div class="shell">
+      <div class="menu-sheet menu-sheet-corners px-5 py-9 sm:px-10 sm:py-12 md:px-14 md:py-14">
+        <div class="mx-auto max-w-4xl text-center">
+          {/* Live Tonight's Service Ribbon */}
+          <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-xs border border-border-strong/70 bg-crumb px-3.5 py-1.5 text-xs">
+            <span class="size-2 rounded-full bg-herb" aria-hidden="true" data-service-dot></span>
+            <span class="font-mono font-semibold uppercase tracking-wider text-iron" data-service-badge data-open-days={openDaysJson}>
+              Hearth Lit Wed–Sun from 17:00
+            </span>
+            <span class="text-umber" aria-hidden="true">·</span>
+            <span class="text-umber">8 bar stools held nightly for walk-ins</span>
+          </div>
+
+          <div class="mt-6 flex justify-center">
+            <Woodcut name="hearth-fire" size={88} />
+          </div>
+
+          <p class="readout mt-5 text-claret">
+            {site.company.seats} Dining Room Seats · Natural Cellar · Morning Sourdough Window
+          </p>
+
+          <h1 class="headline mt-3 text-display-l text-iron">
+            {site.name}
+          </h1>
+
+          <p class="course-head mx-auto mt-3 max-w-[34ch] text-2xl text-claret sm:text-3xl">
+            {site.tagline}.
+          </p>
+
+          <p class="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-umber sm:text-lg">
+            Every afternoon at half past two we lay split white oak and Bracken Hill applewood in our refractory brick dome—roasting dayboat fish, market chicories and pasture birds by candlelight, then baking Red Fife sourdough on the morning’s falling heat.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href="/reserve/" {...linkAttrs('/reserve/')} class="btn btn-claret">
+              Reserve a table
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="#evening-sheet" class="btn btn-press">
+              Stamp dietary needs &amp; build check
+            </a>
+            <a href="/pantry/" class="btn btn-press">
+              Morning bakery larder
+            </a>
+          </div>
+
+          {/* Three House Pillars */}
+          <dl class="mt-10 grid gap-4 border-t border-rule pt-7 text-left sm:grid-cols-3">
+            <div class="border-l-2 border-claret pl-3.5">
+              <dt class="readout text-umber">Evening Hearth</dt>
+              <dd class="mt-1 text-sm font-medium text-iron">Wed–Thu 17:00–22:00 · Fri–Sat till 23:00 · Sun 12:00–21:00</dd>
+            </div>
+            <div class="border-l-2 border-herb pl-3.5">
+              <dt class="readout text-umber">Cellar &amp; Fermentary</dt>
+              <dd class="mt-1 text-sm font-medium text-iron">125ml organic hillside pours &amp; house zero-proof verjus shrubs</dd>
+            </div>
+            <div class="border-l-2 border-border-strong pl-3.5">
+              <dt class="readout text-umber">Alley Bakery Window</dt>
+              <dd class="mt-1 text-sm font-medium text-iron">Thu–Sun 08:00–13:00 · Warm Red Fife levain &amp; cultured butter</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 2 · SIGNATURE INTERACTION: LIVE DIETARY STAMPS & SHARED TABLE CHECK BUILDER */}
+  <section id="evening-sheet" class="section-y scroll-mt-20">
+    <div class="shell">
+      <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between" data-reveal>
+        <div class="max-w-[58ch]">
+          <p class="readout text-claret">Interactive Evening Sheet &amp; Table Check</p>
+          <h2 class="headline mt-2 text-display-m text-iron">Read the menu the way our kitchen cooks it</h2>
+          <p class="mt-3 text-base text-umber">
+            Stamp your table’s dietary needs to reveal inline <strong class="text-herb">Chef’s Adaptation Notes</strong>, add courses and glasses to test pacing for your party size, and carry your slip straight into your reservation.
+          </p>
+        </div>
+        <a href="/menu/" class="link shrink-0 text-sm font-semibold">
+          View Sunday Lunch &amp; full cellar list →
+        </a>
+      </div>
+
+      <MenuSheet mode="hero" />
+    </div>
+  </section>
+
+  {/* 3 · CELLAR POURS & ZERO-PROOF FERMENTS CRAFT */}
+  <section class="section-y border-y border-rule bg-crumb/60">
+    <div class="shell grid items-center gap-10 lg:grid-cols-12" data-reveal>
+      <div class="lg:col-span-5">
+        <div class="flex items-center gap-4">
+          <Woodcut name="wine-carafe" size={76} />
+          <Woodcut name="fig-branch" size={76} />
+        </div>
+        <p class="readout mt-6 text-claret">Two Cellars Under One Roof</p>
+        <h2 class="headline mt-2 text-display-m text-iron">Limestone wines &amp; crock-brewed zero-proof pours</h2>
+        <p class="mt-4 text-base leading-relaxed text-umber">
+          Whether you drink alpine Nebbiolo or skip alcohol altogether, every course on our sheet is paired twice: once from small organic vineyards, and once from our own stoneware crocks of green grape verjus, toasted fig leaf and smoked damson kvass.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="/menu/#cellar" class="btn btn-claret">Explore cellar list</a>
+          <a href="/menu/#zeroproof" class="btn btn-press">Zero-proof ferments</a>
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+        <article class="menu-sheet p-6">
+          <p class="readout text-claret">By the 125ml Bistro Glass</p>
+          <h3 class="headline mt-2 text-2xl text-iron">Low-Intervention Cellar</h3>
+          <p class="mt-2 text-sm text-umber">
+            Native-yeast whites rested on lees, chillable volcanic reds and dry keeved orchard cider poured five glasses to the bottle so every pour arrives cool.
+          </p>
+          <ul class="mt-5 space-y-2.5 border-t border-rule pt-4 text-sm">
+            <li class="flex justify-between gap-2">
+              <span class="font-medium text-iron">Chalkridge Brut Nature (2022)</span>
+              <span class="price-num text-claret">125ml · $16</span>
+            </li>
+            <li class="flex justify-between gap-2">
+              <span class="font-medium text-iron">Clos du Ruisseau Chenin (2023)</span>
+              <span class="price-num text-claret">125ml · $17</span>
+            </li>
+            <li class="flex justify-between gap-2">
+              <span class="font-medium text-iron">Rocca Rossa Nebbiolo (2021)</span>
+              <span class="price-num text-claret">125ml · $19</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="menu-sheet p-6">
+          <p class="readout text-herb">0.0% ABV · Brewed In-House</p>
+          <h3 class="headline mt-2 text-2xl text-iron">Stoneware Fermentary</h3>
+          <p class="mt-2 text-sm text-umber">
+            No soda-gun syrups. We build tannin, acidity and smoke from unripe vineyard thinnings, scorched coastal herbs and cooling-hearth fruit.
+          </p>
+          <ul class="mt-5 space-y-2.5 border-t border-rule pt-4 text-sm">
+            <li class="flex justify-between gap-2">
+              <span class="font-medium text-iron">Green Verjus &amp; Fig-Leaf Shrub</span>
+              <span class="price-num text-herb">180ml · $10</span>
+            </li>
+            <li class="flex justify-between gap-2">
+              <span class="font-medium text-iron">Oak-Smoked Damson Rye Kvass</span>
+              <span class="price-num text-herb">180ml · $11</span>
+            </li>
+            <li class="flex justify-between gap-2">
+              <span class="font-medium text-iron">Roasted Barley &amp; Pear Cordial</span>
+              <span class="price-num text-herb">120ml · $10</span>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {/* 4 · CANDLELIT EVENING BAND: CHEF'S COUNTER & 14-SEAT CELLAR ROOM */}
+  <section class="section-y bg-iron text-cream">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-center" data-reveal>
+      <div class="lg:col-span-6">
+        <p class="readout text-ember">Private Feasts &amp; Hearth Counter</p>
+        <h2 class="headline mt-2 text-display-m text-cream">
+          Fourteen chairs under vaulted brick, or six stools facing the fire
+        </h2>
+        <p class="mt-4 max-w-[54ch] text-base leading-relaxed text-crust">
+          Down a flight of worn limestone stairs—or via our step-free courtyard lift—the <strong class="text-cream">Cellar Room</strong> seats eight to fourteen around a single white-oak board surrounded by resting bottles. Upstairs, six counter seats watch our cooks work the wooden peel three feet from the coals.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/private-dining/" class="btn bg-ember text-iron hover:bg-crust">
+            View Cellar Room &amp; seating plans →
+          </a>
+          <a href="/reserve/#tickets" class="btn border border-crust/45 bg-transparent text-cream hover:border-ember hover:text-ember">
+            Chef’s Counter &amp; Sunday Supper tickets
+          </a>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+        <div class="rounded border border-crust/25 bg-iron p-6">
+          <p class="readout text-ember">Downstairs · 8–14 Guests</p>
+          <h3 class="headline mt-2 text-2xl text-cream">The Cellar Room</h3>
+          <p class="mt-2 text-sm text-crust">
+            Family-style whole roasted fish, aged duck crowns and magnum pours with no room hire fee—just a seasonal menu minimum and custom letterpress place menus.
+          </p>
+          <p class="price-num mt-5 border-t border-crust/20 pt-3 text-sm text-ember">
+            Set menus from $88 / guest
+          </p>
+        </div>
+
+        <div class="rounded border border-crust/25 bg-iron p-6">
+          <p class="readout text-ember">Upstairs · 6 Stools</p>
+          <h3 class="headline mt-2 text-2xl text-cream">Chef’s Hearth Counter</h3>
+          <p class="mt-2 text-sm text-crust">
+            Six wood-oven courses plated straight from the ember cheek Wednesday through Saturday at seven o’clock, plus off-sheet market catches.
+          </p>
+          <p class="price-num mt-5 border-t border-crust/20 pt-3 text-sm text-ember">
+            Tasting ticket · $110 / guest
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 5 · MORNING BAKERY LARDER PREVIEW */}
+  <section class="section-y border-b border-rule">
+    <div class="shell">
+      <div class="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between" data-reveal>
+        <div class="max-w-[56ch]">
+          <p class="readout text-claret">Thursday – Sunday · 08:00 to 13:00</p>
+          <h2 class="headline mt-2 text-display-m text-iron">From the Morning Bakery Window</h2>
+          <p class="mt-3 text-base text-umber">
+            Baked on the retained heat of last night’s embers and handed warm through our Kilnstone Alley sash window alongside cultured Jersey butter and pantry jars.
+          </p>
+        </div>
+        <a href="/pantry/" class="link shrink-0 text-sm font-semibold">
+          Browse all loaves, jars &amp; hampers →
+        </a>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          pantryItems.map((item, idx) => (
+            <article class="menu-sheet flex flex-col justify-between p-5" data-reveal style={`--d:${idx}`}>
+              <div>
+                <div class="flex items-start justify-between gap-3">
+                  <Woodcut name={item.data.woodcut} size={58} />
+                  <span class="price-num rounded-xs border border-rule bg-crumb px-2 py-0.5 text-sm text-iron">
+                    {money(item.data.price)}
+                  </span>
+                </div>
+                <p class="readout mt-4 text-claret">{item.data.weight}</p>
+                <h3 class="headline mt-1 text-xl text-iron">{item.data.name}</h3>
+                <p class="mt-2 text-sm text-umber">{item.data.summary}</p>
+              </div>
+              <div class="mt-5 border-t border-rule pt-3">
+                <p class="font-mono text-[0.7rem] text-herb">{item.data.schedule}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* 6 · KITCHEN & CELLAR JOURNAL PREVIEW */}
+  <section class="section-y border-b border-rule bg-paper/70">
+    <div class="shell">
+      <div class="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between" data-reveal>
+        <div>
+          <p class="readout text-claret">Dispatches from Mill, Hearth &amp; Cellar</p>
+          <h2 class="headline mt-2 text-display-m text-iron">The Kitchen Notebook</h2>
+        </div>
+        <a href="/journal/" class="link shrink-0 text-sm font-semibold">
+          Read all dispatches →
+        </a>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          dispatches.map((post, idx) => {
+            const author = teamMap.get(post.data.author.id);
+            return (
+              <article class="menu-sheet flex flex-col justify-between p-6" data-reveal style={`--d:${idx}`}>
+                <div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="readout text-claret">{post.data.category}</span>
+                    <Woodcut name={post.data.woodcut} size={48} framed={false} />
+                  </div>
+                  <h3 class="headline mt-3 text-2xl leading-snug text-iron">
+                    <a href={`/journal/${post.id}/`} class="hover:text-claret">
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-3 text-sm leading-relaxed text-umber">{post.data.description}</p>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between border-t border-rule pt-3.5 text-xs text-umber">
+                  <span>{author ? author.name : site.name}</span>
+                  <span>
+                    <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time> · {readMinutes(post.body)} min
+                  </span>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* 7 · HOURS, LOCATION & RESERVATION BAND */}
+  <section class="section-y">
+    <div class="shell grid gap-8 lg:grid-cols-12" data-reveal>
+      <div class="menu-sheet menu-sheet-corners p-6 sm:p-8 lg:col-span-7">
+        <p class="readout text-claret">Weekly Service Ledger</p>
+        <h2 class="headline mt-1 text-3xl text-iron">Hours &amp; Hearth Schedule</h2>
+
+        <dl class="mt-6 divide-y divide-rule">
+          {
+            site.hours.ledger.map((row) => (
+              <div class="py-3.5 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+                <div class="min-w-0">
+                  <dt class="font-display text-lg font-medium text-iron">{row.service}</dt>
+                  <dd class="text-xs text-umber">{row.note}</dd>
+                </div>
+                <dd class="mt-1 shrink-0 text-left sm:mt-0 sm:text-right">
+                  <span class="block text-sm font-semibold text-iron">{row.days}</span>
+                  <span class="price-num text-xs text-claret">{row.time}</span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div class="guest-check flex flex-col justify-between rounded-xs lg:col-span-5">
+        <div class="guest-check-perf" aria-hidden="true"></div>
+        <div class="flex flex-1 flex-col justify-between p-6 sm:p-8">
+          <div>
+            <p class="readout text-claret">Find Our Door</p>
+            <h2 class="headline mt-2 text-3xl text-iron">Come hungry at five, or early for bread</h2>
+            {site.company.address && <p class="mt-4 text-base font-semibold text-iron">{site.company.address}</p>}
+            <p class="mt-1 text-sm text-umber">{site.company.neighborhood}</p>
+
+            <div class="mt-6 rounded-xs border border-rule bg-cream p-4 text-xs leading-relaxed text-umber">
+              <strong class="text-iron">Allergies &amp; accessibility:</strong> {site.policy.allergyNote} Step-free entry from Kilnstone Alley and lift access to the Cellar Room.
+            </div>
+          </div>
+
+          <div class="mt-7 flex flex-col gap-2.5 sm:flex-row">
+            <a href="/reserve/" class="btn btn-claret flex-1">Reserve a table →</a>
+            <a href="/contact/" class="btn btn-press flex-1">Map &amp; allergy desk</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const badge = document.querySelector<HTMLElement>('[data-service-badge]');
+  const dot = document.querySelector<HTMLElement>('[data-service-dot]');
+  if (badge) {
+    try {
+      const openDays: number[] = JSON.parse(badge.dataset.openDays || '[0,3,4,5,6]');
+      const now = new Date();
+      const day = now.getDay();
+      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      if (openDays.includes(day)) {
+        const hours =
+          day === 0
+            ? 'Open today · Lunch 12:00–15:00 & Supper 17:00–21:00'
+            : day >= 5
+              ? `Tonight (${dayNames[day]}) · Hearth lit 17:00–23:00`
+              : `Tonight (${dayNames[day]}) · Hearth lit 17:00–22:00`;
+        badge.textContent = hours;
+      } else {
+        badge.textContent = `${dayNames[day]} rest day · Hearth relights Wednesday at 17:00`;
+        dot?.classList.replace('bg-herb', 'bg-claret');
+      }
+    } catch {
+      /* keep static label */
+    }
+  }
+</script>

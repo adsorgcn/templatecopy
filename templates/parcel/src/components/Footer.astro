@@ -1,0 +1,93 @@
+---
+/**
+ * Architectural survey colophon footer with legal entity, external link safety and RSS.
+ */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="border-t-2 border-carbon bg-plaster text-carbon">
+  <div class="shell py-14">
+    <div class="grid gap-10 border-b border-rule pb-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block h-3.5 w-3.5 bg-blueprint" aria-hidden="true"></span>
+          <p class="heading-arch text-lg">{site.name}</p>
+        </div>
+        <p class="mt-3 max-w-sm text-sm text-mortar">{site.footer.blurb}</p>
+        <dl class="mt-6 space-y-1.5 border-t border-rule pt-4 text-xs text-mortar">
+          {
+            site.company.address && (
+              <div>
+                <dt class="stamp inline text-carbon">Office: </dt>
+                <dd class="inline">{site.company.address}</dd>
+              </div>
+            )
+          }
+          {
+            site.company.officeHours && (
+              <div>
+                <dt class="stamp inline text-carbon">Hours: </dt>
+                <dd class="inline">{site.company.officeHours}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt class="stamp inline text-carbon">Desk: </dt>
+            <dd class="inline">
+              <a href={`mailto:${site.email}`} class="arch-link">{site.email}</a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <h2 class="stamp border-b border-rule pb-2 text-carbon">{col.title}</h2>
+              <ul class="mt-3 space-y-2 text-sm">
+                {col.links.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      {...linkAttrs(link.href)}
+                      class="text-mortar transition-colors hover:text-blueprint"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-col justify-between gap-4 text-xs text-mortar md:flex-row md:items-center">
+      <div class="space-y-1">
+        <p>
+          © {year} {site.company.legalName}. All floorplans, net internal m² figures and solar bearings are measured for
+          editorial demonstration.
+        </p>
+        {site.company.licenseNote && <p class="stamp text-[0.68rem] text-mortar">{site.company.licenseNote}</p>}
+      </div>
+      {
+        site.social.length > 0 && (
+          <ul class="flex flex-wrap items-center gap-4">
+            {site.social.map((s) => (
+              <li>
+                <a href={s.href} {...linkAttrs(s.href)} class="stamp text-carbon hover:text-blueprint">
+                  {s.label} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</footer>

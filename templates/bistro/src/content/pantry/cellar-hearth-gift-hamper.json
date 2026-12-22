@@ -1,0 +1,15 @@
+{
+  "name": "The Hearth & Cellar Larder Hamper",
+  "category": "Gift Hampers",
+  "weight": "5-piece wooden crate",
+  "price": 78,
+  "schedule": "Thu–Sun pickup · 24h notice appreciated",
+  "summary": "A stamped pine crate packed with a warm Country Hearth Levain, Cultured Butter, Fermented Chili Crisp, Smoked Damson Preserve and a 500ml bottle of Green Verjus Shrub.",
+  "ingredients": "Includes one loaf, three larder jars/wraps, one 500ml zero-proof shrub bottle and a letterpress recipe & pairing card.",
+  "allergens": "Gluten (wheat), dairy, tree nuts (hazelnut), sesame, alliums",
+  "storage": "Refrigerate the cultured butter on arrival; loaves and jars keep at room temperature.",
+  "woodcut": "wine-carafe",
+  "paymentKey": "hearthHamper",
+  "featured": true,
+  "order": 6
+}

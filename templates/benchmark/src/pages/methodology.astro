@@ -1,0 +1,215 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import { breadcrumbs, faqPage, webPage } from '../lib/schema';
+
+const allFaq = await getCollection('faq');
+const methodFaq = allFaq
+  .filter((q) => q.data.on.includes('methodology'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const schema = [
+  webPage('WebPage', `${site.name} Reproducible Benchmark Methodology & Editorial Firewall`, '/methodology/'),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'Methodology', href: '/methodology/' },
+  ]),
+  faqPage(methodFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+];
+
+const hardwareRows = [
+  { subsystem: 'Processor & Governor', spec: site.harness.cpu, note: 'Turbo jitter disabled; workload threads pinned 1:1 to physical cores' },
+  { subsystem: 'System Memory', spec: site.harness.memory, note: 'Transparent HugePages madvise; host page cache dropped before cold runs' },
+  { subsystem: 'NVMe Block Array', spec: site.harness.storage, note: 'Formatted raw XFS; thermal throttling verified at < 54 °C continuous' },
+  { subsystem: 'Network Fabric', spec: site.harness.network, note: 'Dedicated leaf switch; hardware PTP timestamping on load generator NIC' },
+  { subsystem: 'Kernel & Transport', spec: site.harness.kernel, note: 'Identical socket buffer limits and TLS 1.3 cipher suites for every target' },
+  { subsystem: 'Sample Depth', spec: `${site.harness.runsPerPoint} runs / concurrency point`, note: '10,000-iteration non-parametric bootstrap 95% confidence intervals' },
+];
+---
+
+<Base
+  title="Benchmark Methodology, Hardware Harness & Editorial Firewall"
+  description="Inspect Scalebench's bare-metal reference hardware, 50-run bootstrap confidence interval protocol, Pareto dominance math, and strict affiliate separation firewall."
+  schema={schema}
+>
+  <div class="py-10 sm:py-12">
+    <div class="shell space-y-12">
+      <header class="max-w-3xl">
+        <nav aria-label="Breadcrumb" class="telemetry mb-3 text-xs text-slate">
+          <a href="/" class="hover:text-probe hover:underline">Home</a>
+          <span class="mx-1.5">/</span>
+          <span class="text-carbon">Methodology</span>
+        </nav>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge badge-frontier">Harness {site.harness.version}</span>
+          <span class="badge badge-neutral">{site.harness.cycle}</span>
+        </div>
+        <h1 class="mt-3 text-display-m font-extrabold text-carbon">
+          Reproducible Metrology Protocol &amp; Conflict Firewall
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-slate">
+          A benchmark is only useful if another systems engineer can clone the harness, run the exact workload flags on matching hardware, and land inside the published 95% confidence interval.
+        </p>
+      </header>
+
+      <!-- Reference Bare-Metal Node Table -->
+      <section>
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="stamp text-probe">1. Reference Calibration Node</p>
+            <h2 class="mt-0.5 text-2xl font-bold text-carbon">Bare-Metal Harness Specification</h2>
+          </div>
+          <a
+            href={site.harness.repoUrl}
+            {...linkAttrs(site.harness.repoUrl)}
+            class="btn btn-outline text-xs"
+          >
+            Harness Repository ↗
+          </a>
+        </div>
+
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Reference hardware specification table"
+          class="table-region"
+        >
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Subsystem</th>
+                <th scope="col">Configured Baseline</th>
+                <th scope="col">Variance Control</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                hardwareRows.map((r) => (
+                  <tr>
+                    <th scope="row" class="font-semibold text-carbon">{r.subsystem}</th>
+                    <td class="telemetry text-xs text-carbon">{r.spec}</td>
+                    <td class="text-xs text-slate">{r.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4-Stage Execution & CLI Reproducibility -->
+      <section class="grid gap-6 lg:grid-cols-12">
+        <div class="space-y-4 lg:col-span-6">
+          <p class="stamp text-frontier">2. Workload Sweep Protocol</p>
+          <h2 class="text-2xl font-bold text-carbon">Four Stages Per Contender</h2>
+          <p class="text-sm leading-relaxed text-slate">
+            Every contender undergoes four automated stages using standardized 4 KB structured payloads (70% point or hybrid reads, 25% quorum updates, 5% range/scan queries):
+          </p>
+          <ol class="space-y-3 text-sm text-carbon">
+            <li class="sheet p-3.5">
+              <strong class="telemetry text-frontier">Stage A · Warmup &amp; Compaction Settle:</strong> 15 minutes at 32 threads so LSM compactions and buffer pools reach natural equilibrium, preventing artificially clean empty-disk scores.
+            </li>
+            <li class="sheet p-3.5">
+              <strong class="telemetry text-frontier">Stage B · 50-Run Concurrency Ladder:</strong> 50 timed sweeps each at 16, 64, 256, and 1,024 worker threads using HDR microsecond histograms corrected for coordinated omission.
+            </li>
+            <li class="sheet p-3.5">
+              <strong class="telemetry text-frontier">Stage C · Cold-Hibernation Wake:</strong> 45-minute idle drain followed by an immediate burst to measure true time-to-first-verified-byte (`coldStartMs`).
+            </li>
+            <li class="sheet p-3.5">
+              <strong class="telemetry text-frontier">Stage D · Primary Kill &amp; Invoice Audit:</strong> Abrupt leader detach during active writes to verify RPO rollback count, followed by invoice reconciliation per million client operations.
+            </li>
+          </ol>
+        </div>
+
+        <div class="sheet flex flex-col justify-between p-5 lg:col-span-6">
+          <div>
+            <p class="stamp text-probe">Reproducible Harness Invocation</p>
+            <h3 class="mt-1 text-lg font-bold text-carbon">Run the suite on your own node</h3>
+            <p class="mt-1 text-xs text-slate">
+              Every published review sheet embeds a deterministic <span class="telemetry text-carbon">runHash</span> matching its signed manifest:
+            </p>
+            <pre class="tray telemetry mt-4 overflow-x-auto p-4 text-xs leading-relaxed text-carbon"><code>$ scalebench-harness run \
+    --target voltstore \
+    --cycle 2026-W51 \
+    --payload-bytes 4096 \
+    --threads 16,64,256,1024 \
+    --runs-per-step 50 \
+    --bootstrap-samples 10000 \
+    --omit-coordinated-stall=false \
+    --out ./artifacts/sb-26w51-8f3a.parquet</code></pre>
+          </div>
+
+          <div class="tray mt-5 p-4 text-xs leading-relaxed text-slate">
+            <strong class="text-carbon">Composite Score Formula:</strong> Each sub-score (`0–100`) maps log-normalized telemetry against the cycle's reference bounds. Your four slider weights normalize to `100%`:
+            <div class="telemetry mt-2 rounded border border-grid bg-surface p-2.5 text-carbon">
+              Score = (W_spd·S_spd + W_cst·S_cst + W_rel·S_rel + W_opn·S_opn) / ΣW
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conflict-of-Interest & Affiliate Separation Firewall -->
+      <section id="independence" class="sheet border-2 border-carbon p-6 sm:p-8">
+        <div class="max-w-3xl">
+          <span class="badge badge-frontier">Editorial Integrity Charter</span>
+          <h2 class="mt-3 text-2xl font-bold text-carbon">
+            3. Conflict-of-Interest &amp; Affiliate Separation Firewall
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate sm:text-base">
+            Review sites lose engineering trust the moment referral commissions creep into ranking formulas. {site.name} enforces four structural safeguards between revenue and telemetry:
+          </p>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div class="tray p-4">
+            <h3 class="text-sm font-bold text-carbon">1. Blind Harness Scoring</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate">
+              Sub-scores and Pareto Frontier membership are calculated solely from numeric latency, settled invoice cost, 90-day probe uptime, and OSI license criteria. The `affiliateUrl` field is invisible to `src/lib/scoring.ts`.
+            </p>
+          </div>
+          <div class="tray p-4">
+            <h3 class="text-sm font-bold text-carbon">2. Non-Affiliate Winners Stay #1</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate">
+              Contenders with zero affiliate program — such as Best Value winner <strong>BorealCache</strong> and SQL frontier engine <strong>QuarryDB</strong> — outrank paid-referral competitors whenever their telemetry wins.
+            </p>
+          </div>
+          <div class="tray p-4">
+            <h3 class="text-sm font-bold text-carbon">3. Mandatory Publication of Regressions</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate">
+              Vendors booking a Priority Bare-Metal Re-Test pay strictly for dedicated lab compute time. If a new version regresses on p99 latency, the lower score and public run hash still ship.
+            </p>
+          </div>
+          <div class="tray p-4">
+            <h3 class="text-sm font-bold text-carbon">4. Explicit Sponsored Labeling</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate">
+              Every referral button carries `rel="sponsored noopener"` and a visible disclosure caption, while paid category banners sit inside separate `SPONSORED` trays outside the ranking rows.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Methodology FAQ -->
+      <section class="max-w-3xl">
+        <p class="stamp text-probe">4. Technical FAQ</p>
+        <h2 class="mt-1 text-2xl font-bold text-carbon">Common Methodology Questions</h2>
+        <div class="mt-5 space-y-3">
+          {
+            methodFaq.map((item) => (
+              <details class="sheet group p-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-carbon [&::-webkit-details-marker]:hidden">
+                  <span>{item.data.question}</span>
+                  <span class="telemetry text-sm text-frontier transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 border-t border-grid pt-3 text-sm leading-relaxed text-slate">
+                  {item.data.answer}
+                </p>
+              </details>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

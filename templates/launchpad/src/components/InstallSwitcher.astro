@@ -1,0 +1,91 @@
+---
+/**
+ * Site-wide Install Channel Switcher.
+ * Switching channels updates every [data-install-sync] and [data-run-sync] snippet on the page.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  id?: string;
+  compact?: boolean;
+}
+
+const { id = 'hero-install-cmd', compact = false } = Astro.props;
+const channels = site.installChannels;
+const first = channels[0];
+const copyAttrs = { command: '--copy', commandfor: id } as Record<string, string>;
+---
+
+<div class="chassis-card chassis-rivets overflow-hidden">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-wire bg-chassis/80 px-3 py-2">
+    <div
+      class="flex max-w-full items-center gap-1 overflow-x-auto py-0.5"
+      role="group"
+      aria-label="Select CLI installation channel"
+    >
+      {
+        channels.map((ch, idx) => (
+          <button
+            type="button"
+            data-channel-btn={ch.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class="channel-pill relative shrink-0 rounded px-2.5 py-1 font-mono text-xs text-alloy transition-colors hover:text-bone"
+          >
+            {ch.label}
+          </button>
+        ))
+      }
+    </div>
+    <span class="hidden font-mono text-[0.6875rem] text-slate sm:inline">
+      Ed25519 signed · {site.binarySize}
+    </span>
+  </div>
+
+  <div class="flex items-center justify-between gap-3 bg-pane px-3.5 py-3.5 sm:px-4">
+    <pre class="min-w-0 flex-1 overflow-x-auto font-mono text-[0.84375rem] leading-relaxed text-bone sm:text-[0.9rem]"><span class="mr-2.5 select-none text-mint" aria-hidden="true">$</span><code id={id} data-install-sync>{first.command}</code></pre>
+    <span class="copy-cluster">
+      <button
+        type="button"
+        class="copy-btn"
+        aria-label="Copy selected install command"
+        {...copyAttrs}
+      >
+        <svg class="icon-copy size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="5.5" y="5.5" width="8" height="8" rx="1.2" stroke="currentColor" stroke-width="1.3" />
+          <path d="M10.5 3.5H3.7A1.2 1.2 0 0 0 2.5 4.7v6.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+        <svg class="icon-check size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Copy</span>
+      </button>
+      <span class="copy-status" role="status" />
+    </span>
+  </div>
+
+  {
+    !compact && (
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-wire bg-chassis/60 px-3.5 py-2 font-mono text-[0.72rem] text-slate sm:px-4">
+        <span data-channel-note-sync>{first.note}</span>
+        <a href="/releases/" class="text-alloy underline decoration-wire-bright underline-offset-4 hover:text-mint">
+          SHA-256 checksums →
+        </a>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .channel-pill[aria-pressed='true'] {
+    background: var(--color-cap);
+    color: var(--color-mint);
+  }
+  /* Shape indicator so active channel is never distinguished by color alone */
+  .channel-pill[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.4rem;
+    bottom: 0;
+    border-block-end: 2px solid var(--color-mint);
+  }
+</style>

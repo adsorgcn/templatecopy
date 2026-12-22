@@ -1,0 +1,349 @@
+---
+/**
+ * Ruled Architectural Project Intake Form (/contact/).
+ * Reads ?deliverables=, ?cadence= and ?scope= URL query parameters to pre-populate
+ * checkboxes, cadence selection and the project brief textarea automatically.
+ * Submits to site.formEndpoint when configured, or falls back cleanly to mailto:${site.email}.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const scopes = (await getCollection('scopes')).sort((a, b) => a.data.position - b.data.position);
+const endpoint = site.formEndpoint.trim();
+
+const desks = [
+  { label: 'New Project Briefs', email: site.emails.newBusiness || site.email, note: 'Fixed-scope sprints, retainers and 7-day Redline Audits.' },
+  { label: 'Press & Speaking', email: site.emails.press, note: 'Design systems workshops, podcast requests and monographs.' },
+  { label: 'Contracts & Legal', email: site.emails.legal, note: 'MSA reviews, security questionnaires and privacy requests.' },
+].filter((d) => d.email);
+---
+
+<Base
+  title="Project Intake & Contact"
+  description={`Send a scoped project brief or commission a seven-day Redline Audit with ${site.name}. Direct principal response within one business day.`}
+  schema={[
+    webPage('ContactPage', 'Project Intake & Contact', '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 07 // PROJECT BRIEF INTAKE"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Send a brief."
+    accent="Talk to principals."
+    lead="Every submission goes straight to our two founding principals in Zurich and Montreal. Expect a concrete reply within one business day."
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Ruled Architectural Intake Sheet (8 columns) -->
+      <div class="min-w-0 lg:col-span-8">
+        <div
+          hidden
+          data-prefill-banner
+          class="mb-6 border-2 border-graphite bg-caliper px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-graphite"
+          role="status"
+        >
+          + Scope Caliper parameters imported into your brief below — edit freely before sending.
+        </div>
+
+        <form
+          class="draft-box-heavy bg-vellum p-5 sm:p-8"
+          action={endpoint || `mailto:${site.email}`}
+          method={endpoint ? 'post' : 'get'}
+          data-intake-form
+          data-fallback-email={site.email}
+          data-has-endpoint={endpoint ? 'true' : 'false'}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-graphite pb-4">
+            <p class="spec-label text-redline">FORM PL-07 // TECHNICAL INTAKE SPECIFICATION</p>
+            <span class="spec-label text-lead">{site.availability.quarter} · {site.availability.note}</span>
+          </div>
+
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="c-name">01 // Your Name *</label>
+              <input
+                class="field-input"
+                id="c-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                placeholder="Hendrik van der Berg"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="c-email">02 // Work Email *</label>
+              <input
+                class="field-input"
+                id="c-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                placeholder="hendrik@company.example.org"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="c-company">03 // Company &amp; Live URL</label>
+              <input
+                class="field-input"
+                id="c-company"
+                name="company"
+                type="text"
+                autocomplete="organization"
+                placeholder="Kestrel Freight · kestrel.example.org"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="c-cadence">04 // Engagement Model</label>
+              <select class="field-input field-select" id="c-cadence" name="cadence" data-intake-cadence>
+                <option value="standard">Fixed-Scope Build Sprint (6–10 wks)</option>
+                <option value="retainer">Dedicated Principal Retainer ($14.5k/mo)</option>
+                <option value="audit">7-Day Redline &amp; Speed Audit ($4,800)</option>
+                <option value="discovery-call">25-Min Architecture Discovery Call</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Deliverable Checkboxes synced with Scope Caliper -->
+          <fieldset class="mt-6 border-t border-rule pt-5">
+            <legend class="field-label">05 // Target Deliverables (check all that apply)</legend>
+            <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
+              {
+                scopes.map((s) => (
+                  <label class="flex cursor-pointer items-start gap-2.5 border border-graphite bg-sheet/40 p-3 has-[:checked]:border-2 has-[:checked]:bg-sheet">
+                    <input
+                      type="checkbox"
+                      name="deliverables"
+                      value={s.data.id}
+                      data-intake-deliverable
+                      data-label={s.data.label}
+                      class="mt-0.5 h-4 w-4 shrink-0 accent-redline"
+                    />
+                    <span class="min-w-0 text-xs">
+                      <span class="block font-display text-sm font-semibold text-graphite">{s.data.label}</span>
+                      <span class="font-mono text-lead">
+                        {s.data.weeks} wks · {formatMoney(s.data.feeMin)}–{formatMoney(s.data.feeMax)}
+                      </span>
+                    </span>
+                  </label>
+                ))
+              }
+              <label class="flex cursor-pointer items-start gap-2.5 border border-graphite bg-sheet/40 p-3 has-[:checked]:border-2 has-[:checked]:bg-sheet sm:col-span-2">
+                <input
+                  type="checkbox"
+                  name="deliverables"
+                  value="redline-audit"
+                  data-intake-deliverable
+                  data-label="7-Day Redline & Speed Audit ($4,800)"
+                  class="mt-0.5 h-4 w-4 shrink-0 accent-redline"
+                />
+                <span class="min-w-0 text-xs">
+                  <span class="block font-display text-sm font-semibold text-graphite">
+                    Start with the 7-Day Redline &amp; Speed Audit ($4,800 fixed · 100% credited to sprint)
+                  </span>
+                  <span class="font-mono text-lead">Diagnostic waterfall teardown + ranked 30-day backlog</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="mt-6">
+            <label class="field-label" for="c-budget">06 // Capital Budget Band ({site.payments.currency})</label>
+            <select class="field-input field-select" id="c-budget" name="budget" data-intake-budget>
+              <option value="$4,800 (7-Day Redline Audit)">$4,800 — 7-Day Redline &amp; Speed Audit</option>
+              <option value="$18,000 – $30,000" selected>$18,000 – $30,000 — Single-module sprint</option>
+              <option value="$30,000 – $55,000">$30,000 – $55,000 — Multi-module flagship sprint</option>
+              <option value="$14,500+/mo Retainer">$14,500+ / month — Dedicated principal retainer</option>
+            </select>
+          </div>
+
+          <div class="mt-6">
+            <label class="field-label" for="c-brief">07 // Current Bottleneck, Metrics &amp; Target Launch Date *</label>
+            <textarea
+              class="field-input min-h-40 resize-y"
+              id="c-brief"
+              name="message"
+              rows="6"
+              required
+              data-intake-brief
+              placeholder="What surface or workflow needs work, what metric are you trying to move, and what date do you want live in production?"
+            ></textarea>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-4 border-t-2 border-graphite pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed text-lead">
+              {endpoint
+                ? 'Transmitted directly to our principals over HTTPS.'
+                : 'Opens your email client pre-addressed to our intake desk with your structured brief.'}{' '}
+              Protected under our <a href="/privacy/" class="text-link">Privacy Policy</a>.
+            </p>
+            <button type="submit" class="btn btn-redline shrink-0">
+              <span>Transmit brief</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Direct Desks & Studio Coordinates (4 columns) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Direct studio contacts">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="draft-box-heavy bg-sheet/65 p-6">
+            <p class="spec-label border-b border-graphite pb-2 text-graphite">Direct Studio Desks</p>
+            <ul class="mt-4 divide-y divide-rule">
+              {
+                desks.map((d) => (
+                  <li class="py-3.5 first:pt-0 last:pb-0">
+                    <p class="font-display text-base font-semibold text-graphite">{d.label}</p>
+                    <p class="mt-1 text-xs leading-relaxed text-lead">{d.note}</p>
+                    <a href={`mailto:${d.email}`} class="text-link mt-2 inline-block font-mono text-xs font-medium">
+                      {d.email}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="draft-box bg-vellum p-6">
+            <p class="spec-label border-b border-rule pb-2 text-graphite">Workrooms &amp; Overlap</p>
+            <ul class="mt-3 space-y-2 font-mono text-xs text-graphite">
+              {site.company.studios.map((s) => <li>+ {s}</li>)}
+            </ul>
+            <address class="mt-4 border-t border-rule pt-3 not-italic text-xs leading-relaxed text-lead">
+              <strong class="text-graphite">{site.company.legalName}</strong><br />
+              {site.company.address}
+            </address>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const deliverablesParam = params.get('deliverables');
+  const cadenceParam = params.get('cadence');
+  const scopeParam = params.get('scope');
+
+  const banner = document.querySelector<HTMLElement>('[data-prefill-banner]');
+  const cadenceSelect = document.querySelector<HTMLSelectElement>('[data-intake-cadence]');
+  const budgetSelect = document.querySelector<HTMLSelectElement>('[data-intake-budget]');
+  const briefArea = document.querySelector<HTMLTextAreaElement>('[data-intake-brief]');
+  const boxes = document.querySelectorAll<HTMLInputElement>('[data-intake-deliverable]');
+  const form = document.querySelector<HTMLFormElement>('[data-intake-form]');
+
+  // Map service slugs or plan IDs passed via ?scope= to deliverable checkboxes & cadence
+  const scopeToDeliverable: Record<string, string> = {
+    'design-systems': 'brand-system',
+    'marketing-sites': 'marketing-site',
+    'product-engineering': 'product-sprint',
+    'conversion-audits': 'redline-audit',
+    audit: 'redline-audit',
+  };
+
+  let touched = false;
+  const chosenIds = new Set<string>();
+
+  if (deliverablesParam) {
+    deliverablesParam
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .forEach((id) => chosenIds.add(id));
+    touched = true;
+  }
+
+  if (scopeParam) {
+    if (scopeToDeliverable[scopeParam]) {
+      chosenIds.add(scopeToDeliverable[scopeParam]);
+    }
+    if (cadenceSelect) {
+      if (scopeParam === 'audit' || scopeParam === 'conversion-audits') {
+        cadenceSelect.value = 'audit';
+        if (budgetSelect) budgetSelect.selectedIndex = 0;
+      } else if (scopeParam === 'retainer') {
+        cadenceSelect.value = 'retainer';
+        if (budgetSelect) budgetSelect.selectedIndex = 3;
+      } else if (scopeParam === 'sprint') {
+        cadenceSelect.value = 'standard';
+      } else if (scopeParam === 'discovery-call') {
+        cadenceSelect.value = 'discovery-call';
+      }
+    }
+    touched = true;
+  }
+
+  if (cadenceParam && cadenceSelect) {
+    if ([...cadenceSelect.options].some((o) => o.value === cadenceParam)) {
+      cadenceSelect.value = cadenceParam;
+      if (cadenceParam === 'retainer' && budgetSelect) budgetSelect.selectedIndex = 3;
+      touched = true;
+    }
+  }
+
+  const selectedLabels: string[] = [];
+  boxes.forEach((box) => {
+    if (chosenIds.has(box.value)) {
+      box.checked = true;
+      selectedLabels.push(box.dataset.label || box.value);
+    }
+  });
+
+  if (touched) {
+    if (banner) banner.hidden = false;
+    if (briefArea && !briefArea.value.trim()) {
+      const cadenceLabel = cadenceSelect?.selectedOptions[0]?.text ?? 'Fixed-Scope Build Sprint';
+      const modText = selectedLabels.length
+        ? `Selected modules:\n- ${selectedLabels.join('\n- ')}\n\n`
+        : '';
+      briefArea.value =
+        `${modText}Preferred engagement model: ${cadenceLabel}\n` +
+        `Target production launch window: \n` +
+        `Current bottleneck / metric to move: `;
+    }
+  }
+
+  // Clean mailto fallback composer when site.formEndpoint is empty
+  if (form && form.dataset.hasEndpoint === 'false') {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const to = form.dataset.fallbackEmail || 'hello@example.com';
+      const name = String(fd.get('name') || '').trim();
+      const company = String(fd.get('company') || '').trim();
+      const cadence = String(fd.get('cadence') || '').trim();
+      const budget = String(fd.get('budget') || '').trim();
+      const mods = fd.getAll('deliverables').join(', ') || 'Unspecified';
+      const msg = String(fd.get('message') || '').trim();
+
+      const subject = `Project Brief — ${company || name} (${cadence})`;
+      const body = [
+        `Name: ${name}`,
+        `Email: ${fd.get('email') || ''}`,
+        `Company: ${company || '—'}`,
+        `Engagement Model: ${cadence}`,
+        `Deliverables: ${mods}`,
+        `Budget Band: ${budget}`,
+        '',
+        'Brief:',
+        msg,
+      ].join('\n');
+
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

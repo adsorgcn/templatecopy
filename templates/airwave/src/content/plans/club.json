@@ -1,0 +1,18 @@
+{
+  "id": "club",
+  "name": "Nightband Club",
+  "badge": "MOST CHOSEN · PRIVATE FEED",
+  "blurb": "Keep the booth independent. Get an ad-free private feed, extended studio cuts and twice-monthly Late Shift bonus tapes.",
+  "monthly": 7,
+  "annual": 68,
+  "perks": [
+    "Private ad-free RSS token for every episode since EP. 001",
+    "24+ bonus Late Shift & unedited bench recordings",
+    "Raw 24-bit stereo field ambience packs for quiet work",
+    "Monthly live studio Q&A and guest question priority",
+    "Downloadable EPUB & Markdown season transcript omnibus"
+  ],
+  "cta": "Join Nightband Club",
+  "featured": true,
+  "order": 2
+}

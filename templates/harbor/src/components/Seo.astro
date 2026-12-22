@@ -1,0 +1,77 @@
+---
+import { site, isPlaceholderDomain } from '../site.config';
+import { absolute } from '../lib/format';
+
+export interface Crumb {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  crumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  published?: Date;
+}
+
+const {
+  title,
+  description = site.description,
+  image = site.ogImage,
+  imageAlt = `${site.name} — ${site.tagline}`,
+  type = 'website',
+  noindex = false,
+  crumbs = [],
+  schema = [],
+  published,
+} = Astro.props;
+
+const isHome = Astro.url.pathname === '/';
+const fullTitle = isHome ? `${site.name} — ${site.tagline}` : `${title} — ${site.name}`;
+const canonical = absolute(Astro.url.pathname);
+const ogImage = image ? absolute(image) : '';
+const robots = !isPlaceholderDomain && !noindex ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
+
+const graph: Record<string, unknown>[] = [...schema];
+if (crumbs.length > 0) {
+  graph.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: c.label,
+      item: absolute(c.href),
+    })),
+  });
+}
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+
+<meta property="og:site_name" content={site.name} />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={isHome ? fullTitle : title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={site.locale.replace('-', '_')} />
+{ogImage && <meta property="og:image" content={ogImage} />}
+{ogImage && <meta property="og:image:width" content="1200" />}
+{ogImage && <meta property="og:image:height" content="630" />}
+{ogImage && <meta property="og:image:alt" content={imageAlt} />}
+{published && <meta property="article:published_time" content={published.toISOString()} />}
+
+<meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={isHome ? fullTitle : title} />
+<meta name="twitter:description" content={description} />
+{ogImage && <meta name="twitter:image" content={ogImage} />}
+
+{graph.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}

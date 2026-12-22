@@ -1,0 +1,22 @@
+{
+  "id": "early-bird",
+  "code": "PASS-01",
+  "name": "Early Bird Conference",
+  "badge": "BATCH 01 · UNTIL 30 JUN",
+  "price": 340,
+  "regularPrice": 460,
+  "unit": "per attendee · incl. VAT",
+  "blurb": "Full three-day access to Stage A (Main Hall) and Stage B (Foundry) at our release-batch rate.",
+  "features": [
+    "All keynotes and talks on Stage A & Stage B (14–16 Oct)",
+    "3-day Basel municipal tram & bus transit card",
+    "Barista espresso, hot lunch and afternoon bakery service",
+    "Printed 48-page Swiss timetable handbook & offline talk archive",
+    "Free name transfer up to 72 hours before doors open"
+  ],
+  "includesWorkshops": false,
+  "seatsPerPurchase": 1,
+  "featured": false,
+  "cta": "Claim Early Bird",
+  "order": 1
+}

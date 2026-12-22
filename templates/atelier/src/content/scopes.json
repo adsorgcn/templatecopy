@@ -1,0 +1,66 @@
+[
+  {
+    "id": "brand-system",
+    "code": "MOD-01",
+    "label": "Brand & Design System",
+    "summary": "Typographic scale, W3C design tokens, vector iconography and accessible UI primitives.",
+    "weeks": 3,
+    "feeMin": 14000,
+    "feeMax": 18000,
+    "retainerMonthly": 6500,
+    "defaultChecked": true,
+    "weeklyOutputs": [
+      "Audit of existing surfaces, visual positioning & typographic specimen sheet",
+      "Semantic colour, spacing & motion token JSON compiled to CSS custom properties",
+      "24 documented interface primitives verified for keyboard & 4.5:1+ contrast"
+    ]
+  },
+  {
+    "id": "marketing-site",
+    "code": "MOD-02",
+    "label": "Marketing Site",
+    "summary": "Static-first flagship site with interactive proof boards, technical copy and edge deployment.",
+    "weeks": 3,
+    "feeMin": 15000,
+    "feeMax": 21000,
+    "retainerMonthly": 6500,
+    "defaultChecked": true,
+    "weeklyOutputs": [
+      "Information architecture, narrative wireframes & conversion positioning copy",
+      "Custom SVG architectural schematics, interactive product proof & pricing templates",
+      "Production static build, structured data, sub-0.9s LCP verification & DNS cutover"
+    ]
+  },
+  {
+    "id": "product-sprint",
+    "code": "MOD-03",
+    "label": "Product UI Sprint",
+    "summary": "Refactoring core workflows, onboarding, complex tables or multi-step checkout interfaces.",
+    "weeks": 4,
+    "feeMin": 20000,
+    "feeMax": 27000,
+    "retainerMonthly": 8500,
+    "defaultChecked": false,
+    "weeklyOutputs": [
+      "Workflow bottleneck map, state-machine specification & redline wireframes",
+      "High-density data views, keyboard shortcuts & zero-jank optimistic interactions",
+      "Form validation overhaul, error recovery flows & mobile-320px responsive audit",
+      "Pull-request integration with your backend APIs & automated regression checks"
+    ]
+  },
+  {
+    "id": "conversion-analytics",
+    "code": "MOD-04",
+    "label": "Conversion & Analytics",
+    "summary": "Privacy-safe event telemetry, cohort funnel baselines and two shipped A/B experiments.",
+    "weeks": 2,
+    "feeMin": 9000,
+    "feeMax": 12500,
+    "retainerMonthly": 4500,
+    "defaultChecked": false,
+    "weeklyOutputs": [
+      "Clean first-party event taxonomy, funnel drop-off ledger & speed budget alerts",
+      "Two high-leverage checkout or signup experiments deployed with guardrail metrics"
+    ]
+  }
+]

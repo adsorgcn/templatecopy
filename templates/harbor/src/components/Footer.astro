@@ -1,0 +1,97 @@
+---
+import { site } from '../site.config';
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="rail-band bg-sand/65 text-slate">
+  <div class="shell">
+    <div class="rail-grid">
+      <!-- Left 4-column rail compartment -->
+      <div class="rail-left">
+        <div class="rail-ring-anchor">
+          <span class="rail-ring" aria-hidden="true"></span>
+          <p class="readout text-beacon">{site.coordinates.harborCode} · {site.coordinates.display}</p>
+        </div>
+
+        <p class="mt-4 font-serif text-3xl font-medium tracking-tight text-slate">{site.name}</p>
+        <p class="mt-2 max-w-sm text-sm leading-relaxed text-pebble">{site.footer.blurb}</p>
+
+        <dl class="mt-6 grid gap-2.5 border-t border-rail pt-5 text-xs">
+          {
+            site.company.address && (
+              <div class="grid grid-cols-[5.5rem_1fr] gap-2">
+                <dt class="readout text-pebble">Headland</dt>
+                <dd class="text-slate">{site.company.address}</dd>
+              </div>
+            )
+          }
+          <div class="grid grid-cols-[5.5rem_1fr] gap-2">
+            <dt class="readout text-pebble">Check-in</dt>
+            <dd class="mono-num text-slate">{site.stay.checkIn} · Out {site.stay.checkOut}</dd>
+          </div>
+          <div class="grid grid-cols-[5.5rem_1fr] gap-2">
+            <dt class="readout text-pebble">Desk</dt>
+            <dd>
+              <a href={`mailto:${site.email}`} class="text-link text-xs">{site.email}</a>
+              {site.phone && <span class="mono-num ml-2 text-pebble">{site.phone}</span>}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Right 8-column link grid & colophon -->
+      <div class="rail-right flex flex-col justify-between gap-10">
+        <div class="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {
+            site.footer.columns.map((col) => (
+              <div>
+                <h2 class="readout text-pebble">{col.title}</h2>
+                <ul class="mt-3.5 grid gap-2 text-sm">
+                  {col.links.map((link) => {
+                    const external = /^https?:\/\//i.test(link.href);
+                    return (
+                      <li>
+                        <a
+                          href={link.href}
+                          class="text-slate transition-colors hover:text-beacon hover:underline"
+                          target={external ? '_blank' : undefined}
+                          rel={external ? 'noopener noreferrer' : undefined}
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-rail pt-6 text-xs text-pebble">
+          <p>
+            © {year} {site.company.legalName} · Direct bookings carry 0% third-party portal commission.
+          </p>
+          {
+            site.social.length > 0 && (
+              <ul class="flex flex-wrap items-center gap-5">
+                {site.social.map((s) => (
+                  <li>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="readout text-[0.7rem] text-pebble hover:text-beacon hover:underline"
+                    >
+                      {s.label} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

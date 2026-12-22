@@ -1,0 +1,175 @@
+---
+/**
+ * Swiss poster top bar with announcement punch strip, nav links,
+ * live MY SCHEDULE [N] starred counter and accessible mobile disclosure.
+ */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+import { linkAttrs } from '../lib/util';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(href);
+---
+
+<header class="sticky top-0 z-50 border-b-2 border-night bg-paper">
+  {
+    site.announcement.text && (
+      <div class="border-b border-night bg-cobalt text-paper">
+        <div class="shell flex flex-wrap items-center justify-between gap-2 py-2">
+          <p class="stamp-mono flex items-center gap-2.5 text-white">
+            <span class="inline-block h-2.5 w-2.5 bg-punch" aria-hidden="true" />
+            <span>{site.announcement.text}</span>
+          </p>
+          {site.announcement.href && (
+            <a
+              href={site.announcement.href}
+              {...linkAttrs(site.announcement.href)}
+              class="stamp-mono text-white underline decoration-2 underline-offset-4 hover:text-paper-tint"
+            >
+              RESERVE →
+            </a>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  <div class="shell flex min-h-16 items-center justify-between gap-4 py-2.5">
+    <a href="/" class="group flex items-center gap-3 text-night" aria-label={`${site.name} home`}>
+      <Mark />
+      <div class="leading-none">
+        <span class="poster-head block text-2xl tracking-tight text-night group-hover:text-cobalt">
+          {site.name}
+        </span>
+        <span class="stamp-mono block text-[0.6875rem] text-slate">
+          {site.event.datesLabel} · {site.event.city}
+        </span>
+      </div>
+    </a>
+
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+      {
+        site.nav.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'stamp-mono relative px-3 py-2 text-night transition-colors hover:text-cobalt',
+                active
+                  ? 'font-semibold text-cobalt after:absolute after:inset-x-3 after:bottom-0.5 after:border-b-2 after:border-cobalt'
+                  : '',
+              ]}
+            >
+              {item.label}
+              {item.href === '/schedule/' && (
+                <span
+                  data-nav-starred-count
+                  hidden
+                  class="ml-1.5 inline-block bg-punch px-1.5 py-0.5 text-[0.6875rem] leading-none font-semibold text-white"
+                >
+                  0
+                </span>
+              )}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="hidden items-center gap-2.5 sm:flex">
+      <a
+        href="/schedule/?view=starred"
+        class="stamp-mono inline-flex min-h-10 items-center gap-2 border-2 border-night bg-paper-tint px-3 py-1.5 text-night hover:border-cobalt hover:text-cobalt"
+        aria-label="View your starred personal schedule"
+      >
+        <span>MY SCHEDULE</span>
+        <span
+          data-header-starred-badge
+          class="inline-block bg-cobalt px-1.5 py-0.5 text-white"
+        >
+          0
+        </span>
+      </a>
+      <a href={site.cta.primary.href} class="btn btn-punch min-h-10 px-4 py-2">
+        {site.cta.primary.label}
+      </a>
+    </div>
+
+    <!-- Mobile accessible menu disclosure (works with and without JS, 320px safe) -->
+    <details class="relative lg:hidden" data-mobile-nav>
+      <summary
+        class="stamp-mono flex min-h-10 cursor-pointer list-none items-center gap-2 border-2 border-night bg-paper px-3 py-2 text-night hover:bg-cobalt hover:text-white"
+        aria-label="Toggle navigation menu"
+      >
+        <span>MENU</span>
+        <span aria-hidden="true">≡</span>
+      </summary>
+      <div class=" fixed inset-x-0 top-[calc(4rem+2px)] z-50 border-y-2 border-night bg-paper p-5">
+        <nav aria-label="Mobile navigation">
+          <ul class="grid gap-1 border-b border-night/25 pb-4">
+            {
+              site.nav.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={isActive(item.href) ? 'page' : undefined}
+                    class:list={[
+                      'stamp-mono flex items-center justify-between border border-transparent px-3 py-2.5 text-sm',
+                      isActive(item.href)
+                        ? 'border-cobalt bg-cobalt text-white'
+                        : 'text-night hover:border-night',
+                    ]}
+                  >
+                    <span>{item.label}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="mt-4 grid gap-2.5 sm:hidden">
+            <a href="/schedule/?view=starred" class="btn btn-outline w-full justify-between">
+              <span>My Starred Schedule</span>
+              <span data-header-starred-badge class="bg-cobalt px-2 py-0.5 text-white">0</span>
+            </a>
+            <a href={site.cta.primary.href} class="btn btn-punch w-full">
+              {site.cta.primary.label}
+            </a>
+          </div>
+        </nav>
+      </div>
+    </details>
+  </div>
+</header>
+
+<script>
+  import { readStarred, onScheduleChange } from '../lib/schedule-client';
+
+  function syncHeaderCount(ids: string[]) {
+    const count = ids.length;
+    document.querySelectorAll<HTMLElement>('[data-header-starred-badge]').forEach((el) => {
+      el.textContent = String(count);
+    });
+    document.querySelectorAll<HTMLElement>('[data-nav-starred-count]').forEach((el) => {
+      el.textContent = String(count);
+      el.hidden = count === 0;
+    });
+  }
+
+  syncHeaderCount(readStarred());
+  onScheduleChange(syncHeaderCount);
+
+  // Close mobile disclosure on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const details = document.querySelector<HTMLDetailsElement>('[data-mobile-nav][open]');
+      if (details) {
+        details.removeAttribute('open');
+        details.querySelector('summary')?.focus();
+      }
+    }
+  });
+</script>

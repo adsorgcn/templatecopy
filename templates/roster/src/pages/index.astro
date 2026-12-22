@@ -1,0 +1,384 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HorizonInstrument from '../components/HorizonInstrument.astro';
+import JobRow from '../components/JobRow.astro';
+import CompanyMark from '../components/CompanyMark.astro';
+import { site } from '../site.config';
+import {
+  DISCIPLINE_LIST,
+  formatBand,
+  formatK,
+  formatUtcSpan,
+  isoDate,
+  shortDate,
+} from '../lib/util';
+import { organizationSchema, webSiteSchema } from '../lib/schema';
+
+const [allJobs, allCompanies, allSalaries, allPosts] = await Promise.all([
+  getCollection('jobs'),
+  getCollection('companies'),
+  getCollection('salaries'),
+  getCollection('blog', (p) => !p.data.draft),
+]);
+
+const companyMap = Object.fromEntries(allCompanies.map((c) => [c.id, c]));
+
+const sortedJobs = [...allJobs].sort(
+  (a, b) => Number(b.data.pinned) - Number(a.data.pinned) || +b.data.posted - +a.data.posted,
+);
+
+const pinnedJobs = sortedJobs.filter((j) => j.data.pinned);
+const standardPreviewJobs = sortedJobs.filter((j) => !j.data.pinned).slice(0, 5);
+const heroBoardJobs = [...pinnedJobs, ...standardPreviewJobs];
+
+const sortedCompanies = [...allCompanies].sort((a, b) => a.data.order - b.data.order);
+const jobCountByCompany = allJobs.reduce<Record<string, number>>((acc, j) => {
+  acc[j.data.company.id] = (acc[j.data.company.id] || 0) + 1;
+  return acc;
+}, {});
+
+const disciplineStats = DISCIPLINE_LIST.map((d) => {
+  const roles = allJobs.filter((j) => j.data.discipline === d.id);
+  const minPay = roles.length ? Math.min(...roles.map((r) => r.data.salaryMin)) : 120000;
+  const maxPay = roles.length ? Math.max(...roles.map((r) => r.data.salaryMax)) : 210000;
+  return {
+    ...d,
+    count: roles.length,
+    band: formatBand(minPay, maxPay),
+  };
+});
+
+const medianCeiling = Math.round(
+  [...allJobs].map((j) => j.data.salaryMax).sort((a, b) => a - b)[Math.floor(allJobs.length / 2)] /
+    1000,
+);
+
+const seniorBenchmarks = allSalaries.filter((s) => s.data.levelSlug === 'senior');
+const recentPosts = [...allPosts].sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+---
+
+<Base schema={[organizationSchema(), webSiteSchema()]}>
+  {/* HERO + LIVE HORIZON INSTRUMENT */}
+  <section class="border-b border-line pt-12 pb-16 lg:pt-16 lg:pb-24">
+    <div class="shell">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="telemetry text-amber">
+            DEPARTURE BOARD · VERIFIED REMOTE &amp; HYBRID ROLES
+          </p>
+          <h1 class="mt-4 text-display-l text-chalk">
+            {site.tagline}.
+          </h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-mist sm:text-lg">
+            Every listing on {site.name} publishes an approved base salary range, accepted UTC offsets, and the hiring team’s daily synchronous hours before you spend an evening applying.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a href="/jobs/" class="btn-amber">
+              Browse all {allJobs.length} open roles
+            </a>
+            <a href="/post-a-job/" class="btn-ghost">
+              {site.cta.primary.label}
+            </a>
+            <a href="/salaries/" class="px-2 py-2 text-sm text-mist underline decoration-line underline-offset-4 hover:text-chalk">
+              2026 Pay-Band Index →
+            </a>
+          </div>
+        </div>
+
+        {/* Board Telemetry Readout */}
+        <div class="border-t border-line pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pl-8">
+          <dl class="grid grid-cols-2 gap-6">
+            <div>
+              <dt class="telemetry text-slate">Verified Roles</dt>
+              <dd class="mono-num mt-1 text-2xl font-semibold text-chalk">{allJobs.length}</dd>
+            </div>
+            <div>
+              <dt class="telemetry text-slate">Median Ceiling</dt>
+              <dd class="mono-num mt-1 text-2xl font-semibold text-amber">${medianCeiling}k</dd>
+            </div>
+            <div>
+              <dt class="telemetry text-slate">Pay Disclosed</dt>
+              <dd class="mono-num mt-1 text-2xl font-semibold text-chalk">100%</dd>
+            </div>
+            <div>
+              <dt class="telemetry text-slate">Sync Standard</dt>
+              <dd class="mono-num mt-1 text-2xl font-semibold text-chalk">3–5h / day</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      {/* Playable Horizon Instrument + Live Departure Rows */}
+      <div class="mt-12 lg:mt-14">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="telemetry text-chalk">
+            Horizon Instrument · Calibrate Your Ask &amp; Local Workday
+          </h2>
+          <p class="font-mono text-xs text-slate">
+            Drag sliders to test real-time overlap &amp; pay headroom
+          </p>
+        </div>
+
+        <HorizonInstrument mode="hero" totalRoles={heroBoardJobs.length} />
+
+        {/* Pinned Featured Departures + Recent Open Roles */}
+        <div class="mt-8">
+          <div class="mb-3 flex items-center justify-between">
+            <p class="telemetry text-slate">
+              Pinned &amp; Recent Departures ({heroBoardJobs.length} shown · {allJobs.length} total)
+            </p>
+            <a href="/jobs/" class="telemetry text-amber hover:underline">
+              Full board &amp; search →
+            </a>
+          </div>
+
+          <div>
+            {
+              heroBoardJobs.map((job) => (
+                <JobRow job={job} company={companyMap[job.data.company.id]} />
+              ))
+            }
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <p class="text-xs text-slate">
+              Roles marked <span class="font-mono uppercase text-amber">Pinned</span> purchase a 14-day top berth after passing identical pay-band width verification.
+            </p>
+            <a href="/jobs/" class="btn-ghost text-sm">
+              View all {allJobs.length} open roles →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 4+8 SPLIT: BROWSE BY DISCIPLINE */}
+  <section class="border-b border-line section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="telemetry text-amber">01 · Four Disciplines</p>
+        <h2 class="mt-3 text-display-s text-chalk">
+          Curated for product builders, free of recruiter spam.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-mist">
+          Each listing is reviewed by an editor to verify narrow base compensation spreads, direct hiring-team ownership, and realistic daily overlap windows.
+        </p>
+      </div>
+
+      <div class="divide-y divide-line border-y border-line lg:col-span-8">
+        {
+          disciplineStats.map((d) => (
+            <a
+              href={`/jobs/?field=${d.id}`}
+              class="group grid gap-3 py-5 transition-colors hover:bg-bay sm:grid-cols-12 sm:items-center sm:px-4"
+            >
+              <div class="flex items-center gap-3 sm:col-span-4">
+                <span class="disc-sq" data-disc={d.id} aria-hidden="true" />
+                <span class="font-mono text-xs text-slate">{d.code}</span>
+                <span class="text-base font-semibold text-chalk group-hover:text-amber">
+                  {d.label}
+                </span>
+              </div>
+              <p class="text-sm text-mist sm:col-span-5">{d.summary}</p>
+              <div class="flex items-baseline justify-between gap-3 sm:col-span-3 sm:justify-end">
+                <span class="mono-num text-xs text-chalk">{d.band}</span>
+                <span class="mono-num text-xs text-amber">{d.count} open →</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* 4+8 SPLIT: VERIFIED HIRING COMPANIES */}
+  <section class="border-b border-line section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="telemetry text-amber">02 · Verified Organizations</p>
+        <h2 class="mt-3 text-display-s text-chalk">
+          Teams that publish their working hours in UTC.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-mist">
+          Inspect team size, core synchronous hours, remote boundaries, and engineering rituals before sending an application.
+        </p>
+        <div class="mt-6">
+          <a href="/companies/" class="text-link text-sm font-medium">
+            Explore all {sortedCompanies.length} hiring companies →
+          </a>
+        </div>
+      </div>
+
+      <div class="grid gap-px bg-line border border-line sm:grid-cols-2 lg:col-span-8">
+        {
+          sortedCompanies.map((co) => {
+            const openCount = jobCountByCompany[co.id] || 0;
+            return (
+              <a
+                href={`/companies/${co.id}/`}
+                class="group flex flex-col justify-between bg-tarmac p-6 transition-colors hover:bg-bay"
+              >
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <CompanyMark mark={co.data.mark} size={40} />
+                    <span class="mono-num text-xs text-amber">
+                      {openCount} {openCount === 1 ? 'role' : 'roles'}
+                    </span>
+                  </div>
+                  <h3 class="mt-4 text-lg font-semibold text-chalk group-hover:text-amber">
+                    {co.data.name}
+                  </h3>
+                  <p class="mt-1.5 text-sm text-mist">{co.data.tagline}</p>
+                </div>
+
+                <div class="mt-6 border-t border-line pt-3 font-mono text-xs text-slate">
+                  <span>{co.data.size}</span>
+                  <span aria-hidden="true"> · </span>
+                  <span>{formatUtcSpan(co.data.utcMin, co.data.utcMax)}</span>
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* 4+8 SPLIT: SALARY BENCHMARK PREVIEW */}
+  <section class="border-b border-line section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="telemetry text-amber">03 · Compensation Telemetry</p>
+        <h2 class="mt-3 text-display-s text-chalk">
+          2026 Remote Pay-Band Index.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-mist">
+          Compare P25, P50, P75, and P90 annual base compensation across sixteen discipline and seniority combinations compiled from verified remote listings.
+        </p>
+        <div class="mt-6">
+          <a href="/salaries/" class="btn-ghost text-sm">
+            Open interactive benchmark guide →
+          </a>
+        </div>
+      </div>
+
+      <div class="border border-line bg-bay p-6 sm:p-8 lg:col-span-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
+          <h3 class="telemetry text-chalk">Senior (L4) Base Salary Snapshot · USD / Year</h3>
+          <span class="font-mono text-xs text-slate">P25 — P50 — P75 — P90</span>
+        </div>
+
+        <div class="mt-6 space-y-6">
+          {
+            seniorBenchmarks.map((row) => {
+              const d = row.data;
+              const leftPct = ((d.p25 - 90000) / 160000) * 100;
+              const widthPct = ((d.p90 - d.p25) / 160000) * 100;
+              const p50Pct = ((d.p50 - 90000) / 160000) * 100;
+              const p75Pct = ((d.p75 - 90000) / 160000) * 100;
+              const discLabel =
+                DISCIPLINE_LIST.find((x) => x.id === d.discipline)?.label ?? d.discipline;
+
+              return (
+                <div>
+                  <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                    <span class="inline-flex items-center gap-2 font-medium text-chalk">
+                      <span class="disc-sq" data-disc={d.discipline} aria-hidden="true" />
+                      <span>{discLabel} · {d.level}</span>
+                    </span>
+                    <span class="mono-num text-xs text-mist">
+                      P50 <strong class="text-chalk">{formatK(d.p50)}</strong> · P75{' '}
+                      <strong class="text-amber">{formatK(d.p75)}</strong> · P90 {formatK(d.p90)}
+                    </span>
+                  </div>
+
+                  <div class="relative mt-2.5 h-3 w-full bg-tarmac" aria-hidden="true">
+                    <span
+                      class="absolute top-0.5 bottom-0.5 bg-berth border-x border-track"
+                      style={`left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;`}
+                    />
+                    <span
+                      class="absolute top-0 bottom-0 w-0.5 bg-chalk"
+                      style={`left:${p50Pct.toFixed(1)}%;`}
+                    />
+                    <span
+                      class="absolute -top-0.5 -bottom-0.5 w-1 bg-amber"
+                      style={`left:${p75Pct.toFixed(1)}%;`}
+                    />
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 4+8 SPLIT: EDITORIAL DISPATCHES */}
+  <section class="border-b border-line section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="telemetry text-amber">04 · Hiring Dispatches</p>
+        <h2 class="mt-3 text-display-s text-chalk">
+          Field notes on transparent pay and distributed craft.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-mist">
+          Practical essays for hiring managers and senior individual contributors building calm teams across timezones.
+        </p>
+        <div class="mt-6">
+          <a href="/blog/" class="text-link text-sm font-medium">
+            Read all dispatches →
+          </a>
+        </div>
+      </div>
+
+      <div class="divide-y divide-line border-y border-line lg:col-span-8">
+        {
+          recentPosts.map((post) => (
+            <article class="py-6 first:pt-5 last:pb-5">
+              <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-slate">
+                <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+                <span aria-hidden="true">·</span>
+                <span>{post.data.authorName}</span>
+              </div>
+              <h3 class="mt-2 text-lg font-semibold text-chalk">
+                <a href={`/blog/${post.id}/`} class="hover:text-amber">
+                  {post.data.title}
+                </a>
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-mist">{post.data.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* EMPLOYER CTA BAND */}
+  <section class="section-y">
+    <div class="shell">
+      <div class="grid gap-8 border border-line bg-bay p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-8">
+          <p class="telemetry text-amber">FOR HIRING MANAGERS &amp; FOUNDERS</p>
+          <h2 class="mt-3 text-display-s text-chalk">
+            Hire people who already match your pay band and working hours.
+          </h2>
+          <p class="mt-3 max-w-2xl text-base text-mist">
+            Publish a verified 30-day role from {site.payments.symbol}{site.payments.tiers[0].price}. Preview how your listing looks on the nocturnal departure board before paying a cent—and receive a 100% refund if your role cannot pass editorial verification.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+          <a href="/post-a-job/" class="btn-amber">
+            Preview &amp; post a role →
+          </a>
+          <a href="/about/" class="btn-ghost">
+            Verification rules
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

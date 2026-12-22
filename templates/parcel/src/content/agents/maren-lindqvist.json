@@ -1,0 +1,13 @@
+{
+  "code": "BRK-01",
+  "name": "Maren Lindqvist",
+  "role": "Founding Partner · Adaptive-Reuse & Timber Lofts",
+  "background": "Trained in structural conservation and architectural surveying before founding Cornerstone. Measures every warehouse conversion personally with a laser disto and clinometer prior to instruction.",
+  "specialtyDistricts": ["canal-quarter", "foundry-wharf"],
+  "languages": ["English", "Swedish", "German"],
+  "email": "maren.demo@example.com",
+  "phone": "+1 (555) 014-8201",
+  "licenseCode": "CS-BRK-104 (Fictional Demo ID)",
+  "portraitVariant": "compass",
+  "order": 1
+}

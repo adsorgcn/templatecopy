@@ -1,0 +1,81 @@
+---
+import type { portraits } from '../content.config';
+import { initials } from '../lib/portrait-helpers';
+
+interface Props {
+  name: string;
+  portrait: (typeof portraits)[number];
+  room?: string;
+  class?: string;
+}
+
+const { name, portrait, room = '', class: cls = '' } = Astro.props;
+const mono = initials(name);
+---
+
+<div class:list={['rounded-lg bg-linen p-4 flex flex-col justify-between', cls]}>
+  <svg viewBox="0 0 220 180" aria-hidden="true" class="w-full h-auto">
+    <!-- Architectural Nordic daylight window arch -->
+    <path
+      d="M54 162V76C54 45 79 20 110 20C141 20 166 45 166 76V162Z"
+      fill="#EFE8DC"
+      stroke="#614E59"
+      stroke-width="1.2"
+    />
+
+    {
+      portrait === 'birch-leaf' && (
+        <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M110 150C110 116 113 84 126 52" stroke="#2A1C26" stroke-width="1.4" />
+          <path d="M111 124C88 116 78 96 86 74C104 74 118 86 121 104" stroke="#8E3646" />
+          <path d="M115 96C132 90 146 98 146 114C131 119 119 112 115 96Z" stroke="#2A1C26" />
+          <circle cx="126" cy="52" r="3.5" fill="#8E3646" />
+        </g>
+      )
+    }
+
+    {
+      portrait === 'pine-needle' && (
+        <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="110" y1="152" x2="110" y2="48" stroke="#2A1C26" stroke-width="1.4" />
+          <path d="M110 126L82 98M110 126L138 98" stroke="#8E3646" />
+          <path d="M110 104L84 76M110 104L136 76" stroke="#2A1C26" />
+          <path d="M110 82L90 58M110 82L130 58" stroke="#614E59" />
+          <circle cx="110" cy="48" r="3.5" fill="#8E3646" />
+        </g>
+      )
+    }
+
+    {
+      portrait === 'fern-arc' && (
+        <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M92 150C94 112 106 76 132 52" stroke="#2A1C26" stroke-width="1.4" />
+          <path d="M97 128C82 122 76 112 80 102" stroke="#8E3646" />
+          <path d="M103 108C120 106 132 112 136 122" stroke="#2A1C26" />
+          <path d="M111 88C96 82 92 72 96 62" stroke="#8E3646" />
+          <path d="M120 72C134 72 144 78 146 88" stroke="#614E59" />
+          <circle cx="132" cy="52" r="3.5" fill="#8E3646" />
+        </g>
+      )
+    }
+
+    {
+      portrait === 'linen-weave' && (
+        <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="110" cy="94" r="38" stroke="#8E3646" />
+          <circle cx="110" cy="94" r="22" stroke="#2A1C26" />
+          <path d="M72 94H148M110 56V132" stroke="#614E59" stroke-dasharray="3 3" />
+          <path d="M84 68L136 120M136 68L84 120" stroke="#614E59" />
+          <circle cx="110" cy="94" r="4" fill="#8E3646" />
+        </g>
+      )
+    }
+  </svg>
+
+  <div class="mt-2 flex items-center justify-between gap-2">
+    <span class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-birch text-xs font-bold tracking-wider text-plum">
+      {mono}
+    </span>
+    {room && <span class="text-xs font-medium text-mulberry truncate">{room}</span>}
+  </div>
+</div>

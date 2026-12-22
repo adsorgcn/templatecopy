@@ -1,0 +1,32 @@
+[
+  {
+    "question": "Does Clearbook hold or move actual bank funds, or record the ledger of truth?",
+    "answer": "Clearbook is your programmable system of record and split engine. You connect your existing payment acquirer or treasury bank rails; Clearbook validates, splits and reconciles every cent before instructing payouts or emitting downstream webhooks.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "How is monthly reconciled volume calculated for billing?",
+    "answer": "We count only live-mode gross customer inflows posted to receivable accounts. Internal transfers, tax reserve sweeps, escrow releases, fee legs and sandbox traffic never add to your metered volume.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "What happens if an API client retries a POST /v1/entries call during a timeout?",
+    "answer": "Every write requires an Idempotency-Key header. Retries with the same key and payload return the original committed entry and balances without creating duplicate legs. Reusing a key with a altered payload returns HTTP 409 Conflict.",
+    "on": ["home"]
+  },
+  {
+    "question": "Can we start on Sandbox & Seed and upgrade mid-month without migrating data?",
+    "answer": "Yes. Sandbox and live partitions share the exact same account schema. Upgrading to Growth Ledger unlocks higher included volume and live escrow holds immediately with zero downtime or key rotation.",
+    "on": ["pricing"]
+  },
+  {
+    "question": "How do refunds and chargebacks affect our monthly volume fee?",
+    "answer": "Contra-entries and reversals are free to post. While original settled inflows count toward the month they occurred, we never charge a second volume fee when you issue a partial or full refund.",
+    "on": ["pricing"]
+  },
+  {
+    "question": "What is your refund and cancellation policy on SaaS base plans?",
+    "answer": "You can cancel or downgrade at any time from your workspace settings. New Growth Ledger subscriptions carry a 30-day full refund guarantee on the base subscription fee if Clearbook is not the right fit for your architecture.",
+    "on": ["pricing"]
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "id": "workshop",
+  "code": "PASS-03",
+  "name": "Full + Workshops",
+  "badge": "ALL 3 STAGES + ROOM C LABS",
+  "price": 640,
+  "unit": "per attendee · incl. lab hardware",
+  "blurb": "Complete conference access plus guaranteed bench seating in Room C hands-on drafting and hardware labs.",
+  "features": [
+    "Everything in General Conference across all three days",
+    "Guaranteed bench seat in up to 3 Room C hands-on workshops",
+    "Take-home CAN-bus diagnostic board & rotary detent specimen kit",
+    "Thursday evening speakers & workshop instructors reception",
+    "Priority front-section seating in Stage A & Stage B"
+  ],
+  "includesWorkshops": true,
+  "seatsPerPurchase": 1,
+  "featured": true,
+  "cta": "Select Full + Workshops",
+  "order": 3
+}

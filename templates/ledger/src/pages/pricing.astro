@@ -1,0 +1,252 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import FolioTag from '../components/FolioTag.astro';
+import PlanCards from '../components/PlanCards.astro';
+import VolumeCalculator from '../components/VolumeCalculator.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { softwareApp, faqPage, breadcrumbs } from '../lib/schema';
+
+const plans = (await getCollection('plans')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const rows = (await getCollection('compare')).map((r) => r.data).sort((a, b) => a.position - b.position);
+const groups = [...new Set(rows.map((r) => r.group))].map((g) => ({
+  name: g,
+  rows: rows.filter((r) => r.group === g),
+}));
+const faqs = (await getCollection('faq'))
+  .map((f) => f.data)
+  .sort((a, b) => a.position - b.position)
+  .filter((f) => f.on.includes('pricing'));
+
+const title = 'Pricing';
+const description = `${site.name} pricing: free up to $25,000 in monthly reconciled volume, predictable Growth Ledger plans and custom high-volume enterprise schedules.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    softwareApp(plans),
+    faqPage(faqs),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/pricing/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    folio="FOLIO 06"
+    folioLabel="SUBSCRIPTION & VOLUME TARIFF"
+    title="Pay for settled inflows,"
+    accent="never internal ledger legs."
+    lead="Every plan includes atomic multi-leg entries, 38 ISO-4217 currencies and sequence-signed webhooks. Internal transfers, tax sweeps and refunds are always free."
+  />
+
+  <section class="pt-14 pb-20 md:pt-20" aria-label="Subscription plans">
+    <div class="shell">
+      <PlanCards id="pricing-plans" headingLevel="h2" />
+      <p class="mt-8 text-center text-sm text-slate">
+        All prices in {site.payments.currency}, excluding applicable tax. New Growth Ledger subscriptions include a 30-day base-fee refund guarantee.
+      </p>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE VOLUME CALCULATOR -->
+  <section class="section-y border-t border-ruling/80 bg-stone/35" aria-labelledby="calc-heading">
+    <div class="shell">
+      <div class="mb-10 max-w-2xl">
+        <FolioTag folio="ESTIMATOR" label="MONTHLY VOLUME COST CALCULATOR" />
+        <h2 id="calc-heading" class="headline mt-4 text-display-m text-ink">
+          Model your monthly bill <em class="banknote-em">down to the basis point.</em>
+        </h2>
+      </div>
+      <VolumeCalculator instanceId="pricing-vol" />
+    </div>
+  </section>
+
+  <!-- RESPONSIVE FEATURE COMPARISON TABLE (320px-safe, container-query stacked on narrow screens + keyboard scrollable region) -->
+  <section id="compare" class="section-y border-t border-ruling/80" aria-labelledby="compare-heading">
+    <div class="shell">
+      <FolioTag folio="SPECIFICATION" label="PLAN CAPABILITY MATRIX" />
+      <h2 id="compare-heading" class="headline mt-4 text-display-m text-ink">
+        Compare every <em class="banknote-em">ledger control.</em>
+      </h2>
+
+      <div class="folio mt-10">
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Plan comparison"
+          class="compare-region sheet overflow-x-auto"
+        >
+          <table
+            class="compare-table w-full border-collapse text-left"
+            style={`--plan-1:"${plans[0]?.name ?? 'Sandbox'}"; --plan-2:"${plans[1]?.name ?? 'Growth'}"; --plan-3:"${plans[2]?.name ?? 'Enterprise'}";`}
+          >
+            <caption class="sr-only">Detailed feature comparison across {site.name} plans</caption>
+            <thead>
+              <tr class="border-b border-ruling bg-stone/65">
+                <th scope="col" class="p-4 sm:p-5 align-bottom">
+                  <span class="readout text-slate">Capability</span>
+                </th>
+                {
+                  plans.map((p) => (
+                    <th scope="col" class:list={['p-4 sm:p-5 align-bottom', p.featured && 'bg-banknote/6']}>
+                      <span class="headline block text-2xl leading-none text-ink">{p.name}</span>
+                      <span class="mt-1.5 block font-mono text-xs font-normal text-slate">
+                        {p.monthly === null
+                          ? 'Custom'
+                          : p.monthly === 0
+                            ? 'Free base'
+                            : `${site.payments.symbol}${p.annual}/mo annual`}
+                      </span>
+                    </th>
+                  ))
+                }
+              </tr>
+            </thead>
+            {
+              groups.map((g) => (
+                <tbody>
+                  <tr class="group-row border-t border-ruling bg-stone/40">
+                    <th scope="colgroup" colspan={plans.length + 1} class="readout px-4 py-3 text-copper sm:px-5">
+                      {g.name}
+                    </th>
+                  </tr>
+                  {g.rows.map((r) => (
+                    <tr class="feature-row border-t border-ruling/70">
+                      <th scope="row" class="px-4 py-3.5 text-[0.9375rem] font-medium text-ink sm:px-5">
+                        {r.feature}
+                      </th>
+                      {plans.map((p, idx) => {
+                        const val = r.values[p.id];
+                        return (
+                          <td
+                            data-col={idx + 1}
+                            class:list={[
+                              'px-4 py-3.5 text-[0.9375rem] text-slate sm:px-5',
+                              p.featured && 'bg-banknote/6 font-medium text-ink',
+                            ]}
+                          >
+                            {val === true ? (
+                              <span class="inline-flex items-center gap-1.5 text-banknote">
+                                <svg viewBox="0 0 16 16" class="size-4" fill="none" aria-hidden="true">
+                                  <path
+                                    d="M2.5 8.5l3.5 3.5 7.5-8"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                  />
+                                </svg>
+                                <span class="sr-only">Included</span>
+                              </span>
+                            ) : val === false || val === undefined ? (
+                              <>
+                                <span class="text-slate/50" aria-hidden="true">—</span>
+                                <span class="sr-only">Not included</span>
+                              </>
+                            ) : (
+                              <span class="font-mono text-xs sm:text-sm">{val}</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              ))
+            }
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING FAQ -->
+  <section class="section-y border-t border-ruling/80 bg-stone/35" aria-labelledby="pricing-faq-title">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <FolioTag folio="BILLING FAQ" label="CONTRACTS & METERING" />
+        <h2 id="pricing-faq-title" class="headline mt-4 text-display-s text-ink">
+          Answers on volume, <em class="banknote-em">trials &amp; refunds.</em>
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-slate">
+          Procurement or security questionnaire? Email <a href={`mailto:${site.emails.sales || site.email}`} class="link">{site.emails.sales || site.email}</a>.
+        </p>
+      </div>
+      <div class="lg:col-span-8">
+        <Faq items={faqs} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .compare-region {
+    position: relative;
+    max-inline-size: 100%;
+    container-type: inline-size;
+  }
+
+  /* Responsive stacked card layout inside narrow containers (< 620px),
+     ensuring 320px viewports read every plan row clearly with zero horizontal overflow. */
+  @container (width < 620px) {
+    .compare-table,
+    .compare-table tbody,
+    .compare-table tr,
+    .compare-table th,
+    .compare-table td {
+      display: block;
+    }
+
+    .compare-table thead {
+      display: none;
+    }
+
+    .compare-table .feature-row {
+      padding-block: 0.35rem 0.65rem;
+    }
+
+    .compare-table .feature-row th[scope='row'] {
+      padding-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    .compare-table .feature-row td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.35rem;
+    }
+
+    .compare-table .feature-row td[data-col='1']::before {
+      content: var(--plan-1);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-slate);
+    }
+
+    .compare-table .feature-row td[data-col='2']::before {
+      content: var(--plan-2);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-banknote);
+      font-weight: 600;
+    }
+
+    .compare-table .feature-row td[data-col='3']::before {
+      content: var(--plan-3);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-slate);
+    }
+  }
+</style>

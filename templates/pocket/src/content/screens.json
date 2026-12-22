@@ -1,0 +1,115 @@
+[
+  {
+    "id": "today",
+    "tabLabel": "Today",
+    "eyebrow": "01 · SINGLE-DEBT QUEUE",
+    "title": "One anchor task at the top. Everything else waits below the fold.",
+    "summary": "Most planners collapse under forty overdue checkboxes. Sundial asks one calm question every morning: what is the single piece of work you owe today? Pin that obligation at the top, keep at most three small errands beneath it, and let unfinished noise expire cleanly at midnight.",
+    "shortcut": "Space to check · Enter to append",
+    "statusLine": "LOCAL VAULT · 2026-12-22.md · OFFLINE",
+    "specs": [
+      { "label": "Daily cap", "value": "1 anchor + 3 supporting items" },
+      { "label": "Midnight rollover", "value": "Zero guilt badge — clean slate" },
+      { "label": "Write latency", "value": "< 0.4 ms atomic fsync" }
+    ],
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Draft acoustic enclosure tolerances for revision C",
+        "tag": "#anchor",
+        "estimate": "45m",
+        "done": false,
+        "primary": true
+      },
+      {
+        "id": "t2",
+        "text": "Sign SHA-256 manifest for winter field firmware",
+        "tag": "#release",
+        "estimate": "15m",
+        "done": true,
+        "primary": false
+      },
+      {
+        "id": "t3",
+        "text": "Send calibration notes to river station crew",
+        "tag": "#dispatch",
+        "estimate": "25m",
+        "done": false,
+        "primary": false
+      }
+    ]
+  },
+  {
+    "id": "dial",
+    "tabLabel": "Focus Dial",
+    "eyebrow": "02 · ZERO-WAKE RADIAL TIMER",
+    "title": "Turn the bezel ring, press start, and let the CPU sleep between ticks.",
+    "summary": "Instead of spinning an animation loop sixty times a second, Sundial schedules monotonic hardware wake timestamps and draws a crisp vector radial arc once per second. Drag the bezel ring or tap 15m, 25m, or 45m — your battery barely notices it is running.",
+    "shortcut": "Drag dial rim · 15m / 25m / 45m",
+    "statusLine": "MONOTONIC CLOCK · 0.02% IDLE CPU",
+    "specs": [
+      { "label": "Idle CPU draw", "value": "< 0.03% across 45-min block" },
+      { "label": "Survives sleep", "value": "Monotonic timestamp recovery" },
+      { "label": "Chime synthesis", "value": "Local two-tone warm sine bell" }
+    ],
+    "dial": {
+      "presets": [15, 25, 45],
+      "defaultMinutes": 25,
+      "activeLabel": "Draft acoustic enclosure tolerances",
+      "cadenceNote": "Completed blocks append straight to today's Markdown log."
+    }
+  },
+  {
+    "id": "ledger",
+    "tabLabel": "Streak Ledger",
+    "eyebrow": "03 · 28-DAY DOT LEDGER",
+    "title": "An honest four-week dot matrix that celebrates rest days instead of punishing them.",
+    "summary": "Gamified streaks break the first Sunday you step outside without a screen. Sundial plots twenty-eight days of quiet amber dots from your plain-text folder: bright dots for anchor tasks cleared, hollow rings for intentional rest days, and exact focus minutes underneath.",
+    "shortcut": "Click any day cell to inspect log",
+    "statusLine": "28-DAY WINDOW · DERIVED FROM DISK",
+    "specs": [
+      { "label": "Source of truth", "value": "Scanned directly from *.md files" },
+      { "label": "Rest-day rule", "value": "Planned rest preserves rhythm" },
+      { "label": "Export format", "value": "CSV summary or plain ledger" }
+    ],
+    "ledger": {
+      "streakDays": 19,
+      "monthMinutes": 1140,
+      "days": [
+        { "date": "Dec 09", "minutes": 50, "task": "Calibrate anemometer mount", "cleared": true },
+        { "date": "Dec 10", "minutes": 75, "task": "Write v2.4 migration guide", "cleared": true },
+        { "date": "Dec 11", "minutes": 45, "task": "Review PCB thermal relief", "cleared": true },
+        { "date": "Dec 12", "minutes": 25, "task": "Archive autumn invoices", "cleared": true },
+        { "date": "Dec 13", "minutes": 0, "task": "Intentional Sunday rest day", "cleared": false },
+        { "date": "Dec 14", "minutes": 60, "task": "Test offline keyfile parser", "cleared": true },
+        { "date": "Dec 15", "minutes": 45, "task": "Refactor folder watcher queue", "cleared": true },
+        { "date": "Dec 16", "minutes": 90, "task": "Benchmark cold-start latency", "cleared": true },
+        { "date": "Dec 17", "minutes": 50, "task": "Proofread manual chapter 4", "cleared": true },
+        { "date": "Dec 18", "minutes": 45, "task": "Trim SVG glyph precision", "cleared": true },
+        { "date": "Dec 19", "minutes": 30, "task": "Clean workbench & backup key", "cleared": true },
+        { "date": "Dec 20", "minutes": 0, "task": "Winter trail walk — screen off", "cleared": false },
+        { "date": "Dec 21", "minutes": 70, "task": "Finalize bezel contrast ratios", "cleared": true },
+        { "date": "Dec 22", "minutes": 40, "task": "Draft acoustic enclosure tolerances", "cleared": true }
+      ]
+    }
+  },
+  {
+    "id": "plaintext",
+    "tabLabel": "Plaintext",
+    "eyebrow": "04 · PORTABLE MARKDOWN VAULT",
+    "title": "Every checkbox and timer session is just a dated Markdown file you already own.",
+    "summary": "Open your Sundial folder in any text editor twenty years from now and everything still reads cleanly. There is no proprietary SQLite blob to export and no account server standing between you and your own work journal.",
+    "shortcut": "⌘M raw view · Copy UTF-8 .md",
+    "statusLine": "~/Sundial/2026-12-22.md · UTF-8 LF",
+    "specs": [
+      { "label": "File layout", "value": "One YYYY-MM-DD.md per day" },
+      { "label": "Frontmatter", "value": "YAML date, focus_min, anchor" },
+      { "label": "Lock-in risk", "value": "0% — readable by cat or grep" }
+    ],
+    "plaintext": {
+      "path": "~/Sundial/2026-12-22.md",
+      "encoding": "UTF-8 · 412 B",
+      "syncState": "E2EE peer folder in sync"
+    }
+  }
+]

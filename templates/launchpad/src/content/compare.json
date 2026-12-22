@@ -1,0 +1,86 @@
+[
+  {
+    "id": "cmp-binary",
+    "group": "Core CLI & WASI Sandbox",
+    "feature": "Static single-file CLI binary (x64 & arm64)",
+    "values": { "core": true, "pro": true, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-minify",
+    "group": "Core CLI & WASI Sandbox",
+    "feature": "SIMD HTML/CSS/JS minifier & asset hashing",
+    "values": { "core": true, "pro": true, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-links",
+    "group": "Core CLI & WASI Sandbox",
+    "feature": "Zero-allocation link & #fragment verifier",
+    "values": { "core": true, "pro": true, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-wasi",
+    "group": "Core CLI & WASI Sandbox",
+    "feature": "Core & Community WASI plugins",
+    "values": { "core": true, "pro": true, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-commercial-output",
+    "group": "Core CLI & WASI Sandbox",
+    "feature": "Commercial client & production site output",
+    "values": { "core": "Unlimited", "pro": "Unlimited", "team": "Unlimited", "enterprise": "Unlimited" }
+  },
+  {
+    "id": "cmp-pro-plugins",
+    "group": "Pro Suite & Build Cache",
+    "feature": "Pro plugins (edge-headers & og-outlines)",
+    "values": { "core": false, "pro": true, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-remote-cache",
+    "group": "Pro Suite & Build Cache",
+    "feature": "Encrypted object-storage remote cache",
+    "values": { "core": false, "pro": "Single user", "team": "Shared namespace", "enterprise": "Multi-region" }
+  },
+  {
+    "id": "cmp-flame-export",
+    "group": "Pro Suite & Build Cache",
+    "feature": "SVG/JSON flamegraph export & bundle diff gate",
+    "values": { "core": false, "pro": true, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-offline-key",
+    "group": "Pro Suite & Build Cache",
+    "feature": "Offline Ed25519 .anvilkey (zero phone-home)",
+    "values": { "core": "No key needed", "pro": "3 machines + CI", "team": "15 seats + unlimited CI", "enterprise": "Unlimited org key" }
+  },
+  {
+    "id": "cmp-fallback",
+    "group": "Pro Suite & Build Cache",
+    "feature": "Perpetual fallback version ownership",
+    "values": { "core": "MIT forever", "pro": true, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-mirror",
+    "group": "Governance & Support",
+    "feature": "Air-gapped private WASI plugin registry mirror",
+    "values": { "core": false, "pro": false, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-sbom",
+    "group": "Governance & Support",
+    "feature": "CycloneDX SBOM & SLSA provenance attestation",
+    "values": { "core": false, "pro": false, "team": true, "enterprise": true }
+  },
+  {
+    "id": "cmp-lts",
+    "group": "Governance & Support",
+    "feature": "24-month LTS branch security backports",
+    "values": { "core": false, "pro": false, "team": false, "enterprise": true }
+  },
+  {
+    "id": "cmp-sla",
+    "group": "Governance & Support",
+    "feature": "Support channel & guaranteed response time",
+    "values": { "core": "Public tracker", "pro": "Email (48h)", "team": "Priority (1 business day)", "enterprise": "Signed 4h SLA" }
+  }
+]

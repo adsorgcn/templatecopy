@@ -1,0 +1,38 @@
+[
+  {
+    "id": "faq-perpetual",
+    "question": "How does the perpetual fallback version work on Pro and Team keys?",
+    "answer": "Every Pro Solo and Team purchase issues a cryptographically signed .anvilkey file covering 12 months of new feature and major releases. If you choose not to renew after a year, your key never expires: you permanently keep full commercial rights to every Anvil Pro release published during your active 12-month window, with zero feature lockouts.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "faq-offline",
+    "question": "Does Anvil phone home to verify commercial license keys in CI?",
+    "answer": "Never. Anvil contains zero telemetry and opens zero network sockets during builds. License verification checks an Ed25519 signature embedded in your .anvilkey file (or the ANVIL_LICENSE_KEY environment variable) against the public key compiled into the binary in under 0.08 milliseconds—even inside completely air-gapped CI containers.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "faq-mit-commercial",
+    "question": "Can I use the free MIT Core binary for commercial client websites?",
+    "answer": "Yes. The Anvil core CLI, minifier, link verifier, Core plugins and Community plugins are licensed under the standard MIT License. Businesses of any size may build and deploy commercial websites with MIT Core at zero cost. You only need a Pro or Team key if you want the commercial Pro plugins, encrypted remote build cache or priority maintainer SLA.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "faq-seats",
+    "question": "How are seats counted between developer machines and ephemeral CI runners?",
+    "answer": "Pro Solo covers one human developer across up to three personal workstations plus personal CI pipelines. Team Commercial covers up to 15 human engineers writing code or editing anvil.toml, with unlimited concurrent ephemeral CI containers and build agents sharing a single floating organization key.",
+    "on": ["pricing"]
+  },
+  {
+    "id": "faq-refund",
+    "question": "What if Anvil Pro does not speed up our pipeline? Can we get a refund?",
+    "answer": "Yes. Every Pro Solo and Team Commercial key carries a 30-day no-questions-asked refund window. Email our billing inbox with your order receipt within 30 days of purchase for a full refund and deactivate the .anvilkey file from your CI environment.",
+    "on": ["pricing"]
+  },
+  {
+    "id": "faq-upgrade",
+    "question": "Can I upgrade a Pro Solo key to a Team Commercial key later?",
+    "answer": "Yes. Write to sales@example.com with your Solo receipt ID and we credit 100% of your remaining Solo balance toward a Team Commercial or Enterprise SLA contract.",
+    "on": ["pricing"]
+  }
+]

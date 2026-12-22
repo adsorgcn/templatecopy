@@ -1,0 +1,18 @@
+{
+  "order": 1,
+  "method": "POST",
+  "path": "/v1/entries",
+  "title": "Post an atomic journal entry",
+  "summary": "Commits two or more balanced debit and credit legs in minor currency units under a required Idempotency-Key.",
+  "status": "201 Created",
+  "idempotent": true,
+  "fields": [
+    { "name": "idempotency_key", "type": "string (12..64 chars)", "note": "Client-generated key retained for up to 365 days depending on plan." },
+    { "name": "currency", "type": "ISO-4217 code", "note": "Three-letter currency code governing minor-unit validation across all legs." },
+    { "name": "legs[]", "type": "array<Leg>", "note": "At least one debit and one credit leg; sum(debits) must equal sum(credits)." },
+    { "name": "metadata", "type": "Record<string,string>", "note": "Indexed key-value attributes propagated to audit exports and webhooks." }
+  ],
+  "requestJson": "{\n  \"idempotency_key\": \"idem_sub_8841_01\",\n  \"currency\": \"USD\",\n  \"effective_at\": \"2026-12-01T14:22:09Z\",\n  \"legs\": [\n    { \"account\": \"acct_cus_northloom\", \"direction\": \"debit\",  \"amount\": 24000 },\n    { \"account\": \"acct_fee_clearbook\", \"direction\": \"credit\", \"amount\": 60 },\n    { \"account\": \"acct_tax_us_ma\",     \"direction\": \"credit\", \"amount\": 1980 },\n    { \"account\": \"acct_rev_saas_arr\",  \"direction\": \"credit\", \"amount\": 21960 }\n  ],\n  \"metadata\": { \"invoice_id\": \"inv_2026_1104\" }\n}",
+  "responseJson": "{\n  \"id\": \"ent_01JEF8Q9V2M7X4K8\",\n  \"sequence\": 48201,\n  \"status\": \"reconciled\",\n  \"currency\": \"USD\",\n  \"total_debits\": 24000,\n  \"total_credits\": 24000,\n  \"delta\": 0,\n  \"hash\": \"sha256:9b4f1c8e2a0d77...\",\n  \"committed_at\": \"2026-12-01T14:22:09.004Z\"\n}",
+  "ledgerEffect": "Locks involved account rows in canonical ID order, verifies zero-sum invariant (24,000 == 24,000), appends hash-chained entry #48201, and enqueues entry.reconciled."
+}

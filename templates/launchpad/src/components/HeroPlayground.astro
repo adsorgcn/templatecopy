@@ -1,0 +1,596 @@
+---
+/**
+ * Signature Interaction: Playable CLI Terminal + Synchronized SVG Thread & Phase Flamegraph.
+ * 100% data-driven from src/content/commands.json.
+ * Visitors can click command chips OR type `help`, `build`, `check`, `bench`, `plugins`,
+ * `sign`, `version`, `clear` directly into the interactive shell prompt.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+
+const entries = (await getCollection('commands'))
+  .map((c) => c.data)
+  .sort((a, b) => a.position - b.position);
+
+const initial = entries[0];
+const firstPhase = initial.phases[0];
+const payloadJson = JSON.stringify({
+  version: site.latestVersion,
+  binarySize: site.binarySize,
+  commands: entries,
+}).replace(/</g, '\\u003c');
+
+// Compute initial proportional SVG geometry (width 560px inside viewBox 0 0 600 176)
+const trackW = 548;
+const startX = 36;
+let cursorMs = 0;
+const initialBars = initial.phases.map((p, idx) => {
+  const x = startX + (cursorMs / initial.totalMs) * trackW;
+  const w = Math.max(24, (p.ms / initial.totalMs) * trackW - 3);
+  cursorMs += p.ms;
+  return { ...p, idx, x: Number(x.toFixed(1)), w: Number(w.toFixed(1)), y: 34 + idx * 28 };
+});
+---
+
+<div class="chassis-card chassis-rivets overflow-hidden" data-playground>
+  <!-- Top Command Chip Toolbar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-wire bg-chassis px-3.5 py-2.5 sm:px-5">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex gap-1.5" aria-hidden="true">
+        <span class="size-2.5 rounded-full border border-wire-bright bg-cap"></span>
+        <span class="size-2.5 rounded-full border border-wire-bright bg-cap"></span>
+        <span class="size-2.5 rounded-full bg-mint/80"></span>
+      </span>
+      <span class="readout ml-1 text-alloy">ANVIL INTERACTIVE BENCH // TTY0</span>
+    </div>
+
+    <div
+      class="flex max-w-full items-center gap-1.5 overflow-x-auto py-0.5"
+      role="group"
+      aria-label="Preset CLI commands"
+    >
+      {
+        entries.map((cmd, idx) => (
+          <button
+            type="button"
+            data-cmd-chip={cmd.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class="cmd-chip relative shrink-0 rounded border border-wire bg-pane px-2.5 py-1 font-mono text-xs text-alloy transition-colors hover:border-wire-bright hover:text-bone"
+          >
+            {cmd.chip}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Dual Bay: Interactive Terminal (Left) + Live SVG Flamegraph (Right) -->
+  <div class="grid divide-y divide-wire lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+    <!-- LEFT BAY: Playable Terminal -->
+    <div class="flex min-w-0 flex-col justify-between bg-[#0B0F0E] lg:col-span-6">
+      <div class="p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 border-b border-wire/70 pb-2.5 font-mono text-xs">
+          <span class="text-slate">SESSION: ~/site-repo (clean)</span>
+          <span class="text-mint" data-term-exit>EXIT 0 · {initial.totalMs} ms</span>
+        </div>
+
+        <div
+          class="mt-3.5 min-h-[13.5rem] space-y-1.5 overflow-x-auto font-mono text-[0.8125rem] leading-relaxed"
+          data-term-screen
+          aria-label="CLI output log"
+        >
+          <div class="text-bone">
+            <span class="text-mint">$</span> <span data-term-echo>{initial.command}</span>
+          </div>
+          {
+            initial.lines.map((line) => (
+              <div
+                class:list={[
+                  'whitespace-pre',
+                  line.tone === 'muted' && 'text-slate',
+                  line.tone === 'plain' && 'text-bone/90',
+                  line.tone === 'warn' && 'text-flame',
+                  line.tone === 'accent' && 'text-mint',
+                  line.tone === 'ok' && 'mt-2 font-medium text-mint',
+                ]}
+              >
+                {line.text}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Interactive Prompt Form -->
+      <form
+        class="border-t border-wire bg-pane px-3.5 py-2.5 sm:px-5"
+        data-term-form
+        autocomplete="off"
+      >
+        <div class="flex items-center gap-2">
+          <label for="anvil-cli-input" class="font-mono text-sm font-semibold text-mint">
+            $
+          </label>
+          <input
+            id="anvil-cli-input"
+            type="text"
+            name="cmd"
+            data-term-input
+            class="min-w-0 flex-1 bg-transparent py-1 font-mono text-[0.84375rem] text-bone placeholder:text-slate focus:outline-none"
+            placeholder="Type help, build, check, plugins, sign, bench, version, clear…"
+            aria-label="Type a command such as help, build, check, plugins, sign, bench, version or clear"
+          />
+          <button
+            type="submit"
+            class="rounded border border-wire bg-cap px-2.5 py-1 font-mono text-xs font-medium text-bone transition-colors hover:border-mint hover:text-mint"
+          >
+            Run ↵
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- RIGHT BAY: Synchronized SVG Thread & Phase Flamegraph -->
+    <div class="flex min-w-0 flex-col justify-between bg-pane lg:col-span-6">
+      <div class="p-4 sm:p-5">
+        <!-- Telemetry Summary Strip -->
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-wire pb-2.5">
+          <div>
+            <span class="readout text-slate">FLAMEGRAPH // </span>
+            <span class="font-mono text-sm font-semibold text-bone" data-fg-total>
+              {initial.totalMs} ms total
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span class="rounded bg-mint/15 px-2 py-0.5 font-semibold text-mint" data-fg-speedup>
+              {initial.speedup} faster
+            </span>
+            <span class="text-slate" data-fg-baseline>
+              vs {initial.baselineMs.toLocaleString('en-US')} ms {initial.baselineLabel}
+            </span>
+          </div>
+        </div>
+
+        <!-- Proportional SVG Flamegraph -->
+        <div class="mt-3.5 rounded border border-wire bg-chassis p-2.5 sm:p-3">
+          <svg
+            viewBox="0 0 600 156"
+            class="h-auto w-full select-none"
+            role="img"
+            aria-label="Thread and phase build flamegraph"
+            data-fg-svg
+          >
+            <!-- Vertical timeline grid ticks -->
+            <g stroke="#26322D" stroke-width="1" stroke-dasharray="2 4">
+              <line x1="36" y1="22" x2="36" y2="144" />
+              <line x1="173" y1="22" x2="173" y2="144" />
+              <line x1="310" y1="22" x2="310" y2="144" />
+              <line x1="447" y1="22" x2="447" y2="144" />
+              <line x1="584" y1="22" x2="584" y2="144" />
+            </g>
+
+            <!-- Scale labels -->
+            <g fill="#7F9288" font-family="Fira Code Variable, monospace" font-size="10">
+              <text x="36" y="15">0 ms</text>
+              <text x="173" y="15" text-anchor="middle" data-tick-25>{(initial.totalMs * 0.25).toFixed(1)} ms</text>
+              <text x="310" y="15" text-anchor="middle" data-tick-50>{(initial.totalMs * 0.5).toFixed(1)} ms</text>
+              <text x="447" y="15" text-anchor="middle" data-tick-75>{(initial.totalMs * 0.75).toFixed(1)} ms</text>
+              <text x="584" y="15" text-anchor="end" fill="#3CE08D" data-tick-100>{initial.totalMs.toFixed(1)} ms</text>
+            </g>
+
+            <!-- Thread lane labels -->
+            <g fill="#7F9288" font-family="Fira Code Variable, monospace" font-size="9.5">
+              <text x="4" y="49">P1</text>
+              <text x="4" y="77">P2</text>
+              <text x="4" y="105">P3</text>
+              <text x="4" y="133">P4</text>
+            </g>
+
+            <!-- Dynamic Flamegraph Bars Group -->
+            <g data-fg-bars>
+              {
+                initialBars.map((bar, idx) => {
+                  const isFlame = bar.tone === 'flame';
+                  const fill = isFlame ? '#2A1E11' : '#11291D';
+                  const stroke = isFlame ? '#F5A345' : '#3CE08D';
+                  const textFill = isFlame ? '#F5A345' : '#ECF2EE';
+                  return (
+                    <g
+                      data-svg-phase={idx}
+                      class="cursor-pointer"
+                      opacity={idx === 0 ? '1' : '0.88'}
+                    >
+                      <rect
+                        x={bar.x}
+                        y={bar.y}
+                        width={bar.w}
+                        height="22"
+                        rx="2"
+                        fill={fill}
+                        stroke={stroke}
+                        stroke-width={idx === 0 ? '1.8' : '1'}
+                      />
+                      <text
+                        x={Math.min(bar.x + 8, 465)}
+                        y={bar.y + 14.5}
+                        fill={textFill}
+                        font-family="Fira Code Variable, monospace"
+                        font-size="10.5"
+                      >
+                        {bar.label} ({bar.ms}ms)
+                      </text>
+                    </g>
+                  );
+                })
+              }
+            </g>
+          </svg>
+        </div>
+
+        <!-- Keyboard-Focusable & Hoverable Phase Selector Pills -->
+        <div
+          class="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+          data-fg-triggers
+          role="group"
+          aria-label="Inspect individual build phases"
+        >
+          {
+            initial.phases.map((p, idx) => (
+              <button
+                type="button"
+                data-phase-btn={idx}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class="phase-pill rounded border border-wire bg-chassis px-2.5 py-2 text-left font-mono transition-colors hover:border-wire-bright"
+              >
+                <span class="block truncate text-[0.72rem] text-bone">{p.label}</span>
+                <span
+                  class:list={[
+                    'mt-0.5 block text-xs font-semibold',
+                    p.tone === 'flame' ? 'text-flame' : 'text-mint',
+                  ]}
+                >
+                  {p.ms} ms
+                </span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Phase Telemetry Inspector Readout -->
+      <div class="border-t border-wire bg-chassis/85 px-4 py-3 sm:px-5" data-fg-inspector>
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+          <span class="font-semibold text-mint" data-insp-title>
+            [PHASE 1/4] {firstPhase.label} — {firstPhase.ms} ms ({Math.round((firstPhase.ms / initial.totalMs) * 100)}%)
+          </span>
+          <span class="text-alloy" data-insp-meta>
+            {firstPhase.rss} · {firstPhase.threads} {firstPhase.threads === 1 ? 'thread' : 'threads'}
+          </span>
+        </div>
+        <p class="mt-1.5 text-xs leading-relaxed text-alloy" data-insp-detail>
+          {firstPhase.detail}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Polite live summary for screen readers -->
+  <p class="sr-only" role="status" aria-live="polite" data-pg-announcer></p>
+  <script is:inline type="application/json" data-pg-data set:html={payloadJson} />
+</div>
+
+<style>
+  .cmd-chip[aria-pressed='true'] {
+    border-color: var(--color-mint);
+    background: var(--color-cap);
+    color: var(--color-mint);
+  }
+  .cmd-chip[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.45rem;
+    bottom: 0;
+    border-block-end: 2px solid var(--color-mint);
+  }
+  .phase-pill[aria-pressed='true'] {
+    border-color: var(--color-mint);
+    background: var(--color-cap);
+    box-shadow: inset 0 -2px 0 var(--color-mint);
+  }
+</style>
+
+<script>
+  type Line = { tone: 'muted' | 'ok' | 'warn' | 'accent' | 'plain'; text: string };
+  type Phase = {
+    id: string;
+    label: string;
+    ms: number;
+    rss: string;
+    threads: number;
+    tone: 'mint' | 'flame';
+    detail: string;
+  };
+  type Scenario = {
+    id: string;
+    chip: string;
+    command: string;
+    aliases: string[];
+    summary: string;
+    totalMs: number;
+    baselineMs: number;
+    baselineLabel: string;
+    speedup: string;
+    peakRssMb: number;
+    threads: number;
+    exitCode: number;
+    lines: Line[];
+    phases: Phase[];
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-playground]');
+  const dataEl = root?.querySelector<HTMLScriptElement>('[data-pg-data]');
+
+  if (root && dataEl) {
+    const parsed = JSON.parse(dataEl.textContent || '{}') as {
+      version: string;
+      binarySize: string;
+      commands: Scenario[];
+    };
+    const scenarios = parsed.commands || [];
+    let currentScenario = scenarios[0];
+    let currentPhaseIdx = 0;
+
+    const screen = root.querySelector<HTMLElement>('[data-term-screen]')!;
+    const exitBadge = root.querySelector<HTMLElement>('[data-term-exit]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-term-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-term-input]')!;
+    const chips = root.querySelectorAll<HTMLButtonElement>('[data-cmd-chip]');
+
+    const fgTotal = root.querySelector<HTMLElement>('[data-fg-total]')!;
+    const fgSpeedup = root.querySelector<HTMLElement>('[data-fg-speedup]')!;
+    const fgBaseline = root.querySelector<HTMLElement>('[data-fg-baseline]')!;
+    const fgBars = root.querySelector<SVGGElement>('[data-fg-bars]')!;
+    const fgTriggers = root.querySelector<HTMLElement>('[data-fg-triggers]')!;
+    const tick25 = root.querySelector<SVGTextElement>('[data-tick-25]')!;
+    const tick50 = root.querySelector<SVGTextElement>('[data-tick-50]')!;
+    const tick75 = root.querySelector<SVGTextElement>('[data-tick-75]')!;
+    const tick100 = root.querySelector<SVGTextElement>('[data-tick-100]')!;
+
+    const inspTitle = root.querySelector<HTMLElement>('[data-insp-title]')!;
+    const inspMeta = root.querySelector<HTMLElement>('[data-insp-meta]')!;
+    const inspDetail = root.querySelector<HTMLElement>('[data-insp-detail]')!;
+    const announcer = root.querySelector<HTMLElement>('[data-pg-announcer]')!;
+
+    const toneClass: Record<Line['tone'], string> = {
+      muted: 'whitespace-pre text-slate',
+      plain: 'whitespace-pre text-bone/90',
+      warn: 'whitespace-pre text-flame',
+      accent: 'whitespace-pre text-mint',
+      ok: 'whitespace-pre mt-2 font-medium text-mint',
+    };
+
+    function renderTerminalLines(cmdText: string, lines: Line[], exitText: string) {
+      screen.replaceChildren();
+      const head = document.createElement('div');
+      head.className = 'text-bone';
+      const prompt = document.createElement('span');
+      prompt.className = 'text-mint';
+      prompt.textContent = '$ ';
+      const cmdSpan = document.createElement('span');
+      cmdSpan.textContent = cmdText;
+      head.append(prompt, cmdSpan);
+      screen.append(head);
+
+      for (const l of lines) {
+        const row = document.createElement('div');
+        row.className = toneClass[l.tone] || toneClass.plain;
+        row.textContent = l.text;
+        screen.append(row);
+      }
+      exitBadge.textContent = exitText;
+    }
+
+    function selectPhase(idx: number) {
+      if (!currentScenario) return;
+      const phases = currentScenario.phases;
+      currentPhaseIdx = Math.max(0, Math.min(idx, phases.length - 1));
+      const p = phases[currentPhaseIdx];
+      const pct = Math.round((p.ms / currentScenario.totalMs) * 100);
+
+      inspTitle.textContent = `[PHASE ${currentPhaseIdx + 1}/${phases.length}] ${p.label} — ${p.ms} ms (${pct}%)`;
+      inspMeta.textContent = `${p.rss} · ${p.threads} ${p.threads === 1 ? 'thread' : 'threads'}`;
+      inspDetail.textContent = p.detail;
+
+      fgTriggers.querySelectorAll<HTMLButtonElement>('[data-phase-btn]').forEach((btn, i) => {
+        btn.setAttribute('aria-pressed', String(i === currentPhaseIdx));
+      });
+
+      fgBars.querySelectorAll<SVGGElement>('[data-svg-phase]').forEach((g, i) => {
+        const active = i === currentPhaseIdx;
+        g.setAttribute('opacity', active ? '1' : '0.78');
+        const rect = g.querySelector('rect');
+        if (rect) rect.setAttribute('stroke-width', active ? '2' : '1');
+      });
+    }
+
+    function renderFlamegraph(sc: Scenario) {
+      fgTotal.textContent = `${sc.totalMs} ms total`;
+      fgSpeedup.textContent = `${sc.speedup} faster`;
+      fgBaseline.textContent = `vs ${sc.baselineMs.toLocaleString('en-US')} ms ${sc.baselineLabel}`;
+
+      tick25.textContent = `${(sc.totalMs * 0.25).toFixed(1)} ms`;
+      tick50.textContent = `${(sc.totalMs * 0.5).toFixed(1)} ms`;
+      tick75.textContent = `${(sc.totalMs * 0.75).toFixed(1)} ms`;
+      tick100.textContent = `${sc.totalMs.toFixed(1)} ms`;
+
+      const ns = 'http://www.w3.org/2000/svg';
+      fgBars.replaceChildren();
+      fgTriggers.replaceChildren();
+
+      const trackW = 548;
+      const startX = 36;
+      let acc = 0;
+
+      sc.phases.forEach((p, idx) => {
+        const x = startX + (acc / sc.totalMs) * trackW;
+        const w = Math.max(24, (p.ms / sc.totalMs) * trackW - 3);
+        acc += p.ms;
+        const y = 34 + idx * 28;
+        const isFlame = p.tone === 'flame';
+
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('data-svg-phase', String(idx));
+        g.setAttribute('class', 'cursor-pointer');
+        g.addEventListener('pointerenter', () => selectPhase(idx));
+        g.addEventListener('click', () => selectPhase(idx));
+
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', x.toFixed(1));
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('width', w.toFixed(1));
+        rect.setAttribute('height', '22');
+        rect.setAttribute('rx', '2');
+        rect.setAttribute('fill', isFlame ? '#2A1E11' : '#11291D');
+        rect.setAttribute('stroke', isFlame ? '#F5A345' : '#3CE08D');
+        rect.setAttribute('stroke-width', idx === 0 ? '2' : '1');
+
+        const label = document.createElementNS(ns, 'text');
+        label.setAttribute('x', String(Math.min(Number(x.toFixed(1)) + 8, 462)));
+        label.setAttribute('y', String(y + 14.5));
+        label.setAttribute('fill', isFlame ? '#F5A345' : '#ECF2EE');
+        label.setAttribute('font-family', 'Fira Code Variable, monospace');
+        label.setAttribute('font-size', '10.5');
+        label.textContent = `${p.label} (${p.ms}ms)`;
+
+        g.append(rect, label);
+        fgBars.append(g);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.phaseBtn = String(idx);
+        btn.setAttribute('aria-pressed', String(idx === 0));
+        btn.className =
+          'phase-pill rounded border border-wire bg-chassis px-2.5 py-2 text-left font-mono transition-colors hover:border-wire-bright';
+
+        const s1 = document.createElement('span');
+        s1.className = 'block truncate text-[0.72rem] text-bone';
+        s1.textContent = p.label;
+
+        const s2 = document.createElement('span');
+        s2.className = `mt-0.5 block text-xs font-semibold ${isFlame ? 'text-flame' : 'text-mint'}`;
+        s2.textContent = `${p.ms} ms`;
+
+        btn.append(s1, s2);
+        btn.addEventListener('pointerenter', () => selectPhase(idx));
+        btn.addEventListener('focus', () => selectPhase(idx));
+        btn.addEventListener('click', () => selectPhase(idx));
+        fgTriggers.append(btn);
+      });
+
+      selectPhase(0);
+    }
+
+    function runScenario(sc: Scenario) {
+      currentScenario = sc;
+      chips.forEach((chip) => {
+        chip.setAttribute('aria-pressed', String(chip.dataset.cmdChip === sc.id));
+      });
+      renderTerminalLines(sc.command, sc.lines, `EXIT ${sc.exitCode} · ${sc.totalMs} ms`);
+      renderFlamegraph(sc);
+      announcer.textContent = `Ran ${sc.command}: finished in ${sc.totalMs} milliseconds, ${sc.speedup} faster than ${sc.baselineLabel}.`;
+    }
+
+    // Bind initial SSR SVG bars & phase pills
+    fgBars.querySelectorAll<SVGGElement>('[data-svg-phase]').forEach((g, idx) => {
+      g.addEventListener('pointerenter', () => selectPhase(idx));
+      g.addEventListener('click', () => selectPhase(idx));
+    });
+    fgTriggers.querySelectorAll<HTMLButtonElement>('[data-phase-btn]').forEach((btn, idx) => {
+      btn.addEventListener('pointerenter', () => selectPhase(idx));
+      btn.addEventListener('focus', () => selectPhase(idx));
+      btn.addEventListener('click', () => selectPhase(idx));
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const found = scenarios.find((s) => s.id === chip.dataset.cmdChip);
+        if (found) runScenario(found);
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = input.value.trim();
+      if (!raw) return;
+      const norm = raw.toLowerCase().replace(/^\$\s*/, '').replace(/\s+/g, ' ');
+      input.value = '';
+
+      if (norm === 'help' || norm === 'anvil help' || norm === 'anvil --help') {
+        renderTerminalLines(
+          raw,
+          [
+            { tone: 'muted', text: `anvil ${parsed.version} — playable commands in this terminal:` },
+            { tone: 'accent', text: '  build     pack & minify 312 routes + seal Ed25519 manifest' },
+            { tone: 'accent', text: '  check     zero-allocation link, trailing-slash & #id audit' },
+            { tone: 'accent', text: '  plugins   inspect WASI plugin sandboxes & capability grants' },
+            { tone: 'accent', text: '  sign      produce deterministic zstd release archive' },
+            { tone: 'accent', text: '  bench     run 50-iteration cold benchmark vs legacy tools' },
+            { tone: 'plain', text: '  version   print binary target & ABI metadata · clear  reset log' },
+          ],
+          'EXIT 0 · 0.2 ms',
+        );
+        announcer.textContent = 'Displayed Anvil CLI help commands.';
+        return;
+      }
+
+      if (norm === 'version' || norm === '--version' || norm === 'anvil --version' || norm === 'anvil -v') {
+        renderTerminalLines(
+          raw,
+          [
+            {
+              tone: 'accent',
+              text: `anvil ${parsed.version} (static-musl x86_64 · ${parsed.binarySize} · WASI Plugin ABI v2)`,
+            },
+            { tone: 'muted', text: 'commit 9c4e1a2b · zero runtime dependencies · telemetry=none' },
+          ],
+          'EXIT 0 · 0.1 ms',
+        );
+        announcer.textContent = `Anvil version ${parsed.version}, static binary.`;
+        return;
+      }
+
+      if (norm === 'clear' || norm === 'reset') {
+        renderTerminalLines(
+          'clear',
+          [{ tone: 'muted', text: 'terminal buffer cleared — click a chip or type `help`.' }],
+          'READY',
+        );
+        announcer.textContent = 'Terminal output cleared.';
+        return;
+      }
+
+      const matched = scenarios.find(
+        (s) =>
+          s.id === norm ||
+          s.command.toLowerCase() === norm ||
+          s.aliases.some((a) => a.toLowerCase() === norm) ||
+          norm.startsWith(`anvil ${s.id}`) ||
+          norm.startsWith(s.id + ' '),
+      );
+
+      if (matched) {
+        runScenario(matched);
+      } else {
+        renderTerminalLines(
+          raw,
+          [
+            { tone: 'warn', text: `anvil: unknown subcommand '${raw}'` },
+            { tone: 'plain', text: "Try 'help', 'build', 'check', 'plugins', 'sign', 'bench' or 'version'." },
+          ],
+          'EXIT 2',
+        );
+        announcer.textContent = `Unknown command ${raw}. Type help for available commands.`;
+      }
+    });
+  }
+</script>

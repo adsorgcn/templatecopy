@@ -1,0 +1,23 @@
+{
+  "order": 2,
+  "chipLabel": "Marketplace Split · €1,250.00",
+  "eventType": "marketplace.split",
+  "description": "Multi-party B2B order split across EU VAT reserve, platform commission and vendor escrow.",
+  "currency": "EUR",
+  "symbol": "€",
+  "amountCents": 125000,
+  "taxRateBps": 1900,
+  "taxJurisdiction": "EU-DE VAT 19.0%",
+  "isReversal": false,
+  "idempotencyPrefix": "idem_spl_4109",
+  "accounts": {
+    "receivable": "acct_buyer_vespera",
+    "receivableName": "Customer Receivable",
+    "fee": "acct_fee_clearbook",
+    "feeName": "Platform Fee",
+    "tax": "acct_tax_eu_vat",
+    "taxName": "Jurisdiction Tax Reserve",
+    "payout": "acct_vnd_halcyon_eu",
+    "payoutName": "Merchant Net Payout"
+  }
+}

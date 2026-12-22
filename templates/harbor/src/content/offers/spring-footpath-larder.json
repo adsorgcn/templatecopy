@@ -1,0 +1,18 @@
+{
+  "title": "Spring Footpath & Larder Stay",
+  "season": "spring",
+  "nights": 3,
+  "room": "keepers-loft",
+  "packagePrice": 690,
+  "regularPrice": 750,
+  "validWindow": "01 Apr – 31 May",
+  "tag": "Sea-bird migration",
+  "summary": "Three bright spring nights in Keepers Loft during eider and puffin return, paired with packed headland lunches and annotated coastal walking charts.",
+  "includes": [
+    "3 nights in Keepers Loft occupying the entire upper watch-house gable",
+    "Packed walker's rucksack lunch on two days (sourdough, smoked trout, orchard apples)",
+    "One three-course coastal supper sitting for two",
+    "Private morning sauna slot after dawn tide walks"
+  ],
+  "order": 3
+}

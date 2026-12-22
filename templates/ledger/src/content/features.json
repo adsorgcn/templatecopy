@@ -1,0 +1,55 @@
+[
+  {
+    "title": "Immutable multi-leg journal entries",
+    "body": "Every charge, split, tax hold and fee rebate posts as a single balanced journal group. If debits and credits differ by even one minor unit, the transaction rejects before touching storage.",
+    "engraving": "journal-split",
+    "size": "wide",
+    "specimen": [
+      { "side": "DR", "account": "acct_cus_receivable", "amount": "$1,400.00" },
+      { "side": "CR", "account": "acct_tax_reserve_ny", "amount": "$124.25" },
+      { "side": "CR", "account": "acct_merchant_clear", "amount": "$1,275.75" },
+      { "side": "EQ", "account": "delta_check", "amount": "0.00 Δ" }
+    ]
+  },
+  {
+    "title": "72-hour cryptographic idempotency",
+    "body": "Network retries and duplicate client clicks replay the exact committed ledger response. Payload mismatches on an existing key fail loudly with HTTP 409 instead of silently mutating balances.",
+    "engraving": "webhook-seal",
+    "size": "normal",
+    "specimen": [
+      { "side": "EQ", "account": "key: idem_9921_a", "amount": "201 Created" },
+      { "side": "EQ", "account": "retry +140ms", "amount": "Replayed" }
+    ]
+  },
+  {
+    "title": "Programmable escrow & delayed release",
+    "body": "Hold funds in segregated pending balances until customs clearance, milestone sign-off or return windows expire, then release partial or full tranches with one API call.",
+    "engraving": "escrow-vault",
+    "size": "normal",
+    "specimen": [
+      { "side": "DR", "account": "acct_escrow_pending", "amount": "€4,800.00" },
+      { "side": "CR", "account": "acct_seller_available", "amount": "€4,800.00" }
+    ]
+  },
+  {
+    "title": "Deterministic multi-currency & FX locks",
+    "body": "Quote and lock FX rates for up to fifteen minutes while checkout completes. Remainder half-cents route explicitly to a dedicated FX rounding account using banker's half-even rules.",
+    "engraving": "fx-bridge",
+    "size": "normal",
+    "specimen": [
+      { "side": "DR", "account": "acct_fx_eur_pool", "amount": "€1,000.00" },
+      { "side": "CR", "account": "acct_fx_usd_out", "amount": "$1,084.20" }
+    ]
+  },
+  {
+    "title": "Commit-ordered reconciliation webhooks",
+    "body": "Webhooks carry monotonic sequence numbers per account and only dispatch after the ledger transaction seals. Out-of-order network delivery never corrupts downstream ERP state.",
+    "engraving": "audit-tree",
+    "size": "wide",
+    "specimen": [
+      { "side": "EQ", "account": "seq #004819 · entry.posted", "amount": "HMAC-SHA256" },
+      { "side": "EQ", "account": "seq #004820 · entry.reconciled", "amount": "Verified" },
+      { "side": "CR", "account": "acct_treasury_sweep", "amount": "Settled T+0" }
+    ]
+  }
+]

@@ -1,0 +1,163 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { DISCIPLINE_LIST } from '../lib/util';
+import { breadcrumbSchema, organizationSchema, webPageSchema } from '../lib/schema';
+
+const rules = [
+  {
+    code: 'RULE-01',
+    title: 'Real base salary bands (≤ 25% spread)',
+    body: 'Every role must publish an approved annual base cash range before going live. Compliance ranges spanning $100k+ are returned to the employer for narrowing.',
+  },
+  {
+    code: 'RULE-02',
+    title: 'Stated UTC span & daily synchronous hours',
+    body: 'Remote does not mean guessing whether you are expected online at midnight. Listings state accepted UTC offsets and exact team core hours so our Horizon Instrument can plot real workday overlap.',
+  },
+  {
+    code: 'RULE-03',
+    title: 'Paid work samples, zero free consulting',
+    body: 'Whenever an employer includes an asynchronous take-home step, it must be capped at 3.5 hours on a sanitized historical problem and compensate candidates unconditionally.',
+  },
+  {
+    code: 'RULE-04',
+    title: 'No-ghosting written feedback pledge',
+    body: 'Every candidate who completes a live screen or work sample receives a written decision within the employer’s published turnaround window. Repeat violators lose board access.',
+  },
+];
+
+const editorialDesk = [
+  {
+    name: 'Maren Lindholm',
+    role: 'Managing Editor · UTC+1',
+    bio: 'Reviews compensation bands, internal equity disclosures, and employer turnaround compliance.',
+  },
+  {
+    name: 'Tomasz Kowalczyk',
+    role: 'Distributed Work Editor · UTC+1',
+    bio: 'Audits remote timezone spans, async engineering rituals, and technical role accuracy.',
+  },
+  {
+    name: 'Nadia Osei-Mensah',
+    role: 'Research & Benchmarks Lead · UTC-5',
+    bio: 'Maintains the quarterly P25–P90 Remote Pay-Band Index across Engineering, Design, Product, and Data.',
+  },
+];
+---
+
+<Base
+  title={`About ${site.name} — Editorial Verification Standards`}
+  description={`How ${site.name} verifies base salary spreads, UTC synchronous working-hour overlap, and no-ghosting hiring pipelines.`}
+  schema={[
+    webPageSchema('AboutPage', `About ${site.name}`, '/about/'),
+    organizationSchema(),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'About', href: '/about/' },
+    ]),
+  ]}
+>
+  <PageHead
+    kicker={`Editorial Charter · Founded ${site.company.founded}`}
+    title="Why we built a calm departure board."
+    lead={`${site.name} exists because senior builders should not have to sit through two recruiter screens just to learn a role pays $40,000 below their floor or expects 17:00–01:00 evening overlap.`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+  >
+    <a href="/jobs/" class="btn-amber text-sm">Inspect live roles →</a>
+  </PageHead>
+
+  <section class="border-b border-line section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="telemetry text-amber">01 · Four Verification Gates</p>
+        <h2 class="mt-3 text-display-s text-chalk">
+          What every listing must pass before publication.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-mist">
+          Paid berths fund our editorial desk rather than candidate data brokering. Purchasing a Standard or Pinned listing never buys an exemption from our verification rules.
+        </p>
+      </div>
+
+      <div class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8">
+        {
+          rules.map((r) => (
+            <article class="bg-tarmac p-7">
+              <p class="mono-num text-xs text-amber">{r.code}</p>
+              <h3 class="mt-2.5 text-lg font-semibold text-chalk">{r.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-mist">{r.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-line section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="telemetry text-amber">02 · Editorial Desk</p>
+        <h2 class="mt-3 text-display-s text-chalk">
+          Reviewed by humans across two continents.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-mist">
+          Operated independently by {site.company.legalName} ({site.company.address}).
+        </p>
+      </div>
+
+      <div class="divide-y divide-line border-y border-line lg:col-span-8">
+        {
+          editorialDesk.map((person) => (
+            <div class="py-5 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+              <div class="sm:w-64 sm:shrink-0">
+                <h3 class="text-base font-semibold text-chalk">{person.name}</h3>
+                <p class="mono-num mt-0.5 text-xs text-amber">{person.role}</p>
+              </div>
+              <p class="mt-2 text-sm text-mist sm:mt-0">{person.bio}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-7">
+        <p class="telemetry text-amber">03 · Covered Disciplines</p>
+        <h2 class="mt-3 text-display-s text-chalk">
+          Four core crafts, zero noise.
+        </h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          {
+            DISCIPLINE_LIST.map((d) => (
+              <a
+                href={`/jobs/?field=${d.id}`}
+                class="border border-line bg-bay p-4 transition-colors hover:border-track"
+              >
+                <div class="flex items-center gap-2.5">
+                  <span class="disc-sq" data-disc={d.id} aria-hidden="true" />
+                  <span class="font-semibold text-chalk">{d.label}</span>
+                  <span class="mono-num ml-auto text-xs text-slate">{d.code}</span>
+                </div>
+                <p class="mt-2 text-xs text-mist">{d.summary}</p>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="border border-line bg-bay p-7 sm:p-8 lg:col-span-5">
+        <p class="telemetry text-amber">How {site.name} earns revenue</p>
+        <p class="mt-3 text-sm leading-relaxed text-mist">
+          We charge employers a flat listing fee ({site.payments.symbol}{site.payments.tiers[0].price} standard, {site.payments.symbol}{site.payments.tiers[1].price} pinned) and clearly label any sponsored partner slot. Candidate access, RSS feeds, and salary benchmarks remain free without registration walls.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/post-a-job/" class="btn-amber text-sm">Employer pricing →</a>
+          <a href="/contact/" class="btn-ghost text-sm">Contact desk</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,1396 @@
+---
+/**
+ * Signature Interaction Workbench:
+ * 1. Live 4-Weight Composite Score Re-Ranker (native accessible sliders + 5 workload presets)
+ * 2. Interactive SVG Cost-vs-Latency Pareto Frontier Chart with ±95% confidence whiskers
+ * 3. Live DOM-reordered 10-Contender Leaderboard Table (320px safe scrollable region)
+ * 4. Interactive 2–3 Contender Head-to-Head Diff Panel + URL state sync + CSV/JSON export
+ */
+import type { CollectionEntry } from 'astro:content';
+import { categories, licenses } from '../content.config';
+import {
+  DEFAULT_WEIGHTS,
+  WORKLOAD_PRESETS,
+  computeCompositeScore,
+  computeParetoFrontier,
+} from '../lib/scoring';
+import { linkAttrs, resolveContenderOutbound } from '../lib/util';
+
+interface Props {
+  contenders: CollectionEntry<'contenders'>[];
+  mode?: 'hero' | 'full';
+}
+
+const { contenders, mode = 'hero' } = Astro.props;
+
+// Prepare clean serializable contender telemetry records
+const items = contenders.map((entry) => {
+  const out = resolveContenderOutbound(entry.data);
+  const initialScore = computeCompositeScore(
+    {
+      slug: entry.id,
+      speedScore: entry.data.speedScore,
+      costScore: entry.data.costScore,
+      reliabilityScore: entry.data.reliabilityScore,
+      opennessScore: entry.data.opennessScore,
+      costPerMillion: entry.data.costPerMillion,
+      p99Ms: entry.data.p99Ms,
+    },
+    DEFAULT_WEIGHTS,
+  );
+  return {
+    slug: entry.id,
+    name: entry.data.name,
+    tagline: entry.data.tagline,
+    category: entry.data.category,
+    license: entry.data.license,
+    awardBadge: entry.data.awardBadge ?? '',
+    versionTested: entry.data.versionTested,
+    runHash: entry.data.runHash,
+    speedScore: entry.data.speedScore,
+    costScore: entry.data.costScore,
+    reliabilityScore: entry.data.reliabilityScore,
+    opennessScore: entry.data.opennessScore,
+    p50Ms: entry.data.p50Ms,
+    p50CiMs: entry.data.p50CiMs,
+    p99Ms: entry.data.p99Ms,
+    p99CiMs: entry.data.p99CiMs,
+    coldStartMs: entry.data.coldStartMs,
+    throughputOps: entry.data.throughputOps,
+    costPerMillion: entry.data.costPerMillion,
+    idleFloorMonthly: entry.data.idleFloorMonthly,
+    egressPerGb: entry.data.egressPerGb,
+    uptimePct: entry.data.uptimePct,
+    durabilityRpo: entry.data.durabilityRpo,
+    selfHostable: entry.data.selfHostable,
+    outboundHref: out.href,
+    sponsored: out.sponsored,
+    initialScore,
+  };
+});
+
+// Initial server-side ranking under Balanced Harness weights (35 / 30 / 20 / 15)
+const ranked = [...items].sort(
+  (a, b) => b.initialScore - a.initialScore || a.p99Ms - b.p99Ms,
+);
+
+const initialFrontier = computeParetoFrontier(ranked);
+const paretoSlugs = new Set(initialFrontier.map((f) => f.slug));
+
+// SVG Chart coordinate mapping: X = Cost ($0..$1.65), Y = p99 Latency (0ms at bottom..22ms at top)
+const plot = { left: 58, right: 594, top: 28, bottom: 286, maxCost: 1.65, maxP99: 21.5 };
+const toX = (cost: number) =>
+  Math.round((plot.left + (Math.min(cost, plot.maxCost) / plot.maxCost) * (plot.right - plot.left)) * 10) / 10;
+const toY = (p99: number) =>
+  Math.round((plot.bottom - (Math.min(p99, plot.maxP99) / plot.maxP99) * (plot.bottom - plot.top)) * 10) / 10;
+
+const frontierPoints = initialFrontier.map((c) => `${toX(c.costPerMillion)},${toY(c.p99Ms)}`).join(' ');
+const frontierArea =
+  initialFrontier.length > 0
+    ? `${toX(initialFrontier[0].costPerMillion)},${plot.bottom} ${frontierPoints} ${toX(initialFrontier[initialFrontier.length - 1].costPerMillion)},${plot.bottom}`
+    : '';
+
+// Max p99 across all contenders for inline SVG range bar scaling
+const maxBarMs = 20;
+const barPct = (ms: number) => Math.min(96, Math.max(3, (ms / maxBarMs) * 100)).toFixed(1);
+---
+
+<section
+  class="workbench space-y-5"
+  data-workbench
+  data-mode={mode}
+  data-contenders={JSON.stringify(ranked)}
+>
+  <!-- Visually hidden live region announcing reorder/filter results once per user action -->
+  <p class="visually-hidden" role="status" aria-live="polite" data-live-status></p>
+
+  {
+    mode === 'full' && (
+      <div class="sheet p-4 sm:p-5">
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div class="space-y-3">
+            <div>
+              <span class="stamp mr-2 text-slate">Category:</span>
+              <div class="mt-1.5 inline-flex flex-wrap gap-1.5" role="group" aria-label="Filter by platform category">
+                <button type="button" class="btn-chip" aria-pressed="true" data-filter-cat="all">
+                  All ({ranked.length})
+                </button>
+                {categories.map((cat) => (
+                  <button type="button" class="btn-chip" aria-pressed="false" data-filter-cat={cat}>
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span class="stamp mr-2 text-slate">License:</span>
+              <div class="mt-1.5 inline-flex flex-wrap gap-1.5" role="group" aria-label="Filter by license tier">
+                <button type="button" class="btn-chip" aria-pressed="true" data-filter-lic="all">
+                  All Licenses
+                </button>
+                {licenses.map((lic) => (
+                  <button type="button" class="btn-chip" aria-pressed="false" data-filter-lic={lic}>
+                    {lic}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 border-t border-grid pt-3 lg:border-t-0 lg:pt-0">
+            <button type="button" class="btn btn-outline py-1.5 text-xs" data-action="share-url">
+              <span class="telemetry">Copy View URL</span>
+            </button>
+            <button type="button" class="btn btn-outline py-1.5 text-xs" data-action="copy-csv">
+              <span class="telemetry">Copy CSV</span>
+            </button>
+            <button type="button" class="btn btn-outline py-1.5 text-xs" data-action="download-csv">
+              <span class="telemetry">Download .CSV</span>
+            </button>
+            <button type="button" class="btn btn-carbon py-1.5 text-xs" data-action="copy-json">
+              <span class="telemetry">Copy JSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  <!-- Top Instrument Console: 4-Weight Sliders (Left) + SVG Cost-vs-Latency Pareto Frontier (Right) -->
+  <div class="grid gap-5 lg:grid-cols-12">
+    <!-- Left 5 Cols: Priority Weight Calibration Console -->
+    <div class="sheet flex flex-col justify-between p-4 sm:p-5 lg:col-span-5">
+      <div>
+        <div class="flex items-center justify-between gap-2 border-b border-grid pb-3">
+          <div>
+            <p class="stamp text-frontier">Composite Weight Calibrator</p>
+            <h2 class="mt-0.5 text-lg font-bold text-carbon">Re-weight the harness live</h2>
+          </div>
+          <button
+            type="button"
+            class="telemetry rounded border border-grid bg-tray px-2 py-1 text-[0.7rem] font-medium text-slate hover:border-rule-strong hover:text-carbon"
+            data-action="reset-weights"
+          >
+            Reset 35/30/20/15
+          </button>
+        </div>
+
+        <!-- Quick Workload Presets -->
+        <div class="mt-3.5">
+          <p class="stamp mb-2 text-[0.68rem] text-slate">Workload Presets</p>
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Workload weight presets">
+            {
+              WORKLOAD_PRESETS.map((preset, idx) => (
+                <button
+                  type="button"
+                  class="btn-chip text-[0.72rem]"
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  data-preset={preset.id}
+                  data-w-speed={preset.weights.speed}
+                  data-w-cost={preset.weights.cost}
+                  data-w-reliability={preset.weights.reliability}
+                  data-w-openness={preset.weights.openness}
+                  title={preset.note}
+                >
+                  {preset.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- 4 Native Accessible Range Sliders -->
+        <div class="mt-4 space-y-3.5">
+          <div>
+            <div class="flex items-center justify-between text-xs">
+              <label for={`w-speed-${mode}`} class="font-semibold text-carbon">
+                Speed &amp; p99 Latency
+              </label>
+              <span class="telemetry font-semibold text-frontier" data-out="speed">35 (35%)</span>
+            </div>
+            <input
+              id={`w-speed-${mode}`}
+              type="range"
+              class="metro-slider"
+              min="0"
+              max="100"
+              step="5"
+              value="35"
+              aria-valuetext="Weight 35 out of 100 (35%)"
+              data-weight="speed"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs">
+              <label for={`w-cost-${mode}`} class="font-semibold text-carbon">
+                Cost Efficiency ($/1M &amp; Egress)
+              </label>
+              <span class="telemetry font-semibold text-frontier" data-out="cost">30 (30%)</span>
+            </div>
+            <input
+              id={`w-cost-${mode}`}
+              type="range"
+              class="metro-slider"
+              min="0"
+              max="100"
+              step="5"
+              value="30"
+              aria-valuetext="Weight 30 out of 100 (30%)"
+              data-weight="cost"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs">
+              <label for={`w-reliability-${mode}`} class="font-semibold text-carbon">
+                Reliability, RPO &amp; Uptime
+              </label>
+              <span class="telemetry font-semibold text-frontier" data-out="reliability">20 (20%)</span>
+            </div>
+            <input
+              id={`w-reliability-${mode}`}
+              type="range"
+              class="metro-slider"
+              min="0"
+              max="100"
+              step="5"
+              value="20"
+              aria-valuetext="Weight 20 out of 100 (20%)"
+              data-weight="reliability"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs">
+              <label for={`w-openness-${mode}`} class="font-semibold text-carbon">
+                Portability &amp; License Openness
+              </label>
+              <span class="telemetry font-semibold text-frontier" data-out="openness">15 (15%)</span>
+            </div>
+            <input
+              id={`w-openness-${mode}`}
+              type="range"
+              class="metro-slider"
+              min="0"
+              max="100"
+              step="5"
+              value="15"
+              aria-valuetext="Weight 15 out of 100 (15%)"
+              data-weight="openness"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Weighted Leader Summary Box -->
+      <div class="tray mt-4 flex items-center justify-between gap-3 p-3">
+        <div>
+          <p class="stamp text-[0.68rem] text-slate">Active #1 Weighted Leader</p>
+          <p class="mt-0.5 text-sm font-bold text-carbon" data-leader-readout>
+            {ranked[0].name} · <span class="telemetry text-frontier">{ranked[0].initialScore.toFixed(1)}</span> / 100
+          </p>
+        </div>
+        {
+          mode === 'hero' ? (
+            <a
+              href="/leaderboard/"
+              class="telemetry text-xs font-semibold text-probe underline underline-offset-2 hover:text-frontier"
+              data-full-matrix-link
+            >
+              Filter &amp; CSV ↗
+            </a>
+          ) : (
+            <span class="badge badge-frontier" data-visible-count>
+              {ranked.length} Active
+            </span>
+          )
+        }
+      </div>
+    </div>
+
+    <!-- Right 7 Cols: Interactive SVG Cost-vs-Latency Pareto Frontier -->
+    <div class="sheet flex flex-col justify-between p-4 sm:p-5 lg:col-span-7">
+      <div class="flex flex-wrap items-start justify-between gap-2 border-b border-grid pb-3">
+        <div>
+          <p class="stamp text-probe">Cost-vs-Latency Telemetry Map</p>
+          <h2 class="mt-0.5 text-lg font-bold text-carbon">
+            Non-Dominated Pareto Frontier (<span class="telemetry text-frontier" data-pareto-count>{initialFrontier.length}</span> optimal)
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block h-2.5 w-2.5 rounded-full bg-frontier"></span>
+            <span class="telemetry text-[0.7rem]">Pareto Optimal</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block h-2.5 w-2.5 rounded-full bg-slate/65"></span>
+            <span class="telemetry text-[0.7rem]">Dominated on Cost/p99</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <svg
+          viewBox="0 0 620 332"
+          class="h-auto w-full select-none"
+          role="img"
+          aria-label="Scatter plot of normalized cost per million operations versus p99 tail latency in milliseconds, highlighting the non-dominated Pareto frontier curve in emerald."
+          data-pareto-svg
+        >
+          <!-- Subtle Calibration Grid Lines -->
+          {
+            [0, 0.4, 0.8, 1.2, 1.6].map((cVal) => {
+              const x = toX(cVal);
+              return (
+                <g>
+                  <line x1={x} y1={plot.top} x2={x} y2={plot.bottom} stroke="#CBD2DC" stroke-dasharray="3 3" />
+                  <text
+                    x={x}
+                    y={plot.bottom + 18}
+                    text-anchor="middle"
+                    fill="#4A5464"
+                    font-family="Fira Code Variable, monospace"
+                    font-size="10.5"
+                  >
+                    ${cVal.toFixed(2)}
+                  </text>
+                </g>
+              );
+            })
+          }
+          {
+            [0, 5, 10, 15, 20].map((msVal) => {
+              const y = toY(msVal);
+              return (
+                <g>
+                  <line x1={plot.left} y1={y} x2={plot.right} y2={y} stroke="#CBD2DC" stroke-dasharray="3 3" />
+                  <text
+                    x={plot.left - 8}
+                    y={y + 3.5}
+                    text-anchor="end"
+                    fill="#4A5464"
+                    font-family="Fira Code Variable, monospace"
+                    font-size="10.5"
+                  >
+                    {msVal}ms
+                  </text>
+                </g>
+              );
+            })
+          }
+
+          <!-- Axes -->
+          <line x1={plot.left} y1={plot.top} x2={plot.left} y2={plot.bottom} stroke="#10151D" stroke-width="1.5" />
+          <line x1={plot.left} y1={plot.bottom} x2={plot.right} y2={plot.bottom} stroke="#10151D" stroke-width="1.5" />
+
+          <!-- Optimal Bottom-Left Origin Hint -->
+          <text
+            x={plot.left + 10}
+            y={plot.bottom - 10}
+            fill="#06684A"
+            font-family="Fira Code Variable, monospace"
+            font-size="10"
+            font-weight="600"
+          >
+            ↙ OPTIMAL ORIGIN (LOWER $/1M + FASTER p99)
+          </text>
+
+          <!-- Axis Captions -->
+          <text
+            x={(plot.left + plot.right) / 2}
+            y="324"
+            text-anchor="middle"
+            fill="#10151D"
+            font-family="Fira Code Variable, monospace"
+            font-size="10.5"
+            font-weight="600"
+          >
+            NORMALIZED COST ($ / 1M OPS AT 4 KB) →
+          </text>
+          <text
+            x="14"
+            y={(plot.top + plot.bottom) / 2}
+            text-anchor="middle"
+            transform={`rotate(-90 14 ${(plot.top + plot.bottom) / 2})`}
+            fill="#10151D"
+            font-family="Fira Code Variable, monospace"
+            font-size="10.5"
+            font-weight="600"
+          >
+            ← FASTER · TAIL LATENCY p99 (MS)
+          </text>
+
+          <!-- Shaded Pareto Area & Curve -->
+          <polygon
+            points={frontierArea}
+            fill="#06684A"
+            fill-opacity="0.08"
+            data-pareto-area
+          />
+          <polyline
+            points={frontierPoints}
+            fill="none"
+            stroke="#06684A"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            data-pareto-line
+          />
+
+          <!-- Contender Nodes with ±95% CI Vertical Whiskers -->
+          {
+            ranked.map((c, idx) => {
+              const cx = toX(c.costPerMillion);
+              const cy = toY(c.p99Ms);
+              const yHigh = toY(c.p99Ms + c.p99CiMs);
+              const yLow = toY(Math.max(0, c.p99Ms - c.p99CiMs));
+              const isPareto = paretoSlugs.has(c.slug);
+              const isLeader = idx === 0;
+              // Offset label slightly to prevent overlap and keep right-edge nodes inside SVG bounds
+              const labelAbove = c.slug === 'voltstore' || c.slug === 'borealcache' || c.slug === 'cindervec';
+              const labelLeft = cx > plot.right - 130;
+              return (
+                <g
+                  class="cursor-pointer"
+                  data-node-slug={c.slug}
+                  tabindex="0"
+                  role="button"
+                  aria-label={`${c.name}: $${c.costPerMillion.toFixed(2)} per million ops, p99 ${c.p99Ms}ms ± ${c.p99CiMs}ms. Click to toggle head-to-head comparison.`}
+                >
+                  <!-- ±95% CI whisker -->
+                  <line
+                    x1={cx}
+                    y1={yHigh}
+                    x2={cx}
+                    y2={yLow}
+                    stroke={isPareto ? '#06684A' : '#4A5464'}
+                    stroke-width="1.4"
+                    data-node-whisker
+                  />
+                  <line x1={cx - 4} y1={yHigh} x2={cx + 4} y2={yHigh} stroke={isPareto ? '#06684A' : '#4A5464'} stroke-width="1.2" />
+                  <line x1={cx - 4} y1={yLow} x2={cx + 4} y2={yLow} stroke={isPareto ? '#06684A' : '#4A5464'} stroke-width="1.2" />
+
+                  <!-- Leader Halo -->
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r="12"
+                    fill="#06684A"
+                    fill-opacity="0.15"
+                    stroke="#06684A"
+                    stroke-width="1.5"
+                    class={isLeader ? '' : 'hidden'}
+                    data-node-halo
+                  />
+
+                  <!-- Main Data Point -->
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={isPareto ? '5.5' : '4.5'}
+                    fill={isPareto ? '#06684A' : '#4A5464'}
+                    stroke="#FFFFFF"
+                    stroke-width="1.5"
+                    data-node-dot
+                  />
+
+                  <!-- Label -->
+                  <text
+                    x={labelLeft ? cx - 8 : cx + 8}
+                    y={labelAbove ? cy - 8 : cy + 4}
+                    text-anchor={labelLeft ? 'end' : 'start'}
+                    fill={isPareto ? '#10151D' : '#4A5464'}
+                    font-family="Fira Code Variable, monospace"
+                    font-size="10.5"
+                    font-weight={isPareto ? '600' : '500'}
+                    data-node-label
+                  >
+                    {c.name} ({c.initialScore.toFixed(1)})
+                  </text>
+                </g>
+              );
+            })
+          }
+        </svg>
+      </div>
+
+      <p class="mt-2 text-xs text-slate">
+        Vertical whiskers show measured <span class="telemetry text-carbon">±95%</span> bootstrap confidence intervals across 50 runs. Click any node or check <span class="telemetry text-carbon">Compare</span> below to diff contenders side by side.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Scrollable Leaderboard Table (320px safe, sticky headers, live DOM reordering) -->
+  <div
+    tabindex="0"
+    role="region"
+    aria-label="Reproducible benchmark leaderboard table"
+    class="table-region"
+  >
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col" class="w-14">Rank</th>
+          <th scope="col">Contender</th>
+          <th scope="col">Weighted Score</th>
+          <th scope="col">p50 / p99 Latency (95% CI)</th>
+          <th scope="col">Cost / 1M</th>
+          <th scope="col">90d Uptime &amp; RPO</th>
+          <th scope="col">License</th>
+          <th scope="col" class="text-center">Compare</th>
+          <th scope="col" class="text-right">Audit &amp; Vendor</th>
+        </tr>
+      </thead>
+      <tbody data-leaderboard-body>
+        {
+          ranked.map((c, idx) => {
+            const isPareto = paretoSlugs.has(c.slug);
+            const preChecked = c.slug === 'voltstore' || c.slug === 'stratakv';
+            return (
+              <tr
+                class:list={['leaderboard-row', idx === 0 && 'is-top-rank']}
+                data-row-slug={c.slug}
+                data-cat={c.category}
+                data-lic={c.license}
+              >
+                <td class="telemetry font-bold text-carbon" data-cell-rank>
+                  #{String(idx + 1).padStart(2, '0')}
+                </td>
+
+                <th scope="row" class="text-left font-normal">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <a
+                        href={`/reviews/${c.slug}/`}
+                        class="font-display text-base font-bold text-carbon hover:text-probe hover:underline"
+                      >
+                        {c.name}
+                      </a>
+                      <span class="telemetry text-[0.7rem] text-slate">v{c.versionTested}</span>
+                      {isPareto && (
+                        <span class="badge badge-frontier" data-pareto-badge>
+                          Pareto
+                        </span>
+                      )}
+                      {!isPareto && (
+                        <span class="badge badge-frontier hidden" data-pareto-badge>
+                          Pareto
+                        </span>
+                      )}
+                      {c.awardBadge && <span class="badge badge-probe">{c.awardBadge}</span>}
+                    </div>
+                    <span class="text-xs text-slate">{c.category}</span>
+                  </div>
+                </th>
+
+                <td>
+                  <div class="w-32 space-y-1">
+                    <div class="flex items-baseline justify-between">
+                      <span class="telemetry text-base font-bold text-carbon" data-cell-score>
+                        {c.initialScore.toFixed(1)}
+                      </span>
+                      <span class="telemetry text-[0.68rem] text-slate">/ 100</span>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-well">
+                      <div
+                        class="h-full rounded-full bg-frontier transition-all duration-200"
+                        style={`width: ${c.initialScore}%`}
+                        data-cell-score-bar
+                      />
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="min-w-44 space-y-1">
+                    <div class="telemetry flex items-center justify-between text-xs">
+                      <span class="text-slate">p50: <strong class="text-carbon">{c.p50Ms.toFixed(1)}ms</strong></span>
+                      <span class="text-carbon">
+                        p99: <strong>{c.p99Ms.toFixed(1)}ms</strong>{' '}
+                        <span class="text-slate">±{c.p99CiMs}</span>
+                      </span>
+                    </div>
+                    <!-- Inline SVG horizontal range bar with p50 -> p99 span and ±CI ticks -->
+                    <svg viewBox="0 0 180 12" class="h-3 w-44" aria-hidden="true">
+                      <rect x="0" y="4.5" width="180" height="3" rx="1.5" fill="#DCE1E9" />
+                      <rect
+                        x={(Number(barPct(c.p50Ms)) * 1.8).toFixed(1)}
+                        y="3.5"
+                        width={Math.max(4, (Number(barPct(c.p99Ms)) - Number(barPct(c.p50Ms))) * 1.8).toFixed(1)}
+                        height="5"
+                        rx="2"
+                        fill={isPareto ? '#06684A' : '#1C3FAA'}
+                      />
+                      <line
+                        x1={(Number(barPct(Math.max(0, c.p99Ms - c.p99CiMs))) * 1.8).toFixed(1)}
+                        y1="1.5"
+                        x2={(Number(barPct(c.p99Ms + c.p99CiMs)) * 1.8).toFixed(1)}
+                        y2="1.5"
+                        stroke="#10151D"
+                        stroke-width="1.2"
+                      />
+                      <circle cx={(Number(barPct(c.p99Ms)) * 1.8).toFixed(1)} cy="6" r="3" fill="#10151D" />
+                    </svg>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="telemetry text-sm font-semibold text-carbon">
+                    ${c.costPerMillion.toFixed(2)}
+                  </div>
+                  <div class="telemetry text-[0.7rem] text-slate">
+                    {c.idleFloorMonthly === 0 ? '$0 idle floor' : `$${c.idleFloorMonthly}/mo floor`}
+                  </div>
+                </td>
+
+                <td>
+                  <div class="telemetry text-xs font-semibold text-carbon">{c.uptimePct.toFixed(3)}%</div>
+                  <div class="text-[0.72rem] text-slate">{c.durabilityRpo}</div>
+                </td>
+
+                <td>
+                  <span
+                    class:list={[
+                      'badge',
+                      c.license === 'MIT' || c.license === 'Apache-2.0' ? 'badge-frontier' : 'badge-neutral',
+                    ]}
+                  >
+                    {c.license}
+                  </span>
+                </td>
+
+                <td class="text-center">
+                  <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate hover:text-carbon">
+                    <input
+                      type="checkbox"
+                      class="compare-check h-4 w-4 cursor-pointer rounded"
+                      value={c.slug}
+                      checked={preChecked}
+                      data-compare-toggle={c.slug}
+                      aria-label={`Compare ${c.name}`}
+                    />
+                    <span class="telemetry text-[0.7rem]">Diff</span>
+                  </label>
+                </td>
+
+                <td class="text-right">
+                  <div class="inline-flex items-center justify-end gap-1.5">
+                    <a
+                      href={`/reviews/${c.slug}/`}
+                      class="btn btn-outline px-2.5 py-1 text-xs"
+                    >
+                      Review
+                    </a>
+                    <a
+                      href={c.outboundHref}
+                      {...linkAttrs(c.outboundHref, c.sponsored)}
+                      class="btn btn-frontier px-2.5 py-1 text-xs"
+                    >
+                      <span>Visit ↗</span>
+                    </a>
+                  </div>
+                  {c.sponsored && (
+                    <div class="telemetry mt-0.5 text-[0.62rem] text-slate">Sponsored ref</div>
+                  )}
+                </td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Interactive Head-to-Head Contender Diff Tray (2–3 selected contenders) -->
+  <div class="sheet border-2 border-carbon p-4 sm:p-5" data-diff-panel>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-grid pb-3">
+      <div>
+        <p class="stamp text-frontier">Head-to-Head Contender Diff (Select 2 or 3 rows above)</p>
+        <h3 class="mt-0.5 text-lg font-bold text-carbon" data-diff-title>
+          VoltStore vs. StrataKV — Cell-by-Cell Winner Breakdown
+        </h3>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-outline py-1.5 text-xs" data-action="clear-compare">
+          Clear Selection
+        </button>
+        <a
+          href="/compare/?c=voltstore,stratakv"
+          class="btn btn-carbon py-1.5 text-xs"
+          data-full-compare-link
+        >
+          Open 14-Dimension Matrix →
+        </a>
+      </div>
+    </div>
+
+    <p class="mt-3 hidden text-sm text-slate" data-diff-empty>
+      Check <strong class="text-carbon">Diff</strong> on any 2 or 3 contenders in the table (or click points on the Pareto chart) to compute live relative speedups, cost savings, and license deltas.
+    </p>
+
+    <div
+      tabindex="0"
+      role="region"
+      aria-label="Head-to-head contender difference summary"
+      class="table-region mt-3.5"
+      data-diff-table-wrap
+    >
+      <table class="data-table">
+        <thead data-diff-thead>
+          <tr>
+            <th scope="col">Dimension</th>
+            <th scope="col">VoltStore</th>
+            <th scope="col">StrataKV</th>
+            <th scope="col">Measured Delta / Category Winner</th>
+          </tr>
+        </thead>
+        <tbody data-diff-tbody>
+          <tr>
+            <th scope="row" class="font-medium text-carbon">Weighted Composite Score</th>
+            <td class="telemetry font-bold text-frontier">90.7 / 100 ★</td>
+            <td class="telemetry text-carbon">89.9 / 100</td>
+            <td class="telemetry text-xs text-frontier">VoltStore leads by +0.8 pts</td>
+          </tr>
+          <tr>
+            <th scope="row" class="font-medium text-carbon">Tail Latency (p99 ± 95% CI)</th>
+            <td class="telemetry font-bold text-frontier">5.2 ms ± 0.2 ★</td>
+            <td class="telemetry text-carbon">7.8 ms ± 0.3</td>
+            <td class="telemetry text-xs text-frontier">VoltStore is 1.50× faster p99</td>
+          </tr>
+          <tr>
+            <th scope="row" class="font-medium text-carbon">Normalized Cost ($ / 1M ops)</th>
+            <td class="telemetry text-carbon">$0.42</td>
+            <td class="telemetry font-bold text-frontier">$0.26 ★</td>
+            <td class="telemetry text-xs text-frontier">StrataKV is 38% lower $/1M</td>
+          </tr>
+          <tr>
+            <th scope="row" class="font-medium text-carbon">Cold Start to First Byte</th>
+            <td class="telemetry text-carbon">5.4 ms</td>
+            <td class="telemetry font-bold text-frontier">4.2 ms ★</td>
+            <td class="telemetry text-xs text-frontier">StrataKV wakes 1.29× faster</td>
+          </tr>
+          <tr>
+            <th scope="row" class="font-medium text-carbon">License &amp; Self-Hosting</th>
+            <td class="text-xs text-carbon">Source-Available · Yes (Single Binary)</td>
+            <td class="text-xs font-bold text-frontier">MIT · Yes (Single Binary) ★</td>
+            <td class="telemetry text-xs text-frontier">MIT vs Source-Available</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface ContenderItem {
+    slug: string;
+    name: string;
+    tagline: string;
+    category: string;
+    license: string;
+    versionTested: string;
+    runHash: string;
+    speedScore: number;
+    costScore: number;
+    reliabilityScore: number;
+    opennessScore: number;
+    p50Ms: number;
+    p50CiMs: number;
+    p99Ms: number;
+    p99CiMs: number;
+    coldStartMs: number;
+    throughputOps: number;
+    costPerMillion: number;
+    idleFloorMonthly: number;
+    egressPerGb: number;
+    uptimePct: number;
+    durabilityRpo: string;
+    selfHostable: string;
+    outboundHref: string;
+    sponsored: boolean;
+  }
+
+  const PLOT = { left: 58, right: 594, top: 28, bottom: 286, maxCost: 1.65, maxP99: 21.5 };
+  const toX = (cost: number) =>
+    Math.round((PLOT.left + (Math.min(cost, PLOT.maxCost) / PLOT.maxCost) * (PLOT.right - PLOT.left)) * 10) / 10;
+  const toY = (p99: number) =>
+    Math.round((PLOT.bottom - (Math.min(p99, PLOT.maxP99) / PLOT.maxP99) * (PLOT.bottom - PLOT.top)) * 10) / 10;
+
+  function reorderRows(tbody: HTMLElement, orderedRows: HTMLElement[]) {
+    const canMoveBefore = Object.hasOwn(Element.prototype, 'moveBefore');
+    const move = canMoveBefore
+      ? (node: HTMLElement) => (tbody as unknown as { moveBefore: (n: Node, r: Node | null) => void }).moveBefore(node, null)
+      : (node: HTMLElement) => tbody.append(node);
+    for (const row of orderedRows) move(row);
+  }
+
+  function syncSliderCss(input: HTMLInputElement) {
+    input.style.setProperty('--attr-min', input.min || '0');
+    input.style.setProperty('--attr-max', input.max || '100');
+    input.style.setProperty('--control-value', input.value);
+  }
+
+  function escapeHtml(s: string) {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-workbench]').forEach((root) => {
+    const raw = root.dataset.contenders;
+    if (!raw) return;
+    const mode = root.dataset.mode || 'hero';
+    const data: ContenderItem[] = JSON.parse(raw);
+    const bySlug = new Map(data.map((c) => [c.slug, c]));
+
+    const sliders = {
+      speed: root.querySelector<HTMLInputElement>('[data-weight="speed"]')!,
+      cost: root.querySelector<HTMLInputElement>('[data-weight="cost"]')!,
+      reliability: root.querySelector<HTMLInputElement>('[data-weight="reliability"]')!,
+      openness: root.querySelector<HTMLInputElement>('[data-weight="openness"]')!,
+    };
+
+    const outs = {
+      speed: root.querySelector<HTMLElement>('[data-out="speed"]')!,
+      cost: root.querySelector<HTMLElement>('[data-out="cost"]')!,
+      reliability: root.querySelector<HTMLElement>('[data-out="reliability"]')!,
+      openness: root.querySelector<HTMLElement>('[data-out="openness"]')!,
+    };
+
+    const tbody = root.querySelector<HTMLElement>('[data-leaderboard-body]')!;
+    const liveStatus = root.querySelector<HTMLElement>('[data-live-status]')!;
+    const leaderReadout = root.querySelector<HTMLElement>('[data-leader-readout]')!;
+    const paretoCountEl = root.querySelector<HTMLElement>('[data-pareto-count]')!;
+    const paretoAreaEl = root.querySelector<SVGPolygonElement>('[data-pareto-area]')!;
+    const paretoLineEl = root.querySelector<SVGPolylineElement>('[data-pareto-line]')!;
+    const visibleCountEl = root.querySelector<HTMLElement>('[data-visible-count]');
+    const fullMatrixLink = root.querySelector<HTMLAnchorElement>('[data-full-matrix-link]');
+
+    let activeCat = 'all';
+    let activeLic = 'all';
+    let selectedCompare: string[] = ['voltstore', 'stratakv'];
+
+    // Hydrate from URL query params if present (?w=35,30,20,15&cat=...&license=...&cmp=a,b)
+    const params = new URLSearchParams(window.location.search);
+    const wParam = params.get('w');
+    if (wParam) {
+      const parts = wParam.split(',').map((n) => Number(n));
+      if (parts.length === 4 && parts.every((n) => Number.isFinite(n) && n >= 0 && n <= 100)) {
+        sliders.speed.value = String(parts[0]);
+        sliders.cost.value = String(parts[1]);
+        sliders.reliability.value = String(parts[2]);
+        sliders.openness.value = String(parts[3]);
+      }
+    }
+    if (mode === 'full') {
+      const cParam = params.get('cat');
+      if (cParam) activeCat = cParam;
+      const lParam = params.get('license');
+      if (lParam) activeLic = lParam;
+    }
+    const cmpParam = params.get('cmp');
+    if (cmpParam) {
+      const valid = cmpParam
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => bySlug.has(s))
+        .slice(0, 3);
+      if (valid.length > 0) selectedCompare = valid;
+    }
+
+    Object.values(sliders).forEach(syncSliderCss);
+
+    function getWeights() {
+      return {
+        speed: Number(sliders.speed.value),
+        cost: Number(sliders.cost.value),
+        reliability: Number(sliders.reliability.value),
+        openness: Number(sliders.openness.value),
+      };
+    }
+
+    function scoreOf(c: ContenderItem, w: ReturnType<typeof getWeights>) {
+      const sum = w.speed + w.cost + w.reliability + w.openness;
+      const eff = sum > 0 ? w : { speed: 25, cost: 25, reliability: 25, openness: 25 };
+      const denom = eff.speed + eff.cost + eff.reliability + eff.openness;
+      return (
+        Math.round(
+          ((c.speedScore * eff.speed +
+            c.costScore * eff.cost +
+            c.reliabilityScore * eff.reliability +
+            c.opennessScore * eff.openness) /
+            denom) *
+            10,
+        ) / 10
+      );
+    }
+
+    function syncUrl() {
+      const w = getWeights();
+      const q = new URLSearchParams();
+      q.set('w', `${w.speed},${w.cost},${w.reliability},${w.openness}`);
+      if (activeCat !== 'all') q.set('cat', activeCat);
+      if (activeLic !== 'all') q.set('license', activeLic);
+      if (selectedCompare.length > 0) q.set('cmp', selectedCompare.join(','));
+      if (mode === 'full') {
+        window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}`);
+      }
+      if (fullMatrixLink) {
+        fullMatrixLink.href = `/leaderboard/?${q.toString()}`;
+      }
+    }
+
+    function renderDiff(scores: Map<string, number>) {
+      const titleEl = root.querySelector<HTMLElement>('[data-diff-title]')!;
+      const emptyEl = root.querySelector<HTMLElement>('[data-diff-empty]')!;
+      const wrapEl = root.querySelector<HTMLElement>('[data-diff-table-wrap]')!;
+      const theadEl = root.querySelector<HTMLElement>('[data-diff-thead]')!;
+      const tbodyEl = root.querySelector<HTMLElement>('[data-diff-tbody]')!;
+      const compareLink = root.querySelector<HTMLAnchorElement>('[data-full-compare-link]')!;
+
+      // Sync checkboxes
+      root.querySelectorAll<HTMLInputElement>('[data-compare-toggle]').forEach((cb) => {
+        cb.checked = selectedCompare.includes(cb.value);
+      });
+
+      const chosen = selectedCompare.map((s) => bySlug.get(s)!).filter(Boolean);
+      if (chosen.length < 2) {
+        titleEl.textContent =
+          chosen.length === 1
+            ? `${chosen[0].name} selected — pick 1 or 2 more contenders to diff`
+            : 'Select any 2 or 3 contenders above to compare side by side';
+        emptyEl.classList.remove('hidden');
+        wrapEl.classList.add('hidden');
+        compareLink.href = chosen.length === 1 ? `/compare/?c=${chosen[0].slug}` : '/compare/';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wrapEl.classList.remove('hidden');
+      titleEl.textContent = `${chosen.map((c) => c.name).join(' vs. ')} — Cell-by-Cell Winner Breakdown`;
+      compareLink.href = `/compare/?c=${chosen.map((c) => c.slug).join(',')}`;
+
+      theadEl.innerHTML = `<tr>
+        <th scope="col">Dimension</th>
+        ${chosen.map((c) => `<th scope="col">${escapeHtml(c.name)}</th>`).join('')}
+        <th scope="col">Measured Delta / Category Winner</th>
+      </tr>`;
+
+      const bestScore = Math.max(...chosen.map((c) => scores.get(c.slug) ?? 0));
+      const worstScore = Math.min(...chosen.map((c) => scores.get(c.slug) ?? 0));
+      const scoreWinner = chosen.find((c) => (scores.get(c.slug) ?? 0) === bestScore)!;
+
+      const bestP99 = Math.min(...chosen.map((c) => c.p99Ms));
+      const worstP99 = Math.max(...chosen.map((c) => c.p99Ms));
+      const p99Winner = chosen.find((c) => c.p99Ms === bestP99)!;
+
+      const bestCost = Math.min(...chosen.map((c) => c.costPerMillion));
+      const worstCost = Math.max(...chosen.map((c) => c.costPerMillion));
+      const costWinner = chosen.find((c) => c.costPerMillion === bestCost)!;
+
+      const bestCold = Math.min(...chosen.map((c) => c.coldStartMs));
+      const worstCold = Math.max(...chosen.map((c) => c.coldStartMs));
+      const coldWinner = chosen.find((c) => c.coldStartMs === bestCold)!;
+
+      const bestOpen = Math.max(...chosen.map((c) => c.opennessScore));
+      const openWinner = chosen.find((c) => c.opennessScore === bestOpen)!;
+
+      const costSavingsPct = worstCost > 0 ? Math.round(((worstCost - bestCost) / worstCost) * 100) : 0;
+
+      tbodyEl.innerHTML = `
+        <tr>
+          <th scope="row" class="font-medium text-carbon">Weighted Composite Score</th>
+          ${chosen
+            .map((c) => {
+              const sc = scores.get(c.slug) ?? 0;
+              const win = sc === bestScore;
+              return `<td class="telemetry ${win ? 'font-bold text-frontier' : 'text-carbon'}">${sc.toFixed(1)} / 100${win ? ' ★' : ''}</td>`;
+            })
+            .join('')}
+          <td class="telemetry text-xs text-frontier">${escapeHtml(scoreWinner.name)} leads by +${(bestScore - worstScore).toFixed(1)} pts</td>
+        </tr>
+        <tr>
+          <th scope="row" class="font-medium text-carbon">Tail Latency (p99 ± 95% CI)</th>
+          ${chosen
+            .map((c) => {
+              const win = c.p99Ms === bestP99;
+              return `<td class="telemetry ${win ? 'font-bold text-frontier' : 'text-carbon'}">${c.p99Ms.toFixed(1)} ms ± ${c.p99CiMs}${win ? ' ★' : ''}</td>`;
+            })
+            .join('')}
+          <td class="telemetry text-xs text-frontier">${escapeHtml(p99Winner.name)} is ${(worstP99 / bestP99).toFixed(2)}× faster p99</td>
+        </tr>
+        <tr>
+          <th scope="row" class="font-medium text-carbon">Normalized Cost ($ / 1M ops)</th>
+          ${chosen
+            .map((c) => {
+              const win = c.costPerMillion === bestCost;
+              return `<td class="telemetry ${win ? 'font-bold text-frontier' : 'text-carbon'}">$${c.costPerMillion.toFixed(2)}${win ? ' ★' : ''}</td>`;
+            })
+            .join('')}
+          <td class="telemetry text-xs text-frontier">${escapeHtml(costWinner.name)} is ${costSavingsPct}% lower $/1M</td>
+        </tr>
+        <tr>
+          <th scope="row" class="font-medium text-carbon">Cold Start to First Byte</th>
+          ${chosen
+            .map((c) => {
+              const win = c.coldStartMs === bestCold;
+              return `<td class="telemetry ${win ? 'font-bold text-frontier' : 'text-carbon'}">${c.coldStartMs.toFixed(1)} ms${win ? ' ★' : ''}</td>`;
+            })
+            .join('')}
+          <td class="telemetry text-xs text-frontier">${escapeHtml(coldWinner.name)} wakes ${(worstCold / bestCold).toFixed(2)}× faster</td>
+        </tr>
+        <tr>
+          <th scope="row" class="font-medium text-carbon">License &amp; Portability</th>
+          ${chosen
+            .map((c) => {
+              const win = c.opennessScore === bestOpen;
+              return `<td class="text-xs ${win ? 'font-bold text-frontier' : 'text-carbon'}">${escapeHtml(c.license)} · ${escapeHtml(c.selfHostable)}${win ? ' ★' : ''}</td>`;
+            })
+            .join('')}
+          <td class="telemetry text-xs text-frontier">${chosen.map((c) => escapeHtml(c.license)).join(' vs ')} (${escapeHtml(openWinner.name)} ${bestOpen}/100)</td>
+        </tr>
+        <tr>
+          <th scope="row" class="font-medium text-carbon">Audit &amp; Vendor Link</th>
+          ${chosen
+            .map((c) => {
+              const rel = c.sponsored ? 'sponsored noopener' : 'noopener';
+              return `<td>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <a href="/reviews/${encodeURIComponent(c.slug)}/" class="btn btn-outline px-2 py-1 text-xs">Review</a>
+                  <a href="${escapeHtml(c.outboundHref)}" target="_blank" rel="${rel}" class="btn btn-frontier px-2 py-1 text-xs">Visit ↗</a>
+                </div>
+              </td>`;
+            })
+            .join('')}
+          <td class="text-xs text-slate">Links marked Sponsored carry referral tag; scores unaffected.</td>
+        </tr>
+      `;
+    }
+
+    function updateWorkbench(announce = false, animate = false) {
+      const w = getWeights();
+      const total = w.speed + w.cost + w.reliability + w.openness;
+      const pct = (val: number) => (total > 0 ? Math.round((val / total) * 100) : 25);
+
+      (['speed', 'cost', 'reliability', 'openness'] as const).forEach((k) => {
+        const val = w[k];
+        const p = pct(val);
+        outs[k].textContent = `${val} (${p}%)`;
+        sliders[k].setAttribute('aria-valuetext', `Weight ${val} out of 100 (${p}%)`);
+        syncSliderCss(sliders[k]);
+      });
+
+      // Highlight matching preset button if exact match
+      root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+        const match =
+          Number(btn.dataset.wSpeed) === w.speed &&
+          Number(btn.dataset.wCost) === w.cost &&
+          Number(btn.dataset.wReliability) === w.reliability &&
+          Number(btn.dataset.wOpenness) === w.openness;
+        btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+
+      // Sync filter buttons if in full mode
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-cat]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.filterCat === activeCat ? 'true' : 'false');
+      });
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-lic]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.filterLic === activeLic ? 'true' : 'false');
+      });
+
+      // Filter active contenders
+      const activeItems = data.filter(
+        (c) =>
+          (activeCat === 'all' || c.category === activeCat) &&
+          (activeLic === 'all' || c.license === activeLic),
+      );
+      const activeSlugs = new Set(activeItems.map((c) => c.slug));
+
+      // Compute composite scores
+      const scores = new Map<string, number>();
+      data.forEach((c) => scores.set(c.slug, scoreOf(c, w)));
+
+      const sortedActive = [...activeItems].sort(
+        (a, b) => (scores.get(b.slug)! - scores.get(a.slug)!) || a.p99Ms - b.p99Ms,
+      );
+
+      // Compute active Pareto Frontier
+      const frontier = sortedActive
+        .filter(
+          (cand) =>
+            !sortedActive.some(
+              (other) =>
+                other.slug !== cand.slug &&
+                other.costPerMillion <= cand.costPerMillion &&
+                other.p99Ms <= cand.p99Ms &&
+                (other.costPerMillion < cand.costPerMillion || other.p99Ms < cand.p99Ms),
+            ),
+        )
+        .sort((a, b) => a.costPerMillion - b.costPerMillion || b.p99Ms - a.p99Ms);
+      const frontierSet = new Set(frontier.map((f) => f.slug));
+
+      paretoCountEl.textContent = String(frontier.length);
+      if (visibleCountEl) visibleCountEl.textContent = `${sortedActive.length} Active`;
+
+      if (frontier.length > 0) {
+        const pts = frontier.map((c) => `${toX(c.costPerMillion)},${toY(c.p99Ms)}`).join(' ');
+        const area = `${toX(frontier[0].costPerMillion)},${PLOT.bottom} ${pts} ${toX(frontier[frontier.length - 1].costPerMillion)},${PLOT.bottom}`;
+        paretoLineEl.setAttribute('points', pts);
+        paretoAreaEl.setAttribute('points', area);
+      } else {
+        paretoLineEl.setAttribute('points', '');
+        paretoAreaEl.setAttribute('points', '');
+      }
+
+      const leader = sortedActive[0];
+      if (leader) {
+        leaderReadout.innerHTML = `${escapeHtml(leader.name)} · <span class="telemetry text-frontier">${scores.get(leader.slug)!.toFixed(1)}</span> / 100`;
+      } else {
+        leaderReadout.textContent = 'No contenders match active filters';
+      }
+
+      // Update SVG scatter nodes
+      root.querySelectorAll<SVGGElement>('[data-node-slug]').forEach((node) => {
+        const slug = node.dataset.nodeSlug!;
+        const c = bySlug.get(slug)!;
+        const visible = activeSlugs.has(slug);
+        node.style.opacity = visible ? '1' : '0.14';
+        const isPareto = frontierSet.has(slug);
+        const isTop = leader?.slug === slug;
+        const halo = node.querySelector<SVGCircleElement>('[data-node-halo]')!;
+        const dot = node.querySelector<SVGCircleElement>('[data-node-dot]')!;
+        const label = node.querySelector<SVGTextElement>('[data-node-label]')!;
+        halo.classList.toggle('hidden', !isTop);
+        dot.setAttribute('fill', isPareto ? '#06684A' : '#4A5464');
+        dot.setAttribute('r', isPareto ? '5.5' : '4.5');
+        label.setAttribute('fill', isPareto ? '#10151D' : '#4A5464');
+        label.textContent = `${c.name} (${scores.get(slug)!.toFixed(1)})`;
+      });
+
+      // Update DOM rows and reorder existing <tr> elements
+      const rowMap = new Map<string, HTMLElement>();
+      tbody.querySelectorAll<HTMLElement>('[data-row-slug]').forEach((tr) => {
+        rowMap.set(tr.dataset.rowSlug!, tr);
+      });
+
+      const orderedRows: HTMLElement[] = [];
+      sortedActive.forEach((c, idx) => {
+        const tr = rowMap.get(c.slug)!;
+        tr.classList.remove('hidden');
+        tr.classList.toggle('is-top-rank', idx === 0);
+        tr.querySelector<HTMLElement>('[data-cell-rank]')!.textContent = `#${String(idx + 1).padStart(2, '0')}`;
+        const sc = scores.get(c.slug)!;
+        tr.querySelector<HTMLElement>('[data-cell-score]')!.textContent = sc.toFixed(1);
+        tr.querySelector<HTMLElement>('[data-cell-score-bar]')!.style.width = `${sc}%`;
+        const pBadge = tr.querySelector<HTMLElement>('[data-pareto-badge]');
+        if (pBadge) pBadge.classList.toggle('hidden', !frontierSet.has(c.slug));
+        orderedRows.push(tr);
+      });
+
+      // Append hidden filtered-out rows at the end
+      data.forEach((c) => {
+        if (!activeSlugs.has(c.slug)) {
+          const tr = rowMap.get(c.slug)!;
+          tr.classList.add('hidden');
+          tr.classList.remove('is-top-rank');
+          orderedRows.push(tr);
+        }
+      });
+
+      const applyDomOrder = () => reorderRows(tbody, orderedRows);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (animate && !reducedMotion && 'startViewTransition' in document) {
+        (document as Document & { startViewTransition: (cb: () => void) => void }).startViewTransition(applyDomOrder);
+      } else {
+        applyDomOrder();
+      }
+
+      renderDiff(scores);
+      syncUrl();
+
+      if (announce) {
+        liveStatus.textContent = leader
+          ? `Leaderboard updated: ${sortedActive.length} contenders ranked. Number 1 is ${leader.name} with composite score ${scores.get(leader.slug)!.toFixed(1)} out of 100.`
+          : 'No contenders match the selected category and license filters.';
+      }
+    }
+
+    // Bind sliders
+    Object.values(sliders).forEach((input) => {
+      input.addEventListener('input', () => updateWorkbench(false, false));
+      input.addEventListener('change', () => updateWorkbench(true, true));
+    });
+
+    // Bind preset buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sliders.speed.value = btn.dataset.wSpeed || '35';
+        sliders.cost.value = btn.dataset.wCost || '30';
+        sliders.reliability.value = btn.dataset.wReliability || '20';
+        sliders.openness.value = btn.dataset.wOpenness || '15';
+        updateWorkbench(true, true);
+      });
+    });
+
+    // Reset button
+    root.querySelector<HTMLButtonElement>('[data-action="reset-weights"]')?.addEventListener('click', () => {
+      sliders.speed.value = '35';
+      sliders.cost.value = '30';
+      sliders.reliability.value = '20';
+      sliders.openness.value = '15';
+      updateWorkbench(true, true);
+    });
+
+    // Category & License filter buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-filter-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.filterCat || 'all';
+        updateWorkbench(true, false);
+      });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-filter-lic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLic = btn.dataset.filterLic || 'all';
+        updateWorkbench(true, false);
+      });
+    });
+
+    // Compare checkboxes & SVG node clicks (cap at 3 contenders)
+    function toggleCompareSlug(slug: string) {
+      if (selectedCompare.includes(slug)) {
+        selectedCompare = selectedCompare.filter((s) => s !== slug);
+      } else {
+        selectedCompare = [...selectedCompare, slug].slice(-3);
+      }
+      updateWorkbench(false, false);
+      liveStatus.textContent =
+        selectedCompare.length > 0
+          ? `Comparison tray updated: ${selectedCompare.map((s) => bySlug.get(s)?.name).join(', ')}.`
+          : 'Comparison selection cleared.';
+    }
+
+    root.querySelectorAll<HTMLInputElement>('[data-compare-toggle]').forEach((cb) => {
+      cb.addEventListener('change', () => toggleCompareSlug(cb.value));
+    });
+
+    root.querySelectorAll<SVGGElement>('[data-node-slug]').forEach((node) => {
+      const slug = node.dataset.nodeSlug!;
+      node.addEventListener('click', () => toggleCompareSlug(slug));
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleCompareSlug(slug);
+        }
+      });
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="clear-compare"]')?.addEventListener('click', () => {
+      selectedCompare = [];
+      updateWorkbench(false, false);
+      liveStatus.textContent = 'Comparison selection cleared.';
+    });
+
+    // Export & Share helpers on /leaderboard/
+    function getExportRows() {
+      const w = getWeights();
+      return data
+        .filter(
+          (c) =>
+            (activeCat === 'all' || c.category === activeCat) &&
+            (activeLic === 'all' || c.license === activeLic),
+        )
+        .map((c) => ({ ...c, weightedScore: scoreOf(c, w) }))
+        .sort((a, b) => b.weightedScore - a.weightedScore || a.p99Ms - b.p99Ms);
+    }
+
+    function toCsvString() {
+      const rows = getExportRows();
+      const headers = [
+        'rank',
+        'name',
+        'category',
+        'license',
+        'weighted_score',
+        'p50_ms',
+        'p99_ms',
+        'p99_ci_ms',
+        'cold_start_ms',
+        'cost_per_1m_usd',
+        'idle_floor_usd',
+        'uptime_pct',
+        'durability_rpo',
+        'run_hash',
+      ];
+      const lines = [
+        headers.join(','),
+        ...rows.map((r, i) =>
+          [
+            i + 1,
+            `"${r.name}"`,
+            `"${r.category}"`,
+            `"${r.license}"`,
+            r.weightedScore.toFixed(1),
+            r.p50Ms,
+            r.p99Ms,
+            r.p99CiMs,
+            r.coldStartMs,
+            r.costPerMillion.toFixed(2),
+            r.idleFloorMonthly,
+            r.uptimePct,
+            `"${r.durabilityRpo}"`,
+            r.runHash,
+          ].join(','),
+        ),
+      ];
+      return lines.join('\n');
+    }
+
+    function flashButton(btn: HTMLButtonElement, label: string) {
+      const span = btn.querySelector('span') || btn;
+      const prev = span.textContent;
+      span.textContent = label;
+      setTimeout(() => {
+        span.textContent = prev;
+      }, 1800);
+    }
+
+    root.querySelector<HTMLButtonElement>('[data-action="share-url"]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      syncUrl();
+      await navigator.clipboard?.writeText(window.location.href);
+      flashButton(btn, 'Copied URL ✓');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="copy-csv"]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      await navigator.clipboard?.writeText(toCsvString());
+      flashButton(btn, 'Copied CSV ✓');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="download-csv"]')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const blob = new Blob([toCsvString()], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'scalebench-leaderboard.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      flashButton(btn, 'Downloaded ✓');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="copy-json"]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const payload = JSON.stringify(getExportRows(), null, 2);
+      await navigator.clipboard?.writeText(payload);
+      flashButton(btn, 'Copied JSON ✓');
+    });
+
+    // Initial hydration sync
+    updateWorkbench(false, false);
+  });
+</script>

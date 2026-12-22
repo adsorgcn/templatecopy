@@ -1,0 +1,523 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CompanyMark from '../../components/CompanyMark.astro';
+import JobRow from '../../components/JobRow.astro';
+import { site } from '../../site.config';
+import {
+  DISCIPLINES,
+  computeOverlap,
+  formatBand,
+  formatUsd,
+  formatUtc,
+  formatUtcSpan,
+  isoDate,
+  linkAttrs,
+  padHour,
+  shortDate,
+} from '../../lib/util';
+import { breadcrumbSchema, jobPostingSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const [jobs, companies] = await Promise.all([
+    getCollection('jobs'),
+    getCollection('companies'),
+  ]);
+  const companyMap = Object.fromEntries(companies.map((c) => [c.id, c]));
+  return jobs.map((job) => ({
+    params: { slug: job.id },
+    props: {
+      job,
+      company: companyMap[job.data.company.id],
+      allJobs: jobs,
+      companyMap,
+    },
+  }));
+}
+
+const { job, company, allJobs, companyMap } = Astro.props;
+const { Content } = await render(job);
+const d = job.data;
+const c = company.data;
+const disc = DISCIPLINES[d.discipline];
+
+const defaultTz = site.horizonDefaults.utcOffset;
+const initialOverlap = computeOverlap(
+  defaultTz,
+  d.teamCoreStartUtc,
+  d.teamCoreEndUtc,
+  d.utcMin,
+  d.utcMax,
+  d.minOverlapHours,
+);
+
+const applyHref =
+  d.applyUrl && d.applyUrl.trim()
+    ? d.applyUrl.trim()
+    : `mailto:${site.emails.employers || site.email}?subject=${encodeURIComponent(`Application: ${d.title} (${d.code}) at ${c.name}`)}`;
+
+const similarJobs = allJobs
+  .filter((other) => other.id !== job.id)
+  .sort(
+    (a, b) =>
+      Number(b.data.discipline === d.discipline) - Number(a.data.discipline === d.discipline) ||
+      +b.data.posted - +a.data.posted,
+  )
+  .slice(0, 3);
+---
+
+<Base
+  title={`${d.title} at ${c.name} (${formatBand(d.salaryMin, d.salaryMax)})`}
+  description={`${d.title} at ${c.name}: ${formatBand(d.salaryMin, d.salaryMax)} verified base salary, ${d.workMode} (${formatUtcSpan(d.utcMin, d.utcMax)}). ${d.summary}`}
+  schema={[
+    jobPostingSchema({
+      slug: job.id,
+      title: d.title,
+      summary: d.summary,
+      posted: d.posted,
+      validThrough: d.validThrough,
+      workMode: d.workMode,
+      locationNote: d.locationNote,
+      salaryMin: d.salaryMin,
+      salaryMax: d.salaryMax,
+      companyName: c.name,
+      companyWebsite: c.website,
+      companyHq: c.hq,
+    }),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'Roles', href: '/jobs/' },
+      { label: `${d.title} · ${c.name}`, href: `/jobs/${job.id}/` },
+    ]),
+  ]}
+>
+  {/* ROLE DEPARTURE HEADER */}
+  <section class="border-b border-line py-10 lg:py-14">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate" role="list">
+          <li><a href="/" class="text-mist hover:text-amber">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/jobs/" class="text-mist hover:text-amber">Roles</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={`/jobs/?field=${d.discipline}`} class="text-mist hover:text-amber">{disc.label}</a></li>
+          <li aria-hidden="true">/</li>
+          <li class="text-chalk">{d.code}</li>
+        </ol>
+      </nav>
+
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="mono-num text-xs text-slate">{d.code}</span>
+            {
+              d.pinned && (
+                <span class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-amber">
+                  <span class="pinned-hatch inline-block h-2.5 w-3.5 border border-amber/40" aria-hidden="true" />
+                  Pinned Listing
+                </span>
+              )
+            }
+            <span class="font-mono text-xs text-slate">
+              Posted <time datetime={isoDate(d.posted)}>{shortDate(d.posted)}</time>
+            </span>
+          </div>
+
+          <h1 class="mt-3 text-display-m text-chalk">{d.title}</h1>
+
+          <p class="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-mist">
+            <span class="inline-flex items-center gap-2 font-medium text-chalk">
+              <span class="disc-sq" data-disc={d.discipline} aria-hidden="true" />
+              <span>{disc.label}</span>
+            </span>
+            <span aria-hidden="true" class="text-slate">·</span>
+            <span>{d.level}</span>
+            <span aria-hidden="true" class="text-slate">·</span>
+            <a href={`/companies/${company.id}/`} class="text-chalk underline decoration-line underline-offset-4 hover:text-amber">
+              {c.name}
+            </a>
+            <span aria-hidden="true" class="text-slate">·</span>
+            <span class="mono-num text-xs text-mist">{d.locationNote}</span>
+          </p>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-mist">
+            {d.summary}
+          </p>
+        </div>
+
+        {/* Verified Compensation & Direct Apply Berth */}
+        <div class="border border-line bg-bay p-6 lg:col-span-4">
+          <p class="telemetry text-amber">Verified Annual Base Band</p>
+          <p class="mono-num mt-2 text-2xl font-semibold text-chalk sm:text-3xl">
+            {formatUsd(d.salaryMin)} – {formatUsd(d.salaryMax)}
+          </p>
+          <p class="mt-1.5 text-xs text-mist">
+            {d.equity} · {site.payments.currency} / year
+          </p>
+
+          <dl class="mt-5 grid grid-cols-2 gap-3 border-y border-line py-4 text-xs">
+            <div>
+              <dt class="telemetry text-slate">Accepted Zones</dt>
+              <dd class="mono-num mt-1 text-chalk">{formatUtcSpan(d.utcMin, d.utcMax)}</dd>
+            </div>
+            <div>
+              <dt class="telemetry text-slate">Min Sync Overlap</dt>
+              <dd class="mono-num mt-1 text-chalk">{d.minOverlapHours} hours / day</dd>
+            </div>
+            <div>
+              <dt class="telemetry text-slate">Team Core UTC</dt>
+              <dd class="mono-num mt-1 text-chalk">
+                {padHour(d.teamCoreStartUtc)}–{padHour(d.teamCoreEndUtc)} UTC
+              </dd>
+            </div>
+            <div>
+              <dt class="telemetry text-slate">Valid Through</dt>
+              <dd class="mono-num mt-1 text-chalk">{shortDate(d.validThrough)}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-5">
+            <a
+              id="job-apply-btn"
+              href={applyHref}
+              {...linkAttrs(applyHref)}
+              class="btn-amber w-full"
+            >
+              Apply directly at {c.name} {d.applyUrl ? '↗' : '→'}
+            </a>
+            <p class="mt-2.5 text-center font-mono text-[11px] text-slate">
+              Direct employer application · Zero recruiter middleman
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* INTERACTIVE 24-HOUR TIMEZONE OVERLAP CLOCK FOR THIS ROLE */}
+  <section class="border-b border-line bg-bay/50 py-10">
+    <div
+      class="shell"
+      id="role-overlap-clock"
+      data-utc-min={d.utcMin}
+      data-utc-max={d.utcMax}
+      data-core-start={d.teamCoreStartUtc}
+      data-core-end={d.teamCoreEndUtc}
+      data-min-overlap={d.minOverlapHours}
+      data-default-tz={defaultTz}
+    >
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-5">
+          <p class="telemetry text-amber">Interactive Workday Alignment</p>
+          <h2 class="mt-2 text-xl font-semibold text-chalk">
+            Test your 09:00–17:00 overlap with {c.name}
+          </h2>
+          <p class="mt-2 text-sm text-mist">
+            {c.name}’s crew is active <span class="mono-num text-chalk">{padHour(d.teamCoreStartUtc)}–{padHour(d.teamCoreEndUtc)} UTC</span> and asks for at least <span class="mono-num text-chalk">{d.minOverlapHours}h</span> of daily overlap within <span class="mono-num text-chalk">{formatUtcSpan(d.utcMin, d.utcMax)}</span>.
+          </p>
+
+          <div class="mt-4">
+            <div class="flex items-baseline justify-between">
+              <label for="detail-tz-slider" class="telemetry text-mist">
+                Your local UTC offset
+              </label>
+              <output id="detail-tz-output" for="detail-tz-slider" class="mono-num text-base font-semibold text-amber">
+                {formatUtc(defaultTz)}
+              </output>
+            </div>
+            <input
+              id="detail-tz-slider"
+              type="range"
+              min="-8"
+              max="10"
+              step="1"
+              value={defaultTz}
+              class="horizon-slider mt-1"
+            />
+          </div>
+        </div>
+
+        <div class="border border-line bg-tarmac p-5 sm:p-6 lg:col-span-7">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <p id="detail-overlap-verdict" class="mono-num text-sm font-semibold text-chalk">
+              {initialOverlap.windowLabel}
+            </p>
+            <span
+              id="detail-overlap-badge"
+              class:list={[
+                'telemetry',
+                initialOverlap.qualifies ? 'text-amber' : 'text-slate',
+              ]}
+            >
+              {
+                initialOverlap.qualifies
+                  ? `Meets ${d.minOverlapHours}h requirement`
+                  : !initialOverlap.inUtcSpan
+                    ? `Outside ${formatUtcSpan(d.utcMin, d.utcMax)} zone`
+                    : `Below ${d.minOverlapHours}h minimum`
+              }
+            </span>
+          </div>
+
+          <div class="mt-4 grid grid-cols-12 gap-1 sm:grid-cols-24" aria-hidden="true">
+            {
+              initialOverlap.blocks.map((state, hr) => (
+                <div class="flex flex-col items-center gap-1">
+                  <span
+                    class="hour-cell w-full"
+                    style="height: 1.75rem;"
+                    data-detail-hour={hr}
+                    data-state={state}
+                  />
+                  <span class="font-mono text-[10px] text-slate">
+                    {String(hr).padStart(2, '0')}
+                  </span>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-5 border-t border-line pt-3 text-xs text-mist">
+            <span class="inline-flex items-center gap-2">
+              <span class="inline-block h-2.5 w-3.5 bg-amber" aria-hidden="true" />
+              <span>Shared synchronous hours</span>
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <span class="inline-block h-2.5 w-3.5 bg-[#3f4d61]" aria-hidden="true" />
+              <span>{c.name} core window</span>
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <span class="inline-block h-2.5 w-3.5 bg-[#2c3543]" aria-hidden="true" />
+              <span>Your solo 09–17 deep work</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* MAIN BODY + SIDEBAR */}
+  <section class="shell section-y">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-8">
+        <div class="prose-board">
+          <Content />
+        </div>
+
+        {/* Team Rituals & Benefits */}
+        <div class="mt-12 grid gap-6 border-t border-line pt-10 sm:grid-cols-2">
+          <div class="border border-line bg-bay p-6">
+            <h2 class="telemetry text-amber">Async &amp; Overlap Rituals</h2>
+            <ul class="mt-4 space-y-3 text-sm text-mist" role="list">
+              {
+                d.rituals.map((r) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 bg-amber" aria-hidden="true" />
+                    <span>{r}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="border border-line bg-bay p-6">
+            <h2 class="telemetry text-amber">Benefits &amp; Stipends</h2>
+            <ul class="mt-4 space-y-3 text-sm text-mist" role="list">
+              {
+                d.benefits.map((b) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 bg-chalk" aria-hidden="true" />
+                    <span>{b}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        {/* Step-by-Step Hiring Process Timeline (No-Ghosting Pledge) */}
+        <div class="mt-12 border-t border-line pt-10">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-xl font-semibold text-chalk">Hiring process &amp; turnaround</h2>
+            <span class="telemetry text-amber">No-Ghosting Pledge Verified</span>
+          </div>
+          <p class="mt-2 text-sm text-mist">
+            Every stage has a stated time box, asynchronous exercises pay a fixed honorarium, and every interviewee receives written feedback.
+          </p>
+
+          <ol class="mt-6 divide-y divide-line border-y border-line" role="list">
+            {
+              d.process.map((p, idx) => (
+                <li class="grid gap-3 py-5 sm:grid-cols-12 sm:items-baseline">
+                  <div class="flex items-baseline gap-3 sm:col-span-4">
+                    <span class="mono-num text-xs text-amber">0{idx + 1}</span>
+                    <span class="font-medium text-chalk">{p.step}</span>
+                  </div>
+                  <div class="mono-num text-xs text-slate sm:col-span-3">{p.duration}</div>
+                  <p class="text-sm text-mist sm:col-span-5">{p.detail}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+
+      {/* Company & Stack Sidebar */}
+      <aside class="space-y-6 lg:col-span-4" aria-label="Company and technical stack">
+        <div class="border border-line bg-bay p-6">
+          <div class="flex items-center gap-3.5">
+            <CompanyMark mark={c.mark} size={44} />
+            <div>
+              <h2 class="text-lg font-semibold text-chalk">
+                <a href={`/companies/${company.id}/`} class="hover:text-amber">{c.name}</a>
+              </h2>
+              <p class="text-xs text-slate">{c.sector} · {c.size}</p>
+            </div>
+          </div>
+
+          <p class="mt-4 text-sm leading-relaxed text-mist">{c.summary}</p>
+
+          <dl class="mt-5 space-y-2.5 border-t border-line pt-4 text-xs">
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate">Headquarters</dt>
+              <dd class="text-chalk">{c.hq}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate">Remote policy</dt>
+              <dd class="text-right text-chalk">{c.remotePolicy}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate">Core UTC window</dt>
+              <dd class="mono-num text-chalk">{c.coreHoursUtc}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-5 flex flex-col gap-2.5">
+            <a href={`/companies/${company.id}/`} class="btn-ghost w-full text-sm">
+              Company profile &amp; all roles →
+            </a>
+            <a
+              href={c.website}
+              {...linkAttrs(c.website)}
+              class="py-1.5 text-center font-mono text-xs text-mist hover:text-amber"
+            >
+              {new URL(c.website).hostname} ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="border border-line bg-bay p-6">
+          <h2 class="telemetry text-slate">Primary Stack &amp; Domain</h2>
+          <p class="mt-3 text-sm leading-relaxed text-chalk">
+            {d.stack.join(' · ')}
+          </p>
+        </div>
+
+        <div class="border border-line bg-tarmac p-6">
+          <p class="telemetry text-amber">Ready to apply?</p>
+          <p class="mt-2 text-sm text-mist">
+            Mention <span class="mono-num text-chalk">{d.code}</span> on {site.name} when introducing yourself to {c.name}.
+          </p>
+          <a
+            href={applyHref}
+            {...linkAttrs(applyHref)}
+            class="btn-amber mt-4 w-full text-sm"
+          >
+            Apply for {d.code} {d.applyUrl ? '↗' : '→'}
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    {/* Similar Open Roles */}
+    {
+      similarJobs.length > 0 && (
+        <div class="mt-16 border-t border-line pt-12">
+          <div class="mb-4 flex items-baseline justify-between">
+            <h2 class="text-xl font-semibold text-chalk">Similar verified departures</h2>
+            <a href="/jobs/" class="telemetry text-amber hover:underline">All open roles →</a>
+          </div>
+          <div>
+            {similarJobs.map((sj) => (
+              <JobRow job={sj} company={companyMap[sj.data.company.id]} />
+            ))}
+          </div>
+        </div>
+      )
+    }
+  </section>
+</Base>
+
+<script>
+  const clockRoot = document.getElementById('role-overlap-clock');
+  if (clockRoot) {
+    const slider = document.getElementById('detail-tz-slider') as HTMLInputElement | null;
+    const output = document.getElementById('detail-tz-output');
+    const verdict = document.getElementById('detail-overlap-verdict');
+    const badge = document.getElementById('detail-overlap-badge');
+    const cells = Array.from(clockRoot.querySelectorAll<HTMLElement>('[data-detail-hour]'));
+
+    const utcMin = Number(clockRoot.dataset.utcMin || -12);
+    const utcMax = Number(clockRoot.dataset.utcMax || 14);
+    const coreStart = Number(clockRoot.dataset.coreStart || 13);
+    const coreEnd = Number(clockRoot.dataset.coreEnd || 21);
+    const minOverlap = Number(clockRoot.dataset.minOverlap || 4);
+
+    const fmtUtc = (n: number) => `UTC${n >= 0 ? `+${n}` : n}`;
+    const padHr = (h: number) => `${String(((h % 24) + 24) % 24).padStart(2, '0')}:00`;
+
+    function syncClock() {
+      if (!slider) return;
+      const tz = Number(slider.value);
+      slider.style.setProperty('--attr-min', slider.min || '-8');
+      slider.style.setProperty('--attr-max', slider.max || '10');
+      slider.style.setProperty('--control-value', slider.value);
+      if (output) output.textContent = fmtUtc(tz);
+
+      const shared: number[] = [];
+      for (const cell of cells) {
+        const localHr = Number(cell.dataset.detailHour || 0);
+        const inWorkday = localHr >= 9 && localHr < 17;
+        const utcHr = (((localHr - tz) % 24) + 24) % 24;
+        const inTeam =
+          coreStart < coreEnd
+            ? utcHr >= coreStart && utcHr < coreEnd
+            : utcHr >= coreStart || utcHr < coreEnd;
+
+        let state = 'off';
+        if (inWorkday && inTeam) {
+          state = 'overlap';
+          shared.push(localHr);
+        } else if (inTeam) {
+          state = 'team';
+        } else if (inWorkday) {
+          state = 'you';
+        }
+        cell.dataset.state = state;
+      }
+
+      const overlapHours = shared.length;
+      const inSpan = tz >= utcMin && tz <= utcMax;
+      const ok = inSpan && overlapHours >= minOverlap;
+
+      if (verdict) {
+        verdict.textContent =
+          overlapHours > 0
+            ? `${overlapHours}h overlap · ${padHr(shared[0])}–${padHr(shared[shared.length - 1] + 1)} your time`
+            : '0h sync · async only';
+      }
+      if (badge) {
+        badge.textContent = ok
+          ? `Meets ${minOverlap}h requirement`
+          : !inSpan
+            ? `Outside ${fmtUtc(utcMin)} to ${fmtUtc(utcMax)} zone`
+            : `Below ${minOverlap}h minimum`;
+        badge.classList.toggle('text-amber', ok);
+        badge.classList.toggle('text-slate', !ok);
+      }
+    }
+
+    slider?.addEventListener('input', syncClock);
+    syncClock();
+  }
+</script>

@@ -1,0 +1,220 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import PlanCards from '../components/PlanCards.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { sponsorHref, linkAttrs } from '../lib/util';
+import { softwareApp, faqPage, breadcrumbs } from '../lib/schema';
+
+const plans = (await getCollection('plans')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const rows = (await getCollection('compare')).map((r) => r.data).sort((a, b) => a.position - b.position);
+const groups = [...new Set(rows.map((r) => r.group))].map((g) => ({
+  name: g,
+  rows: rows.filter((r) => r.group === g),
+}));
+const faqs = (await getCollection('faq'))
+  .map((f) => f.data)
+  .sort((a, b) => a.position - b.position)
+  .filter((f) => f.on.includes('pricing'));
+
+const sponsorUrl = sponsorHref();
+const title = 'Open-Core & Commercial License Pricing';
+const description = `${site.name} licensing: free MIT Open-Source Core ($0), Anvil Pro Solo ($79 perpetual fallback key), Team Commercial ($290/yr) and custom Enterprise Support SLAs.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    softwareApp(plans.map((p) => ({ name: p.name, price: p.priceOnce }))),
+    faqPage(faqs),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Pricing', href: '/pricing/' },
+    ]),
+  ]}
+>
+  <PageHead
+    index="03 // OPEN-CORE & COMMERCIAL KEYS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Pricing' }]}
+    title="MIT Core stays free."
+    accent="Pro keys work offline forever."
+    lead="Every paid license ships as a human-readable Ed25519 .anvilkey file with zero phone-home telemetry, a 30-day refund guarantee and perpetual fallback ownership."
+  />
+
+  <!-- Plan Cards -->
+  <section class="section-y border-b border-wire" aria-label="License editions">
+    <div class="shell">
+      <PlanCards headingLevel="h2" />
+
+      <!-- Perpetual Fallback & Offline Key Explainer -->
+      <div class="chassis-card mt-8 grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <p class="readout text-flame">HOW PERPETUAL FALLBACK OWNERSHIP WORKS</p>
+          <h2 class="display-heading mt-2 text-xl text-bone sm:text-2xl">
+            No runtime kill-switches. Keep what you paid for.
+          </h2>
+          <p class="mt-2.5 text-sm leading-relaxed text-alloy">
+            Your <code class="rounded border border-wire bg-cap px-1.5 py-0.5 font-mono text-xs text-bone">.anvilkey</code>{' '}
+            stamps an <code class="font-mono text-xs text-mint">updates_until</code> date 12 months from purchase.
+            Every {site.name} binary released on or before that date unlocks Pro plugins and remote caches permanently—even
+            ten years from now, offline, without renewing.
+          </p>
+        </div>
+        <div class="rounded border border-wire bg-chassis p-4 font-mono text-xs leading-relaxed lg:col-span-5">
+          <div class="text-slate"># ~/.config/anvil/pro.anvilkey</div>
+          <div class="text-bone">tier = <span class="text-mint">"pro-solo"</span></div>
+          <div class="text-bone">updates_until = <span class="text-flame">"2027-12-22"</span></div>
+          <div class="text-bone">perpetual_fallback = <span class="text-mint">true</span></div>
+          <div class="text-slate">sig = "ed25519:6f91e8c4...b73419e0"</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Responsive Feature Comparison Matrix (320px safe) -->
+  <section id="compare" class="section-y border-b border-wire bg-pane/35" aria-labelledby="compare-heading">
+    <div class="shell">
+      <p class="readout text-mint">[EDITION MATRIX]</p>
+      <h2 id="compare-heading" class="display-heading mt-2 text-display-m text-bone">
+        Compare every capability across editions.
+      </h2>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="License comparison"
+        class="relative mt-8 overflow-x-auto rounded-md border border-wire bg-pane"
+      >
+        <table class="w-full min-w-[40rem] border-collapse text-left">
+          <caption class="sr-only">Capability matrix across MIT Core, Pro Solo, Team Commercial and Enterprise SLA</caption>
+          <thead>
+            <tr class="border-b border-wire bg-chassis">
+              <th scope="col" class="sticky left-0 z-10 w-[32%] bg-chassis p-4 align-bottom">
+                <span class="readout text-slate">Capability</span>
+              </th>
+              {
+                plans.map((p) => (
+                  <th
+                    scope="col"
+                    class:list={[
+                      'p-4 align-bottom',
+                      p.featured && 'bg-[#121D18] shadow-[inset_0_2px_0_var(--color-mint)]',
+                    ]}
+                  >
+                    <span class="display-heading block text-base text-bone">{p.name}</span>
+                    <span class="mt-1 block font-mono text-xs font-normal text-slate">
+                      {p.priceOnce === null
+                        ? 'Custom SLA'
+                        : p.priceOnce === 0
+                          ? 'Free (MIT)'
+                          : p.id === 'team'
+                            ? `${site.payments.symbol}${p.priceAnnual}/yr or ${site.payments.symbol}${p.priceOnce}`
+                            : `${site.payments.symbol}${p.priceOnce} once`}
+                    </span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+
+          {
+            groups.map((g) => (
+              <tbody>
+                <tr>
+                  <th
+                    scope="colgroup"
+                    colspan={plans.length + 1}
+                    class="readout sticky left-0 bg-cap px-4 py-2.5 text-mint"
+                  >
+                    {g.name}
+                  </th>
+                </tr>
+                {g.rows.map((r) => (
+                  <tr class="border-t border-wire">
+                    <th
+                      scope="row"
+                      class="sticky left-0 bg-pane px-4 py-3.5 text-sm font-normal text-bone"
+                    >
+                      {r.feature}
+                    </th>
+                    {plans.map((p) => {
+                      const val = r.values[p.id];
+                      return (
+                        <td
+                          class:list={[
+                            'px-4 py-3.5 font-mono text-xs text-alloy',
+                            p.featured && 'bg-[#121D18]/70',
+                          ]}
+                        >
+                          {val === true ? (
+                            <span class="inline-flex items-center gap-1.5 text-mint">
+                              <span aria-hidden="true">✓</span>
+                              <span class="sr-only">Included</span>
+                            </span>
+                          ) : val === false || val === undefined ? (
+                            <>
+                              <span class="text-slate/60" aria-hidden="true">—</span>
+                              <span class="sr-only">Not included</span>
+                            </>
+                          ) : (
+                            <span class="text-bone">{val}</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            ))
+          }
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Patronage / Sponsorship Callout + FAQ -->
+  <section class="section-y" aria-labelledby="pricing-faq-heading">
+    <div class="shell">
+      <div class="chassis-card mb-14 flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div>
+          <span class="badge badge-flame">OPEN-SOURCE PATRONAGE</span>
+          <h2 class="display-heading mt-3 text-xl text-bone">
+            Using MIT Core at scale without needing Pro plugins?
+          </h2>
+          <p class="mt-1.5 max-w-[58ch] text-sm text-alloy">
+            Fund full-time maintenance, reproducible release infrastructure and security audits through a Foundry or Supporter sponsorship tier.
+          </p>
+        </div>
+        <a href={sponsorUrl} {...linkAttrs(sponsorUrl)} class="btn btn-flame shrink-0">
+          <span>Become a sponsor</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <p class="readout text-mint">[LICENSE FAQ]</p>
+          <h2 id="pricing-faq-heading" class="display-heading mt-2 text-display-s text-bone">
+            Keys, CI seats &amp; procurement.
+          </h2>
+          <p class="mt-3 text-sm text-alloy">
+            Need a custom vendor form or multi-year invoice? Email{' '}
+            <a href={`mailto:${site.emails.sales || site.email}`} class="link-mint">
+              {site.emails.sales || site.email}
+            </a>{' '}
+            or read the <a href="/terms/" class="link-mint">License EULA summary</a>.
+          </p>
+        </div>
+        <div class="lg:col-span-8">
+          <Faq items={faqs} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand snippetId="pricing-closing-cmd" />
+</Base>

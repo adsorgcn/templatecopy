@@ -1,0 +1,83 @@
+[
+  {
+    "group": "Commercial Structure",
+    "feature": "Pricing model",
+    "values": {
+      "audit": "Single fixed fee ($4,800)",
+      "sprint": "Locked project fee ($18k–$65k)",
+      "retainer": "Flat monthly rate ($14,500/mo)"
+    }
+  },
+  {
+    "group": "Commercial Structure",
+    "feature": "Hourly timesheets or change-order surprises",
+    "values": {
+      "audit": false,
+      "sprint": false,
+      "retainer": false
+    }
+  },
+  {
+    "group": "Commercial Structure",
+    "feature": "Audit fee credited toward subsequent build",
+    "values": {
+      "audit": "100% within 45 days",
+      "sprint": true,
+      "retainer": true
+    }
+  },
+  {
+    "group": "Execution & Staffing",
+    "feature": "Principals directly on the tools",
+    "values": {
+      "audit": "2 founding principals",
+      "sprint": "2 principals + 1 staff engineer",
+      "retainer": "2 dedicated principals"
+    }
+  },
+  {
+    "group": "Execution & Staffing",
+    "feature": "Production code committed to your repo",
+    "values": {
+      "audit": " Diagnostic snippets only",
+      "sprint": "Full production release",
+      "retainer": "Weekly pull requests"
+    }
+  },
+  {
+    "group": "Execution & Staffing",
+    "feature": "Design tokens & SVG schematics included",
+    "values": {
+      "audit": false,
+      "sprint": true,
+      "retainer": true
+    }
+  },
+  {
+    "group": "Verification & Guarantees",
+    "feature": "Sub-second LCP & Core Web Vitals budget",
+    "values": {
+      "audit": "Measured & benchmarked",
+      "sprint": "Contractually guaranteed",
+      "retainer": "Continuously enforced"
+    }
+  },
+  {
+    "group": "Verification & Guarantees",
+    "feature": "WCAG 2.2 AA accessibility sign-off",
+    "values": {
+      "audit": "Gap report included",
+      "sprint": true,
+      "retainer": true
+    }
+  },
+  {
+    "group": "Verification & Guarantees",
+    "feature": "Post-delivery warranty & bug remediation",
+    "values": {
+      "audit": "14-day Q&A window",
+      "sprint": "30-day zero-cost warranty",
+      "retainer": "Continuous coverage"
+    }
+  }
+]

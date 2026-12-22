@@ -1,0 +1,7 @@
+{
+  "name": "Maren Solberg",
+  "role": "Principal Metrology Lead",
+  "specialty": "Kernel I/O Scheduling & Tail-Latency Variance",
+  "bio": "Designs the isolated bare-metal load harness, io_uring queue profilers, and bootstrap confidence-interval estimators at Scalebench.",
+  "order": 1
+}

@@ -1,0 +1,86 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate } from '../../lib/util';
+import { webPage, breadcrumbs } from '../../lib/schema';
+
+const notes = (await getCollection('changelog')).sort((a, b) => +b.data.date - +a.data.date);
+const rendered = await Promise.all(
+  notes.map(async (note) => ({ note, ...(await render(note)) })),
+);
+
+const title = 'Changelog';
+const description = `Every release shipped to the ${site.name} double-entry ledger API, tax split rules, escrow holds and webhook outbox.`;
+
+const kindBadge: Record<string, string> = {
+  new: 'bg-banknote/12 text-banknote border-banknote/30',
+  improved: 'bg-stone text-ink border-ruling',
+  fixed: 'bg-copper/12 text-copper border-copper/30',
+  security: 'bg-ink text-cotton border-ink',
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    webPage('CollectionPage', title, '/changelog/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/changelog/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    folio="RELEASE LEDGER"
+    folioLabel="SHIPPED TO PRODUCTION"
+    title="Every schema & engine change,"
+    accent="numbered in order."
+    lead="Backwards-compatible releases deployed across sandbox and live partitions with zero scheduled maintenance windows."
+  >
+    <p class="mt-6 font-mono text-xs text-slate">
+      Subscribe via <a href="/changelog/rss.xml" class="link">RSS feed (/changelog/rss.xml)</a>
+    </p>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell space-y-12">
+      {
+        rendered.map(({ note, Content }) => (
+          <article class="grid gap-6 border-b border-ruling/80 pb-12 lg:grid-cols-12">
+            <div class="lg:col-span-3">
+              <div class="lg:sticky lg:top-24">
+                <a href={`/changelog/${note.id}/`} class="font-mono text-sm font-semibold text-banknote hover:underline">
+                  v{note.data.version}
+                </a>
+                <p class="mt-1 font-mono text-xs text-slate">
+                  <time datetime={isoDate(note.data.date)}>{shortDate(note.data.date)}</time>
+                </p>
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  {note.data.kinds.map((k) => (
+                    <span class:list={['rounded border px-2 py-0.5 font-mono text-[0.6875rem] uppercase', kindBadge[k]]}>
+                      {k}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div class="min-w-0 lg:col-span-8 lg:col-start-5">
+              <h2 class="headline text-3xl text-ink">
+                <a href={`/changelog/${note.id}/`} class="hover:text-banknote">{note.data.title}</a>
+              </h2>
+              <p class="mt-2 text-base text-slate">{note.data.summary}</p>
+              <div class="prose-ledger mt-6">
+                <Content />
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,8 @@
+{
+  "name": "Callum Reid",
+  "handle": "@creid",
+  "role": "Release Engineering & Docs",
+  "bio": "Maintains the reproducible musl cross-compilation matrix, official core plugins and five-minute CLI quickstart guides.",
+  "focus": "Reproducible binaries · Core plugins",
+  "order": 4
+}

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import TimetableBuilder from '../components/TimetableBuilder.astro';
+import { site } from '../site.config';
+import { webPage, breadcrumbs } from '../lib/schema';
+
+const title = '3-Day Schedule';
+---
+
+<Base
+  title={title}
+  description={`Full three-day timetable across Stage A, Stage B and Room C for ${site.name} (${site.event.datesLabel}). Star talks, detect clashes and export your .ics calendar.`}
+  schema={[
+    webPage('CollectionPage', title, '/schedule/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/schedule/' },
+    ]),
+  ]}
+>
+  <PageHead
+    code="TIMETABLE // 14–16 OCT"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Schedule' }]}
+    title="Three-Day Symposium"
+    accent="Clash-Free Matrix"
+    lead="Filter twelve lectures and hands-on workshops by day, discipline, hall or your personal starred list. Export any selection to your calendar as a local RFC 5545 .ics file."
+  >
+    <!-- Daily Rhythm Ledger -->
+    <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="border border-night bg-paper-tint p-3.5">
+        <p class="stamp-mono text-cobalt">08:15 – 09:30</p>
+        <p class="mt-1 text-sm font-semibold text-night">Badge Pickup &amp; Espresso Bar</p>
+      </div>
+      <div class="border border-night bg-paper-tint p-3.5">
+        <p class="stamp-mono text-cobalt">09:30 – 12:00</p>
+        <p class="mt-1 text-sm font-semibold text-night">Morning Keynotes &amp; Parallel Tracks</p>
+      </div>
+      <div class="border border-night bg-paper-tint p-3.5">
+        <p class="stamp-mono text-cobalt">12:00 – 13:45</p>
+        <p class="mt-1 text-sm font-semibold text-night">Hot Concourse Lunch &amp; Teardown Demos</p>
+      </div>
+      <div class="border border-night bg-paper-tint p-3.5">
+        <p class="stamp-mono text-punch">13:30 – 17:30</p>
+        <p class="mt-1 text-sm font-semibold text-night">Room C Hands-On Labs &amp; Closing Plenary</p>
+      </div>
+    </div>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell">
+      <TimetableBuilder mode="full" />
+    </div>
+  </section>
+</Base>

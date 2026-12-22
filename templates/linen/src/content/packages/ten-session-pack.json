@@ -1,0 +1,19 @@
+{
+  "id": "ten-session-pack",
+  "name": "Ten-Hour Rehab & Season Pack",
+  "sessions": 10,
+  "price": 1020,
+  "savingsNote": "Saves $130 vs ten single follow-up hours ($102 / visit)",
+  "validity": "Valid for 18 months",
+  "summary": "Built for post-surgical milestones, frozen-shoulder recovery or full marathon and trail-season strength blocks.",
+  "perks": [
+    "Ten 60-minute one-on-one sessions across all treatment rooms",
+    "Priority early-morning (07:30) and evening booking holds",
+    "Itemized per-visit receipts formatted for employer benefit portals",
+    "Shareable with one household member · 18-month calm expiry"
+  ],
+  "ctaLabel": "Purchase 10-session pack",
+  "featured": true,
+  "kind": "package",
+  "order": 2
+}

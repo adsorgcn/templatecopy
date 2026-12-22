@@ -1,0 +1,92 @@
+[
+  {
+    "id": "handset-package",
+    "title": "Handset Edition (Touch OS)",
+    "formFactor": "handset",
+    "channel": "Mobile Store & Signed .pkg",
+    "version": "2.4.0",
+    "date": "2026-12-10",
+    "size": "14.2 MB",
+    "arch": "arm64 (64-bit Touch Handhelds)",
+    "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "requirements": "64-bit Touch OS 16.0 or newer · 35 MB storage · Works permanently in airplane mode",
+    "useDirect": false,
+    "notes": [
+      "One-handed radial bezel dial with subtle tactile tick detents",
+      "Lock-screen live countdown readout without background battery drain",
+      "Writes plain YYYY-MM-DD.md files directly to your local device folder"
+    ]
+  },
+  {
+    "id": "mobile-direct",
+    "title": "Mobile Direct Build (Sideload Package)",
+    "formFactor": "handset",
+    "channel": "Signed Direct Package (.pkg)",
+    "version": "2.4.0",
+    "date": "2026-12-10",
+    "size": "13.8 MB",
+    "arch": "arm64-v8a / universal handheld",
+    "sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+    "requirements": "Open Touch OS 12+ without store services · Zero network permissions requested",
+    "useDirect": true,
+    "notes": [
+      "Reproducible build signed with our offline release key (fingerprint 0x8F4C…E219)",
+      "Zero store dependencies — ideal for de-cluttered or air-gapped handsets",
+      "Identical peer-folder sync and offline .lic keyfile activation"
+    ]
+  },
+  {
+    "id": "slate-edition",
+    "title": "Pocket Slate Edition (Tablet Split-Pane)",
+    "formFactor": "slate",
+    "channel": "Slate Store & Bundle",
+    "version": "2.4.0",
+    "date": "2026-12-10",
+    "size": "15.6 MB",
+    "arch": "arm64 (Wide Touch Slates)",
+    "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "requirements": "Slate Touch OS 16.0 or newer · Supports hardware keyboards and split-screen",
+    "useDirect": false,
+    "notes": [
+      "Side-by-side Focus Dial and live Markdown file inspector in landscape",
+      "Full hardware keyboard chord support (⌘K, Space, ⌘Enter, ⌘M)",
+      "High-contrast daylight & OLED theme tokens tuned for reading stands"
+    ]
+  },
+  {
+    "id": "desktop-universal",
+    "title": "Desktop Universal Installer",
+    "formFactor": "desktop",
+    "channel": "Signed Desktop Binary (.bin)",
+    "version": "2.4.0",
+    "date": "2026-12-10",
+    "size": "22.4 MB",
+    "arch": "Universal (arm64 + x86_64)",
+    "sha256": "7c4a8d09ca3762af61e59520943dc26494f8941b5e91c2f7a4d8b302e61c9d42",
+    "requirements": "64-bit Desktop Workstation OS (2022+) · 64 MB RAM · Native vector renderer",
+    "useDirect": false,
+    "notes": [
+      "Native 4.8 MB resident memory footprint — no bundled browser runtime",
+      "Global menu-bar / tray countdown readout and ⌘K quick-capture bar",
+      "Watches your local ~/Sundial directory for external editor changes in real time"
+    ]
+  },
+  {
+    "id": "portable-tarball",
+    "title": "Portable Workstation Archive (.tar.zst)",
+    "formFactor": "desktop",
+    "channel": "Self-Contained Tarball",
+    "version": "2.4.0",
+    "date": "2026-12-10",
+    "size": "17.9 MB",
+    "arch": "Static x86_64 & arm64 ELF",
+    "sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+    "requirements": "POSIX workstation (glibc 2.35+ or musl) · Runs from ~/bin or USB drive without root",
+    "useDirect": true,
+    "notes": [
+      "Single statically linked executable plus man page and shell completions",
+      "Includes `sundial status` CLI subcommand for terminal status bars",
+      "Bit-for-bit reproducible from tagged release source tarball"
+    ]
+  }
+]

@@ -1,0 +1,100 @@
+---
+/**
+ * Technical metrology SVG diagrams for deep-dive Lab Reports (zero stock photos).
+ */
+import type { reportFigures } from '../content.config';
+
+interface Props {
+  kind: (typeof reportFigures)[number];
+  class?: string;
+}
+
+const { kind, class: cls = '' } = Astro.props;
+---
+
+<div class:list={['tray overflow-hidden p-3', cls]}>
+  {
+    kind === 'burst-cliff' && (
+      <svg viewBox="0 0 520 200" class="h-auto w-full" role="img" aria-label="Cold-start latency cliff plot comparing snapshot restore at 7.2ms against remote object hydration at 48.2ms under 1024 threads">
+        <rect width="520" height="200" rx="6" fill="#FFFFFF" />
+        <line x1="52" y1="24" x2="52" y2="164" stroke="#10151D" stroke-width="1.5" />
+        <line x1="52" y1="164" x2="492" y2="164" stroke="#10151D" stroke-width="1.5" />
+        <line x1="52" y1="94" x2="492" y2="94" stroke="#CBD2DC" stroke-dasharray="3 3" />
+        <line x1="52" y1="44" x2="492" y2="44" stroke="#CBD2DC" stroke-dasharray="3 3" />
+        <!-- Detached Object Curve (Warning Ochre) -->
+        <polyline points="72,132 196,116 332,86 468,36" fill="none" stroke="#984B07" stroke-width="2.5" stroke-linecap="round" />
+        <!-- Snapshot Restore Curve (Frontier Emerald) -->
+        <polyline points="72,158 196,155 332,150 468,141" fill="none" stroke="#06684A" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="468" cy="36" r="4.5" fill="#984B07" />
+        <circle cx="468" cy="141" r="4.5" fill="#06684A" />
+        <text x="64" y="24" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">BURST p99 vs CONCURRENCY (16T → 1024T)</text>
+        <text x="342" y="32" fill="#984B07" font-family="Fira Code Variable, monospace" font-size="10" font-weight="600">DETACHED HYDRATION 48.2ms</text>
+        <text x="336" y="133" fill="#06684A" font-family="Fira Code Variable, monospace" font-size="10" font-weight="600">SNAPSHOT RESTORE 7.2ms</text>
+        <text x="72" y="182" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">16T</text>
+        <text x="190" y="182" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">64T</text>
+        <text x="322" y="182" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">256T</text>
+        <text x="450" y="182" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">1024T</text>
+      </svg>
+    )
+  }
+  {
+    kind === 'quorum-tail' && (
+      <svg viewBox="0 0 520 200" class="h-auto w-full" role="img" aria-label="Quorum commit latency confidence interval bars comparing 3-zone Raft against local WAL and async memory checkpoint">
+        <rect width="520" height="200" rx="6" fill="#FFFFFF" />
+        <text x="24" y="28" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">QUORUM WRITE p99 &amp; FAULT-KILL ROLLBACK WINDOW</text>
+        <!-- Row 1: LoomSQL -->
+        <text x="24" y="64" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="11" font-weight="600">LoomSQL (3-Zone Sync)</text>
+        <rect x="200" y="54" width="164" height="12" rx="3" fill="#06684A" />
+        <text x="374" y="64" fill="#06684A" font-family="Fira Code Variable, monospace" font-size="10.5" font-weight="600">12.8ms · 0 lost rows</text>
+        <!-- Row 2: VoltStore -->
+        <text x="24" y="108" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="11" font-weight="600">VoltStore (Quorum WAL)</text>
+        <rect x="200" y="98" width="70" height="12" rx="3" fill="#1C3FAA" />
+        <text x="280" y="108" fill="#1C3FAA" font-family="Fira Code Variable, monospace" font-size="10.5" font-weight="600">5.2ms · 0 local loss</text>
+        <!-- Row 3: BorealCache -->
+        <text x="24" y="152" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="11" font-weight="600">BorealCache (100ms Ckpt)</text>
+        <rect x="200" y="142" width="146" height="12" rx="3" fill="#984B07" />
+        <text x="356" y="152" fill="#984B07" font-family="Fira Code Variable, monospace" font-size="10.5" font-weight="600">11.4ms · ~42 rows RPO</text>
+      </svg>
+    )
+  }
+  {
+    kind === 'cost-multiplier' && (
+      <svg viewBox="0 0 520 200" class="h-auto w-full" role="img" aria-label="Stacked cost audit chart decomposing base floor, operations, and egress spend">
+        <rect width="520" height="200" rx="6" fill="#FFFFFF" />
+        <text x="24" y="28" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">AUDITED 200M OP + 150 GiB INVOICE DECOMPOSITION</text>
+        <!-- BorealCache -->
+        <text x="24" y="66" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="11" font-weight="600">BorealCache</text>
+        <rect x="130" y="54" width="32" height="14" rx="2" fill="#06684A" />
+        <text x="170" y="65" fill="#06684A" font-family="Fira Code Variable, monospace" font-size="10.5" font-weight="600">$28.90 total ($0 floor)</text>
+        <!-- VoltStore -->
+        <text x="24" y="108" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="11" font-weight="600">VoltStore</text>
+        <rect x="130" y="96" width="82" height="14" rx="2" fill="#06684A" />
+        <rect x="212" y="96" width="12" height="14" rx="2" fill="#1C3FAA" />
+        <text x="234" y="107" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="10.5" font-weight="600">$87.90 total ($6 egress)</text>
+        <!-- TideGraph -->
+        <text x="24" y="150" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="11" font-weight="600">TideGraph</text>
+        <rect x="130" y="138" width="46" height="14" rx="2" fill="#4A5464" />
+        <rect x="176" y="138" width="214" height="14" rx="2" fill="#984B07" />
+        <rect x="390" y="138" width="22" height="14" rx="2" fill="#1C3FAA" />
+        <text x="420" y="149" fill="#984B07" font-family="Fira Code Variable, monospace" font-size="10.5" font-weight="600">$357.02</text>
+      </svg>
+    )
+  }
+  {
+    kind === 'nvme-queue' && (
+      <svg viewBox="0 0 520 200" class="h-auto w-full" role="img" aria-label="Gen5 NVMe queue depth versus HNSW recall@10 telemetry curve">
+        <rect width="520" height="200" rx="6" fill="#FFFFFF" />
+        <text x="24" y="26" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">IO_URING NVME BATCH DEPTH vs RECALL@10 (50M VECTORS)</text>
+        <line x1="52" y1="40" x2="52" y2="164" stroke="#10151D" stroke-width="1.5" />
+        <line x1="52" y1="164" x2="488" y2="164" stroke="#10151D" stroke-width="1.5" />
+        <path d="M72 146 Q 175 74, 290 56 T 468 48" fill="none" stroke="#1C3FAA" stroke-width="2.5" />
+        <circle cx="290" cy="56" r="6" fill="#06684A" />
+        <circle cx="290" cy="56" r="12" fill="#06684A" fill-opacity="0.16" />
+        <text x="240" y="84" fill="#06684A" font-family="Fira Code Variable, monospace" font-size="10.5" font-weight="600">SWEET SPOT: ef=96 · 0.985 recall · 14.2ms p99</text>
+        <text x="68" y="182" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">ef=32</text>
+        <text x="272" y="182" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="10" font-weight="600">ef=96 (QD 18)</text>
+        <text x="442" y="182" fill="#4A5464" font-family="Fira Code Variable, monospace" font-size="10">ef=256</text>
+      </svg>
+    )
+  }
+</div>

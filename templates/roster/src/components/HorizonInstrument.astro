@@ -1,0 +1,553 @@
+---
+/**
+ * Signature Horizon Instrument:
+ * Tactile controls for "Your minimum salary ask" ($90k–$240k) and
+ * "Your UTC timezone" (UTC-8 through UTC+10), updating every `.job-row`
+ * 24-hour overlap strip and pay-band gauge in real time.
+ *
+ * When `mode="board"`, also renders the `<search>` bar (`/` shortcut),
+ * discipline tabs with 8x8px squares, work-mode toggle, and URL state sync.
+ */
+import { site } from '../site.config';
+import { DISCIPLINE_LIST, formatUtc } from '../lib/util';
+
+interface Props {
+  mode?: 'hero' | 'board';
+  totalRoles: number;
+}
+
+const { mode = 'hero', totalRoles } = Astro.props;
+const { minSalaryK, utcOffset, scaleMinK, scaleMaxK } = site.horizonDefaults;
+
+const tzPresets = [
+  { label: 'Pacific · UTC-8', tz: -8 },
+  { label: 'Americas · UTC-5', tz: -5 },
+  { label: 'Europe · UTC+1', tz: 1 },
+  { label: 'Asia · UTC+8', tz: 8 },
+];
+---
+
+<div
+  class="border border-line bg-bay p-5 sm:p-6"
+  data-horizon-instrument
+  data-mode={mode}
+  data-default-min={minSalaryK}
+  data-default-tz={utcOffset}
+  data-scale-min={scaleMinK}
+  data-scale-max={scaleMaxK}
+>
+  {
+    mode === 'board' && (
+      <search aria-label="Filter open roles" class="mb-6 border-b border-line pb-6">
+        <form id="board-filter-form" action="/jobs/" method="GET" class="space-y-4">
+          <div class="grid gap-3 md:grid-cols-12">
+            <div class="md:col-span-7">
+              <label for="board-search-input" class="telemetry mb-1.5 block text-mist">
+                Search title, company, stack, or code <span class="text-slate">(press /)</span>
+              </label>
+              <input
+                id="board-search-input"
+                name="q"
+                type="search"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="e.g. Rust, WebGPU, Northbeam, Staff, ClickHouse…"
+                class="min-h-11 w-full border border-line bg-berth px-3.5 text-sm text-chalk placeholder:text-slate"
+              />
+            </div>
+
+            <div class="md:col-span-3">
+              <label for="board-mode-select" class="telemetry mb-1.5 block text-mist">
+                Work arrangement
+              </label>
+              <select
+                id="board-mode-select"
+                name="mode"
+                class="min-h-11 w-full border border-line bg-berth px-3 text-sm text-chalk"
+              >
+                <option value="all">All arrangements</option>
+                <option value="remote">Remote only</option>
+                <option value="hybrid">Hybrid eligible</option>
+              </select>
+            </div>
+
+            <div class="flex items-end md:col-span-2">
+              <button
+                id="horizon-reset-btn"
+                type="button"
+                class="btn-ghost min-h-11 w-full text-xs font-mono uppercase tracking-wider"
+              >
+                Reset all
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by discipline">
+              <button
+                type="button"
+                data-field-btn="all"
+                aria-pressed="true"
+                class="min-h-9 border border-amber bg-berth px-3 py-1.5 text-xs font-medium text-chalk transition-colors"
+              >
+                All disciplines
+              </button>
+              {DISCIPLINE_LIST.map((d) => (
+                <button
+                  type="button"
+                  data-field-btn={d.id}
+                  aria-pressed="false"
+                  class="inline-flex min-h-9 items-center gap-2 border border-line bg-tarmac px-3 py-1.5 text-xs font-medium text-mist transition-colors hover:border-track hover:text-chalk"
+                >
+                  <span class="disc-sq" data-disc={d.id} aria-hidden="true" />
+                  <span>{d.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <input
+                id="board-strict-toggle"
+                name="strict"
+                type="checkbox"
+                value="1"
+                class="h-4 w-4 border-line bg-berth accent-amber"
+              />
+              <label for="board-strict-toggle" class="text-xs text-mist cursor-pointer">
+                Hide roles outside ask or required overlap
+              </label>
+            </div>
+          </div>
+        </form>
+      </search>
+    )
+  }
+
+  {/* Two primary tactile Horizon sliders */}
+  <div class="grid gap-6 lg:grid-cols-12">
+    {/* Control 1: Minimum salary ask */}
+    <div class="lg:col-span-6">
+      <div class="flex items-baseline justify-between gap-2">
+        <label for="horizon-salary-slider" class="telemetry text-mist">
+          1 · Your minimum salary ask
+        </label>
+        <output
+          id="horizon-salary-output"
+          for="horizon-salary-slider"
+          class="mono-num text-lg font-semibold text-amber"
+        >
+          ${minSalaryK}k / yr
+        </output>
+      </div>
+
+      <input
+        id="horizon-salary-slider"
+        type="range"
+        min={scaleMinK}
+        max={scaleMaxK}
+        step="5"
+        value={minSalaryK}
+        aria-valuetext={`$${minSalaryK},000 per year minimum ask`}
+        class="horizon-slider mt-1"
+      />
+
+      <div class="flex justify-between font-mono text-[11px] text-slate" aria-hidden="true">
+        <span>${scaleMinK}k</span>
+        <span>$130k</span>
+        <span>$165k</span>
+        <span>$200k</span>
+        <span>${scaleMaxK}k</span>
+      </div>
+    </div>
+
+    {/* Control 2: Your UTC timezone */}
+    <div class="lg:col-span-6">
+      <div class="flex items-baseline justify-between gap-2">
+        <label for="horizon-tz-slider" class="telemetry text-mist">
+          2 · Your UTC timezone (09:00–17:00 workday)
+        </label>
+        <output
+          id="horizon-tz-output"
+          for="horizon-tz-slider"
+          class="mono-num text-lg font-semibold text-chalk"
+        >
+          {formatUtc(utcOffset)}
+        </output>
+      </div>
+
+      <input
+        id="horizon-tz-slider"
+        type="range"
+        min="-8"
+        max="10"
+        step="1"
+        value={utcOffset}
+        aria-valuetext={`${formatUtc(utcOffset)} local workday`}
+        class="horizon-slider mt-1"
+      />
+
+      <div class="mt-1 flex flex-wrap items-center gap-1.5" role="group" aria-label="Timezone quick presets">
+        {
+          tzPresets.map((p) => (
+            <button
+              type="button"
+              data-tz-preset={p.tz}
+              aria-pressed={p.tz === utcOffset ? 'true' : 'false'}
+              class:list={[
+                'min-h-7 border px-2.5 py-1 font-mono text-[11px] transition-colors',
+                p.tz === utcOffset
+                  ? 'border-amber bg-berth text-chalk'
+                  : 'border-line bg-tarmac text-mist hover:border-track hover:text-chalk',
+              ]}
+            >
+              {p.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  {/* Instrument status bar & legend */}
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4 text-xs">
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-mist">
+      <span class="inline-flex items-center gap-2">
+        <span class="inline-block h-2.5 w-3.5 bg-amber" aria-hidden="true" />
+        <span>Shared sync hours</span>
+      </span>
+      <span class="inline-flex items-center gap-2">
+        <span class="inline-block h-2.5 w-3.5 bg-[#3f4d61]" aria-hidden="true" />
+        <span>Team online (off your shift)</span>
+      </span>
+      <span class="inline-flex items-center gap-2">
+        <span class="inline-block h-3 w-0.5 bg-chalk" aria-hidden="true" />
+        <span>Your salary ask tick</span>
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <p class="mono-num text-xs text-chalk" data-horizon-summary>
+        Matching <strong class="text-amber" data-match-count>{totalRoles}</strong> of{' '}
+        <span data-total-count>{totalRoles}</span> roles
+      </p>
+      <div
+        id="horizon-live-announcer"
+        class="visually-hidden"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      />
+      {
+        mode === 'hero' && (
+          <a
+            id="hero-open-board-link"
+            href={`/jobs/?min=${minSalaryK}&tz=${utcOffset}`}
+            class="telemetry text-amber hover:underline"
+          >
+            Open full board with settings →
+          </a>
+        )
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  const instrument = document.querySelector<HTMLElement>('[data-horizon-instrument]');
+  if (instrument) {
+    const mode = instrument.dataset.mode || 'hero';
+    const defaultMin = Number(instrument.dataset.defaultMin || 140);
+    const defaultTz = Number(instrument.dataset.defaultTz || -5);
+    const scaleMin = Number(instrument.dataset.scaleMin || 90);
+    const scaleMax = Number(instrument.dataset.scaleMax || 240);
+    const scaleSpan = scaleMax - scaleMin;
+
+    const salarySlider = document.getElementById('horizon-salary-slider') as HTMLInputElement | null;
+    const tzSlider = document.getElementById('horizon-tz-slider') as HTMLInputElement | null;
+    const salaryOut = document.getElementById('horizon-salary-output');
+    const tzOut = document.getElementById('horizon-tz-output');
+    const matchCountEl = instrument.querySelector<HTMLElement>('[data-match-count]');
+    const totalCountEl = instrument.querySelector<HTMLElement>('[data-total-count]');
+    const announcer = document.getElementById('horizon-live-announcer');
+    const heroBoardLink = document.getElementById('hero-open-board-link') as HTMLAnchorElement | null;
+
+    const searchInput = document.getElementById('board-search-input') as HTMLInputElement | null;
+    const modeSelect = document.getElementById('board-mode-select') as HTMLSelectElement | null;
+    const strictToggle = document.getElementById('board-strict-toggle') as HTMLInputElement | null;
+    const resetBtn = document.getElementById('horizon-reset-btn');
+    const filterForm = document.getElementById('board-filter-form') as HTMLFormElement | null;
+    const fieldBtns = Array.from(instrument.querySelectorAll<HTMLButtonElement>('[data-field-btn]'));
+    const tzPresets = Array.from(instrument.querySelectorAll<HTMLButtonElement>('[data-tz-preset]'));
+    const emptyState = document.getElementById('board-empty-state');
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-job-row]'));
+
+    let activeField = 'all';
+    let announceTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const fmtUtc = (n: number) => `UTC${n >= 0 ? `+${n}` : n}`;
+    const padHr = (h: number) => `${String(((h % 24) + 24) % 24).padStart(2, '0')}:00`;
+
+    function syncSliderCss(input: HTMLInputElement | null) {
+      if (!input) return;
+      input.style.setProperty('--attr-min', input.min || '0');
+      input.style.setProperty('--attr-max', input.max || '100');
+      input.style.setProperty('--control-value', input.value);
+    }
+
+    function setFieldSelection(field: string) {
+      activeField = field;
+      for (const btn of fieldBtns) {
+        const isSel = btn.dataset.fieldBtn === field;
+        btn.setAttribute('aria-pressed', String(isSel));
+        btn.classList.toggle('border-amber', isSel);
+        btn.classList.toggle('bg-berth', isSel);
+        btn.classList.toggle('text-chalk', isSel);
+        btn.classList.toggle('border-line', !isSel);
+        btn.classList.toggle('bg-tarmac', !isSel);
+        btn.classList.toggle('text-mist', !isSel);
+      }
+    }
+
+    function setTzPresetHighlight(tz: number) {
+      for (const btn of tzPresets) {
+        const isSel = Number(btn.dataset.tzPreset) === tz;
+        btn.setAttribute('aria-pressed', String(isSel));
+        btn.classList.toggle('border-amber', isSel);
+        btn.classList.toggle('bg-berth', isSel);
+        btn.classList.toggle('text-chalk', isSel);
+        btn.classList.toggle('border-line', !isSel);
+        btn.classList.toggle('bg-tarmac', !isSel);
+        btn.classList.toggle('text-mist', !isSel);
+      }
+    }
+
+    // Hydrate state from URL parameters on /jobs/
+    const params = new URLSearchParams(window.location.search);
+    if (salarySlider && params.has('min')) {
+      const m = Number(params.get('min'));
+      if (!Number.isNaN(m) && m >= scaleMin && m <= scaleMax) salarySlider.value = String(m);
+    }
+    if (tzSlider && params.has('tz')) {
+      const t = Number(params.get('tz'));
+      if (!Number.isNaN(t) && t >= -8 && t <= 10) tzSlider.value = String(t);
+    }
+    if (mode === 'board') {
+      if (searchInput && params.get('q')) searchInput.value = params.get('q') || '';
+      if (modeSelect && params.get('mode')) {
+        const mv = params.get('mode') || 'all';
+        if (['all', 'remote', 'hybrid'].includes(mv)) modeSelect.value = mv;
+      }
+      if (params.get('field')) {
+        const fv = params.get('field') || 'all';
+        if (['all', 'engineering', 'design', 'product', 'data'].includes(fv)) {
+          setFieldSelection(fv);
+        }
+      }
+      if (strictToggle && params.get('strict') === '1') {
+        strictToggle.checked = true;
+      }
+    }
+
+    function updateBoard(announce = false) {
+      const askK = salarySlider ? Number(salarySlider.value) : defaultMin;
+      const tz = tzSlider ? Number(tzSlider.value) : defaultTz;
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      const workMode = modeSelect?.value || 'all';
+      const strict = Boolean(strictToggle?.checked);
+
+      syncSliderCss(salarySlider);
+      syncSliderCss(tzSlider);
+
+      if (salaryOut) salaryOut.textContent = `$${askK}k / yr`;
+      if (salarySlider) salarySlider.setAttribute('aria-valuetext', `$${askK},000 per year minimum ask`);
+      if (tzOut) tzOut.textContent = fmtUtc(tz);
+      if (tzSlider) tzSlider.setAttribute('aria-valuetext', `${fmtUtc(tz)} local workday`);
+      setTzPresetHighlight(tz);
+
+      if (heroBoardLink) {
+        heroBoardLink.href = `/jobs/?min=${askK}&tz=${tz}`;
+      }
+
+      const tickPct = Math.max(0, Math.min(100, ((askK - scaleMin) / scaleSpan) * 100));
+
+      let matchingCount = 0;
+      let categoryVisibleCount = 0;
+
+      for (const row of rows) {
+        const minK = Number(row.dataset.minK || 0);
+        const maxK = Number(row.dataset.maxK || 0);
+        const utcMin = Number(row.dataset.utcMin || -12);
+        const utcMax = Number(row.dataset.utcMax || 14);
+        const coreStart = Number(row.dataset.coreStart || 9);
+        const coreEnd = Number(row.dataset.coreEnd || 17);
+        const minOverlap = Number(row.dataset.minOverlap || 4);
+        const rowDisc = row.dataset.discipline || '';
+        const rowMode = row.dataset.mode || '';
+        const rowSearch = row.dataset.search || '';
+
+        // Update 24h overlap cells
+        const shared: number[] = [];
+        const cells = row.querySelectorAll<HTMLElement>('[data-hour]');
+        cells.forEach((cell) => {
+          const localHr = Number(cell.dataset.hour || 0);
+          const inWorkday = localHr >= 9 && localHr < 17;
+          const utcHr = (((localHr - tz) % 24) + 24) % 24;
+          const inTeam =
+            coreStart < coreEnd
+              ? utcHr >= coreStart && utcHr < coreEnd
+              : utcHr >= coreStart || utcHr < coreEnd;
+
+          let state = 'off';
+          if (inWorkday && inTeam) {
+            state = 'overlap';
+            shared.push(localHr);
+          } else if (inTeam) {
+            state = 'team';
+          } else if (inWorkday) {
+            state = 'you';
+          }
+          cell.dataset.state = state;
+        });
+
+        const overlapHours = shared.length;
+        const inUtcSpan = tz >= utcMin && tz <= utcMax;
+        const qualifiesOverlap = inUtcSpan && overlapHours >= minOverlap;
+
+        const overlapReadout = row.querySelector<HTMLElement>('[data-overlap-readout]');
+        const overlapReq = row.querySelector<HTMLElement>('[data-overlap-req]');
+        if (overlapReadout) {
+          if (overlapHours > 0) {
+            const first = shared[0];
+            const last = shared[shared.length - 1] + 1;
+            overlapReadout.textContent = `${overlapHours}h overlap · ${padHr(first)}–${padHr(last)} your time`;
+          } else {
+            overlapReadout.textContent = '0h sync · async only';
+          }
+          overlapReadout.classList.toggle('text-chalk', qualifiesOverlap);
+          overlapReadout.classList.toggle('text-slate', !qualifiesOverlap);
+        }
+        if (overlapReq) {
+          overlapReq.textContent = inUtcSpan ? `min ${minOverlap}h` : 'outside UTC span';
+        }
+
+        // Update pay-band gauge & headroom
+        const matchesPay = askK <= maxK;
+        let payStatus = 'above-band';
+        let payLabel = `Above band · -$${askK - maxK}k`;
+        if (askK < minK) {
+          payStatus = 'clears';
+          payLabel = `Clears ask · +$${minK - askK}k floor`;
+        } else if (askK <= maxK) {
+          payStatus = 'in-band';
+          payLabel = askK === maxK ? 'At band ceiling' : `In band · +$${maxK - askK}k headroom`;
+        }
+
+        const payReadout = row.querySelector<HTMLElement>('[data-pay-readout]');
+        const payGauge = row.querySelector<HTMLElement>('[data-pay-gauge]');
+        const payTick = row.querySelector<HTMLElement>('[data-pay-tick]');
+        if (payReadout) {
+          payReadout.textContent = payLabel;
+          payReadout.classList.toggle('text-amber', matchesPay);
+          payReadout.classList.toggle('text-slate', !matchesPay);
+        }
+        if (payGauge) payGauge.dataset.payStatus = payStatus;
+        if (payTick) payTick.style.left = `${tickPct.toFixed(2)}%`;
+
+        // Filter matching
+        const passesTaxonomy =
+          (activeField === 'all' || rowDisc === activeField) &&
+          (workMode === 'all' || rowMode === workMode) &&
+          (!query || rowSearch.includes(query));
+
+        const passesHorizon = qualifiesOverlap && matchesPay;
+
+        if (passesTaxonomy) {
+          categoryVisibleCount++;
+          if (passesHorizon) matchingCount++;
+        }
+
+        const shouldHide = !passesTaxonomy || (strict && !passesHorizon);
+        row.hidden = shouldHide;
+        row.dataset.dimmed = passesHorizon ? 'false' : 'true';
+      }
+
+      if (matchCountEl) matchCountEl.textContent = String(matchingCount);
+      if (totalCountEl) totalCountEl.textContent = String(categoryVisibleCount);
+      if (emptyState) {
+        const shownRows = rows.filter((r) => !r.hidden).length;
+        emptyState.hidden = shownRows > 0;
+      }
+
+      // Sync URL query parameters on /jobs/
+      if (mode === 'board') {
+        const next = new URLSearchParams();
+        if (query) next.set('q', query);
+        if (activeField !== 'all') next.set('field', activeField);
+        if (workMode !== 'all') next.set('mode', workMode);
+        if (askK !== defaultMin) next.set('min', String(askK));
+        if (tz !== defaultTz) next.set('tz', String(tz));
+        if (strict) next.set('strict', '1');
+        const qs = next.toString();
+        const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+        window.history.replaceState(null, '', nextUrl);
+      }
+
+      if (announce && announcer) {
+        clearTimeout(announceTimer);
+        announceTimer = setTimeout(() => {
+          announcer.textContent = `${matchingCount} of ${categoryVisibleCount} roles match $${askK}k minimum ask at ${fmtUtc(tz)}.`;
+        }, 280);
+      }
+    }
+
+    salarySlider?.addEventListener('input', () => updateBoard(true));
+    tzSlider?.addEventListener('input', () => updateBoard(true));
+
+    for (const preset of tzPresets) {
+      preset.addEventListener('click', () => {
+        if (!tzSlider) return;
+        tzSlider.value = preset.dataset.tzPreset || String(defaultTz);
+        updateBoard(true);
+      });
+    }
+
+    for (const btn of fieldBtns) {
+      btn.addEventListener('click', () => {
+        setFieldSelection(btn.dataset.fieldBtn || 'all');
+        updateBoard(true);
+      });
+    }
+
+    searchInput?.addEventListener('input', () => updateBoard(true));
+    modeSelect?.addEventListener('change', () => updateBoard(true));
+    strictToggle?.addEventListener('change', () => updateBoard(true));
+    filterForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      updateBoard(true);
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (salarySlider) salarySlider.value = String(defaultMin);
+      if (tzSlider) tzSlider.value = String(defaultTz);
+      if (searchInput) searchInput.value = '';
+      if (modeSelect) modeSelect.value = 'all';
+      if (strictToggle) strictToggle.checked = false;
+      setFieldSelection('all');
+      updateBoard(true);
+    });
+
+    // Keyboard "/" shortcut to focus search on /jobs/
+    if (searchInput) {
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (document.activeElement as HTMLElement | null)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        e.preventDefault();
+        searchInput.focus();
+      });
+    }
+
+    updateBoard(false);
+  }
+</script>

@@ -1,0 +1,176 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, linkAttrs } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const releases = (await getCollection('releases')).sort((a, b) => +b.data.date - +a.data.date);
+const latest = releases[0];
+const title = 'Binary Releases & SHA-256 Checksums';
+const description = `Download verified static binaries for ${site.name} across Linux x64, Linux arm64, Desktop Universal and reproducible source archives with detached SHA-256 digests.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    webPage('CollectionPage', title, '/releases/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Releases', href: '/releases/' },
+    ]),
+  ]}
+>
+  <PageHead
+    index="04 // REPRODUCIBLE BINARIES"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Releases' }]}
+    title="Signed static binaries,"
+    accent="zero shared-library drift."
+    lead="Every release is built reproducibly from tagged source archives and published with full SHA-256 digests and measured cold-build deltas."
+  >
+    <div class="mt-5 flex flex-wrap items-center gap-3 font-mono text-xs">
+      <a href="/releases/rss.xml" class="badge badge-mint hover:underline">
+        RSS Feed (/releases/rss.xml)
+      </a>
+      <span class="text-slate">Latest tag: v{latest.data.version} ({shortDate(latest.data.date)})</span>
+    </div>
+  </PageHead>
+
+  <!-- Latest Release Binary Matrix -->
+  <section class="section-y border-b border-wire" aria-labelledby="latest-matrix-heading">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="readout text-mint">[LATEST ARTIFACTS // v{latest.data.version}]</p>
+          <h2 id="latest-matrix-heading" class="display-heading mt-2 text-display-s text-bone">
+            {latest.data.title}
+          </h2>
+        </div>
+        <a href={`/releases/${latest.id}/`} class="btn btn-cap">
+          <span>Full v{latest.data.version} notes</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="Latest binary download matrix"
+        class="mt-6 overflow-x-auto rounded-md border border-wire bg-pane"
+      >
+        <table class="w-full min-w-[44rem] border-collapse text-left">
+          <caption class="sr-only">Binary downloads and SHA-256 checksums for version {latest.data.version}</caption>
+          <thead>
+            <tr class="border-b border-wire bg-chassis font-mono text-xs text-slate">
+              <th scope="col" class="p-4">TARGET PLATFORM</th>
+              <th scope="col" class="p-4">ARCH</th>
+              <th scope="col" class="p-4">SIZE</th>
+              <th scope="col" class="p-4">SHA-256 DIGEST</th>
+              <th scope="col" class="p-4 text-right">ARTIFACT</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-wire font-mono text-xs">
+            {
+              latest.data.binaries.map((bin, idx) => {
+                const shaId = `latest-sha-${idx}`;
+                const copyAttrs = { command: '--copy', commandfor: shaId } as Record<string, string>;
+                return (
+                  <tr>
+                    <th scope="row" class="p-4 font-sans text-sm font-medium text-bone">
+                      {bin.platform}
+                    </th>
+                    <td class="p-4 text-alloy">{bin.arch}</td>
+                    <td class="p-4 text-alloy tabular">{bin.size}</td>
+                    <td class="p-4">
+                      <div class="flex items-center gap-2">
+                        <code id={shaId} class="max-w-[15rem] truncate text-slate" title={bin.sha256}>
+                          {bin.sha256}
+                        </code>
+                        <span class="copy-cluster">
+                          <button
+                            type="button"
+                            class="copy-btn px-2 py-1 text-[0.6875rem]"
+                            aria-label={`Copy SHA-256 checksum for ${bin.filename}`}
+                            {...copyAttrs}
+                          >
+                            <span class="icon-copy">SHA</span>
+                            <span class="icon-check">✓</span>
+                          </button>
+                          <span class="copy-status" role="status" />
+                        </span>
+                      </div>
+                    </td>
+                    <td class="p-4 text-right">
+                      <a
+                        href={bin.url}
+                        {...linkAttrs(bin.url)}
+                        class="inline-flex items-center gap-1 rounded border border-wire bg-cap px-2.5 py-1.5 text-mint transition-colors hover:border-mint"
+                      >
+                        <span>{bin.filename}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Release Timeline -->
+  <section class="section-y" aria-labelledby="release-log-heading">
+    <div class="shell">
+      <p class="readout text-slate">[RELEASE LEDGER]</p>
+      <h2 id="release-log-heading" class="display-heading mt-2 text-display-s text-bone">
+        All {releases.length} tagged binary releases
+      </h2>
+
+      <div class="mt-8 space-y-4">
+        {
+          releases.map((rel) => {
+            const r = rel.data;
+            return (
+              <article class="chassis-card p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="display-heading text-xl text-bone">v{r.version}</span>
+                    <span class:list={['badge', r.channel === 'LTS' ? 'badge-flame' : 'badge-mint']}>
+                      {r.channel}
+                    </span>
+                    {r.breaking && <span class="badge badge-crimson">Breaking ABI change</span>}
+                    <span class="badge">{r.perfDelta}</span>
+                  </div>
+                  <time datetime={isoDate(r.date)} class="font-mono text-xs text-slate">
+                    {shortDate(r.date)}
+                  </time>
+                </div>
+
+                <h3 class="display-heading mt-3 text-lg text-bone">
+                  <a href={`/releases/${rel.id}/`} class="hover:text-mint">
+                    {r.title}
+                  </a>
+                </h3>
+                <p class="mt-2 max-w-[70ch] text-sm leading-relaxed text-alloy">{r.summary}</p>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-wire pt-3.5 font-mono text-xs">
+                  <span class="text-slate">{r.binaries.length} verified artifacts (x64, arm64, universal, source)</span>
+                  <a href={`/releases/${rel.id}/`} class="text-mint hover:underline">
+                    Checksums &amp; release notes →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand snippetId="releases-closing-cmd" />
+</Base>

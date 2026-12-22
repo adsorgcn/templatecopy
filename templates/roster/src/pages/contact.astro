@@ -1,0 +1,176 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { breadcrumbSchema, webPageSchema } from '../lib/schema';
+
+const contactEndpoint = site.forms.contact.trim();
+
+const channels = [
+  { label: 'General & Editorial Desk', email: site.email, note: 'Pay-band corrections, candidate reports, and editorial feedback.' },
+  site.emails.employers && {
+    label: 'Employer Listings & Packs',
+    email: site.emails.employers,
+    note: 'Invoices, four-role hiring packs, early-fill credits, and listing updates.',
+  },
+  site.emails.support && {
+    label: 'Candidate & Feed Support',
+    email: site.emails.support,
+    note: 'Broken application links, RSS feed questions, or accessibility issues.',
+  },
+  site.emails.press && {
+    label: 'Benchmarks & Press',
+    email: site.emails.press,
+    note: 'Methodology questions on the 2026 Remote Pay-Band Index.',
+  },
+].filter(Boolean) as { label: string; email: string; note: string }[];
+---
+
+<Base
+  title="Contact the Desk"
+  description={`Reach the ${site.name} editorial and employer desk regarding job listings, salary benchmarks, invoices, or listing corrections.`}
+  schema={[
+    webPageSchema('ContactPage', `Contact ${site.name}`, '/contact/'),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'Contact', href: '/contact/' },
+    ]),
+  ]}
+>
+  <PageHead
+    kicker="Desk Communications · Monday–Friday UTC"
+    title="Contact the editorial &amp; employer desk."
+    lead="We answer employer listing inquiries and candidate verification reports within one business day across UTC-5 to UTC+2."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+  />
+
+  <section class="shell section-y">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="space-y-6 lg:col-span-5">
+        <h2 class="telemetry text-amber">Direct Mailboxes</h2>
+        <div class="divide-y divide-line border-y border-line">
+          {
+            channels.map((ch) => (
+              <div class="py-4">
+                <p class="text-sm font-semibold text-chalk">{ch.label}</p>
+                <a href={`mailto:${ch.email}`} class="mono-num mt-1 inline-block text-sm text-amber hover:underline">
+                  {ch.email}
+                </a>
+                <p class="mt-1 text-xs text-mist">{ch.note}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        {
+          site.company.address && (
+            <div class="border border-line bg-bay p-5 text-xs text-mist">
+              <p class="telemetry text-slate">Registered Office</p>
+              <p class="mt-2 font-medium text-chalk">{site.company.legalName}</p>
+              <p class="mt-1">{site.company.address}</p>
+            </div>
+          )
+        }
+      </div>
+
+      <div class="lg:col-span-7">
+        <form
+          id="desk-contact-form"
+          action={contactEndpoint || `mailto:${site.email}`}
+          method="POST"
+          data-mailto-fallback={contactEndpoint ? '' : site.email}
+          class="space-y-5 border border-line bg-bay p-6 sm:p-8"
+          aria-labelledby="contact-form-heading"
+        >
+          <h2 id="contact-form-heading" class="text-xl font-semibold text-chalk">
+            Send a note to the desk
+          </h2>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="contact-name" class="telemetry mb-1.5 block text-mist">Full name *</label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                class="min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+              />
+            </div>
+
+            <div>
+              <label for="contact-email" class="telemetry mb-1.5 block text-mist">Email address *</label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                class="min-h-12 w-full border border-line bg-berth px-3.5 text-base text-chalk"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="contact-topic" class="telemetry mb-1.5 block text-mist">Topic *</label>
+            <select
+              id="contact-topic"
+              name="topic"
+              class="min-h-12 w-full border border-line bg-berth px-3 text-base text-chalk"
+            >
+              <option value="Employer listing or hiring pack">Employer listing or hiring pack</option>
+              <option value="Report a pay-band or ghosting violation">Report a pay-band or ghosting violation</option>
+              <option value="Salary benchmark data inquiry">Salary benchmark data inquiry</option>
+              <option value="Sponsorship or partnership">Sponsorship or partnership</option>
+              <option value="General question">General question</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="contact-message" class="telemetry mb-1.5 block text-mist">Message *</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              required
+              placeholder="Include role code (e.g. DS-101) or company name if applicable…"
+              class="w-full border border-line bg-berth p-3.5 text-base text-chalk placeholder:text-slate"
+            />
+          </div>
+
+          <button type="submit" class="btn-amber">
+            Send message →
+          </button>
+          <p id="desk-contact-status" role="status" aria-live="polite" class="text-xs text-amber" hidden />
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('desk-contact-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('desk-contact-status');
+  if (form) {
+    const fallback = form.dataset.mailtoFallback;
+    if (fallback) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const subject = encodeURIComponent(`[Dayshift · ${data.get('topic')}] from ${data.get('name')}`);
+        const body = encodeURIComponent(
+          `From: ${data.get('name')} <${data.get('email')}>\nTopic: ${data.get('topic')}\n\n${data.get('message')}`,
+        );
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = 'Opening your email app to send your message…';
+        }
+        window.location.href = `mailto:${fallback}?subject=${subject}&body=${body}`;
+      });
+    }
+  }
+</script>

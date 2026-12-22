@@ -1,0 +1,22 @@
+{
+  "id": "pro",
+  "name": "Anvil Pro Solo",
+  "badge": "PERPETUAL FALLBACK KEY",
+  "blurb": "Commercial Pro plugin suite, remote object-storage build cache and binary diff profiler for solo engineers.",
+  "priceOnce": 79,
+  "priceAnnual": 67,
+  "unit": "1 developer · 3 machines + personal CI",
+  "note": "Offline Ed25519 .anvilkey file. Zero phone-home checks; keep your perpetual fallback version forever.",
+  "features": [
+    "Everything in MIT Open-Source Core",
+    "@anvil/edge-headers (SRI hashes & strict CSP generator)",
+    "@anvil/og-outlines (zero-font SVG-to-PNG share cards)",
+    "Encrypted remote build cache (--cache-remote)",
+    "Interactive flamegraph export & bundle diff profiler",
+    "12 months of major releases + perpetual fallback license"
+  ],
+  "cta": "Buy Pro license key",
+  "featured": true,
+  "contactSales": false,
+  "order": 2
+}

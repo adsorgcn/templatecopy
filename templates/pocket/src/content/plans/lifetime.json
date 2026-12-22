@@ -1,0 +1,20 @@
+{
+  "id": "lifetime",
+  "name": "Lifetime Key",
+  "badge": "Buy Once · Own v2.x",
+  "blurb": "Pay once for a signed cryptographic .lic keyfile that unlocks every v2.x feature offline across all your personal devices.",
+  "price": 68,
+  "cadence": "one-time purchase",
+  "note": "Includes offline .lic file, 5 personal devices & 3 years of encrypted peer relay.",
+  "features": [
+    "Everything in Free Forever across up to 5 devices",
+    "Signed offline .lic keyfile — activates without internet",
+    "Custom dial intervals (5m–120m) & acoustic chime packs",
+    "Split-pane Markdown inspector & CLI status hook",
+    "3 years of zero-knowledge peer relay (or LAN sync forever)",
+    "Every Sundial v2.x point release included permanently"
+  ],
+  "cta": "Buy Lifetime Key",
+  "featured": true,
+  "order": 2
+}

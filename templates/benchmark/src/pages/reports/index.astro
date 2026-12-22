@@ -1,0 +1,102 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ReportFigure from '../../components/ReportFigure.astro';
+import { site } from '../../site.config';
+import { shortDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const rawReports = await getCollection('reports', (r) => !r.data.draft);
+const sorted = [...rawReports].sort((a, b) => +b.data.date - +a.data.date);
+
+const reports = await Promise.all(
+  sorted.map(async (r) => {
+    const author = await getEntry(r.data.author);
+    return { entry: r, authorName: author?.data.name ?? site.name };
+  }),
+);
+
+const schema = [
+  webPage('CollectionPage', `${site.name} Empirical Benchmark Dispatches`, '/reports/'),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'Lab Reports', href: '/reports/' },
+  ]),
+];
+---
+
+<Base
+  title="Lab Reports & Deep-Dive Telemetry Dispatches"
+  description="Empirical benchmark investigations into cold-start burst cliffs, cross-zone quorum latency taxes, hidden egress multipliers, and Gen5 NVMe vector recall."
+  schema={schema}
+>
+  <section class="py-10 sm:py-12">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="telemetry mb-3 text-xs text-slate">
+        <a href="/" class="hover:text-probe hover:underline">Home</a>
+        <span class="mx-1.5">/</span>
+        <span class="text-carbon">Lab Reports</span>
+      </nav>
+
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="badge badge-frontier">{site.harness.cycle} Research Archive</span>
+          <h1 class="mt-2.5 text-display-m font-extrabold text-carbon">
+            Empirical Benchmark Dispatches
+          </h1>
+          <p class="mt-2 text-sm leading-relaxed text-slate sm:text-base">
+            Long-form failure analysis, fault-injection findings, and post-run billing audits captured on our 64-core reference harness.
+          </p>
+        </div>
+        <a href="/reports/rss.xml" class="btn btn-outline text-xs">
+          Subscribe via RSS ↗
+        </a>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {
+          reports.map(({ entry, authorName }) => (
+            <article class="sheet flex flex-col justify-between p-5 sm:p-6">
+              <div>
+                <ReportFigure kind={entry.data.figure} />
+                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate">
+                  <time datetime={entry.data.date.toISOString()} class="telemetry font-semibold text-carbon">
+                    {shortDate(entry.data.date)}
+                  </time>
+                  <span>·</span>
+                  <span>{authorName}</span>
+                  <span>·</span>
+                  <span class="telemetry">{readMinutes(entry.body)} min read</span>
+                </div>
+
+                <h2 class="mt-2.5 text-xl font-bold text-carbon">
+                  <a href={`/reports/${entry.id}/`} class="hover:text-probe hover:underline">
+                    {entry.data.title}
+                  </a>
+                </h2>
+                <p class="mt-2 text-sm leading-relaxed text-slate">{entry.data.description}</p>
+              </div>
+
+              <div class="mt-5 space-y-3">
+                <div class="tray p-3 text-xs">
+                  <span class="stamp text-frontier">Key Finding: </span>
+                  <span class="text-carbon">{entry.data.keyFinding}</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    {entry.data.tags.map((tag) => (
+                      <span class="badge badge-neutral">{tag}</span>
+                    ))}
+                  </div>
+                  <a href={`/reports/${entry.id}/`} class="telemetry text-xs font-semibold text-probe hover:underline">
+                    Read dispatch →
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

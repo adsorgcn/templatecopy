@@ -1,0 +1,6 @@
+{
+  "name": "Devon Mercer",
+  "role": "Co-founder & Chief Architect",
+  "bio": "Designed serializable financial storage engines and deterministic replay logs; obsesses over p99 commit latency.",
+  "order": 2
+}

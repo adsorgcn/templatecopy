@@ -1,0 +1,502 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Woodcut from '../components/Woodcut.astro';
+import { site } from '../site.config';
+import { configuredPaymentUrl, linkAttrs, money } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const tickets = (await getCollection('tickets')).sort((a, b) => a.data.order - b.data.order);
+const allDishes = (await getCollection('dishes')).map((d) => d.data);
+const allPours = (await getCollection('pours')).map((p) => p.data);
+
+const lookupJson = JSON.stringify({
+  symbol: site.payments.symbol,
+  email: site.email,
+  venue: site.name,
+  items: Object.fromEntries([
+    ...allDishes.map((d) => [d.id, { name: d.name, price: d.price, kind: 'Dish' }]),
+    ...allPours.map((p) => [p.id, { name: `${p.name} (${p.pourSize})`, price: p.glassPrice, kind: 'Pour' }]),
+  ]),
+}).replace(/</g, '\\u003c');
+
+const hasBookingUrl = Boolean(site.reservationUrl.trim());
+---
+
+<Base
+  title="Reserve a Table, Tasting Tickets & Gift Cards"
+  description={`Book a dinner or Sunday lunch table at ${site.name}, carry over your menu selections and dietary stamps, or reserve Sunday Supper and Chef’s Counter seats.`}
+  schema={[
+    webPage('WebPage', `Reserve a Table at ${site.name}`, '/reserve/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Reserve', href: '/reserve/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Reserve' }]}
+    eyebrow="36 Dining Room Seats · 6 Hearth Counter Stools · 8 Walk-In Bar Seats"
+    title="Reserve a Table"
+    lead="Book up to thirty days ahead for parties of one to seven. For groups of eight to fourteen, explore our vaulted Cellar Room."
+    woodcut="hearth-fire"
+  />
+
+  <section class="section-y border-b border-rule">
+    <div class="shell grid items-start gap-10 lg:grid-cols-12">
+      <script type="application/json" data-reserve-lookup set:html={lookupJson} />
+
+      {/* LEFT: Reservation Bridge or Pre-Filled Request Form */}
+      <div class="menu-sheet menu-sheet-corners p-6 sm:p-9 lg:col-span-7">
+        {/* Carried Menu Selection Banner (shown when ?picks= or sessionStorage items exist) */}
+        <div
+          class="mb-7 rounded border border-herb/50 bg-herb-tint p-4 text-sm"
+          data-carried-box
+          hidden
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="readout text-herb">Carried From Your Menu Guest Check</p>
+            <a href="/menu/" class="text-xs font-semibold text-herb underline underline-offset-3">
+              Edit dishes on menu →
+            </a>
+          </div>
+          <p class="mt-1.5 font-medium text-iron" data-carried-summary></p>
+          <ul class="mt-2 list-disc space-y-0.5 pl-5 text-xs text-umber" data-carried-list></ul>
+        </div>
+
+        {
+          hasBookingUrl ? (
+            <div class="py-4">
+              <p class="readout text-claret">Live Table Inventory</p>
+              <h2 class="headline mt-2 text-3xl text-iron">Book Instant Confirmation</h2>
+              <p class="mt-3 text-base text-umber">
+                Our dining room calendar opens thirty days in advance at nine o’clock each morning. Paste any carried menu notes or allergy stamps into the kitchen notes box at checkout.
+              </p>
+              <div class="mt-7 flex flex-wrap gap-3">
+                <a
+                  href={site.reservationUrl}
+                  {...linkAttrs(site.reservationUrl)}
+                  class="btn btn-claret"
+                >
+                  Open live booking calendar ↗
+                </a>
+                <a href="/private-dining/" class="btn btn-press">
+                  Parties of 8–14 (Cellar Room)
+                </a>
+              </div>
+            </div>
+          ) : (
+            <form
+              id="reservation-form"
+              action={site.formEndpoint || `mailto:${site.email}`}
+              method={site.formEndpoint ? 'POST' : 'GET'}
+              aria-labelledby="reserve-form-heading"
+              class="space-y-5"
+              data-reserve-form
+            >
+              <div>
+                <p class="readout text-claret">Desk Reservation Request</p>
+                <h2 id="reserve-form-heading" class="headline mt-1 text-2xl text-iron sm:text-3xl">
+                  Hold Your Table &amp; Kitchen Ticket
+                </h2>
+                <p class="mt-1.5 text-sm text-umber">
+                  Our host confirms every request the same afternoon between 13:00 and 16:30.
+                </p>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="res-party" class="label">
+                    Party size <span aria-hidden="true" class="text-claret">*</span>
+                  </label>
+                  <select id="res-party" name="party" class="field field-select" required data-party-input>
+                    <option value="1">1 guest (Counter or Bar)</option>
+                    <option value="2">2 guests</option>
+                    <option value="3">3 guests</option>
+                    <option value="4" selected>4 guests</option>
+                    <option value="5">5 guests</option>
+                    <option value="6">6 guests</option>
+                    <option value="7">7 guests</option>
+                    <option value="8">8+ guests (Cellar Room inquiry)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="res-date" class="label">
+                    Preferred date <span aria-hidden="true" class="text-claret">*</span>
+                  </label>
+                  <input id="res-date" name="date" type="date" class="field" required data-date-input />
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="res-seating" class="label">
+                    Seating window <span aria-hidden="true" class="text-claret">*</span>
+                  </label>
+                  <select id="res-seating" name="seating" class="field field-select" required>
+                    <option value="17:00 Early Hearth">17:00 · Early Hearth</option>
+                    <option value="18:30 First Evening Seating" selected>18:30 · First Evening Seating</option>
+                    <option value="20:15 Candlelight Seating">20:15 · Candlelight Seating</option>
+                    <option value="21:15 Late Supper & Wine">21:15 · Late Supper &amp; Wine</option>
+                    <option value="12:30 Sunday Wood-Oven Lunch">12:30 · Sunday Wood-Oven Lunch</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="res-area" class="label">Preferred seating</label>
+                  <select id="res-area" name="area" class="field field-select">
+                    <option value="Main Dining Room">Main Dining Room</option>
+                    <option value="Hearth Counter (facing wood oven)">Hearth Counter (facing wood oven)</option>
+                    <option value="Quiet Corner / Step-Free Table">Quiet Corner / Step-Free Table</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="res-name" class="label">
+                    Full name <span aria-hidden="true" class="text-claret">*</span>
+                  </label>
+                  <input
+                    id="res-name"
+                    name="name"
+                    type="text"
+                    autocomplete="name"
+                    required
+                    placeholder="Clara Lindqvist"
+                    class="field"
+                  />
+                </div>
+
+                <div>
+                  <label for="res-email" class="label">
+                    Email address <span aria-hidden="true" class="text-claret">*</span>
+                  </label>
+                  <input
+                    id="res-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    required
+                    placeholder="guest@example.org"
+                    class="field"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="res-phone" class="label">Mobile telephone (for table confirmation)</label>
+                <input
+                  id="res-phone"
+                  name="phone"
+                  type="tel"
+                  autocomplete="tel"
+                  placeholder="+1 (555) 019-2840"
+                  class="field"
+                />
+              </div>
+
+              <div>
+                <label for="res-notes" class="label">
+                  Dietary stamps, allergies &amp; tasting picks
+                </label>
+                <p id="res-notes-hint" class="mb-1.5 text-xs text-umber">
+                  Pre-filled automatically when you build a table check on our menu sheet.
+                </p>
+                <textarea
+                  id="res-notes"
+                  name="notes"
+                  rows="4"
+                  aria-describedby="res-notes-hint"
+                  placeholder="Note any food allergies, dietary adaptations, celebrations or bottle requests..."
+                  class="field"
+                  data-notes-input
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <button type="submit" class="btn btn-claret">
+                  Send reservation request →
+                </button>
+                <p class="text-xs text-umber">
+                  No upfront deposit for standard a-la-carte tables.
+                </p>
+              </div>
+
+              <div
+                role="status"
+                aria-live="polite"
+                class="rounded border border-herb bg-herb-tint p-3.5 text-sm font-medium text-herb"
+                data-form-status
+                hidden
+              ></div>
+            </form>
+          )
+        }
+      </div>
+
+      {/* RIGHT: Seating Rules, Walk-Ins, Corkage & Allergy Desk */}
+      <aside class="space-y-6 lg:col-span-5" aria-label="Dining room booking policies">
+        <div class="guest-check rounded-xs">
+          <div class="guest-check-perf" aria-hidden="true"></div>
+          <div class="p-6">
+            <p class="readout text-claret">Before You Arrive</p>
+            <h2 class="headline mt-1 text-2xl text-iron">House Table Notes</h2>
+
+            <dl class="mt-5 space-y-4 text-sm">
+              <div class="border-b border-rule/80 pb-3.5">
+                <dt class="font-semibold text-iron">Walk-in wine bar stools</dt>
+                <dd class="mt-1 text-umber">
+                  Eight marble-counter bar seats are never booked ahead—arrive at 17:00 for first seating with the full wood-oven menu.
+                </dd>
+              </div>
+
+              <div class="border-b border-rule/80 pb-3.5">
+                <dt class="font-semibold text-iron">Seating duration &amp; late arrivals</dt>
+                <dd class="mt-1 text-umber">
+                  We allow 2 hours for parties of 2–4 and 2 hours 45 minutes for 5+. Tables are held 15 minutes past booking time.
+                </dd>
+              </div>
+
+              <div class="border-b border-rule/80 pb-3.5">
+                <dt class="font-semibold text-iron">Corkage policy</dt>
+                <dd class="mt-1 text-umber">{site.policy.corkage}.</dd>
+              </div>
+
+              <div>
+                <dt class="font-semibold text-iron">Allergies &amp; cancellations</dt>
+                <dd class="mt-1 text-umber">
+                  Kindly cancel or adjust headcount at least {site.policy.cancelHours} hours ahead. Read our full{' '}
+                  <a href="/refund/" class="link font-semibold">
+                    ticket &amp; deposit refund policy
+                  </a>
+                  .
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="rounded border border-rule bg-paper p-6">
+          <p class="readout text-herb">Groups of 8 to 36</p>
+          <h3 class="headline mt-1 text-xl text-iron">Planning a celebration?</h3>
+          <p class="mt-2 text-sm text-umber">
+            Parties of eight or more dine family-style in our 14-seat vaulted Cellar Room or reserve the full dining room.
+          </p>
+          <a href="/private-dining/" class="link mt-3 inline-block text-sm font-semibold">
+            View Cellar Room layouts &amp; set menus →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {/* SUNDAY SUPPER TICKET, CHEF'S COUNTER & GIFT CARDS */}
+  <section id="tickets" class="section-y scroll-mt-20 bg-crumb/55">
+    <div class="shell">
+      <div class="mb-10 max-w-[60ch]">
+        <p class="readout text-claret">Prepaid Experiences &amp; Vouchers</p>
+        <h2 class="headline mt-2 text-display-m text-iron">Sunday Supper, Counter Tastings &amp; Gift Cards</h2>
+        <p class="mt-3 text-base text-umber">
+          Hosted feast tickets and heavyweight cotton gift cards. Transferable to a friend up to three hours before service if plans change.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          tickets.map((t) => {
+            const payUrl = configuredPaymentUrl(t.data.paymentKey);
+            const fallbackUrl = `/contact/?topic=ticket&item=${encodeURIComponent(t.data.name)}`;
+            return (
+              <article class="menu-sheet flex flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <div class="flex items-start justify-between gap-4">
+                    <Woodcut name={t.data.woodcut} size={64} />
+                    <div class="text-right">
+                      <span class="price-num block text-2xl text-claret">{money(t.data.price)}</span>
+                      <span class="readout text-umber">{t.data.unit}</span>
+                    </div>
+                  </div>
+
+                  <p class="readout mt-5 text-herb">{t.data.when}</p>
+                  <h3 class="headline mt-1.5 text-2xl text-iron">{t.data.name}</h3>
+                  <p class="mt-2 text-sm text-umber">{t.data.subtitle}</p>
+
+                  <ul class="mt-5 space-y-2 border-t border-rule pt-4 text-sm text-iron">
+                    {t.data.includes.map((inc) => (
+                      <li class="flex gap-2.5">
+                        <span class="font-mono text-claret" aria-hidden="true">✓</span>
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-7 pt-2">
+                  {payUrl ? (
+                    <a href={payUrl} {...linkAttrs(payUrl)} class="btn btn-claret w-full">
+                      Purchase {t.data.unit === 'voucher' ? 'gift card' : 'ticket'} ↗
+                    </a>
+                  ) : (
+                    <a href={fallbackUrl} class="btn btn-press w-full">
+                      Request at host desk →
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const lookupEl = document.querySelector<HTMLScriptElement>('[data-reserve-lookup]');
+  if (lookupEl?.textContent) {
+    const lookup = JSON.parse(lookupEl.textContent) as {
+      symbol: string;
+      email: string;
+      venue: string;
+      items: Record<string, { name: string; price: number; kind: string }>;
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    let party = Number(params.get('party')) || 0;
+    let pickEntries: [string, number][] = [];
+    let stamps: string[] = [];
+
+    if (params.get('picks')) {
+      pickEntries = (params.get('picks') || '')
+        .split(',')
+        .map((pair) => {
+          const [id, q] = pair.split(':');
+          return [id, Number(q) || 1] as [string, number];
+        })
+        .filter(([id]) => Boolean(lookup.items[id]));
+    }
+    if (params.get('diet')) {
+      stamps = (params.get('diet') || '').split(',').filter(Boolean);
+    }
+
+    // Fallback to sessionStorage if user clicked top-nav Reserve after building a check
+    if (!pickEntries.length && !params.has('party')) {
+      try {
+        const saved = sessionStorage.getItem('bistro-table-check-v1');
+        if (saved) {
+          const parsed = JSON.parse(saved) as {
+            party?: number;
+            stamps?: string[];
+            items?: Record<string, number>;
+          };
+          if (parsed.party) party = parsed.party;
+          if (Array.isArray(parsed.stamps)) stamps = parsed.stamps;
+          if (parsed.items) {
+            pickEntries = Object.entries(parsed.items).filter(([id, q]) => q > 0 && Boolean(lookup.items[id]));
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+
+    const partySelect = document.querySelector<HTMLSelectElement>('[data-party-input]');
+    if (partySelect && party >= 1 && party <= 8) {
+      partySelect.value = String(party);
+    }
+
+    const dateInput = document.querySelector<HTMLInputElement>('[data-date-input]');
+    if (dateInput && !dateInput.value) {
+      const tomorrow = new Date(Date.now() + 86400000);
+      dateInput.min = new Date().toISOString().slice(0, 10);
+      dateInput.value = tomorrow.toISOString().slice(0, 10);
+    }
+
+    const carriedBox = document.querySelector<HTMLElement>('[data-carried-box]');
+    const carriedSummary = document.querySelector<HTMLElement>('[data-carried-summary]');
+    const carriedList = document.querySelector<HTMLUListElement>('[data-carried-list]');
+    const notesInput = document.querySelector<HTMLTextAreaElement>('[data-notes-input]');
+
+    const stampLabels: Record<string, string> = {
+      vegetarian: 'Vegetarian',
+      vegan: 'Vegan-Adaptable',
+      gf: 'Gluten-Free',
+      df: 'Dairy-Free',
+      zeroproof: 'Zero-Proof Pairings',
+    };
+
+    if ((pickEntries.length > 0 || stamps.length > 0) && carriedBox && carriedSummary && carriedList) {
+      carriedBox.hidden = false;
+      let total = 0;
+      const lines: string[] = [];
+
+      for (const [id, qty] of pickEntries) {
+        const meta = lookup.items[id];
+        if (!meta) continue;
+        total += meta.price * qty;
+        const line = `${qty}× ${meta.name} (${lookup.symbol}${meta.price * qty})`;
+        lines.push(line);
+        const li = document.createElement('li');
+        li.textContent = line;
+        carriedList.append(li);
+      }
+
+      const activeParty = party || 4;
+      const stampText = stamps.length
+        ? ` · Stamps: ${stamps.map((s) => stampLabels[s] || s).join(', ')}`
+        : '';
+      carriedSummary.textContent = `Table for ${activeParty} · Estimated check ${lookup.symbol}${total} (${lookup.symbol}${(total / activeParty).toFixed(2)} / guest)${stampText}`;
+
+      if (notesInput && !notesInput.value) {
+        const noteBlocks: string[] = [];
+        if (stamps.length) {
+          noteBlocks.push(`Dietary stamps: ${stamps.map((s) => stampLabels[s] || s).join(', ')}`);
+        }
+        if (lines.length) {
+          noteBlocks.push(`Planned table courses: ${lines.join('; ')}`);
+        }
+        notesInput.value = noteBlocks.join('\n');
+      }
+    }
+
+    // Accessible mailto fallback when formEndpoint is empty
+    const form = document.querySelector<HTMLFormElement>('[data-reserve-form]');
+    const statusBox = document.querySelector<HTMLElement>('[data-form-status]');
+    if (form && form.action.startsWith('mailto:')) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!form.reportValidity()) {
+          const firstInvalid = form.querySelector<HTMLElement>(':invalid');
+          firstInvalid?.focus();
+          return;
+        }
+        const fd = new FormData(form);
+        const subject = `Table Reservation Request · ${fd.get('party')} guests on ${fd.get('date')} (${fd.get('seating')})`;
+        const body = [
+          `Venue: ${lookup.venue}`,
+          `Guest: ${fd.get('name')}`,
+          `Email: ${fd.get('email')}`,
+          `Phone: ${fd.get('phone') || 'Not provided'}`,
+          `Party size: ${fd.get('party')} guests`,
+          `Date & window: ${fd.get('date')} · ${fd.get('seating')}`,
+          `Seating area: ${fd.get('area')}`,
+          '',
+          'Dietary stamps & menu picks:',
+          String(fd.get('notes') || 'None noted'),
+        ].join('\n');
+
+        if (statusBox) {
+          statusBox.hidden = false;
+          statusBox.textContent = `Prepared reservation slip for ${lookup.email}. Opening your mail client to send...`;
+        }
+        window.location.href = `mailto:${lookup.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      });
+    }
+  }
+</script>

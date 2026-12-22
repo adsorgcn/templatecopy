@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RailSection from '../components/RailSection.astro';
+import { site } from '../site.config';
+import { lodgingSchema } from '../lib/schema';
+
+const title = 'About Tidehouse';
+const description =
+  'How an 1894 harbor watch house, a stone slipway shed and an eastern timber jetty became Tidehouse—an independent seven-room coastal guesthouse open all four seasons.';
+
+const stewards = [
+  {
+    name: 'Soren Halvorsen',
+    role: 'House Steward & Pier Sauna',
+    bio: 'Former marine carpenter who restored the 1894 pitch-pine rafters, built the cedar jetty sauna and lights the birch stove before first tide.',
+  },
+  {
+    name: 'Freja Dalgaard',
+    role: 'Kitchen & Walled Herb Larder',
+    bio: 'Cooks the five-night 19:30 coastal supper sitting and morning sourdough table around small-boat landings and salt-hardy garden greens.',
+  },
+  {
+    name: 'Astrid Lindholm',
+    role: 'Front Desk & Coastal Footpaths',
+    bio: 'Keeps the direct reservation ledger, coordinates harbor train luggage pickups and maintains the headland walking route cards.',
+  },
+];
+
+const houseNumbers = [
+  { value: '1894', label: 'Granite watch house built above Skerry Sound' },
+  { value: '7 keys', label: 'Across 6 distinct room & cabin floorplans' },
+  { value: '16 seats', label: 'Around two long ash tables at 19:30 supper' },
+  { value: '0%', label: 'Third-party portal fee when booked direct' },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'About', href: '/about/' },
+  ]}
+  schema={[lodgingSchema()]}
+>
+  <PageHead
+    eyebrow={`Est. ${site.company.founded} · Restored 1894 Watch House`}
+    title="Built for salt wind,"
+    italic="kept small on purpose."
+    lead="Tidehouse stands eighteen metres above mean high water on North Ness Headland. Rather than closing after August when the summer boats haul out, we insulated the old harbour buildings in breathable lime and wood fibre to stay warm and open every week of the year."
+    datum={site.coordinates.display}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'About', href: '/about/' },
+    ]}
+  />
+
+  <!-- Architectural Numbers & Materials -->
+  <RailSection
+    id="architecture"
+    eyebrow="01 · Stone, Lime & Larch"
+    title="Three coastal structures"
+    italic="around one sheltered court."
+    note="Every repair used materials that age honestly in salt spray: hot-mixed lime mortar, untreated local larch, brushed slate flags and heavy unbleached wool."
+  >
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      {
+        houseNumbers.map((f) => (
+          <div class="paper-panel p-4">
+            <p class="font-serif text-3xl font-medium text-beacon">{f.value}</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-pebble">{f.label}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="prose-harbor mt-8">
+      <p>
+        When we took over the disused harbour watch station and its neighbouring net-mending pier in{' '}
+        {site.company.founded}, two things mattered to us: keeping the room count small enough that all
+        resident guests could sit down to supper in one room without turning tables, and pricing stays
+        transparently without inflating nightly rates to pay eighteen-percent commissions to third-party
+        booking portals.
+      </p>
+      <p>
+        Each of the six floorplans follows the geometry of the original stonework and slipway. Keepers Loft
+        stretches the full length of the upper watch-house gable; Courtyard Rooms 03 and 04 shelter behind
+        drystone walls planted with sea-kale; Boathouse Studio retains the four-metre rafters where the
+        winter mail skiff once hung; and Jetty Cabin steps directly out over the eastern shingle beside our
+        wood-fired cedar sauna.
+      </p>
+    </div>
+  </RailSection>
+
+  <!-- Why Direct Booking -->
+  <RailSection
+    id="direct-ethos"
+    eyebrow="02 · Why Book Direct"
+    title="Hospitality without"
+    italic="middleman portals."
+    note="Independent houses thrive when guests and hosts speak directly before arrival."
+  >
+    <div class="grid gap-5 sm:grid-cols-3">
+      <div class="chalk-panel p-5">
+        <p class="readout text-beacon">01 · Fair Tariff</p>
+        <h3 class="serif-h3 mt-2 text-slate">18% stays out of the rate</h3>
+        <p class="mt-2 text-sm leading-relaxed text-pebble">
+          Third-party booking portals charge small guesthouses between 15% and 20% per stay. Booking here
+          keeps your nightly tariff lower and funds local kitchen produce and fair year-round wages.
+        </p>
+      </div>
+
+      <div class="chalk-panel p-5">
+        <p class="readout text-beacon">02 · Sauna & Larder</p>
+        <h3 class="serif-h3 mt-2 text-slate">Private pier hour included</h3>
+        <p class="mt-2 text-sm leading-relaxed text-pebble">
+          Every direct stay includes daily morning larder breakfast plus a reserved sixty-minute private
+          firing of the cedar jetty sauna—worth $45 when booked separately.
+        </p>
+      </div>
+
+      <div class="chalk-panel p-5">
+        <p class="readout text-beacon">03 · Real Weather Care</p>
+        <h3 class="serif-h3 mt-2 text-slate">Storm & ferry flexibility</h3>
+        <p class="mt-2 text-sm leading-relaxed text-pebble">
+          Automated portal call centres do not read marine gale warnings. If a storm suspends the coastal
+          line, our front desk moves your dates or issues a 365-day credit without penalty.
+        </p>
+      </div>
+    </div>
+  </RailSection>
+
+  <!-- Stewards -->
+  <RailSection
+    id="stewards"
+    eyebrow="03 · House Stewards"
+    title="Who answers"
+    italic="the hallway bell."
+    note="A small year-round team of seven neighbours from Skerry Sound runs the rooms, stoves and kitchen."
+  >
+    <div class="grid gap-5 sm:grid-cols-3">
+      {
+        stewards.map((person) => (
+          <article class="paper-panel p-5">
+            <p class="readout text-beacon">{person.role}</p>
+            <h3 class="serif-h3 mt-1.5 text-slate">{person.name}</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-pebble">{person.bio}</p>
+          </article>
+        ))
+      }
+    </div>
+  </RailSection>
+</Base>

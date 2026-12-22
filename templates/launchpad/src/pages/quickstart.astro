@@ -1,0 +1,201 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import InstallSwitcher from '../components/InstallSwitcher.astro';
+import CopySnippet from '../components/CopySnippet.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const flags = (await getCollection('flags'))
+  .map((f) => f.data)
+  .sort((a, b) => a.position - b.position);
+
+const starterToml = `[site]
+name = "docs-portal"
+canonical = "https://docs.example.org"
+routing = "directory"
+
+[build]
+input = "src"
+output = "dist"
+minify = true
+deterministic = true
+
+[plugins]
+enable = ["image-avif", "sitemap-seal", "search-index"]`;
+
+const ciRecipe = `# Ephemeral Linux x86_64 CI step (0.25s total cold runtime)
+curl -fsSLO https://dl.example.org/anvil/v${site.latestVersion}/anvil-${site.latestVersion}-linux-x64.tar.gz
+echo "9c4e1a2b7f08d3e65a129c4b8e7f1032d5a6c8e901f2b3d4c5e6a7f8091b2c3d  anvil-${site.latestVersion}-linux-x64.tar.gz" | sha256sum -c -
+tar -xzf anvil-${site.latestVersion}-linux-x64.tar.gz
+
+# Pack, minify, verify every link/#fragment and seal Ed25519 manifest
+./anvil build --minify --verify --json`;
+
+const title = '5-Minute Quickstart & CLI Flags';
+const description = `Install the ${site.name} single-file binary, write a minimal anvil.toml, inspect every CLI flag and wire a deterministic 250-millisecond CI step.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    webPage('WebPage', title, '/quickstart/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Quickstart', href: '/quickstart/' },
+    ]),
+  ]}
+>
+  <PageHead
+    index="01 // QUICKSTART & CLI REFERENCE"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Quickstart' }]}
+    title="Zero to sealed output"
+    accent="in five minutes."
+    lead="Pick your preferred installation channel below—every shell snippet on this page adapts automatically."
+  />
+
+  <!-- 3-Step Copy-Paste Setup -->
+  <section class="section-y border-b border-wire" aria-labelledby="setup-steps-heading">
+    <div class="shell space-y-10">
+      <div class="max-w-2xl">
+        <p class="readout text-mint">[CHOOSE CHANNEL]</p>
+        <h2 id="setup-steps-heading" class="display-heading mt-2 text-display-s text-bone">
+          1. Install the static executable
+        </h2>
+        <p class="mt-2 text-sm text-alloy">
+          No runtime version manager or global package tree required. Verify installation with{' '}
+          <code class="rounded border border-wire bg-cap px-1.5 py-0.5 font-mono text-xs text-mint">
+            {site.binary} --version
+          </code>.
+        </p>
+        <div class="mt-4">
+          <InstallSwitcher id="qs-install-switcher" />
+        </div>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div>
+          <p class="readout text-mint">[STEP 02]</p>
+          <h2 class="display-heading mt-2 text-xl text-bone">
+            2. Drop a minimal <code class="text-mint">anvil.toml</code> in your project root
+          </h2>
+          <p class="mt-2 text-sm text-alloy">
+            Sensible defaults work out of the box, or pin your canonical domain, directory routing policy and WASI plugins in twelve lines:
+          </p>
+          <CopySnippet
+            id="qs-toml-config"
+            label="ANVIL.TOML"
+            code={starterToml}
+            copyLabel="Copy starter anvil.toml configuration"
+            class="mt-4"
+          />
+        </div>
+
+        <div>
+          <p class="readout text-mint">[STEP 03]</p>
+          <h2 class="display-heading mt-2 text-xl text-bone">
+            3. Pack, minify &amp; verify every route
+          </h2>
+          <p class="mt-2 text-sm text-alloy">
+            Runs the parallel asset bundler followed immediately by the zero-allocation link, trailing-slash and{' '}
+            <code class="font-mono text-xs text-bone">#fragment</code> verifier:
+          </p>
+          <CopySnippet
+            id="qs-sync-run"
+            label="BUILD & VERIFY (SYNCED WITH CHANNEL)"
+            code={site.installChannels[0].runCommand}
+            prompt="$"
+            sync="run"
+            copyLabel="Copy build and verify command"
+            class="mt-4"
+          />
+
+          <div class="chassis-card mt-4 p-4 font-mono text-xs leading-relaxed text-alloy">
+            <div class="text-slate"># Pro license activation (optional, offline)</div>
+            <div class="mt-1 text-bone">
+              export ANVIL_LICENSE_KEY="$(cat ~/.config/anvil/team.anvilkey)"
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLI Flags Reference Table -->
+  <section id="flags" class="section-y border-b border-wire bg-pane/35" aria-labelledby="flags-heading">
+    <div class="shell">
+      <p class="readout text-mint">[CLI REFERENCE]</p>
+      <h2 id="flags-heading" class="display-heading mt-2 text-display-s text-bone">
+        Command-line flags &amp; defaults
+      </h2>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="CLI flags reference"
+        class="mt-6 overflow-x-auto rounded-md border border-wire bg-pane"
+      >
+        <table class="w-full min-w-[40rem] border-collapse text-left">
+          <caption class="sr-only">Command-line flags supported by {site.binary}</caption>
+          <thead>
+            <tr class="border-b border-wire bg-chassis font-mono text-xs text-slate">
+              <th scope="col" class="p-4">FLAG</th>
+              <th scope="col" class="p-4">DEFAULT</th>
+              <th scope="col" class="p-4">EDITION</th>
+              <th scope="col" class="p-4">BEHAVIOR</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-wire text-sm">
+            {
+              flags.map((f) => (
+                <tr>
+                  <th scope="row" class="p-4 font-mono text-xs font-medium text-mint whitespace-nowrap">
+                    {f.flag}
+                    {f.arg && <span class="text-alloy"> {f.arg}</span>}
+                    {f.short && <span class="ml-1.5 text-slate">({f.short})</span>}
+                  </th>
+                  <td class="p-4 font-mono text-xs text-alloy whitespace-nowrap">{f.defaultVal}</td>
+                  <td class="p-4">
+                    <span class:list={['badge', f.edition === 'Pro' ? 'badge-flame' : 'badge-mint']}>
+                      {f.edition}
+                    </span>
+                  </td>
+                  <td class="p-4 text-alloy">{f.description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reproducible CI Pipeline Recipe -->
+  <section id="ci" class="section-y" aria-labelledby="ci-heading">
+    <div class="shell grid gap-8 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-5">
+        <p class="readout text-flame">[EPHEMERAL CI RECIPE]</p>
+        <h2 id="ci-heading" class="display-heading mt-2 text-display-s text-bone">
+          Pin by SHA-256. Finish CI in under a second.
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-alloy">
+          Skip multi-gigabyte language runtime containers and dependency cache restores. Fetch the verified static
+          archive directly, check its digest with <code class="font-mono text-xs text-bone">sha256sum</code>, and run.
+        </p>
+      </div>
+      <div class="lg:col-span-7">
+        <CopySnippet
+          id="qs-ci-recipe"
+          label="CI PIPELINE STEP (POSIX SHELL)"
+          code={ciRecipe}
+          copyLabel="Copy CI pipeline shell recipe"
+        />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand snippetId="qs-closing-cmd" />
+</Base>

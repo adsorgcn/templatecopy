@@ -1,0 +1,136 @@
+---
+/**
+ * Cobalt duotone geometric SVG speaker portraits in Swiss International Style poster tradition.
+ */
+import type { portraitMotifs } from '../content.config';
+
+interface Props {
+  motif: (typeof portraitMotifs)[number];
+  serial: string;
+  name: string;
+  class?: string;
+}
+
+const { motif, serial, name, class: cls = '' } = Astro.props;
+---
+
+<div class:list={['relative aspect-square w-full overflow-hidden border-b border-night bg-cobalt select-none', cls]}>
+  <svg
+    viewBox="0 0 240 240"
+    class="h-full w-full"
+    role="img"
+    aria-label={`Geometric poster portrait for ${name}`}
+  >
+    <!-- Cobalt duotone poster field & registration grid -->
+    <rect width="240" height="240" fill="#1635C8" />
+    <g stroke="#F4F4F0" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="3 3">
+      <line x1="60" y1="0" x2="60" y2="240" />
+      <line x1="120" y1="0" x2="120" y2="240" />
+      <line x1="180" y1="0" x2="180" y2="240" />
+      <line x1="0" y1="60" x2="240" y2="60" />
+      <line x1="0" y1="120" x2="240" y2="120" />
+      <line x1="0" y1="180" x2="240" y2="180" />
+    </g>
+
+    {motif === 'crosshair' && (
+      <g>
+        <rect x="30" y="150" width="180" height="90" fill="#0E111B" />
+        <circle cx="120" cy="96" r="54" fill="#F4F4F0" />
+        <path d="M120 42 A54 54 0 0 1 174 96 L120 96 Z" fill="#0E111B" />
+        <line x1="20" y1="96" x2="220" y2="96" stroke="#D63616" stroke-width="4" />
+        <line x1="120" y1="16" x2="120" y2="224" stroke="#F4F4F0" stroke-width="2" />
+        <rect x="106" y="82" width="28" height="28" fill="none" stroke="#1635C8" stroke-width="3" />
+      </g>
+    )}
+
+    {motif === 'grid-arc' && (
+      <g>
+        <path d="M40 240 L40 156 L200 156 L200 240 Z" fill="#0E111B" />
+        <path d="M60 144 A60 60 0 0 1 180 144 Z" fill="#F4F4F0" />
+        <circle cx="120" cy="84" r="38" fill="#0E111B" />
+        <circle cx="120" cy="84" r="20" fill="#F4F4F0" />
+        <rect x="156" y="42" width="32" height="32" fill="#D63616" />
+        <rect x="52" y="176" width="136" height="12" fill="#F4F4F0" />
+      </g>
+    )}
+
+    {motif === 'signal' && (
+      <g>
+        <rect x="0" y="168" width="240" height="72" fill="#0E111B" />
+        <rect x="74" y="44" width="92" height="92" fill="#F4F4F0" />
+        <rect x="94" y="64" width="52" height="52" fill="#0E111B" />
+        <polyline
+          points="20,192 64,192 64,148 112,148 112,208 164,208 164,152 220,152"
+          fill="none"
+          stroke="#D63616"
+          stroke-width="5"
+        />
+        <rect x="112" y="82" width="16" height="16" fill="#F4F4F0" />
+      </g>
+    )}
+
+    {motif === 'rotor' && (
+      <g>
+        <polygon points="36,240 84,148 156,148 204,240" fill="#0E111B" />
+        <circle cx="120" cy="96" r="56" fill="none" stroke="#F4F4F0" stroke-width="14" />
+        <circle cx="120" cy="96" r="26" fill="#0E111B" />
+        <rect x="114" y="24" width="12" height="30" fill="#D63616" />
+        <rect x="114" y="140" width="12" height="30" fill="#F4F4F0" />
+        <rect x="48" y="90" width="30" height="12" fill="#F4F4F0" />
+        <rect x="162" y="90" width="30" height="12" fill="#F4F4F0" />
+      </g>
+    )}
+
+    {motif === 'matrix' && (
+      <g>
+        <rect x="36" y="156" width="168" height="84" fill="#0E111B" />
+        <rect x="60" y="36" width="52" height="52" fill="#F4F4F0" />
+        <rect x="128" y="36" width="52" height="52" fill="#0E111B" />
+        <rect x="60" y="98" width="52" height="52" fill="#0E111B" />
+        <rect x="128" y="98" width="52" height="52" fill="#D63616" />
+        <rect x="78" y="54" width="16" height="16" fill="#1635C8" />
+        <rect x="76" y="182" width="88" height="14" fill="#F4F4F0" />
+      </g>
+    )}
+
+    {motif === 'wave-step' && (
+      <g>
+        <rect x="24" y="162" width="192" height="78" fill="#0E111B" />
+        <circle cx="120" cy="88" r="46" fill="#F4F4F0" />
+        <rect x="74" y="88" width="92" height="46" fill="#1635C8" />
+        <rect x="44" y="126" width="24" height="54" fill="#F4F4F0" />
+        <rect x="76" y="110" width="24" height="70" fill="#D63616" />
+        <rect x="108" y="94" width="24" height="86" fill="#F4F4F0" />
+        <rect x="140" y="114" width="24" height="66" fill="#F4F4F0" />
+        <rect x="172" y="132" width="24" height="48" fill="#F4F4F0" />
+      </g>
+    )}
+
+    {motif === 'prism' && (
+      <g>
+        <rect x="30" y="164" width="180" height="76" fill="#0E111B" />
+        <polygon points="120,32 190,148 50,148" fill="#F4F4F0" />
+        <polygon points="120,32 190,148 120,148" fill="#0E111B" />
+        <rect x="104" y="114" width="32" height="34" fill="#D63616" />
+        <line x1="30" y1="188" x2="210" y2="188" stroke="#F4F4F0" stroke-width="3" />
+      </g>
+    )}
+
+    {motif === 'punch' && (
+      <g>
+        <rect x="32" y="154" width="176" height="86" fill="#0E111B" />
+        <rect x="56" y="34" width="128" height="106" fill="#F4F4F0" />
+        <rect x="74" y="52" width="36" height="28" fill="#1635C8" />
+        <rect x="130" y="52" width="36" height="28" fill="#D63616" />
+        <rect x="74" y="94" width="92" height="24" fill="#0E111B" />
+        <rect x="56" y="178" width="40" height="24" fill="#D63616" />
+      </g>
+    )}
+
+    <!-- Corner registration marks -->
+    <path d="M10 22 V10 H22 M218 10 H230 V22 M10 218 V230 H22 M218 230 H230 V218" fill="none" stroke="#F4F4F0" stroke-width="2" />
+  </svg>
+  <span class="stamp-mono absolute top-3 left-3 bg-night px-2 py-0.5 text-paper">
+    {serial}
+  </span>
+</div>

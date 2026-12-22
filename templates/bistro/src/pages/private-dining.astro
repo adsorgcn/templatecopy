@@ -1,0 +1,333 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import TablePlan from '../components/TablePlan.astro';
+import { site } from '../site.config';
+import { money } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const eventsEmail = site.emails.events || site.email;
+
+const feastTiers = [
+  {
+    roman: 'I',
+    name: 'Sunday Long-Table Lunch Feast',
+    price: 72,
+    when: 'Available Fri–Sun midday (12:00–15:30)',
+    courses: [
+      'Warm Red Fife levain, cultured sea-salt butter & pickled green walnuts',
+      'Castelfranco chicories with shaved pear & wood-smoked rope mussels in dry cider',
+      'Slow-turned heritage porchetta & wood-charred sweetheart cabbage over flint-corn polenta',
+      'Wood-roasted quince & bay leaf crumble with cold Jersey cream',
+    ],
+  },
+  {
+    roman: 'II',
+    name: 'The Hearth & Cellar Family Supper',
+    price: 88,
+    featured: true,
+    when: 'Our most requested evening Cellar Room menu',
+    courses: [
+      'Hearth levain, ember-roasted ruby beets with strained labneh & charred leeks with hazelnut',
+      'Whole hearth-roasted dayboat halibut on the bone with saffron fennel & clam broth',
+      'Wood-fired pasture duck crowns with fig-leaf verjus glaze & tardivo radicchio',
+      'Blistered burnt-honey cheesecake & aged high-meadow ewe cheese',
+    ],
+  },
+  {
+    roman: 'III',
+    name: 'Sommelier Reserve & Magnum Tasting',
+    price: 135,
+    when: 'Includes paired cellar magnums or zero-proof crock flight',
+    courses: [
+      'Welcome pour of Chalkridge Brut Nature (or Green Verjus & Fig-Leaf Shrub)',
+      'Five seasonal wood-oven courses tailored around the morning dayboat landing',
+      'Three paired 125ml cellar pours poured from magnums — or full zero-proof ferment flight',
+      'Custom letterpress menu card printed with your occasion title at every place setting',
+    ],
+  },
+];
+---
+
+<Base
+  title="Private Dining & The 14-Seat Cellar Room"
+  description={`Host eight to fourteen guests in the vaulted Cellar Room or book a 36-seat full-venue buyout at ${site.name}, complete with wood-fired family-style feasts.`}
+  schema={[
+    webPage('WebPage', `Private Dining at ${site.name}`, '/private-dining/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Private Dining', href: '/private-dining/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Private Dining' }]}
+    eyebrow="Vaulted Limestone Cellar (8–14) · Full Venue Buyout (36)"
+    title="The Cellar Room & Private Feasts"
+    lead="A quiet, candlelit vaulted room beneath our wood oven with no room-hire fee, step-free lift access and shared platters carved at the table."
+    woodcut="wine-carafe"
+  />
+
+  {/* ROOM SPECS LEDGER */}
+  <section class="border-b border-rule bg-crumb/45 py-10">
+    <div class="shell grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="border-l-2 border-claret pl-4">
+        <p class="readout text-umber">Cellar Room Capacity</p>
+        <p class="headline mt-1 text-2xl text-iron">8 – 14 Seated</p>
+        <p class="mt-1 text-xs text-umber">One white-oak banquet board or two 7-seat rounds</p>
+      </div>
+      <div class="border-l-2 border-claret pl-4">
+        <p class="readout text-umber">Full Dining Buyout</p>
+        <p class="headline mt-1 text-2xl text-iron">Up to {site.company.seats} Seated</p>
+        <p class="mt-1 text-xs text-umber">Or 48 guests for a standing wine &amp; hearth reception</p>
+      </div>
+      <div class="border-l-2 border-herb pl-4">
+        <p class="readout text-umber">Room Hire &amp; Minimums</p>
+        <p class="headline mt-1 text-2xl text-iron">$0 Room Hire</p>
+        <p class="mt-1 text-xs text-umber">Wed–Thu $950 F&amp;B min · Fri–Sun $1,350 F&amp;B min</p>
+      </div>
+      <div class="border-l-2 border-border-strong pl-4">
+        <p class="readout text-umber">Included Touches</p>
+        <p class="headline mt-1 text-2xl text-iron">Letterpress Menus</p>
+        <p class="mt-1 text-xs text-umber">Dedicated server, warm vinyl audio &amp; step-free lift</p>
+      </div>
+    </div>
+  </section>
+
+  {/* INTERACTIVE SVG SEATING LAYOUT */}
+  <section class="section-y border-b border-rule">
+    <div class="shell">
+      <TablePlan />
+    </div>
+  </section>
+
+  {/* SET FAMILY-STYLE MENU TIERS */}
+  <section class="section-y border-b border-rule bg-paper/75">
+    <div class="shell">
+      <div class="mb-10 max-w-[60ch]">
+        <p class="readout text-claret">Shared Platters &amp; Magnum Pours</p>
+        <h2 class="headline mt-2 text-display-m text-iron">Family-Style Set Menus</h2>
+        <p class="mt-3 text-base text-umber">
+          Every private table chooses one seasonal menu for the group; individual vegan, vegetarian, gluten-free and dairy-free guests receive dedicated chef adaptations at no surcharge.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          feastTiers.map((tier) => (
+            <article
+              class:list={[
+                'menu-sheet flex flex-col justify-between p-6 sm:p-7',
+                tier.featured && 'ring-2 ring-claret/35',
+              ]}
+            >
+              <div>
+                <div class="flex items-baseline justify-between gap-2 border-b border-rule pb-3">
+                  <span class="readout text-claret">Menu {tier.roman}</span>
+                  <span class="price-num text-xl text-iron">
+                    {money(tier.price)} <span class="text-xs font-normal text-umber">/ guest</span>
+                  </span>
+                </div>
+                <h3 class="headline mt-4 text-2xl text-iron">{tier.name}</h3>
+                <p class="mt-1 text-xs font-medium text-herb">{tier.when}</p>
+
+                <ul class="mt-5 space-y-3 border-t border-rule/80 pt-4 text-sm text-umber">
+                  {tier.courses.map((c) => (
+                    <li class="flex gap-2.5">
+                      <span class="font-mono text-claret" aria-hidden="true">·</span>
+                      <span>{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-6 border-t border-rule pt-4">
+                <a href="#private-inquiry" class="link text-sm font-semibold" data-pick-tier={tier.name}>
+                  Inquire for {tier.name} →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* DEPOSIT INFO & PRIVATE EVENT INQUIRY FORM */}
+  <section id="private-inquiry" class="section-y scroll-mt-20">
+    <div class="shell grid items-start gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="readout text-claret">Deposits &amp; Planning</p>
+        <h2 class="headline mt-2 text-display-s text-iron">How Private Bookings Work</h2>
+        <ol class="mt-5 space-y-4 text-sm text-umber">
+          <li class="border-l-2 border-claret pl-3.5">
+            <strong class="block text-iron">1. Pencil hold (48 hours free)</strong>
+            Tell us your date and estimated headcount; Elena holds the Cellar Room for forty-eight hours while you confirm with guests.
+          </li>
+          <li class="border-l-2 border-claret pl-3.5">
+            <strong class="block text-iron">2. 25% deposit confirms the room</strong>
+            Refundable in full up to {site.policy.privateCancelDays} days before your dinner (see{' '}
+            <a href="/refund/" class="link">deposit &amp; refund terms</a>).
+          </li>
+          <li class="border-l-2 border-herb pl-3.5">
+            <strong class="block text-iron">3. Final headcount &amp; allergies (72h out)</strong>
+            Send final guest names, dietary stamps and any custom heading you want printed on the letterpress menu cards.
+          </li>
+        </ol>
+      </div>
+
+      <div class="menu-sheet menu-sheet-corners p-6 sm:p-9 lg:col-span-7">
+        <form
+          action={site.formEndpoint || `mailto:${eventsEmail}`}
+          method={site.formEndpoint ? 'POST' : 'GET'}
+          aria-labelledby="event-form-heading"
+          class="space-y-5"
+          data-event-form
+          data-events-email={eventsEmail}
+          data-venue-name={site.name}
+        >
+          <div>
+            <p class="readout text-claret">Private Dining Desk · {eventsEmail}</p>
+            <h3 id="event-form-heading" class="headline mt-1 text-2xl text-iron sm:text-3xl">
+              Request Cellar Room or Buyout Dates
+            </h3>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="ev-name" class="label">
+                Your name <span aria-hidden="true" class="text-claret">*</span>
+              </label>
+              <input id="ev-name" name="name" type="text" autocomplete="name" required class="field" />
+            </div>
+            <div>
+              <label for="ev-email" class="label">
+                Email address <span aria-hidden="true" class="text-claret">*</span>
+              </label>
+              <input
+                id="ev-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                class="field"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label for="ev-date" class="label">
+                Preferred date <span aria-hidden="true" class="text-claret">*</span>
+              </label>
+              <input id="ev-date" name="date" type="date" required class="field" />
+            </div>
+            <div>
+              <label for="ev-guests" class="label">
+                Estimated guests <span aria-hidden="true" class="text-claret">*</span>
+              </label>
+              <input
+                id="ev-guests"
+                name="guests"
+                type="text"
+                inputmode="numeric"
+                placeholder="12"
+                required
+                class="field"
+              />
+            </div>
+            <div>
+              <label for="ev-space" class="label">Room &amp; layout</label>
+              <select id="ev-space" name="layout" class="field field-select">
+                <option value="Cellar Room · Long Banquet (8–14)">Cellar · Long Banquet</option>
+                <option value="Cellar Room · Two Rounds (10–14)">Cellar · Two Rounds</option>
+                <option value="Full Dining Room Buyout (up to 36)">Full Venue Buyout</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="ev-tier" class="label">Preferred family-style menu</label>
+            <select id="ev-tier" name="tier" class="field field-select" data-tier-select>
+              {feastTiers.map((t) => (
+                <option value={t.name} selected={t.featured}>
+                  {t.name} ({money(t.price)} / guest)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label for="ev-notes" class="label">Occasion, cellar requests &amp; dietary notes</label>
+            <textarea
+              id="ev-notes"
+              name="notes"
+              rows="3"
+              placeholder="Birthday dinner, company gathering, zero-proof flight, allergies..."
+              class="field"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-claret">
+            Send private dining inquiry →
+          </button>
+
+          <div
+            role="status"
+            aria-live="polite"
+            class="rounded border border-herb bg-herb-tint p-3.5 text-sm font-medium text-herb"
+            data-event-status
+            hidden
+          ></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const tierSelect = document.querySelector<HTMLSelectElement>('[data-tier-select]');
+  document.querySelectorAll<HTMLAnchorElement>('[data-pick-tier]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (tierSelect && link.dataset.pickTier) {
+        tierSelect.value = link.dataset.pickTier;
+      }
+    });
+  });
+
+  const form = document.querySelector<HTMLFormElement>('[data-event-form]');
+  const status = document.querySelector<HTMLElement>('[data-event-status]');
+  if (form && form.action.startsWith('mailto:')) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) {
+        form.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+      const fd = new FormData(form);
+      const to = form.dataset.eventsEmail || 'events@example.com';
+      const venue = form.dataset.venueName || 'Ember & Salt';
+      const subject = `Private Dining Inquiry · ${fd.get('guests')} guests on ${fd.get('date')}`;
+      const body = [
+        `Venue: ${venue}`,
+        `Host: ${fd.get('name')} (${fd.get('email')})`,
+        `Date: ${fd.get('date')}`,
+        `Guests: ${fd.get('guests')}`,
+        `Room & Layout: ${fd.get('layout')}`,
+        `Menu Tier: ${fd.get('tier')}`,
+        '',
+        'Notes:',
+        String(fd.get('notes') || 'None noted'),
+      ].join('\n');
+
+      if (status) {
+        status.hidden = false;
+        status.textContent = `Prepared private event brief for ${to}. Opening your mail client...`;
+      }
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

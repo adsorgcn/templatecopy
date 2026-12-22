@@ -1,0 +1,83 @@
+[
+  {
+    "id": "nordwerk",
+    "name": "Nordwerk Instruments",
+    "tier": "Keystone",
+    "sector": "Marine & Laboratory Metrology",
+    "blurb": "Modular frequency counters, bridge consoles and field-repairable test instruments built in Oslo.",
+    "mark": "orbit",
+    "href": "https://nordwerk.example.org"
+  },
+  {
+    "id": "monolith-rail",
+    "name": "Monolith Rail",
+    "tier": "Keystone",
+    "sector": "Deterministic Signalling & Telemetry",
+    "blurb": "Fault-tolerant timetable brokers and trackside monitoring hardware for alpine rail corridors.",
+    "mark": "bars",
+    "href": "https://monolith-rail.example.org"
+  },
+  {
+    "id": "kettler-foundry",
+    "name": "Kettler Foundry",
+    "tier": "Stage",
+    "sector": "Industrial & Instrument Typefaces",
+    "blurb": "Hinted grotesks, tabular numerals and monochrome bitmap fonts for cockpit and e-paper displays.",
+    "mark": "grid",
+    "href": "https://kettler-type.example.org"
+  },
+  {
+    "id": "vektor-lab",
+    "name": "Vektor Lab",
+    "tier": "Stage",
+    "sector": "Static-Memory Embedded Toolchains",
+    "blurb": "Zero-allocation firmware verification, stack-depth analysers and CAN diagnostic hardware.",
+    "mark": "chevron",
+    "href": "https://vektorlab.example.org"
+  },
+  {
+    "id": "helvetia-control",
+    "name": "Helvetia Control",
+    "tier": "Stage",
+    "sector": "Dispatch & Control-Room Systems",
+    "blurb": "High-contrast operator desks, alarm hierarchies and anodised hardware panels for utilities.",
+    "mark": "cross",
+    "href": "https://helvetia-control.example.org"
+  },
+  {
+    "id": "koma-precision",
+    "name": "Koma Precision",
+    "tier": "Supporter",
+    "sector": "Tactile Switches & Acoustic Metrology",
+    "blurb": "Sealed rotary encoders, leaf-spring detents and laser vibrometry testing rigs.",
+    "mark": "steps",
+    "href": "https://koma-precision.example.org"
+  },
+  {
+    "id": "axiom-kernel",
+    "name": "Axiom Kernel Group",
+    "tier": "Supporter",
+    "sector": "Verified Real-Time Microkernels",
+    "blurb": "Model-checked state machines and watchdog schedulers for autonomous remote sensors.",
+    "mark": "diamond",
+    "href": "https://axiom-kernel.example.org"
+  },
+  {
+    "id": "offprint-bureau",
+    "name": "Offprint Bureau",
+    "tier": "Supporter",
+    "sector": "Archival Technical Publishing",
+    "blurb": "Sewn-signature service manuals, cotton-rag wiring schematics and 100-year offline documentation.",
+    "mark": "frame",
+    "href": "https://offprint.example.org"
+  },
+  {
+    "id": "rheinland-bench",
+    "name": "Rheinland Bench",
+    "tier": "Supporter",
+    "sector": "ESD Workbenches & Drafting Furniture",
+    "blurb": "Steel-frame electronics benches, articulated magnifier arms and modular tool walls.",
+    "mark": "anvil",
+    "href": "https://rheinland-bench.example.org"
+  }
+]

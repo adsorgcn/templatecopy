@@ -1,0 +1,58 @@
+[
+  {
+    "id": "kestrel-cloud",
+    "name": "Kestrel Cloud",
+    "tier": "Foundry",
+    "tagline": "Bare-metal edge compute & deterministic artifact storage",
+    "href": "https://kestrel.example.org"
+  },
+  {
+    "id": "vane-robotics",
+    "name": "Vane Robotics",
+    "tier": "Foundry",
+    "tagline": "Air-gapped field documentation for autonomous warehouse fleets",
+    "href": "https://vane.example.org"
+  },
+  {
+    "id": "quarry-db",
+    "name": "Quarry DB",
+    "tier": "Foundry",
+    "tagline": "Embedded columnar engine for high-frequency telemetry",
+    "href": "https://quarry.example.org"
+  },
+  {
+    "id": "cinder-edge",
+    "name": "Cinder Edge",
+    "tier": "Foundry",
+    "tagline": "Anycast static routing across 140 sovereign points of presence",
+    "href": "https://cinder.example.org"
+  },
+  {
+    "id": "sable-telemetry",
+    "name": "Sable Telemetry",
+    "tier": "Supporter",
+    "tagline": "Low-overhead eBPF flamegraphs for production clusters",
+    "href": "https://sable.example.org"
+  },
+  {
+    "id": "barrow-systems",
+    "name": "Barrow Systems",
+    "tier": "Supporter",
+    "tagline": "Firmware toolchains and reproducible release verification",
+    "href": "https://barrow.example.org"
+  },
+  {
+    "id": "loomis-grid",
+    "name": "Loomis Grid",
+    "tier": "Supporter",
+    "tagline": "Sub-second CI runners for systems engineering teams",
+    "href": "https://loomis.example.org"
+  },
+  {
+    "id": "halcyon-foundry",
+    "name": "Halcyon Foundry",
+    "tier": "Supporter",
+    "tagline": "Open hardware schematics and industrial control interfaces",
+    "href": "https://halcyon.example.org"
+  }
+]

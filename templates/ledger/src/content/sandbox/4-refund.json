@@ -1,0 +1,23 @@
+{
+  "order": 4,
+  "chipLabel": "Partial Refund · £64.00",
+  "eventType": "charge.partially_refunded",
+  "description": "Proportional contra-entry reversing merchant net, UK VAT reserve and platform fee rebate.",
+  "currency": "GBP",
+  "symbol": "£",
+  "amountCents": 6400,
+  "taxRateBps": 2000,
+  "taxJurisdiction": "UK VAT 20.0%",
+  "isReversal": true,
+  "idempotencyPrefix": "idem_rfd_1904",
+  "accounts": {
+    "receivable": "acct_cus_cairn_uk",
+    "receivableName": "Customer Receivable",
+    "fee": "acct_fee_rebate",
+    "feeName": "Platform Fee",
+    "tax": "acct_tax_uk_vat",
+    "taxName": "Jurisdiction Tax Reserve",
+    "payout": "acct_rev_freight",
+    "payoutName": "Merchant Net Payout"
+  }
+}

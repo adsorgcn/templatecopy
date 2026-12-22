@@ -1,0 +1,21 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 28, class: cls = '' } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  fill="none"
+  aria-hidden="true"
+  class:list={['shrink-0', cls]}
+>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="4.25" fill="#111715" stroke="#26322D" stroke-width="1.5" />
+  <path d="M5.5 11H24L27 14.2H19V19.2L23 23H9L13 19.2V14.2H7.5L5.5 11Z" fill="#ECF2EE" />
+  <rect x="8" y="24.8" width="16" height="2" fill="#3CE08D" />
+  <circle cx="25.2" cy="7.2" r="1.8" fill="#F5A345" />
+</svg>

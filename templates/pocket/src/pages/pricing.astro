@@ -1,0 +1,269 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { linkAttrs, planCheckoutHref } from '../lib/util';
+import { breadcrumbs, webPage, softwareApp, faqPage } from '../lib/schema';
+
+const [plansRaw, compareRaw, faqRaw] = await Promise.all([
+  getCollection('plans'),
+  getCollection('compare'),
+  getCollection('faq'),
+]);
+
+const plans = [...plansRaw].sort((a, b) => a.data.order - b.data.order);
+const compareRows = [...compareRaw].sort((a, b) => a.data.position - b.data.position);
+const pricingFaq = [...faqRaw]
+  .filter((q) => q.data.on.includes('pricing'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const groups = Array.from(new Set(compareRows.map((r) => r.data.group)));
+
+const schemas = [
+  webPage('WebPage', `${site.name} Pricing & Lifetime License`, '/pricing/'),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'Pricing', href: '/pricing/' },
+  ]),
+  softwareApp(plans.map((p) => ({ name: p.data.name, price: p.data.price }))),
+  ...(pricingFaq.length
+    ? [faqPage(pricingFaq.map((f) => ({ question: f.data.question, answer: f.data.answer })))]
+    : []),
+];
+---
+
+<Base
+  title="Pricing & Lifetime License"
+  description={`Use ${site.name} Free Forever on one device, choose Pro Annual continuous relay, or pay once for an offline Ed25519 Lifetime Key.`}
+  schema={schemas}
+>
+  <section class="border-b border-stone pb-14 pt-10 sm:pb-20 sm:pt-14">
+    <div class="shell">
+      <p class="stamp text-signal-ink">
+        NO ACCOUNT REQUIRED · {site.payments.refundDays}-DAY FULL REFUND GUARANTEE
+      </p>
+      <h1 class="headline mt-2.5 max-w-[20ch] text-display-l">
+        Pay once to own the tool, or use it free on one screen forever.
+      </h1>
+      <p class="mt-4 max-w-[56ch] text-base leading-relaxed text-graphite sm:text-lg">
+        Local files on your own hardware never require a subscription. Choose a signed offline <strong>Lifetime Key</strong> for up to five personal machines, or <strong>Pro Annual</strong> if you want continuous relay across unlimited devices and all future major releases.
+      </p>
+
+      {/* PLAN CARDS */}
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {
+          plans.map((plan, idx) => {
+            const href = planCheckoutHref(plan.data.id);
+            const featured = plan.data.featured;
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between rounded-3xl border p-6 sm:p-8',
+                  featured
+                    ? 'border-obsidian bg-obsidian text-oled-text shadow-xl'
+                    : 'border-stone bg-[#fbfbf9] text-obsidian',
+                ]}
+                data-reveal
+                style={`--d:${idx}`}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="headline text-2xl">{plan.data.name}</h2>
+                    <span
+                      class:list={[
+                        'stamp rounded-lg px-2.5 py-1 text-[0.65rem]',
+                        featured
+                          ? 'border border-led/40 bg-oled-surface text-led'
+                          : 'border border-stone bg-pebble text-graphite',
+                      ]}
+                    >
+                      {plan.data.badge}
+                    </span>
+                  </div>
+
+                  <div class="mt-5 flex items-baseline gap-2">
+                    <span class="headline text-5xl">
+                      {site.payments.symbol}{plan.data.price}
+                    </span>
+                    <span class:list={['text-sm', featured ? 'text-oled-muted' : 'text-graphite']}>
+                      {plan.data.cadence}
+                    </span>
+                  </div>
+
+                  <p class:list={['mt-3 text-sm leading-relaxed', featured ? 'text-oled-muted' : 'text-graphite']}>
+                    {plan.data.blurb}
+                  </p>
+
+                  <ul
+                    class:list={[
+                      'mt-6 space-y-2.5 border-t pt-5 text-sm',
+                      featured ? 'border-oled-line' : 'border-pebble',
+                    ]}
+                  >
+                    {plan.data.features.map((feat) => (
+                      <li class="flex items-start gap-2.5">
+                        <span
+                          class:list={[
+                            'mt-1 inline-block h-2 w-2 shrink-0 rounded-full',
+                            featured ? 'bg-phosphor' : 'bg-signal',
+                          ]}
+                          aria-hidden="true"
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-8">
+                  <a
+                    href={href}
+                    {...linkAttrs(href)}
+                    class:list={['btn w-full', featured ? 'btn-signal' : 'btn-pebble']}
+                  >
+                    {plan.data.cta}
+                  </a>
+                  <p
+                    class:list={[
+                      'mt-2.5 text-center font-mono text-[0.7rem]',
+                      featured ? 'text-oled-muted' : 'text-graphite',
+                    ]}
+                  >
+                    {plan.data.note}
+                  </p>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* 320PX-SAFE RESPONSIVE FEATURE MATRIX */}
+  <section class="section-y border-b border-stone" aria-labelledby="matrix-heading">
+    <div class="shell">
+      <div class="max-w-2xl" data-reveal>
+        <p class="stamp text-signal-ink">SIDE-BY-SIDE SPECIFICATION</p>
+        <h2 id="matrix-heading" class="headline mt-2 text-display-m">
+          Every capability compared clearly.
+        </h2>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="Plan comparison"
+        class="matrix-region mt-8"
+        data-reveal
+      >
+        <table class="matrix-table">
+          <caption class="sr-only">
+            Comparison of {site.name} features across Free Forever, Lifetime Key and Pro Annual plans
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="stamp text-graphite">Capability</th>
+              {
+                plans.map((p) => (
+                  <th scope="col" class="stamp text-obsidian">
+                    {p.data.name} ({site.payments.symbol}{p.data.price})
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              groups.map((grp) => (
+                <>
+                  <tr class="matrix-group-row bg-pebble/70">
+                    <th colspan={plans.length + 1} scope="colgroup" class="stamp py-2.5 text-signal-ink">
+                      {grp}
+                    </th>
+                  </tr>
+                  {compareRows
+                    .filter((r) => r.data.group === grp)
+                    .map((row) => (
+                      <tr class="matrix-data-row">
+                        <th scope="row" class="font-medium text-obsidian">
+                          {row.data.feature}
+                        </th>
+                        {plans.map((p) => {
+                          const val = row.data.values[p.data.id];
+                          return (
+                            <td data-plan-label={p.data.name} class="text-sm text-graphite">
+                              {val === true ? (
+                                <span class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-moss">
+                                  <span aria-hidden="true">✓</span> Included
+                                </span>
+                              ) : val === false ? (
+                                <span class="font-mono text-xs text-graphite/70">—</span>
+                              ) : (
+                                <span class="font-medium text-obsidian">{val}</span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                </>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tray-card mt-8 flex flex-wrap items-center justify-between gap-4 p-6" data-reveal>
+        <div>
+          <p class="stamp text-signal-ink">ACADEMIC &amp; VOLUME SEATS</p>
+          <p class="mt-1 text-sm text-obsidian sm:text-base">
+            40% discount on Lifetime Keys for students &amp; educators, plus single-invoice offline <code>.lic</code> packs for teams of 10+.
+          </p>
+        </div>
+        <a href="/contact/?topic=licenses" class="btn btn-bezel text-sm">
+          Request academic or team invoice
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* LICENSE FAQ */}
+  {
+    pricingFaq.length > 0 && (
+      <section class="section-y" aria-labelledby="pricing-faq-heading">
+        <div class="shell grid gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-4" data-reveal>
+            <p class="stamp text-signal-ink">LICENSING FAQ</p>
+            <h2 id="pricing-faq-heading" class="headline mt-2 text-display-s">
+              Offline keys, renewals &amp; refunds.
+            </h2>
+            <p class="mt-3 text-sm text-graphite">
+              Read our full{' '}
+              <a href="/refund/" class="font-medium text-signal-ink underline underline-offset-4">
+                {site.payments.refundDays}-day refund policy
+              </a>{' '}
+              and{' '}
+              <a href="/terms/" class="font-medium text-signal-ink underline underline-offset-4">
+                terms of license
+              </a>.
+            </p>
+          </div>
+          <div class="space-y-3 lg:col-span-8">
+            {pricingFaq.map((item) => (
+              <details class="paper-card group p-5" data-reveal>
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-obsidian [&::-webkit-details-marker]:hidden">
+                  <span>{item.data.question}</span>
+                  <span class="font-mono text-lg text-signal transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                </summary>
+                <p class="mt-3 border-t border-pebble pt-3 text-sm leading-relaxed text-graphite">
+                  {item.data.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

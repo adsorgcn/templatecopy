@@ -1,0 +1,105 @@
+---
+/**
+ * Engraved geometric monogram plate for studio principals and essay bylines.
+ * Draws deterministic architectural drafting lines behind a two-letter monogram.
+ */
+import type { monogramGeometries } from '../content.config';
+import { initials } from '../lib/util';
+
+interface Props {
+  name: string;
+  geometry?: (typeof monogramGeometries)[number];
+  size?: 'sm' | 'lg';
+}
+
+const { name, geometry = 'compass', size = 'lg' } = Astro.props;
+const mono = initials(name);
+const dim = size === 'sm' ? 'w-12 h-12' : 'w-20 h-20';
+---
+
+<div class:list={['relative shrink-0 border-2 border-graphite bg-sheet select-none', dim]} aria-hidden="true">
+  <svg viewBox="0 0 80 80" class="h-full w-full" fill="none">
+    <!-- Corner registration ticks -->
+    <line x1="6" y1="6" x2="14" y2="6" stroke="#57544D" stroke-width="1" />
+    <line x1="6" y1="6" x2="6" y2="14" stroke="#57544D" stroke-width="1" />
+    <line x1="74" y1="6" x2="66" y2="6" stroke="#57544D" stroke-width="1" />
+    <line x1="74" y1="6" x2="74" y2="14" stroke="#57544D" stroke-width="1" />
+    <line x1="6" y1="74" x2="14" y2="74" stroke="#57544D" stroke-width="1" />
+    <line x1="6" y1="74" x2="6" y2="66" stroke="#57544D" stroke-width="1" />
+    <line x1="74" y1="74" x2="66" y2="74" stroke="#57544D" stroke-width="1" />
+    <line x1="74" y1="74" x2="74" y2="66" stroke="#57544D" stroke-width="1" />
+
+    {geometry === 'compass' && (
+      <>
+        <circle cx="40" cy="40" r="27" stroke="#D5CFC2" stroke-width="1" />
+        <circle cx="40" cy="40" r="19" stroke="#B83018" stroke-width="1" stroke-dasharray="3 2" />
+        <line x1="40" y1="8" x2="40" y2="72" stroke="#D5CFC2" stroke-width="1" />
+        <line x1="8" y1="40" x2="72" y2="40" stroke="#D5CFC2" stroke-width="1" />
+      </>
+    )}
+
+    {geometry === 'plumb' && (
+      <>
+        <line x1="40" y1="10" x2="40" y2="68" stroke="#B83018" stroke-width="1.2" />
+        <polygon points="40,70 35,61 45,61" fill="#B83018" opacity="0.25" />
+        <rect x="16" y="16" width="48" height="48" stroke="#D5CFC2" stroke-width="1" />
+        <line x1="16" y1="28" x2="64" y2="28" stroke="#D5CFC2" stroke-width="1" />
+      </>
+    )}
+
+    {geometry === 'vernier' && (
+      <>
+        <line x1="12" y1="20" x2="68" y2="20" stroke="#151514" stroke-width="1" opacity="0.35" />
+        <line x1="12" y1="60" x2="68" y2="60" stroke="#151514" stroke-width="1" opacity="0.35" />
+        {[16, 24, 32, 40, 48, 56, 64].map((x, i) => (
+          <line
+            x1={x}
+            y1="20"
+            x2={x}
+            y2={i % 2 === 0 ? 28 : 25}
+            stroke="#B83018"
+            stroke-width="1"
+          />
+        ))}
+      </>
+    )}
+
+    {geometry === 'grid' && (
+      <>
+        {[22, 40, 58].map((p) => (
+          <>
+            <line x1={p} y1="12" x2={p} y2="68" stroke="#D5CFC2" stroke-width="1" />
+            <line x1="12" y1={p} x2="68" y2={p} stroke="#D5CFC2" stroke-width="1" />
+          </>
+        ))}
+        <rect x="22" y="22" width="36" height="36" stroke="#B83018" stroke-width="1" stroke-dasharray="2 2" />
+      </>
+    )}
+
+    {geometry === 'isometric' && (
+      <>
+        <polygon points="40,14 64,27 64,53 40,66 16,53 16,27" stroke="#D5CFC2" stroke-width="1" />
+        <line x1="40" y1="14" x2="40" y2="66" stroke="#B83018" stroke-width="1" stroke-dasharray="3 2" />
+        <line x1="16" y1="27" x2="64" y2="53" stroke="#D5CFC2" stroke-width="1" />
+      </>
+    )}
+
+    {geometry === 'elevation' && (
+      <>
+        <rect x="14" y="24" width="52" height="38" stroke="#D5CFC2" stroke-width="1" />
+        <path d="M14 24 L40 12 L66 24" stroke="#B83018" stroke-width="1.1" />
+        <line x1="28" y1="24" x2="28" y2="62" stroke="#D5CFC2" stroke-width="1" />
+        <line x1="52" y1="24" x2="52" y2="62" stroke="#D5CFC2" stroke-width="1" />
+      </>
+    )}
+  </svg>
+
+  <span
+    class:list={[
+      'absolute inset-0 flex items-center justify-center font-mono font-semibold tracking-wider text-graphite',
+      size === 'sm' ? 'text-xs' : 'text-lg',
+    ]}
+  >
+    <span class="border border-graphite bg-vellum px-1.5 py-0.5 leading-none">{mono}</span>
+  </span>
+</div>

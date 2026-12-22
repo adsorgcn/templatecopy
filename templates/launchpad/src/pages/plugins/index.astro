@@ -1,0 +1,181 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CopySnippet from '../../components/CopySnippet.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const plugins = (await getCollection('plugins')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['All', 'Core', 'Community', 'Pro'] as const;
+
+const counts = {
+  All: plugins.length,
+  Core: plugins.filter((p) => p.data.category === 'Core').length,
+  Community: plugins.filter((p) => p.data.category === 'Community').length,
+  Pro: plugins.filter((p) => p.data.category === 'Pro').length,
+};
+
+const title = 'WASI Plugin Directory';
+const description = `Explore ${plugins.length} capability-scoped Core, Community and commercial Pro WASI plugins for ${site.name}, each under 64 kB with explicit filesystem mounts.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    webPage('CollectionPage', title, '/plugins/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Plugins', href: '/plugins/' },
+    ]),
+  ]}
+>
+  <PageHead
+    index="02 // WASI PLUGIN ABI v2"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Plugins' }]}
+    title="Sandboxed WASI plugins,"
+    accent="zero ambient authority."
+    lead="Every extension compiles to a compact WebAssembly module with explicit read/write directory mounts and zero outbound network sockets."
+  />
+
+  <section class="section-y">
+    <div class="shell" data-plugin-dir>
+      <!-- Filter Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-md border border-wire bg-pane px-4 py-3">
+        <div
+          class="flex max-w-full items-center gap-1.5 overflow-x-auto py-0.5"
+          role="group"
+          aria-label="Filter plugins by edition"
+        >
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                data-filter-cat={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class="filter-pill relative shrink-0 rounded border border-wire bg-chassis px-3 py-1.5 font-mono text-xs text-alloy transition-colors hover:text-bone"
+              >
+                <span>{cat}</span>
+                <span class="ml-1.5 text-slate">({counts[cat]})</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <p class="font-mono text-xs text-slate" role="status" data-filter-count>
+          Showing all {plugins.length} WASI modules
+        </p>
+      </div>
+
+      <!-- Plugin Cards Grid -->
+      <div class="mt-7 grid gap-5 md:grid-cols-2">
+        {
+          plugins.map((entry, idx) => {
+            const p = entry.data;
+            return (
+              <article
+                class="chassis-card flex flex-col justify-between p-6"
+                data-plugin-item
+                data-category={p.category}
+              >
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span
+                        class:list={[
+                          'badge',
+                          p.category === 'Pro'
+                            ? 'badge-flame'
+                            : p.category === 'Core'
+                              ? 'badge-mint'
+                              : '',
+                        ]}
+                      >
+                        {p.category}
+                      </span>
+                      <span class="font-mono text-xs text-slate">{p.packageName}</span>
+                    </div>
+                    <span class="font-mono text-xs text-alloy tabular">
+                      {p.sizeKb} kB · v{p.version}
+                    </span>
+                  </div>
+
+                  <h2 class="display-heading mt-4 text-xl text-bone">
+                    <a href={`/plugins/${entry.id}/`} class="hover:text-mint">
+                      {p.name}
+                    </a>
+                  </h2>
+                  <p class="mt-2 text-sm leading-relaxed text-alloy">{p.summary}</p>
+
+                  <div class="mt-4 flex flex-wrap gap-1.5" aria-label="Declared WASI capabilities">
+                    {p.capabilities.map((cap) => (
+                      <span class="rounded border border-wire bg-chassis px-2 py-0.5 font-mono text-[0.6875rem] text-slate">
+                        {cap}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="mt-6 space-y-3 border-t border-wire pt-4">
+                  <CopySnippet
+                    id={`plug-cmd-${idx}`}
+                    code={p.installCmd}
+                    prompt="$"
+                    copyLabel={`Copy install command for ${p.name}`}
+                  />
+                  <div class="flex items-center justify-between font-mono text-xs">
+                    <span class="text-slate">Maintainer: {p.author}</span>
+                    <a href={`/plugins/${entry.id}/`} class="font-medium text-mint hover:underline">
+                      TOML config &amp; docs →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand snippetId="plugins-closing-cmd" />
+</Base>
+
+<style>
+  .filter-pill[aria-pressed='true'] {
+    border-color: var(--color-mint);
+    background: var(--color-cap);
+    color: var(--color-mint);
+    box-shadow: inset 0 -2px 0 var(--color-mint);
+  }
+</style>
+
+<script>
+  const dir = document.querySelector<HTMLElement>('[data-plugin-dir]');
+  if (dir) {
+    const buttons = dir.querySelectorAll<HTMLButtonElement>('[data-filter-cat]');
+    const items = dir.querySelectorAll<HTMLElement>('[data-plugin-item]');
+    const status = dir.querySelector<HTMLElement>('[data-filter-count]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.filterCat || 'All';
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        let shown = 0;
+        items.forEach((item) => {
+          const match = cat === 'All' || item.dataset.category === cat;
+          item.hidden = !match;
+          if (match) shown++;
+        });
+        if (status) {
+          status.textContent =
+            cat === 'All'
+              ? `Showing all ${shown} WASI modules`
+              : `Showing ${shown} ${cat} WASI ${shown === 1 ? 'module' : 'modules'}`;
+        }
+      });
+    });
+  }
+</script>

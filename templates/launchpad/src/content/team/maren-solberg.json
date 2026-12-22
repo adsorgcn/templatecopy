@@ -1,0 +1,8 @@
+{
+  "name": "Maren Solberg",
+  "handle": "@msolberg",
+  "role": "Creator & Systems Architect",
+  "bio": "Designed Anvil's bump-allocated asset graph and deterministic zstd archive pipeline after spending eight years debugging flaky CI caches.",
+  "focus": "Asset graph · Deterministic builds",
+  "order": 1
+}

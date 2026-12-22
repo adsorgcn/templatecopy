@@ -1,0 +1,157 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CompanyMark from '../../components/CompanyMark.astro';
+import JobRow from '../../components/JobRow.astro';
+import { formatUtcSpan, linkAttrs } from '../../lib/util';
+import { breadcrumbSchema, webPageSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const [companies, jobs] = await Promise.all([
+    getCollection('companies'),
+    getCollection('jobs'),
+  ]);
+  return companies.map((company) => ({
+    params: { slug: company.id },
+    props: {
+      company,
+      openRoles: jobs
+        .filter((j) => j.data.company.id === company.id)
+        .sort((a, b) => Number(b.data.pinned) - Number(a.data.pinned) || +b.data.posted - +a.data.posted),
+    },
+  }));
+}
+
+const { company, openRoles } = Astro.props;
+const { Content } = await render(company);
+const c = company.data;
+---
+
+<Base
+  title={`${c.name} — Remote Culture, UTC Hours & Open Roles`}
+  description={`${c.name} (${c.sector}, ${c.size}): ${c.remotePolicy}, core hours ${c.coreHoursUtc}. View verified salary bands and open roles.`}
+  schema={[
+    webPageSchema('ProfilePage', c.name, `/companies/${company.id}/`, c.summary),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'Companies', href: '/companies/' },
+      { label: c.name, href: `/companies/${company.id}/` },
+    ]),
+  ]}
+>
+  <section class="border-b border-line py-12 lg:py-16">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate" role="list">
+          <li><a href="/" class="text-mist hover:text-amber">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/companies/" class="text-mist hover:text-amber">Companies</a></li>
+          <li aria-hidden="true">/</li>
+          <li class="text-chalk">{c.name}</li>
+        </ol>
+      </nav>
+
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <div class="flex items-center gap-4">
+            <CompanyMark mark={c.mark} size={52} />
+            <div>
+              <p class="telemetry text-amber">{c.sector}</p>
+              <h1 class="mt-1 text-display-m text-chalk">{c.name}</h1>
+            </div>
+          </div>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-mist sm:text-lg">
+            {c.summary}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+          <a href="#open-roles" class="btn-amber text-sm">
+            {openRoles.length} open {openRoles.length === 1 ? 'role' : 'roles'} ↓
+          </a>
+          <a href={c.website} {...linkAttrs(c.website)} class="btn-ghost text-sm">
+            Visit {new URL(c.website).hostname} ↗
+          </a>
+        </div>
+      </div>
+
+      <dl class="mt-10 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
+        <div>
+          <dt class="telemetry text-slate">Team Size &amp; Founded</dt>
+          <dd class="mono-num mt-1 text-sm text-chalk">{c.size} · Est. {c.founded}</dd>
+        </div>
+        <div>
+          <dt class="telemetry text-slate">Headquarters</dt>
+          <dd class="mt-1 text-sm text-chalk">{c.hq}</dd>
+        </div>
+        <div>
+          <dt class="telemetry text-slate">Accepted Timezones</dt>
+          <dd class="mono-num mt-1 text-sm text-amber">{formatUtcSpan(c.utcMin, c.utcMax)}</dd>
+        </div>
+        <div>
+          <dt class="telemetry text-slate">Core Sync Window</dt>
+          <dd class="mono-num mt-1 text-sm text-chalk">{c.coreHoursUtc}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="shell section-y">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-7">
+        <div class="prose-board">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="space-y-6 lg:col-span-5" aria-label="Company stack and benefits">
+        <div class="border border-line bg-bay p-6">
+          <h2 class="telemetry text-amber">Remote Policy</h2>
+          <p class="mt-2 text-sm text-chalk">{c.remotePolicy}</p>
+          <p class="mt-4 border-t border-line pt-4 font-mono text-xs text-slate">
+            Primary Stack: <span class="text-chalk">{c.stack.join(' · ')}</span>
+          </p>
+        </div>
+
+        <div class="border border-line bg-bay p-6">
+          <h2 class="telemetry text-amber">Compensation &amp; Benefits Policy</h2>
+          <ul class="mt-4 space-y-3 text-sm text-mist" role="list">
+            {
+              c.perks.map((perk) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 bg-amber" aria-hidden="true" />
+                  <span>{perk}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <div id="open-roles" class="mt-16 border-t border-line pt-12">
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-2xl font-semibold text-chalk">
+          Open roles at {c.name} ({openRoles.length})
+        </h2>
+        <a href="/jobs/" class="telemetry text-amber hover:underline">
+          Compare on full board →
+        </a>
+      </div>
+
+      {
+        openRoles.length > 0 ? (
+          <div>
+            {openRoles.map((job) => (
+              <JobRow job={job} company={company} />
+            ))}
+          </div>
+        ) : (
+          <p class="border border-line bg-bay p-6 text-sm text-mist">
+            No open departures right now. Subscribe to the weekly dispatch below for new openings.
+          </p>
+        )
+      }
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,145 @@
+---
+/**
+ * Studio Engineering & Design Journal Index (/journal/).
+ */
+import { getCollection, getEntries } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import DraftPlate from '../../components/DraftPlate.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const posts = (await getCollection('journal', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const authors = await getEntries(posts.map((p) => p.data.author));
+const authorById = new Map(authors.map((a) => [a.id, a.data]));
+
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p.id !== featured?.id);
+---
+
+<Base
+  title="Engineering & Design Journal"
+  description={`Field notes from ${site.name} principals on W3C design token contracts, conversion engineering, fixed-fee scoping and sub-second performance budgets.`}
+  schema={[
+    webPage('CollectionPage', 'Engineering & Design Journal', '/journal/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Journal', href: '/journal/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 05 // STUDIO MONOGRAPHS & ESSAYS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Journal' }]}
+    title="Field notes on"
+    accent="durable interfaces."
+    lead="Written by our practicing principals in Zurich and Montreal. Subscribe via RSS — zero newsletter popups."
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <p class="spec-label text-lead">{posts.length} PUBLISHED MONOGRAPHS</p>
+        <a href="/journal/rss.xml" class="font-mono text-xs font-semibold uppercase tracking-wider text-redline hover:underline">
+          Subscribe via RSS (/journal/rss.xml) →
+        </a>
+      </div>
+
+      {
+        featured && (
+          <article class="draft-box-heavy bg-vellum">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-graphite bg-sheet px-4 py-2.5 sm:px-6">
+              <span class="spec-label text-redline">{featured.data.drawingNo} // FEATURED MONOGRAPH</span>
+              <span class="font-mono text-xs text-lead">
+                <time datetime={isoDate(featured.data.date)}>{shortDate(featured.data.date)}</time>
+                {' · '}
+                {readMinutes(featured.body)} min read
+              </span>
+            </div>
+
+            <div class="grid lg:grid-cols-12">
+              <div class="border-b-2 border-graphite bg-sheet/45 lg:col-span-6 lg:border-b-0 lg:border-r-2">
+                <a href={`/journal/${featured.id}/`} class="block" aria-label={featured.data.title}>
+                  <DraftPlate plate={featured.data.plate} mode="shipped" />
+                </a>
+              </div>
+
+              <div class="flex flex-col justify-between p-5 sm:p-8 lg:col-span-6">
+                <div>
+                  <div class="flex flex-wrap gap-1.5">
+                    {featured.data.tags.map((t) => (
+                      <span class="caliper-tag">{t}</span>
+                    ))}
+                  </div>
+                  <h2 class="headline mt-4 text-display-s text-graphite">
+                    <a href={`/journal/${featured.id}/`} class="hover:text-redline">
+                      {featured.data.title}
+                    </a>
+                  </h2>
+                  <p class="mt-3 text-base leading-relaxed text-lead">
+                    {featured.data.description}
+                  </p>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
+                  <p class="font-mono text-xs text-graphite">
+                    By <strong>{authorById.get(featured.data.author.id)?.name ?? site.name}</strong>
+                  </p>
+                  <a href={`/journal/${featured.id}/`} class="btn btn-ink py-2 px-4 min-h-10 text-xs">
+                    Read essay →
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        )
+      }
+
+      <div class="mt-10 grid gap-8 md:grid-cols-3">
+        {
+          rest.map((post) => {
+            const author = authorById.get(post.data.author.id);
+            return (
+              <article class="draft-box-heavy flex flex-col justify-between bg-vellum">
+                <div>
+                  <div class="flex items-center justify-between border-b border-graphite bg-sheet px-4 py-2 font-mono text-xs">
+                    <span class="font-semibold text-redline">{post.data.drawingNo}</span>
+                    <time datetime={isoDate(post.data.date)} class="text-lead">{shortDate(post.data.date)}</time>
+                  </div>
+
+                  <a href={`/journal/${post.id}/`} class="block border-b border-graphite" aria-label={post.data.title}>
+                    <DraftPlate plate={post.data.plate} mode="shipped" />
+                  </a>
+
+                  <div class="p-5">
+                    <p class="spec-label text-lead">
+                      {post.data.tags.join(' · ')} · {readMinutes(post.body)} min
+                    </p>
+                    <h2 class="headline mt-2 text-xl font-semibold text-graphite">
+                      <a href={`/journal/${post.id}/`} class="hover:text-redline">
+                        {post.data.title}
+                      </a>
+                    </h2>
+                    <p class="mt-2.5 text-sm leading-relaxed text-lead">
+                      {post.data.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between border-t border-rule px-5 py-3 font-mono text-xs">
+                  <span class="text-graphite">{author?.name ?? site.name}</span>
+                  <a href={`/journal/${post.id}/`} class="font-semibold uppercase text-redline hover:underline">
+                    Read →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

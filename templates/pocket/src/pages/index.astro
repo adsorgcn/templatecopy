@@ -1,0 +1,399 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PlayableSundial from '../components/PlayableSundial.astro';
+import ScreenSpecimen from '../components/ScreenSpecimen.astro';
+import SyncSchematic from '../components/SyncSchematic.astro';
+import QrBadge from '../components/QrBadge.astro';
+import { site } from '../site.config';
+import { linkAttrs, planCheckoutHref } from '../lib/util';
+import { organization, website, softwareApp, faqPage } from '../lib/schema';
+
+const [screensRaw, plansRaw, notesRaw, faqRaw] = await Promise.all([
+  getCollection('screens'),
+  getCollection('plans'),
+  getCollection('notes'),
+  getCollection('faq'),
+]);
+
+const screens = [...screensRaw].sort((a, b) => a.data.position - b.data.position);
+const plans = [...plansRaw].sort((a, b) => a.data.order - b.data.order);
+const notes = [...notesRaw].sort((a, b) => a.data.position - b.data.position);
+const homeFaq = [...faqRaw]
+  .filter((q) => q.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const principles = [
+  {
+    code: 'P.01',
+    title: 'Offline first',
+    body: 'Zero sign-up screens, zero cloud loading spinners. Install the binary, point it at a local folder, and work for ten years in airplane mode.',
+  },
+  {
+    code: 'P.02',
+    title: 'Plain Markdown files',
+    body: 'Every day writes a dated UTF-8 YYYY-MM-DD.md file on your own disk. Grep it, version it, or open it in any text editor decades from now.',
+  },
+  {
+    code: 'P.03',
+    title: 'Zero telemetry',
+    body: 'No analytics SDKs, no crash-ping beacons, no red engagement badges. Optional peer sync seals filenames and text client-side before routing.',
+  },
+];
+
+const schemas = [
+  organization(),
+  website(),
+  softwareApp(plans.map((p) => ({ name: p.data.name, price: p.data.price }))),
+  ...(homeFaq.length ? [faqPage(homeFaq.map((f) => ({ question: f.data.question, answer: f.data.answer })))] : []),
+];
+---
+
+<Base schema={schemas}>
+  {/* HERO: Playable Pocket Device & Form-Factor Morph */}
+  <section class="border-b border-stone pb-16 pt-10 sm:pb-24 sm:pt-14">
+    <div class="shell grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-5">
+        <p class="stamp text-signal-ink">
+          VERSION {site.release.version} · {site.release.codename} · SIGNED LOCAL BINARY
+        </p>
+        <h1 class="headline mt-3 text-display-l text-obsidian">
+          {site.tagline}.
+        </h1>
+        <p class="mt-5 max-w-[44ch] text-base leading-relaxed text-graphite sm:text-lg">
+          {site.name} replaces sprawling backlog anxiety with one daily anchor task, a battery-miser radial timer, and plain UTF-8 Markdown files stored in a folder you already own.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href={site.downloads.handset.href}
+            {...linkAttrs(site.downloads.handset.href)}
+            data-platform-cta
+            class="btn btn-signal"
+          >
+            <span data-platform-cta-label>{site.downloads.handset.primaryCta}</span>
+            <span aria-hidden="true" class="font-mono text-xs">↗</span>
+          </a>
+          <a href="/download/" class="btn btn-pebble">
+            All platforms &amp; SHA-256
+          </a>
+        </div>
+
+        <dl class="mt-8 grid grid-cols-3 gap-3 border-t border-stone pt-6">
+          <div>
+            <dt class="stamp text-[0.65rem] text-graphite">Active chassis</dt>
+            <dd class="mt-1 text-xs font-semibold text-obsidian sm:text-sm" data-platform-subtext>
+              {site.downloads.handset.label}
+            </dd>
+          </div>
+          <div>
+            <dt class="stamp text-[0.65rem] text-graphite">Storage format</dt>
+            <dd class="mt-1 font-mono text-xs font-medium text-obsidian sm:text-sm">YYYY-MM-DD.md</dd>
+          </div>
+          <div>
+            <dt class="stamp text-[0.65rem] text-graphite">Ownership</dt>
+            <dd class="mt-1 text-xs font-semibold text-obsidian sm:text-sm">
+              Free or {site.payments.symbol}68 Key
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="lg:col-span-7">
+        <PlayableSundial screens={screens} />
+      </div>
+    </div>
+  </section>
+
+  {/* CORE PRINCIPLES */}
+  <section class="section-y border-b border-stone" aria-labelledby="principles-heading">
+    <div class="shell">
+      <div class="max-w-2xl" data-reveal>
+        <p class="stamp text-signal-ink">DESIGN CONTRACT</p>
+        <h2 id="principles-heading" class="headline mt-2 text-display-m">
+          Built like a field instrument, not an attention trap.
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-5 md:grid-cols-3">
+        {
+          principles.map((p, i) => (
+            <article class="paper-card p-6 sm:p-7" data-reveal style={`--d:${i}`}>
+              <span class="stamp text-signal-ink">{p.code}</span>
+              <h3 class="headline mt-3 text-xl text-obsidian">{p.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-graphite sm:text-[0.95rem]">{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* 4 CODED SCREEN FEATURE DEEP-DIVES */}
+  <section id="screens" class="section-y border-b border-stone" aria-labelledby="screens-heading">
+    <div class="shell">
+      <div class="max-w-2xl" data-reveal>
+        <p class="stamp text-signal-ink">FOUR QUIET SCREENS</p>
+        <h2 id="screens-heading" class="headline mt-2 text-display-m">
+          Everything you need to finish today’s obligation — and nothing else.
+        </h2>
+      </div>
+
+      <div class="mt-12 space-y-12 sm:space-y-16">
+        {
+          screens.map((scr, idx) => {
+            const reverse = idx % 2 === 1;
+            const variant = scr.data.id === 'plaintext' ? 'desktop' : scr.data.id === 'ledger' ? 'slate' : 'handset';
+            return (
+              <article
+                class="tray-card grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12"
+                data-reveal
+              >
+                <div class:list={['lg:col-span-6', reverse && 'lg:order-2']}>
+                  <span class="stamp text-signal-ink">{scr.data.eyebrow}</span>
+                  <h3 class="headline mt-2.5 text-display-s text-obsidian">{scr.data.title}</h3>
+                  <p class="mt-3.5 text-base leading-relaxed text-graphite">{scr.data.summary}</p>
+
+                  <div class="mt-5 inline-flex items-center gap-2">
+                    <span class="stamp text-[0.65rem] text-graphite">INPUT</span>
+                    <span class="keycap">{scr.data.shortcut}</span>
+                  </div>
+
+                  <dl class="mt-6 grid gap-3 border-t border-stone pt-5 sm:grid-cols-3">
+                    {scr.data.specs.map((sp) => (
+                      <div>
+                        <dt class="stamp text-[0.65rem] text-graphite">{sp.label}</dt>
+                        <dd class="mt-0.5 text-xs font-semibold text-obsidian sm:text-[0.8125rem]">{sp.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+
+                <div class:list={['mx-auto w-full max-w-md lg:col-span-6', reverse && 'lg:order-1']}>
+                  <ScreenSpecimen screen={scr.data.id} variant={variant} />
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* SYNC & ENCRYPTION SCHEMATIC */}
+  <section class="section-y border-b border-stone" aria-label="Local vault and sync architecture">
+    <div class="shell">
+      <SyncSchematic />
+    </div>
+  </section>
+
+  {/* READER & USER FIELD NOTES (Hidden automatically if notes.json is emptied) */}
+  {
+    notes.length > 0 && (
+      <section class="section-y border-b border-stone" aria-labelledby="notes-heading">
+        <div class="shell">
+          <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+            <div>
+              <p class="stamp text-signal-ink">FIELD NOTES</p>
+              <h2 id="notes-heading" class="headline mt-2 text-display-m">
+                From desks, workbenches and survey boats.
+              </h2>
+            </div>
+            <p class="font-mono text-xs text-graphite">Unedited correspondence · No paid endorsements</p>
+          </div>
+
+          <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {notes.map((n, idx) => (
+              <figure class="paper-card flex flex-col justify-between p-6" data-reveal style={`--d:${idx % 3}`}>
+                <blockquote class="text-sm leading-relaxed text-obsidian sm:text-[0.95rem]">
+                  “{n.data.quote}”
+                </blockquote>
+                <figcaption class="mt-5 border-t border-pebble pt-4">
+                  <p class="text-sm font-semibold text-obsidian">{n.data.name}</p>
+                  <p class="text-xs text-graphite">{n.data.role}</p>
+                  <p class="stamp mt-1.5 text-[0.65rem] text-signal-ink">{n.data.setup}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* PRICING PREVIEW: Free Forever vs Lifetime Key vs Pro Annual */}
+  <section class="section-y border-b border-stone" aria-labelledby="pricing-preview-heading">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+        <div class="max-w-xl">
+          <p class="stamp text-signal-ink">HONEST LICENSING</p>
+          <h2 id="pricing-preview-heading" class="headline mt-2 text-display-m">
+            Free on one machine forever. Or buy an offline Lifetime Key once.
+          </h2>
+        </div>
+        <a href="/pricing/" class="btn btn-pebble text-sm">
+          Full feature matrix →
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {
+          plans.map((plan, idx) => {
+            const href = planCheckoutHref(plan.data.id);
+            const featured = plan.data.featured;
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between rounded-3xl border p-6 sm:p-8',
+                  featured
+                    ? 'border-obsidian bg-obsidian text-oled-text shadow-xl'
+                    : 'border-stone bg-[#fbfbf9] text-obsidian',
+                ]}
+                data-reveal
+                style={`--d:${idx}`}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="headline text-xl">{plan.data.name}</h3>
+                    <span
+                      class:list={[
+                        'stamp rounded-lg px-2.5 py-1 text-[0.65rem]',
+                        featured
+                          ? 'border border-led/40 bg-oled-surface text-led'
+                          : 'border border-stone bg-pebble text-graphite',
+                      ]}
+                    >
+                      {plan.data.badge}
+                    </span>
+                  </div>
+
+                  <div class="mt-5 flex items-baseline gap-2">
+                    <span class="headline text-4xl sm:text-5xl">
+                      {site.payments.symbol}{plan.data.price}
+                    </span>
+                    <span class:list={['text-sm', featured ? 'text-oled-muted' : 'text-graphite']}>
+                      {plan.data.cadence}
+                    </span>
+                  </div>
+
+                  <p class:list={['mt-3 text-sm leading-relaxed', featured ? 'text-oled-muted' : 'text-graphite']}>
+                    {plan.data.blurb}
+                  </p>
+
+                  <ul class="mt-6 space-y-2.5 border-t pt-5 text-sm" class:list={[featured ? 'border-oled-line' : 'border-pebble']}>
+                    {plan.data.features.map((feat) => (
+                      <li class="flex items-start gap-2.5">
+                        <span
+                          class:list={['mt-1 inline-block h-2 w-2 shrink-0 rounded-full', featured ? 'bg-phosphor' : 'bg-signal']}
+                          aria-hidden="true"
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-8">
+                  <a
+                    href={href}
+                    {...linkAttrs(href)}
+                    class:list={[
+                      'btn w-full',
+                      featured ? 'btn-signal' : 'btn-pebble',
+                    ]}
+                  >
+                    {plan.data.cta}
+                  </a>
+                  <p class:list={['mt-2.5 text-center font-mono text-[0.7rem]', featured ? 'text-oled-muted' : 'text-graphite']}>
+                    {plan.data.note}
+                  </p>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* FAQ */}
+  {
+    homeFaq.length > 0 && (
+      <section class="section-y border-b border-stone" aria-labelledby="home-faq-heading">
+        <div class="shell grid gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-4" data-reveal>
+            <p class="stamp text-signal-ink">QUESTIONS &amp; ANSWERS</p>
+            <h2 id="home-faq-heading" class="headline mt-2 text-display-s">
+              Plain answers before you install.
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-graphite">
+              Need deeper technical details on YAML headers or Ed25519 `.lic` verification? Read the{' '}
+              <a href="/help/" class="font-medium text-signal-ink underline underline-offset-4">User Manual</a>.
+            </p>
+          </div>
+
+          <div class="space-y-3 lg:col-span-8">
+            {homeFaq.map((item) => (
+              <details class="paper-card group p-5" data-reveal>
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-obsidian [&::-webkit-details-marker]:hidden">
+                  <span>{item.data.question}</span>
+                  <span
+                    class="font-mono text-lg text-signal transition-transform duration-200 group-open:rotate-45"
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p class="mt-3 border-t border-pebble pt-3 text-sm leading-relaxed text-graphite">
+                  {item.data.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* CLOSING DOWNLOAD CTA WITH SCANNABLE VECTOR QR */}
+  <section class="section-y" aria-labelledby="closing-cta-heading">
+    <div class="shell">
+      <div class="bezel-shell p-3 sm:p-4" data-reveal>
+        <div class="oled-screen grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <p class="stamp text-led">READY IN NINETY SECONDS · NO ACCOUNT WALL</p>
+            <h2 id="closing-cta-heading" class="headline mt-2.5 text-display-m text-oled-text">
+              Put one quiet screen between you and today’s single task.
+            </h2>
+            <p class="mt-3 max-w-[48ch] text-sm leading-relaxed text-oled-muted sm:text-base">
+              Download {site.name} v{site.release.version} for your handset, pocket slate or workstation, or scan the direct package QR badge on your phone.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href={site.downloads.handset.href}
+                {...linkAttrs(site.downloads.handset.href)}
+                data-platform-cta
+                class="btn btn-signal"
+              >
+                <span data-platform-cta-label>{site.downloads.handset.primaryCta}</span>
+                <span aria-hidden="true" class="font-mono text-xs">↗</span>
+              </a>
+              <a href="/download/" class="btn border border-oled-line bg-oled-surface text-oled-text hover:border-led">
+                All builds &amp; checksums
+              </a>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-start lg:col-span-4 lg:items-end">
+            <QrBadge
+              url={site.downloads.handset.directHref}
+              label={`Scan QR code to download ${site.name} Handset package`}
+              size={124}
+              dark
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

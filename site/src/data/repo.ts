@@ -92,7 +92,11 @@ export const repoFile = (path: string) => {
 };
 
 /** How many templates there are, as a word: "six". */
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const WORDS = [
+  'no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
+  'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four',
+];
 export const countWord = (cap = false) => {
   const w = WORDS[library.length] ?? String(library.length);
   return cap ? w[0].toUpperCase() + w.slice(1) : w;

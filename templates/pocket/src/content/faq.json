@@ -1,0 +1,62 @@
+[
+  {
+    "id": "f1",
+    "question": "Where does Sundial store my tasks and timer history?",
+    "answer": "Right inside a normal folder you pick on your own device — by default `~/Sundial/`. Every day is a plain UTF-8 Markdown file named `YYYY-MM-DD.md` with three readable YAML fields at the top and standard `- [x]` checkboxes underneath. Nothing is locked inside an opaque database.",
+    "on": ["home", "download"]
+  },
+  {
+    "id": "f2",
+    "question": "Do I need to create an account or sign in with an email address?",
+    "answer": "Never. Free Forever runs immediately after installation without asking who you are. Lifetime Key unlocks via a signed `.lic` file you drop onto the window or pick from disk, and Pro Relay pairs devices by scanning a local Ed25519 key QR code between your own screens.",
+    "on": ["home", "pricing", "download"]
+  },
+  {
+    "id": "f3",
+    "question": "What happens to unfinished tasks at midnight?",
+    "answer": "They stay safely written in yesterday's `.md` file for historical honesty, while today opens completely blank. If yesterday's anchor task still matters, one tap pulls it forward deliberately — no red overdue counters ever pile up.",
+    "on": ["home"]
+  },
+  {
+    "id": "f4",
+    "question": "What is the difference between Lifetime Key and Pro Annual?",
+    "answer": "Lifetime Key ($68 once) gives you a permanent cryptographic `.lic` file covering every Sundial v2.x release forever across up to five personal devices, plus three full years of our encrypted peer relay. After three years, the app and local/LAN folder sync keep working forever; renewing the optional relay costs $12/year only if you want it. Pro Annual ($24/year) covers unlimited devices and all future major versions continuously while active.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "f5",
+    "question": "Can I sync my devices without using your relay server at all?",
+    "answer": "Yes — even on the Free Forever tier. Point Sundial on two machines at any synced folder or local-network share you already run. Sundial watches atomic file renames and merges concurrent session lines cleanly without conflicts.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "f6",
+    "question": "How do I verify the SHA-256 checksum of a downloaded installer?",
+    "answer": "Copy the 64-character SHA-256 hash beside your platform build on the Download page and run `sha256sum sundial-*` (or `shasum -a 256 sundial-*`) in your terminal. Every official binary matches the published digest bit for bit.",
+    "on": ["download"]
+  },
+  {
+    "id": "f7",
+    "question": "Can you read my task names when I enable encrypted peer relay?",
+    "answer": "No. Your first device derives a 256-bit XChaCha20-Poly1305 vault key locally before a single packet leaves the machine. Filenames, task titles and focus durations are encrypted client-side; our relay only routes opaque ciphertext chunks between devices holding your keypair.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "f8",
+    "question": "What is your refund policy if Sundial does not fit my workflow?",
+    "answer": "Email us within 30 days of purchasing either Lifetime Key or Pro Annual and we will refund your payment in full — no forms, no exit survey, and your local Markdown files remain yours.",
+    "on": ["pricing"]
+  },
+  {
+    "id": "f9",
+    "question": "Does the mobile Direct Package (.pkg) require background store services?",
+    "answer": "No. The signed direct handset build uses zero proprietary push or store libraries, requests zero network permissions unless you toggle peer relay on, and schedules local hardware alarm wakes directly with the kernel.",
+    "on": ["download"]
+  },
+  {
+    "id": "f10",
+    "question": "Do you offer student, educator or volume team licenses?",
+    "answer": "Students and educators receive 40% off the Lifetime Key by writing from an academic address. For engineering or studio teams ordering 10+ offline `.lic` seats on a single invoice, reach out via our contact page.",
+    "on": ["pricing"]
+  }
+]

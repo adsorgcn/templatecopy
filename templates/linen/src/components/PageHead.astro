@@ -1,0 +1,85 @@
+---
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs: Crumb[];
+  eyebrow?: string;
+  title: string;
+  lead: string;
+  asideTitle?: string;
+  asideBody?: string;
+  asideTone?: 'birch' | 'plum';
+}
+
+const {
+  crumbs,
+  eyebrow,
+  title,
+  lead,
+  asideTitle,
+  asideBody,
+  asideTone = 'birch',
+} = Astro.props;
+---
+
+<section class="shell pt-2 sm:pt-3">
+  <div class="grid gap-2 lg:grid-cols-12">
+    <div class:list={['rounded-xl bg-oatmeal p-6 sm:p-10', asideTitle ? 'lg:col-span-8' : 'lg:col-span-12']}>
+      <nav aria-label="Breadcrumb" class="mb-5">
+        <ol class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-mulberry" role="list">
+          {
+            crumbs.map((c, idx) => (
+              <li class="inline-flex items-center gap-1.5">
+                {idx > 0 && <span aria-hidden="true">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-rose underline-offset-4 hover:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="font-semibold text-plum" aria-current="page">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      {eyebrow && <p class="eyebrow text-rose mb-3">{eyebrow}</p>}
+      <h1 class="font-display text-3xl sm:text-5xl font-medium tracking-tight text-plum max-w-3xl">
+        {title}
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-mulberry leading-relaxed max-w-2xl">
+        {lead}
+      </p>
+      <slot />
+    </div>
+
+    {
+      asideTitle && (
+        <aside
+          class:list={[
+            'rounded-xl p-6 sm:p-8 lg:col-span-4 flex flex-col justify-between gap-4',
+            asideTone === 'plum' ? 'bg-plum text-linen surface-plum' : 'bg-birch text-plum',
+          ]}
+        >
+          <div>
+            <p class:list={['eyebrow', asideTone === 'plum' ? 'text-blush' : 'text-mulberry']}>
+              {asideTitle}
+            </p>
+            {asideBody && (
+              <p class:list={['mt-3 text-sm leading-relaxed', asideTone === 'plum' ? 'text-flax' : 'text-plum']}>
+                {asideBody}
+              </p>
+            )}
+          </div>
+          <slot name="aside" />
+        </aside>
+      )
+    }
+  </div>
+</section>

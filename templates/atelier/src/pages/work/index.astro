@@ -1,0 +1,176 @@
+---
+/**
+ * Filterable Case Studies Index (/work/).
+ * Renders all 4 case studies with client-side discipline filtering and full keyboard accessibility.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import DraftPlate from '../../components/DraftPlate.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['All', ...new Set(work.map((w) => w.data.category))];
+---
+
+<Base
+  title="Selected Work & Case Ledgers"
+  description={`Four verified client engagements by ${site.name} with before-and-after architectural redlines, P75 latency telemetry and conversion deltas.`}
+  schema={[
+    webPage('CollectionPage', 'Selected Work', '/work/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Work', href: '/work/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 02 // VERIFIED OUTCOME LEDGER"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Work' }]}
+    title="Measured work,"
+    accent="before and after."
+    lead="Every sheet pairs the Week-1 redlined bottleneck against the shipped production system and 60-day cohort delta."
+  />
+
+  <section class="section-y">
+    <div class="shell" data-work-directory>
+      <!-- Accessible Discipline Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-graphite pb-5">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter case studies by discipline">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                data-filter-btn={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'cursor-pointer border px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors',
+                  idx === 0
+                    ? 'border-2 border-graphite bg-caliper font-semibold text-graphite'
+                    : 'border-graphite bg-vellum text-graphite hover:bg-sheet',
+                ]}
+              >
+                {cat === 'All' ? `All Ledgers (${work.length})` : cat}
+              </button>
+            ))
+          }
+        </div>
+        <p class="spec-label text-lead" data-filter-count aria-live="polite">
+          Showing {work.length} of {work.length} verified case sheets
+        </p>
+      </div>
+
+      <!-- Case Study Sheets -->
+      <div class="mt-10 space-y-10">
+        {
+          work.map((item) => (
+            <article
+              class="draft-box-heavy bg-vellum"
+              data-work-card
+              data-category={item.data.category}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-graphite bg-sheet px-4 py-3 sm:px-6">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="spec-label text-redline">{item.data.redline.drawingNo}</span>
+                  <span aria-hidden="true" class="text-lead">//</span>
+                  <span class="spec-label text-graphite">{item.data.client}</span>
+                  <span class="font-mono text-xs text-lead">· {item.data.industry} · {item.data.year}</span>
+                </div>
+                <span class="caliper-tag">{item.data.category}</span>
+              </div>
+
+              <div class="grid lg:grid-cols-12">
+                <div class="border-b-2 border-graphite bg-sheet/40 lg:col-span-6 lg:border-b-0 lg:border-r-2">
+                  <a href={`/work/${item.id}/`} class="block" aria-label={`Inspect ${item.data.client} redline sheet`}>
+                    <DraftPlate plate={item.data.plate} mode="shipped" />
+                  </a>
+                </div>
+
+                <div class="flex flex-col justify-between p-5 sm:p-7 lg:col-span-6">
+                  <div>
+                    <p class="spec-label text-lead">{item.data.timeline}</p>
+                    <h2 class="headline mt-2 text-display-s text-graphite">
+                      <a href={`/work/${item.id}/`} class="hover:text-redline">
+                        {item.data.title}
+                      </a>
+                    </h2>
+                    <p class="mt-3 text-sm leading-relaxed text-lead sm:text-base">
+                      {item.data.summary}
+                    </p>
+
+                    <div class="mt-4 flex flex-wrap gap-1.5">
+                      {item.data.deliverables.map((d) => (
+                        <span class="border border-rule bg-sheet px-2.5 py-1 font-mono text-[0.7rem] uppercase text-graphite">
+                          {d}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div class="mt-6">
+                    <div class="grid grid-cols-3 gap-3 border-y border-graphite py-3.5">
+                      {item.data.stats.map((st) => (
+                        <div class="min-w-0">
+                          <p class="metric-num text-xl text-graphite sm:text-2xl truncate">{st.value}</p>
+                          <p class="font-mono text-[0.68rem] uppercase text-lead truncate">{st.label}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                      <p class="font-mono text-xs text-lead">
+                        Interactive Before / Shipped T-square included
+                      </p>
+                      <a href={`/work/${item.id}/`} class="btn btn-ink py-2 px-4 min-h-10 text-xs">
+                        Inspect redline sheet →
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    code="SHEET 02B // SIMILAR BOTTLENECK?"
+    heading="Commission a seven-day Redline Audit on your own funnel or UI."
+  />
+</Base>
+
+<script>
+  const dir = document.querySelector<HTMLElement>('[data-work-directory]');
+  if (dir) {
+    const buttons = dir.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
+    const cards = dir.querySelectorAll<HTMLElement>('[data-work-card]');
+    const countEl = dir.querySelector<HTMLElement>('[data-filter-count]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.filterBtn || 'All';
+        let visible = 0;
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.classList.toggle('bg-caliper', active);
+          b.classList.toggle('border-2', active);
+          b.classList.toggle('font-semibold', active);
+          b.classList.toggle('bg-vellum', !active);
+        });
+
+        cards.forEach((card) => {
+          const match = target === 'All' || card.dataset.category === target;
+          card.hidden = !match;
+          if (match) visible++;
+        });
+
+        if (countEl) {
+          countEl.textContent = `Showing ${visible} of ${cards.length} verified case sheets`;
+        }
+      });
+    });
+  }
+</script>

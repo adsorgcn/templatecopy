@@ -1,0 +1,8 @@
+{
+  "name": "Devon Hartley",
+  "role": "Systems Packaging & Documentation",
+  "handle": "dhartley",
+  "bio": "Maintains our reproducible build pipeline, offline Ed25519 license signer and plain-English user manual from a quiet desk in Burlington.",
+  "focus": "Reproducible tarballs, SHA-256 manifests & user support",
+  "order": 3
+}

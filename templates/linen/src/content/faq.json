@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Do I need a physician's referral before booking my first visit?",
+    "answer": "No referral is needed to see a registered physiotherapist at our practice. You can book directly online or by phone. A small percentage of extended employer benefit plans still ask for a physician note before reimbursing claims — if you are unsure, a quick check of your plan booklet under 'Paramedical / Physiotherapy' will confirm.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "How do benefit plans and itemized receipts work?",
+    "answer": "You pay at the end of your session by card or tap, and we email a stamped, itemized receipt right away showing your practitioner's registration number, clinical service code and exact fee. Most employer health apps reimburse 70% to 85% within two to four business days of uploading that PDF.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "Will I spend part of my hour left alone on a machine or heat pack?",
+    "answer": "Never. We do not double-book rooms, employ assistants to run timers, or pad sessions with passive ultrasound or electrical pads. Your entire 60-minute (or 45-minute baseline) appointment is spent one-on-one with your physiotherapist in a quiet, sunlit private room.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "What should I wear or bring to my first appointment?",
+    "answer": "Comfortable clothing that lets us see and move the area we are treating — loose shorts for knees or running checks, a singlet or soft t-shirt for shoulders and necks. Fresh washed-linen shorts and wraps are always folded in every room if you come straight from an office.",
+    "on": ["home"]
+  },
+  {
+    "question": "How many visits will I realistically need?",
+    "answer": "At the close of your first hour, we give you an honest estimate rather than locking you into a long schedule. Uncomplicated desk stiffness or mild tendon overload often settles across 3 to 4 visits spaced two weeks apart; long-standing frozen shoulders or post-surgical rehab follow clear monthly milestones.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "What is your rescheduling and cancellation notice window?",
+    "answer": "Because an entire hour is reserved exclusively for you, we ask for at least 24 hours' notice to move or cancel an appointment at no charge. Late cancellations within 24 hours carry a 50% room-hold fee, waived automatically for sudden illness or severe weather.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "Are the treatment rooms step-free and sensory-calm?",
+    "answer": "Yes. All four rooms sit on the ground floor off Linden Mews with level threshold entry, an accessible washroom, natural daylight with linen blinds (no buzzing overhead fluorescents), unscented hypoallergenic balms, and zero background radio.",
+    "on": ["home"]
+  },
+  {
+    "question": "Can benefit plans reimburse multi-session packs upfront?",
+    "answer": "Benefit insurers only reimburse treatments after each session has physically taken place. When you purchase a 5-session or 10-session pack, you lock in the lower per-visit rate today, and we issue a dated per-visit receipt after each appointment you attend so your plan claims go through smoothly.",
+    "on": ["book"]
+  }
+]

@@ -1,0 +1,139 @@
+---
+import { site } from '../site.config';
+import { DISCIPLINE_LIST, linkAttrs } from '../lib/util';
+import BrandMark from './BrandMark.astro';
+
+const newsletterEndpoint = site.forms.newsletter.trim();
+---
+
+<footer class="border-t border-line bg-tarmac">
+  <div class="shell py-16 lg:py-20">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-2.5 text-chalk">
+          <BrandMark size={24} />
+          <span class="text-lg font-semibold tracking-tight">{site.name}</span>
+        </a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-mist">
+          {site.footer.blurb}
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-5">
+          {
+            DISCIPLINE_LIST.map((d) => (
+              <a
+                href={`/jobs/?field=${d.id}`}
+                class="inline-flex items-center gap-2 text-xs text-mist hover:text-chalk"
+              >
+                <span class="disc-sq" data-disc={d.id} aria-hidden="true" />
+                <span>{d.label}</span>
+              </a>
+            ))
+          }
+        </div>
+
+        <form
+          id="footer-dispatch-form"
+          action={newsletterEndpoint || `mailto:${site.email}`}
+          method={newsletterEndpoint ? 'POST' : 'GET'}
+          data-mailto-fallback={newsletterEndpoint ? '' : site.email}
+          class="mt-7 border border-line bg-bay p-4"
+          aria-labelledby="footer-dispatch-heading"
+        >
+          <p id="footer-dispatch-heading" class="telemetry text-chalk">
+            Weekly Departure Dispatch
+          </p>
+          <p class="mt-1 text-xs text-mist">
+            One calm email every Tuesday with newly verified remote roles and pay bands.
+          </p>
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+            <label for="footer-dispatch-email" class="visually-hidden">Work or personal email</label>
+            <input
+              id="footer-dispatch-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="you@domain.org"
+              class="min-h-11 flex-1 border border-line bg-berth px-3 text-sm text-chalk placeholder:text-slate"
+            />
+            <button type="submit" class="btn-amber text-sm">Subscribe</button>
+          </div>
+          <p id="footer-dispatch-status" role="status" aria-live="polite" class="mt-2 text-xs text-amber" hidden />
+        </form>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8 lg:pl-8">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <h2 class="telemetry text-slate">{col.title}</h2>
+              <ul class="mt-4 space-y-2.5" role="list">
+                {col.links.map((lnk) => (
+                  <li>
+                    <a
+                      href={lnk.href}
+                      {...linkAttrs(lnk.href)}
+                      class="text-sm text-mist transition-colors hover:text-chalk"
+                    >
+                      {lnk.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col justify-between gap-4 border-t border-line pt-8 text-xs text-slate sm:flex-row sm:items-center">
+      <p>
+        © {new Date().getUTCFullYear()} {site.company.legalName} · Founded {site.company.founded} · All pay bands stated in {site.payments.currency}.
+      </p>
+      {
+        site.social.length > 0 && (
+          <ul class="flex flex-wrap items-center gap-5" role="list">
+            {site.social.map((s) => (
+              <li>
+                <a
+                  href={s.href}
+                  {...linkAttrs(s.href)}
+                  class="telemetry text-mist hover:text-amber"
+                >
+                  {s.label} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</footer>
+
+<script>
+  const form = document.getElementById('footer-dispatch-form') as HTMLFormElement | null;
+  const status = document.getElementById('footer-dispatch-status');
+  if (form) {
+    const fallbackEmail = form.dataset.mailtoFallback;
+    if (fallbackEmail) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]');
+        const addr = emailInput?.value.trim() || '';
+        if (!addr) return;
+        const subject = encodeURIComponent('Subscribe to Dayshift Weekly Dispatch');
+        const body = encodeURIComponent(`Please add ${addr} to the weekly role dispatch.`);
+        if (status) {
+          status.hidden = false;
+          status.textContent = `Opening your mail client to subscribe ${addr}…`;
+        }
+        window.location.href = `mailto:${fallbackEmail}?subject=${subject}&body=${body}`;
+      });
+    }
+  }
+</script>

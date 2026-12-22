@@ -22,7 +22,7 @@ const cli = join(root, 'bin', 'templatecopy.mjs');
 const REQUIRED = ['AGENTS.md', 'README.md', 'LICENSE', 'package.json', 'wrangler.jsonc', 'src/site.config.ts', 'scripts/check-site.mjs', '.gitignore'];
 const BOOK_MARK = '::ILANG::v5.0::ENGINEERING_BOOK';
 /** TEMPLATECOPY 1.0, the book that ships: sha256 of its LF text. One character off fails here; change the book on purpose, then re-pin. */
-const BOOK_SHA256_LF = '6d106aa661816fc82f5f2a072523474bbb25fd6495652af525f125d12e98050e';
+const BOOK_SHA256_LF = '8e863f5801c445a8e4f4b371056bef738f7b17c45d4cbc50e5d63a20ca8a171d';
 const TRIM = 8192; // DSH cuts a tool result or a skill body past this
 const PART_LIMIT = 8000;
 
@@ -258,10 +258,15 @@ await check('CLI copies every template into a new folder with all files and .git
 });
 
 // 5 ---------------------------------------------------------------------------
+function packInfo(stdout) {
+  const raw = JSON.parse(stdout.slice(stdout.search(/[\[{]/)));
+  return Array.isArray(raw) ? raw[0] : Object.values(raw)[0];
+}
+
 await check('npm pack --dry-run carries no node_modules, dist or site/', () => {
   const r = npm(['pack', '--dry-run', '--json', '--ignore-scripts=false'], { cwd: root });
   assert(r.status === 0, `npm pack failed: ${r.stderr}`);
-  const info = JSON.parse(r.stdout.slice(r.stdout.indexOf('[')))[0];
+  const info = packInfo(r.stdout);
   const paths = info.files.map((f) => f.path);
   const bad = paths.filter((p) => /(^|\/)(node_modules|dist|\.astro|\.wrangler)\//.test(p) || p.startsWith('site/') || p.startsWith('test/') || p.startsWith('.claude-plugin/'));
   assert(!bad.length, `should not be packed: ${bad.slice(0, 10).join(', ')}`);
@@ -282,7 +287,7 @@ await check('packed tarball: its own CLI restores .gitignore and the plugin in i
   try {
     const r = npm(['pack', '--json', '--ignore-scripts=false', '--pack-destination', t], { cwd: root });
     assert(r.status === 0, `npm pack failed: ${r.stderr}`);
-    const file = JSON.parse(r.stdout.slice(r.stdout.indexOf('[')))[0].filename;
+    const file = packInfo(r.stdout).filename;
     const ex = join(t, 'x');
     mkdirSync(ex);
     const x = spawnSync('tar', ['-xzf', file, '-C', 'x'], { cwd: t, encoding: 'utf8' }); // relative paths: GNU tar reads C: as a host

@@ -1,0 +1,77 @@
+---
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import Mark from './Mark.astro';
+
+const year = new Date().getFullYear();
+const legal = site.company.legalName.replace(/\.$/, '');
+---
+
+<footer class="relative overflow-hidden border-t border-wire bg-chassis">
+  <div class="shell grid gap-12 pt-16 pb-12 md:grid-cols-12 md:gap-8">
+    <div class="md:col-span-4">
+      <a href="/" class="inline-flex items-center gap-2.5" aria-label={`${site.name} home`}>
+        <Mark size={30} />
+        <span class="display-heading text-xl leading-none text-bone">{site.name}</span>
+      </a>
+      <p class="mt-4 max-w-[34ch] text-sm leading-relaxed text-alloy">{site.footer.blurb}</p>
+
+      <div class="mt-5 inline-flex flex-wrap items-center gap-2 rounded border border-wire bg-pane px-3 py-1.5 font-mono text-xs text-alloy">
+        <span class="size-2 rounded-full bg-mint" aria-hidden="true"></span>
+        <span>v{site.latestVersion}</span>
+        <span class="text-slate" aria-hidden="true">·</span>
+        <span>{site.binarySize} static</span>
+        <span class="text-slate" aria-hidden="true">·</span>
+        <span>0 telemetry</span>
+      </div>
+
+      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Project links">
+        {
+          site.social.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                {...linkAttrs(s.href)}
+                class="inline-flex rounded border border-wire bg-pane px-3 py-1.5 font-mono text-xs text-alloy transition-colors hover:border-mint hover:text-mint"
+              >
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <nav aria-label="Footer navigation" class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 md:col-span-8">
+      {
+        site.footer.columns.map((col) => (
+          <div>
+            <h2 class="readout text-slate">{col.title}</h2>
+            <ul class="mt-3.5 space-y-2.5">
+              {col.links.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    {...linkAttrs(l.href)}
+                    class="text-sm text-alloy transition-colors hover:text-bone"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+
+  <div class="shell flex flex-col gap-3 border-t border-wire py-6 font-mono text-xs text-slate sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} {legal}. Core CLI under {site.coreLicense} License.</p>
+    <p class="flex flex-wrap items-center gap-4">
+      <a href={`mailto:${site.email}`} class="hover:text-bone">{site.email}</a>
+      <span aria-hidden="true">//</span>
+      <span>SHA-256 &amp; Ed25519 verified releases</span>
+    </p>
+  </div>
+</footer>

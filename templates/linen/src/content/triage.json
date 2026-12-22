@@ -1,0 +1,105 @@
+{
+  "coverageTiers": [
+    {
+      "id": "self-pay",
+      "label": "Self-Pay (No Plan)",
+      "shortLabel": "Self-Pay",
+      "coverageRate": 0,
+      "note": "Pay at the end of your visit; we email an itemized registered-physiotherapy receipt for tax or personal health accounts."
+    },
+    {
+      "id": "standard-70",
+      "label": "Standard Employer Plan (70%)",
+      "shortLabel": "Standard 70% Plan",
+      "coverageRate": 0.70,
+      "note": "Typical workplace benefit tier reimbursing 70% of registered physiotherapy sessions with your itemized clinic receipt."
+    },
+    {
+      "id": "extended-85",
+      "label": "Extended Health Tier (85%)",
+      "shortLabel": "Extended 85% Plan",
+      "coverageRate": 0.85,
+      "note": "Comprehensive extended health plan reimbursing 85% per visit up to your annual paramedical balance."
+    }
+  ],
+  "regions": [
+    {
+      "id": "neck-desk",
+      "label": "Neck & Desk Posture",
+      "shortTag": "Upper Spine",
+      "promptNote": "Stiff neck rotation, base-of-skull tension headaches, or upper-trap ache after long laptop hours.",
+      "treatment": "neck-and-desk-posture",
+      "checklist": [
+        "Map cervical rotation, upper-rib glide and deep neck flexor endurance without forcing end-range cracks.",
+        "Calm overactive upper trapezius and suboccipital tissue with unhurried hands-on mobilization.",
+        "Leave with a 3-minute desk reset and chair-height cues tailored to your actual workday."
+      ],
+      "mapHotspot": { "cx": 140, "cy": 78, "r": 17 }
+    },
+    {
+      "id": "shoulder-overhead",
+      "label": "Shoulder & Overhead",
+      "shortTag": "Upper Limb",
+      "promptNote": "Pinching when reaching a high shelf, side-sleeping ache, rotator cuff strain or frozen-shoulder stiffness.",
+      "treatment": "shoulder-and-overhead-care",
+      "checklist": [
+        "Test shoulder elevation alongside thoracic rib expansion to spot where upward rotation stalls.",
+        "Measure baseline pain-free cuff strength with a handheld dynamometer so progress is objective.",
+        "Start two calm isometric or tempo-loaded movements that quiet night-time ache."
+      ],
+      "mapHotspot": { "cx": 96, "cy": 112, "r": 18 }
+    },
+    {
+      "id": "lower-back",
+      "label": "Lower Back & Spine",
+      "shortTag": "Lumbar & Pelvis",
+      "promptNote": "Morning lumbar stiffness, sciatic leg referral, or a back that locks up after sitting, lifting or travel.",
+      "treatment": "lower-back-and-spine",
+      "checklist": [
+        "Screen hip hinge, spinal flexion tolerance and nerve glide calmly to rule out red flags first.",
+        "Ease protective paraspinal guarding through gentle manual decompression and supported breathing.",
+        "Practice three confidence-building hinge and carry positions so everyday bending feels safe again."
+      ],
+      "mapHotspot": { "cx": 140, "cy": 196, "r": 20 }
+    },
+    {
+      "id": "knee-running",
+      "label": "Knee & Running",
+      "shortTag": "Lower Limb",
+      "promptNote": "Kneecap ache going downstairs, patellar or Achilles tendon soreness, or mileage limited by hip fatigue.",
+      "treatment": "knee-and-running-gait",
+      "checklist": [
+        "Observe barefoot step-downs and running cadence along our 12-metre oak movement lane.",
+        "Compare left-to-right quad, calf and glute endurance to find the true load bottleneck.",
+        "Set a clear weekly run-walk volume and three progressive tendon-loading drills."
+      ],
+      "mapHotspot": { "cx": 116, "cy": 298, "r": 18 }
+    },
+    {
+      "id": "post-surgery",
+      "label": "Post-Surgery Rehab",
+      "shortTag": "Surgical Recovery",
+      "promptNote": "Structured recovery after ACL, meniscus, rotator cuff, fracture fixation or joint replacement surgery.",
+      "treatment": "post-surgery-rehabilitation",
+      "checklist": [
+        "Review your operative note and surgeon precautions together, line by line, with zero rush.",
+        "Record baseline joint angle, swelling circumference and comfortable weight-bearing symmetry.",
+        "Build your Phase 1–2 home schedule with clear daily safety boundaries for stairs and sleep."
+      ],
+      "mapHotspot": { "cx": 76, "cy": 212, "r": 16 }
+    },
+    {
+      "id": "preventive-mobility",
+      "label": "Preventive Mobility Check",
+      "shortTag": "45-Min Baseline",
+      "promptNote": "No acute injury today — a proactive head-to-toe joint, balance and breath tune-up for active seasons ahead.",
+      "treatment": "preventive-mobility-baseline",
+      "checklist": [
+        "Benchmark ankle dorsiflexion, hip rotation, thoracic extension and single-leg balance symmetry.",
+        "Spot quiet asymmetries from old sprains or desk habits before they turn into next season's flare-up.",
+        "Take home a concise 10-minute weekly maintenance card built around the sports you love."
+      ],
+      "mapHotspot": { "cx": 140, "cy": 142, "r": 17 }
+    }
+  ]
+}

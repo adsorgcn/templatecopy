@@ -1,0 +1,148 @@
+---
+/**
+ * Individual Journal Monograph (/journal/[slug]/).
+ * Includes architectural schematic, sticky TOC, engraved author monogram plate and optional AdSlot.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import DraftPlate from '../../components/DraftPlate.astro';
+import MonogramPlate from '../../components/MonogramPlate.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('journal', (p) => !p.data.draft)).sort(
+    (a, b) => +b.data.date - +a.data.date,
+  );
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      others: posts.filter((p) => p.id !== post.id).slice(0, 2),
+    },
+  }));
+}
+
+const { post, others } = Astro.props;
+const { Content, headings } = await render(post);
+const author = await getEntry(post.data.author);
+const toc = headings.filter((h) => h.depth === 2);
+const path = `/journal/${post.id}/`;
+const minutes = readMinutes(post.body);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated}
+  schema={[
+    article({
+      type: 'BlogPosting',
+      title: post.data.title,
+      description: post.data.description,
+      path,
+      date: post.data.date,
+      updated: post.data.updated,
+      author: author?.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+      { label: post.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${post.data.drawingNo} // ${minutes} MIN READ`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+      { label: post.data.drawingNo },
+    ]}
+    title={post.data.title}
+    lead={post.data.description}
+  />
+
+  <article class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Sticky Left Metadata & TOC Rail -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Article metadata and table of contents">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          {author && (
+            <div class="draft-box-heavy bg-sheet/65 p-5">
+              <p class="spec-label text-redline">Author // Principal Note</p>
+              <div class="mt-3 flex items-center gap-3.5">
+                <MonogramPlate name={author.data.name} geometry={author.data.geometry} size="sm" />
+                <div class="min-w-0">
+                  <p class="font-display text-base font-semibold text-graphite">{author.data.name}</p>
+                  <p class="font-mono text-xs text-lead">{author.data.role}</p>
+                </div>
+              </div>
+              <p class="mt-3 border-t border-rule pt-3 font-mono text-xs text-lead">
+                Published <time datetime={isoDate(post.data.date)} class="text-graphite">{shortDate(post.data.date)}</time>
+                {' · '}
+                {author.data.studio} Studio
+              </p>
+            </div>
+          )}
+
+          {toc.length > 0 && (
+            <nav class="draft-box bg-vellum p-5" aria-label="On this page">
+              <p class="spec-label border-b border-rule pb-2 text-graphite">Sections on this sheet</p>
+              <ol class="mt-3 space-y-2 text-sm">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="text-lead hover:text-redline hover:underline">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+        </div>
+      </aside>
+
+      <!-- Right 8-Column Essay Body -->
+      <div class="min-w-0 lg:col-span-8">
+        <div class="draft-box-heavy mb-10 overflow-hidden bg-sheet">
+          <DraftPlate plate={post.data.plate} mode="shipped" />
+        </div>
+
+        <div class="prose-ledger">
+          <Content />
+        </div>
+
+        <!-- Optional AdSense Slot (renders nothing when site.ads.adsenseClient is empty) -->
+        <AdSlot name="journal" />
+
+        {others.length > 0 && (
+          <div class="mt-14 border-t-2 border-graphite pt-10">
+            <p class="spec-label text-redline">Further Reading // Studio Journal</p>
+            <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              {others.map((o) => (
+                <a
+                  href={`/journal/${o.id}/`}
+                  class="draft-box-heavy block bg-vellum p-5 transition-colors hover:bg-sheet"
+                >
+                  <p class="spec-label text-lead">
+                    {o.data.drawingNo} · {shortDate(o.data.date)}
+                  </p>
+                  <p class="headline mt-2 text-lg font-semibold text-graphite">{o.data.title}</p>
+                  <p class="mt-2 text-xs leading-relaxed text-lead">{o.data.description}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <CtaBand />
+</Base>

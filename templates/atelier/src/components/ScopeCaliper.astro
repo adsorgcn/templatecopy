@@ -1,0 +1,384 @@
+---
+/**
+ * Signature Interaction 2: Live Scope & Timeline Caliper (used on / and /pricing/).
+ *
+ * Visitors check/uncheck deliverables from src/content/scopes.json and switch between
+ * Standard Fixed-Scope Sprint (6–10 wks) and Dedicated Principal Retainer.
+ * Draws a live week-by-week architectural timeline starting next Monday, calculates
+ * exact fee bands and weekly deliverables, and updates the "Send this brief →" link
+ * (/contact/?deliverables=...&cadence=...) so /contact/ pre-populates the project brief.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+
+interface Props {
+  uid?: string;
+  heading?: string;
+}
+
+const { uid = 'main', heading = 'Measure your scope, timeline and fee band before booking a call.' } = Astro.props;
+
+const rawScopes = (await getCollection('scopes')).sort((a, b) => a.data.position - b.data.position);
+const modules = rawScopes.map((s) => s.data);
+
+const defaultSelected = modules.filter((m) => m.defaultChecked);
+const initWeeks = defaultSelected.reduce((acc, m) => acc + m.weeks, 0);
+const initMin = defaultSelected.reduce((acc, m) => acc + m.feeMin, 0);
+const initMax = defaultSelected.reduce((acc, m) => acc + m.feeMax, 0);
+const initIds = defaultSelected.map((m) => m.id).join(',');
+---
+
+<div
+  class="draft-box-heavy bg-vellum"
+  data-scope-caliper
+  data-currency-symbol={site.payments.symbol}
+  data-modules={JSON.stringify(modules)}
+>
+  <!-- Top Ledger Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-graphite bg-sheet px-4 py-3 sm:px-6">
+    <div>
+      <p class="spec-label text-redline">INSTRUMENT // LIVE SCOPE &amp; TIMELINE CALIPER</p>
+      <p class="mt-0.5 font-display text-base font-semibold text-graphite sm:text-lg">{heading}</p>
+    </div>
+    <span class="caliper-tag" data-caliper-kickoff>
+      KICKOFF: NEXT MONDAY
+    </span>
+  </div>
+
+  <div class="grid lg:grid-cols-12">
+    <!-- Left Column (5 cols): Deliverable Modules + Cadence Switch -->
+    <div class="border-b-2 border-graphite p-4 sm:p-6 lg:col-span-5 lg:border-b-0 lg:border-r-2">
+      <fieldset>
+        <legend class="spec-label text-graphite">01 // Select Deliverable Modules</legend>
+        <div class="mt-3 space-y-2.5">
+          {
+            modules.map((m) => (
+              <label
+                class="flex cursor-pointer items-start gap-3 border border-graphite bg-vellum p-3 transition-colors has-[:checked]:border-2 has-[:checked]:bg-sheet"
+              >
+                <input
+                  type="checkbox"
+                  name={`deliverable-${uid}`}
+                  value={m.id}
+                  checked={m.defaultChecked}
+                  data-caliper-check
+                  class="mt-1 h-4 w-4 shrink-0 accent-redline"
+                />
+                <span class="min-w-0 flex-1">
+                  <span class="flex flex-wrap items-baseline justify-between gap-1">
+                    <span class="font-display text-sm font-semibold text-graphite sm:text-base">
+                      {m.label}
+                    </span>
+                    <span class="font-mono text-xs text-redline font-medium">
+                      {m.weeks} wks · {formatMoney(m.feeMin)}–{formatMoney(m.feeMax)}
+                    </span>
+                  </span>
+                  <span class="mt-1 block text-xs leading-relaxed text-lead">{m.summary}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="mt-6 border-t border-rule pt-5">
+        <legend class="spec-label text-graphite">02 // Choose Engagement Cadence</legend>
+        <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <label class="cursor-pointer border border-graphite bg-vellum p-3 has-[:checked]:border-2 has-[:checked]:bg-sheet">
+            <span class="flex items-center gap-2">
+              <input
+                type="radio"
+                name={`cadence-${uid}`}
+                value="standard"
+                checked
+                data-caliper-cadence
+                class="h-4 w-4 accent-redline"
+              />
+              <span class="font-mono text-xs font-semibold uppercase text-graphite">Standard 6–10 wks</span>
+            </span>
+            <span class="mt-1 block text-xs text-lead">Locked fixed-scope project fee &amp; milestone dates.</span>
+          </label>
+
+          <label class="cursor-pointer border border-graphite bg-vellum p-3 has-[:checked]:border-2 has-[:checked]:bg-sheet">
+            <span class="flex items-center gap-2">
+              <input
+                type="radio"
+                name={`cadence-${uid}`}
+                value="retainer"
+                data-caliper-cadence
+                class="h-4 w-4 accent-redline"
+              />
+              <span class="font-mono text-xs font-semibold uppercase text-graphite">Dedicated Retainer</span>
+            </span>
+            <span class="mt-1 block text-xs text-lead">Two principals embedded monthly · weekly Friday releases.</span>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Right Column (7 cols): Calibrated Readouts, Week-by-Week Bar & Deliverables -->
+    <div class="flex flex-col justify-between p-4 sm:p-6 lg:col-span-7">
+      <div>
+        <!-- Summary Metrics Row -->
+        <div class="grid gap-4 border-b-2 border-graphite pb-5 sm:grid-cols-3">
+          <div>
+            <p class="spec-label text-lead" data-fee-heading>Estimated Fixed Fee</p>
+            <p class="metric-num mt-1 text-2xl text-graphite sm:text-3xl" data-caliper-fee>
+              {formatMoney(initMin)} – {formatMoney(initMax)}
+            </p>
+            <p class="mt-0.5 font-mono text-[0.7rem] text-lead" data-caliper-terms>
+              50% kickoff · 50% acceptance
+            </p>
+          </div>
+
+          <div>
+            <p class="spec-label text-lead">Calibrated Duration</p>
+            <p class="metric-num mt-1 text-2xl text-redline sm:text-3xl" data-caliper-duration>
+              {initWeeks} weeks
+            </p>
+            <p class="mt-0.5 font-mono text-[0.7rem] text-lead" data-caliper-window>
+              Week 1 spec lock included
+            </p>
+          </div>
+
+          <div>
+            <p class="spec-label text-lead">Assigned Team</p>
+            <p class="metric-num mt-1 text-2xl text-graphite sm:text-3xl" data-caliper-staff>
+              2 Principals
+            </p>
+            <p class="mt-0.5 font-mono text-[0.7rem] text-lead">
+              Zero junior hand-offs
+            </p>
+          </div>
+        </div>
+
+        <!-- Visual Caliper Bar & Graduated Week Ticks -->
+        <div class="mt-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="spec-label text-graphite">03 // Week-by-Week Caliper Bar</p>
+            <p class="font-mono text-xs text-lead" data-caliper-dates>
+              Starts next Monday · Production sign-off locked
+            </p>
+          </div>
+
+          <div
+            class="mt-2.5 flex min-h-10 w-full overflow-hidden border-2 border-graphite bg-sheet"
+            data-caliper-bar
+            aria-label="Proportional week allocation across selected deliverables"
+          >
+            {
+              defaultSelected.map((m, idx) => (
+                <div
+                  style={`flex: ${m.weeks} 1 0%;`}
+                  class:list={[
+                    'flex items-center justify-between gap-1 px-2.5 py-2 font-mono text-xs font-semibold',
+                    idx % 2 === 0 ? 'bg-caliper text-graphite' : 'bg-graphite text-vellum',
+                    idx > 0 ? 'border-l-2 border-graphite' : '',
+                  ]}
+                >
+                  <span class="truncate">{m.code}</span>
+                  <span>{m.weeks}w</span>
+                </div>
+              ))
+            }
+          </div>
+
+          <!-- Week-by-Week Deliverable Schedule -->
+          <ol class="mt-4 divide-y divide-rule border border-graphite bg-sheet/45" data-caliper-schedule>
+            {
+              defaultSelected.flatMap((m, mIdx) =>
+                m.weeklyOutputs.map((out, wIdx) => (
+                  <li class="flex flex-col gap-1 px-3.5 py-2.5 sm:flex-row sm:items-baseline sm:gap-3">
+                    <span class="font-mono text-xs font-semibold uppercase text-redline shrink-0">
+                      W0{mIdx * 3 + wIdx + 1} · {m.code}
+                    </span>
+                    <span class="text-xs leading-relaxed text-graphite sm:text-sm">{out}</span>
+                  </li>
+                )),
+              )
+            }
+          </ol>
+        </div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="mt-6 flex flex-col gap-3 border-t-2 border-graphite pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p class="font-mono text-xs text-lead" data-caliper-footnote>
+          Carries your exact deliverables &amp; schedule into the intake sheet.
+        </p>
+        <a
+          href={`/contact/?deliverables=${initIds}&cadence=standard`}
+          class="btn btn-redline shrink-0"
+          data-caliper-cta
+        >
+          <span>Send this brief</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface ScopeModule {
+    id: string;
+    code: string;
+    label: string;
+    summary: string;
+    weeks: number;
+    feeMin: number;
+    feeMax: number;
+    retainerMonthly: number;
+    weeklyOutputs: string[];
+  }
+
+  function nextMonday(from = new Date()): Date {
+    const d = new Date(from);
+    const day = d.getDay();
+    const diff = day === 0 ? 1 : 8 - day;
+    d.setDate(d.getDate() + diff);
+    d.setHours(9, 0, 0, 0);
+    return d;
+  }
+
+  function addDays(base: Date, days: number): Date {
+    const d = new Date(base);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  function fmtShort(d: Date): string {
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-scope-caliper]').forEach((root) => {
+    const symbol = root.dataset.currencySymbol || '$';
+    const modules: ScopeModule[] = JSON.parse(root.dataset.modules || '[]');
+    const checks = root.querySelectorAll<HTMLInputElement>('[data-caliper-check]');
+    const radios = root.querySelectorAll<HTMLInputElement>('[data-caliper-cadence]');
+
+    const kickoffEl = root.querySelector<HTMLElement>('[data-caliper-kickoff]');
+    const feeHeadingEl = root.querySelector<HTMLElement>('[data-fee-heading]');
+    const feeEl = root.querySelector<HTMLElement>('[data-caliper-fee]');
+    const termsEl = root.querySelector<HTMLElement>('[data-caliper-terms]');
+    const durationEl = root.querySelector<HTMLElement>('[data-caliper-duration]');
+    const windowEl = root.querySelector<HTMLElement>('[data-caliper-window]');
+    const staffEl = root.querySelector<HTMLElement>('[data-caliper-staff]');
+    const datesEl = root.querySelector<HTMLElement>('[data-caliper-dates]');
+    const barEl = root.querySelector<HTMLElement>('[data-caliper-bar]');
+    const scheduleEl = root.querySelector<HTMLElement>('[data-caliper-schedule]');
+    const ctaEl = root.querySelector<HTMLAnchorElement>('[data-caliper-cta]');
+
+    const money = (n: number) => `${symbol}${Math.round(n).toLocaleString('en-US')}`;
+    const startMonday = nextMonday();
+
+    if (kickoffEl) {
+      kickoffEl.textContent = `NEXT KICKOFF: MON ${fmtShort(startMonday).toUpperCase()}`;
+    }
+
+    const render = () => {
+      const selectedIds = new Set(
+        Array.from(checks)
+          .filter((c) => c.checked)
+          .map((c) => c.value),
+      );
+      const chosen = modules.filter((m) => selectedIds.has(m.id));
+      const cadence =
+        Array.from(radios).find((r) => r.checked)?.value === 'retainer' ? 'retainer' : 'standard';
+
+      if (chosen.length === 0) {
+        if (feeHeadingEl) feeHeadingEl.textContent = 'Diagnostic Entry Ramp';
+        if (feeEl) feeEl.textContent = `${money(4800)} fixed`;
+        if (termsEl) termsEl.textContent = '100% credited toward a build sprint';
+        if (durationEl) durationEl.textContent = '7 days';
+        if (windowEl) windowEl.textContent = `${fmtShort(startMonday)} – ${fmtShort(addDays(startMonday, 8))}`;
+        if (staffEl) staffEl.textContent = '2 Principals';
+        if (datesEl) datesEl.textContent = 'No build modules checked — defaulting to 7-day Redline Audit';
+        if (barEl) {
+          barEl.innerHTML = `<div class="flex w-full items-center justify-between bg-redline-wash px-3 py-2 font-mono text-xs font-semibold text-redline"><span>ENG-01 // 7-DAY REDLINE &amp; SPEED AUDIT</span><span>1W</span></div>`;
+        }
+        if (scheduleEl) {
+          scheduleEl.innerHTML = `<li class="px-3.5 py-3 text-xs text-graphite sm:text-sm"><strong class="font-mono uppercase text-redline">Days 01–07:</strong> Check one or more deliverable modules on the left to calculate a multi-week build, or start directly with a 7-day diagnostic Redline Audit.</li>`;
+        }
+        if (ctaEl) {
+          ctaEl.href = `/contact/?deliverables=redline-audit&cadence=${cadence}`;
+        }
+        return;
+      }
+
+      // Parallel overlap discount when 3+ modules run together (1 week saved per extra parallel stream)
+      const rawWeeks = chosen.reduce((acc, m) => acc + m.weeks, 0);
+      const totalWeeks = chosen.length >= 3 ? Math.max(4, rawWeeks - 2) : rawWeeks;
+      const shipFriday = addDays(startMonday, totalWeeks * 7 - 3);
+
+      if (cadence === 'standard') {
+        const minFee = chosen.reduce((acc, m) => acc + m.feeMin, 0);
+        const maxFee = chosen.reduce((acc, m) => acc + m.feeMax, 0);
+        if (feeHeadingEl) feeHeadingEl.textContent = 'Estimated Fixed Fee';
+        if (feeEl) feeEl.textContent = `${money(minFee)} – ${money(maxFee)}`;
+        if (termsEl) termsEl.textContent = '50% kickoff · 50% production acceptance';
+        if (durationEl) durationEl.textContent = `${totalWeeks} weeks`;
+        if (windowEl) windowEl.textContent = `${fmtShort(startMonday)} → Fri ${fmtShort(shipFriday)}`;
+      } else {
+        const monthlyRate = Math.max(14500, chosen.reduce((acc, m) => acc + m.retainerMonthly, 0));
+        const estMonths = Math.max(2, Math.ceil(totalWeeks / 4));
+        if (feeHeadingEl) feeHeadingEl.textContent = 'Dedicated Retainer Rate';
+        if (feeEl) feeEl.textContent = `${money(monthlyRate)} / mo`;
+        if (termsEl) termsEl.textContent = `Est. ${estMonths} months · 15-day pause or cancel notice`;
+        if (durationEl) durationEl.textContent = `Weekly PRs`;
+        if (windowEl) windowEl.textContent = `Initial roadmap: ~${totalWeeks} weeks (${fmtShort(startMonday)} start)`;
+      }
+
+      if (staffEl) {
+        staffEl.textContent = chosen.length >= 3 ? '3 Principals' : '2 Principals';
+      }
+      if (datesEl) {
+        datesEl.textContent = `Mon ${fmtShort(startMonday)} kickoff → Fri ${fmtShort(shipFriday)} target release`;
+      }
+
+      if (barEl) {
+        barEl.innerHTML = chosen
+          .map((m, idx) => {
+            const palette =
+              idx % 3 === 0
+                ? 'bg-caliper text-graphite'
+                : idx % 3 === 1
+                  ? 'bg-graphite text-vellum'
+                  : 'bg-redline text-vellum';
+            const border = idx > 0 ? 'border-l-2 border-graphite' : '';
+            return `<div style="flex: ${m.weeks} 1 0%;" class="flex items-center justify-between gap-1 px-2.5 py-2 font-mono text-xs font-semibold ${palette} ${border}"><span class="truncate">${m.code}</span><span>${m.weeks}w</span></div>`;
+          })
+          .join('');
+      }
+
+      if (scheduleEl) {
+        let weekCounter = 1;
+        const items: string[] = [];
+        chosen.forEach((m) => {
+          m.weeklyOutputs.forEach((out) => {
+            const wkMonday = addDays(startMonday, (weekCounter - 1) * 7);
+            const wkCode = String(weekCounter).padStart(2, '0');
+            items.push(
+              `<li class="flex flex-col gap-1 px-3.5 py-2.5 sm:flex-row sm:items-baseline sm:gap-3">` +
+                `<span class="font-mono text-xs font-semibold uppercase text-redline shrink-0">W${wkCode} (${fmtShort(wkMonday)}) · ${m.code}</span>` +
+                `<span class="text-xs leading-relaxed text-graphite sm:text-sm">${out}</span>` +
+              `</li>`,
+            );
+            weekCounter++;
+          });
+        });
+        scheduleEl.innerHTML = items.join('');
+      }
+
+      if (ctaEl) {
+        const paramList = chosen.map((m) => m.id).join(',');
+        ctaEl.href = `/contact/?deliverables=${encodeURIComponent(paramList)}&cadence=${encodeURIComponent(cadence)}`;
+      }
+    };
+
+    checks.forEach((c) => c.addEventListener('change', render));
+    radios.forEach((r) => r.addEventListener('change', render));
+    render();
+  });
+</script>

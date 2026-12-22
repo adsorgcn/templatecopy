@@ -1,0 +1,159 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import FolioTag from '../components/FolioTag.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { initials } from '../lib/util';
+import { webPage, organization, breadcrumbs } from '../lib/schema';
+
+const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.order - b.order);
+const f = site.company.founded;
+
+const operatingNumbers = [
+  { value: '420+', label: 'Software & treasury teams on live books' },
+  { value: '38', label: 'ISO-4217 currencies validated in minor units' },
+  { value: '1.8 ms', label: 'Median point-in-time balance read latency' },
+  { value: '0.00 Δ', label: 'Unbalanced commits accepted since inception' },
+];
+
+const principles = [
+  {
+    title: 'Invariants live in storage, not documentation',
+    body: 'If an API allows an unbalanced write through an admin flag, someone will eventually pass that flag at 2 a.m. Zero-sum parity is enforced unconditionally on every commit.',
+  },
+  {
+    title: 'Minor units all the way down',
+    body: 'Floating-point types have no business touching customer money. Every balance, fee schedule and FX lock operates on explicit 64-bit integer minor units.',
+  },
+  {
+    title: 'Boring auditability beats clever abstractions',
+    body: 'A controller should be able to read an exported journal CSV ten years from now and verify every contra-entry without proprietary tooling.',
+  },
+];
+
+const timeline = [
+  { year: String(f), note: `${site.name} founded in Boston after building internal freight and marketplace clearing ledgers.` },
+  { year: String(f + 1), note: 'Launched public double-entry REST API, 72-hour idempotency keys and sequence-numbered webhooks.' },
+  { year: String(f + 2), note: 'Added declarative VAT/sales-tax split schedules and Fenwick checkpoint trees for sub-2ms cutoff reads.' },
+  { year: String(f + 3), note: 'Crossed 420+ production teams and shipped atomic cross-currency escrow holds across 38 currencies.' },
+];
+
+const title = 'About';
+const description = `Why we built ${site.name}, the accounting invariants we refuse to compromise on, and the engineers maintaining our double-entry ledger engine.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    webPage('AboutPage', title, '/about/'),
+    organization(),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/about/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    folio="COMPANY THESIS"
+    folioLabel={`ESTABLISHED ${site.company.founded}`}
+    title="Software moves money instantly."
+    accent="Accounting shouldn't trail by nine days."
+    lead={`${site.name} exists so product engineers never have to duct-tape mutable wallet columns again—and finance controllers never have to reconcile spreadsheets by hand.`}
+  />
+
+  <!-- OPERATING NUMBERS -->
+  <section class="border-b border-ruling/80 py-14">
+    <div class="shell grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        operatingNumbers.map((item) => (
+          <div class="folio">
+            <div class="sheet p-6">
+              <p class="headline tabular text-4xl text-banknote">{item.value}</p>
+              <p class="mt-2 text-sm text-slate">{item.label}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- PRINCIPLES & TIMELINE -->
+  <section class="section-y border-b border-ruling/80">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <FolioTag folio="PRINCIPLES" label="HOW WE ENGINEER" />
+        <h2 class="headline mt-4 text-display-m text-ink">
+          Three rules we <em class="banknote-em">never bend.</em>
+        </h2>
+        <div class="mt-8 space-y-6">
+          {
+            principles.map((p, i) => (
+              <div class="folio">
+                <div class="sheet p-6">
+                  <p class="font-mono text-xs font-semibold text-copper">RULE 0{i + 1}</p>
+                  <h3 class="headline mt-2 text-2xl text-ink">{p.title}</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-slate">{p.body}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 lg:col-start-8">
+        <FolioTag folio="CHRONOLOGY" label="LEDGER MILESTONES" />
+        <h2 class="headline mt-4 text-display-s text-ink">
+          Four years of <em class="banknote-em">zero drift.</em>
+        </h2>
+        <ol class="mt-8 space-y-6 border-l border-ruling pl-6">
+          {
+            timeline.map((t) => (
+              <li class="relative">
+                <span class="absolute -left-[1.85rem] top-1.5 size-2.5 rounded-full bg-banknote ring-4 ring-cotton" aria-hidden="true" />
+                <p class="font-mono text-xs font-semibold text-copper">{t.year}</p>
+                <p class="mt-1 text-[0.95rem] leading-relaxed text-slate">{t.note}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="section-y border-b border-ruling/80 bg-stone/35" aria-labelledby="team-heading">
+    <div class="shell">
+      <FolioTag folio="STEWARDS" label="LEADERSHIP & ARCHITECTURE" />
+      <h2 id="team-heading" class="headline mt-4 text-display-m text-ink">
+        Built by ledger engineers <em class="banknote-em">&amp; former auditors.</em>
+      </h2>
+
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          team.map((member) => (
+            <article class="folio flex">
+              <div class="sheet flex flex-1 flex-col p-6">
+                <div class="flex items-center gap-3.5">
+                  <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-stone font-mono text-sm font-semibold text-banknote ring-1 ring-ruling" aria-hidden="true">
+                    {initials(member.name)}
+                  </span>
+                  <div>
+                    <h3 class="font-semibold text-ink">{member.name}</h3>
+                    <p class="font-mono text-xs text-copper">{member.role}</p>
+                  </div>
+                </div>
+                <p class="mt-4 text-sm leading-relaxed text-slate">{member.bio}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,179 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, linkAttrs } from '../../lib/util';
+import { breadcrumbs, article } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const releases = (await getCollection('releases')).sort((a, b) => +b.data.date - +a.data.date);
+  return releases.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      newer: releases[idx - 1] ?? null,
+      older: releases[idx + 1] ?? null,
+    },
+  }));
+};
+
+const { entry, newer, older } = Astro.props;
+const r = entry.data;
+const { Content } = await render(entry);
+const path = `/releases/${entry.id}/`;
+---
+
+<Base
+  title={`v${r.version} — ${r.title}`}
+  description={r.summary}
+  type="article"
+  published={r.date}
+  schema={[
+    article({
+      type: 'TechArticle',
+      title: `${site.name} v${r.version} — ${r.title}`,
+      description: r.summary,
+      path,
+      date: r.date,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Releases', href: '/releases/' },
+      { label: `v${r.version}`, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    index={`RELEASE // v${r.version}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Releases', href: '/releases/' },
+      { label: `v${r.version}` },
+    ]}
+    title={`v${r.version}: ${r.title}`}
+    lead={r.summary}
+  >
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      <span class:list={['badge', r.channel === 'LTS' ? 'badge-flame' : 'badge-mint']}>
+        {r.channel}
+      </span>
+      {r.breaking && <span class="badge badge-crimson">Breaking change</span>}
+      <span class="badge">{r.perfDelta}</span>
+      <time datetime={isoDate(r.date)} class="font-mono text-xs text-slate ml-1">
+        Released {shortDate(r.date)}
+      </time>
+    </div>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell space-y-12">
+      <!-- Binary Matrix for This Version -->
+      <div>
+        <h2 class="readout text-mint">BINARY ARTIFACTS &amp; SHA-256 CHECKSUMS</h2>
+        <div
+          tabindex="0"
+          role="region"
+          aria-label={`Binary downloads for version ${r.version}`}
+          class="mt-3 overflow-x-auto rounded-md border border-wire bg-pane"
+        >
+          <table class="w-full min-w-[44rem] border-collapse text-left">
+            <caption class="sr-only">Artifacts and SHA-256 hashes for {site.name} v{r.version}</caption>
+            <thead>
+              <tr class="border-b border-wire bg-chassis font-mono text-xs text-slate">
+                <th scope="col" class="p-4">PLATFORM</th>
+                <th scope="col" class="p-4">ARCH</th>
+                <th scope="col" class="p-4">SIZE</th>
+                <th scope="col" class="p-4">SHA-256</th>
+                <th scope="col" class="p-4 text-right">DOWNLOAD</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-wire font-mono text-xs">
+              {
+                r.binaries.map((bin, idx) => {
+                  const shaId = `rel-sha-${idx}`;
+                  const copyAttrs = { command: '--copy', commandfor: shaId } as Record<string, string>;
+                  return (
+                    <tr>
+                      <th scope="row" class="p-4 font-sans text-sm font-medium text-bone">
+                        {bin.platform}
+                      </th>
+                      <td class="p-4 text-alloy">{bin.arch}</td>
+                      <td class="p-4 text-alloy tabular">{bin.size}</td>
+                      <td class="p-4">
+                        <div class="flex items-center gap-2">
+                          <code id={shaId} class="max-w-[16rem] truncate text-slate" title={bin.sha256}>
+                            {bin.sha256}
+                          </code>
+                          <span class="copy-cluster">
+                            <button
+                              type="button"
+                              class="copy-btn px-2 py-1 text-[0.6875rem]"
+                              aria-label={`Copy SHA-256 hash for ${bin.filename}`}
+                              {...copyAttrs}
+                            >
+                              <span class="icon-copy">Copy</span>
+                              <span class="icon-check">✓</span>
+                            </button>
+                            <span class="copy-status" role="status" />
+                          </span>
+                        </div>
+                      </td>
+                      <td class="p-4 text-right">
+                        <a
+                          href={bin.url}
+                          {...linkAttrs(bin.url)}
+                          class="inline-flex items-center gap-1 rounded border border-wire bg-cap px-2.5 py-1.5 text-mint hover:border-mint"
+                        >
+                          <span>{bin.filename}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      </td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Markdown Changelog Body -->
+      <div class="prose-anvil">
+        <Content />
+      </div>
+
+      <!-- Adjacent Release Navigation -->
+      <nav
+        aria-label="Adjacent releases"
+        class="grid gap-4 border-t border-wire pt-8 sm:grid-cols-2"
+      >
+        {
+          newer ? (
+            <a href={`/releases/${newer.id}/`} class="chassis-card block p-5 hover:border-mint/50">
+              <span class="readout text-slate">← Newer release</span>
+              <span class="display-heading mt-1 block text-base text-bone">
+                v{newer.data.version}: {newer.data.title}
+              </span>
+            </a>
+          ) : (
+            <div />
+          )
+        }
+        {
+          older && (
+            <a href={`/releases/${older.id}/`} class="chassis-card block p-5 sm:text-right hover:border-mint/50">
+              <span class="readout text-slate">Older release →</span>
+              <span class="display-heading mt-1 block text-base text-bone">
+                v{older.data.version}: {older.data.title}
+              </span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </section>
+
+  <CtaBand snippetId={`rel-cta-${entry.id}`} />
+</Base>

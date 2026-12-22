@@ -1,0 +1,18 @@
+---
+/**
+ * Editorial ledger folio marker (e.g. FOLIO 02 // SETTLEMENT ARCHITECTURE).
+ */
+interface Props {
+  folio: string;
+  label: string;
+  class?: string;
+}
+const { folio, label, class: cls = '' } = Astro.props;
+---
+
+<p class:list={['readout inline-flex flex-wrap items-center gap-2 text-slate', cls]}>
+  <span class="inline-block size-1.5 rounded-full bg-copper" aria-hidden="true"></span>
+  <span class="text-copper">{folio}</span>
+  <span class="text-ruling" aria-hidden="true">//</span>
+  <span>{label}</span>
+</p>

@@ -1,0 +1,8 @@
+{
+  "name": "Nadia Okafor",
+  "handle": "@nokafor",
+  "role": "WASI Sandbox & Cryptography",
+  "bio": "Leads WASI Plugin ABI v2 capability isolation, Ed25519 manifest sealing and offline commercial license verification.",
+  "focus": "WASI sandbox · Ed25519 keys",
+  "order": 3
+}

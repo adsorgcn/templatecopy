@@ -1,0 +1,226 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import MovementStudy from '../../components/MovementStudy.astro';
+import PractitionerPlate from '../../components/PractitionerPlate.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import { bookingHref, linkAttrs, money, shortDate } from '../../lib/util';
+import { breadcrumbs, serviceSchema } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const treatments = await getCollection('treatments');
+  return treatments.map((treatment) => ({
+    params: { slug: treatment.id },
+    props: { treatment },
+  }));
+};
+
+const { treatment } = Astro.props;
+const { Content } = await render(treatment);
+const lead = await getEntry(treatment.data.lead);
+const allGuides = await getCollection('guides', (g) => !g.data.draft);
+const relatedGuides = allGuides.filter((g) => g.data.bodyArea === treatment.data.bodyArea);
+const otherTreatments = (await getCollection('treatments'))
+  .filter((t) => t.id !== treatment.id)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const path = `/treatments/${treatment.id}/`;
+const bookUrl = bookingHref(treatment.id);
+const plan70Net = treatment.data.fee - Math.round(treatment.data.fee * 0.7);
+const plan85Net = treatment.data.fee - Math.round(treatment.data.fee * 0.85);
+---
+
+<Base
+  title={treatment.data.title}
+  description={treatment.data.summary}
+  schema={[
+    serviceSchema({
+      name: treatment.data.title,
+      description: treatment.data.summary,
+      path,
+      price: treatment.data.fee,
+      durationMinutes: treatment.data.duration,
+      practitionerName: lead?.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Treatments', href: '/treatments/' },
+      { label: treatment.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Treatments', href: '/treatments/' },
+      { label: treatment.data.title },
+    ]}
+    eyebrow={`${treatment.data.bodyArea} · ${treatment.data.duration} Minutes One-on-One`}
+    title={treatment.data.title}
+    lead={treatment.data.summary}
+    asideTitle="Session Fee & Plan Estimate"
+    asideBody={`Initial ${treatment.data.duration}-minute visit: ${money(treatment.data.fee)} · Follow-up hour: ${money(treatment.data.followUpFee)}.`}
+    asideTone="plum"
+  >
+    <div slot="aside" class="grid gap-3">
+      <div class="rounded-lg bg-linen p-3.5 text-plum text-xs tnum">
+        <p class="font-semibold">Typical out-of-pocket today:</p>
+        <p class="mt-1 text-mulberry">
+          70% plan: <strong class="text-plum">{money(plan70Net)}</strong> · 85% plan:{' '}
+          <strong class="text-plum">{money(plan85Net)}</strong>
+        </p>
+      </div>
+      <a href={bookUrl} {...linkAttrs(bookUrl)} class="btn btn-rose w-full text-sm">
+        <span>Book this session</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </PageHead>
+
+  <!-- Main Content & Anatomical Plate Mosaic -->
+  <section class="shell pt-2">
+    <div class="grid gap-2 lg:grid-cols-12">
+      <!-- Left: First-Hour Structure + Room Prose (Oatmeal + Birch) -->
+      <div class="grid gap-2 lg:col-span-8">
+        <div class="rounded-xl bg-birch p-6 sm:p-8">
+          <p class="eyebrow text-mulberry">Inside Your First {treatment.data.duration} Minutes</p>
+          <h2 class="mt-2 font-display text-2xl sm:text-3xl font-medium text-plum">
+            Three unhurried phases in the room
+          </h2>
+          <ol class="mt-5 grid gap-2.5 sm:grid-cols-3">
+            {
+              treatment.data.firstHourSteps.map((step, idx) => (
+                <li class="rounded-lg bg-linen p-4 flex flex-col justify-between gap-3">
+                  <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-rose text-xs font-bold text-linen tnum">
+                    0{idx + 1}
+                  </span>
+                  <p class="text-sm text-plum leading-relaxed">{step}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <article class="rounded-xl bg-oatmeal p-6 sm:p-10">
+          <div class="prose-linen">
+            <Content />
+          </div>
+
+          <div class="mt-8 rounded-lg bg-linen p-5">
+            <p class="eyebrow text-rose">Best Suited For</p>
+            <p class="mt-2 text-sm text-plum leading-relaxed">{treatment.data.idealFor}</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right Sidebar: Movement Study + Clinical Focus + Lead Practitioner -->
+      <aside class="grid gap-2 lg:col-span-4 content-start" aria-label="Treatment details and lead practitioner">
+        <div class="rounded-xl bg-plum p-6 text-linen surface-plum">
+          <p class="eyebrow text-blush">Anatomical Movement Plate</p>
+          <div class="mt-3">
+            <MovementStudy
+              study={treatment.data.study}
+              tone="dark"
+              label={`Anatomical diagram for ${treatment.data.title}`}
+            />
+          </div>
+          <p class="mt-4 eyebrow text-flax">Clinical Focus Areas</p>
+          <ul class="mt-2.5 grid gap-2 text-sm text-linen" role="list">
+            {
+              treatment.data.focusAreas.map((area) => (
+                <li class="flex items-start gap-2 rounded-lg bg-mulberry/35 px-3 py-2 text-xs leading-snug">
+                  <span class="text-blush" aria-hidden="true">•</span>
+                  <span>{area}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        {
+          lead && (
+            <div class="rounded-xl bg-birch p-6 flex flex-col justify-between gap-4">
+              <div>
+                <p class="eyebrow text-mulberry">Lead Specialist</p>
+                <div class="mt-3">
+                  <PractitionerPlate
+                    name={lead.data.name}
+                    portrait={lead.data.portrait}
+                    room={lead.data.room}
+                  />
+                </div>
+                <h3 class="mt-4 font-display text-2xl font-medium text-plum">
+                  <a href={`/team/${lead.id}/`} class="hover:underline underline-offset-4">
+                    {lead.data.name}
+                  </a>
+                </h3>
+                <p class="mt-0.5 text-xs font-semibold text-rose">{lead.data.credentials}</p>
+                <p class="mt-2.5 text-sm text-mulberry leading-relaxed">{lead.data.summary}</p>
+              </div>
+              <a href={`/team/${lead.id}/`} class="btn btn-linen w-full text-sm">
+                Read {lead.data.name.split(' ')[0]}’s profile →
+              </a>
+            </div>
+          )
+        }
+
+        {
+          relatedGuides.length > 0 && (
+            <div class="rounded-xl bg-oatmeal p-6">
+              <p class="eyebrow text-rose">Home Care Guide</p>
+              {relatedGuides.map((g) => (
+                <div class="mt-3 rounded-lg bg-linen p-4">
+                  <p class="text-xs text-mulberry">{g.data.routineMinutes} · {shortDate(g.data.date)}</p>
+                  <h3 class="mt-1 font-display text-lg font-medium text-plum">
+                    <a href={`/guides/${g.id}/`} class="hover:text-rose underline-offset-4 hover:underline">
+                      {g.data.title}
+                    </a>
+                  </h3>
+                </div>
+              ))}
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  <!-- Other Treatments Strip -->
+  <section class="shell pt-10">
+    <div class="grid gap-2">
+      <div class="rounded-xl bg-oatmeal p-6 flex items-center justify-between gap-4">
+        <h2 class="font-display text-2xl font-medium text-plum">Other sessions at our practice</h2>
+        <a href="/treatments/" class="text-sm font-semibold link-inline">All 6 treatments →</a>
+      </div>
+      <div class="grid gap-2 md:grid-cols-3">
+        {
+          otherTreatments.map((ot, i) => (
+            <a
+              href={`/treatments/${ot.id}/`}
+              class:list={[
+                'rounded-xl p-5 flex flex-col justify-between gap-3 transition-colors',
+                i === 1 ? 'bg-plum text-linen surface-plum' : 'bg-birch text-plum hover:bg-oatmeal',
+              ]}
+            >
+              <div>
+                <span class:list={['text-xs font-semibold', i === 1 ? 'text-blush' : 'text-rose']}>
+                  {ot.data.duration} min · {money(ot.data.fee)}
+                </span>
+                <h3 class:list={['mt-1 font-display text-xl font-medium', i === 1 ? 'text-linen' : 'text-plum']}>
+                  {ot.data.title}
+                </h3>
+              </div>
+              <span class:list={['text-xs font-semibold underline underline-offset-4', i === 1 ? 'text-flax' : 'text-mulberry']}>
+                View session →
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <BookingBand treatmentSlug={treatment.id} />
+</Base>

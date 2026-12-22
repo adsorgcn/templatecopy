@@ -1,0 +1,248 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RailSection from '../components/RailSection.astro';
+import { site } from '../site.config';
+
+const formAction = site.formEndpoint.trim() || undefined;
+
+const title = 'Directions & Contact';
+const description =
+  'How to reach Tidehouse by coastal train, mail-boat ferry, walking causeway or car, plus check-in windows, dog policy, architectural approach chart and front-desk contact.';
+---
+
+<Base
+  title={title}
+  description={description}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Directions & Contact', href: '/contact/' },
+  ]}
+>
+  <PageHead
+    eyebrow="Arrival, Ferry & Front Desk"
+    title="Reaching North Ness"
+    italic="by rail, boat or track."
+    lead="More than half of our guests travel car-free via Skerry Harbor Station three miles south along the estuary causeway. Below are arrival timings, our headland approach chart and a direct line to the house desk."
+    datum={`${site.coordinates.display} · ${site.coordinates.elevation}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Directions & Contact', href: '/contact/' },
+    ]}
+  />
+
+  <!-- Architectural SVG Headland Approach Map & Travel Routes -->
+  <RailSection
+    id="directions"
+    eyebrow="01 · Approach Chart"
+    title="Train, mail boat"
+    italic="and gravel lane."
+    note="No saturation signage on the coast road—turn east at the whitewashed stone milepost marked NNS-07."
+    datum={site.company.address}
+  >
+    <div class="grid gap-6">
+      <!-- Architectural SVG Headland Approach Chart -->
+      <figure class="chalk-panel p-4 sm:p-6">
+        <svg
+          viewBox="0 0 680 250"
+          role="img"
+          aria-label="Architectural approach map showing Skerry Harbor Rail Station, 3-mile estuary causeway, mail-boat channel and Tidehouse on North Ness Headland"
+          class="w-full h-auto"
+        >
+          <rect x="8" y="8" width="664" height="234" fill="#EFECE3" fill-opacity="0.45" stroke="#162026" stroke-opacity="0.16" />
+          <!-- Sea right/top -->
+          <path d="M296 8 H672 V242 H436 C412 188, 372 138, 296 8 Z" fill="#E3DECF" fill-opacity="0.65" />
+          <!-- Coastline contour -->
+          <path d="M296 8 C372 138, 412 188, 436 242" fill="none" stroke="#162026" stroke-width="1.7" />
+          <!-- Rail line & Skerry Harbor Station (bottom-left) -->
+          <line x1="28" y1="214" x2="218" y2="214" stroke="#162026" stroke-width="2" />
+          <line x1="48" y1="210" x2="48" y2="218" stroke="#162026" />
+          <line x1="88" y1="210" x2="88" y2="218" stroke="#162026" />
+          <line x1="128" y1="210" x2="128" y2="218" stroke="#162026" />
+          <line x1="168" y1="210" x2="168" y2="218" stroke="#162026" />
+          <rect x="206" y="198" width="26" height="26" fill="#FAF9F5" stroke="#162026" stroke-width="1.5" />
+          <text x="206" y="188" fill="#162026" font-family="JetBrains Mono Variable, monospace" font-size="8.5" font-weight="600">
+            SKERRY HARBOR STATION
+          </text>
+
+          <!-- 3-mile Estuary Causeway Track north to Tidehouse -->
+          <path d="M232 210 C288 192, 326 146, 354 96" fill="none" stroke="#984420" stroke-width="2" stroke-dasharray="5 4" />
+          <text x="220" y="144" fill="#505C64" font-family="JetBrains Mono Variable, monospace" font-size="8">
+            3.0 MI CAUSEWAY (55 MIN WALK / CAB)
+          </text>
+
+          <!-- Tidehouse Beacon Ring on North Ness -->
+          <circle cx="358" cy="88" r="10" fill="#FAF9F5" stroke="#984420" stroke-width="2.4" />
+          <circle cx="358" cy="88" r="3" fill="#984420" />
+          <text x="218" y="84" fill="#162026" font-family="JetBrains Mono Variable, monospace" font-size="9.5" font-weight="600">
+            TIDEHOUSE (57°28'N)
+          </text>
+
+          <!-- Mail Boat Bearing across Skerry Sound to Outer Skerry -->
+          <path d="M372 86 C454 68, 524 56, 594 48" fill="none" stroke="#162026" stroke-opacity="0.55" stroke-dasharray="3 4" stroke-width="1.3" />
+          <path d="M586 54 Q 616 34, 646 52 Z" fill="#FAF9F5" stroke="#162026" stroke-width="1.3" />
+          <text x="536" y="72" fill="#505C64" font-family="JetBrains Mono Variable, monospace" font-size="8">
+            OUTER SKERRY (38 MIN LAUNCH)
+          </text>
+        </svg>
+      </figure>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="paper-panel p-5">
+          <p class="readout text-beacon">By Coastal Train & Foot</p>
+          <h3 class="serif-h3 mt-1.5 text-slate">Skerry Harbor Station (3.0 miles)</h3>
+          <p class="mt-2 text-sm leading-relaxed text-pebble">
+            Direct coastal trains arrive at 14:20 and 18:45 daily. Walkers can follow the level estuary
+            causeway north in 55 minutes; let us know a day ahead and our house van will collect heavy
+            cases, or take one of the two electric harbor cabs waiting on the forecourt.
+          </p>
+        </div>
+
+        <div class="paper-panel p-5">
+          <p class="readout text-beacon">By Road & EV Charging</p>
+          <h3 class="serif-h3 mt-1.5 text-slate">North Ness Track & Paddock</h3>
+          <p class="mt-2 text-sm leading-relaxed text-pebble">
+            Follow the coast road north of Skerry Harbor for 2.6 miles and turn right onto gravel at stone
+            marker NNS-07. Seven screened parking bays and two 7.4 kW Type-2 overnight chargers sit behind
+            the drystone paddock wall so cars stay out of sight of the sea.
+          </p>
+        </div>
+      </div>
+    </div>
+  </RailSection>
+
+  <!-- Arrival Rhythms, Check-in & Dog Policy -->
+  <RailSection
+    id="house-hours"
+    eyebrow="02 · Arrival & House Notes"
+    title="Check-in, dogs"
+    italic="and sauna slots."
+    note="Quiet coastal essentials before you pack your bag."
+  >
+    <dl class="grid gap-4 sm:grid-cols-2">
+      <div class="chalk-panel p-5">
+        <dt class="readout text-beacon">Check-in & Late Trains</dt>
+        <dd class="mt-2 text-sm leading-relaxed text-slate">
+          <strong>Check-in {site.stay.checkIn}</strong> · <strong>Check-out {site.stay.checkOut}</strong>.
+          Arriving after 20:00? Telephone or email before dusk and we will leave a storm lantern, hot flask
+          and brass room key in the sheltered porch.
+        </dd>
+      </div>
+
+      <div class="chalk-panel p-5">
+        <dt class="readout text-beacon">Dog-Friendly Rooms</dt>
+        <dd class="mt-2 text-sm leading-relaxed text-slate">
+          {site.stay.dogs}. We provide a wool sleeping mat, stoneware water bowl and warm freshwater boot
+          wash; the remaining four room categories stay strictly pet-free for guests with allergies.
+        </dd>
+      </div>
+
+      <div class="chalk-panel p-5">
+        <dt class="readout text-beacon">Supper & Morning Larder</dt>
+        <dd class="mt-2 text-sm leading-relaxed text-slate">
+          <strong>Larder breakfast:</strong> {site.stay.breakfast}.<br />
+          <strong>Supper sitting:</strong> {site.stay.supper}. On Tuesday and Wednesday nights we lay out
+          cold larder boards by the reading-room stove.
+        </dd>
+      </div>
+
+      <div class="chalk-panel p-5">
+        <dt class="readout text-beacon">Front Desk Telephone & Post</dt>
+        <dd class="mt-2 text-sm leading-relaxed text-slate">
+          Email: <a href={`mailto:${site.email}`} class="text-link">{site.email}</a><br />
+          {site.phone && <>Phone: <span class="mono-num">{site.phone}</span> (08:00 – 20:00)<br /></>}
+          Address: {site.company.address}
+        </dd>
+      </div>
+    </dl>
+  </RailSection>
+
+  <!-- Direct Front-Desk & Supper Table Enquiry Form -->
+  <RailSection
+    id="enquiry"
+    eyebrow="03 · Write to the Desk"
+    title="Non-resident supper,"
+    italic="group buyouts or questions."
+    note="For room reservations and gift vouchers, use our direct tariff desk on /book/. For non-resident supper seats, whole-house seven-room retreats or rail pickups, write below."
+  >
+    <form
+      class="chalk-panel grid gap-4 p-5 sm:p-6 max-w-2xl"
+      method={formAction ? 'POST' : undefined}
+      action={formAction}
+      data-mailto-fallback="Front Desk Enquiry"
+      data-email={site.email}
+      data-site-name={site.name}
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="field">
+          <label for="contact-name" class="field-label">Your name</label>
+          <input
+            type="text"
+            id="contact-name"
+            name="Name"
+            autocomplete="name"
+            required
+            placeholder="Thomas Mercer"
+            data-error="err-c-name"
+            class="field-input"
+          />
+          <span id="err-c-name" class="field-error">Please enter your name.</span>
+        </div>
+
+        <div class="field">
+          <label for="contact-email" class="field-label">Email address</label>
+          <input
+            type="email"
+            id="contact-email"
+            name="Email"
+            autocomplete="email"
+            required
+            placeholder="thomas@example.org"
+            data-error="err-c-email"
+            class="field-input"
+          />
+          <span id="err-c-email" class="field-error">Please enter a valid email address.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="contact-topic" class="field-label">Enquiry topic</label>
+        <select id="contact-topic" name="Topic" class="field-input">
+          <option value="stay">Room question or multi-night stay</option>
+          <option value="supper">Non-resident 19:30 supper table seat ($68)</option>
+          <option value="buyout">Whole-house 7-room private retreat</option>
+          <option value="arrival">Train luggage pickup or mail-boat crossing</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="contact-message" class="field-label">Message & preferred dates</label>
+        <textarea
+          id="contact-message"
+          name="Message"
+          rows="4"
+          required
+          placeholder="Hello Tidehouse desk, are two non-resident supper seats open this Saturday evening?"
+          data-error="err-c-msg"
+          class="field-input"
+        ></textarea>
+        <span id="err-c-msg" class="field-error">Please write a short message so we can help.</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rail pt-4">
+        <span class="text-xs text-pebble">Answered by a person at {site.email} within 24 hours.</span>
+        <button type="submit" class="btn-beacon">
+          <span>Send message</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <p
+        hidden
+        data-form-status
+        role="status"
+        class="border border-beacon/40 bg-sand p-3 text-xs font-medium text-slate"
+      ></p>
+    </form>
+  </RailSection>
+</Base>

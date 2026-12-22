@@ -1,0 +1,356 @@
+---
+/**
+ * Signature Broadcast Studio Deck:
+ * - Built-in Web Audio API studio chord & tape hum fallback (when audioUrl is empty)
+ *   or native <audio> playback when audioUrl is provided
+ * - Interactive 48-bar SVG waveform scrubber with chapter tick pins
+ * - Twin-channel L / R VU dB meter
+ * - Speed selector (1.0x, 1.25x, 1.5x) & studio fader volume control
+ * - Clickable Chapter Jumper strip + optional compact synced transcript preview (used on /)
+ */
+import type { CollectionEntry } from 'astro:content';
+import SleeveArt from './SleeveArt.astro';
+import { buildWaveformBars, epCode, parseTimecode, shortDate, isoDate } from '../lib/util';
+import { site } from '../site.config';
+
+interface Props {
+  episode: CollectionEntry<'episodes'>;
+  guestName: string;
+  hostName: string;
+  seriesTitle: string;
+  /** Show an inline synced transcript excerpt & episode link (used in the home Hero console). */
+  showTranscriptPreview?: boolean;
+}
+
+const {
+  episode,
+  guestName,
+  hostName,
+  seriesTitle,
+  showTranscriptPreview = false,
+} = Astro.props;
+
+const { data, id } = episode;
+const totalSeconds = Math.max(60, parseTimecode(data.duration));
+const bars = buildWaveformBars(id, 48);
+const vuSegments = Array.from({ length: 12 }, (_, i) => i);
+
+// Pick 4 key transcript passages aligned with chapters when rendering the Home Hero preview
+const previewRows = showTranscriptPreview ? data.transcript.slice(0, 5) : [];
+const faderId = `fader-${id}`;
+---
+
+<div
+  class="console-panel overflow-hidden"
+  data-studio-deck
+  data-episode-id={id}
+  data-duration-seconds={totalSeconds}
+  data-audio-url={data.audioUrl}
+  data-synth-hz={data.synthHz}
+>
+  <!-- Top Console Telemetry & Twin VU Meter Strip -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-wire bg-booth/65 px-4 py-3 sm:px-6">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="led-standby" data-status-dot aria-hidden="true" />
+      <span class="readout text-tape" data-status-text>STANDBY · READY</span>
+      <span class="text-wire" aria-hidden="true">|</span>
+      <span class="readout text-cue">{epCode(data.episodeNumber)} · S0{data.season}</span>
+      <span class="hidden text-wire sm:inline" aria-hidden="true">·</span>
+      <span class="readout hidden text-cue sm:inline">{site.station.audioSpec}</span>
+    </div>
+
+    <!-- Twin-channel L / R VU dB Meter -->
+    <div class="flex items-center gap-3" aria-hidden="true">
+      <div class="grid gap-1">
+        <div class="flex items-center gap-1">
+          <span class="readout w-3 text-[0.62rem] text-cue">L</span>
+          <div class="flex items-center gap-0.5">
+            {
+              vuSegments.map(() => (
+                <span
+                  data-vu-l
+                  class="block h-2 w-1.5 rounded-[1px] bg-cue-on opacity-20 transition-opacity duration-75"
+                />
+              ))
+            }
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <span class="readout w-3 text-[0.62rem] text-cue">R</span>
+          <div class="flex items-center gap-0.5">
+            {
+              vuSegments.map(() => (
+                <span
+                  data-vu-r
+                  class="block h-2 w-1.5 rounded-[1px] bg-cue-on opacity-20 transition-opacity duration-75"
+                />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <span class="readout min-w-[4.5rem] text-right text-[0.68rem] text-cue" data-vu-db>-∞ dB</span>
+    </div>
+  </div>
+
+  <!-- Main Console Body -->
+  <div class="p-4 sm:p-6">
+    <!-- Episode Sleeve & Metadata -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+      <div class="w-20 shrink-0 sm:w-24">
+        <SleeveArt kind={data.sleeve} code={epCode(data.episodeNumber)} />
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="readout text-coral">{seriesTitle}</span>
+          <span class="text-wire" aria-hidden="true">·</span>
+          <time datetime={isoDate(data.date)} class="readout text-cue">{shortDate(data.date)}</time>
+          {
+            !data.audioUrl && (
+              <>
+                <span class="text-wire" aria-hidden="true">·</span>
+                <span class="readout text-cue">Web Audio Studio Synth</span>
+              </>
+            )
+          }
+        </div>
+
+        <h2 class="mt-1.5 text-display-s font-bold text-tape">
+          {
+            showTranscriptPreview ? (
+              <a href={`/episodes/${id}/`} class="transition-colors hover:text-coral-bright">
+                {data.title}
+              </a>
+            ) : (
+              data.title
+            )
+          }
+        </h2>
+
+        <p class="mt-1 text-sm text-cue">
+          With <strong class="font-medium text-tape">{guestName}</strong> · Hosted by {hostName}
+        </p>
+      </div>
+    </div>
+
+    <!-- Transport + 48-Bar SVG Waveform Scrubber -->
+    <div class="mt-6 rounded-xl border border-wire bg-booth p-3.5 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="timecode text-sm font-semibold text-tape" data-time-current>00:00</span>
+          <span class="timecode text-xs text-cue">/ {data.duration}</span>
+        </div>
+        <span class="readout min-h-[1.1rem] text-[0.68rem] text-coral" data-time-hover />
+      </div>
+
+      <!-- Interactive 48-bar SVG waveform -->
+      <div
+        role="slider"
+        tabindex="0"
+        aria-label={`Seek timeline for ${data.title}`}
+        aria-valuemin="0"
+        aria-valuemax={totalSeconds}
+        aria-valuenow="0"
+        aria-valuetext={`00:00 of ${data.duration}`}
+        data-waveform-scrubber
+        class="relative cursor-pointer touch-pan-y rounded-lg py-1 select-none"
+      >
+        <svg viewBox="0 0 576 96" class="h-20 w-full sm:h-24" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Center zero-crossing hairline -->
+          <line x1="12" y1="48" x2="564" y2="48" stroke="#28303D" stroke-dasharray="2 4" stroke-width="1" />
+
+          <!-- Chapter pin ticks along top rail -->
+          {
+            data.chapters.map((ch) => {
+              const chSec = parseTimecode(ch.time);
+              const cx = (12 + Math.min(1, chSec / totalSeconds) * 552).toFixed(1);
+              return (
+                <g>
+                  <line x1={cx} y1="4" x2={cx} y2="92" stroke="#28303D" stroke-opacity="0.7" stroke-width="1" />
+                  <circle cx={cx} cy="6" r="2.2" fill="#98A1B0" />
+                </g>
+              );
+            })
+          }
+
+          <!-- 48 amplitude bars -->
+          {
+            bars.map((amp, i) => {
+              const x = 12 + i * 11.65;
+              const h = Math.round((amp / 100) * 74);
+              const y = Math.round(48 - h / 2);
+              return (
+                <rect
+                  data-bar-index={i}
+                  x={x.toFixed(1)}
+                  y={y}
+                  width="6.8"
+                  height={h}
+                  rx="2"
+                  class="wave-bar"
+                />
+              );
+            })
+          }
+
+          <!-- Active playhead needle -->
+          <line
+            data-playhead-line
+            x1="12"
+            y1="4"
+            x2="12"
+            y2="92"
+            stroke="#FF6B4A"
+            stroke-width="2"
+          />
+          <circle data-playhead-dot cx="12" cy="6" r="3.8" fill="#FF6B4A" />
+        </svg>
+      </div>
+
+      <!-- Console Transport Row: Play/Pause, Skip, Speed & Fader -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-wire pt-3.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-play-toggle
+            aria-label="Play episode"
+            class="btn btn-coral min-h-11 px-4 py-2 text-sm font-semibold"
+          >
+            <svg data-icon-play viewBox="0 0 16 16" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+              <path d="M4 2.8 13.2 8 4 13.2V2.8Z" />
+            </svg>
+            <svg data-icon-pause viewBox="0 0 16 16" class="hidden h-4 w-4" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="3" width="3.2" height="10" rx="0.8" />
+              <rect x="9.3" y="3" width="3.2" height="10" rx="0.8" />
+            </svg>
+            <span data-play-label>Play</span>
+          </button>
+
+          <button
+            type="button"
+            data-skip="-15"
+            aria-label="Rewind 15 seconds"
+            class="btn btn-channel min-h-11 px-3 py-2 text-xs timecode"
+          >
+            -15s
+          </button>
+
+          <button
+            type="button"
+            data-skip="15"
+            aria-label="Forward 15 seconds"
+            class="btn btn-channel min-h-11 px-3 py-2 text-xs timecode"
+          >
+            +15s
+          </button>
+
+          <button
+            type="button"
+            data-speed-toggle
+            aria-label="Playback speed 1x"
+            class="btn btn-channel min-h-11 min-w-[3.75rem] px-3 py-2 text-xs timecode"
+          >
+            1.0×
+          </button>
+        </div>
+
+        <!-- Studio Gain Fader -->
+        <div class="flex min-w-[10.5rem] flex-1 items-center justify-end gap-2.5 sm:max-w-60">
+          <label for={faderId} class="readout shrink-0 text-[0.68rem] text-cue">Fader</label>
+          <input
+            id={faderId}
+            type="range"
+            min="0"
+            max="100"
+            value="80"
+            data-volume-fader
+            class="studio-fader"
+          />
+          <span class="readout w-14 shrink-0 text-right text-[0.68rem] text-cue" data-volume-db>0.0 dB</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chapter Markers Grid -->
+    <div class="mt-5">
+      <div class="mb-2.5 flex items-center justify-between gap-2">
+        <p class="readout text-cue">Chapter Markers · Click to cue</p>
+        {
+          showTranscriptPreview && (
+            <a href={`/episodes/${id}/#transcript`} class="readout text-coral hover:text-coral-bright">
+              Full transcript →
+            </a>
+          )
+        }
+      </div>
+      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          data.chapters.map((ch, idx) => (
+            <button
+              type="button"
+              class:list={['chapter-btn', idx === 0 && 'is-active']}
+              data-chapter-seconds={parseTimecode(ch.time)}
+              data-chapter-title={ch.title}
+              aria-current={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="timecode shrink-0 rounded bg-booth px-1.5 py-0.5 text-xs font-medium text-coral border border-wire">
+                {ch.time}
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-tape">{ch.title}</span>
+                {ch.summary && <span class="mt-0.5 line-clamp-1 block text-[0.72rem] text-cue">{ch.summary}</span>}
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Optional Live Synced Transcript Excerpt (shown on Home Hero so visitors can jump timestamps right away) -->
+    {
+      showTranscriptPreview && previewRows.length > 0 && (
+        <div class="mt-5 rounded-xl border border-wire bg-booth/75 p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p class="readout text-cue">Synced Tape Transcript Excerpt · Click any [mm:ss] to jump</p>
+            <a href={`/episodes/${id}/`} class="readout text-tape hover:text-coral-bright">
+              Episode notes &amp; gear →
+            </a>
+          </div>
+          <div class="space-y-2">
+            {previewRows.map((line, idx) => {
+              const sec = parseTimecode(line.time);
+              return (
+                <div
+                  class:list={['transcript-row rounded-r-lg py-2 pr-3 pl-3 text-xs sm:text-sm', idx === 0 && 'is-active']}
+                  data-transcript-episode={id}
+                  data-transcript-seconds={sec}
+                >
+                  <div class="flex flex-wrap items-baseline gap-2">
+                    <button
+                      type="button"
+                      data-seek-episode={id}
+                      data-seek-seconds={sec}
+                      data-seek-label={`${line.speaker} at ${line.time}`}
+                      class="timecode rounded border border-wire bg-deck px-1.5 py-0.5 text-xs text-coral transition-colors hover:border-coral hover:text-coral-bright"
+                    >
+                      [{line.time}]
+                    </button>
+                    <span class="font-semibold text-tape">{line.speaker}</span>
+                    <span class="readout text-[0.62rem] text-cue">{line.role}</span>
+                  </div>
+                  <p class="mt-1 text-cue">{line.text}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )
+    }
+  </div>
+
+  <!-- Polite screen-reader status region for chapter/timestamp jumps -->
+  <p class="sr-only" aria-live="polite" data-deck-announcer />
+</div>
+
+<script src="../scripts/studio-deck.ts"></script>

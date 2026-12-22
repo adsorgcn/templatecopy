@@ -1,0 +1,81 @@
+[
+  {
+    "id": "minify",
+    "flag": "--minify",
+    "short": "-m",
+    "defaultVal": "true in ship",
+    "edition": "Core",
+    "description": "Enable parallel SIMD minification for HTML whitespace, CSS rules and JavaScript modules."
+  },
+  {
+    "id": "verify",
+    "flag": "--verify",
+    "short": "-V",
+    "defaultVal": "false",
+    "edition": "Core",
+    "description": "Run the link, fragment anchor, single-h1 and asset hash verifier immediately after packing."
+  },
+  {
+    "id": "links",
+    "flag": "--links",
+    "short": "-l",
+    "defaultVal": "internal",
+    "edition": "Core",
+    "description": "Audit every href/src attribute for trailing-slash consistency, valid #id fragments and external rel=noopener."
+  },
+  {
+    "id": "threads",
+    "flag": "--threads",
+    "short": "-j",
+    "arg": "<N>",
+    "defaultVal": "logical cores",
+    "edition": "Core",
+    "description": "Pin worker thread pool count. Set --threads 1 to debug sequential plugin execution."
+  },
+  {
+    "id": "deterministic",
+    "flag": "--deterministic",
+    "short": "-D",
+    "defaultVal": "true",
+    "edition": "Core",
+    "description": "Clamp archive mtimes to Unix epoch 0, sort directory entries and strip host UID/GID bits."
+  },
+  {
+    "id": "sandbox-strict",
+    "flag": "--sandbox-strict",
+    "defaultVal": "true",
+    "edition": "Core",
+    "description": "Deny undeclared filesystem paths, environment variables and wall-clock syscalls inside WASI plugins."
+  },
+  {
+    "id": "seal",
+    "flag": "--seal",
+    "arg": "<path>",
+    "defaultVal": "dist/anvil.seal",
+    "edition": "Core",
+    "description": "Write detached SHA-256 Merkle manifest and Ed25519 signature to the given file path."
+  },
+  {
+    "id": "json",
+    "flag": "--json",
+    "defaultVal": "false",
+    "edition": "Core",
+    "description": "Emit newline-delimited JSON phase timings and diagnostic records for CI annotations."
+  },
+  {
+    "id": "cache-remote",
+    "flag": "--cache-remote",
+    "arg": "<uri>",
+    "defaultVal": "disabled",
+    "edition": "Pro",
+    "description": "Read and push zstd-compressed content-addressed artifact shards to an object-storage bucket."
+  },
+  {
+    "id": "license-key",
+    "flag": "--license-key",
+    "arg": "<file>",
+    "defaultVal": "$ANVIL_LICENSE_KEY",
+    "edition": "Pro",
+    "description": "Path to an offline Ed25519-signed .anvilkey file unlocking Pro plugins and remote cache."
+  }
+]

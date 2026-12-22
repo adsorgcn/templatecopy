@@ -1,0 +1,18 @@
+{
+  "title": "Midsummer Long-Light Week",
+  "season": "summer",
+  "nights": 5,
+  "room": "cliffside-suite",
+  "packagePrice": 1720,
+  "regularPrice": 1900,
+  "validWindow": "01 Jun – 31 Aug",
+  "tag": "18h 40m daylight",
+  "summary": "Five unhurried nights on the west granite ledge when twilight lingers past 22:30, including outer-skerry boat passage and two evening suppers.",
+  "includes": [
+    "5 nights in Cliffside Suite with private sunset terrace & copper soaking tub",
+    "Return passage for two on the Tuesday mail skiff to Outer Skerry",
+    "Two evening supper sittings plus seaweed bath soak batch",
+    "Daily larder breakfast and open access to morning jetty swims"
+  ],
+  "order": 4
+}

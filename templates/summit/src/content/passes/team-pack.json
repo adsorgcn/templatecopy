@@ -1,0 +1,23 @@
+{
+  "id": "team-pack",
+  "code": "PASS-04",
+  "name": "Team 5-Pack",
+  "badge": "STUDIO PACK · SAVE 15%",
+  "price": 1950,
+  "regularPrice": 2300,
+  "unit": "for 5 attendees ($390 / seat)",
+  "perSeatNote": "5 individual transferable conference badges on a single corporate invoice.",
+  "blurb": "Bring your engineering and design squad together on one purchase order with flexible seat assignment.",
+  "features": [
+    "5 General Conference badges ($390 per person vs. $460 single)",
+    "Assign or reassign attendee names online until 11 October",
+    "Single consolidated PO / VAT invoice for finance teams",
+    "Reserved 5-seat studio table at daily lunch & reception",
+    "Optional Room C workshop bench upgrades at $160 per seat"
+  ],
+  "includesWorkshops": false,
+  "seatsPerPurchase": 5,
+  "featured": false,
+  "cta": "Reserve Team 5-Pack",
+  "order": 4
+}

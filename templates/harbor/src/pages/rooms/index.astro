@@ -1,0 +1,209 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import HeadlandPlan from '../../components/HeadlandPlan.astro';
+import RoomPlan from '../../components/RoomPlan.astro';
+import RailSection from '../../components/RailSection.astro';
+import { site } from '../../site.config';
+import { money } from '../../lib/format';
+import { lodgingSchema } from '../../lib/schema';
+
+const rooms = (await getCollection('rooms')).sort((a, b) => a.data.order - b.data.order);
+const title = 'Rooms & Cabins';
+const description =
+  'Compare all six architectural room and cabin floorplans at Tidehouse—dimensions in m², coastal aspects, four-season direct tariffs and wood-fired sauna perks.';
+---
+
+<Base
+  title={title}
+  description={description}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: title, href: '/rooms/' },
+  ]}
+  schema={[lodgingSchema()]}
+>
+  <PageHead
+    eyebrow="Rooms & Architectural Plans"
+    title="Six floorplans across"
+    italic="stone, court and pier."
+    lead="Seven guest keys arranged across six distinct architectural footprints—from the 48 m² Cliffside Suite with its hammered-copper storm-bay bath to two wind-sheltered Courtyard Rooms."
+    datum={`${site.stay.totalKeys} Keys · 26 – 48 m² · 0% Portal Markup`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: title, href: '/rooms/' },
+    ]}
+  />
+
+  <!-- Interactive Four-Season Floorplan Picker on /rooms/ -->
+  <section class="rail-band bg-chalk py-10 lg:py-14" aria-label="Interactive headland floorplan picker">
+    <div class="shell">
+      <HeadlandPlan rooms={rooms} instanceId="rooms-page" initialRoomSlug="keepers-loft" />
+    </div>
+  </section>
+
+  <!-- Detailed Architectural Cards for all 6 Rooms -->
+  <RailSection
+    id="all-floorplans"
+    eyebrow="01 · Dimensioned Plans"
+    title="Every room drawn"
+    italic="to scale."
+    note="All direct room tariffs are per room, per night for standard occupancy and include morning larder breakfast plus a private sixty-minute wood-fired jetty sauna slot."
+    datum="Check-in 15:00 · Check-out 11:00"
+  >
+    <div class="grid gap-8">
+      {
+        rooms.map((room) => (
+          <article class="chalk-panel grid grid-cols-1 gap-6 p-5 sm:p-6 xl:grid-cols-12">
+            <div class="xl:col-span-6">
+              <RoomPlan
+                planId={room.data.planId}
+                title={room.data.title}
+                areaSqm={room.data.areaSqm}
+                widthM={room.data.dimensions.widthM}
+                depthM={room.data.dimensions.depthM}
+                aspect={room.data.aspect}
+              />
+            </div>
+
+            <div class="flex flex-col justify-between xl:col-span-6">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="readout text-beacon">
+                    {room.data.roomNumber} · {room.data.wing}
+                  </span>
+                  <span class="readout text-pebble">
+                    {room.data.areaSqm} m² ({room.data.dimensions.widthM} × {room.data.dimensions.depthM} m · {room.data.dimensions.ceilingM} m ceiling)
+                  </span>
+                </div>
+
+                <h3 class="serif-h2 mt-2 text-slate">
+                  <a href={`/rooms/${room.id}/`} class="hover:text-beacon transition-colors">
+                    {room.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-pebble">{room.data.summary}</p>
+
+                <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-rail pt-3.5 text-xs">
+                  <div>
+                    <dt class="readout text-[0.65rem] text-pebble">Bed & Occupancy</dt>
+                    <dd class="mt-0.5 font-medium text-slate">
+                      {room.data.bed} · {room.data.occupancy}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="readout text-[0.65rem] text-pebble">Aspect & Level</dt>
+                    <dd class="mt-0.5 font-medium text-slate">
+                      {room.data.floorLabel}
+                    </dd>
+                  </div>
+                </dl>
+
+                <ul class="mt-4 flex flex-wrap gap-1.5">
+                  {room.data.hasStove && (
+                    <li class="readout rounded-[2px] bg-sand px-2 py-1 text-[0.65rem] text-slate">Wood stove</li>
+                  )}
+                  {room.data.hasTub && (
+                    <li class="readout rounded-[2px] bg-sand px-2 py-1 text-[0.65rem] text-slate">Soaking bath</li>
+                  )}
+                  {room.data.dogsWelcome && (
+                    <li class="readout rounded-[2px] bg-sand px-2 py-1 text-[0.65rem] text-beacon">Dog friendly</li>
+                  )}
+                  <li class="readout rounded-[2px] bg-sand px-2 py-1 text-[0.65rem] text-slate">Jetty sauna slot</li>
+                </ul>
+              </div>
+
+              <div class="mt-5 border-t border-rail pt-4">
+                <div class="grid grid-cols-4 gap-2 text-center">
+                  {site.seasons.map((s) => (
+                    <div class="border border-rail bg-sand/45 px-2 py-1.5" data-tariff-season={s.id}>
+                      <span class="readout block text-[0.62rem] text-pebble">{s.id}</span>
+                      <span class="mono-num text-sm font-semibold text-slate">
+                        {money(room.data.rates[s.id])}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <a href={`/rooms/${room.id}/`} class="text-link text-sm">
+                    <span>Full room dossier & amenities</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <a
+                    href={`/book/?room=${room.id}&season=${site.defaultSeason}&nights=${site.defaultNights}`}
+                    class="btn-beacon !min-h-[2.5rem] !px-4 !text-sm"
+                  >
+                    <span>Reserve direct</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </RailSection>
+
+  <!-- Four-Season Direct Tariff Matrix -->
+  <RailSection
+    id="tariff-table"
+    eyebrow="02 · Four-Season Tariff"
+    title="Transparent nightly rates,"
+    italic="without hidden fees."
+    note={`Rates in ${site.payments.currency} per room, per night when reserved direct. Third-party booking portals typically add ${site.stay.portalMarkupPct}% commission and exclude private sauna reservations.`}
+  >
+    <div
+      class="table-scroll"
+      tabindex="0"
+      role="region"
+      aria-labelledby="tariff-caption"
+    >
+      <table class="tariff-table">
+        <caption id="tariff-caption" class="sr-only">
+          Four-season nightly direct room rates in {site.payments.currency}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Room / Cabin</th>
+            <th scope="col">Area</th>
+            {
+              site.seasons.map((s) => (
+                <th scope="col" data-tariff-season={s.id}>
+                  <span class="block text-slate">{s.name}</span>
+                  <span class="text-[0.65rem] font-normal text-pebble">{s.months}</span>
+                </th>
+              ))
+            }
+            <th scope="col">Dogs</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rooms.map((room) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/rooms/${room.id}/`} class="hover:text-beacon hover:underline">
+                    {room.data.title}
+                  </a>
+                  <span class="readout block text-[0.65rem] font-normal text-pebble">
+                    {room.data.roomNumber}
+                  </span>
+                </th>
+                <td class="mono-num text-pebble">{room.data.areaSqm} m²</td>
+                {site.seasons.map((s) => (
+                  <td class="mono-num" data-tariff-season={s.id}>
+                    {money(room.data.rates[s.id])}
+                  </td>
+                ))}
+                <td class="text-xs text-pebble">{room.data.dogsWelcome ? 'Yes ($25)' : 'No'}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </RailSection>
+</Base>

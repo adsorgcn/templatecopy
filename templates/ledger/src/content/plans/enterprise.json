@@ -1,0 +1,21 @@
+{
+  "id": "enterprise",
+  "name": "Treasury & Enterprise",
+  "blurb": "Dedicated single-tenant ledger partitions, custom basis-point tiers and audit sign-off support.",
+  "monthly": null,
+  "annual": null,
+  "unit": "annual contract",
+  "rateNote": "Custom volume tiers from 4 bps ($5M+/mo)",
+  "note": "99.995% contractual uptime SLA",
+  "features": [
+    "Isolated ledger storage & regional data residency",
+    "Custom basis-point volume schedules ($5M+ to $500M+/mo)",
+    "SAML single sign-on & role-scoped approval workflows",
+    "Continuous ledger hash-chain attestation feed",
+    "Dedicated solutions architect & 1-hour incident SLA"
+  ],
+  "cta": "Talk to sales",
+  "featured": false,
+  "contactSales": true,
+  "order": 3
+}

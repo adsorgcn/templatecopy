@@ -1,0 +1,19 @@
+{
+  "id": "pro",
+  "name": "Pro Annual",
+  "badge": "Continuous Relay",
+  "blurb": "Low annual rate with continuous encrypted cloud-blind relay sync across every handset, slate and desktop you carry.",
+  "price": 24,
+  "cadence": "per year",
+  "note": "Cancel anytime; your local Markdown files remain readable forever.",
+  "features": [
+    "Continuous encrypted peer relay across unlimited devices",
+    "All future major & minor versions while active",
+    "Custom dial intervals, tags & CSV/ICS ledger exports",
+    "Read-only encrypted snapshot backup (30-day rolling)",
+    "Priority email support directly from the engineers"
+  ],
+  "cta": "Start Pro Annual",
+  "featured": false,
+  "order": 3
+}

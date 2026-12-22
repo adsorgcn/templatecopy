@@ -1,0 +1,640 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* ---------------------------------------------------------------
+   Design tokens — Tactile Anodized Bezel & Daylight Alabaster.
+   Change colors or fonts here and every page updates automatically.
+   --------------------------------------------------------------- */
+@theme {
+  --color-alabaster: #f6f6f3;
+  --color-pebble: #eaeae4;
+  --color-stone: #d8d8cf;
+  --color-bezel: #24262b;
+  --color-obsidian: #111317;
+  --color-oled-surface: #1a1d24;
+  --color-oled-line: #2b303b;
+  --color-oled-text: #f3f4f6;
+  --color-oled-muted: #9ba1ae;
+  --color-graphite: #525660;
+  --color-signal: #c44914;
+  --color-signal-ink: #a83a0c;
+  --color-signal-deep: #a33a0d;
+  --color-led: #ff8748;
+  --color-phosphor: #5ce0a0;
+  --color-moss: #1e6b47;
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-display-s: clamp(1.65rem, 1.35rem + 1.4vw, 2.35rem);
+  --text-display-s--line-height: 1.08;
+  --text-display-m: clamp(2.1rem, 1.55rem + 2.6vw, 3.35rem);
+  --text-display-m--line-height: 1.04;
+  --text-display-l: clamp(2.45rem, 1.65rem + 3.8vw, 4.4rem);
+  --text-display-l--line-height: 0.99;
+
+  --ease-detent: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --section: clamp(4.25rem, 8vw, 7.5rem);
+    --max: 78rem;
+    --target-size: 24px;
+    accent-color: var(--color-signal);
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --target-size: 44px;
+    }
+  }
+
+  html {
+    background: var(--color-alabaster);
+    color: var(--color-obsidian);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(5.25rem + env(safe-area-inset-top, 0px));
+    interpolate-size: allow-keywords;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.62;
+    overflow-wrap: break-word;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-signal) 22%, transparent);
+    color: var(--color-obsidian);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .oled-screen :focus-visible,
+  .bezel-shell :focus-visible {
+    outline-color: var(--color-led);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg,
+  video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Layout & typography utilities
+   --------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility headline {
+  font-family: var(--font-display);
+  font-weight: 660;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'opsz' 36;
+}
+
+@utility stamp {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------
+   Tactile hardware & daylight editorial components
+   --------------------------------------------------------------- */
+@layer components {
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -4.5rem;
+    z-index: 100;
+    padding: 0.75rem 1.1rem;
+    background: var(--color-obsidian);
+    color: var(--color-alabaster);
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: top 160ms var(--ease-detent);
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+
+  /* Tactile daylight & signal buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-block-size: max(2.75rem, var(--target-size));
+    padding: 0.65rem 1.2rem;
+    border-radius: 0.875rem;
+    font-weight: 620;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    text-align: center;
+    transition:
+      background-color 160ms var(--ease-detent),
+      color 160ms var(--ease-detent),
+      border-color 160ms var(--ease-detent),
+      box-shadow 160ms var(--ease-detent),
+      transform 120ms var(--ease-detent);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-signal {
+    background: var(--color-signal);
+    color: #ffffff;
+    border: 1px solid color-mix(in oklab, var(--color-obsidian) 18%, var(--color-signal));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 2px 6px -1px rgba(196, 73, 20, 0.28);
+  }
+  .btn-signal:hover {
+    background: var(--color-signal-deep);
+  }
+
+  .btn-bezel {
+    background: var(--color-obsidian);
+    color: var(--color-alabaster);
+    border: 1px solid var(--color-bezel);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 2px 6px -1px rgba(17, 19, 23, 0.18);
+  }
+  .btn-bezel:hover {
+    background: var(--color-bezel);
+  }
+
+  .btn-pebble {
+    background: var(--color-pebble);
+    color: var(--color-obsidian);
+    border: 1px solid var(--color-stone);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .btn-pebble:hover {
+    background: #e2e2da;
+    border-color: #c5c5ba;
+  }
+
+  /* Engraved keycap / shortcut chip */
+  .keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-weight: 540;
+    background: var(--color-alabaster);
+    color: var(--color-obsidian);
+    border: 1px solid var(--color-stone);
+    box-shadow: 0 1px 0 var(--color-stone);
+  }
+
+  /* Concentric outer daylight tray (rounded-3xl = 1.5rem) */
+  .tray-card {
+    background: var(--color-pebble);
+    border: 1px solid var(--color-stone);
+    border-radius: 1.5rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+
+  .paper-card {
+    background: #fbfbf9;
+    border: 1px solid var(--color-stone);
+    border-radius: 1.5rem;
+    box-shadow: 0 1px 2px rgba(17, 19, 23, 0.04);
+  }
+
+  /* Anodized bead-blasted aluminum bezel & inner OLED screen */
+  .bezel-shell {
+    position: relative;
+    background: linear-gradient(165deg, #2d3037 0%, var(--color-bezel) 48%, #1b1d22 100%);
+    border-radius: 1.625rem;
+    padding: 0.625rem;
+    border: 1px solid #16181c;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+      0 22px 46px -18px rgba(17, 19, 23, 0.26),
+      0 4px 12px -2px rgba(17, 19, 23, 0.09);
+  }
+
+  .oled-screen {
+    background: var(--color-obsidian);
+    color: var(--color-oled-text);
+    border-radius: 1.125rem;
+    border: 1px solid #090a0d;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65);
+    container: oled / inline-size;
+    overflow: hidden;
+  }
+
+  /* Accessible tab indicator with physical underline (never color alone, forced-colors safe) */
+  .oled-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-block-size: max(2.25rem, var(--target-size));
+    padding: 0.45rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    color: var(--color-oled-muted);
+    white-space: nowrap;
+    flex: none;
+    transition: color 140ms var(--ease-detent);
+  }
+  .oled-tab:hover {
+    color: var(--color-oled-text);
+  }
+  .oled-tab[aria-selected='true'] {
+    color: var(--color-led);
+  }
+  .oled-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.4rem 0;
+    border-block-end: 2px solid var(--color-led);
+  }
+
+  /* Form-factor hardware rocker switch */
+  .rocker-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--color-pebble);
+    border: 1px solid var(--color-stone);
+    border-radius: 1rem;
+  }
+  .rocker-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-block-size: max(2.25rem, var(--target-size));
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 550;
+    color: var(--color-graphite);
+    transition:
+      background-color 150ms var(--ease-detent),
+      color 150ms var(--ease-detent),
+      box-shadow 150ms var(--ease-detent);
+  }
+  .rocker-btn:hover {
+    color: var(--color-obsidian);
+  }
+  .rocker-btn[aria-pressed='true'] {
+    background: var(--color-obsidian);
+    color: var(--color-alabaster);
+    box-shadow: 0 1px 3px rgba(17, 19, 23, 0.18);
+  }
+  .rocker-btn[aria-pressed='true'] .rocker-dot {
+    background: var(--color-led);
+  }
+
+  /* Copy button & live status bubble (opacity-toggled so role="status" announces reliably) */
+  .copy-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .copy-tip {
+    position: absolute;
+    inset-block-end: calc(100% + 0.4rem);
+    inset-inline-end: 0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.4rem;
+    background: var(--color-obsidian);
+    color: var(--color-alabaster);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms var(--ease-detent);
+  }
+  .copy-btn[data-copied] + .copy-tip,
+  .copy-btn[data-failed] + .copy-tip {
+    opacity: 1;
+  }
+
+  /* Scroll-reveal (progressive enhancement only when .js is present on <html>) */
+  .js [data-reveal] {
+    opacity: 0.001;
+    transform: translateY(0.65rem);
+    transition:
+      opacity 520ms var(--ease-detent),
+      transform 520ms var(--ease-detent);
+    transition-delay: calc(var(--d, 0) * 70ms);
+  }
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Responsive comparison table container (Modern Web Guidance responsive-table pattern) */
+  .matrix-region {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    container: matrix / inline-size;
+    border-radius: 1.5rem;
+    border: 1px solid var(--color-stone);
+    background: #fbfbf9;
+  }
+  .matrix-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.9375rem;
+  }
+  .matrix-table th,
+  .matrix-table td {
+    padding: 0.875rem 1.125rem;
+    border-block-end: 1px solid var(--color-pebble);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .matrix-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--color-pebble);
+    border-block-end: 1px solid var(--color-stone);
+  }
+
+  @container matrix (max-width: 560px) {
+    .matrix-table,
+    .matrix-table tbody,
+    .matrix-table tr,
+    .matrix-table th,
+    .matrix-table td {
+      display: block;
+    }
+    .matrix-table thead {
+      display: none;
+    }
+    .matrix-table tr.matrix-group-row {
+      background: var(--color-pebble);
+    }
+    .matrix-table tr.matrix-data-row {
+      padding: 0.5rem 0;
+      border-block-end: 1px solid var(--color-stone);
+    }
+    .matrix-table tr.matrix-data-row th {
+      padding-block: 0.5rem 0.35rem;
+      border-block-end: 0;
+      font-weight: 650;
+      color: var(--color-obsidian);
+    }
+    .matrix-table tr.matrix-data-row td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-block: 0.35rem;
+      border-block-end: 0;
+    }
+    .matrix-table tr.matrix-data-row td::before {
+      content: attr(data-plan-label);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-graphite);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  /* Form inputs */
+  .field {
+    width: 100%;
+    min-block-size: max(2.875rem, var(--target-size));
+    padding: 0.7rem 0.95rem;
+    border-radius: 0.875rem;
+    background: #ffffff;
+    border: 1px solid var(--color-stone);
+    color: var(--color-obsidian);
+    font: inherit;
+    transition: border-color 150ms var(--ease-detent), box-shadow 150ms var(--ease-detent);
+  }
+  .field::placeholder {
+    color: var(--color-graphite);
+    opacity: 0.75;
+  }
+  .field:hover {
+    border-color: #b7b7ab;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-signal);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-signal) 18%, transparent);
+  }
+
+  /* Editorial prose for manual, changelog, blog and legal pages */
+  .prose-daylight {
+    max-width: 66ch;
+    color: #23262d;
+    font-size: 1.04rem;
+    line-height: 1.74;
+  }
+  .prose-daylight > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-daylight h2 {
+    margin-top: 2.2em;
+    font-family: var(--font-display);
+    font-weight: 660;
+    font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.85rem);
+    line-height: 1.15;
+    letter-spacing: -0.024em;
+    color: var(--color-obsidian);
+  }
+  .prose-daylight h3 {
+    margin-top: 1.75em;
+    font-family: var(--font-display);
+    font-weight: 640;
+    font-size: 1.18rem;
+    color: var(--color-obsidian);
+  }
+  .prose-daylight h2 + *,
+  .prose-daylight h3 + * {
+    margin-top: 0.65em;
+  }
+  .prose-daylight a {
+    color: var(--color-signal-ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-signal) 45%, transparent);
+    text-underline-offset: 0.2em;
+    font-weight: 540;
+  }
+  .prose-daylight a:hover {
+    color: var(--color-obsidian);
+    text-decoration-color: var(--color-signal);
+  }
+  .prose-daylight strong {
+    color: var(--color-obsidian);
+    font-weight: 650;
+  }
+  .prose-daylight ul {
+    list-style: none;
+    padding-left: 1.35em;
+  }
+  .prose-daylight ul > li {
+    position: relative;
+  }
+  .prose-daylight ul > li::before {
+    content: '';
+    position: absolute;
+    left: -1.15em;
+    top: 0.72em;
+    width: 0.45em;
+    height: 2px;
+    background: var(--color-signal);
+  }
+  .prose-daylight ol {
+    list-style: decimal;
+    padding-left: 1.6em;
+  }
+  .prose-daylight ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--color-signal-ink);
+  }
+  .prose-daylight li + li {
+    margin-top: 0.45em;
+  }
+  .prose-daylight code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.14em 0.42em;
+    border-radius: 0.375rem;
+    background: var(--color-pebble);
+    border: 1px solid var(--color-stone);
+    color: var(--color-obsidian);
+  }
+  .prose-daylight pre {
+    padding: 1.15rem 1.25rem;
+    border-radius: 1rem;
+    background: var(--color-obsidian) !important;
+    color: var(--color-oled-text);
+    border: 1px solid var(--color-bezel);
+    overflow-x: auto;
+    font-size: 0.86rem;
+    line-height: 1.68;
+  }
+  .prose-daylight pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+  }
+  .prose-daylight blockquote {
+    margin-block: 1.8em;
+    padding: 0.9rem 1.2rem;
+    border-left: 3px solid var(--color-signal);
+    background: var(--color-pebble);
+    border-radius: 0 0.875rem 0.875rem 0;
+    color: var(--color-obsidian);
+  }
+  .prose-daylight table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .prose-daylight th,
+  .prose-daylight td {
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--color-stone);
+    text-align: left;
+  }
+  .prose-daylight th {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-graphite);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

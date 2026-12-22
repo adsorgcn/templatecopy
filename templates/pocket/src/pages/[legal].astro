@@ -1,0 +1,69 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { shortDate, isoDate } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({
+    params: { legal: page.id },
+    props: { page, allLegal: pages },
+  }));
+}
+
+const { page, allLegal } = Astro.props;
+const { Content } = await render(page);
+const path = `/${page.id}/`;
+
+const schemas = [
+  webPage('WebPage', page.data.title, path),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: page.data.title, href: path },
+  ]),
+];
+---
+
+<Base
+  title={page.data.title}
+  description={page.data.description}
+  modified={page.data.updated}
+  schema={schemas}
+>
+  <section class="section-y">
+    <div class="shell max-w-3xl">
+      <nav aria-label="Policy navigation" class="mb-8 flex flex-wrap gap-2">
+        {
+          allLegal.map((item) => {
+            const active = item.id === page.id;
+            return (
+              <a
+                href={`/${item.id}/`}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'rounded-xl border px-3.5 py-1.5 font-mono text-xs transition-colors',
+                  active
+                    ? 'border-obsidian bg-obsidian text-alabaster'
+                    : 'border-stone bg-pebble text-graphite hover:text-obsidian',
+                ]}
+              >
+                {item.data.title}
+              </a>
+            );
+          })
+        }
+      </nav>
+
+      <p class="stamp text-signal-ink">
+        LAST UPDATED <time datetime={isoDate(page.data.updated)}>{shortDate(page.data.updated)}</time>
+      </p>
+      <h1 class="headline mt-2 text-display-l">{page.data.title}</h1>
+      <p class="mt-4 text-base leading-relaxed text-graphite">{page.data.description}</p>
+
+      <div class="prose-daylight mt-8 border-t border-stone pt-8">
+        <Content />
+      </div>
+    </div>
+  </section>
+</Base>

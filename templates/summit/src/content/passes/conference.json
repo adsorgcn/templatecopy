@@ -1,0 +1,21 @@
+{
+  "id": "conference",
+  "code": "PASS-02",
+  "name": "General Conference",
+  "badge": "STANDARD ADMISSION",
+  "price": 460,
+  "unit": "per attendee · incl. VAT",
+  "blurb": "Standard single-seat admission across both lecture stages, exhibition floor and evening socials.",
+  "features": [
+    "All keynotes and talks on Stage A & Stage B (14–16 Oct)",
+    "3-day Basel municipal tram & bus transit card",
+    "Barista espresso, hot lunch and afternoon bakery service",
+    "Printed 48-page Swiss timetable handbook & offline talk archive",
+    "Employer invoice with VAT breakdown & instant badge transfer"
+  ],
+  "includesWorkshops": false,
+  "seatsPerPurchase": 1,
+  "featured": false,
+  "cta": "Select Conference Pass",
+  "order": 2
+}

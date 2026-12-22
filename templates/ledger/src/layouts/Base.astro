@@ -1,0 +1,79 @@
+---
+/**
+ * Shared HTML shell for all pages.
+ * Preloads local Fontsource variable fonts, injects SEO/JSON-LD, and runs scroll reveal.
+ */
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/crimson-pro/files/crimson-pro-latin-wght-normal.woff2?url';
+import textFont from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import { site } from '../site.config';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { ComponentProps } from 'astro/types';
+
+type SeoProps = ComponentProps<typeof Seo>;
+interface Props extends SeoProps {
+  /** Omit header and footer on focused auth pages (/signin/, /signup/) */
+  bare?: boolean;
+}
+
+const { bare = false, ...seo } = Astro.props;
+const adClient = site.ads.adsenseClient.trim();
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f4ee" />
+    <meta name="color-scheme" content="light" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href="/blog/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} changelog`} href="/changelog/rss.xml" />
+    <Seo {...seo} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      adClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class="bg-cotton text-ink">
+    <a href="#main" class="skip">Skip to content</a>
+    {!bare && <Header />}
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+
+    <script>
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window && items.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-posted');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.1 },
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-posted'));
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "id": "patron",
+  "name": "Room 3B Patron",
+  "badge": "STUDIO UNDERWRITER",
+  "blurb": "For studios, workshops and devoted night-owl listeners underwriting location recording trips and physical archive pressings.",
+  "monthly": 18,
+  "annual": 180,
+  "perks": [
+    "Everything in Nightband Club plus lossless WAV master archive",
+    "Annual engraved brass level-calibration card mailed worldwide",
+    "Name or workshop credit in season finale liner notes",
+    "Early access to small-run physical tape & booklet editions"
+  ],
+  "cta": "Become a Patron",
+  "featured": false,
+  "order": 3
+}

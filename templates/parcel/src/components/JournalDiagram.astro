@@ -1,0 +1,109 @@
+---
+/**
+ * Technical architectural section & daylight study SVG diagrams for journal essays.
+ */
+import type { diagramVariants } from '../content.config';
+
+interface Props {
+  variant: (typeof diagramVariants)[number];
+  title: string;
+}
+
+const { variant, title } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 560 260"
+  class="block h-auto w-full select-none"
+  role="img"
+  aria-label={`Architectural technical diagram for ${title}`}
+>
+  <rect width="560" height="260" fill="#FAF9F5" />
+  <rect x="8" y="8" width="544" height="244" fill="none" stroke="#D3D0C6" stroke-width="1" />
+
+  {
+    variant === 'winter-sun' && (
+      <g>
+        <!-- Room cross-section comparing 19° winter solstice vs 62° summer solstice altitude -->
+        <rect x="92" y="72" width="290" height="132" fill="#F4F3EE" stroke="#131413" stroke-width="3" />
+        <!-- Window opening on right wall -->
+        <line x1="382" y1="88" x2="382" y2="178" stroke="#FAF9F5" stroke-width="5" />
+        <line x1="382" y1="88" x2="382" y2="178" stroke="#1A43B5" stroke-width="2" />
+        <!-- Deep winter sun ray (19° low angle) -->
+        <polygon points="484,54 382,88 382,178 134,202 134,174" fill="#F5C344" fill-opacity="0.34" />
+        <line x1="484" y1="54" x2="140" y2="188" stroke="#1A43B5" stroke-width="1.5" stroke-dasharray="4 3" />
+        <circle cx="484" cy="54" r="8" fill="#F5C344" stroke="#131413" stroke-width="1.8" />
+        <text x="412" y="42" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#131413">
+          WINTER 19° · 6.1m PENETRATION
+        </text>
+        <text x="112" y="228" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#1A43B5">
+          HEAD HEIGHT 2.85m CLEAR GLAZING
+        </text>
+      </g>
+    )
+  }
+
+  {
+    variant === 'sqm-audit' && (
+      <g>
+        <!-- Usable net internal area vs corridor loss comparison -->
+        <rect x="64" y="64" width="184" height="136" fill="#E3EFE9" stroke="#131413" stroke-width="2.5" />
+        <text x="156" y="126" text-anchor="middle" font-family="Sora Variable, sans-serif" font-size="12" font-weight="600" fill="#131413">
+          94% Efficient Plan
+        </text>
+        <text x="156" y="146" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#1F5E43">
+          6 m² CIRCULATION
+        </text>
+
+        <rect x="312" y="64" width="184" height="136" fill="#F4F3EE" stroke="#131413" stroke-width="2.5" />
+        <rect x="312" y="114" width="184" height="36" fill="#E6EBF7" stroke="#1A43B5" stroke-width="1.4" />
+        <text x="404" y="96" text-anchor="middle" font-family="Sora Variable, sans-serif" font-size="12" font-weight="600" fill="#131413">
+          78% Corridor Plan
+        </text>
+        <text x="404" y="136" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#1A43B5">
+          22 m² DEAD HALLWAY
+        </text>
+      </g>
+    )
+  }
+
+  {
+    variant === 'timber-acoustic' && (
+      <g>
+        <!-- Acoustic floating screed & resilient cradle floor section -->
+        <rect x="86" y="68" width="388" height="22" fill="#F5C344" fill-opacity="0.35" stroke="#131413" stroke-width="1.6" />
+        <rect x="86" y="96" width="388" height="18" fill="#E6EBF7" stroke="#1A43B5" stroke-width="1.4" />
+        <rect x="86" y="118" width="388" height="34" fill="#E8E6DF" stroke="#131413" stroke-width="1.6" />
+        {[126, 216, 306, 396].map((x) => (
+          <rect x={x} y="152" width="32" height="54" fill="#FAF9F5" stroke="#131413" stroke-width="2" />
+        ))}
+        <text x="96" y="83" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#131413">
+          01 · 22mm OILED OAK BOARD
+        </text>
+        <text x="96" y="109" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#1A43B5">
+          02 · 15mm ACOUSTIC ELASTOMER MAT (-21 dB IMPACT)
+        </text>
+        <text x="96" y="139" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#525550">
+          03 · 55mm HIGH-MASS GYPSUM SCREED OVER HISTORIC JOISTS
+        </text>
+      </g>
+    )
+  }
+
+  {
+    variant === 'structural-span' && (
+      <g>
+        <!-- Load-bearing masonry wall opening with steel box lintel & padstones -->
+        <rect x="84" y="62" width="392" height="144" fill="#E8E6DF" stroke="#131413" stroke-width="2" />
+        <rect x="164" y="102" width="232" height="104" fill="#FAF9F5" stroke="#131413" stroke-width="1.6" />
+        <!-- Steel RSJ beam & padstones -->
+        <rect x="144" y="86" width="272" height="16" fill="#1A43B5" />
+        <rect x="140" y="102" width="24" height="18" fill="#131413" />
+        <rect x="396" y="102" width="24" height="18" fill="#131413" />
+        <text x="280" y="76" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="9.5" font-weight="600" fill="#1A43B5">
+          254 × 146 UB STEEL LINTEL · 3.80m CLEAR SPAN
+        </text>
+      </g>
+    )
+  }
+</svg>

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "red-mill-grains",
+    "name": "Windward Stone Mill & Grain Co-op",
+    "steward": "Hakon & Maren Lind",
+    "distance": "28 miles inland",
+    "harvest": "Organic Red Fife wheat, heritage spelt, hulless barley & flint corn",
+    "season": "Year-round whole-berry deliveries, milled daily in our back kitchen"
+  },
+  {
+    "id": "coldwater-cove",
+    "name": "Coldwater Cove Dayboat Fishery",
+    "steward": "Skipper Jonas Pike",
+    "distance": "14 miles west",
+    "harvest": "Hook-and-line halibut, rope-grown blue mussels & littleneck clams",
+    "season": "Landed on the morning tide Wednesday through Sunday"
+  },
+  {
+    "id": "high-meadow-dairy",
+    "name": "High Meadow Pasture Creamery",
+    "steward": "Beatrice & Cole Fenn",
+    "distance": "41 miles north",
+    "harvest": "Cultured Jersey cream, strained whey labneh & raw-milk aged ewe cheese",
+    "season": "Spring grass flush through late autumn hay"
+  },
+  {
+    "id": "cinder-ridge-market-garden",
+    "name": "Cinder Ridge No-Dig Market Garden",
+    "steward": "Nadia & Samira Darzi",
+    "distance": "19 miles east",
+    "harvest": "Young leeks, tardivo radicchio, Castelfranco chicories, ruby beets & sea fennel",
+    "season": "Harvested Tuesday and Friday mornings before dawn"
+  },
+  {
+    "id": "bracken-hill-orchard",
+    "name": "Bracken Hill Old-Tree Orchard & Cordwood",
+    "steward": "Arthur & Tess Holloway",
+    "distance": "34 miles northeast",
+    "harvest": "Damson plums, aromatic quince, hazelnuts & seasoned applewood pruning logs",
+    "season": "Late summer fruit harvest; kiln-seasoned fruitwood all winter"
+  },
+  {
+    "id": "fernwood-pasture",
+    "name": "Fernwood Rotation Pastures",
+    "steward": "Gideon Marsh",
+    "distance": "52 miles south",
+    "harvest": "Dry-aged pasture duck, heritage saddle pork & deep-yolk skillet eggs",
+    "season": "Small weekly whole-bird and saddle allocations"
+  }
+]

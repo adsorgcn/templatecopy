@@ -1,0 +1,193 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import MovementStudy from '../../components/MovementStudy.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import { readMinutes, shortDate } from '../../lib/util';
+import { breadcrumbs, webPageSchema } from '../../lib/schema';
+
+const [rawGuides, rawTeam] = await Promise.all([
+  getCollection('guides', (g) => !g.data.draft),
+  getCollection('team'),
+]);
+
+const guides = rawGuides.sort((a, b) => +b.data.date - +a.data.date);
+const teamById = new Map(rawTeam.map((m) => [m.id, m]));
+const areas = Array.from(new Set(guides.map((g) => g.data.bodyArea)));
+const tones = ['oatmeal', 'birch', 'plum', 'birch', 'oatmeal'] as const;
+---
+
+<Base
+  title="Illustrated Movement & Home-Care Guides"
+  description="Calm, practical home-exercise and self-care guides written by our physiotherapists for laptop necks, stiff shoulders, tight morning backs, runner knees and post-surgical pacing."
+  schema={[
+    webPageSchema('CollectionPage', 'Illustrated Movement & Home-Care Guides', '/guides/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Care Guides', href: '/guides/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Care Guides' }]}
+    eyebrow="Home Movement Library"
+    title="Short, honest routines you can practice beside a kettle or staircase."
+    lead="Every guide is written and illustrated by our clinicians — no twenty-exercise spreadsheets, no gym memberships required, and plain guidance on when home care is enough versus when to book an exam."
+    asideTitle="Subscribe via RSS"
+    asideBody="Follow new seasonal movement notes in any feed reader without giving away your email address."
+    asideTone="birch"
+  >
+    <a slot="aside" href="/guides/rss.xml" class="btn btn-linen w-full text-sm">
+      Open RSS feed (/guides/rss.xml) →
+    </a>
+  </PageHead>
+
+  <!-- Accessible Body-Area Filter Bar -->
+  <section class="shell pt-2" data-guides-filter-root>
+    <search aria-label="Filter care guides by body area" class="rounded-xl bg-birch p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Body area filters">
+          <button
+            type="button"
+            data-area-btn="all"
+            aria-pressed="true"
+            class="min-h-10 rounded-lg bg-plum px-3.5 py-2 text-xs sm:text-sm font-semibold text-linen transition-colors"
+          >
+            All areas ({guides.length})
+          </button>
+          {
+            areas.map((area) => (
+              <button
+                type="button"
+                data-area-btn={area}
+                aria-pressed="false"
+                class="min-h-10 rounded-lg bg-linen px-3.5 py-2 text-xs sm:text-sm font-semibold text-plum hover:bg-oatmeal transition-colors"
+              >
+                {area}
+              </button>
+            ))
+          }
+        </div>
+
+        <p
+          role="status"
+          aria-live="polite"
+          class="text-xs font-semibold text-mulberry tnum"
+          data-guides-count
+        >
+          Showing all {guides.length} guides
+        </p>
+      </div>
+    </search>
+
+    <!-- Guides Tile Mosaic -->
+    <div class="mt-2 grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+      {
+        guides.map((guide, idx) => {
+          const tone = tones[idx % tones.length]!;
+          const dark = tone === 'plum';
+          const author = teamById.get(guide.data.author.id);
+          const mins = readMinutes(guide.body);
+          return (
+            <article
+              data-guide-card
+              data-guide-area={guide.data.bodyArea}
+              class:list={[
+                'rounded-xl p-6 flex flex-col justify-between gap-5',
+                tone === 'oatmeal' && 'bg-oatmeal text-plum',
+                tone === 'birch' && 'bg-birch text-plum',
+                dark && 'bg-plum text-linen surface-plum',
+              ]}
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                  <span
+                    class:list={[
+                      'rounded-md px-2.5 py-1',
+                      dark ? 'bg-mulberry/55 text-blush' : 'bg-linen text-rose',
+                    ]}
+                  >
+                    {guide.data.bodyArea}
+                  </span>
+                  <span class={dark ? 'text-flax' : 'text-mulberry'}>
+                    {guide.data.routineMinutes} · {mins} min read
+                  </span>
+                </div>
+
+                <div class:list={['mt-4 rounded-lg p-3.5', dark ? 'bg-mulberry/30' : 'bg-linen']}>
+                  <MovementStudy study={guide.data.study} tone={dark ? 'dark' : 'light'} />
+                </div>
+
+                <h2 class:list={['mt-4 font-display text-2xl font-medium', dark ? 'text-linen' : 'text-plum']}>
+                  <a href={`/guides/${guide.id}/`} class="hover:underline underline-offset-4">
+                    {guide.data.title}
+                  </a>
+                </h2>
+
+                <p class:list={['mt-2 text-sm leading-relaxed', dark ? 'text-flax' : 'text-mulberry']}>
+                  {guide.data.description}
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 text-xs">
+                <span class={dark ? 'text-flax' : 'text-mulberry'}>
+                  {author ? `By ${author.data.name}` : ''} · {shortDate(guide.data.date)}
+                </span>
+                <a
+                  href={`/guides/${guide.id}/`}
+                  class:list={[
+                    'shrink-0 font-semibold underline underline-offset-4',
+                    dark ? 'text-blush hover:text-linen' : 'text-rose hover:text-plum',
+                  ]}
+                >
+                  Read guide →
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <BookingBand />
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-guides-filter-root]');
+  if (root) {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-area-btn]'));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-guide-card]'));
+    const countEl = root.querySelector<HTMLElement>('[data-guides-count]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const area = btn.dataset.areaBtn || 'all';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.classList.toggle('bg-plum', active);
+          b.classList.toggle('text-linen', active);
+          b.classList.toggle('bg-linen', !active);
+          b.classList.toggle('text-plum', !active);
+          b.classList.toggle('hover:bg-oatmeal', !active);
+        });
+
+        let shown = 0;
+        cards.forEach((card) => {
+          const match = area === 'all' || card.dataset.guideArea === area;
+          card.hidden = !match;
+          if (match) shown++;
+        });
+
+        if (countEl) {
+          countEl.textContent =
+            area === 'all'
+              ? `Showing all ${shown} guides`
+              : `Showing ${shown} ${shown === 1 ? 'guide' : 'guides'} for ${area}`;
+        }
+      });
+    });
+  }
+</script>

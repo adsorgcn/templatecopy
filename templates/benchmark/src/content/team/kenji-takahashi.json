@@ -1,0 +1,7 @@
+{
+  "name": "Kenji Takahashi",
+  "role": "Distributed Consensus Engineer",
+  "specialty": "Multi-Zone Quorum Replication & Fault Injection",
+  "bio": "Maintains our network partition generator and Crash-Recovery RPO verification suite across transactional SQL and key-value stores.",
+  "order": 2
+}

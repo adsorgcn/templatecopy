@@ -1,0 +1,395 @@
+---
+/**
+ * Atelier Flagship Home Page (/).
+ * Combines the playable Redline Loupe hero proof board, measured studio ledger,
+ * sticky-rail capabilities, selected case studies, Live Scope & Timeline Caliper,
+ * First-90-Days engagement rhythm, client sign-offs, native FAQ and closing CTA.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import RedlineLoupe from '../components/RedlineLoupe.astro';
+import ScopeCaliper from '../components/ScopeCaliper.astro';
+import DraftPlate from '../components/DraftPlate.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { organization, website, faqPage } from '../lib/schema';
+
+const [rawWork, rawServices, rawFaq] = await Promise.all([
+  getCollection('work'),
+  getCollection('services'),
+  getCollection('faq'),
+]);
+
+const work = rawWork.sort((a, b) => a.data.order - b.data.order);
+const services = rawServices.sort((a, b) => a.data.order - b.data.order);
+const homeFaq = rawFaq
+  .filter((f) => f.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const heroProof = work[0];
+
+const ledgerStats = [
+  { value: '38+', label: 'Fixed-scope production releases', note: 'Zero open-ended hourly contracts since 2021' },
+  { value: '0.8s', label: 'Median shipped P75 mobile LCP', note: 'Self-hosted variable fonts & static edge HTML' },
+  { value: '19–34d', label: 'Typical audit-to-lift payback', note: 'Verified across checkout & trial cohorts' },
+  { value: '9 / 9', label: 'Senior principals on the tools', note: 'Zurich (CET) & Montreal (EST) · zero juniors' },
+];
+
+const rhythm = [
+  {
+    window: 'Days 01 – 07',
+    code: 'PHASE 01 // REDLINE & SPEC LOCK',
+    title: 'Forensic teardown and signed architectural specification',
+    body: 'Before drawing a single high-fidelity component, two principals instrument your live funnel waterfall, redline every mobile and keyboard defect, and lock a written specification with exact deliverables and acceptance metrics.',
+    deliverable: 'Signed Specification Ledger + 30-Day Redline Map',
+  },
+  {
+    window: 'Days 08 – 28',
+    code: 'PHASE 02 // TOKEN & VERTICAL SLICE',
+    title: 'Compiled W3C tokens and first live staging workflow',
+    body: 'We reject six-week silent "big reveal" presentations. By the third Friday, your team inspects a working vertical slice deployed to an edge preview URL — real typography, real keyboard states, real sub-second payloads.',
+    deliverable: 'Compiled Token Pipeline + Live Preview Environment',
+  },
+  {
+    window: 'Days 29 – 49',
+    code: 'PHASE 03 // PRODUCTION MERGE & BUDGET GATE',
+    title: 'Pull requests committed directly into your repository',
+    body: 'Every route, interactive proof and form passes automated broken-link, WCAG 2.2 AA contrast and 320px viewport gates before merging cleanly into your main branch.',
+    deliverable: 'Production Release + Automated CI Check Suite',
+  },
+  {
+    window: 'Days 50 – 90',
+    code: 'PHASE 04 // COHORT VERIFICATION & WARRANTY',
+    title: 'Post-cutover telemetry readout and 30-day warranty',
+    body: 'We stay on watch after DNS cutover — comparing 30-day and 60-day conversion and Core Web Vitals cohorts against the Day 1 baseline and training your internal engineers on every primitive.',
+    deliverable: 'Verified Delta Report + 30-Day Zero-Cost Warranty',
+  },
+];
+---
+
+<Base
+  description={site.description}
+  schema={[organization(), website(), faqPage(homeFaq.map((f) => f.data))]}
+>
+  <!-- 01 // ARCHITECTURAL HERO & PLAYABLE REDLINE LOUPE -->
+  <section class="bg-vellum pt-8 pb-14 md:pt-12 md:pb-20">
+    <div class="shell">
+      <!-- Top Architectural Metadata Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-graphite pb-4">
+        <p class="spec-label text-redline">
+          SHEET 01 // PRODUCT ENGINEERING, BRAND SYSTEMS &amp; CONVERSION STUDIO
+        </p>
+        <p class="spec-label text-lead">
+          ZURICH (47.39°N) · MONTREAL (45.52°N) · {site.availability.quarter}
+        </p>
+      </div>
+
+      <!-- Editorial Headline & Studio Proposition -->
+      <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-8">
+          <h1 class="headline text-display-l text-graphite">
+            Work measured twice, <span class="text-redline">shipped once.</span>
+          </h1>
+        </div>
+        <div class="min-w-0 lg:col-span-4">
+          <p class="border-l-2 border-graphite pl-4 text-base leading-relaxed text-lead md:text-lg">
+            {site.name} is a nine-person studio that replaces sluggish marketing sites, drifting UI kits and leaky checkouts with sub-second production code — on a locked fee and calendar.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a href="/#caliper" class="btn btn-ink">
+          <span>Scope a project</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="/work/" class="btn btn-vellum">
+          <span>Inspect 4 verified case ledgers</span>
+        </a>
+        <a href="/pricing/" class="btn btn-caliper">
+          <span>$4,800 7-Day Redline Audit</span>
+        </a>
+      </div>
+
+      <!-- Playable Redline Proof Board right inside the Hero -->
+      {
+        heroProof && (
+          <div class="mt-10">
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <p class="spec-label text-graphite">
+                LIVE PROOF BOARD // DRAG THE T-SQUARE BAR TO PEEL SHIPPED CODE BACK TO WEEK-1 REDLINES
+              </p>
+              <span class="spec-label text-lead">INTERACTIVE · KEYBOARD ACCESSIBLE</span>
+            </div>
+            <RedlineLoupe
+              uid="hero"
+              client={heroProof.data.client}
+              slug={heroProof.id}
+              timeline={heroProof.data.timeline}
+              plate={heroProof.data.plate}
+              stats={heroProof.data.stats}
+              redline={heroProof.data.redline}
+              initialSplit={64}
+            />
+          </div>
+        )
+      }
+
+      <!-- Measured Studio Ledger Figures -->
+      <div class="mt-10 grid grid-cols-1 divide-y divide-graphite border-2 border-graphite bg-sheet sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        {
+          ledgerStats.map((item, idx) => (
+            <div class:list={['p-5', idx >= 2 ? 'sm:border-t sm:border-graphite lg:border-t-0' : '', idx % 2 === 1 ? 'sm:border-l sm:border-graphite lg:border-l' : '']}>
+              <p class="metric-num text-3xl text-graphite sm:text-4xl">{item.value}</p>
+              <p class="mt-1.5 font-display text-sm font-semibold text-graphite">{item.label}</p>
+              <p class="mt-1 font-mono text-xs text-lead">{item.note}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 // STICKY-RAIL SERVICES & ARCHITECTURAL LINE DIAGRAMS -->
+  <section class="ledger-band section-y bg-sheet/40" id="services">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
+        <div class="lg:sticky lg:top-24">
+          <p class="spec-label text-redline">SHEET 02 // CAPABILITIES</p>
+          <h2 class="headline mt-3 text-display-m text-graphite">
+            Four disciplines. One senior team from redline to merge.
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-lead">
+            We do not separate strategy, visual systems and frontend engineering into competing departments. Every engagement ships as working code, compiled tokens and verified performance telemetry.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/services/" class="btn btn-vellum text-xs">
+              All service specifications →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-w-0 space-y-6 lg:col-span-8">
+        {
+          services.map((svc) => (
+            <article class="draft-box-heavy bg-vellum p-5 sm:p-7">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3.5">
+                <span class="spec-label text-redline">{svc.data.code} // {svc.data.duration}</span>
+                <span class="caliper-tag">{svc.data.feeBand}</span>
+              </div>
+
+              <div class="mt-5 grid gap-6 md:grid-cols-12 md:items-center">
+                <div class="min-w-0 md:col-span-7">
+                  <h3 class="headline text-display-s text-graphite">
+                    <a href={`/services/${svc.id}/`} class="hover:text-redline">
+                      {svc.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-lead sm:text-base">
+                    {svc.data.summary}
+                  </p>
+                  <ul class="mt-4 space-y-1.5 font-mono text-xs text-graphite">
+                    {svc.data.deliverables.slice(0, 3).map((d) => (
+                      <li class="flex gap-2">
+                        <span class="text-redline font-bold" aria-hidden="true">+</span>
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="mt-5">
+                    <a href={`/services/${svc.id}/`} class="font-mono text-xs font-semibold uppercase tracking-wider text-redline hover:underline">
+                      Inspect week-by-week cadence →
+                    </a>
+                  </div>
+                </div>
+
+                <div class="min-w-0 border border-graphite bg-sheet md:col-span-5">
+                  <DraftPlate plate={svc.data.plate} mode="shipped" />
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 // SELECTED WORK LEDGER -->
+  <section class="ledger-band section-y bg-vellum" id="work">
+    <div class="shell">
+      <div class="flex flex-col gap-4 border-b-2 border-graphite pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="spec-label text-redline">SHEET 03 // VERIFIED OUTCOME LEDGER</p>
+          <h2 class="headline mt-2 text-display-m text-graphite">
+            Selected work, measured in cohorts and milliseconds.
+          </h2>
+        </div>
+        <a href="/work/" class="btn btn-vellum self-start md:self-auto">
+          Filter all {work.length} case studies →
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-8 lg:grid-cols-2">
+        {
+          work.map((item) => (
+            <article class="draft-box-heavy flex flex-col justify-between bg-vellum">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-graphite bg-sheet px-4 py-2.5 sm:px-5">
+                  <span class="spec-label text-graphite">
+                    {item.data.redline.drawingNo} · {item.data.client}
+                  </span>
+                  <span class="spec-label text-redline">{item.data.category}</span>
+                </div>
+
+                <a href={`/work/${item.id}/`} class="block border-b border-graphite bg-sheet/50 transition-opacity hover:opacity-95" aria-label={`Inspect ${item.data.client} case study`}>
+                  <DraftPlate plate={item.data.plate} mode="shipped" />
+                </a>
+
+                <div class="p-5 sm:p-6">
+                  <p class="spec-label text-lead">{item.data.industry} · {item.data.timeline}</p>
+                  <h3 class="headline mt-2 text-xl font-semibold text-graphite sm:text-2xl">
+                    <a href={`/work/${item.id}/`} class="hover:text-redline">
+                      {item.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-lead sm:text-base">
+                    {item.data.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <div class="grid grid-cols-3 divide-x divide-graphite border-t-2 border-graphite bg-sheet/65">
+                  {item.data.stats.map((st) => (
+                    <div class="p-3 sm:p-4 min-w-0">
+                      <p class="metric-num text-lg text-graphite sm:text-2xl truncate">{st.value}</p>
+                      <p class="mt-0.5 font-mono text-[0.68rem] uppercase tracking-wide text-lead truncate">{st.label}</p>
+                    </div>
+                  ))}
+                </div>
+                <div class="flex items-center justify-between border-t border-graphite px-5 py-3">
+                  <span class="font-mono text-xs text-lead">Includes interactive redline diff</span>
+                  <a href={`/work/${item.id}/`} class="font-mono text-xs font-semibold uppercase tracking-wider text-redline hover:underline">
+                    Open sheet →
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 // LIVE SCOPE & TIMELINE CALIPER -->
+  <section class="ledger-band section-y bg-sheet/55" id="caliper">
+    <div class="shell">
+      <div class="mb-8 max-w-3xl">
+        <p class="spec-label text-redline">SHEET 04 // SELF-SERVE SCOPE &amp; FEE CALIPER</p>
+        <h2 class="headline mt-2 text-display-m text-graphite">
+          Price your deliverables and week-by-week schedule right here.
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-lead md:text-lg">
+          Check the modules you need and toggle between a fixed-scope sprint or an embedded principal retainer. Your configuration pre-populates our technical intake sheet with zero sales friction.
+        </p>
+      </div>
+
+      <ScopeCaliper uid="home" />
+    </div>
+  </section>
+
+  <!-- 05 // FIRST-90-DAYS ENGAGEMENT RHYTHM -->
+  <section class="ledger-band section-y bg-vellum">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
+        <div class="lg:sticky lg:top-24">
+          <p class="spec-label text-redline">SHEET 05 // FIRST-90-DAYS RHYTHM</p>
+          <h2 class="headline mt-3 text-display-m text-graphite">
+            How an engagement runs from Day 1 to Day 90.
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-lead">
+            Predictable Fridays beat theatrical agency pitches. Every sprint follows a written four-stage cadence with asynchronous demos and repository pull requests.
+          </p>
+        </div>
+      </div>
+
+      <ol class="min-w-0 space-y-5 lg:col-span-8">
+        {
+          rhythm.map((step) => (
+            <li class="draft-box border-graphite bg-sheet/35 p-5 sm:p-7">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                <span class="spec-label text-redline">{step.code}</span>
+                <span class="caliper-tag">{step.window}</span>
+              </div>
+              <h3 class="headline mt-4 text-xl font-semibold text-graphite sm:text-2xl">{step.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-lead sm:text-base">{step.body}</p>
+              <p class="mt-4 border-t border-rule pt-3 font-mono text-xs text-graphite">
+                <span class="text-lead uppercase">Signed Artifact:</span> <strong>{step.deliverable}</strong>
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 06 // CLIENT QUOTES & FAQ -->
+  <section class="ledger-band section-y bg-sheet/45">
+    <div class="shell">
+      <p class="spec-label text-redline">SHEET 06 // CLIENT SIGN-OFFS</p>
+      <h2 class="headline mt-2 text-display-m text-graphite">
+        What product and engineering leaders say after cutover.
+      </h2>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {
+          work.map((w) => (
+            <figure class="draft-box-heavy flex flex-col justify-between bg-vellum p-6">
+              <blockquote class="font-display text-base leading-relaxed text-graphite sm:text-lg">
+                “{w.data.quote.text}”
+              </blockquote>
+              <figcaption class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3.5">
+                <div>
+                  <p class="font-mono text-xs font-semibold uppercase text-graphite">{w.data.quote.author}</p>
+                  <p class="font-mono text-xs text-lead">{w.data.quote.role}</p>
+                </div>
+                <a href={`/work/${w.id}/`} class="font-mono text-xs font-semibold uppercase text-redline hover:underline">
+                  {w.data.stats[0].value} →
+                </a>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <!-- Native <details> FAQ -->
+      <div class="mt-16 grid gap-10 border-t-2 border-graphite pt-12 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-4">
+          <p class="spec-label text-redline">SHEET 07 // WORKING TERMS FAQ</p>
+          <h2 id="home-faq-heading" class="headline mt-2 text-display-s text-graphite">
+            Straight answers before we talk.
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-lead">
+            Full commercial matrix and refund protections live on our <a href="/pricing/" class="text-link">pricing ledger</a>.
+          </p>
+        </div>
+
+        <div class="ledger-faq min-w-0 lg:col-span-8" aria-labelledby="home-faq-heading">
+          {
+            homeFaq.map((item, idx) => (
+              <details open={idx === 0}>
+                <summary>{item.data.question}</summary>
+                <div class="pb-5 pl-9 pr-2 text-sm leading-relaxed text-lead sm:text-base">
+                  {item.data.answer}
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

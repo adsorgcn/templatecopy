@@ -1,0 +1,44 @@
+[
+  {
+    "id": "n1",
+    "quote": "Every planner I tried turned into a museum of things I failed to do in March. Sundial gives me one honest task at 8 a.m. and leaves a clean stack of Markdown files in my home folder.",
+    "name": "Henrik Lindholm",
+    "role": "Acoustic transducer engineer",
+    "setup": "Desktop Universal + Handset"
+  },
+  {
+    "id": "n2",
+    "quote": "I spend three weeks at a time on hydrological survey boats without cell reception. Dropping an offline .lic keyfile into the folder and having the timer just work is how software used to behave.",
+    "name": "Soraia Mendes",
+    "role": "Estuarine hydrologist",
+    "setup": "Portable Tarball + Direct .pkg"
+  },
+  {
+    "id": "n3",
+    "quote": "The radial dial does not nag, chime like a slot machine, or paint red overdue badges when I take Sunday off. My 28-day ledger shows two rest Sundays and nineteen finished translations.",
+    "name": "Nadja Kovac",
+    "role": "Literary translator",
+    "setup": "Pocket Slate Split-Pane"
+  },
+  {
+    "id": "n4",
+    "quote": "Because each day is literally `YYYY-MM-DD.md` with three lines of YAML frontmatter, my billing script greps `focus_min` at the end of the month in four milliseconds.",
+    "name": "Callum Fraser",
+    "role": "Independent firmware consultant",
+    "setup": "Portable Tarball (x86_64)"
+  },
+  {
+    "id": "n5",
+    "quote": "On an older handset, browser-wrapped timer apps chewed twelve percent of my battery before noon. Sundial ran two forty-five-minute blocks yesterday and barely registered on the power chart.",
+    "name": "Mei-Ling Tsao",
+    "role": "Architectural modelmaker",
+    "setup": "Handset Edition (arm64)"
+  },
+  {
+    "id": "n6",
+    "quote": "Paying sixty-eight dollars once for a tool I open every weekday morning felt refreshing. Even if Sundial vanished tomorrow, ten years of work logs are already plain UTF-8 text on my disk.",
+    "name": "Arthur Pendelton",
+    "role": "Technical book editor",
+    "setup": "Desktop + Pocket Slate"
+  }
+]

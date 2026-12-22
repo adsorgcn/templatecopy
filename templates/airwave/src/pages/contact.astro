@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { webPage, breadcrumbs } from '../lib/schema';
+
+const endpoint = site.formEndpoint.trim();
+const desks = [
+  {
+    label: 'Editorial & Guest Pitches',
+    email: site.emails.studio,
+    note: 'Suggest a craftsperson, acoustic space or workshop bench for a future conversation.',
+  },
+  {
+    label: 'Episode Sponsorships',
+    email: site.emails.sponsors,
+    note: 'Check open Thursdays, request a draft read or reserve a Season Partner block.',
+  },
+  {
+    label: 'Nightband Club Support',
+    email: site.emails.members,
+    note: 'Private RSS feed help, billing receipts or 14-day refund requests.',
+  },
+].filter((d) => d.email);
+---
+
+<Base
+  title="Contact Studio Desk"
+  description={`Pitch a guest, send a Late Shift listener voicemail note, inquire about sponsorships or reach ${site.name} member support.`}
+  schema={[
+    webPage('ContactPage', 'Contact', '/contact/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Contact', href: '/contact/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    eyebrow={`STUDIO MAILROOM · ${site.station.callSign}`}
+    title="Patch into the studio desk"
+    lead="A producer reads every note. We reply to supporter and sponsor inquiries within two business days and review guest pitches every Tuesday morning."
+    narrow
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Studio Inquiry Form -->
+      <form
+        class="console-panel grid gap-6 p-6 sm:p-8 lg:col-span-7"
+        action={endpoint || `mailto:${site.email}`}
+        method="post"
+        enctype={endpoint ? undefined : 'text/plain'}
+      >
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label class="label" for="c-name">Your name</label>
+            <input class="field" id="c-name" name="name" autocomplete="name" required />
+          </div>
+          <div>
+            <label class="label" for="c-email">Email address</label>
+            <input class="field" id="c-email" name="email" type="email" autocomplete="email" required />
+          </div>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label class="label" for="c-topic">Desk / Topic</label>
+            <select class="field field-select" id="c-topic" name="topic" data-contact-topic>
+              <option value="guest">Guest or workshop pitch</option>
+              <option value="voicemail">Late Shift listener question / voicemail note</option>
+              <option value="sponsor">Episode sponsorship booking</option>
+              <option value="membership">Nightband Club membership</option>
+              <option value="other">General studio note</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="c-org">Workshop / Organization (optional)</label>
+            <input class="field" id="c-org" name="organization" autocomplete="organization" />
+          </div>
+        </div>
+
+        <div>
+          <label class="label" for="c-message">Message or audio link</label>
+          <p id="c-message-hint" class="mb-2 text-xs text-cue">
+            For Late Shift voicemails, paste a link to a voice memo or write your bench question below so Tomas can read it on air.
+          </p>
+          <textarea
+            class="field min-h-36 resize-y"
+            id="c-message"
+            name="message"
+            rows="6"
+            aria-describedby="c-message-hint"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-4 border-t border-wire pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-xs text-cue">
+            {
+              endpoint
+                ? 'Sent directly to our studio inbox—never shared with third parties.'
+                : 'Opens your default email client addressed to the studio desk.'
+            }{' '}
+            Read our <a href="/privacy/" class="link">privacy policy</a>.
+          </p>
+          <button type="submit" class="btn btn-coral shrink-0">
+            Transmit to Studio →
+          </button>
+        </div>
+      </form>
+
+      <!-- Direct Desks & Postal Booth -->
+      <div class="lg:col-span-5">
+        <h2 class="readout text-coral">DIRECT STUDIO DESKS</h2>
+        <ul class="mt-4 divide-y divide-wire border-y border-wire">
+          {
+            desks.map((d) => (
+              <li class="py-5">
+                <p class="font-display text-lg font-bold text-tape">{d.label}</p>
+                <p class="mt-1 text-sm text-cue">{d.note}</p>
+                <a href={`mailto:${d.email}`} class="link timecode mt-2.5 inline-block text-sm">
+                  {d.email}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        {
+          site.company.address && (
+            <div class="mt-8 rounded-xl border border-wire bg-deck/65 p-5">
+              <h2 class="readout text-cue">POSTAL &amp; REVIEW PRESSINGS</h2>
+              <address class="mt-2.5 text-sm leading-relaxed not-italic text-tape">
+                {site.company.legalName}<br />
+                {site.company.address}
+              </address>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const topic = params.get('topic');
+  const select = document.querySelector<HTMLSelectElement>('[data-contact-topic]');
+  if (topic && select && Array.from(select.options).some((o) => o.value === topic)) {
+    select.value = topic;
+  }
+  const slot = params.get('slot');
+  const plan = params.get('plan');
+  const cycle = params.get('cycle');
+  const msg = document.querySelector<HTMLTextAreaElement>('#c-message');
+  if (msg && !msg.value) {
+    if (slot) {
+      msg.value = `Hello Nightband team — we would like to check availability for the "${slot}" sponsorship slot.`;
+    } else if (plan) {
+      msg.value = `Hello Nightband team — I would like to join the "${plan}" (${cycle || 'monthly'}) supporter tier.`;
+    }
+  }
+</script>

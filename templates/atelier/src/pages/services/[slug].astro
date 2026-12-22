@@ -1,0 +1,171 @@
+---
+/**
+ * Individual Service Specification Page (/services/[slug]/).
+ * Shows deliverables, week-by-week cadence, typical fee band, full methodology and related case studies.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import DraftPlate from '../../components/DraftPlate.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { breadcrumbs, serviceItem } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, all: entries },
+  }));
+}
+
+const { entry, all } = Astro.props;
+const { Content } = await render(entry);
+const allWork = await getCollection('work');
+const relatedWork = allWork
+  .filter((w) => w.data.services.some((ref) => ref.id === entry.id))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const path = `/services/${entry.id}/`;
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.summary}
+  schema={[
+    serviceItem({
+      name: entry.data.title,
+      description: entry.data.summary,
+      path,
+      feeBand: entry.data.feeBand,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Services', href: '/services/' },
+      { label: entry.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${entry.data.code} // CAPABILITY SPECIFICATION`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Services', href: '/services/' },
+      { label: entry.data.title },
+    ]}
+    title={entry.data.title}
+    lead={entry.data.tagline}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Sticky Left Specification Rail -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Capability commercial summary">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="draft-box-heavy bg-sheet/65 p-5">
+            <p class="spec-label text-redline">{entry.data.code} // COMMERCIAL BAND</p>
+            <p class="metric-num mt-2 text-2xl text-graphite sm:text-3xl">{entry.data.feeBand}</p>
+            <p class="mt-1 font-mono text-xs text-lead">Typical window: {entry.data.duration}</p>
+
+            <div class="mt-5 grid gap-2.5 border-t border-graphite pt-4">
+              <a href={`/contact/?scope=${entry.id}`} class="btn btn-redline w-full text-xs">
+                Scope this capability →
+              </a>
+              <a href="/pricing/#caliper" class="btn btn-vellum w-full text-xs">
+                Combine in Scope Caliper
+              </a>
+            </div>
+          </div>
+
+          <div class="draft-box bg-vellum p-5">
+            <p class="spec-label border-b border-rule pb-2 text-graphite">Other Studio Capabilities</p>
+            <ul class="mt-3 space-y-2 text-sm">
+              {all
+                .filter((s) => s.id !== entry.id)
+                .map((s) => (
+                  <li>
+                    <a href={`/services/${s.id}/`} class="flex items-center justify-between text-lead hover:text-redline">
+                      <span>{s.data.title}</span>
+                      <span class="font-mono text-xs">{s.data.code} →</span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right 8-Column Specification Sheet -->
+      <div class="min-w-0 lg:col-span-8">
+        <div class="draft-box-heavy overflow-hidden bg-sheet">
+          <DraftPlate plate={entry.data.plate} mode="shipped" />
+        </div>
+
+        <!-- Deliverables Ledger -->
+        <div class="mt-10 draft-box bg-sheet/40 p-5 sm:p-7">
+          <p class="spec-label text-redline">01 // CONTRACTED DELIVERABLES</p>
+          <h2 class="headline mt-1.5 text-display-s text-graphite">What ships into your repository</h2>
+          <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-graphite sm:text-base">
+            {entry.data.deliverables.map((d) => (
+              <li class="flex gap-3">
+                <span class="font-mono font-bold text-redline" aria-hidden="true">+</span>
+                <span>{d}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Week-by-Week Cadence -->
+        <div class="mt-8">
+          <p class="spec-label text-redline">02 // EXECUTION SCHEDULE</p>
+          <h2 class="headline mt-1.5 text-display-s text-graphite">Week-by-week rhythm</h2>
+          <ol class="mt-4 divide-y divide-graphite border-2 border-graphite bg-vellum">
+            {entry.data.cadence.map((step) => (
+              <li class="grid gap-2 p-4 sm:grid-cols-12 sm:gap-4 sm:p-5">
+                <div class="sm:col-span-3">
+                  <span class="caliper-tag">{step.week}</span>
+                </div>
+                <div class="sm:col-span-9">
+                  <p class="font-display text-base font-semibold text-graphite">{step.phase}</p>
+                  <p class="mt-1 text-sm text-lead">{step.output}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <!-- Editorial Narrative -->
+        <div class="prose-ledger mt-10">
+          <Content />
+        </div>
+
+        <!-- Related Verified Case Studies -->
+        {relatedWork.length > 0 && (
+          <div class="mt-14 border-t-2 border-graphite pt-10">
+            <p class="spec-label text-redline">03 // VERIFIED PROOF IN PRODUCTION</p>
+            <h2 class="headline mt-1.5 text-display-s text-graphite">Case studies applying {entry.data.title}</h2>
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+              {relatedWork.map((w) => (
+                <a
+                  href={`/work/${w.id}/`}
+                  class="draft-box-heavy block bg-vellum p-5 transition-colors hover:bg-sheet"
+                >
+                  <p class="spec-label text-redline">{w.data.redline.drawingNo} · {w.data.client}</p>
+                  <p class="headline mt-2 text-lg font-semibold text-graphite">{w.data.title}</p>
+                  <div class="mt-4 flex flex-wrap gap-3 border-t border-rule pt-3 font-mono text-xs">
+                    {w.data.stats.slice(0, 2).map((st) => (
+                      <span class="text-graphite">
+                        <strong>{st.value}</strong> {st.label}
+                      </span>
+                    ))}
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

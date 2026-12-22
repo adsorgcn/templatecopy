@@ -1,0 +1,643 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { bookingHref, linkAttrs, money } from '../lib/util';
+
+interface Props {
+  instanceId?: string;
+  defaultRegionId?: string;
+  defaultTierId?: string;
+}
+
+const {
+  instanceId = 'hero',
+  defaultRegionId = 'lower-back',
+  defaultTierId = 'standard-70',
+} = Astro.props;
+
+const [rawRegions, rawTiers, rawTreatments, rawTeam] = await Promise.all([
+  getCollection('triageRegions'),
+  getCollection('coverageTiers'),
+  getCollection('treatments'),
+  getCollection('team'),
+]);
+
+const regions = rawRegions.sort((a, b) => a.data.position - b.data.position);
+const tiers = rawTiers.sort((a, b) => a.data.position - b.data.position);
+const treatmentMap = new Map(rawTreatments.map((t) => [t.id, t]));
+const teamMap = new Map(rawTeam.map((m) => [m.id, m]));
+
+const catalog = regions.map((r) => {
+  const tr = treatmentMap.get(r.data.treatment.id);
+  if (!tr) throw new Error(`Triage region ${r.id} references missing treatment ${r.data.treatment.id}`);
+  const lead = teamMap.get(tr.data.lead.id);
+  if (!lead) throw new Error(`Treatment ${tr.id} references missing practitioner ${tr.data.lead.id}`);
+  return {
+    id: r.id,
+    label: r.data.label,
+    shortTag: r.data.shortTag,
+    promptNote: r.data.promptNote,
+    checklist: r.data.checklist,
+    hotspot: r.data.mapHotspot,
+    treatment: {
+      slug: tr.id,
+      title: tr.data.title,
+      duration: tr.data.duration,
+      fee: tr.data.fee,
+      followUpFee: tr.data.followUpFee,
+      study: tr.data.study,
+      href: `/treatments/${tr.id}/`,
+    },
+    practitioner: {
+      slug: lead.id,
+      name: lead.data.name,
+      credentials: lead.data.credentials,
+      room: lead.data.room,
+      href: `/team/${lead.id}/`,
+    },
+  };
+});
+
+const tierCatalog = tiers.map((c) => ({
+  id: c.id,
+  label: c.data.label,
+  shortLabel: c.data.shortLabel,
+  coverageRate: c.data.coverageRate,
+  note: c.data.note,
+}));
+
+const initialRegion = catalog.find((r) => r.id === defaultRegionId) ?? catalog[0]!;
+const initialTier = tierCatalog.find((t) => t.id === defaultTierId) ?? tierCatalog[0]!;
+
+const initialReimbursed = Math.round(initialRegion.treatment.fee * initialTier.coverageRate);
+const initialOutOfPocket = initialRegion.treatment.fee - initialReimbursed;
+const initialEquation =
+  initialTier.coverageRate > 0
+    ? `${money(initialRegion.treatment.fee)} session − ${money(initialReimbursed)} plan reimbursement = ${money(initialOutOfPocket)} out of pocket`
+    : `${money(initialRegion.treatment.fee)} session · Self-pay itemized receipt = ${money(initialOutOfPocket)} out of pocket`;
+const initialBookUrl = bookingHref(initialRegion.treatment.slug, initialTier.id);
+const externalBooking = Boolean(site.bookingUrl.trim());
+
+const payload = JSON.stringify({
+  regions: catalog,
+  tiers: tierCatalog,
+  currency: site.payments.currency,
+  locale: site.locale,
+  bookingUrl: site.bookingUrl.trim(),
+});
+---
+
+<div
+  class="grid gap-2 lg:grid-cols-12"
+  data-triage-root={instanceId}
+>
+  <script type="application/json" data-triage-data set:html={payload} />
+
+  <!-- Left Selector Tile: Body & Movement Map + Radio Controls (Oatmeal) -->
+  <div class="rounded-xl bg-oatmeal p-5 sm:p-7 lg:col-span-7 flex flex-col justify-between gap-6">
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="eyebrow text-rose">Step 1 · Body &amp; Goal Triage</p>
+        <span class="rounded-md bg-linen px-2.5 py-1 text-xs font-medium text-mulberry">
+          Click map or choose below
+        </span>
+      </div>
+      <h2 class="mt-2 font-display text-2xl sm:text-3xl font-medium text-plum">
+        Where would you like an unhurried hour?
+      </h2>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-12 md:items-center">
+      <!-- Interactive Fine-Line SVG Body & Movement Map -->
+      <div class="rounded-lg bg-linen p-3 md:col-span-5">
+        <svg
+          viewBox="0 0 280 364"
+          role="group"
+          aria-label="Interactive anatomical body and movement map"
+          class="mx-auto w-full max-w-[230px] h-auto select-none"
+        >
+          <!-- Fine-line architectural calibration ticks -->
+          <g fill="none" stroke="#D8CCC0" stroke-width="1" stroke-linecap="round">
+            <line x1="140" y1="16" x2="140" y2="348" stroke-dasharray="2 6" />
+            <line x1="36" y1="112" x2="244" y2="112" stroke-dasharray="2 6" />
+            <line x1="48" y1="196" x2="232" y2="196" stroke-dasharray="2 6" />
+          </g>
+
+          <!-- Delicate stroke-width="1.2" anatomical figure -->
+          <g fill="none" stroke="#614E59" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Head & cranium -->
+            <ellipse cx="140" cy="44" rx="19" ry="23" />
+            <!-- Neck & cervical curve -->
+            <path d="M133 66V84M147 66V84" />
+            <line x1="140" y1="67" x2="140" y2="210" stroke="#2A1C26" stroke-width="1.4" />
+            <!-- Collarbones & shoulders -->
+            <path d="M90 102C108 92 126 90 140 92C154 90 172 92 190 102" />
+            <path d="M90 102C78 108 73 122 73 142L69 208L64 242" />
+            <path d="M190 102C202 108 207 122 207 142L211 208L216 242" />
+            <!-- Thoracic ribcage arcs -->
+            <path d="M108 118C106 146 112 168 140 170C168 168 174 146 172 118" />
+            <path d="M112 132C126 126 154 126 168 132" />
+            <path d="M114 148C128 142 152 142 166 148" />
+            <!-- Waist & pelvic bowl -->
+            <path d="M112 170L106 206C106 224 122 232 140 232C158 232 174 224 174 206L168 170" />
+            <!-- Lower limbs, knees & ankles -->
+            <path d="M118 230L116 298L114 344" />
+            <path d="M162 230L164 298L166 344" />
+            <circle cx="116" cy="298" r="7" />
+            <circle cx="164" cy="298" r="7" />
+            <path d="M104 346H122M158 346H176" />
+          </g>
+
+          <!-- Six interactive, keyboard-focusable anatomical hotspots -->
+          {
+            catalog.map((reg) => {
+              const active = reg.id === initialRegion.id;
+              return (
+                <g
+                  role="button"
+                  tabindex="0"
+                  data-hotspot={reg.id}
+                  aria-label={`Select ${reg.label} on body map`}
+                  aria-pressed={active ? 'true' : 'false'}
+                  class="cursor-pointer focus:outline-none"
+                >
+                  <circle
+                    cx={reg.hotspot.cx}
+                    cy={reg.hotspot.cy}
+                    r={reg.hotspot.r + 3}
+                    fill="#8E3646"
+                    fill-opacity={active ? '0.2' : '0'}
+                    stroke={active ? '#8E3646' : 'transparent'}
+                    stroke-width="1.4"
+                    class="hotspot-ring"
+                    data-hotspot-halo
+                  />
+                  <circle
+                    cx={reg.hotspot.cx}
+                    cy={reg.hotspot.cy}
+                    r="11"
+                    fill={active ? '#8E3646' : '#EFE8DC'}
+                    stroke={active ? '#2A1C26' : '#8E3646'}
+                    stroke-width="1.4"
+                    data-hotspot-core
+                  />
+                  <circle
+                    cx={reg.hotspot.cx}
+                    cy={reg.hotspot.cy}
+                    r="3.2"
+                    fill={active ? '#F8F4EC' : '#8E3646'}
+                    data-hotspot-dot
+                  />
+                </g>
+              );
+            })
+          }
+        </svg>
+        <p class="mt-1 text-center text-xs text-mulberry" data-triage-prompt>
+          {initialRegion.promptNote}
+        </p>
+      </div>
+
+      <!-- Accessible Native Radio Group for Body & Goal Area -->
+      <fieldset class="md:col-span-7 min-w-0">
+        <legend class="visually-hidden">Select your primary body area or movement goal</legend>
+        <div class="grid gap-2">
+          {
+            catalog.map((reg) => {
+              const inputId = `${instanceId}-region-${reg.id}`;
+              const checked = reg.id === initialRegion.id;
+              return (
+                <label
+                  for={inputId}
+                  data-region-card={reg.id}
+                  class:list={[
+                    'flex cursor-pointer items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 transition-colors',
+                    checked ? 'bg-plum text-linen' : 'bg-linen text-plum hover:bg-birch',
+                  ]}
+                >
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <input
+                      type="radio"
+                      id={inputId}
+                      name={`triage-region-${instanceId}`}
+                      value={reg.id}
+                      checked={checked}
+                      class="check-fallback h-4 w-4 shrink-0"
+                      data-region-radio
+                    />
+                    <span class="text-sm font-semibold truncate">{reg.label}</span>
+                  </span>
+                  <span
+                    data-region-tag
+                    class:list={[
+                      'shrink-0 rounded-md px-2 py-0.5 text-xs font-medium',
+                      checked ? 'bg-mulberry/60 text-flax' : 'bg-oatmeal text-mulberry',
+                    ]}
+                  >
+                    {reg.shortTag}
+                  </span>
+                </label>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Step 2: Coverage & Benefit Plan Tier -->
+    <fieldset class="rounded-lg bg-birch p-4">
+      <legend class="eyebrow text-plum px-1">Step 2 · Benefit Coverage Tier</legend>
+      <div class="mt-2.5 grid gap-2 sm:grid-cols-3">
+        {
+          tierCatalog.map((tier) => {
+            const tierInputId = `${instanceId}-tier-${tier.id}`;
+            const checked = tier.id === initialTier.id;
+            return (
+              <label
+                for={tierInputId}
+                data-tier-card={tier.id}
+                class:list={[
+                  'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors',
+                  checked ? 'bg-plum text-linen' : 'bg-linen text-plum hover:bg-oatmeal',
+                ]}
+              >
+                <input
+                  type="radio"
+                  id={tierInputId}
+                  name={`triage-tier-${instanceId}`}
+                  value={tier.id}
+                  checked={checked}
+                  class="check-fallback h-4 w-4 shrink-0"
+                  data-tier-radio
+                />
+                <span>{tier.shortLabel}</span>
+              </label>
+            );
+          })
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <!-- Right Output Tile: Live First-Visit Prescription & Out-of-Pocket Fee (Plum) -->
+  <div class="rounded-xl bg-plum p-5 text-linen surface-plum sm:p-7 lg:col-span-5 flex flex-col justify-between gap-6">
+    <p class="visually-hidden" role="status" aria-live="polite" data-triage-live></p>
+
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="eyebrow text-blush">First-Visit Prescription</p>
+        <span
+          class="rounded-md bg-mulberry/55 px-2.5 py-1 text-xs font-semibold text-linen tnum"
+          data-out-duration
+        >
+          {initialRegion.treatment.duration} min one-on-one
+        </span>
+      </div>
+
+      <h3 class="mt-3 font-display text-2xl sm:text-3xl font-medium text-linen">
+        <a
+          href={initialRegion.treatment.href}
+          class="hover:text-blush underline-offset-4 hover:underline"
+          data-out-treatment-link
+        >
+          {initialRegion.treatment.title}
+        </a>
+      </h3>
+
+      <div class="mt-3 rounded-lg bg-mulberry/35 p-3.5 text-sm">
+        <p class="text-xs uppercase tracking-wider font-semibold text-flax">Lead Specialist</p>
+        <p class="mt-1 font-semibold text-linen">
+          <a
+            href={initialRegion.practitioner.href}
+            class="hover:text-blush underline-offset-4 hover:underline"
+            data-out-practitioner-link
+          >
+            {initialRegion.practitioner.name}
+          </a>
+          <span class="font-normal text-flax" data-out-credentials>
+            {' '}· {initialRegion.practitioner.credentials}
+          </span>
+        </p>
+        <p class="mt-0.5 text-xs text-flax" data-out-room>{initialRegion.practitioner.room}</p>
+      </div>
+
+      <div class="mt-5">
+        <p class="eyebrow text-flax">What we do in your first hour</p>
+        <ol class="mt-3 grid gap-2.5 text-sm text-linen/95" data-out-checklist>
+          {
+            initialRegion.checklist.map((step, idx) => (
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose text-xs font-bold text-linen tnum">
+                  {idx + 1}
+                </span>
+                <span class="leading-snug">{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+
+    <!-- Concentric rounded-lg inner fee calculator card -->
+    <div class="rounded-lg bg-linen p-4 text-plum sm:p-5">
+      <div class="flex items-baseline justify-between gap-3">
+        <p class="eyebrow text-mulberry">Your out-of-pocket fee today</p>
+        <span class="font-display text-3xl sm:text-4xl font-semibold text-plum tnum" data-out-net>
+          {money(initialOutOfPocket)}
+        </span>
+      </div>
+
+      <p class="mt-2 rounded-md bg-oatmeal px-3 py-2 text-xs sm:text-sm font-semibold text-plum tnum" data-out-equation>
+        {initialEquation}
+      </p>
+
+      <p class="mt-2 text-xs text-mulberry leading-relaxed" data-out-tier-note>
+        {initialTier.note}
+      </p>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <a
+          href={initialBookUrl}
+          {...(externalBooking ? linkAttrs(initialBookUrl) : {})}
+          class="btn btn-rose w-full sm:flex-1 text-sm"
+          data-out-book-btn
+        >
+          <span data-out-book-label>Book this session</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          href={initialRegion.treatment.href}
+          class="btn btn-birch text-sm"
+          data-out-detail-btn
+        >
+          Session details
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface TriageRegionItem {
+    id: string;
+    label: string;
+    shortTag: string;
+    promptNote: string;
+    checklist: string[];
+    treatment: {
+      slug: string;
+      title: string;
+      duration: number;
+      fee: number;
+      followUpFee: number;
+      href: string;
+    };
+    practitioner: {
+      slug: string;
+      name: string;
+      credentials: string;
+      room: string;
+      href: string;
+    };
+  }
+
+  interface CoverageTierItem {
+    id: string;
+    label: string;
+    shortLabel: string;
+    coverageRate: number;
+    note: string;
+  }
+
+  interface TriagePayload {
+    regions: TriageRegionItem[];
+    tiers: CoverageTierItem[];
+    currency: string;
+    locale: string;
+    bookingUrl: string;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-triage-root]').forEach((root) => {
+    const dataEl = root.querySelector<HTMLScriptElement>('[data-triage-data]');
+    if (!dataEl?.textContent) return;
+    const data = JSON.parse(dataEl.textContent) as TriagePayload;
+
+    const fmt = (n: number) =>
+      new Intl.NumberFormat(data.locale, {
+        style: 'currency',
+        currency: data.currency,
+        maximumFractionDigits: n % 1 === 0 ? 0 : 2,
+      }).format(n);
+
+    const regionRadios = Array.from(root.querySelectorAll<HTMLInputElement>('[data-region-radio]'));
+    const tierRadios = Array.from(root.querySelectorAll<HTMLInputElement>('[data-tier-radio]'));
+    const hotspots = Array.from(root.querySelectorAll<SVGGElement>('[data-hotspot]'));
+
+    const promptEl = root.querySelector<HTMLElement>('[data-triage-prompt]');
+    const durationEl = root.querySelector<HTMLElement>('[data-out-duration]');
+    const treatmentLink = root.querySelector<HTMLAnchorElement>('[data-out-treatment-link]');
+    const practitionerLink = root.querySelector<HTMLAnchorElement>('[data-out-practitioner-link]');
+    const credentialsEl = root.querySelector<HTMLElement>('[data-out-credentials]');
+    const roomEl = root.querySelector<HTMLElement>('[data-out-room]');
+    const checklistEl = root.querySelector<HTMLOListElement>('[data-out-checklist]');
+    const netEl = root.querySelector<HTMLElement>('[data-out-net]');
+    const eqEl = root.querySelector<HTMLElement>('[data-out-equation]');
+    const tierNoteEl = root.querySelector<HTMLElement>('[data-out-tier-note]');
+    const bookBtn = root.querySelector<HTMLAnchorElement>('[data-out-book-btn]');
+    const detailBtn = root.querySelector<HTMLAnchorElement>('[data-out-detail-btn]');
+    const liveEl = root.querySelector<HTMLElement>('[data-triage-live]');
+
+    let currentRegionId = regionRadios.find((r) => r.checked)?.value ?? data.regions[0]?.id ?? '';
+    let currentTierId = tierRadios.find((r) => r.checked)?.value ?? data.tiers[0]?.id ?? '';
+
+    const buildBookHref = (treatmentSlug: string, tierId: string) => {
+      const qs = new URLSearchParams({ treatment: treatmentSlug, tier: tierId }).toString();
+      if (data.bookingUrl) {
+        const sep = data.bookingUrl.includes('?') ? '&' : '?';
+        return `${data.bookingUrl}${sep}${qs}`;
+      }
+      return `/book/?${qs}#request-visit`;
+    };
+
+    const renderState = (announce: boolean) => {
+      const reg = data.regions.find((r) => r.id === currentRegionId) ?? data.regions[0];
+      const tier = data.tiers.find((t) => t.id === currentTierId) ?? data.tiers[0];
+      if (!reg || !tier) return;
+
+      // Sync region radio cards
+      regionRadios.forEach((input) => {
+        const active = input.value === reg.id;
+        input.checked = active;
+        const card = root.querySelector<HTMLElement>(`[data-region-card="${input.value}"]`);
+        const tag = card?.querySelector<HTMLElement>('[data-region-tag]');
+        if (card) {
+          card.classList.toggle('bg-plum', active);
+          card.classList.toggle('text-linen', active);
+          card.classList.toggle('bg-linen', !active);
+          card.classList.toggle('text-plum', !active);
+          card.classList.toggle('hover:bg-birch', !active);
+        }
+        if (tag) {
+          tag.classList.toggle('bg-mulberry/60', active);
+          tag.classList.toggle('text-flax', active);
+          tag.classList.toggle('bg-oatmeal', !active);
+          tag.classList.toggle('text-mulberry', !active);
+        }
+      });
+
+      // Sync SVG body map hotspots
+      hotspots.forEach((g) => {
+        const active = g.dataset.hotspot === reg.id;
+        g.setAttribute('aria-pressed', active ? 'true' : 'false');
+        const halo = g.querySelector<SVGCircleElement>('[data-hotspot-halo]');
+        const core = g.querySelector<SVGCircleElement>('[data-hotspot-core]');
+        const dot = g.querySelector<SVGCircleElement>('[data-hotspot-dot]');
+        if (halo) {
+          halo.setAttribute('fill-opacity', active ? '0.2' : '0');
+          halo.setAttribute('stroke', active ? '#8E3646' : 'transparent');
+        }
+        if (core) {
+          core.setAttribute('fill', active ? '#8E3646' : '#EFE8DC');
+          core.setAttribute('stroke', active ? '#2A1C26' : '#8E3646');
+        }
+        if (dot) {
+          dot.setAttribute('fill', active ? '#F8F4EC' : '#8E3646');
+        }
+      });
+
+      // Sync tier radio cards
+      tierRadios.forEach((input) => {
+        const active = input.value === tier.id;
+        input.checked = active;
+        const card = root.querySelector<HTMLElement>(`[data-tier-card="${input.value}"]`);
+        if (card) {
+          card.classList.toggle('bg-plum', active);
+          card.classList.toggle('text-linen', active);
+          card.classList.toggle('bg-linen', !active);
+          card.classList.toggle('text-plum', !active);
+          card.classList.toggle('hover:bg-oatmeal', !active);
+        }
+      });
+
+      // Update prescription content
+      if (promptEl) promptEl.textContent = reg.promptNote;
+      if (durationEl) durationEl.textContent = `${reg.treatment.duration} min one-on-one`;
+      if (treatmentLink) {
+        treatmentLink.textContent = reg.treatment.title;
+        treatmentLink.href = reg.treatment.href;
+      }
+      if (practitionerLink) {
+        practitionerLink.textContent = reg.practitioner.name;
+        practitionerLink.href = reg.practitioner.href;
+      }
+      if (credentialsEl) credentialsEl.textContent = ` · ${reg.practitioner.credentials}`;
+      if (roomEl) roomEl.textContent = reg.practitioner.room;
+
+      if (checklistEl) {
+        checklistEl.replaceChildren(
+          ...reg.checklist.map((item, idx) => {
+            const li = document.createElement('li');
+            li.className = 'flex items-start gap-2.5';
+            const badge = document.createElement('span');
+            badge.className =
+              'mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose text-xs font-bold text-linen tnum';
+            badge.textContent = String(idx + 1);
+            const txt = document.createElement('span');
+            txt.className = 'leading-snug';
+            txt.textContent = item;
+            li.append(badge, txt);
+            return li;
+          }),
+        );
+      }
+
+      const reimbursed = Math.round(reg.treatment.fee * tier.coverageRate);
+      const net = reg.treatment.fee - reimbursed;
+      const equation =
+        tier.coverageRate > 0
+          ? `${fmt(reg.treatment.fee)} session − ${fmt(reimbursed)} plan reimbursement = ${fmt(net)} out of pocket`
+          : `${fmt(reg.treatment.fee)} session · Self-pay itemized receipt = ${fmt(net)} out of pocket`;
+
+      if (netEl) netEl.textContent = fmt(net);
+      if (eqEl) eqEl.textContent = equation;
+      if (tierNoteEl) tierNoteEl.textContent = tier.note;
+      if (bookBtn) bookBtn.href = buildBookHref(reg.treatment.slug, tier.id);
+      if (detailBtn) detailBtn.href = reg.treatment.href;
+
+      // Sync booking form on /book/ if present on the same page
+      const bookingFormSelect = document.querySelector<HTMLSelectElement>('select[data-booking-treatment]');
+      if (bookingFormSelect && announce) {
+        bookingFormSelect.value = reg.treatment.slug;
+      }
+      const bookingTierSelect = document.querySelector<HTMLSelectElement>('select[data-booking-tier]');
+      if (bookingTierSelect && announce) {
+        bookingTierSelect.value = tier.id;
+      }
+
+      if (announce && liveEl) {
+        liveEl.textContent = `Recommended: ${reg.treatment.title} (${reg.treatment.duration} minutes) with ${reg.practitioner.name}. ${equation}.`;
+      }
+    };
+
+    // Hydrate from URL query params (?treatment=...&tier=...) when landing on /book/
+    const params = new URLSearchParams(window.location.search);
+    const urlTreatment = params.get('treatment');
+    const urlTier = params.get('tier');
+    let hydrated = false;
+    if (urlTreatment) {
+      const match = data.regions.find((r) => r.treatment.slug === urlTreatment || r.id === urlTreatment);
+      if (match) {
+        currentRegionId = match.id;
+        hydrated = true;
+      }
+    }
+    if (urlTier && data.tiers.some((t) => t.id === urlTier)) {
+      currentTierId = urlTier;
+      hydrated = true;
+    }
+    if (hydrated) renderState(false);
+
+    regionRadios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (radio.checked) {
+          currentRegionId = radio.value;
+          renderState(true);
+        }
+      });
+    });
+
+    tierRadios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (radio.checked) {
+          currentTierId = radio.value;
+          renderState(true);
+        }
+      });
+    });
+
+    hotspots.forEach((g) => {
+      const selectHotspot = () => {
+        const id = g.dataset.hotspot;
+        if (id) {
+          currentRegionId = id;
+          renderState(true);
+        }
+      };
+      g.addEventListener('click', selectHotspot);
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          selectHotspot();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+        }
+      });
+      g.addEventListener('keyup', (e) => {
+        if (e.key === ' ') {
+          e.preventDefault();
+          selectHotspot();
+        }
+      });
+    });
+  });
+</script>

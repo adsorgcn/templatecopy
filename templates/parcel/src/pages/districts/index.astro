@@ -1,0 +1,144 @@
+---
+/**
+ * /districts/ — Neighbourhood Dossiers & Comparative Price-per-m² Ledger
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageMasthead from '../../components/PageMasthead.astro';
+import DistrictMap from '../../components/DistrictMap.astro';
+import { breadcrumbs, webPage } from '../../lib/schema';
+import { formatMoney } from '../../lib/util';
+
+const [rawDistricts, allListings] = await Promise.all([
+  getCollection('districts'),
+  getCollection('listings'),
+]);
+
+const districts = rawDistricts.sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Neighbourhood Guides & $/m² Benchmarks"
+  description="Architectural neighbourhood dossiers for Canal Quarter, Linden Hill, Foundry Wharf and Old Observatory with median $/m², building eras and transit minutes."
+  schema={[
+    webPage('CollectionPage', 'Neighbourhood Guides & $/m² Benchmarks', '/districts/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Districts' }]),
+  ]}
+>
+  <PageMasthead
+    sheetCode="SHEET 03 / FOUR ARCHITECTURAL DISTRICTS"
+    title="Neighbourhood dossiers & price-per-m² ledger"
+    lead="Compare building fabric eras, typical clear ceiling heights, rapid-transit travel times and quarterly $/m² benchmarks before selecting a street."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Districts' }]}
+  />
+
+  <section class="section-y border-b border-carbon">
+    <div class="shell">
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="district-compare-caption"
+        class="ledger-table-wrap"
+      >
+        <table class="ledger-table is-stackable">
+          <caption id="district-compare-caption" class="sr-only">
+            Comparative architectural district metrics and median sale and rental rates per square metre
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">District</th>
+              <th scope="col">Architecture Era</th>
+              <th scope="col">Median Sale $/m²</th>
+              <th scope="col">Median Rent / m²</th>
+              <th scope="col">Ceiling Range</th>
+              <th scope="col">Central Transit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              districts.map((d) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`/districts/${d.id}/`} class="arch-link font-semibold">
+                      {d.data.code} · {d.data.name}
+                    </a>
+                  </th>
+                  <td data-col="Era">{d.data.era}</td>
+                  <td data-col="Sale $/m²" class="tabular font-semibold">
+                    {formatMoney(d.data.medianSqmSale)} / m²{' '}
+                    <span class="font-mono text-xs text-verdigris">({d.data.yoyChange})</span>
+                  </td>
+                  <td data-col="Rent / m²" class="tabular font-semibold text-blueprint">
+                    ${d.data.medianSqmRent} / m² · mo
+                  </td>
+                  <td data-col="Ceiling" class="tabular">{d.data.ceilingTypical}</td>
+                  <td data-col="Transit" class="tabular">{d.data.transitMinutes} min · {d.data.transitStation}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-12 grid gap-8 md:grid-cols-2">
+        {
+          districts.map((d) => {
+            const lots = allListings.filter((l) => l.data.district.id === d.id);
+            const activeCount = lots.filter((l) => l.data.tenure !== 'sold').length;
+            return (
+              <article class="flex flex-col border-2 border-carbon bg-vellum">
+                <div class="flex items-center justify-between border-b border-rule bg-plaster px-5 py-3">
+                  <span class="stamp font-semibold text-carbon">{d.data.code} · {d.data.name}</span>
+                  <span class="spec-chip spec-chip-blueprint">{activeCount} Active Lots</span>
+                </div>
+                <a href={`/districts/${d.id}/`} class="block border-b border-rule" tabindex="-1" aria-hidden="true">
+                  <DistrictMap variant={d.data.mapVariant} code={d.data.code} name={d.data.name} />
+                </a>
+                <div class="flex flex-1 flex-col p-6">
+                  <h2 class="heading-arch text-xl text-carbon">
+                    <a href={`/districts/${d.id}/`} class="hover:text-blueprint">
+                      {d.data.name}
+                    </a>
+                  </h2>
+                  <p class="mt-2 text-sm text-mortar">{d.data.summary}</p>
+
+                  <dl class="mt-5 grid grid-cols-2 gap-px border border-rule bg-rule text-xs">
+                    <div class="bg-limestone p-3">
+                      <dt class="stamp text-mortar">Sale Median</dt>
+                      <dd class="tabular mt-0.5 text-sm font-semibold text-carbon">
+                        {formatMoney(d.data.medianSqmSale)} / m²
+                      </dd>
+                    </div>
+                    <div class="bg-limestone p-3">
+                      <dt class="stamp text-mortar">Studio / Flat Let</dt>
+                      <dd class="tabular mt-0.5 text-sm font-semibold text-blueprint">
+                        ${d.data.medianSqmRent} / m² · mo
+                      </dd>
+                    </div>
+                    <div class="bg-limestone p-3">
+                      <dt class="stamp text-mortar">Green Horizon</dt>
+                      <dd class="mt-0.5 font-medium text-carbon">{d.data.greenSpace}</dd>
+                    </div>
+                    <div class="bg-limestone p-3">
+                      <dt class="stamp text-mortar">Ceiling Typical</dt>
+                      <dd class="tabular mt-0.5 font-medium text-carbon">{d.data.ceilingTypical}</dd>
+                    </div>
+                  </dl>
+
+                  <div class="mt-6 flex flex-wrap gap-2.5 pt-2">
+                    <a href={`/districts/${d.id}/`} class="btn btn-primary">
+                      Read District Guide →
+                    </a>
+                    <a href={`/listings/?district=${d.id}`} class="btn btn-outline">
+                      Filter {d.data.name} Lots
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</Base>

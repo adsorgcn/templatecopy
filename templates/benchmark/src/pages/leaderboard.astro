@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LeaderboardWorkbench from '../components/LeaderboardWorkbench.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { site } from '../site.config';
+import { breadcrumbs, datasetSchema, webPage } from '../lib/schema';
+
+const contenders = await getCollection('contenders');
+
+const schema = [
+  webPage('CollectionPage', 'Filterable Benchmark Leaderboard & CSV Matrix', '/leaderboard/'),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'Leaderboard', href: '/leaderboard/' },
+  ]),
+  datasetSchema({
+    name: `${site.name} Full 10-Contender Benchmark Matrix (${site.harness.cycle})`,
+    description:
+      'Filterable, URL-shareable 10-platform benchmark leaderboard with live 4-weight scoring, SVG Pareto frontier, and browser CSV/JSON export.',
+    path: '/leaderboard/',
+    contenderCount: contenders.length,
+  }),
+];
+---
+
+<Base
+  title="Full Benchmark Leaderboard & CSV Export"
+  description="Filter all 10 benchmarked databases and inference engines by category or license, customize 4 priority weights with shareable URLs, and export CSV or JSON telemetry."
+  schema={schema}
+>
+  <section class="py-10 sm:py-12">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="telemetry mb-3 text-xs text-slate">
+        <a href="/" class="hover:text-probe hover:underline">Home</a>
+        <span class="mx-1.5">/</span>
+        <span class="text-carbon">Leaderboard</span>
+      </nav>
+
+      <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-frontier">{site.harness.cycle}</span>
+            <span class="badge badge-neutral">URL-Synced Matrix (?w=&amp;cat=&amp;license=)</span>
+          </div>
+          <h1 class="mt-2.5 text-display-m font-extrabold text-carbon">
+            Full Contender Matrix &amp; Pareto Workbench
+          </h1>
+          <p class="mt-2 text-sm leading-relaxed text-slate sm:text-base">
+            Filter by architecture category or license model, tune priority weights to match your production SLA, copy a shareable view URL for your team, or export the active ranking table directly to CSV or JSON.
+          </p>
+        </div>
+        <a href="/compare/" class="btn btn-outline text-xs">
+          14-Dimension Side-by-Side Diff →
+        </a>
+      </div>
+
+      <LeaderboardWorkbench contenders={contenders} mode="full" />
+
+      <AdSlot name="leaderboard" />
+    </div>
+  </section>
+</Base>

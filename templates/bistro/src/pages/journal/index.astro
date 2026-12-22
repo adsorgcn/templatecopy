@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Woodcut from '../../components/Woodcut.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const posts = (await getCollection('journal', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const teamEntries = await getCollection('team');
+const teamMap = new Map(teamEntries.map((t) => [t.id, t.data]));
+---
+
+<Base
+  title="Kitchen & Cellar Journal"
+  description={`Dispatches from the stone mill, refractory wood oven, stoneware fermentary and hillside cellar at ${site.name}.`}
+  schema={[
+    webPage('CollectionPage', `${site.name} Kitchen & Cellar Journal`, '/journal/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Journal' }]}
+    eyebrow="Notes on Grain, Cordwood, Ferments & Growers"
+    title="Kitchen & Cellar Notebook"
+    lead="Long-form notes written between morning dough folds and five o’clock service on how we mill flour, tend oak embers and build zero-proof pairings."
+    woodcut="fig-branch"
+  >
+    <p class="mt-5 text-xs text-umber">
+      Subscribe in any reader via our{' '}
+      <a href="/journal/rss.xml" class="link font-semibold">
+        RSS feed (/journal/rss.xml)
+      </a>
+      .
+    </p>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell grid gap-7 md:grid-cols-2">
+      {
+        posts.map((post) => {
+          const author = teamMap.get(post.data.author.id);
+          return (
+            <article class="menu-sheet menu-sheet-corners flex flex-col justify-between p-6 sm:p-8">
+              <div>
+                <div class="flex items-center justify-between gap-4 border-b border-rule pb-4">
+                  <div>
+                    <p class="readout text-claret">{post.data.category}</p>
+                    <p class="mt-1 font-mono text-xs text-umber">
+                      <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time> · {readMinutes(post.body)} min read
+                    </p>
+                  </div>
+                  <Woodcut name={post.data.woodcut} size={62} />
+                </div>
+
+                <h2 class="headline mt-5 text-2xl leading-snug text-iron sm:text-3xl">
+                  <a href={`/journal/${post.id}/`} class="hover:text-claret">
+                    {post.data.title}
+                  </a>
+                </h2>
+                <p class="mt-3 text-base leading-relaxed text-umber">{post.data.description}</p>
+              </div>
+
+              <div class="mt-7 flex items-center justify-between border-t border-rule pt-4 text-sm">
+                <span class="text-umber">
+                  By <strong class="font-semibold text-iron">{author ? author.name : site.name}</strong>
+                  {author && <span class="text-xs"> · {author.role}</span>}
+                </span>
+                <a href={`/journal/${post.id}/`} class="link shrink-0 font-semibold">
+                  Read note →
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</Base>

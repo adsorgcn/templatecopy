@@ -1,0 +1,17 @@
+{
+  "name": "Chef's Wood-Oven Counter Tasting",
+  "subtitle": "Six hearth-side courses plated straight from the Peel & Ember station",
+  "price": 110,
+  "unit": "per guest",
+  "when": "Wed–Sat at 19:00 · 6 counter seats",
+  "includes": [
+    "Front-row seat facing the refractory brick oven and raw bar",
+    "Six seasonal tasting plates including off-sheet market catches",
+    "Optional three-glass cellar wine or zero-proof ferment flight (+$42 at table)",
+    "Signed letterpress evening menu sheet to take home"
+  ],
+  "paymentKey": "chefsCounter",
+  "woodcut": "artichoke",
+  "featured": false,
+  "order": 2
+}

@@ -1,0 +1,124 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes, initials } from '../../lib/util';
+import { breadcrumbs, article } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+    (a, b) => +b.data.date - +a.data.date,
+  );
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      more: posts.filter((_, idx) => idx !== i).slice(0, 2),
+    },
+  }));
+}
+
+const { post, more } = Astro.props;
+const { Content } = await render(post);
+const author = await getEntry(post.data.author);
+const minutes = readMinutes(post.body);
+const path = `/blog/${post.id}/`;
+
+const schemas = [
+  article({
+    type: 'BlogPosting',
+    title: post.data.title,
+    description: post.data.description,
+    path,
+    date: post.data.date,
+    updated: post.data.updated,
+    author: author?.data.name,
+  }),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: 'Blog', href: '/blog/' },
+    { label: post.data.title, href: path },
+  ]),
+];
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated}
+  schema={schemas}
+>
+  <article class="section-y">
+    <div class="shell max-w-3xl">
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <a href="/blog/" class="stamp text-signal-ink hover:underline">← All essays</a>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-graphite">
+        <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{minutes} min read</span>
+        {post.data.tags.map((tag) => (
+          <span class="stamp rounded-md border border-stone bg-pebble px-2 py-0.5 text-[0.65rem] text-obsidian">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <h1 class="headline mt-3.5 text-display-m">{post.data.title}</h1>
+      <p class="mt-4 text-base leading-relaxed text-graphite sm:text-lg">{post.data.description}</p>
+
+      {
+        author && (
+          <div class="mt-6 flex items-center gap-3 border-y border-stone py-4">
+            <span
+              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-obsidian font-mono text-xs font-semibold text-led"
+              aria-hidden="true"
+            >
+              {initials(author.data.name)}
+            </span>
+            <div>
+              <p class="text-sm font-semibold text-obsidian">{author.data.name}</p>
+              <p class="text-xs text-graphite">{author.data.role}</p>
+            </div>
+          </div>
+        )
+      }
+
+      <div class="prose-daylight mt-8">
+        <Content />
+      </div>
+
+      <AdSlot name="article" />
+
+      <div class="tray-card mt-12 flex flex-wrap items-center justify-between gap-4 p-6">
+        <div>
+          <p class="stamp text-signal-ink">TRY {site.name} V{site.release.version}</p>
+          <p class="mt-1 text-sm text-obsidian">
+            Local plain-text focus &amp; radial timer — free on one device forever.
+          </p>
+        </div>
+        <a href="/download/" class="btn btn-signal text-sm">Download signed build</a>
+      </div>
+
+      {
+        more.length > 0 && (
+          <aside class="mt-14 border-t border-stone pt-8" aria-label="Further reading">
+            <h2 class="stamp text-graphite">Further reading</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              {more.map((m) => (
+                <a href={`/blog/${m.id}/`} class="paper-card p-5 transition-colors hover:bg-pebble/50">
+                  <span class="font-mono text-xs text-graphite">{shortDate(m.data.date)}</span>
+                  <span class="headline mt-1.5 block text-lg text-obsidian">{m.data.title}</span>
+                </a>
+              ))}
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+</Base>

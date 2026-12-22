@@ -1,0 +1,119 @@
+---
+/**
+ * StreetMap.astro — Illustrated engraved letterpress SVG street map for /contact/.
+ * Zero third-party map embeds or external tiles.
+ */
+import { site } from '../site.config';
+---
+
+<figure class="menu-sheet menu-sheet-corners p-4 sm:p-6">
+  <svg
+    viewBox="0 0 680 380"
+    role="img"
+    aria-label={`Illustrated neighborhood street map showing ${site.name} at ${site.company.address}, Old Kiln Tram Stop two minutes south, covered bicycle racks and step-free courtyard entrance`}
+    class="w-full rounded-xs border border-rule bg-cream"
+  >
+    {/* Background blocks */}
+    <rect width="680" height="380" fill="#FAF5EB" />
+
+    {/* Harbour Basin Water with fine engraved wave lines on left */}
+    <path d="M0 0 H118 L96 380 H0 Z" fill="#EFE6D5" stroke="#7A6B60" stroke-width="1.5" />
+    {Array.from({ length: 11 }, (_, i) => (
+      <path
+        d={`M14 ${34 + i * 31} Q34 ${28 + i * 31} 54 ${34 + i * 31} T88 ${34 + i * 31}`}
+        fill="none"
+        stroke="#5B4E46"
+        stroke-opacity="0.45"
+        stroke-width="1.1"
+      />
+    ))}
+    <text
+      x="52"
+      y="195"
+      text-anchor="middle"
+      fill="#5B4E46"
+      font-family="monospace"
+      font-size="11"
+      letter-spacing="2"
+      transform="rotate(-90 52 195)"
+    >
+      HARBOUR BASIN QUAY
+    </text>
+
+    {/* City Blocks */}
+    <rect x="150" y="26" width="210" height="122" rx="4" fill="#EFE6D5" stroke="#CBBBA0" stroke-width="1.2" />
+    <rect x="404" y="26" width="246" height="122" rx="4" fill="#EFE6D5" stroke="#CBBBA0" stroke-width="1.2" />
+    <rect x="150" y="196" width="210" height="136" rx="4" fill="#EFE6D5" stroke="#CBBBA0" stroke-width="1.2" />
+    <rect x="404" y="196" width="246" height="136" rx="4" fill="#F5E9EA" stroke="#7D1C2A" stroke-width="1.8" />
+
+    {/* Street Names */}
+    <text x="410" y="177" text-anchor="middle" fill="#1B1614" font-family="monospace" font-size="11" font-weight="600" letter-spacing="1.8">
+      KILNSTONE ALLEY (PEDESTRIAN &amp; CYCLES)
+    </text>
+    <text
+      x="383"
+      y="190"
+      text-anchor="middle"
+      fill="#5B4E46"
+      font-family="monospace"
+      font-size="10.5"
+      letter-spacing="1.5"
+      transform="rotate(-90 383 190)"
+    >
+      MERCER ROW
+    </text>
+
+    {/* Tram Line along bottom */}
+    <line x1="112" y1="356" x2="664" y2="356" stroke="#35542E" stroke-width="2.2" stroke-dasharray="7 5" />
+    <circle cx="382" cy="356" r="7" fill="#35542E" />
+    <circle cx="382" cy="356" r="3" fill="#FAF5EB" />
+    <text x="398" y="348" fill="#35542E" font-family="monospace" font-size="10.5" font-weight="700">
+      OLD KILN TRAM STOP (LINES 2 &amp; 5 · 2 MIN WALK)
+    </text>
+
+    {/* Covered Cycle Racks */}
+    <circle cx="285" cy="242" r="14" fill="#FAF5EB" stroke="#35542E" stroke-width="1.4" />
+    <text x="285" y="246" text-anchor="middle" fill="#35542E" font-family="monospace" font-size="10" font-weight="700">P</text>
+    <text x="255" y="276" text-anchor="middle" fill="#5B4E46" font-family="Georgia, serif" font-size="12">
+      Covered Cycle Racks &amp;
+    </text>
+    <text x="255" y="292" text-anchor="middle" fill="#5B4E46" font-family="Georgia, serif" font-size="12">
+      30-min Bakery Loading Bay
+    </text>
+
+    {/* Old Grain Exchange landmark */}
+    <text x="255" y="88" text-anchor="middle" fill="#5B4E46" font-family="Georgia, serif" font-style="italic" font-size="13">
+      Old Grain Exchange
+    </text>
+    <text x="527" y="88" text-anchor="middle" fill="#5B4E46" font-family="Georgia, serif" font-style="italic" font-size="13">
+      Stoneware Courtyard
+    </text>
+
+    {/* Ember & Salt Pin */}
+    <g transform="translate(527, 250)">
+      <circle cx="0" cy="0" r="24" fill="#7D1C2A" />
+      <circle cx="0" cy="0" r="19" fill="none" stroke="#FAF5EB" stroke-opacity="0.6" stroke-width="1" />
+      <path
+        d="M0 -11 C2 -5 8 -1.5 8 4.5 C8 9 4.5 12.5 0 12.5 C-4.5 12.5 -8 9 -8 4.5 C-8 0.5 -5.5 -2.5 -3.5 -5 C-3.8 -2.5 -2.5 -0.5 -1 0.2 C-2 -3.8 -1.2 -7.8 0 -11 Z"
+        fill="#FAF5EB"
+      />
+    </g>
+    <text x="527" y="296" text-anchor="middle" fill="#1B1614" font-family="Georgia, serif" font-size="15" font-weight="700">
+      {site.name} · № 218
+    </text>
+    <text x="527" y="314" text-anchor="middle" fill="#7D1C2A" font-family="monospace" font-size="10">
+      MAIN DOOR &amp; MORNING BAKERY WINDOW
+    </text>
+
+    {/* North Compass Rose */}
+    <g transform="translate(632, 56)">
+      <circle cx="0" cy="0" r="16" fill="#FAF5EB" stroke="#1B1614" stroke-width="1.2" />
+      <polygon points="0,-11 4,3 0,0 -4,3" fill="#7D1C2A" />
+      <text x="0" y="13" text-anchor="middle" fill="#1B1614" font-family="monospace" font-size="8.5" font-weight="700">N</text>
+    </g>
+  </svg>
+  <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-umber">
+    <span><strong class="text-iron">{site.company.address}</strong> · Level stone threshold (92cm wide) &amp; accessible ground-floor washroom.</span>
+    <span class="font-mono text-herb">Step-free dining room &amp; Cellar lift</span>
+  </figcaption>
+</figure>

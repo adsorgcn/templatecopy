@@ -1,0 +1,375 @@
+---
+/**
+ * Signature Interaction 1: Hero & Case-Study Redline Loupe.
+ *
+ * Stacks the "Before: Wireframe & Bottleneck" schematic and the "Shipped: Measured Outcome"
+ * schematic in 1:1 coordinate registration. Visitors scrub the accessible T-square range
+ * control (or click the three quick-inspection buttons) to peel the shipped build back to
+ * its original redlined defects while dynamically updating 3 verified delta readouts.
+ */
+import type { plates } from '../content.config';
+import DraftPlate from './DraftPlate.astro';
+
+interface Stat {
+  label: string;
+  value: string;
+  before: string;
+  after: string;
+}
+
+interface RedlineMeta {
+  drawingNo: string;
+  bottleneckTitle: string;
+  bottleneckNotes: string[];
+  shippedTitle: string;
+  shippedNotes: string[];
+}
+
+interface Props {
+  uid?: string;
+  client: string;
+  slug: string;
+  timeline: string;
+  plate: (typeof plates)[number];
+  stats: Stat[];
+  redline: RedlineMeta;
+  showCaseLink?: boolean;
+  initialSplit?: number;
+}
+
+const {
+  uid = 'hero',
+  client,
+  slug,
+  timeline,
+  plate,
+  stats,
+  redline,
+  showCaseLink = true,
+  initialSplit = 64,
+} = Astro.props;
+
+const rangeId = `loupe-range-${uid}`;
+---
+
+<div
+  class="draft-box-heavy bg-vellum"
+  data-redline-loupe
+  data-stats={JSON.stringify(stats)}
+  style={`--split: ${initialSplit}%;`}
+>
+  <!-- Top Architectural Title Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-graphite bg-sheet px-3.5 py-2.5 sm:px-5">
+    <div class="flex flex-wrap items-center gap-2 min-w-0">
+      <span class="font-mono text-xs font-semibold uppercase tracking-wider text-redline">
+        {redline.drawingNo}
+      </span>
+      <span aria-hidden="true" class="text-lead">//</span>
+      <span class="font-mono text-xs font-medium uppercase tracking-wider text-graphite truncate">
+        {client}
+      </span>
+      <span class="hidden sm:inline-block font-mono text-xs text-lead">· {timeline}</span>
+    </div>
+
+    <span class="caliper-tag" data-loupe-badge>
+      SHIPPED // VERIFIED OUTCOME ({initialSplit}%)
+    </span>
+  </div>
+
+  <!-- Quick Preset Toggle Buttons -->
+  <div
+    class="grid grid-cols-1 border-b border-graphite bg-vellum sm:grid-cols-3"
+    role="group"
+    aria-label="Redline inspection presets"
+  >
+    <button
+      type="button"
+      data-loupe-preset="0"
+      aria-pressed="false"
+      class="cursor-pointer border-b border-rule px-3 py-2 text-left font-mono text-xs uppercase tracking-wider text-lead transition-colors hover:bg-sheet sm:border-b-0 sm:border-r sm:border-graphite"
+    >
+      <span class="block text-[0.68rem] text-redline font-semibold">01 · 0% Peel</span>
+      <span>Before: Wireframe &amp; Bottleneck</span>
+    </button>
+    <button
+      type="button"
+      data-loupe-preset="50"
+      aria-pressed="false"
+      class="cursor-pointer border-b border-rule px-3 py-2 text-left font-mono text-xs uppercase tracking-wider text-lead transition-colors hover:bg-sheet sm:border-b-0 sm:border-r sm:border-graphite"
+    >
+      <span class="block text-[0.68rem] text-lead font-semibold">02 · 50% Split</span>
+      <span>50-50 Split</span>
+    </button>
+    <button
+      type="button"
+      data-loupe-preset="100"
+      aria-pressed="false"
+      class="cursor-pointer px-3 py-2 text-left font-mono text-xs uppercase tracking-wider text-graphite transition-colors hover:bg-sheet"
+    >
+      <span class="block text-[0.68rem] text-graphite font-semibold">03 · 100% Built</span>
+      <span>Shipped: Measured Outcome</span>
+    </button>
+  </div>
+
+  <!-- Registered Dual-Layer SVG Proof Viewport -->
+  <div class="relative overflow-hidden border-b-2 border-graphite bg-sheet select-none" data-loupe-stage>
+    <!-- Bottom Layer: Original Redlined Wireframe & Bottleneck -->
+    <div class="w-full">
+      <DraftPlate plate={plate} mode="before" />
+    </div>
+
+    <!-- Top Clipped Layer: Shipped Architectural Outcome -->
+    <div
+      class=" loupe-shipped-layer pointer-events-none absolute inset-0"
+      data-loupe-clip
+      style={`clip-path: inset(0 ${100 - initialSplit}% 0 0);`}
+    >
+      <DraftPlate plate={plate} mode="shipped" />
+    </div>
+
+    <!-- Vertical Vermilion T-Square Hairline Rule -->
+    <div
+      class="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-redline"
+      data-loupe-line
+      style={`left: ${initialSplit}%;`}
+      aria-hidden="true"
+    >
+      <span
+        class="absolute top-2 -left-8 border border-graphite bg-caliper px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold text-graphite"
+        data-loupe-readout
+      >
+        {initialSplit}%
+      </span>
+    </div>
+  </div>
+
+  <!-- Accessible T-Square Range Scrubber -->
+  <div class="border-b-2 border-graphite bg-sheet/75 px-3.5 py-2.5 sm:px-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <label for={rangeId} class="spec-label text-graphite">
+        T-Square Redline Scrubber — drag or press ← / → keys
+      </label>
+      <span class="font-mono text-xs text-lead" data-loupe-caption>
+        Left: Shipped build · Right: Redlined bottleneck
+      </span>
+    </div>
+    <input
+      id={rangeId}
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value={initialSplit}
+      class="loupe-range mt-1"
+      data-loupe-input
+      aria-label={`Inspect before redline versus shipped outcome for ${client}`}
+    />
+  </div>
+
+  <!-- 3 Verified Delta Readouts (dynamically updated as visitor scrubs) -->
+  <div class="grid grid-cols-1 divide-y divide-graphite border-b border-graphite sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    {
+      stats.map((s, idx) => (
+        <div class="p-4 sm:p-5 bg-vellum" data-loupe-stat={idx}>
+          <p class="spec-label text-lead">{s.label}</p>
+          <p class="metric-num mt-1.5 text-2xl text-graphite sm:text-3xl" data-stat-primary>
+            {s.value}
+          </p>
+          <p class="mt-1 font-mono text-xs text-lead" data-stat-secondary>
+            <span class="text-redline line-through opacity-80">{s.before}</span>
+            <span aria-hidden="true"> → </span>
+            <span class="text-graphite font-medium">{s.after}</span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Architectural Field Notes Diff & Optional Case Link -->
+  <div class="grid gap-4 bg-sheet/45 p-4 sm:p-5 md:grid-cols-2">
+    <div class="border border-redline/50 bg-redline-wash/55 p-3.5" data-panel-before>
+      <p class="spec-label text-redline">Before // {redline.bottleneckTitle}</p>
+      <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-graphite">
+        {redline.bottleneckNotes.map((n) => (
+          <li class="flex gap-2">
+            <span class="font-mono font-bold text-redline" aria-hidden="true">×</span>
+            <span>{n}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="border border-graphite bg-vellum p-3.5" data-panel-shipped>
+      <p class="spec-label text-graphite">Shipped // {redline.shippedTitle}</p>
+      <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-graphite">
+        {redline.shippedNotes.map((n) => (
+          <li class="flex gap-2">
+            <span class="font-mono font-bold text-graphite" aria-hidden="true">+</span>
+            <span>{n}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  {
+    showCaseLink && (
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-graphite bg-sheet px-4 py-3 sm:px-5">
+        <p class="font-mono text-xs text-lead">
+          Verified 60-day post-cutover cohort telemetry · Zero stock mockups
+        </p>
+        <a href={`/work/${slug}/`} class="font-mono text-xs font-semibold uppercase tracking-wider text-redline hover:underline">
+          Read full {client} case ledger →
+        </a>
+      </div>
+    )
+  }
+
+  <p class="sr-only" aria-live="polite" data-loupe-live></p>
+</div>
+
+<script>
+  interface LoupeStat {
+    label: string;
+    value: string;
+    before: string;
+    after: string;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-redline-loupe]').forEach((root) => {
+    const input = root.querySelector<HTMLInputElement>('[data-loupe-input]');
+    const clip = root.querySelector<HTMLElement>('[data-loupe-clip]');
+    const line = root.querySelector<HTMLElement>('[data-loupe-line]');
+    const readout = root.querySelector<HTMLElement>('[data-loupe-readout]');
+    const badge = root.querySelector<HTMLElement>('[data-loupe-badge]');
+    const caption = root.querySelector<HTMLElement>('[data-loupe-caption]');
+    const live = root.querySelector<HTMLElement>('[data-loupe-live]');
+    const stage = root.querySelector<HTMLElement>('[data-loupe-stage]');
+    const panelBefore = root.querySelector<HTMLElement>('[data-panel-before]');
+    const panelShipped = root.querySelector<HTMLElement>('[data-panel-shipped]');
+    const presets = root.querySelectorAll<HTMLButtonElement>('[data-loupe-preset]');
+    const stats: LoupeStat[] = JSON.parse(root.dataset.stats || '[]');
+
+    if (!input || !clip || !line) return;
+
+    let lastZone = '';
+
+    const apply = (raw: number, announce = false) => {
+      const val = Math.max(0, Math.min(100, Math.round(raw)));
+      input.value = String(val);
+      root.style.setProperty('--split', `${val}%`);
+      clip.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      line.style.left = `${val}%`;
+      if (readout) readout.textContent = `${val}%`;
+
+      const zone = val <= 30 ? 'before' : val >= 70 ? 'shipped' : 'split';
+
+      presets.forEach((btn) => {
+        const target = Number(btn.dataset.loupePreset);
+        const active =
+          (target === 0 && val <= 15) ||
+          (target === 50 && val >= 40 && val <= 60) ||
+          (target === 100 && val >= 85);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('bg-sheet', active);
+        btn.classList.toggle('font-semibold', active);
+      });
+
+      if (badge) {
+        if (zone === 'before') {
+          badge.textContent = `BEFORE // REDLINED BOTTLENECK (${val}%)`;
+          badge.className = 'redline-tag';
+        } else if (zone === 'split') {
+          badge.textContent = `50-50 SPLIT // ARCHITECTURAL DIFF (${val}%)`;
+          badge.className = 'caliper-tag';
+        } else {
+          badge.textContent = `SHIPPED // VERIFIED OUTCOME (${val}%)`;
+          badge.className = 'caliper-tag';
+        }
+      }
+
+      if (caption) {
+        caption.textContent =
+          zone === 'before'
+            ? 'Inspecting original wireframe bottleneck & latency tax'
+            : zone === 'shipped'
+              ? 'Inspecting shipped production architecture & verified lift'
+              : 'Left: Shipped build · Right: Redlined bottleneck';
+      }
+
+      if (panelBefore && panelShipped) {
+        panelBefore.style.opacity = zone === 'shipped' && val > 90 ? '0.68' : '1';
+        panelShipped.style.opacity = zone === 'before' && val < 10 ? '0.68' : '1';
+      }
+
+      stats.forEach((s, idx) => {
+        const card = root.querySelector<HTMLElement>(`[data-loupe-stat="${idx}"]`);
+        if (!card) return;
+        const primary = card.querySelector<HTMLElement>('[data-stat-primary]');
+        const secondary = card.querySelector<HTMLElement>('[data-stat-secondary]');
+        if (!primary || !secondary) return;
+
+        if (zone === 'before') {
+          primary.textContent = s.before;
+          primary.classList.add('text-redline');
+          primary.classList.remove('text-graphite');
+          secondary.textContent = `Shipped target: ${s.after}`;
+        } else if (zone === 'split') {
+          primary.textContent = s.value;
+          primary.classList.remove('text-redline');
+          primary.classList.add('text-graphite');
+          secondary.textContent = `${s.before} → ${s.after}`;
+        } else {
+          primary.textContent = s.value;
+          primary.classList.remove('text-redline');
+          primary.classList.add('text-graphite');
+          secondary.textContent = `Baseline: ${s.before} → ${s.after}`;
+        }
+      });
+
+      if (announce && live && zone !== lastZone) {
+        lastZone = zone;
+        const summary = stats.map((s) => `${s.label}: ${zone === 'before' ? s.before : s.after}`).join(', ');
+        live.textContent = `${zone === 'before' ? 'Before redline' : zone === 'split' ? '50-50 comparison' : 'Shipped outcome'} (${val}%). ${summary}`;
+      }
+    };
+
+    input.addEventListener('input', () => apply(Number(input.value), true));
+
+    presets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        apply(Number(btn.dataset.loupePreset), true);
+      });
+    });
+
+    // Pointer scrubbing directly on the schematic stage for fluid desktop/touch inspection
+    if (stage) {
+      let dragging = false;
+      const scrubFromPointer = (clientX: number) => {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        apply(pct, false);
+      };
+      stage.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        stage.setPointerCapture(e.pointerId);
+        scrubFromPointer(e.clientX);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (dragging) scrubFromPointer(e.clientX);
+      });
+      stage.addEventListener('pointerup', () => {
+        if (dragging) {
+          dragging = false;
+          apply(Number(input.value), true);
+        }
+      });
+      stage.addEventListener('pointercancel', () => {
+        dragging = false;
+      });
+    }
+
+    apply(Number(input.value), false);
+  });
+</script>

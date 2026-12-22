@@ -1,0 +1,29 @@
+[
+  {
+    "id": "anvil",
+    "tool": "Anvil v2.8.0",
+    "role": "Static single binary (musl)",
+    "coldMs": 40.8,
+    "rssMb": 11.4,
+    "deps": 0,
+    "highlight": true
+  },
+  {
+    "id": "standard-runner",
+    "tool": "Standard Task Runner",
+    "role": "Compiled CLI + JS plugin worker",
+    "coldMs": 620,
+    "rssMb": 184,
+    "deps": 142,
+    "highlight": false
+  },
+  {
+    "id": "legacy-bundler",
+    "tool": "Legacy Node Bundler",
+    "role": "JIT runtime + transitive tree",
+    "coldMs": 1840,
+    "rssMb": 490,
+    "deps": 918,
+    "highlight": false
+  }
+]

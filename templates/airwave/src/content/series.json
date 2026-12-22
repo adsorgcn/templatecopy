@@ -1,0 +1,29 @@
+[
+  {
+    "id": "main-desk",
+    "title": "Main Desk Conversations",
+    "code": "SERIES 01 · STUDIO",
+    "cadence": "Thursdays · 22:00 UTC",
+    "typicalLength": "42–55 min",
+    "sleeve": "tonearm",
+    "summary": "Long-form studio dialogues with instrument builders, lacquer cutters, architectural acousticians and mechanical designers."
+  },
+  {
+    "id": "field-tape",
+    "title": "Field Tape Dispatches",
+    "code": "SERIES 02 · LOCATION",
+    "cadence": "Alternate Sundays · 20:00 UTC",
+    "typicalLength": "28–38 min",
+    "sleeve": "tape-reel",
+    "summary": "Binaural and spaced-omni recordings captured on location inside workshops, tidal basins, clock towers and shortwave listening posts."
+  },
+  {
+    "id": "late-shift",
+    "title": "Late Shift Mailbag",
+    "code": "SERIES 03 · OVERNIGHT",
+    "cadence": "First Tuesdays · 23:30 UTC",
+    "typicalLength": "30–40 min",
+    "sleeve": "oscilloscope",
+    "summary": "Listener voicemails, bench schematic clinics, room-treatment measurements and unhurried technical notes after hours."
+  }
+]

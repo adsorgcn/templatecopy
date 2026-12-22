@@ -1,0 +1,22 @@
+{
+  "id": "enterprise",
+  "name": "Enterprise SLA",
+  "badge": "CUSTOM CONTRACT",
+  "blurb": "Signed response-time SLAs, LTS security backports and custom WASI host capabilities for regulated fleets.",
+  "priceOnce": null,
+  "priceAnnual": null,
+  "unit": "unlimited seats · annual contract",
+  "note": "Vendor onboarding, purchase-order invoicing and signed indemnity terms included.",
+  "features": [
+    "Unlimited developer workstations and CI clusters",
+    "4-hour critical severity security response SLA",
+    "24-month LTS branch maintenance & patch backports",
+    "Custom WASI host capability & HSM signing adapters",
+    "Dedicated architecture & pipeline review with maintainers",
+    "PO / wire invoicing and custom EULA rider"
+  ],
+  "cta": "Request Enterprise SLA",
+  "featured": false,
+  "contactSales": true,
+  "order": 4
+}

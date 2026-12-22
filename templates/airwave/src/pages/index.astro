@@ -1,0 +1,270 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import StudioDeck from '../components/StudioDeck.astro';
+import EpisodeRow from '../components/EpisodeRow.astro';
+import SleeveArt from '../components/SleeveArt.astro';
+import { site } from '../site.config';
+import { linkAttrs, planCheckoutLink } from '../lib/util';
+import { organization, website, podcastSeries } from '../lib/schema';
+
+const [rawEpisodes, rawSeries, rawGuests, rawHosts, rawSchedule, rawPlans] = await Promise.all([
+  getCollection('episodes', (e) => !e.data.draft),
+  getCollection('series'),
+  getCollection('guests'),
+  getCollection('hosts'),
+  getCollection('schedule'),
+  getCollection('plans'),
+]);
+
+const episodes = rawEpisodes.sort((a, b) => b.data.episodeNumber - a.data.episodeNumber);
+const seriesList = rawSeries.sort((a, b) => a.data.position - b.data.position);
+const scheduleList = rawSchedule.sort((a, b) => a.data.position - b.data.position);
+const clubPlan = rawPlans.find((p) => p.data.id === 'club');
+
+const guestMap = new Map(rawGuests.map((g) => [g.id, g.data]));
+const hostMap = new Map(rawHosts.map((h) => [h.id, h.data]));
+const seriesMap = new Map(seriesList.map((s) => [s.data.id, s.data]));
+
+const featured = episodes.find((e) => e.data.featured) ?? episodes[0];
+const recentEpisodes = episodes.filter((e) => e.id !== featured.id).slice(0, 5);
+---
+
+<Base schema={[organization(), website(), podcastSeries()]}>
+  <!-- Hero Broadcast Console -->
+  <section class="border-b border-wire py-10 sm:py-14 lg:py-18">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="readout mb-3 flex flex-wrap items-center gap-2.5 text-coral">
+          <span class="led-cue" aria-hidden="true" />
+          <span>INDEPENDENT BROADCAST · {site.station.callSign}</span>
+          <span class="text-wire" aria-hidden="true">·</span>
+          <span class="text-cue">{site.station.cadence}</span>
+        </p>
+        <h1 class="text-display-l font-bold text-tape">{site.tagline}</h1>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-cue sm:text-lg">
+          {site.description} Cue the latest master tape below—scrub any bar of the waveform, jump between chapter pins or click a timestamp in the transcript.
+        </p>
+      </div>
+
+      <!-- Featured Playable Waveform Console Deck -->
+      <div class="mt-8 sm:mt-10">
+        <StudioDeck
+          episode={featured}
+          guestName={guestMap.get(featured.data.guest.id)?.name ?? 'Studio Guest'}
+          hostName={hostMap.get(featured.data.host.id)?.name ?? site.name}
+          seriesTitle={seriesMap.get(featured.data.series)?.title ?? 'Main Desk'}
+          showTranscriptPreview={true}
+        />
+      </div>
+
+      <!-- Subscribe RSS / Open Catcher Strip -->
+      <div class="mt-6 flex flex-col justify-between gap-4 rounded-xl border border-wire bg-deck/75 px-4 py-3.5 sm:flex-row sm:items-center sm:px-5">
+        <div class="flex items-center gap-2.5">
+          <span class="readout text-tape">Direct Syndication</span>
+          <span class="hidden text-xs text-cue md:inline">— Listen in any open podcast client without tracking</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {
+            site.feeds.map((feed) => (
+              <a
+                href={feed.href}
+                {...linkAttrs(feed.href)}
+                class="btn btn-channel min-h-9 px-3 py-1.5 text-xs"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
+                {feed.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Episodes Archive Rows -->
+  <section class="section-y border-b border-wire">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="readout text-coral">TAPE VAULT · SEASON 04</p>
+          <h2 class="mt-2 text-display-m font-bold text-tape">Recent broadcasts</h2>
+        </div>
+        <a href="/episodes/" class="btn btn-ghost self-start text-sm sm:self-auto">
+          Browse all {episodes.length} episodes →
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-3.5">
+        {
+          recentEpisodes.map((ep) => (
+            <EpisodeRow
+              episode={ep}
+              guestName={guestMap.get(ep.data.guest.id)?.name ?? 'Studio Guest'}
+              seriesTitle={seriesMap.get(ep.data.series)?.title ?? ep.data.series}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Three Recurring Series / Shows -->
+  <section class="section-y border-b border-wire bg-deck/30">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="readout text-coral">THREE RECURRING FORMATS</p>
+        <h2 class="mt-2 text-display-m font-bold text-tape">One station, three ways of listening</h2>
+        <p class="mt-3 text-sm leading-relaxed text-cue sm:text-base">
+          Every program in the {site.name} feed shares the same two-track mastering chain and hand-edited transcript standard, paced for late-evening focus.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-5 md:grid-cols-3">
+        {
+          seriesList.map((s) => {
+            const count = episodes.filter((e) => e.data.series === s.data.id).length;
+            return (
+              <article class="channel-card flex flex-col justify-between p-5 sm:p-6">
+                <div>
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="w-20 shrink-0">
+                      <SleeveArt kind={s.data.sleeve} />
+                    </div>
+                    <span class="readout rounded border border-wire bg-booth px-2 py-1 text-[0.65rem] text-cue">
+                      {count} tapes
+                    </span>
+                  </div>
+                  <p class="readout mt-5 text-coral">{s.data.code}</p>
+                  <h3 class="mt-1.5 text-xl font-bold text-tape">{s.data.title}</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-cue">{s.data.summary}</p>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between border-t border-wire pt-4">
+                  <span class="readout text-[0.68rem] text-cue">{s.data.typicalLength}</span>
+                  <a href={`/episodes/?series=${s.data.id}`} class="readout text-tape hover:text-coral-bright">
+                    Filter series →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Weekly Broadcast Schedule Strip -->
+  <section class="section-y border-b border-wire">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="readout text-coral">PROGRAMME TIMETABLE</p>
+        <h2 class="mt-2 text-display-m font-bold text-tape">On the clock, every week</h2>
+        <p class="mt-3 text-sm leading-relaxed text-cue sm:text-base">
+          All air times are anchored to Coordinated Universal Time so studio benches from Halifax to Kanazawa can tune in together.
+        </p>
+        <a href="/schedule/" class="btn btn-channel mt-6 text-sm">
+          View UTC timezone converter →
+        </a>
+      </div>
+
+      <div class="grid gap-3 lg:col-span-8">
+        {
+          scheduleList.slice(0, 4).map((slot) => (
+            <div class="channel-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="readout text-tape">{slot.data.day}</span>
+                  <span class="timecode rounded bg-booth px-2 py-0.5 text-xs text-coral border border-wire">
+                    {slot.data.utcTime}
+                  </span>
+                  <span class="readout text-[0.68rem] text-cue">· {slot.data.mode}</span>
+                </div>
+                <h3 class="mt-1.5 text-base font-bold text-tape sm:text-lg">{slot.data.title}</h3>
+                <p class="mt-0.5 text-xs text-cue sm:text-sm">{slot.data.summary}</p>
+              </div>
+              <span class="readout shrink-0 text-[0.68rem] text-cue">{slot.data.host}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Listener Membership & Sponsor Underwriting Dual Band -->
+  <section class="section-y">
+    <div class="shell grid gap-6 lg:grid-cols-12">
+      <!-- Nightband Club Supporter CTA -->
+      <div class="console-panel flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+        <div>
+          <p class="readout flex items-center gap-2 text-coral">
+            <span class="led-cue" aria-hidden="true" />
+            LISTENER-SUPPORTED · PRIVATE RSS FEED
+          </p>
+          <h2 class="mt-3 text-display-m font-bold text-tape">
+            Join {clubPlan?.data.name ?? 'Nightband Club'}
+          </h2>
+          <p class="mt-3 max-w-xl text-sm leading-relaxed text-cue sm:text-base">
+            {clubPlan?.data.blurb ??
+              'Keep our Thursday broadcasts and web transcripts free for everyone, and unlock an ad-free private feed plus twice-monthly Late Shift bonus dispatches.'}
+          </p>
+
+          {
+            clubPlan && (
+              <ul class="mt-6 grid gap-2.5 text-sm text-tape sm:grid-cols-2">
+                {clubPlan.data.perks.slice(0, 4).map((perk) => (
+                  <li class="flex items-start gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-coral" aria-hidden="true" />
+                    <span>{perk}</span>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-wire pt-6">
+          <a
+            href={planCheckoutLink('club', 'monthly')}
+            {...linkAttrs(planCheckoutLink('club', 'monthly'))}
+            class="btn btn-coral"
+          >
+            Support from {site.payments.symbol}{clubPlan?.data.monthly ?? 7}/mo
+          </a>
+          <a href="/membership/" class="btn btn-channel">
+            Compare tiers &amp; bonus feed
+          </a>
+        </div>
+      </div>
+
+      <!-- Sponsor Underwriting Pitch -->
+      <div class="channel-card flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+        <div>
+          <p class="readout text-cue">UNDERWRITING &amp; SPONSOR READS</p>
+          <h2 class="mt-3 text-display-s font-bold text-tape">
+            Reach engineers, luthiers &amp; patient makers
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-cue">
+            Zero programmatic ad insertion and zero tracking pixels. Every sponsor credit is written in our own studio voice, baked cleanly into the tape and linked permanently in the episode transcript.
+          </p>
+          <dl class="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-wire bg-booth/70 p-4">
+            <div>
+              <dt class="readout text-[0.65rem] text-cue">Max slots / tape</dt>
+              <dd class="mt-1 font-display text-xl font-bold text-tape">2 reads</dd>
+            </div>
+            <div>
+              <dt class="readout text-[0.65rem] text-cue">Format</dt>
+              <dd class="mt-1 font-display text-xl font-bold text-tape">100% Host-read</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="mt-8 border-t border-wire pt-6">
+          <a href="/sponsors/" class="btn btn-channel w-full">
+            Read sponsor prospectus &amp; sample script →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

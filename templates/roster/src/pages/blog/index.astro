@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import DispatchArt from '../../components/DispatchArt.astro';
+import SponsorSlot from '../../components/SponsorSlot.astro';
+import { isoDate, readMinutes, shortDate } from '../../lib/util';
+import { breadcrumbSchema, webPageSchema } from '../../lib/schema';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+---
+
+<Base
+  title="Hiring Dispatches — Pay Transparency & Async Craft"
+  description="Essays and field notes on narrow salary bands, four-hour UTC overlap rituals, paid work-sample interviews, and remote staff retention."
+  schema={[
+    webPageSchema('Blog', 'Dayshift Hiring Dispatches', '/blog/'),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'Dispatches', href: '/blog/' },
+    ]),
+  ]}
+>
+  <PageHead
+    kicker="Editorial Desk · Field Notes"
+    title="Dispatches on honest pay and distributed teams."
+    lead="Practical guides for founders, engineering managers, and senior individual contributors hiring across timezones without hidden compensation ceilings or unpaid take-home marathons."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Dispatches' }]}
+  >
+    <a href="/blog/rss.xml" class="btn-ghost text-sm font-mono">
+      RSS Feed
+    </a>
+  </PageHead>
+
+  <section class="shell section-y">
+    <SponsorSlot class="mb-10" />
+
+    <div class="grid gap-10 md:grid-cols-2">
+      {
+        posts.map((post) => {
+          const mins = readMinutes(post.body);
+          return (
+            <article class="flex flex-col justify-between border border-line bg-bay p-6 transition-colors hover:border-track">
+              <div>
+                <a href={`/blog/${post.id}/`} class="block" aria-hidden="true" tabindex="-1">
+                  <DispatchArt kind={post.data.cover} />
+                </a>
+
+                <div class="mt-5 flex flex-wrap items-center gap-2.5 font-mono text-xs text-slate">
+                  <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>{mins} min read</span>
+                  {post.data.tags.length > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span class="text-amber">{post.data.tags.join(' / ')}</span>
+                    </>
+                  )}
+                </div>
+
+                <h2 class="mt-2.5 text-xl font-semibold leading-snug text-chalk">
+                  <a href={`/blog/${post.id}/`} class="hover:text-amber">
+                    {post.data.title}
+                  </a>
+                </h2>
+
+                <p class="mt-2.5 text-sm leading-relaxed text-mist">
+                  {post.data.description}
+                </p>
+              </div>
+
+              <div class="mt-6 flex items-center justify-between border-t border-line pt-4 text-xs">
+                <span class="text-mist">
+                  <strong class="font-medium text-chalk">{post.data.authorName}</strong> · {post.data.authorRole}
+                </span>
+                <a href={`/blog/${post.id}/`} class="telemetry text-amber hover:underline">
+                  Read →
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</Base>

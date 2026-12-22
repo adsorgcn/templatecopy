@@ -1,0 +1,190 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import HallPlan from '../components/HallPlan.astro';
+import CornerTicks from '../components/CornerTicks.astro';
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import { webPage, breadcrumbs, faqPage } from '../lib/schema';
+
+const rawFaq = await getCollection('faq');
+const venueFaq = [...rawFaq]
+  .filter((f) => f.data.on.includes('venue'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const hotels = [
+  {
+    code: 'HTL-01',
+    name: 'Hotel Rheinwerk',
+    walk: '4 min walk (320m)',
+    rate: 'CHF 165 / night (code GRID27)',
+    note: 'Quiet courtyard rooms on Klybeckallee with early 06:30 breakfast and bicycle storage.',
+    href: 'https://rheinwerk-hotel.example.org',
+  },
+  {
+    code: 'HTL-02',
+    name: 'Gasthaus Klybeck',
+    walk: '7 min walk (550m)',
+    rate: 'CHF 138 / night (code GRID27)',
+    note: 'Converted brick river warehouse directly on Tram Line 8 with step-free ground-floor suites.',
+    href: 'https://gasthaus-klybeck.example.org',
+  },
+  {
+    code: 'HTL-03',
+    name: 'Motel Dreirosen',
+    walk: '2 tram stops (Line 8)',
+    rate: 'CHF 112 / night (code GRID27)',
+    note: 'Simple modular timber rooms aimed at students, grant fellows and independent makers.',
+    href: 'https://dreirosen-stay.example.org',
+  },
+];
+
+const title = 'Venue & Travel';
+---
+
+<Base
+  title={title}
+  description={`Architectural floorplan, step-free accessibility, Basel tram connections and room blocks for ${site.name} at ${site.event.venueName} (${site.event.venueAddress}).`}
+  schema={[
+    webPage('WebPage', title, '/venue/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/venue/' },
+    ]),
+    faqPage(venueFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <PageHead
+    code="VENUE // 47.56°N 7.59°E"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Venue' }]}
+    title={site.event.venueName}
+    accent="Basel North Harbor"
+    lead={`${site.event.venueAddress}. A restored 1928 structural steel locomotive hall retrofitted with masonry acoustic isolation, dual 4:3 projection ledgers and a 40-bench mezzanine drafting lab.`}
+  />
+
+  <!-- ARCHITECTURAL FLOORPLAN & ROOM SPECS -->
+  <section class="section-y border-b-2 border-night">
+    <div class="shell">
+      <HallPlan />
+
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        {
+          site.event.rooms.map((rm) => (
+            <div class="border-2 border-night bg-paper p-6">
+              <div class="flex items-center justify-between">
+                <span
+                  class:list={[
+                    'stamp-mono px-2 py-0.5 text-white',
+                    rm.kind === 'workshop' ? 'bg-punch' : 'bg-cobalt',
+                  ]}
+                >
+                  {rm.code}
+                </span>
+                <span class="stamp-mono text-slate">{rm.seats} CAPACITY</span>
+              </div>
+              <h2 class="poster-head mt-3 text-2xl text-night">{rm.name}</h2>
+              <p class="stamp-mono mt-1 text-xs text-cobalt">{rm.floor}</p>
+              <p class="mt-3 text-sm leading-relaxed text-slate">
+                {rm.kind === 'workshop'
+                  ? 'Served by central stairs and a 16-person step-free lift. Equipped with ESD bench mats, 230V Type-J + Schuko power rails, articulated task lamps and wired ethernet.'
+                  : 'Raked sightlines, dual 4:3 matte projection screens, dedicated real-time human stenography ledger and T-coil induction loop across rows A–K.'}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCESSIBILITY & TRANSIT -->
+  <section class="section-y border-b-2 border-night bg-paper-tint/70">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Accessibility Commitments -->
+      <div class="border-2 border-night bg-paper p-6 md:p-8 lg:col-span-6">
+        <p class="stamp-mono text-cobalt">INCLUSION &amp; ERGONOMICS</p>
+        <h2 class="poster-head mt-2 text-3xl text-night">ACCESSIBILITY SPECIFICATION</h2>
+        <ul class="mt-5 space-y-3 text-sm leading-relaxed text-night">
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 bg-cobalt" aria-hidden="true"></span>
+            <span><strong>100% step-free circulation:</strong> Level threshold entry from Werkstrasse; 1.6m wide lift cabin directly connecting North Concourse to Room C Mezzanine.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 bg-cobalt" aria-hidden="true"></span>
+            <span><strong>Live human stenography &amp; T-coil loops:</strong> Real-time caption screens beside both Stage A and Stage B, plus IEC 60118-4 hearing loops.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 bg-cobalt" aria-hidden="true"></span>
+            <span><strong>Quiet Room 01 &amp; childcare grants:</strong> Dedicated low-sensory rest room with dimmable warm task lamps; personal care assistants attend free on companion badges.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 bg-cobalt" aria-hidden="true"></span>
+            <span><strong>Clear allergen labelling:</strong> Hot lunches label all 14 European allergens at point of service, with dedicated gluten-free and vegan prep lines.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Rail & Tram Connections -->
+      <div class="border-2 border-night bg-paper p-6 md:p-8 lg:col-span-6">
+        <p class="stamp-mono text-cobalt">ARRIVAL // ZONE 10 TRANSIT CARD INCLUDED</p>
+        <h2 class="poster-head mt-2 text-3xl text-night">GETTING TO WERKSTRASSE 48</h2>
+        <dl class="mt-5 divide-y divide-night/20 text-sm">
+          <div class="py-3">
+            <dt class="stamp-mono font-semibold text-night">FROM BASEL SBB (SWISS &amp; FRENCH RAIL) · 16 MIN</dt>
+            <dd class="mt-1 text-slate">
+              Board <strong>Tram Line 8</strong> (direction Kleinhüningen) right outside the main hall. Alight at <strong>Werkstrasse</strong>; walk 120m north.
+            </dd>
+          </div>
+          <div class="py-3">
+            <dt class="stamp-mono font-semibold text-night">FROM BASEL BADISCHER BAHNHOF (ICE RAIL) · 9 MIN</dt>
+            <dd class="mt-1 text-slate">
+              Take <strong>Bus 36</strong> two stops west to Kleinhüningeranlage and transfer one stop on Tram 8, or walk 14 minutes along Riehenring.
+            </dd>
+          </div>
+          <div class="py-3">
+            <dt class="stamp-mono font-semibold text-night">FROM EUROAIRPORT (BSL / MLH / EAP) · 26 MIN</dt>
+            <dd class="mt-1 text-slate">
+              Airport <strong>Bus 50</strong> runs every 7–10 minutes to Basel SBB; connect onto Tram Line 8 using your pre-activated Gridweek Zone 10 PDF ticket.
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNER HOTEL BLOCKS -->
+  <section class="section-y">
+    <div class="shell">
+      <div class="mb-6">
+        <p class="stamp-mono text-cobalt">NEGOTIATED ATTENDEE BLOCKS (UNTIL 15 SEP)</p>
+        <h2 class="poster-head mt-2 text-display-m text-night">NEARBY SLEEPING QUARTERS</h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        {
+          hotels.map((h) => (
+            <article class="grid-cell flex flex-col justify-between p-6">
+              <CornerTicks />
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="stamp-mono bg-night px-2 py-0.5 text-paper">{h.code}</span>
+                  <span class="stamp-mono text-cobalt">{h.walk}</span>
+                </div>
+                <h3 class="poster-head mt-4 text-2xl text-night">{h.name}</h3>
+                <p class="stamp-mono mt-2 text-xs font-semibold text-punch">{h.rate}</p>
+                <p class="mt-3 text-sm leading-relaxed text-slate">{h.note}</p>
+              </div>
+              <a
+                href={h.href}
+                {...linkAttrs(h.href)}
+                class="btn btn-outline mt-6 w-full"
+              >
+                HOTEL BOOKING DESK ↗
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

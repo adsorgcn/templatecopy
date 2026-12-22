@@ -1,0 +1,301 @@
+[
+  {
+    "id": "build",
+    "chip": "anvil build --minify",
+    "command": "anvil build --minify",
+    "aliases": ["build", "ship", "anvil build", "anvil build --minify", "anvil build --minify --verify"],
+    "summary": "Full cold build of 312 static routes, SIMD minification and content-addressed manifest sealing.",
+    "totalMs": 40.8,
+    "baselineMs": 1840,
+    "baselineLabel": "Legacy Node Bundler",
+    "speedup": "45×",
+    "peakRssMb": 11.4,
+    "threads": 8,
+    "exitCode": 0,
+    "lines": [
+      { "tone": "muted", "text": "anvil 2.8.0 // arena=16MB · threads=8 · target=dist/" },
+      { "tone": "plain", "text": "  [1/4] parse AST         418 modules scanned           5.8 ms" },
+      { "tone": "plain", "text": "  [2/4] resolve graph     1,204 edges · 34 dead pruned  8.2 ms" },
+      { "tone": "warn",  "text": "  [3/4] minify CSS/JS     612 kB → 148 kB (-75.8%)     12.1 ms" },
+      { "tone": "accent","text": "  [4/4] seal digest       SHA-256 + Ed25519 manifest   14.7 ms" },
+      { "tone": "ok",    "text": "✓ packed 312 pages in 40.8 ms (11.4 MB peak RSS · 0 warnings)" }
+    ],
+    "phases": [
+      {
+        "id": "parse",
+        "label": "parse AST",
+        "ms": 5.8,
+        "rss": "8.1 MB RSS",
+        "threads": 8,
+        "tone": "mint",
+        "detail": "SIMD byte-table tokenizer parsed 418 HTML, CSS and script modules directly from memory-mapped slices with zero heap allocations."
+      },
+      {
+        "id": "resolve",
+        "label": "resolve graph",
+        "ms": 8.2,
+        "rss": "9.6 MB RSS",
+        "threads": 8,
+        "tone": "mint",
+        "detail": "Lock-free index linked 1,204 cross-file imports, topological-sorted CSS layers and eliminated 34 unused exports."
+      },
+      {
+        "id": "minify",
+        "label": "minify CSS/JS",
+        "ms": 12.1,
+        "rss": "11.4 MB RSS",
+        "threads": 8,
+        "tone": "flame",
+        "detail": "Parallel constant folding, dead-branch elimination and selector merging shrank bundle payload from 612 kB to 148 kB."
+      },
+      {
+        "id": "seal",
+        "label": "seal digest",
+        "ms": 14.7,
+        "rss": "10.9 MB RSS",
+        "threads": 4,
+        "tone": "mint",
+        "detail": "Rewrote immutable asset URLs with 8-byte content hashes and emitted deterministic Ed25519 signature to dist/anvil.seal."
+      }
+    ]
+  },
+  {
+    "id": "check",
+    "chip": "anvil check --links",
+    "command": "anvil check --links",
+    "aliases": ["check", "links", "anvil check", "anvil check --links"],
+    "summary": "Zero-allocation static HTML anchor, trailing-slash, fragment ID and external rel=noopener audit.",
+    "totalMs": 18.4,
+    "baselineMs": 960,
+    "baselineLabel": "Standard Link Crawler",
+    "speedup": "52×",
+    "peakRssMb": 7.2,
+    "threads": 8,
+    "exitCode": 0,
+    "lines": [
+      { "tone": "muted", "text": "anvil check // root=dist/ · trailing-slash=strict" },
+      { "tone": "plain", "text": "  [1/4] mmap HTML         312 documents mapped          2.9 ms" },
+      { "tone": "plain", "text": "  [2/4] scan anchors      4,890 href/src references     5.4 ms" },
+      { "tone": "warn",  "text": "  [3/4] verify routes     812 #heading fragments valid  6.3 ms" },
+      { "tone": "accent","text": "  [4/4] audit policies    canonical + single <h1>       3.8 ms" },
+      { "tone": "ok",    "text": "✓ 4,890 links verified in 18.4 ms (0 broken · 0 missing rel=noopener)" }
+    ],
+    "phases": [
+      {
+        "id": "mmap",
+        "label": "mmap HTML",
+        "ms": 2.9,
+        "rss": "5.1 MB RSS",
+        "threads": 8,
+        "tone": "mint",
+        "detail": "Mapped 312 output HTML files into read-only virtual address space in a single batch syscall sweep."
+      },
+      {
+        "id": "scan",
+        "label": "scan anchors",
+        "ms": 5.4,
+        "rss": "6.8 MB RSS",
+        "threads": 8,
+        "tone": "mint",
+        "detail": "Streaming state-machine extracted 4,890 anchor, image, stylesheet and preload attributes without building a DOM tree."
+      },
+      {
+        "id": "verify",
+        "label": "verify routes",
+        "ms": 6.3,
+        "rss": "7.2 MB RSS",
+        "threads": 8,
+        "tone": "flame",
+        "detail": "Cross-checked every internal route, directory index.html target and #id fragment target across page boundaries."
+      },
+      {
+        "id": "audit",
+        "label": "audit policies",
+        "ms": 3.8,
+        "rss": "6.4 MB RSS",
+        "threads": 2,
+        "tone": "mint",
+        "detail": "Confirmed single <h1> per page, meta description length >= 50 chars, canonical tags and external noopener attributes."
+      }
+    ]
+  },
+  {
+    "id": "plugins",
+    "chip": "anvil plugin list",
+    "command": "anvil plugin list",
+    "aliases": ["plugins", "plugin", "anvil plugin", "anvil plugin list"],
+    "summary": "Inspect capability-scoped WASI plugins declared in anvil.toml, binary sizes and active filesystem grants.",
+    "totalMs": 9.6,
+    "baselineMs": 420,
+    "baselineLabel": "Script Plugin Host",
+    "speedup": "43×",
+    "peakRssMb": 8.9,
+    "threads": 4,
+    "exitCode": 0,
+    "lines": [
+      { "tone": "muted", "text": "PLUGIN                 EDITION   SIZE    CAPABILITIES" },
+      { "tone": "plain", "text": "@anvil/image-avif      Core      48 kB   fs:read(assets) · net:none" },
+      { "tone": "plain", "text": "@anvil/sitemap-seal    Core      19 kB   fs:write(dist)  · net:none" },
+      { "tone": "plain", "text": "@anvil/search-index    Community 44 kB   fs:write(dist)  · net:none" },
+      { "tone": "warn",  "text": "@anvil/edge-headers    Pro       36 kB   fs:write(dist)  · sri:sha384" },
+      { "tone": "ok",    "text": "✓ 4 WASI sandboxes ready in 9.6 ms (147 kB total · 0 network grants)" }
+    ],
+    "phases": [
+      {
+        "id": "toml",
+        "label": "read anvil.toml",
+        "ms": 1.4,
+        "rss": "4.8 MB RSS",
+        "threads": 1,
+        "tone": "mint",
+        "detail": "Loaded anvil.toml manifest and validated explicit filesystem and environment capability grants."
+      },
+      {
+        "id": "sig",
+        "label": "verify WASI",
+        "ms": 2.8,
+        "rss": "7.4 MB RSS",
+        "threads": 4,
+        "tone": "flame",
+        "detail": "Checked detached Ed25519 module signatures and pinned SHA-256 digests against anvil.lock."
+      },
+      {
+        "id": "instantiate",
+        "label": "warm sandbox",
+        "ms": 3.6,
+        "rss": "8.9 MB RSS",
+        "threads": 4,
+        "tone": "mint",
+        "detail": "Pre-instantiated 4 isolated linear-memory WASI modules with deterministic fuel limits and zero outbound socket access."
+      },
+      {
+        "id": "table",
+        "label": "emit inventory",
+        "ms": 1.8,
+        "rss": "8.2 MB RSS",
+        "threads": 1,
+        "tone": "mint",
+        "detail": "Formatted capability audit table showing module footprint, ABI v2 compatibility and commercial Pro key status."
+      }
+    ]
+  },
+  {
+    "id": "sign",
+    "chip": "anvil sign --release",
+    "command": "anvil sign --release",
+    "aliases": ["sign", "release", "anvil sign", "anvil sign --release"],
+    "summary": "Pack a byte-reproducible zstd archive with normalized POSIX headers, Merkle root and Ed25519 signature.",
+    "totalMs": 26.2,
+    "baselineMs": 1120,
+    "baselineLabel": "Legacy Archive Script",
+    "speedup": "42×",
+    "peakRssMb": 9.8,
+    "threads": 6,
+    "exitCode": 0,
+    "lines": [
+      { "tone": "muted", "text": "anvil sign // deterministic=true · epoch=0 · key=release-2026.pub" },
+      { "tone": "plain", "text": "  [1/4] normalize tar     sorted 312 entries · uid=0    6.1 ms" },
+      { "tone": "warn",  "text": "  [2/4] zstd level-9      4.82 MB → 684 kB archive     11.3 ms" },
+      { "tone": "plain", "text": "  [3/4] sha256 merkle     b94f1c8d...40a97e21           5.2 ms" },
+      { "tone": "accent","text": "  [4/4] ed25519 seal      wrote dist-2.8.0.tar.zst.sig  3.6 ms" },
+      { "tone": "ok",    "text": "✓ reproducible artifact sealed in 26.2 ms (byte-identical on x64/arm64)" }
+    ],
+    "phases": [
+      {
+        "id": "tar",
+        "label": "normalize tar",
+        "ms": 6.1,
+        "rss": "8.0 MB RSS",
+        "threads": 4,
+        "tone": "mint",
+        "detail": "Lexicographically sorted all 312 file paths, clamped mtime to Unix epoch 0 and zeroed host UID/GID bits."
+      },
+      {
+        "id": "zstd",
+        "label": "zstd level-9",
+        "ms": 11.3,
+        "rss": "9.8 MB RSS",
+        "threads": 6,
+        "tone": "flame",
+        "detail": "Multi-frame deterministic zstd dictionary compression shrank 4.82 MB output directory down to 684 kB."
+      },
+      {
+        "id": "merkle",
+        "label": "sha256 tree",
+        "ms": 5.2,
+        "rss": "8.7 MB RSS",
+        "threads": 6,
+        "tone": "mint",
+        "detail": "Computed hardware-accelerated SHA-256 Merkle root over individual assets and archive frames."
+      },
+      {
+        "id": "ed25519",
+        "label": "ed25519 seal",
+        "ms": 3.6,
+        "rss": "7.9 MB RSS",
+        "threads": 1,
+        "tone": "mint",
+        "detail": "Signed detached attestation bundle verifiable offline with `anvil verify dist-2.8.0.tar.zst`."
+      }
+    ]
+  },
+  {
+    "id": "bench",
+    "chip": "anvil bench --cold",
+    "command": "anvil bench --cold",
+    "aliases": ["bench", "benchmark", "anvil bench", "anvil bench --cold"],
+    "summary": "50-iteration cold-cache benchmark measuring p50/p99 wall time, peak resident memory and GC pauses.",
+    "totalMs": 40.8,
+    "baselineMs": 1840,
+    "baselineLabel": "Legacy Node Bundler",
+    "speedup": "45×",
+    "peakRssMb": 11.4,
+    "threads": 8,
+    "exitCode": 0,
+    "lines": [
+      { "tone": "muted", "text": "anvil bench // 50 cold runs · 312 pages · cache=dropped" },
+      { "tone": "accent","text": "  Anvil 2.8.0 (static)      p50   40.8 ms  p99   43.1 ms  11.4 MB" },
+      { "tone": "plain", "text": "  Standard Task Runner      p50  620.0 ms  p99  714.0 ms 184.0 MB" },
+      { "tone": "warn",  "text": "  Legacy Node Bundler       p50 1840.0 ms  p99 2290.0 ms 490.0 MB" },
+      { "tone": "ok",    "text": "✓ 45.1× faster than Legacy Node Bundler · 42.9× lower memory footprint" }
+    ],
+    "phases": [
+      {
+        "id": "parse-b",
+        "label": "parse AST (p50)",
+        "ms": 5.8,
+        "rss": "8.1 MB RSS",
+        "threads": 8,
+        "tone": "mint",
+        "detail": "Median cold parse across 50 runs: 5.8 ms (variance +/- 0.2 ms, zero garbage-collection pauses)."
+      },
+      {
+        "id": "resolve-b",
+        "label": "resolve graph (p50)",
+        "ms": 8.2,
+        "rss": "9.6 MB RSS",
+        "threads": 8,
+        "tone": "mint",
+        "detail": "Median cold dependency graph resolution across 1,204 edges using pre-sized bump arena."
+      },
+      {
+        "id": "minify-b",
+        "label": "minify CSS/JS (p50)",
+        "ms": 12.1,
+        "rss": "11.4 MB RSS",
+        "threads": 8,
+        "tone": "flame",
+        "detail": "Median parallel minification pass across 8 worker threads with work-stealing deque."
+      },
+      {
+        "id": "seal-b",
+        "label": "seal digest (p50)",
+        "ms": 14.7,
+        "rss": "10.9 MB RSS",
+        "threads": 4,
+        "tone": "mint",
+        "detail": "Median atomic rename, content-hash rewrite and Ed25519 manifest generation."
+      }
+    ]
+  }
+]

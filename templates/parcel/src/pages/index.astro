@@ -1,0 +1,389 @@
+---
+/**
+ * Home Page (/) — Architectural Survey Masthead, Playable Sun-Path Floorplan Showcase,
+ * Quick Property Search Bar, Featured Sale & Rental Listings, 4 District Guides,
+ * Comparative Price-per-m² Ledger, Partner Directory & Seller Valuation CTA.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SunPathSurvey from '../components/SunPathSurvey.astro';
+import ListingCard from '../components/ListingCard.astro';
+import DistrictMap from '../components/DistrictMap.astro';
+import JournalDiagram from '../components/JournalDiagram.astro';
+import { site } from '../site.config';
+import { organizationSchema, webPage } from '../lib/schema';
+import { formatMoney, linkAttrs, shortDate } from '../lib/util';
+
+const [allListings, allDistricts, allJournal] = await Promise.all([
+  getCollection('listings'),
+  getCollection('districts'),
+  getCollection('journal', (j) => !j.data.draft),
+]);
+
+const districts = allDistricts.sort((a, b) => a.data.order - b.data.order);
+const districtMap = new Map(districts.map((d) => [d.id, d]));
+
+const sortedListings = allListings.sort((a, b) => a.data.order - b.data.order);
+const heroListing = sortedListings.find((l) => l.data.heroShowcase) ?? sortedListings[0];
+const heroDistrict = districtMap.get(heroListing.data.district.id) ?? districts[0];
+
+const featuredListings = sortedListings.filter((l) => l.data.featured && l.data.tenure !== 'sold').slice(0, 6);
+const activeSaleCount = sortedListings.filter((l) => l.data.tenure === 'sale').length;
+const activeRentCount = sortedListings.filter((l) => l.data.tenure === 'rent').length;
+const recentJournal = allJournal.sort((a, b) => +b.data.date - +a.data.date).slice(0, 2);
+---
+
+<Base
+  description={site.description}
+  schema={[
+    organizationSchema(),
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      url: site.url,
+      name: site.name,
+      description: site.description,
+    },
+    webPage('WebPage', `${site.name} · ${site.tagline}`, '/'),
+  ]}
+>
+  <!-- ARCHITECTURAL MASTHEAD & QUICK LEDGER SEARCH -->
+  <section class="border-b-2 border-carbon bg-plaster">
+    <div class="shell py-10 md:py-14">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+        <p class="stamp text-carbon">
+          SHEET 01 / ARCHITECTURAL RESIDENTIAL &amp; STUDIO REGISTER
+        </p>
+        <p class="stamp text-blueprint">
+          {activeSaleCount} FOR SALE · {activeRentCount} TO LET · 4 DISTRICTS MEASURED
+        </p>
+      </div>
+
+      <div class="mt-7 grid items-end gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <h1 class="heading-arch text-display-l text-carbon">
+            Homes with daylight, measured floorplans and price per square metre.
+          </h1>
+          <p class="mt-4 max-w-2xl text-base text-mortar md:text-lg">
+            {site.name} surveys every apartment, townhouse and studio workshop with a laser disto and true compass
+            bearing before writing a single word — publishing honest net internal <code class="font-mono text-sm text-carbon">m²</code>,
+            room-by-room solar arcs and district <code class="font-mono text-sm text-carbon">$/m²</code> benchmarks.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 lg:col-span-4 lg:justify-end">
+          <a href="/listings/" class="btn btn-primary">Explore All Lots →</a>
+          <a href="/valuation/" class="btn btn-outline">Estimate Valuation</a>
+        </div>
+      </div>
+
+      <!-- Quick Property Search / Filter Bar (GET -> /listings/) -->
+      <form
+        action="/listings/"
+        method="get"
+        class="mt-8 grid gap-3 border border-carbon bg-vellum p-4 sm:grid-cols-2 lg:grid-cols-5"
+        aria-label="Quick property ledger search"
+      >
+        <div>
+          <label for="hero-type" class="survey-label">Tenure</label>
+          <select id="hero-type" name="type" class="survey-select">
+            <option value="all">All Active (Sale &amp; Let)</option>
+            <option value="sale">For Sale ({activeSaleCount})</option>
+            <option value="rent">To Let ({activeRentCount})</option>
+            <option value="sold">Sold Benchmarks</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="hero-district" class="survey-label">District</label>
+          <select id="hero-district" name="district" class="survey-select">
+            <option value="all">All 4 Districts</option>
+            {districts.map((d) => <option value={d.id}>{d.data.name}</option>)}
+          </select>
+        </div>
+
+        <div>
+          <label for="hero-rooms" class="survey-label">Minimum Rooms</label>
+          <select id="hero-rooms" name="rooms" class="survey-select">
+            <option value="0">Any Room Count</option>
+            <option value="3">3+ Rooms / Studio</option>
+            <option value="4">4+ Rooms</option>
+            <option value="5">5+ Rooms</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="hero-max" class="survey-label">Max Guide / $/m²</label>
+          <select id="hero-max" name="max" class="survey-select">
+            <option value="0">No Ceiling</option>
+            <option value="8500">Under $8,500 / m²</option>
+            <option value="10000">Under $10,000 / m²</option>
+            <option value="1200000">Total under $1.2M</option>
+          </select>
+        </div>
+
+        <div class="flex items-end">
+          <button type="submit" class="btn btn-carbon w-full">
+            Filter Ledger →
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- SIGNATURE INTERACTION: PLAYABLE SUN-PATH FLOORPLAN & MORTGAGE/YIELD LEDGER -->
+  <section class="section-y border-b border-carbon" aria-labelledby="showcase-heading">
+    <div class="shell">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="stamp text-blueprint">SIGNATURE SURVEY INSTRUMENT · DRAG SOLAR CLOCK 07:00–19:30</p>
+          <h2 id="showcase-heading" class="heading-arch mt-1 text-display-s text-carbon">
+            Inspect live sun-path daylighting &amp; monthly carrying costs
+          </h2>
+        </div>
+        <p class="max-w-md text-xs text-mortar">
+          Scrub the solar clock to project geometric daylight cones through {heroListing.data.lotCode}’s window bays, or
+          test down payment, APR and rental yield against {heroDistrict.data.name}’s median <span class="font-mono">$/m²</span>.
+        </p>
+      </div>
+
+      <SunPathSurvey
+        lotCode={heroListing.data.lotCode}
+        title={heroListing.data.title}
+        street={heroListing.data.street}
+        districtName={heroDistrict.data.name}
+        districtMedianSqm={heroDistrict.data.medianSqmSale}
+        districtMedianRentSqm={heroDistrict.data.medianSqmRent}
+        tenure={heroListing.data.tenure}
+        price={heroListing.data.price}
+        areaSqm={heroListing.data.areaSqm}
+        ceilingHeightM={heroListing.data.ceilingHeightM}
+        aspectDegrees={heroListing.data.aspectDegrees}
+        floorplan={heroListing.data.floorplan}
+        listingHref={`/listings/${heroListing.id}/`}
+        instanceId="hero-sun-survey"
+      />
+    </div>
+  </section>
+
+  <!-- FEATURED ARCHITECTURAL LISTINGS (SALE & RENTAL) -->
+  <section class="section-y border-b border-carbon bg-limestone" aria-labelledby="featured-heading">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-carbon pb-4">
+        <div>
+          <p class="stamp text-mortar">SHEET 02 / CURRENT INSTRUCTIONS</p>
+          <h2 id="featured-heading" class="heading-arch mt-1 text-display-s text-carbon">
+            Featured homes for sale &amp; studio spaces to let
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="/listings/?type=sale" class="btn btn-subtle">For Sale ({activeSaleCount})</a>
+          <a href="/listings/?type=rent" class="btn btn-subtle">To Let ({activeRentCount})</a>
+          <a href="/listings/" class="btn btn-outline">Full Register →</a>
+        </div>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {
+          featuredListings.map((entry) => {
+            const dist = districtMap.get(entry.data.district.id);
+            return <ListingCard entry={entry} districtName={dist?.data.name ?? entry.data.district.id} />;
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKET PRICE-PER-M² LEDGER & 4 NEIGHBOURHOOD GUIDES -->
+  <section class="section-y border-b border-carbon bg-plaster" aria-labelledby="districts-heading">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-carbon pb-4">
+        <div>
+          <p class="stamp text-blueprint">SHEET 03 / QUARTERLY DISTRICT BENCHMARKS</p>
+          <h2 id="districts-heading" class="heading-arch mt-1 text-display-s text-carbon">
+            Price-per-m² ledger &amp; neighbourhood dossiers
+          </h2>
+        </div>
+        <a href="/districts/" class="btn btn-outline">All District Dossiers →</a>
+      </div>
+
+      <!-- Responsive Container-Query Market $/m² Table -->
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="market-ledger-caption"
+        class="ledger-table-wrap mt-8"
+      >
+        <table class="ledger-table is-stackable">
+          <caption id="market-ledger-caption" class="sr-only">
+            District median sale price per square metre, monthly rental rate, ceiling height and transit minutes
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">District</th>
+              <th scope="col">Dominant Era &amp; Stock</th>
+              <th scope="col">Median Sale $/m²</th>
+              <th scope="col">Median Rent / m²</th>
+              <th scope="col">Typical Ceiling</th>
+              <th scope="col">Central Transit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              districts.map((d) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`/districts/${d.id}/`} class="arch-link font-semibold">
+                      {d.data.code} · {d.data.name}
+                    </a>
+                  </th>
+                  <td data-col="Era">{d.data.era}</td>
+                  <td data-col="Sale $/m²" class="tabular font-semibold text-carbon">
+                    {formatMoney(d.data.medianSqmSale)} / m²{' '}
+                    <span class="font-mono text-xs text-verdigris">({d.data.yoyChange})</span>
+                  </td>
+                  <td data-col="Rent / m²" class="tabular font-semibold text-blueprint">
+                    ${d.data.medianSqmRent} / m² · mo
+                  </td>
+                  <td data-col="Ceiling" class="tabular">{d.data.ceilingTypical}</td>
+                  <td data-col="Transit" class="tabular">{d.data.transitMinutes} min ({d.data.transitStation})</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4 District Cards with Urban Figure-Ground Maps -->
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          districts.map((d) => {
+            const count = sortedListings.filter(
+              (l) => l.data.district.id === d.id && l.data.tenure !== 'sold',
+            ).length;
+            return (
+              <article class="flex flex-col border border-carbon bg-vellum">
+                <a href={`/districts/${d.id}/`} class="block border-b border-rule" tabindex="-1" aria-hidden="true">
+                  <DistrictMap variant={d.data.mapVariant} code={d.data.code} name={d.data.name} />
+                </a>
+                <div class="flex flex-1 flex-col p-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="stamp text-mortar">{d.data.code}</span>
+                    <span class="spec-chip">{count} Active Lots</span>
+                  </div>
+                  <h3 class="heading-arch mt-2 text-lg text-carbon">
+                    <a href={`/districts/${d.id}/`} class="hover:text-blueprint">
+                      {d.data.name}
+                    </a>
+                  </h3>
+                  <p class="mt-1.5 flex-1 text-xs leading-relaxed text-mortar">{d.data.tagline}</p>
+                  <div class="mt-4 flex items-baseline justify-between border-t border-rule pt-3 font-mono text-xs">
+                    <span class="font-semibold text-carbon">{formatMoney(d.data.medianSqmSale)}/m²</span>
+                    <a href={`/districts/${d.id}/`} class="text-blueprint hover:underline">
+                      Guide →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURAL JOURNAL & AFFILIATE PARTNER DIRECTORY -->
+  <section class="section-y border-b border-carbon bg-limestone" aria-labelledby="journal-home-heading">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-carbon pb-3">
+          <div>
+            <p class="stamp text-mortar">SHEET 04 / FIELD NOTES ON DAYLIGHT &amp; FABRIC</p>
+            <h2 id="journal-home-heading" class="heading-arch mt-1 text-display-s text-carbon">
+              Architectural buying &amp; survey guides
+            </h2>
+          </div>
+          <a href="/journal/" class="arch-link font-mono text-xs uppercase">All Essays →</a>
+        </div>
+
+        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+          {
+            recentJournal.map((post) => (
+              <article class="flex flex-col border border-carbon bg-vellum">
+                <a href={`/journal/${post.id}/`} class="block border-b border-rule" tabindex="-1" aria-hidden="true">
+                  <JournalDiagram variant={post.data.diagram} title={post.data.title} />
+                </a>
+                <div class="flex flex-1 flex-col p-4">
+                  <p class="stamp text-blueprint">{post.data.category}</p>
+                  <h3 class="heading-arch mt-2 text-base leading-snug text-carbon">
+                    <a href={`/journal/${post.id}/`} class="hover:text-blueprint">
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2 flex-1 text-xs leading-relaxed text-mortar">{post.data.description}</p>
+                  <p class="stamp mt-4 border-t border-rule pt-2.5 text-mortar">{shortDate(post.data.date)}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      {
+        site.partners.length > 0 && (
+          <div class="lg:col-span-5">
+            <div class="border-b border-carbon pb-3">
+              <p class="stamp text-mortar">SPECIALIST DESK PARTNERS (SPONSORED)</p>
+              <h2 class="heading-arch mt-1 text-display-s text-carbon">
+                Lending, laser survey &amp; rigging
+              </h2>
+            </div>
+            <div class="mt-6 divide-y divide-rule border border-carbon bg-vellum">
+              {site.partners.map((partner) => (
+                <div class="p-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="stamp text-blueprint">{partner.category}</span>
+                    <span class="stamp text-[0.65rem] text-mortar">PARTNER ↗</span>
+                  </div>
+                  <h3 class="heading-arch mt-1 text-base text-carbon">{partner.name}</h3>
+                  <p class="mt-1.5 text-xs leading-relaxed text-mortar">{partner.summary}</p>
+                  <a
+                    href={partner.href}
+                    {...linkAttrs(partner.href, true)}
+                    class="arch-link mt-2.5 inline-block font-mono text-xs uppercase"
+                  >
+                    {partner.cta} ↗
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- SELLER VALUATION & DEVELOPER MANDATE CTA -->
+  <section class="bg-carbon text-limestone">
+    <div class="shell py-14 md:py-16">
+      <div class="grid items-center gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p class="stamp text-limestone/80">SHEET 05 / SELLING OR LEASING AN ARCHITECTURAL SPACE</p>
+          <h2 class="heading-arch mt-2 text-display-m text-white">
+            Know your property’s measured $/m² before setting a guide price.
+          </h2>
+          <p class="mt-3 max-w-2xl text-sm text-limestone/85 md:text-base">
+            Run an instant indicative valuation band from live district <span class="font-mono">$/m²</span> medians,
+            ceiling height and compass aspect — or commission an on-site laser floorplan and daylight audit with our
+            senior surveyors.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+          <a href="/valuation/" class="btn btn-primary">Open Valuation Estimator →</a>
+          <a href="/agents/" class="btn border-limestone text-limestone hover:bg-limestone hover:text-carbon">
+            Meet the Surveyors
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

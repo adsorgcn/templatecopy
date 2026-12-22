@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CornerTicks from '../../components/CornerTicks.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { webPage, breadcrumbs } from '../../lib/schema';
+
+const posts = (await getCollection('updates', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+
+const title = 'Dispatches & Updates';
+---
+
+<Base
+  title={title}
+  description={`Production dispatches, timetable announcements, Room C hardware kit notes and travel grant updates from ${site.name}.`}
+  schema={[
+    webPage('CollectionPage', title, '/updates/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Updates', href: '/updates/' },
+    ]),
+  ]}
+>
+  <PageHead
+    code="DISPATCHES // RSS ENABLED"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Updates' }]}
+    title="Symposium"
+    accent="Production Log"
+    lead="Program releases, acoustic engineering notes from Messehalle Nord, workshop hardware specifications and travel grant deadlines."
+  >
+    <div class="mt-6">
+      <a href="/updates/rss.xml" class="stamp-mono inline-flex items-center gap-2 border-2 border-night bg-paper-tint px-3 py-1.5 text-night hover:border-cobalt hover:text-cobalt">
+        <span>SUBSCRIBE VIA RSS 2.0</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell grid gap-6 md:grid-cols-2">
+      {
+        posts.map((post) => (
+          <article class="grid-cell flex flex-col justify-between p-6 md:p-8">
+            <CornerTicks />
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-night/20 pb-3">
+                <span class="stamp-mono bg-cobalt px-2 py-0.5 text-white">
+                  {post.data.code} · {post.data.category}
+                </span>
+                <span class="stamp-mono text-slate">
+                  <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time> · {readMinutes(post.body)} MIN READ
+                </span>
+              </div>
+
+              <h2 class="poster-head mt-4 text-2xl text-night md:text-3xl">
+                <a href={`/updates/${post.id}/`} class="hover:text-cobalt">
+                  {post.data.title}
+                </a>
+              </h2>
+              <p class="mt-3 text-sm leading-relaxed text-slate md:text-base">
+                {post.data.description}
+              </p>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between border-t border-night/15 pt-4">
+              <span class="stamp-mono text-xs text-slate">BY {post.data.author.toUpperCase()}</span>
+              <a href={`/updates/${post.id}/`} class="stamp-mono font-semibold text-cobalt underline decoration-2 underline-offset-4 hover:text-punch">
+                READ DISPATCH →
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>

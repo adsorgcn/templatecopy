@@ -1,0 +1,133 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RailSection from '../components/RailSection.astro';
+import { site } from '../site.config';
+
+const supperSections = (await getCollection('supper')).sort((a, b) => a.data.order - b.data.order);
+const title = 'Supper Table & Jetty Sauna';
+const description =
+  'Sample seasonal menu from the sixteen-seat Tidehouse supper table, daily larder breakfast, low-intervention maritime cellar and wood-fired cedar jetty sauna hours.';
+---
+
+<Base
+  title={title}
+  description={description}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: title, href: '/dining/' },
+  ]}
+>
+  <PageHead
+    eyebrow="House Table & Eastern Pier"
+    title="One evening sitting,"
+    italic="cooked to the tide."
+    lead="Our kitchen cooks without a freezer bank or twenty-dish menu: day-boat hake and hand-dived scallops landed at the slipway, roots dug from the walled beds, and warm sourdough every morning."
+    datum={`${site.stay.supper}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: title, href: '/dining/' },
+    ]}
+  >
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <a href="/book/" class="btn-beacon">
+        <span>Add supper to a direct stay</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="/contact/?topic=supper" class="btn-outline">
+        <span>Non-resident table enquiry (4 seats)</span>
+      </a>
+    </div>
+  </PageHead>
+
+  {
+    supperSections.map((sec, idx) => (
+      <RailSection
+        id={sec.id}
+        eyebrow={`0${idx + 1} · ${sec.data.hours}`}
+        title={sec.data.title}
+        note={sec.data.summary}
+        datum={sec.data.residentNote}
+        dark={sec.id === 'jetty-sauna'}
+      >
+        <div class="grid gap-4">
+          {sec.data.items.map((item) => (
+            <article
+              class:list={[
+                'flex flex-col justify-between gap-2 p-5 sm:flex-row sm:items-baseline sm:gap-6',
+                sec.id === 'jetty-sauna'
+                  ? 'border border-chalk/15 bg-chalk/[0.04]'
+                  : 'chalk-panel',
+              ]}
+            >
+              <div class="max-w-xl">
+                <h3
+                  class:list={[
+                    'serif-h3',
+                    sec.id === 'jetty-sauna' ? 'text-chalk' : 'text-slate',
+                  ]}
+                >
+                  {item.name}
+                </h3>
+                <p
+                  class:list={[
+                    'mt-1.5 text-sm leading-relaxed',
+                    sec.id === 'jetty-sauna' ? 'text-mist' : 'text-pebble',
+                  ]}
+                >
+                  {item.detail}
+                </p>
+              </div>
+              <span
+                class:list={[
+                  'readout shrink-0 text-[0.68rem]',
+                  sec.id === 'jetty-sauna' ? 'text-lantern' : 'text-beacon',
+                ]}
+              >
+                {item.provenance}
+              </span>
+            </article>
+          ))}
+        </div>
+      </RailSection>
+    ))
+  }
+
+  <!-- Dietary, Allergen & Non-Resident Table Notes -->
+  <RailSection
+    id="table-notes"
+    eyebrow="05 · Table Rhythm & Dietary Notes"
+    title="Sixteen chairs around"
+    italic="two ash tables."
+    note="Because we order day-boat fish and harvest greens to exact headcount each morning, twenty-four hours' notice lets our kitchen cook thoughtfully for every guest."
+  >
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="paper-panel p-5">
+        <p class="readout text-beacon">Dietary & Allergen Care</p>
+        <h3 class="serif-h3 mt-2 text-slate">Vegetarian, vegan & coeliac guests</h3>
+        <p class="mt-2 text-sm leading-relaxed text-pebble">
+          Note your dietary requirements when reserving your room. Vegetarian, plant-based and gluten-free
+          guests receive a dedicated three-course coastal menu built from salt-baked roots, seaweeds and
+          orchard fruits—never an afterthought side plate.
+        </p>
+      </div>
+
+      <div class="paper-panel p-5">
+        <p class="readout text-beacon">Visiting Walkers & Neighbours</p>
+        <h3 class="serif-h3 mt-2 text-slate">Four non-resident supper seats</h3>
+        <p class="mt-2 text-sm leading-relaxed text-pebble">
+          Thursday through Monday we hold up to four seats at the 19:30 sitting for coastal walkers and
+          harbor neighbours ($68 per guest, three courses). Write to our desk at least a day ahead to check
+          whether seats remain open.
+        </p>
+        <div class="mt-4">
+          <a href="/contact/?topic=supper" class="text-link text-sm">
+            <span>Request a non-resident supper seat</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </RailSection>
+</Base>

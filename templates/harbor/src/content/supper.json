@@ -1,0 +1,112 @@
+[
+  {
+    "id": "morning-larder",
+    "title": "Morning Larder Table",
+    "hours": "Daily · 07:30 – 10:00",
+    "residentNote": "Included with every direct room & cabin",
+    "summary": "Set out on the long slate sideboard while the coffee mill runs: warm loaves from the deck oven, cultured coastal dairy, smoked fish and orchard preserves.",
+    "order": 1,
+    "items": [
+      {
+        "name": "Hearth-baked heritage wheat & rye sourdough",
+        "detail": "Served warm with sea-salt cultured butter, heather comb honey and blackcurrant conserve",
+        "provenance": "Milled 18 miles inland · Baked 06:15 daily"
+      },
+      {
+        "name": "Alder-smoked sea trout & soft-boiled pasture eggs",
+        "detail": "Pickled sea fennel, dill mustard, shaved radish and toasted oatcakes",
+        "provenance": "Skerry Sound smokehouse · 1.4 miles"
+      },
+      {
+        "name": "Steel-cut porridge with roasted plum & toasted hazelnut",
+        "detail": "Simmered slowly with cardamom pod, brown butter or oat milk on request",
+        "provenance": "Upland oats · Hot off the range"
+      },
+      {
+        "name": "Batch-roasted filter coffee & coastal herb infusions",
+        "detail": "Washed single-estate filter pot alongside garden lemon verbena, mint and meadowsweet",
+        "provenance": "Walled kitchen beds"
+      }
+    ]
+  },
+  {
+    "id": "evening-supper",
+    "title": "Evening Supper Sitting",
+    "hours": "Thursday – Monday · 19:30 single sitting ($68 per guest)",
+    "residentNote": "Reserve when booking your room; four seats held for non-resident neighbours",
+    "summary": "One fixed seasonal menu cooked according to what the small-boat creels and walled garden yield that morning. Vegetarian and pescatarian plates prepared with 24 hours' notice.",
+    "order": 2,
+    "items": [
+      {
+        "name": "First · Dulse broth, hand-dived scallop & charred leek heart",
+        "detail": "Clear roasted kelp consommé poured at the table over sweet winter leek and sea purslane",
+        "provenance": "Landed at North Ness slipway"
+      },
+      {
+        "name": "Main · Pan-roasted hake, butterbeans, chanterelles & lovage oil",
+        "detail": "Line-caught hake over white beans braised with birch-wood chanterelles and preserved lemon",
+        "provenance": "Day-boat catch & headland birch wood"
+      },
+      {
+        "name": "Garden Main · Salt-baked celeriac, smoked curd & hazelnut brown butter",
+        "detail": "Whole root baked in sea-salt crust with pickled eldercapers and crisp sage",
+        "provenance": "Prepared for vegetarian guests"
+      },
+      {
+        "name": "Sweet · Warm buckwheat tart, poached quince & bay-leaf cream",
+        "detail": "Crisp nutty pastry with ruby quince and cold thick cream infused with green bay leaf",
+        "provenance": "South wall espalier trees"
+      }
+    ]
+  },
+  {
+    "id": "cellar-ferments",
+    "title": "Cellar & House Ferments",
+    "hours": "Poured by the glass or bottle · 17:00 – 22:00",
+    "residentNote": "Honesty ledger in the reading room for resident guests",
+    "summary": "A short, maritime-leaning list of forty bottles favouring high-acid coastal whites, cool-climate reds, traditional orchard ciders and house botanical ferments.",
+    "order": 3,
+    "items": [
+      {
+        "name": "Maritime mineral whites & lees-aged cellar pours",
+        "detail": "Saline coastal whites, skin-contact orchard blends and dry cool-climate reds ($13 glass / $54–$78 bottle)",
+        "provenance": "Low-intervention coastal growers"
+      },
+      {
+        "name": "Dry heritage keeved cider",
+        "detail": "Naturally sparkling bittersweet orchard blend aged ten months in neutral oak ($32 / 750 ml)",
+        "provenance": "Upland Cider Press · 26 miles"
+      },
+      {
+        "name": "Sea-buckthorn & juniper water kefir (0.0% ABV)",
+        "detail": "Tart coastal berries fermented cold with crushed green juniper and pine tip ($9 glass)",
+        "provenance": "Fermented in the Tidehouse larder"
+      }
+    ]
+  },
+  {
+    "id": "jetty-sauna",
+    "title": "Wood-Fired Jetty Sauna",
+    "hours": "07:00 – 09:30 & 16:30 – 21:00",
+    "residentNote": "One private 60-min slot per stay included on direct bookings",
+    "summary": "Built from knot-free western red cedar at the end of the eastern pier, with a panoramic window onto the tide line and a stone ladder straight into Skerry Sound.",
+    "order": 4,
+    "items": [
+      {
+        "name": "Birch-fired stove (82 – 88 °C) & freshwater bucket",
+        "detail": "Soft steam over granite peridotite stones; cold freshwater drench shower outside the vestibule",
+        "provenance": "Lit 90 minutes before dawn"
+      },
+      {
+        "name": "Stone swimming ladder at all states of tide",
+        "detail": "Sheltered lee of the breakwater gives 2.4 m depth even at mean low water springs",
+        "provenance": "5 °C winter · 14 °C August"
+      },
+      {
+        "name": "Warming vestibule with wool robes & sea-salt electrolyte tea",
+        "detail": "Heavy waffle robes, dry towels and a copper pot of warm nettle and honey tisane",
+        "provenance": "Up to 6 guests per private firing"
+      }
+    ]
+  }
+]

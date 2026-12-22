@@ -1,0 +1,165 @@
+---
+import type { studies } from '../content.config';
+
+interface Props {
+  study: (typeof studies)[number];
+  tone?: 'light' | 'dark';
+  label?: string;
+  class?: string;
+}
+
+const { study, tone = 'light', label, class: cls = '' } = Astro.props;
+
+const ink = tone === 'dark' ? '#F8F4EC' : '#2A1C26';
+const sub = tone === 'dark' ? '#D8CCC0' : '#614E59';
+const accent = tone === 'dark' ? '#E8A4B0' : '#8E3646';
+const guide = tone === 'dark' ? '#614E59' : '#C9B8A3';
+
+const plateMeta: Record<(typeof studies)[number], string> = {
+  'cervical-arc': 'PLATE I · CERVICAL ROTATION & RIB AXIS',
+  'scapula-glide': 'PLATE II · SCAPULAR 2:1 UPWARD GLIDE',
+  'lumbar-hinge': 'PLATE III · LUMBAR & PELVIC HINGE',
+  'stride-cadence': 'PLATE IV · KNEE TRACK & CADENCE ARC',
+  'breath-rib': 'PLATE V · 360° RIB & DIAPHRAGM DOME',
+  'wrist-tendon': 'PLATE VI · JOINT MILESTONE & TENDON GLIDE',
+};
+---
+
+<svg
+  viewBox="0 0 320 240"
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : 'true'}
+  class:list={['w-full h-auto', cls]}
+>
+  <!-- Calibration frame ticks -->
+  <g fill="none" stroke={guide} stroke-width="1.2" stroke-linecap="round">
+    <path d="M18 28V18H28M292 18H302V28M18 212V222H28M292 222H302V212" />
+    <line x1="160" y1="22" x2="160" y2="218" stroke-dasharray="2 6" />
+  </g>
+
+  {
+    study === 'cervical-arc' && (
+      <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="160" cy="96" r="64" stroke={guide} stroke-dasharray="4 5" />
+        <path d="M112 72C128 52 192 52 208 72" stroke={accent} />
+        <path d="M138 66C138 48 182 48 182 66C182 82 170 92 160 92C150 92 138 82 138 66Z" stroke={ink} />
+        <path d="M160 92C156 116 155 142 162 172C165 186 164 198 160 208" stroke={ink} stroke-width="1.5" />
+        <path d="M148 110H170M146 126H172M147 142H174M150 158H175" stroke={sub} />
+        <path d="M160 132C132 134 108 150 100 174" stroke={sub} />
+        <path d="M160 132C188 134 212 150 220 174" stroke={sub} />
+        <!-- Botanical birch leaf balancing upper cervical axis -->
+        <path d="M188 86C206 78 224 84 228 100C212 106 196 100 188 86Z" stroke={accent} />
+        <circle cx="160" cy="92" r="3.5" fill={accent} stroke="none" />
+        <circle cx="162" cy="172" r="3" fill={ink} stroke="none" />
+      </g>
+    )
+  }
+
+  {
+    study === 'scapula-glide' && (
+      <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="160" cy="118" r="78" stroke={guide} stroke-dasharray="4 6" />
+        <circle cx="160" cy="118" r="52" stroke={guide} />
+        <path d="M160 36C158 76 155 118 160 162C164 186 161 200 158 210" stroke={ink} stroke-width="1.5" />
+        <!-- Left & right scapular triangles -->
+        <path d="M154 78L102 88L124 148Z" stroke={accent} />
+        <path d="M166 78L218 88L196 148Z" stroke={sub} />
+        <!-- Upward rotation glide arc -->
+        <path d="M96 132C94 94 118 60 152 50" stroke={accent} stroke-dasharray="3 3" />
+        <path d="M134 174C148 166 172 166 186 174" stroke={sub} />
+        <path d="M140 190C152 183 168 183 180 190" stroke={sub} />
+        <circle cx="102" cy="88" r="3.8" fill={accent} stroke="none" />
+        <circle cx="160" cy="78" r="3.2" fill={ink} stroke="none" />
+      </g>
+    )
+  }
+
+  {
+    study === 'lumbar-hinge' && (
+      <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M88 184H232" stroke={guide} />
+        <!-- Upright neutral spine vs hinged spine trajectory -->
+        <path d="M176 44C172 78 180 112 172 148" stroke={guide} stroke-dasharray="3 4" />
+        <path d="M120 64C132 90 150 116 168 148" stroke={ink} stroke-width="1.5" />
+        <!-- Pelvic bowl / hip hinge fulcrum -->
+        <circle cx="168" cy="148" r="22" stroke={accent} />
+        <circle cx="168" cy="148" r="4" fill={accent} stroke="none" />
+        <path d="M168 148L154 202M168 148L188 202" stroke={ink} />
+        <!-- Hinge angle arc -->
+        <path d="M174 82C156 82 140 90 130 102" stroke={accent} />
+        <!-- Botanical stem parallel -->
+        <path d="M214 146C214 118 224 94 240 78" stroke={sub} />
+        <path d="M222 114C234 110 244 116 244 126C234 129 224 124 222 114Z" stroke={sub} />
+      </g>
+    )
+  }
+
+  {
+    study === 'stride-cadence' && (
+      <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Ground cadence ruler -->
+        <line x1="60" y1="192" x2="260" y2="192" stroke={sub} />
+        <path d="M80 188V196M112 188V196M144 188V196M176 188V196M208 188V196M240 188V196" stroke={guide} />
+        <!-- Femur, patella & tibia alignment -->
+        <path d="M134 48L158 118L144 184" stroke={ink} stroke-width="1.5" />
+        <path d="M144 184L172 190" stroke={ink} stroke-width="1.5" />
+        <!-- Trailing stride ghost -->
+        <path d="M166 52L188 116L216 178" stroke={guide} stroke-dasharray="4 4" />
+        <!-- Knee joint tracking circle -->
+        <circle cx="158" cy="118" r="24" stroke={accent} />
+        <circle cx="158" cy="118" r="3.8" fill={accent} stroke="none" />
+        <!-- Cadence wave -->
+        <path d="M72 156C96 132 124 132 148 156C172 180 200 180 228 156" stroke={accent} stroke-dasharray="3 4" />
+      </g>
+    )
+  }
+
+  {
+    study === 'breath-rib' && (
+      <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Concentric 360° rib expansion ellipses -->
+        <ellipse cx="160" cy="118" rx="82" ry="56" stroke={accent} stroke-dasharray="4 4" />
+        <ellipse cx="160" cy="118" rx="62" ry="42" stroke={ink} stroke-width="1.4" />
+        <ellipse cx="160" cy="118" rx="40" ry="26" stroke={sub} />
+        <!-- Diaphragm dome rest vs inhale -->
+        <path d="M104 136C124 108 196 108 216 136" stroke={ink} />
+        <path d="M100 144C124 126 196 126 220 144" stroke={accent} />
+        <!-- Outward expansion vectors -->
+        <path d="M88 118H70M232 118H250M160 56V42M160 180V194" stroke={accent} />
+        <circle cx="160" cy="118" r="3.5" fill={accent} stroke="none" />
+      </g>
+    )
+  }
+
+  {
+    study === 'wrist-tendon' && (
+      <g fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Goniometer milestone protractor -->
+        <path d="M86 168A74 74 0 0 1 234 168" stroke={guide} />
+        <path d="M106 168A54 54 0 0 1 214 168" stroke={sub} stroke-dasharray="3 4" />
+        <!-- Milestone degree spokes -->
+        <line x1="160" y1="168" x2="108" y2="116" stroke={guide} />
+        <line x1="160" y1="168" x2="160" y2="82" stroke={sub} />
+        <line x1="160" y1="168" x2="216" y2="112" stroke={accent} stroke-width="1.5" />
+        <line x1="78" y1="168" x2="242" y2="168" stroke={ink} stroke-width="1.5" />
+        <!-- Tendon sheath parallel glide lines -->
+        <path d="M114 188H206M126 198H194" stroke={sub} />
+        <circle cx="160" cy="168" r="4.5" fill={accent} stroke="none" />
+        <circle cx="216" cy="112" r="3.5" fill={accent} stroke="none" />
+      </g>
+    )
+  }
+
+  <text
+    x="160"
+    y="228"
+    text-anchor="middle"
+    fill={sub}
+    font-size="8.5"
+    font-weight="600"
+    letter-spacing="1.6"
+  >
+    {plateMeta[study]}
+  </text>
+</svg>

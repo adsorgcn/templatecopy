@@ -1,0 +1,7 @@
+{
+  "name": "Devon Okafor",
+  "role": "Inference & Vector Systems Analyst",
+  "specialty": "Cold-Start Micro-VM Snapshots & Quantized HNSW",
+  "bio": "Benchmarks model runtime cold-start restoration, hybrid BM25-vector recall curves, and NVMe page-cache behavior.",
+  "order": 3
+}

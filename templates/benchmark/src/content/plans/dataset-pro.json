@@ -1,0 +1,19 @@
+{
+  "id": "dataset-pro",
+  "kind": "dataset",
+  "name": "Raw Dataset Pro (CSV & Parquet)",
+  "blurb": "Weekly 50-run raw latency histograms, invoice audit sheets, and programmatic JSON feeds for internal architecture reviews.",
+  "monthly": 79,
+  "annual": 64,
+  "unit": "per month",
+  "deliverables": [
+    "Full 50-run microsecond latency distributions (p50, p90, p95, p99, p99.9) in Parquet & CSV",
+    "Signed SHA-256 run manifests and bare-metal kernel/io_uring sysctl snapshots",
+    "Weekly historical diff feed tracking regressions across minor vendor releases",
+    "Internal commercial redistribution license for up to 25 engineering seats"
+  ],
+  "cta": "Subscribe to Dataset Pro",
+  "featured": true,
+  "firewallNote": "Pure reader data subscription — includes every contender's raw failures and tail outliers unmodified.",
+  "order": 1
+}

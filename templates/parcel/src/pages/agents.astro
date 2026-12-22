@@ -1,0 +1,127 @@
+---
+/**
+ * /agents/ — Fictional Architectural Brokers & Surveyors Directory
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/PageMasthead.astro';
+import BrokerPlate from '../components/BrokerPlate.astro';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const [rawAgents, rawDistricts, rawListings] = await Promise.all([
+  getCollection('agents'),
+  getCollection('districts'),
+  getCollection('listings'),
+]);
+
+const agents = rawAgents.sort((a, b) => a.data.order - b.data.order);
+const districtMap = new Map(rawDistricts.map((d) => [d.id, d.data.name]));
+---
+
+<Base
+  title="Brokers & Architectural Surveyors"
+  description="Meet Cornerstone's architectural brokers and building surveyors covering Canal Quarter, Linden Hill, Foundry Wharf and Old Observatory."
+  schema={[
+    webPage('AboutPage', 'Brokers & Architectural Surveyors', '/agents/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Agents' }]),
+  ]}
+>
+  <PageMasthead
+    sheetCode="SURVEY DESK / 4 ARCHITECTURAL ADVISORS"
+    title="Brokers who measure before they market"
+    lead="Every advisor on our desk comes from architectural practice, structural conservation or urban space leasing — accompanying every viewing in person with the raw survey sheet."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Agents' }]}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-8 md:grid-cols-2">
+      {
+        agents.map((agent) => {
+          const a = agent.data;
+          const assignedLots = rawListings
+            .filter((l) => l.data.agent.id === agent.id && l.data.tenure !== 'sold')
+            .sort((x, y) => x.data.order - y.data.order);
+
+          return (
+            <article class="flex flex-col border-2 border-carbon bg-vellum">
+              <div class="flex items-center justify-between border-b border-rule bg-plaster px-5 py-2.5">
+                <span class="stamp font-semibold text-carbon">{a.code}</span>
+                <span class="stamp text-blueprint">{a.licenseCode}</span>
+              </div>
+
+              <div class="grid gap-6 p-6 sm:grid-cols-12">
+                <div class="sm:col-span-4">
+                  <BrokerPlate variant={a.portraitVariant} name={a.name} code={a.code} />
+                </div>
+
+                <div class="flex flex-col justify-between sm:col-span-8">
+                  <div>
+                    <h2 class="heading-arch text-xl text-carbon">{a.name}</h2>
+                    <p class="mt-0.5 font-mono text-xs text-blueprint">{a.role}</p>
+                    <p class="mt-3 text-sm leading-relaxed text-mortar">{a.background}</p>
+                  </div>
+
+                  <dl class="mt-5 space-y-2 border-t border-rule pt-3 text-xs">
+                    <div>
+                      <dt class="stamp inline text-mortar">Specialty Districts: </dt>
+                      <dd class="inline">
+                        {a.specialtyDistricts.map((ref, idx) => (
+                          <>
+                            {idx > 0 && ', '}
+                            <a href={`/districts/${ref.id}/`} class="arch-link font-medium">
+                              {districtMap.get(ref.id) ?? ref.id}
+                            </a>
+                          </>
+                        ))}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt class="stamp inline text-mortar">Languages: </dt>
+                      <dd class="inline text-carbon">{a.languages.join(' · ')}</dd>
+                    </div>
+                    <div>
+                      <dt class="stamp inline text-mortar">Email: </dt>
+                      <dd class="inline">
+                        <a href={`mailto:${a.email}`} class="arch-link">{a.email}</a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt class="stamp inline text-mortar">Telephone: </dt>
+                      <dd class="tabular inline text-carbon">{a.phone}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+
+              <div class="mt-auto border-t border-rule bg-limestone px-6 py-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="text-xs">
+                    <span class="stamp text-mortar">Current Register: </span>
+                    {assignedLots.length > 0 ? (
+                      assignedLots.map((lot, idx) => (
+                        <>
+                          {idx > 0 && ' · '}
+                          <a href={`/listings/${lot.id}/`} class="arch-link font-mono">
+                            {lot.data.lotCode}
+                          </a>
+                        </>
+                      ))
+                    ) : (
+                      <span class="text-mortar">Accepting new instructions</span>
+                    )}
+                  </div>
+                  <a
+                    href={`/contact/?agent=${encodeURIComponent(a.name)}`}
+                    class="btn btn-outline px-3 py-1.5 text-xs"
+                  >
+                    Direct Desk →
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</Base>

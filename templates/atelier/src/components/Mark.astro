@@ -1,0 +1,34 @@
+---
+/**
+ * Plumbline studio emblem: architectural caliper bar + vertical plumb-bob in vermilion redline.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  showName?: boolean;
+}
+const { showName = true } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-2.5">
+  <svg
+    width="26"
+    height="26"
+    viewBox="0 0 28 28"
+    fill="none"
+    aria-hidden="true"
+    class="shrink-0"
+  >
+    <rect x="1" y="1" width="26" height="26" fill="#F4F1EA" stroke="#151514" stroke-width="2" />
+    <line x1="5.5" y1="7.5" x2="22.5" y2="7.5" stroke="#151514" stroke-width="1.5" />
+    <line x1="5.5" y1="5.5" x2="5.5" y2="9.5" stroke="#151514" stroke-width="1.5" />
+    <line x1="22.5" y1="5.5" x2="22.5" y2="9.5" stroke="#151514" stroke-width="1.5" />
+    <line x1="14" y1="3" x2="14" y2="19.5" stroke="#151514" stroke-width="1.75" />
+    <polygon points="14,24.5 10.5,18.5 17.5,18.5" fill="#B83018" />
+  </svg>
+  {showName && (
+    <span class="font-display text-base font-semibold tracking-tight uppercase text-graphite sm:text-lg">
+      {site.name}
+    </span>
+  )}
+</span>

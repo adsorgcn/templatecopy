@@ -1,0 +1,190 @@
+---
+/**
+ * Visual telemetry charts for individual Contender Review sheets (/reviews/[slug]/):
+ * 1. 4-Axis Sub-Score Radar Polygon + Horizontal Calibration Gauges
+ * 2. Workload Concurrency vs Latency (p50 & p99 across 16T -> 1024T) SVG Curve
+ */
+interface CurvePoint {
+  concurrency: number;
+  p50: number;
+  p99: number;
+}
+
+interface Props {
+  name: string;
+  speedScore: number;
+  costScore: number;
+  reliabilityScore: number;
+  opennessScore: number;
+  workloadCurve: CurvePoint[];
+}
+
+const { name, speedScore, costScore, reliabilityScore, opennessScore, workloadCurve } = Astro.props;
+
+// 4-Axis Radar Diamond coordinates (center 110, 110, radius 76)
+const cx = 110;
+const cy = 110;
+const r = 74;
+const topPt = `${cx},${(cy - (speedScore / 100) * r).toFixed(1)}`;
+const rightPt = `${(cx + (costScore / 100) * r).toFixed(1)},${cy}`;
+const bottomPt = `${cx},${(cy + (reliabilityScore / 100) * r).toFixed(1)}`;
+const leftPt = `${(cx - (opennessScore / 100) * r).toFixed(1)},${cy}`;
+const radarPoly = `${topPt} ${rightPt} ${bottomPt} ${leftPt}`;
+
+// Workload curve SVG mapping (4 steps across x = 58, 178, 298, 418)
+const xs = [58, 178, 298, 418];
+const maxCurveMs = Math.max(25, ...workloadCurve.map((p) => p.p99 * 1.15));
+const yFor = (ms: number) => (172 - (ms / maxCurveMs) * 132).toFixed(1);
+
+const p50Points = workloadCurve.map((pt, i) => `${xs[i]},${yFor(pt.p50)}`).join(' ');
+const p99Points = workloadCurve.map((pt, i) => `${xs[i]},${yFor(pt.p99)}`).join(' ');
+
+const axes = [
+  { label: 'Speed & p99 Latency', score: speedScore, color: 'bg-frontier' },
+  { label: 'Cost Efficiency ($/1M)', score: costScore, color: 'bg-probe' },
+  { label: 'Reliability & RPO', score: reliabilityScore, color: 'bg-carbon' },
+  { label: 'Portability & License', score: opennessScore, color: 'bg-frontier' },
+];
+---
+
+<div class="grid gap-5 lg:grid-cols-12">
+  <!-- 4-Axis Sub-Score Breakdown -->
+  <div class="sheet p-5 lg:col-span-6">
+    <p class="stamp text-frontier">4-Axis Sub-Score Calibration</p>
+    <h2 class="mt-0.5 text-lg font-bold text-carbon">{name} Normalized Axis Profile</h2>
+
+    <div class="mt-4 grid items-center gap-4 sm:grid-cols-12">
+      <div class="sm:col-span-5">
+        <svg
+          viewBox="0 0 220 220"
+          class="mx-auto h-44 w-44"
+          role="img"
+          aria-label={`Four-axis radar profile for ${name}: Speed ${speedScore}, Cost ${costScore}, Reliability ${reliabilityScore}, Openness ${opennessScore}.`}
+        >
+          <!-- Outer & 50% reference diamonds -->
+          <polygon
+            points={`${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`}
+            fill="#F4F5F7"
+            stroke="#CBD2DC"
+            stroke-width="1.2"
+          />
+          <polygon
+            points={`${cx},${cy - r / 2} ${cx + r / 2},${cy} ${cx},${cy + r / 2} ${cx - r / 2},${cy}`}
+            fill="none"
+            stroke="#CBD2DC"
+            stroke-dasharray="3 3"
+          />
+          <line x1={cx} y1={cy - r} x2={cx} y2={cy + r} stroke="#CBD2DC" />
+          <line x1={cx - r} y1={cy} x2={cx + r} y2={cy} stroke="#CBD2DC" />
+
+          <!-- Contender Polygon -->
+          <polygon
+            points={radarPoly}
+            fill="#06684A"
+            fill-opacity="0.18"
+            stroke="#06684A"
+            stroke-width="2.2"
+          />
+
+          <text x={cx} y="22" text-anchor="middle" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="9.5" font-weight="600">SPEED</text>
+          <text x="202" y={cy + 3} text-anchor="end" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="9.5" font-weight="600">COST</text>
+          <text x={cx} y="205" text-anchor="middle" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="9.5" font-weight="600">RELIAB</text>
+          <text x="18" y={cy + 3} text-anchor="start" fill="#10151D" font-family="Fira Code Variable, monospace" font-size="9.5" font-weight="600">OPEN</text>
+        </svg>
+      </div>
+
+      <div class="space-y-3 sm:col-span-7">
+        {
+          axes.map((a) => (
+            <div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium text-carbon">{a.label}</span>
+                <span class="telemetry font-bold text-carbon">{a.score} / 100</span>
+              </div>
+              <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-well">
+                <div class:list={['h-full rounded-full', a.color]} style={`width: ${a.score}%`} />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Workload Latency Curve (16T -> 1024T) -->
+  <div class="sheet p-5 lg:col-span-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <p class="stamp text-probe">Concurrency Stress Curve</p>
+        <h2 class="mt-0.5 text-lg font-bold text-carbon">p50 vs. p99 Across 16 → 1,024 Threads</h2>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span class="telemetry inline-flex items-center gap-1.5 text-frontier">
+          <span class="inline-block h-2 w-2 rounded-full bg-frontier"></span>p50
+        </span>
+        <span class="telemetry inline-flex items-center gap-1.5 text-probe">
+          <span class="inline-block h-2 w-2 rounded-full bg-probe"></span>p99
+        </span>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <svg
+        viewBox="0 0 468 202"
+        class="h-auto w-full"
+        role="img"
+        aria-label={`Latency scaling curve for ${name} from 16 threads to 1024 concurrent threads.`}
+      >
+        <line x1="42" y1="28" x2="42" y2="172" stroke="#10151D" stroke-width="1.5" />
+        <line x1="42" y1="172" x2="444" y2="172" stroke="#10151D" stroke-width="1.5" />
+        <line x1="42" y1="100" x2="444" y2="100" stroke="#CBD2DC" stroke-dasharray="3 3" />
+        <line x1="42" y1="44" x2="444" y2="44" stroke="#CBD2DC" stroke-dasharray="3 3" />
+
+        <polyline points={p99Points} fill="none" stroke="#1C3FAA" stroke-width="2.5" stroke-linecap="round" />
+        <polyline points={p50Points} fill="none" stroke="#06684A" stroke-width="2.5" stroke-linecap="round" />
+
+        {
+          workloadCurve.map((pt, i) => (
+            <g>
+              <circle cx={xs[i]} cy={yFor(pt.p99)} r="4" fill="#1C3FAA" />
+              <text
+                x={xs[i]}
+                y={Number(yFor(pt.p99)) - 8}
+                text-anchor="middle"
+                fill="#1C3FAA"
+                font-family="Fira Code Variable, monospace"
+                font-size="10"
+                font-weight="600"
+              >
+                {pt.p99}ms
+              </text>
+
+              <circle cx={xs[i]} cy={yFor(pt.p50)} r="3.5" fill="#06684A" />
+              <text
+                x={xs[i]}
+                y={Number(yFor(pt.p50)) + 14}
+                text-anchor="middle"
+                fill="#06684A"
+                font-family="Fira Code Variable, monospace"
+                font-size="9.5"
+              >
+                {pt.p50}ms
+              </text>
+
+              <text
+                x={xs[i]}
+                y="191"
+                text-anchor="middle"
+                fill="#4A5464"
+                font-family="Fira Code Variable, monospace"
+                font-size="10"
+              >
+                {pt.concurrency}T
+              </text>
+            </g>
+          ))
+        }
+      </svg>
+    </div>
+  </div>
+</div>

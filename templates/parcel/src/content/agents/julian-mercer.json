@@ -1,0 +1,13 @@
+{
+  "code": "BRK-02",
+  "name": "Julian Mercer",
+  "role": "Partner · Terraced Townhouses & Walled Gardens",
+  "background": "Former residential project architect focused on 1920s limestone terraces, lime-plaster breathability and south-facing garden plot Extensions across Linden Hill.",
+  "specialtyDistricts": ["linden-hill", "old-observatory"],
+  "languages": ["English", "French"],
+  "email": "julian.demo@example.com",
+  "phone": "+1 (555) 014-8202",
+  "licenseCode": "CS-BRK-108 (Fictional Demo ID)",
+  "portraitVariant": "arch",
+  "order": 2
+}

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "keystone",
+    "tier": "Keystone Partner",
+    "code": "SPN-01",
+    "price": 18000,
+    "slotsTotal": 3,
+    "slotsLeft": 1,
+    "summary": "Headline hardware teardown bay in the North Concourse, 8 Full + Workshop passes and main-stage verbal acknowledgement.",
+    "deliverables": [
+      "6m × 3m North Concourse teardown & live demo bench (no pop-up vinyl banners; architectural steel frame included)",
+      "8 Full + Workshops badges for your engineering and recruiting team",
+      "Co-branded captioning & open talk archive credit on all Stage A videos",
+      "Full-page schematic profile inside the printed 48-page timetable handbook",
+      "Opt-in job board listing circulated to 640 practicing systems engineers & industrial designers"
+    ]
+  },
+  {
+    "id": "stage",
+    "tier": "Stage Partner",
+    "code": "SPN-02",
+    "price": 9500,
+    "slotsTotal": 5,
+    "slotsLeft": 2,
+    "summary": "Dedicated demo table outside Stage B or Room C, 4 conference passes and half-page handbook specimen.",
+    "deliverables": [
+      "3m × 2m demo bench with dedicated 16A power drop and wired gigabit ethernet",
+      "4 General Conference badges + 25% discount code for additional team or client guests",
+      "Stage B or Room C session-break bumper slide & handbook credit",
+      "Half-page technical note inside the printed timetable handbook",
+      "Opt-in recruiting board listing for up to three open engineering/design roles"
+    ]
+  },
+  {
+    "id": "supporter",
+    "tier": "Supporter & Guild",
+    "code": "SPN-03",
+    "price": 3800,
+    "slotsTotal": 8,
+    "slotsLeft": 4,
+    "summary": "Built for independent foundries, toolmakers and specialist consultancies supporting espresso, grants or live captioning.",
+    "deliverables": [
+      "2 General Conference badges + 15% guest discount code",
+      "Named underwriting credit on either Student Travel Grants, Live Captioning or the Espresso Bar",
+      "Vector emblem and colophon listing on the website, stage intermission loop and printed manual",
+      "Specimen table slot on the shared Guild Reading Shelf in the North Concourse"
+    ]
+  }
+]

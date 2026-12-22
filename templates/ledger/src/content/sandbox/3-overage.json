@@ -1,0 +1,23 @@
+{
+  "order": 3,
+  "chipLabel": "Usage Overage · $89.40",
+  "eventType": "meter.overage_billed",
+  "description": "End-of-cycle metered compute overage aggregated from 14,900 rated usage events.",
+  "currency": "USD",
+  "symbol": "$",
+  "amountCents": 8940,
+  "taxRateBps": 650,
+  "taxJurisdiction": "US-WA 6.50%",
+  "isReversal": false,
+  "idempotencyPrefix": "idem_mtr_7720",
+  "accounts": {
+    "receivable": "acct_cus_kestrel",
+    "receivableName": "Customer Receivable",
+    "fee": "acct_fee_clearbook",
+    "feeName": "Platform Fee",
+    "tax": "acct_tax_us_wa",
+    "taxName": "Jurisdiction Tax Reserve",
+    "payout": "acct_rev_metered",
+    "payoutName": "Merchant Net Payout"
+  }
+}

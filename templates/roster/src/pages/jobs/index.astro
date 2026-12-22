@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import HorizonInstrument from '../../components/HorizonInstrument.astro';
+import JobRow from '../../components/JobRow.astro';
+import SponsorSlot from '../../components/SponsorSlot.astro';
+import { breadcrumbSchema, webPageSchema } from '../../lib/schema';
+
+const [allJobs, allCompanies] = await Promise.all([
+  getCollection('jobs'),
+  getCollection('companies'),
+]);
+
+const companyMap = Object.fromEntries(allCompanies.map((c) => [c.id, c]));
+const sortedJobs = [...allJobs].sort(
+  (a, b) => Number(b.data.pinned) - Number(a.data.pinned) || +b.data.posted - +a.data.posted,
+);
+---
+
+<Base
+  title="Open Remote & Hybrid Roles"
+  description="Filter verified engineering, design, product, and data roles by base salary floor and live 24-hour UTC synchronous working-hour overlap."
+  schema={[
+    webPageSchema(
+      'CollectionPage',
+      'Open Remote & Hybrid Roles',
+      '/jobs/',
+      'Interactive job board with verified pay bands and live UTC timezone overlap telemetry.',
+    ),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'Open Roles', href: '/jobs/' },
+    ]),
+  ]}
+>
+  <PageHead
+    kicker="Departure Board · Live Telemetry"
+    title="Verified roles with real pay bands."
+    lead="Set your minimum base salary ask and your local UTC timezone below. Every row recalculates shared synchronous hours and pay-band headroom immediately, and the URL updates so you can bookmark or share your view."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Roles' }]}
+  >
+    <a href="/post-a-job/" class="btn-amber text-sm">
+      Post a role · $299
+    </a>
+  </PageHead>
+
+  <section class="shell py-10 lg:py-14">
+    <HorizonInstrument mode="board" totalRoles={sortedJobs.length} />
+
+    <SponsorSlot class="mt-8" />
+
+    <div class="mt-10">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="telemetry text-slate">Active Departures</h2>
+        <span class="font-mono text-xs text-slate">
+          Sorted by pinned berth, then newest verified date
+        </span>
+      </div>
+
+      <div>
+        {
+          sortedJobs.map((job) => (
+            <JobRow job={job} company={companyMap[job.data.company.id]} />
+          ))
+        }
+      </div>
+
+      <div
+        id="board-empty-state"
+        hidden
+        class="mt-6 border border-line bg-bay p-8 text-center"
+      >
+        <p class="telemetry text-amber">NO MATCHING DEPARTURES</p>
+        <p class="mt-2 text-base font-medium text-chalk">
+          No roles currently match that exact combination of search query, salary floor, and strict UTC overlap.
+        </p>
+        <p class="mt-1 text-sm text-mist">
+          Try lowering your minimum ask slightly, unchecking strict hiding, or widening your discipline filter.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

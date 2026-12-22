@@ -1,0 +1,94 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { shortDate } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('legal');
+  return docs.map((entry) => ({
+    params: { legal: entry.id },
+    props: { entry, allLegal: docs },
+  }));
+}
+
+const { entry, allLegal } = Astro.props;
+const { Content } = await render(entry);
+
+const schema = [
+  webPage('WebPage', entry.data.title, `/${entry.id}/`),
+  breadcrumbs([
+    { label: 'Home', href: '/' },
+    { label: entry.data.title, href: `/${entry.id}/` },
+  ]),
+];
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.description}
+  modified={entry.data.updated}
+  schema={schema}
+>
+  <article class="py-10 sm:py-12">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="telemetry mb-3 text-xs text-slate">
+        <a href="/" class="hover:text-probe hover:underline">Home</a>
+        <span class="mx-1.5">/</span>
+        <span class="text-carbon">{entry.data.title}</span>
+      </nav>
+
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <header class="border-b border-grid pb-6">
+            <p class="stamp text-frontier">
+              Last Updated · {shortDate(entry.data.updated)}
+            </p>
+            <h1 class="mt-2 text-display-m font-extrabold text-carbon">{entry.data.title}</h1>
+            <p class="mt-2 text-sm leading-relaxed text-slate sm:text-base">
+              {entry.data.description}
+            </p>
+          </header>
+
+          <div class="prose-lab mt-7">
+            <Content />
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4">
+          <div class="sheet p-5">
+            <p class="stamp text-slate">Legal &amp; Disclosure Index</p>
+            <ul class="mt-3 space-y-2 text-sm">
+              {
+                allLegal.map((doc) => (
+                  <li>
+                    <a
+                      href={`/${doc.id}/`}
+                      aria-current={doc.id === entry.id ? 'page' : undefined}
+                      class:list={[
+                        'block rounded px-3 py-2 font-medium',
+                        doc.id === entry.id
+                          ? 'bg-well font-semibold text-carbon'
+                          : 'text-slate hover:bg-tray hover:text-carbon',
+                      ]}
+                    >
+                      {doc.data.title}
+                    </a>
+                  </li>
+                ))
+              }
+              <li>
+                <a
+                  href="/methodology/#independence"
+                  class="block rounded px-3 py-2 font-medium text-slate hover:bg-tray hover:text-carbon"
+                >
+                  Editorial &amp; Affiliate Firewall
+                </a>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Base>

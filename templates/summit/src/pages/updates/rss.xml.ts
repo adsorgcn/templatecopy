@@ -1,0 +1,22 @@
+import rss from '@astrojs/rss';
+import type { APIContext } from 'astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../site.config';
+
+export async function GET(context: APIContext) {
+  const posts = (await getCollection('updates', (p) => !p.data.draft)).sort(
+    (a, b) => +b.data.date - +a.data.date,
+  );
+  return rss({
+    title: `${site.name} — Dispatches`,
+    description: site.description,
+    site: context.site ?? site.url,
+    items: posts.map((p) => ({
+      title: p.data.title,
+      description: p.data.description,
+      pubDate: p.data.date,
+      link: `/updates/${p.id}/`,
+      categories: [p.data.category],
+    })),
+  });
+}

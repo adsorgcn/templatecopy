@@ -1,0 +1,18 @@
+{
+  "title": "Winter Sauna & Solstice Table",
+  "season": "winter",
+  "nights": 3,
+  "room": "boathouse-studio",
+  "packagePrice": 680,
+  "regularPrice": 735,
+  "validWindow": "01 Dec – 28 Mar",
+  "tag": "Midwinter stillness",
+  "summary": "Short seven-hour days, long firelit evenings under four-metre boat rafters, daily cold-water plunges off the slipway and supper on two nights.",
+  "includes": [
+    "3 nights in Boathouse Studio with unlimited seasoned birch & peat briquettes",
+    "Two evening supper sittings for two at the main house table",
+    "Daily dusk firing in the cedar jetty sauna (16:30 lantern slot)",
+    "Late 13:00 departure to match the afternoon coastal train"
+  ],
+  "order": 2
+}

@@ -1,0 +1,84 @@
+---
+/**
+ * /journal/ — Architectural Buying, Daylight & Building Fabric Journal
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageMasthead from '../../components/PageMasthead.astro';
+import JournalDiagram from '../../components/JournalDiagram.astro';
+import { breadcrumbs, webPage } from '../../lib/schema';
+import { isoDate, readMinutes, shortDate } from '../../lib/util';
+
+const [rawPosts, rawAgents] = await Promise.all([
+  getCollection('journal', (p) => !p.data.draft),
+  getCollection('agents'),
+]);
+
+const posts = rawPosts.sort((a, b) => +b.data.date - +a.data.date);
+const agentMap = new Map(rawAgents.map((a) => [a.id, a.data]));
+---
+
+<Base
+  title="Architectural Journal & Survey Field Notes"
+  description="Essays from Cornerstone's surveyors on winter daylight orientation, auditing usable price per square metre, timber-loft acoustics and structural permits."
+  schema={[
+    webPage('CollectionPage', 'Architectural Journal & Survey Field Notes', '/journal/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Journal' }]),
+  ]}
+>
+  <PageMasthead
+    sheetCode="SHEET 04 / ARCHITECTURAL FIELD NOTES"
+    title="Notes on daylight, $/m² and building fabric"
+    lead="Practical guidance written by our surveyors on what to inspect before buying, converting or leasing an architectural space."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Journal' }]}
+  >
+    <div class="mt-5">
+      <a href="/journal/rss.xml" class="btn btn-subtle text-xs">
+        Subscribe via RSS (/journal/rss.xml)
+      </a>
+    </div>
+  </PageMasthead>
+
+  <section class="section-y">
+    <div class="shell grid gap-8 md:grid-cols-2">
+      {
+        posts.map((post) => {
+          const author = agentMap.get(post.data.author.id);
+          const mins = readMinutes(post.body);
+          return (
+            <article class="flex flex-col border-2 border-carbon bg-vellum">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-plaster px-5 py-2.5">
+                <span class="stamp text-blueprint">{post.data.category}</span>
+                <span class="stamp text-mortar">
+                  <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time> · {mins} MIN READ
+                </span>
+              </div>
+
+              <a href={`/journal/${post.id}/`} class="block border-b border-rule" tabindex="-1" aria-hidden="true">
+                <JournalDiagram variant={post.data.diagram} title={post.data.title} />
+              </a>
+
+              <div class="flex flex-1 flex-col p-6">
+                <h2 class="heading-arch text-xl leading-snug text-carbon">
+                  <a href={`/journal/${post.id}/`} class="hover:text-blueprint">
+                    {post.data.title}
+                  </a>
+                </h2>
+                <p class="mt-2.5 flex-1 text-sm leading-relaxed text-mortar">{post.data.description}</p>
+
+                <div class="mt-6 flex items-center justify-between border-t border-rule pt-4 text-xs">
+                  <span class="font-mono text-mortar">
+                    By <strong class="text-carbon">{author?.name ?? post.data.author.id}</strong>
+                  </span>
+                  <a href={`/journal/${post.id}/`} class="arch-link font-mono uppercase">
+                    Read Essay →
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</Base>

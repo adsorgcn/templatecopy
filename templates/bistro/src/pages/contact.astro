@@ -1,0 +1,250 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import StreetMap from '../components/StreetMap.astro';
+import { site } from '../site.config';
+import { breadcrumbs, restaurant, webPage } from '../lib/schema';
+
+const desks = [
+  { label: 'Reservations & Allergy Desk', email: site.email },
+  ...(site.emails.events ? [{ label: 'Cellar Room & Private Buyouts', email: site.emails.events }] : []),
+  ...(site.emails.bakery ? [{ label: 'Morning Bakery & Larder Pre-Orders', email: site.emails.bakery }] : []),
+  ...(site.emails.press ? [{ label: 'Press & Grower Inquiries', email: site.emails.press }] : []),
+];
+---
+
+<Base
+  title="Hours, Street Map & Allergy Desk"
+  description={`Service hours by day, illustrated Kilnstone Alley street map, step-free transit access and direct allergy desk contact for ${site.name}.`}
+  schema={[
+    webPage('ContactPage', `Contact & Hours · ${site.name}`, '/contact/'),
+    restaurant(),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Contact', href: '/contact/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    eyebrow={site.company.address || 'Dining Room, Cellar & Bakery Window'}
+    title="Hours, Map & Direct Desks"
+    lead="Reach our afternoon host stand for same-day bar seats, flag severe food allergies directly for the chef, or reserve morning loaves for pickup."
+    woodcut="hearth-fire"
+  />
+
+  {/* MAP & WEEKLY SERVICE LEDGER */}
+  <section class="section-y border-b border-rule">
+    <div class="shell grid items-start gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <StreetMap />
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-3">
+          <div class="rounded border border-rule bg-crumb/60 p-4 text-xs">
+            <h2 class="readout text-herb">Tram &amp; On Foot</h2>
+            <p class="mt-1.5 text-umber">
+              Two minutes north of <strong class="text-iron">Old Kiln Tram Stop</strong> (Lines 2 &amp; 5). Turn off Mercer Row onto pedestrian Kilnstone Alley.
+            </p>
+          </div>
+          <div class="rounded border border-rule bg-crumb/60 p-4 text-xs">
+            <h2 class="readout text-claret">Cycles &amp; Pickup Bay</h2>
+            <p class="mt-1.5 text-umber">
+              Covered bicycle hoops sit opposite № 218. A 30-minute loading bay on Mercer Row serves bakery hamper pickups.
+            </p>
+          </div>
+          <div class="rounded border border-rule bg-crumb/60 p-4 text-xs">
+            <h2 class="readout text-iron">Step-Free Access</h2>
+            <p class="mt-1.5 text-umber">
+              Flush 92cm stone entrance, ground-floor accessible washroom and courtyard lift down to the 14-seat Cellar Room.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-6 lg:col-span-5">
+        <div class="menu-sheet p-6">
+          <p class="readout text-claret">Weekly Service Hours</p>
+          <h2 class="headline mt-1 text-2xl text-iron">When the Doors Open</h2>
+
+          <dl class="mt-4 divide-y divide-rule text-sm">
+            {
+              site.hours.ledger.map((row) => (
+                <div class="py-3">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <dt class="font-semibold text-iron">{row.service}</dt>
+                    <dd class="price-num text-xs text-claret">{row.time}</dd>
+                  </div>
+                  <dd class="mt-0.5 text-xs text-umber">
+                    {row.days} · {row.note}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="guest-check rounded-xs">
+          <div class="guest-check-perf" aria-hidden="true"></div>
+          <div class="p-6">
+            <p class="readout text-claret">Direct Telephone &amp; Mail</p>
+            <h2 class="headline mt-1 text-2xl text-iron">Allergy Hotline &amp; Desks</h2>
+            {
+              site.phone && (
+                <p class="mt-2 text-sm text-umber">
+                  Telephone answered Wed–Sun 12:00–22:00:{' '}
+                  <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`} class="price-num link font-semibold">
+                    {site.phone}
+                  </a>
+                </p>
+              )
+            }
+            <ul class="mt-4 space-y-2.5 border-t border-rule pt-4 text-sm">
+              {
+                desks.map((d) => (
+                  <li class="flex flex-wrap items-baseline justify-between gap-2">
+                    <span class="text-umber">{d.label}</span>
+                    <a href={`mailto:${d.email}`} class="link font-mono text-xs font-semibold">
+                      {d.email}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* DIRECT MESSAGE / PRE-ORDER / ALLERGY NOTE FORM */}
+  <section class="section-y bg-paper/70">
+    <div class="shell max-w-3xl">
+      <div class="menu-sheet menu-sheet-corners p-6 sm:p-10">
+        <form
+          action={site.formEndpoint || `mailto:${site.email}`}
+          method={site.formEndpoint ? 'POST' : 'GET'}
+          aria-labelledby="contact-form-heading"
+          class="space-y-5"
+          data-contact-form
+          data-to-email={site.email}
+          data-venue-name={site.name}
+        >
+          <div>
+            <p class="readout text-claret">Write to the House</p>
+            <h2 id="contact-form-heading" class="headline mt-1 text-3xl text-iron">
+              Allergy Notes, Larder Pre-Orders &amp; Questions
+            </h2>
+            <p class="mt-1.5 text-sm text-umber">
+              Messages sent before 15:00 receive a reply before evening doors open at five o’clock.
+            </p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="ct-name" class="label">
+                Full name <span aria-hidden="true" class="text-claret">*</span>
+              </label>
+              <input id="ct-name" name="name" type="text" autocomplete="name" required class="field" />
+            </div>
+            <div>
+              <label for="ct-email" class="label">
+                Email address <span aria-hidden="true" class="text-claret">*</span>
+              </label>
+              <input
+                id="ct-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                class="field"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="ct-topic" class="label">Desk / topic</label>
+            <select id="ct-topic" name="topic" class="field field-select" data-topic-select>
+              <option value="Allergy or Dietary Question">Allergy or Dietary Question</option>
+              <option value="Morning Bakery / Larder Pre-Order">Morning Bakery / Larder Pre-Order</option>
+              <option value="Sunday Supper / Tasting Ticket / Gift Card">Sunday Supper / Tasting Ticket / Gift Card</option>
+              <option value="Private Dining & Cellar Room">Private Dining &amp; Cellar Room</option>
+              <option value="General Note">General Note</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="ct-message" class="label">
+              Your message <span aria-hidden="true" class="text-claret">*</span>
+            </label>
+            <textarea
+              id="ct-message"
+              name="message"
+              rows="4"
+              required
+              placeholder="Let us know your pickup day, ticket date, or specific allergy details..."
+              class="field"
+              data-message-input
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-claret">
+            Send note to {site.name} →
+          </button>
+
+          <div
+            role="status"
+            aria-live="polite"
+            class="rounded border border-herb bg-herb-tint p-3.5 text-sm font-medium text-herb"
+            data-contact-status
+            hidden
+          ></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const topicParam = params.get('topic');
+  const itemParam = params.get('item');
+
+  const topicSelect = document.querySelector<HTMLSelectElement>('[data-topic-select]');
+  const msgInput = document.querySelector<HTMLTextAreaElement>('[data-message-input]');
+
+  if (topicSelect && topicParam) {
+    if (topicParam === 'pantry') topicSelect.value = 'Morning Bakery / Larder Pre-Order';
+    else if (topicParam === 'ticket') topicSelect.value = 'Sunday Supper / Tasting Ticket / Gift Card';
+    else if (topicParam === 'private') topicSelect.value = 'Private Dining & Cellar Room';
+  }
+
+  if (msgInput && itemParam && !msgInput.value) {
+    msgInput.value = `Hello — I would like to reserve "${itemParam}" for pickup / upcoming service. Preferred date & quantity: `;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = document.querySelector<HTMLElement>('[data-contact-status]');
+  if (form && form.action.startsWith('mailto:')) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) {
+        form.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+      const fd = new FormData(form);
+      const to = form.dataset.toEmail || 'hello@example.com';
+      const venue = form.dataset.venueName || 'Ember & Salt';
+      const subject = `${venue} · ${fd.get('topic')} from ${fd.get('name')}`;
+      const body = `From: ${fd.get('name')} (${fd.get('email')})\nTopic: ${fd.get('topic')}\n\n${fd.get('message')}`;
+
+      if (status) {
+        status.hidden = false;
+        status.textContent = `Prepared note for ${to}. Opening your mail client...`;
+      }
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

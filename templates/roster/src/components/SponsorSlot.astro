@@ -1,0 +1,39 @@
+---
+/**
+ * Optional sponsor banner slot.
+ * Renders nothing unless both `site.sponsor.name` and `site.sponsor.href` are filled.
+ */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+
+interface Props {
+  class?: string;
+}
+
+const { class: cls = '' } = Astro.props;
+const active = Boolean(site.sponsor.name.trim() && site.sponsor.href.trim());
+---
+
+{
+  active && (
+    <aside
+      class:list={['border-y border-line bg-bay px-5 py-4', cls]}
+      aria-label="Sponsored partner"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="telemetry text-amber">Partner · Sponsored</span>
+          <span class="font-semibold text-chalk">{site.sponsor.name}</span>
+          {site.sponsor.tagline && <span class="text-sm text-mist">— {site.sponsor.tagline}</span>}
+        </div>
+        <a
+          href={site.sponsor.href}
+          {...linkAttrs(site.sponsor.href, true)}
+          class="telemetry text-chalk underline decoration-amber underline-offset-4 hover:text-amber"
+        >
+          {site.sponsor.cta || 'Visit partner'} →
+        </a>
+      </div>
+    </aside>
+  )
+}

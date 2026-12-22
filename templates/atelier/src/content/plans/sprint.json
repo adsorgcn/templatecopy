@@ -1,0 +1,18 @@
+{
+  "id": "sprint",
+  "code": "ENG-02",
+  "name": "Fixed-Scope Build Sprint",
+  "blurb": "A complete design system, flagship marketing site or product UI overhaul specified up front and shipped to production on a locked calendar.",
+  "price": 28000,
+  "unit": "typical 6-week scope · 50% on kickoff, 50% on production acceptance",
+  "turnaround": "6 – 10 weeks",
+  "deliverables": [
+    "Written architectural specification and interactive redline prototype in week one",
+    "Tokenized design system + production-ready Astro or web application code",
+    "Guaranteed sub-second LCP and WCAG 2.2 AA keyboard & contrast verification",
+    "Clean repository handoff, component documentation and 30-day post-launch warranty"
+  ],
+  "cta": "Reserve sprint slot",
+  "featured": true,
+  "order": 2
+}

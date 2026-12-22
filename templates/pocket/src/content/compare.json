@@ -1,0 +1,74 @@
+[
+  {
+    "id": "c1",
+    "group": "Daily Focus & Plaintext",
+    "feature": "Daily anchor task + 3 supporting items",
+    "values": { "free": true, "lifetime": true, "pro": true }
+  },
+  {
+    "id": "c2",
+    "group": "Daily Focus & Plaintext",
+    "feature": "Local UTF-8 Markdown files (YYYY-MM-DD.md)",
+    "values": { "free": true, "lifetime": true, "pro": true }
+  },
+  {
+    "id": "c3",
+    "group": "Daily Focus & Plaintext",
+    "feature": "Radial Focus Dial intervals",
+    "values": { "free": "15m / 25m / 45m", "lifetime": "Custom 5m–120m", "pro": "Custom 5m–120m" }
+  },
+  {
+    "id": "c4",
+    "group": "Daily Focus & Plaintext",
+    "feature": "Split-pane live Markdown inspector",
+    "values": { "free": false, "lifetime": true, "pro": true }
+  },
+  {
+    "id": "c5",
+    "group": "Daily Focus & Plaintext",
+    "feature": "Ledger exports (CSV & .ics calendar feed)",
+    "values": { "free": "Plain .md only", "lifetime": "CSV + .ics + CLI", "pro": "CSV + .ics + CLI" }
+  },
+  {
+    "id": "c6",
+    "group": "Multi-Device & Sync",
+    "feature": "Personal devices covered",
+    "values": { "free": "1 device", "lifetime": "Up to 5 devices", "pro": "Unlimited devices" }
+  },
+  {
+    "id": "c7",
+    "group": "Multi-Device & Sync",
+    "feature": "Bring-your-own folder sync (LAN / shared drive)",
+    "values": { "free": true, "lifetime": true, "pro": true }
+  },
+  {
+    "id": "c8",
+    "group": "Multi-Device & Sync",
+    "feature": "Zero-knowledge encrypted peer relay",
+    "values": { "free": false, "lifetime": "3 years included", "pro": "Continuous while active" }
+  },
+  {
+    "id": "c9",
+    "group": "Multi-Device & Sync",
+    "feature": "Encrypted 30-day rolling relay snapshots",
+    "values": { "free": false, "lifetime": true, "pro": true }
+  },
+  {
+    "id": "c10",
+    "group": "Ownership & Privacy",
+    "feature": "Account or email signup required",
+    "values": { "free": "Never", "lifetime": "Never (.lic file)", "pro": "Keypair token only" }
+  },
+  {
+    "id": "c11",
+    "group": "Ownership & Privacy",
+    "feature": "Offline cryptographic .lic keyfile activation",
+    "values": { "free": "Not needed", "lifetime": true, "pro": false }
+  },
+  {
+    "id": "c12",
+    "group": "Ownership & Privacy",
+    "feature": "Version coverage",
+    "values": { "free": "All free builds", "lifetime": "All v2.x forever", "pro": "All major versions" }
+  }
+]

@@ -1,0 +1,297 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SpeakerPortrait from '../../components/SpeakerPortrait.astro';
+import CornerTicks from '../../components/CornerTicks.astro';
+import { site } from '../../site.config';
+import { absolute, getDayMeta, getRoomMeta, toMinutes } from '../../lib/util';
+import { webPage, breadcrumbs } from '../../lib/schema';
+import type { ClientSession, ScheduleConfig } from '../../lib/schedule-client';
+
+export async function getStaticPaths() {
+  const [sessions, speakers] = await Promise.all([
+    getCollection('sessions'),
+    getCollection('speakers'),
+  ]);
+  const speakerMap = new Map(speakers.map((sp) => [sp.id, sp]));
+  return sessions.map((session) => ({
+    params: { slug: session.id },
+    props: {
+      session,
+      speaker: speakerMap.get(session.data.speaker.id),
+      allSessions: sessions,
+      speakerMap,
+    },
+  }));
+}
+
+const { session, speaker, allSessions, speakerMap } = Astro.props;
+const { Content } = await render(session);
+const dayMeta = getDayMeta(session.data.day);
+const roomMeta = getRoomMeta(session.data.room);
+const path = `/sessions/${session.id}/`;
+
+const parallelSessions = allSessions.filter(
+  (other) =>
+    other.id !== session.id &&
+    other.data.day === session.data.day &&
+    toMinutes(other.data.start) < toMinutes(session.data.end) &&
+    toMinutes(session.data.start) < toMinutes(other.data.end),
+);
+
+const singleClientSession: ClientSession = {
+  id: session.id,
+  code: session.data.code,
+  title: session.data.title,
+  summary: session.data.summary,
+  day: session.data.day,
+  dayCode: dayMeta.code,
+  dateIso: dayMeta.iso,
+  start: session.data.start,
+  end: session.data.end,
+  room: session.data.room,
+  roomCode: roomMeta.code,
+  roomName: roomMeta.name,
+  track: session.data.track,
+  speakerName: speaker?.data.name ?? site.name,
+  speakerOrg: speaker?.data.org ?? site.name,
+  requiresWorkshop: session.data.requiresWorkshop,
+  url: absolute(path),
+};
+
+const scheduleCfg: ScheduleConfig = {
+  siteName: site.name,
+  venueName: site.event.venueName,
+  venueAddress: site.event.venueAddress,
+  utcOffset: site.event.utcOffset,
+  currencySymbol: site.payments.symbol,
+  earlyBirdPrice: 340,
+  conferencePrice: 460,
+  workshopPrice: 640,
+};
+---
+
+<Base
+  title={session.data.title}
+  description={session.data.summary}
+  schema={[
+    webPage('WebPage', session.data.title, path),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Schedule', href: '/schedule/' },
+      { label: session.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${session.data.code} // ${roomMeta.code} · ${session.data.start}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Schedule', href: '/schedule/' },
+      { label: session.data.code },
+    ]}
+    title={session.data.title}
+    lead={session.data.summary}
+  >
+    <div
+      class="mt-8 flex flex-wrap items-center justify-between gap-4 border-2 border-night bg-paper-tint p-4"
+      data-session-detail-controls
+      data-session-id={session.id}
+    >
+      <script
+        type="application/json"
+        data-single-session-json
+        set:html={JSON.stringify({ session: singleClientSession, config: scheduleCfg }).replace(/</g, '\\u003c')}
+      />
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="stamp-mono bg-cobalt px-2.5 py-1 text-white">
+          {dayMeta.code} · {session.data.start}–{session.data.end}
+        </span>
+        <span class="stamp-mono border border-night bg-paper px-2.5 py-1 text-night">
+          {roomMeta.name}
+        </span>
+        <span class="stamp-mono border border-night bg-paper px-2.5 py-1 text-night">
+          {session.data.track} · {session.data.level}
+        </span>
+        {session.data.requiresWorkshop && (
+          <span class="stamp-mono bg-punch px-2.5 py-1 font-semibold text-white">
+            REQUIRES FULL + WORKSHOPS PASS {session.data.seatCap ? `(CAP ${session.data.seatCap})` : ''}
+          </span>
+        )}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          data-detail-star-btn
+          aria-pressed="false"
+          class="btn btn-cobalt min-h-10 px-4 py-2"
+        >
+          + ADD TO MY SCHEDULE
+        </button>
+        <button
+          type="button"
+          data-detail-ics-btn
+          class="btn btn-outline min-h-10 px-4 py-2"
+        >
+          DOWNLOAD SESSION .ICS
+        </button>
+      </div>
+    </div>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Abstract & Takeaways -->
+      <div class="lg:col-span-8">
+        <div class="border-2 border-night bg-paper p-6 md:p-8">
+          <h2 class="stamp-mono border-b border-night pb-2.5 text-cobalt">
+            KEY TECHNICAL TAKEAWAYS
+          </h2>
+          <ul class="mt-4 space-y-3">
+            {
+              session.data.takeaways.map((t, i) => (
+                <li class="flex items-start gap-3 text-sm leading-relaxed text-night md:text-base">
+                  <span class="stamp-mono mt-0.5 bg-night px-2 py-0.5 text-paper">
+                    0{i + 1}
+                  </span>
+                  <span>{t}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="prose-swiss mt-8">
+          <h2>Session Abstract</h2>
+          <Content />
+        </div>
+
+        {
+          parallelSessions.length > 0 && (
+            <div class="mt-12 border-t-2 border-night pt-8">
+              <p class="stamp-mono text-punch">SAME TIME SLOT ({dayMeta.code} · {session.data.start})</p>
+              <h2 class="poster-head mt-1 text-2xl text-night">
+                RUNNING IN PARALLEL ON ANOTHER STAGE
+              </h2>
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                {parallelSessions.map((ps) => {
+                  const pSp = speakerMap.get(ps.data.speaker.id);
+                  const pRoom = getRoomMeta(ps.data.room);
+                  return (
+                    <a href={`/sessions/${ps.id}/`} class="grid-cell block p-5">
+                      <CornerTicks tone="punch" />
+                      <p class="stamp-mono text-cobalt">
+                        {pRoom.code} · {ps.data.start}–{ps.data.end}
+                      </p>
+                      <h3 class="poster-head mt-2 text-xl text-night">{ps.data.title}</h3>
+                      {pSp && (
+                        <p class="stamp-mono mt-2 text-xs text-slate">
+                          {pSp.data.name} // {pSp.data.org}
+                        </p>
+                      )}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Speaker Sidebar & Pass Box -->
+      <aside class="space-y-6 lg:col-span-4">
+        {
+          speaker && (
+            <div class="border-2 border-night bg-paper">
+              <a href={`/speakers/${speaker.id}/`} class="block">
+                <SpeakerPortrait
+                  motif={speaker.data.portrait}
+                  serial={speaker.data.serial}
+                  name={speaker.data.name}
+                />
+              </a>
+              <div class="p-5">
+                <p class="stamp-mono text-cobalt">{speaker.data.org} · {speaker.data.city}</p>
+                <h2 class="poster-head mt-1 text-2xl text-night">
+                  <a href={`/speakers/${speaker.id}/`} class="hover:text-cobalt">
+                    {speaker.data.name}
+                  </a>
+                </h2>
+                <p class="mt-1 text-xs font-medium text-slate">{speaker.data.role}</p>
+                <p class="mt-3 text-sm leading-relaxed text-night/85">{speaker.data.topic}</p>
+                <a href={`/speakers/${speaker.id}/`} class="btn btn-outline mt-5 w-full">
+                  SPEAKER PROFILE →
+                </a>
+              </div>
+            </div>
+          )
+        }
+
+        <div class="border-2 border-night bg-cobalt p-6 text-white">
+          <p class="stamp-mono text-paper/85">ADMISSION REQUIREMENT</p>
+          <h2 class="poster-head mt-2 text-2xl text-white">
+            {session.data.requiresWorkshop ? 'FULL + WORKSHOPS PASS ($640)' : 'INCLUDED IN ALL CONFERENCE PASSES'}
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-paper/90">
+            {session.data.requiresWorkshop
+              ? `Room C hands-on labs are capped at ${session.data.seatCap ?? 36} benches and include all take-home hardware and reference kits.`
+              : 'Attend with Early Bird ($340), General Conference ($460), Full + Workshops ($640) or a Team 5-Pack.'}
+          </p>
+          <a
+            href={session.data.requiresWorkshop ? '/tickets/?pass=workshop' : '/tickets/'}
+            class="btn btn-punch mt-5 w-full border-white"
+          >
+            RESERVE MATCHING PASS →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import {
+    readStarred,
+    toggleStarred,
+    onScheduleChange,
+    downloadIcsFile,
+    type ClientSession,
+    type ScheduleConfig,
+  } from '../../lib/schedule-client';
+
+  const box = document.querySelector<HTMLElement>('[data-session-detail-controls]');
+  if (box) {
+    const id = box.dataset.sessionId || '';
+    const starBtn = box.querySelector<HTMLButtonElement>('[data-detail-star-btn]');
+    const icsBtn = box.querySelector<HTMLButtonElement>('[data-detail-ics-btn]');
+    const jsonEl = box.querySelector<HTMLScriptElement>('[data-single-session-json]');
+
+    const render = (ids: string[]) => {
+      const starred = ids.includes(id);
+      if (starBtn) {
+        starBtn.setAttribute('aria-pressed', starred ? 'true' : 'false');
+        starBtn.textContent = starred ? '★ IN MY SCHEDULE (REMOVE)' : '+ ADD TO MY SCHEDULE';
+        starBtn.classList.toggle('btn-punch', starred);
+        starBtn.classList.toggle('btn-cobalt', !starred);
+      }
+    };
+
+    starBtn?.addEventListener('click', () => {
+      if (id) toggleStarred(id);
+    });
+
+    icsBtn?.addEventListener('click', () => {
+      if (!jsonEl?.textContent) return;
+      const { session, config } = JSON.parse(jsonEl.textContent) as {
+        session: ClientSession;
+        config: ScheduleConfig;
+      };
+      downloadIcsFile([session], config, `gridweek-${session.id}.ics`);
+    });
+
+    render(readStarred());
+    onScheduleChange(render);
+  }
+</script>

@@ -1,0 +1,599 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/playfair-display/wght.css';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
+@import '@fontsource-variable/dm-sans/opsz.css';
+@import '@fontsource-variable/dm-sans/opsz-italic.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* --------------------------------------------------------------------------
+   Design tokens — Letterpress Evening Menu Sheet & Cellar Pairing Ticket
+   Edit colors or fonts here and every sheet, guest check and ticket follows.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-cream: #faf5eb;
+  --color-paper: #fcf9f2;
+  --color-crumb: #efe6d5;
+  --color-crust: #e3d6bf;
+  --color-rule: #cbbba0;
+  --color-border-strong: #7a6b60;
+  --color-iron: #1b1614;
+  --color-umber: #5b4e46;
+  --color-claret: #7d1c2a;
+  --color-claret-deep: #5e131e;
+  --color-claret-tint: #f5e9ea;
+  --color-herb: #35542e;
+  --color-herb-tint: #eff4ea;
+  --color-ember: #e59e5e;
+
+  --font-display: 'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-display-s: clamp(1.75rem, 1.35rem + 1.8vw, 2.45rem);
+  --text-display-s--line-height: 1.12;
+  --text-display-m: clamp(2.15rem, 1.55rem + 2.8vw, 3.5rem);
+  --text-display-m--line-height: 1.06;
+  --text-display-l: clamp(2.55rem, 1.65rem + 4.4vw, 4.85rem);
+  --text-display-l--line-height: 1.02;
+
+  --ease-press: cubic-bezier(0.22, 0.68, 0.12, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 3.8vw, 2.75rem);
+    --section: clamp(4rem, 8vw, 7.5rem);
+    --max: 82rem;
+    --target-size: 2.25rem;
+    accent-color: var(--color-claret);
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --target-size: 2.75rem;
+    }
+  }
+
+  html {
+    background: var(--color-cream);
+    color: var(--color-iron);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+    interpolate-size: allow-keywords;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.62;
+    overflow-wrap: break-word;
+    background-color: var(--color-cream);
+    background-image: radial-gradient(circle at 50% 0%, rgba(255, 253, 248, 0.8), transparent 65%);
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  ::selection {
+    background: var(--color-claret);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-claret);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg,
+  video {
+    max-inline-size: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Typography & layout utilities
+   -------------------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility headline {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+
+@utility course-head {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+@utility readout {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility price-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Tactile letterpress menu furniture & components
+   -------------------------------------------------------------------------- */
+@layer components {
+  .skip {
+    position: fixed;
+    left: 1rem;
+    top: -5rem;
+    z-index: 100;
+    padding: 0.75rem 1.15rem;
+    background: var(--color-claret);
+    color: var(--color-cream);
+    border-radius: 0.375rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(27, 22, 20, 0.22);
+    transition: top 160ms var(--ease-press);
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+
+  /* Double hairline letterpress menu sheet with notched corner frame */
+  .menu-sheet {
+    position: relative;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-claret);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.7) inset,
+      0 18px 42px -26px rgba(27, 22, 20, 0.22);
+  }
+  .menu-sheet::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(27, 22, 20, 0.22);
+    pointer-events: none;
+  }
+  /* Subtle corner registration dots like a platen-press dining sheet */
+  .menu-sheet-corners {
+    position: relative;
+  }
+  .menu-sheet-corners::after {
+    content: '';
+    position: absolute;
+    inset: 11px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, var(--color-claret) 2px, transparent 2.5px) 0 0 / 8px 8px no-repeat,
+      radial-gradient(circle, var(--color-claret) 2px, transparent 2.5px) 100% 0 / 8px 8px no-repeat,
+      radial-gradient(circle, var(--color-claret) 2px, transparent 2.5px) 0 100% / 8px 8px no-repeat,
+      radial-gradient(circle, var(--color-claret) 2px, transparent 2.5px) 100% 100% / 8px 8px no-repeat;
+  }
+
+  /* Perforated guest check slip on toasted crumb stock */
+  .guest-check {
+    position: relative;
+    background: var(--color-crumb);
+    border: 1.5px solid var(--color-border-strong);
+    box-shadow: 0 16px 38px -22px rgba(27, 22, 20, 0.28);
+  }
+  .guest-check-perf {
+    height: 10px;
+    background-image: radial-gradient(circle at 8px 0, var(--color-cream) 5px, transparent 5.5px);
+    background-size: 16px 10px;
+    background-repeat: repeat-x;
+    border-bottom: 1px dashed var(--color-border-strong);
+  }
+
+  /* Classic menu dotted price leader */
+  .price-leader {
+    flex: 1 1 1.25rem;
+    min-inline-size: 0.75rem;
+    border-bottom: 1.5px dotted rgba(27, 22, 20, 0.36);
+    transform: translateY(-0.32em);
+  }
+
+  /* Engraved double divider rule with diamond */
+  .press-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-claret);
+  }
+  .press-rule::before,
+  .press-rule::after {
+    content: '';
+    flex: 1;
+    height: 3px;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-block-size: max(2.75rem, var(--target-size));
+    padding: 0.65rem 1.3rem;
+    border-radius: 0.25rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-press),
+      color 160ms var(--ease-press),
+      border-color 160ms var(--ease-press),
+      transform 140ms var(--ease-press),
+      box-shadow 200ms var(--ease-press);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-claret {
+    background: var(--color-claret);
+    color: var(--color-cream);
+    border: 1.5px solid var(--color-claret);
+    box-shadow: 0 2px 0 rgba(27, 22, 20, 0.16);
+  }
+  .btn-claret:hover {
+    background: var(--color-claret-deep);
+    border-color: var(--color-claret-deep);
+  }
+  .btn-press {
+    background: var(--color-cream);
+    color: var(--color-iron);
+    border: 1.5px solid var(--color-border-strong);
+  }
+  .btn-press:hover {
+    background: var(--color-crumb);
+    border-color: var(--color-iron);
+  }
+  .btn-herb {
+    background: var(--color-herb);
+    color: var(--color-cream);
+    border: 1.5px solid var(--color-herb);
+  }
+  .btn-herb:hover {
+    background: #274021;
+    border-color: #274021;
+  }
+
+  /* Tactile Dietary Stamp Toggle */
+  .diet-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-block-size: var(--target-size);
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.25rem;
+    border: 1.5px solid var(--color-border-strong);
+    background: var(--color-cream);
+    color: var(--color-iron);
+    font-size: 0.84375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-press),
+      color 150ms var(--ease-press),
+      border-color 150ms var(--ease-press);
+  }
+  .diet-stamp:hover {
+    background: var(--color-crumb);
+    border-color: var(--color-iron);
+  }
+  .diet-stamp[aria-pressed='true'] {
+    background: var(--color-herb);
+    border-color: var(--color-herb);
+    color: var(--color-cream);
+  }
+  .diet-stamp[data-stamp='zeroproof'][aria-pressed='true'] {
+    background: var(--color-claret);
+    border-color: var(--color-claret);
+    color: var(--color-cream);
+  }
+
+  /* Chef's Adaptation Stamp (inline herb-green kitchen modification note) */
+  .chef-stamp {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.25rem;
+    border: 1px dashed var(--color-herb);
+    background: var(--color-herb-tint);
+    color: var(--color-herb);
+    font-size: 0.84375rem;
+    line-height: 1.45;
+    font-weight: 500;
+  }
+
+  /* Incompatible dish state when dietary stamps cannot be met */
+  .dish-item {
+    transition: opacity 200ms var(--ease-press);
+  }
+  .dish-item.is-incompatible {
+    opacity: 0.54;
+  }
+  .dish-item.is-incompatible .dish-title {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-claret);
+    text-decoration-thickness: 1.5px;
+  }
+
+  /* Accessible Underline Links */
+  .link {
+    color: var(--color-claret);
+    text-decoration: underline;
+    text-decoration-color: rgba(125, 28, 42, 0.45);
+    text-decoration-thickness: 1.2px;
+    text-underline-offset: 0.22em;
+    transition: color 150ms var(--ease-press), text-decoration-color 150ms var(--ease-press);
+  }
+  .link:hover {
+    color: var(--color-claret-deep);
+    text-decoration-color: var(--color-claret-deep);
+  }
+
+  /* Form controls — WCAG AA border contrast & >=16px font to prevent mobile zoom */
+  .field {
+    width: 100%;
+    min-block-size: max(2.875rem, var(--target-size));
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.25rem;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-border-strong);
+    color: var(--color-iron);
+    font: inherit;
+    font-size: max(1rem, 1em);
+    transition: border-color 150ms var(--ease-press), box-shadow 180ms var(--ease-press);
+  }
+  .field::placeholder {
+    color: var(--color-umber);
+    opacity: 0.78;
+  }
+  .field:hover {
+    border-color: var(--color-iron);
+  }
+  .field:focus-visible {
+    outline: 2.5px solid var(--color-claret);
+    outline-offset: 1px;
+    border-color: var(--color-claret);
+  }
+  .field:user-invalid {
+    border-color: var(--color-claret);
+    background: var(--color-claret-tint);
+  }
+  .field-select {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%231B1614' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 12px 8px;
+  }
+  .label {
+    display: block;
+    margin-block-end: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-iron);
+  }
+
+  /* Tablist with Forced-Colors-safe border underline (per Modern Web Guidance) */
+  .menu-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.25rem;
+    border-bottom: 1.5px solid var(--color-rule);
+    scrollbar-width: thin;
+  }
+  .menu-tab {
+    position: relative;
+    flex: none;
+    min-block-size: max(2.875rem, var(--target-size));
+    padding: 0.7rem 1.15rem;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--color-umber);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 150ms var(--ease-press), background-color 150ms var(--ease-press);
+  }
+  .menu-tab:hover {
+    color: var(--color-iron);
+    background: rgba(227, 214, 191, 0.35);
+  }
+  .menu-tab[aria-selected='true'] {
+    color: var(--color-claret);
+  }
+  .menu-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    border-block-end: 3px solid var(--color-claret);
+  }
+
+  /* Gentle paper reveal */
+  .js [data-reveal] {
+    opacity: 0.001;
+    transform: translateY(0.65rem);
+    transition:
+      opacity 650ms var(--ease-press),
+      transform 650ms var(--ease-press);
+    transition-delay: calc(var(--d, 0) * 70ms);
+  }
+  .js [data-reveal].is-lit {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Editorial long-form prose (journal & legal pages) */
+  .prose-press {
+    max-width: 66ch;
+    color: var(--color-iron);
+    font-size: 1.0625rem;
+    line-height: 1.78;
+  }
+  .prose-press > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-press h2 {
+    margin-top: 2.2em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.55rem, 1.25rem + 1.1vw, 2rem);
+    line-height: 1.16;
+    letter-spacing: -0.015em;
+    color: var(--color-iron);
+  }
+  .prose-press h3 {
+    margin-top: 1.8em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.22rem;
+    color: var(--color-iron);
+  }
+  .prose-press h2 + *,
+  .prose-press h3 + * {
+    margin-top: 0.65em;
+  }
+  .prose-press a {
+    color: var(--color-claret);
+    text-decoration: underline;
+    text-decoration-color: rgba(125, 28, 42, 0.45);
+    text-underline-offset: 0.2em;
+  }
+  .prose-press a:hover {
+    color: var(--color-claret-deep);
+    text-decoration-color: var(--color-claret-deep);
+  }
+  .prose-press strong {
+    font-weight: 650;
+    color: var(--color-iron);
+  }
+  .prose-press ul,
+  .prose-press ol {
+    padding-left: 1.4em;
+  }
+  .prose-press ul {
+    list-style: disc;
+  }
+  .prose-press ul > li::marker {
+    color: var(--color-claret);
+  }
+  .prose-press ol {
+    list-style: decimal;
+  }
+  .prose-press ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--color-claret);
+  }
+  .prose-press li + li {
+    margin-top: 0.45em;
+  }
+  .prose-press blockquote {
+    margin-block: 1.9em;
+    padding: 0.85rem 1.25rem;
+    border-left: 3px solid var(--color-claret);
+    background: var(--color-crumb);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.28rem;
+    line-height: 1.48;
+    color: var(--color-iron);
+  }
+  .prose-press code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.12em 0.38em;
+    border-radius: 0.25em;
+    background: var(--color-crumb);
+    border: 1px solid var(--color-rule);
+    color: var(--color-claret);
+  }
+  .prose-press table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    margin-block: 1.75em;
+  }
+  .prose-press th,
+  .prose-press td {
+    text-align: left;
+    padding: 0.65em 0.85em;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .prose-press th {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-umber);
+    background: var(--color-crumb);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

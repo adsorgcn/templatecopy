@@ -1,0 +1,794 @@
+---
+/**
+ * Signature Playable Component:
+ * 1) Interactive Sun-Path Floorplan Daylighting Compass (07:00 → 19:30 scrubber)
+ *    casting true-azimuth geometric daylight cones through each glazed window bay.
+ * 2) Mortgage Principal+Interest / Gross Rental Yield & District $/m² Benchmark Calculator.
+ */
+import Floorplan from './Floorplan.astro';
+import type { FloorplanArchetype } from '../lib/floorplans';
+import { site } from '../site.config';
+import { compassLabel, formatListingPrice, formatMoney, pricePerSqm } from '../lib/util';
+
+interface Props {
+  lotCode: string;
+  title: string;
+  street: string;
+  districtName: string;
+  districtMedianSqm: number;
+  districtMedianRentSqm: number;
+  tenure: 'sale' | 'rent' | 'sold';
+  price: number;
+  areaSqm: number;
+  ceilingHeightM: number;
+  aspectDegrees: number;
+  floorplan: FloorplanArchetype;
+  listingHref?: string;
+  instanceId?: string;
+}
+
+const {
+  lotCode,
+  title,
+  street,
+  districtName,
+  districtMedianSqm,
+  districtMedianRentSqm,
+  tenure,
+  price,
+  areaSqm,
+  ceilingHeightM,
+  aspectDegrees,
+  floorplan,
+  listingHref,
+  instanceId,
+} = Astro.props;
+
+const uid = instanceId ?? `survey-${lotCode.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+const isRental = tenure === 'rent';
+const sqmRate = pricePerSqm(price, areaSqm);
+const benchmarkTarget = isRental ? districtMedianRentSqm : districtMedianSqm;
+const diffPct = (((price / areaSqm - benchmarkTarget) / benchmarkTarget) * 100);
+const diffFormatted = `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}% vs ${districtName} median`;
+
+// Initial default calculations for SSR (before JS hydration)
+const defDownPct = site.calculator.downPaymentPercent;
+const defRate = site.calculator.interestRatePercent;
+const defTerm = site.calculator.termYears;
+const initDownCash = Math.round((price * defDownPct) / 100);
+const initLoan = Math.max(0, price - initDownCash);
+const monthlyR = defRate / 100 / 12;
+const nMonths = defTerm * 12;
+const initMonthlyPI = isRental
+  ? price
+  : Math.round(
+      (initLoan * (monthlyR * Math.pow(1 + monthlyR, nMonths))) /
+        (Math.pow(1 + monthlyR, nMonths) - 1),
+    );
+const initClosing = Math.round((price * site.calculator.closingCostPercent) / 100);
+const estMonthlyRent = isRental ? price : Math.round(areaSqm * districtMedianRentSqm);
+const impliedSaleValue = isRental ? Math.round(areaSqm * districtMedianSqm) : price;
+const initGrossYield = (((estMonthlyRent * 12) / Math.max(impliedSaleValue, 1)) * 100).toFixed(2);
+---
+
+<div
+  class="border-2 border-carbon bg-vellum"
+  data-sun-survey
+  data-uid={uid}
+  data-tenure={tenure}
+  data-price={price}
+  data-area={areaSqm}
+  data-ceiling={ceilingHeightM}
+  data-aspect={aspectDegrees}
+  data-median-sale={districtMedianSqm}
+  data-median-rent={districtMedianRentSqm}
+  data-closing-pct={site.calculator.closingCostPercent}
+  data-expense-pct={site.calculator.annualExpensesPercent}
+  data-currency={site.payments.currency}
+  data-locale={site.locale}
+>
+  <!-- Top architectural drawing title bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-carbon bg-plaster px-4 py-3 md:px-6">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="inline-block h-3 w-3 bg-blueprint" aria-hidden="true"></span>
+      <span class="stamp font-semibold text-carbon">{lotCode} · DAYLIGHT &amp; FINANCIAL LEDGER</span>
+      <span class="hidden text-rule-strong sm:inline" aria-hidden="true">|</span>
+      <span class="stamp hidden text-mortar sm:inline">{street}, {districtName}</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="spec-chip spec-chip-blueprint" data-live-azimuth>
+        16:00 · SUN 238° WSW · ALT 30°
+      </span>
+    </div>
+  </div>
+
+  <div class="grid divide-y divide-carbon lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+    <!-- LEFT 7 COLS: PLAYABLE SUN-PATH FLOORPLAN COMPASS -->
+    <div class="p-4 md:p-6 lg:col-span-7">
+      <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <p class="stamp text-mortar">Interactive Floorplan Orientation</p>
+          <h2 class="heading-arch text-lg text-carbon">{title}</h2>
+        </div>
+        <p class="stamp text-blueprint">
+          Aspect {compassLabel(aspectDegrees)} · Ceiling {ceilingHeightM.toFixed(2)} m
+        </p>
+      </div>
+
+      <div class="border border-rule bg-limestone p-2">
+        <Floorplan
+          archetype={floorplan}
+          aspectDegrees={aspectDegrees}
+          lotCode={lotCode}
+          areaSqm={areaSqm}
+          interactiveId={uid}
+        />
+      </div>
+
+      <!-- Time-of-Day Solar Scrubber -->
+      <div class="mt-4 border border-carbon bg-plaster p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for={`${uid}-solar-time`} class="stamp font-semibold text-carbon">
+            Time-of-Day Solar Scrubber
+          </label>
+          <output
+            for={`${uid}-solar-time`}
+            class="tabular text-sm font-semibold text-blueprint"
+            data-time-output
+          >
+            16:00 · Afternoon Sun
+          </output>
+        </div>
+
+        <div class="mt-2">
+          <input
+            id={`${uid}-solar-time`}
+            type="range"
+            class="vernier-slider"
+            min="420"
+            max="1170"
+            step="15"
+            value="960"
+            aria-valuetext="16:00 Afternoon, Sun azimuth 238 degrees West-Southwest"
+            data-solar-slider
+          />
+          <div class="mt-1 flex justify-between font-mono text-[0.68rem] uppercase text-mortar">
+            <span>07:00 East</span>
+            <span>10:00 SE</span>
+            <span>13:00 Noon S</span>
+            <span>16:00 SW</span>
+            <span>19:30 West</span>
+          </div>
+        </div>
+
+        <!-- Preset time buttons -->
+        <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Quick solar times">
+          {
+            [
+              { label: '08:00 Morning', mins: 480 },
+              { label: '11:00 Mid-Morning', mins: 660 },
+              { label: '13:00 Solar Noon', mins: 780 },
+              { label: '16:30 Golden Hour', mins: 990 },
+              { label: '19:00 Evening', mins: 1140 },
+            ].map((preset) => (
+              <button
+                type="button"
+                class="border border-rule bg-vellum px-2.5 py-1 font-mono text-[0.68rem] uppercase tracking-wider text-carbon transition-colors hover:border-blueprint hover:text-blueprint"
+                data-solar-preset={preset.mins}
+              >
+                {preset.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- Live Room-by-Room Daylight Readout -->
+        <div
+          class="mt-3 border-t border-rule pt-3 text-xs text-carbon"
+          aria-live="polite"
+          aria-atomic="true"
+          data-daylight-summary
+        >
+          <strong class="font-mono uppercase text-blueprint">16:00 Readout:</strong> Direct afternoon daylight projects
+          across primary glazed bays; rear sleeping quarters remain in calm acoustic shade.
+        </div>
+
+        <!-- Per-room exposure chips -->
+        <div class="mt-2.5 flex flex-wrap gap-1.5" data-room-chips></div>
+      </div>
+    </div>
+
+    <!-- RIGHT 5 COLS: $/M² LEDGER + MORTGAGE / GROSS YIELD CALCULATOR -->
+    <div class="flex flex-col justify-between p-4 md:p-6 lg:col-span-5">
+      <div>
+        <!-- Price & $/m² Benchmark Header -->
+        <div class="border border-carbon bg-limestone p-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="stamp text-mortar">
+              {isRental ? 'Monthly Lease Rate' : tenure === 'sold' ? 'Recorded Sale Price' : 'Asking Guide Price'}
+            </span>
+            <span
+              class:list={[
+                'spec-chip',
+                diffPct <= 0 ? 'spec-chip-verdigris' : 'spec-chip-blueprint',
+              ]}
+            >
+              {diffFormatted}
+            </span>
+          </div>
+          <div class="mt-2 flex flex-wrap items-baseline justify-between gap-3">
+            <p class="tabular text-2xl font-semibold text-carbon">
+              {formatListingPrice(price, tenure)}
+            </p>
+            <p class="tabular text-sm font-semibold text-blueprint">
+              {isRental ? `$${Math.round(price / areaSqm)} / m² · mo` : `${formatMoney(sqmRate)} / m²`}
+            </p>
+          </div>
+          <div class="mt-3 border-t border-rule pt-2.5 font-mono text-xs text-mortar">
+            <span>{areaSqm} m² net internal</span>
+            <span aria-hidden="true"> · </span>
+            <span>
+              {districtName} median:{' '}
+              {isRental ? `$${districtMedianRentSqm} / m² · mo` : `${formatMoney(districtMedianSqm)} / m²`}
+            </span>
+          </div>
+        </div>
+
+        <!-- Calculator Mode Switcher -->
+        <div class="mt-5">
+          <div class="grid grid-cols-2 border border-carbon bg-plaster p-1 gap-1" role="tablist" aria-label="Financial ledger mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isRental ? 'true' : 'false'}
+              class:list={[
+                'py-2 font-mono text-xs uppercase tracking-wider transition-colors',
+                !isRental ? 'bg-blueprint text-white font-semibold' : 'text-carbon hover:bg-vellum',
+              ]}
+              data-calc-tab="mortgage"
+            >
+              {isRental ? 'Implied Purchase' : 'Mortgage Payment'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isRental ? 'true' : 'false'}
+              class:list={[
+                'py-2 font-mono text-xs uppercase tracking-wider transition-colors',
+                isRental ? 'bg-blueprint text-white font-semibold' : 'text-carbon hover:bg-vellum',
+              ]}
+              data-calc-tab="yield"
+            >
+              {isRental ? 'Lease & Yield' : 'Rental Yield'}
+            </button>
+          </div>
+
+          <!-- PANEL 1: MORTGAGE PRINCIPAL + INTEREST -->
+          <div class:list={['mt-4 space-y-4', isRental && 'hidden']} data-calc-panel="mortgage">
+            <div>
+              <div class="flex justify-between text-xs">
+                <label for={`${uid}-down-slider`} class="stamp text-mortar">Down Payment</label>
+                <output for={`${uid}-down-slider`} class="tabular font-semibold text-carbon" data-down-out>
+                  {defDownPct}% · {formatMoney(initDownCash)}
+                </output>
+              </div>
+              <input
+                id={`${uid}-down-slider`}
+                type="range"
+                class="vernier-slider mt-1"
+                min="10"
+                max="50"
+                step="5"
+                value={defDownPct}
+                data-down-slider
+              />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs">
+                <label for={`${uid}-rate-slider`} class="stamp text-mortar">Interest Rate (APR)</label>
+                <output for={`${uid}-rate-slider`} class="tabular font-semibold text-carbon" data-rate-out>
+                  {defRate.toFixed(1)}%
+                </output>
+              </div>
+              <input
+                id={`${uid}-rate-slider`}
+                type="range"
+                class="vernier-slider mt-1"
+                min="2.5"
+                max="6.5"
+                step="0.1"
+                value={defRate}
+                data-rate-slider
+              />
+            </div>
+
+            <fieldset>
+              <legend class="stamp mb-2 text-mortar">Amortization Term</legend>
+              <div class="grid grid-cols-3 gap-2">
+                {
+                  [15, 25, 30].map((yr) => (
+                    <label class="cursor-pointer">
+                      <input
+                        type="radio"
+                        name={`${uid}-term`}
+                        value={yr}
+                        checked={yr === defTerm}
+                        class="peer sr-only"
+                        data-term-radio
+                      />
+                      <span class="block border border-carbon bg-vellum py-2 text-center font-mono text-xs uppercase text-carbon peer-checked:border-blueprint peer-checked:bg-blueprint peer-checked:font-semibold peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blueprint">
+                        {yr} Years
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <!-- Live Mortgage Output Ledger -->
+            <dl
+              class="divide-y divide-rule border border-carbon bg-plaster text-sm"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <div class="flex items-baseline justify-between px-3.5 py-3 bg-vellum">
+                <dt class="stamp text-carbon">Monthly Principal + Interest</dt>
+                <dd class="tabular text-xl font-bold text-blueprint" data-monthly-out>
+                  {formatMoney(initMonthlyPI)} / mo
+                </dd>
+              </div>
+              <div class="flex items-baseline justify-between px-3.5 py-2.5 text-xs">
+                <dt class="text-mortar">Loan Principal</dt>
+                <dd class="tabular font-semibold text-carbon" data-loan-out>{formatMoney(initLoan)}</dd>
+              </div>
+              <div class="flex items-baseline justify-between px-3.5 py-2.5 text-xs">
+                <dt class="text-mortar">Est. Closing &amp; Stamp ({site.calculator.closingCostPercent}%)</dt>
+                <dd class="tabular font-semibold text-carbon" data-closing-out>{formatMoney(initClosing)}</dd>
+              </div>
+              <div class="flex items-baseline justify-between px-3.5 py-2.5 text-xs">
+                <dt class="text-mortar">Total Cash at Completion</dt>
+                <dd class="tabular font-semibold text-carbon" data-cash-out>
+                  {formatMoney(initDownCash + initClosing)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- PANEL 2: GROSS RENTAL YIELD & LEASE SCHEDULE -->
+          <div class:list={['mt-4 space-y-4', !isRental && 'hidden']} data-calc-panel="yield">
+            <div>
+              <div class="flex justify-between text-xs">
+                <label for={`${uid}-rent-slider`} class="stamp text-mortar">
+                  {isRental ? 'Negotiated Monthly Rent' : 'Projected Monthly Rent'}
+                </label>
+                <output for={`${uid}-rent-slider`} class="tabular font-semibold text-carbon" data-rent-out>
+                  {formatMoney(estMonthlyRent)} / mo
+                </output>
+              </div>
+              <input
+                id={`${uid}-rent-slider`}
+                type="range"
+                class="vernier-slider mt-1"
+                min={Math.max(1500, Math.round((estMonthlyRent * 0.65) / 100) * 100)}
+                max={Math.round((estMonthlyRent * 1.5) / 100) * 100}
+                step="100"
+                value={estMonthlyRent}
+                data-rent-slider
+              />
+            </div>
+
+            <fieldset>
+              <legend class="stamp mb-2 text-mortar">Lease Horizon</legend>
+              <div class="grid grid-cols-3 gap-2">
+                {
+                  [12, 24, 36].map((mo) => (
+                    <label class="cursor-pointer">
+                      <input
+                        type="radio"
+                        name={`${uid}-lease-months`}
+                        value={mo}
+                        checked={mo === 24}
+                        class="peer sr-only"
+                        data-lease-radio
+                      />
+                      <span class="block border border-carbon bg-vellum py-2 text-center font-mono text-xs uppercase text-carbon peer-checked:border-blueprint peer-checked:bg-blueprint peer-checked:font-semibold peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blueprint">
+                        {mo} Mos
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <dl
+              class="divide-y divide-rule border border-carbon bg-plaster text-sm"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <div class="flex items-baseline justify-between px-3.5 py-3 bg-vellum">
+                <dt class="stamp text-carbon">Indicative Gross Yield</dt>
+                <dd class="tabular text-xl font-bold text-blueprint" data-gross-yield-out>
+                  {initGrossYield}% / yr
+                </dd>
+              </div>
+              <div class="flex items-baseline justify-between px-3.5 py-2.5 text-xs">
+                <dt class="text-mortar">Net Yield (after {site.calculator.annualExpensesPercent}% op. reserve)</dt>
+                <dd class="tabular font-semibold text-carbon" data-net-yield-out>
+                  {(Number(initGrossYield) * (1 - site.calculator.annualExpensesPercent / 100)).toFixed(2)}% / yr
+                </dd>
+              </div>
+              <div class="flex items-baseline justify-between px-3.5 py-2.5 text-xs">
+                <dt class="text-mortar">Annual Gross Rent</dt>
+                <dd class="tabular font-semibold text-carbon" data-annual-rent-out>
+                  {formatMoney(estMonthlyRent * 12)}
+                </dd>
+              </div>
+              <div class="flex items-baseline justify-between px-3.5 py-2.5 text-xs">
+                <dt class="text-mortar">Total Lease Term Commitment (24 mos)</dt>
+                <dd class="tabular font-semibold text-carbon" data-lease-total-out>
+                  {formatMoney(estMonthlyRent * 24)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom disclaimer & action bar -->
+      <div class="mt-5 space-y-3 border-t border-rule pt-4">
+        <p class="text-[0.72rem] leading-relaxed text-mortar">{site.calculator.disclaimer}</p>
+        <div class="flex flex-wrap gap-2.5">
+          {
+            listingHref ? (
+              <>
+                <a href={listingHref} class="btn btn-primary flex-1">
+                  Open Full Survey Sheet →
+                </a>
+                <a href={`/contact/?listing=${encodeURIComponent(lotCode)}`} class="btn btn-outline">
+                  Book Viewing
+                </a>
+              </>
+            ) : (
+              <>
+                <a href={`/contact/?listing=${encodeURIComponent(lotCode)}`} class="btn btn-primary flex-1">
+                  Book Private Viewing →
+                </a>
+                <a href="/valuation/" class="btn btn-subtle">
+                  Compare Your Home
+                </a>
+              </>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface WindowSpec {
+    id: string;
+    wall: 'top' | 'right' | 'bottom' | 'left';
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    roomId: string;
+    roomName: string;
+  }
+
+  interface RoomSpec {
+    id: string;
+    label: string;
+    outdoor?: boolean;
+  }
+
+  function compassText(deg: number) {
+    const norm = ((deg % 360) + 360) % 360;
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    return `${String(Math.round(norm)).padStart(3, '0')}° ${dirs[Math.round(norm / 45) % 8]}`;
+  }
+
+  function formatTime(mins: number) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function syncRangeCSS(input: HTMLInputElement) {
+    input.style.setProperty('--attr-min', input.min || '0');
+    input.style.setProperty('--attr-max', input.max || '100');
+    input.style.setProperty('--control-value', input.value);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-sun-survey]').forEach((root) => {
+    if (root.dataset.initialized === '1') return;
+    root.dataset.initialized = '1';
+
+    const uid = root.dataset.uid || '';
+    const tenure = root.dataset.tenure || 'sale';
+    const rawPrice = Number(root.dataset.price || 1000000);
+    const area = Number(root.dataset.area || 100);
+    const ceiling = Number(root.dataset.ceiling || 3.1);
+    const aspect = Number(root.dataset.aspect || 180);
+    const medianSale = Number(root.dataset.medianSale || 8500);
+    const closingPct = Number(root.dataset.closingPct || 2.8);
+    const expensePct = Number(root.dataset.expensePct || 18);
+    const currency = root.dataset.currency || 'USD';
+    const locale = root.dataset.locale || 'en-US';
+
+    const fmt = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
+    });
+
+    // --- 1) SUN-PATH FLOORPLAN ENGINE ---
+    const svg = root.querySelector<SVGSVGElement>('[data-floorplan-svg]');
+    const solarSlider = root.querySelector<HTMLInputElement>('[data-solar-slider]');
+    const timeOut = root.querySelector<HTMLElement>('[data-time-output]');
+    const azimuthChip = root.querySelector<HTMLElement>('[data-live-azimuth]');
+    const daylightLayer = root.querySelector<SVGGElement>('[data-daylight-layer]');
+    const sunOrb = root.querySelector<SVGCircleElement>('[data-sun-orb]');
+    const sunRay = root.querySelector<SVGLineElement>('[data-sun-ray]');
+    const summaryEl = root.querySelector<HTMLElement>('[data-daylight-summary]');
+    const roomChipsEl = root.querySelector<HTMLElement>('[data-room-chips]');
+
+    const windows: WindowSpec[] = svg ? JSON.parse(svg.dataset.windows || '[]') : [];
+    const rooms: RoomSpec[] = svg ? JSON.parse(svg.dataset.rooms || '[]') : [];
+    const cx = Number(svg?.dataset.cx || 280);
+    const cy = Number(svg?.dataset.cy || 214);
+    const rCompass = Number(svg?.dataset.r || 192);
+
+    const wallInward: Record<WindowSpec['wall'], [number, number]> = {
+      top: [0, 1],
+      right: [-1, 0],
+      bottom: [0, -1],
+      left: [1, 0],
+    };
+
+    function updateSun() {
+      if (!solarSlider) return;
+      syncRangeCSS(solarSlider);
+      const mins = Number(solarSlider.value);
+      // Map 07:00 (420) .. 19:30 (1170) -> progress u in [0..1]
+      const u = (mins - 420) / (1170 - 420);
+      // True solar azimuth sweeps 076° (ENE dawn) -> 180° (13:00 solar noon) -> 284° (WNW dusk)
+      const sunAzimuth = 76 + u * 208;
+      // Solar altitude arcs smoothly from 11° at ends to 56° at solar noon
+      const sunAltitude = 11 + Math.sin(u * Math.PI) * 45;
+      const altRad = (sunAltitude * Math.PI) / 180;
+
+      const phase =
+        mins < 600
+          ? 'Morning East Light'
+          : mins < 750
+            ? 'Late Morning Arc'
+            : mins <= 840
+              ? 'High Solar Noon'
+              : mins < 1050
+                ? 'Deep Afternoon Sun'
+                : 'Low Evening Glow';
+
+      const timeStr = formatTime(mins);
+      const bearingStr = compassText(sunAzimuth);
+
+      if (timeOut) timeOut.textContent = `${timeStr} · ${phase}`;
+      if (azimuthChip) {
+        azimuthChip.textContent = `${timeStr} · SUN ${bearingStr} · ALT ${Math.round(sunAltitude)}°`;
+      }
+      solarSlider.setAttribute(
+        'aria-valuetext',
+        `${timeStr} ${phase}, Sun azimuth ${bearingStr}, altitude ${Math.round(sunAltitude)} degrees`,
+      );
+
+      // Position Sun Orb along the floorplan's true compass perimeter
+      const svgDeg = -90 + (sunAzimuth - aspect);
+      const svgRad = (svgDeg * Math.PI) / 180;
+      const orbX = cx + Math.cos(svgRad) * rCompass;
+      const orbY = cy + Math.sin(svgRad) * rCompass;
+      const rayInnerX = cx + Math.cos(svgRad) * (rCompass - 44);
+      const rayInnerY = cy + Math.sin(svgRad) * (rCompass - 44);
+
+      if (sunOrb) {
+        sunOrb.setAttribute('cx', orbX.toFixed(1));
+        sunOrb.setAttribute('cy', orbY.toFixed(1));
+      }
+      if (sunRay) {
+        sunRay.setAttribute('x1', orbX.toFixed(1));
+        sunRay.setAttribute('y1', orbY.toFixed(1));
+        sunRay.setAttribute('x2', rayInnerX.toFixed(1));
+        sunRay.setAttribute('y2', rayInnerY.toFixed(1));
+      }
+
+      // Inward light travel unit vector in SVG space
+      const dx = -Math.cos(svgRad);
+      const dy = -Math.sin(svgRad);
+
+      const roomDepth = new Map<string, number>();
+      const cones: string[] = [];
+
+      for (const w of windows) {
+        const [nx, ny] = wallInward[w.wall];
+        const dot = dx * nx + dy * ny;
+        const winEl = svg?.querySelector<SVGRectElement>(`[data-window-id="${w.id}"]`);
+        if (dot > 0.14) {
+          const depthM = Math.min(
+            6.2,
+            Math.max(1.1, ((ceiling * 0.82) / Math.tan(altRad)) * (0.4 + 0.6 * dot)),
+          );
+          const prev = roomDepth.get(w.roomId) || 0;
+          if (depthM > prev) roomDepth.set(w.roomId, depthM);
+
+          const lenPx = Math.min(195, (depthM * 26) / Math.max(dot, 0.35));
+          const p3x = (w.x2 + dx * lenPx).toFixed(1);
+          const p3y = (w.y2 + dy * lenPx).toFixed(1);
+          const p4x = (w.x1 + dx * lenPx).toFixed(1);
+          const p4y = (w.y1 + dy * lenPx).toFixed(1);
+          cones.push(
+            `<polygon points="${w.x1},${w.y1} ${w.x2},${w.y2} ${p3x},${p3y} ${p4x},${p4y}" fill="url(#${uid}-solar-wash)" />`,
+          );
+          if (winEl) winEl.setAttribute('stroke-width', '2.6');
+        } else if (winEl) {
+          winEl.setAttribute('stroke-width', '1.6');
+        }
+      }
+
+      if (daylightLayer) {
+        daylightLayer.innerHTML = cones.join('');
+      }
+
+      // Highlight lit room backgrounds subtly & build room readout
+      const litNames: string[] = [];
+      const shadedNames: string[] = [];
+      let maxDepth = 0;
+
+      const chipHtml: string[] = [];
+      for (const r of rooms) {
+        const d = roomDepth.get(r.id) || 0;
+        const rectEl = svg?.querySelector<SVGRectElement>(`[data-room-rect="${r.id}"]`);
+        if (d > 0) {
+          litNames.push(`${r.label} (${d.toFixed(1)}m)`);
+          if (d > maxDepth) maxDepth = d;
+          if (rectEl && !r.outdoor) rectEl.setAttribute('fill', '#FFFDF4');
+          chipHtml.push(
+            `<span class="spec-chip spec-chip-blueprint">${r.label}: Direct · ${d.toFixed(1)}m</span>`,
+          );
+        } else {
+          shadedNames.push(r.label);
+          if (rectEl && !r.outdoor) rectEl.setAttribute('fill', '#FAF9F5');
+          chipHtml.push(`<span class="spec-chip text-mortar">${r.label}: Indirect Shade</span>`);
+        }
+      }
+
+      if (roomChipsEl) roomChipsEl.innerHTML = chipHtml.join('');
+
+      if (summaryEl) {
+        if (litNames.length > 0) {
+          const litText = litNames.slice(0, 3).join(', ');
+          const shadeText =
+            shadedNames.length > 0
+              ? ` · Calm indirect sky light in ${shadedNames.slice(0, 2).join(' & ')}.`
+              : '.';
+          summaryEl.innerHTML = `<strong class="font-mono uppercase text-blueprint">${timeStr} (${bearingStr}):</strong> Direct sunlight reaches up to <strong>${maxDepth.toFixed(1)} m</strong> across ${litText}${shadeText}`;
+        } else {
+          summaryEl.innerHTML = `<strong class="font-mono uppercase text-blueprint">${timeStr} (${bearingStr}):</strong> Indirect north/ambient skylight across all rooms — zero glare for studio or screen work.`;
+        }
+      }
+    }
+
+    solarSlider?.addEventListener('input', updateSun);
+    root.querySelectorAll<HTMLButtonElement>('[data-solar-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!solarSlider) return;
+        solarSlider.value = btn.dataset.solarPreset || '960';
+        updateSun();
+      });
+    });
+
+    // --- 2) MORTGAGE & YIELD CALCULATOR ---
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-calc-tab]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-calc-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.calcTab;
+        tabs.forEach((t) => {
+          const active = t.dataset.calcTab === target;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.classList.toggle('bg-blueprint', active);
+          t.classList.toggle('text-white', active);
+          t.classList.toggle('font-semibold', active);
+          t.classList.toggle('text-carbon', !active);
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('hidden', p.dataset.calcPanel !== target);
+        });
+      });
+    });
+
+    const capitalBase = tenure === 'rent' ? Math.round(area * medianSale) : rawPrice;
+    const downSlider = root.querySelector<HTMLInputElement>('[data-down-slider]');
+    const rateSlider = root.querySelector<HTMLInputElement>('[data-rate-slider]');
+    const termRadios = root.querySelectorAll<HTMLInputElement>('[data-term-radio]');
+    const downOut = root.querySelector<HTMLElement>('[data-down-out]');
+    const rateOut = root.querySelector<HTMLElement>('[data-rate-out]');
+    const monthlyOut = root.querySelector<HTMLElement>('[data-monthly-out]');
+    const loanOut = root.querySelector<HTMLElement>('[data-loan-out]');
+    const closingOut = root.querySelector<HTMLElement>('[data-closing-out]');
+    const cashOut = root.querySelector<HTMLElement>('[data-cash-out]');
+
+    function updateMortgage() {
+      if (!downSlider || !rateSlider) return;
+      syncRangeCSS(downSlider);
+      syncRangeCSS(rateSlider);
+      const downPct = Number(downSlider.value);
+      const apr = Number(rateSlider.value);
+      let termYears = 25;
+      termRadios.forEach((r) => {
+        if (r.checked) termYears = Number(r.value);
+      });
+
+      const downCash = Math.round((capitalBase * downPct) / 100);
+      const loan = Math.max(0, capitalBase - downCash);
+      const r = apr / 100 / 12;
+      const n = termYears * 12;
+      const monthly =
+        r === 0
+          ? Math.round(loan / n)
+          : Math.round((loan * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1));
+      const closing = Math.round((capitalBase * closingPct) / 100);
+
+      if (downOut) downOut.textContent = `${downPct}% · ${fmt.format(downCash)}`;
+      if (rateOut) rateOut.textContent = `${apr.toFixed(1)}%`;
+      if (monthlyOut) monthlyOut.textContent = `${fmt.format(monthly)} / mo`;
+      if (loanOut) loanOut.textContent = fmt.format(loan);
+      if (closingOut) closingOut.textContent = fmt.format(closing);
+      if (cashOut) cashOut.textContent = fmt.format(downCash + closing);
+    }
+
+    downSlider?.addEventListener('input', updateMortgage);
+    rateSlider?.addEventListener('input', updateMortgage);
+    termRadios.forEach((r) => r.addEventListener('change', updateMortgage));
+
+    const rentSlider = root.querySelector<HTMLInputElement>('[data-rent-slider]');
+    const leaseRadios = root.querySelectorAll<HTMLInputElement>('[data-lease-radio]');
+    const rentOut = root.querySelector<HTMLElement>('[data-rent-out]');
+    const grossYieldOut = root.querySelector<HTMLElement>('[data-gross-yield-out]');
+    const netYieldOut = root.querySelector<HTMLElement>('[data-net-yield-out]');
+    const annualRentOut = root.querySelector<HTMLElement>('[data-annual-rent-out]');
+    const leaseTotalOut = root.querySelector<HTMLElement>('[data-lease-total-out]');
+
+    function updateYield() {
+      if (!rentSlider) return;
+      syncRangeCSS(rentSlider);
+      const monthlyRent = Number(rentSlider.value);
+      let leaseMonths = 24;
+      leaseRadios.forEach((r) => {
+        if (r.checked) leaseMonths = Number(r.value);
+      });
+
+      const annual = monthlyRent * 12;
+      const grossPct = (annual / Math.max(capitalBase, 1)) * 100;
+      const netPct = grossPct * (1 - expensePct / 100);
+
+      if (rentOut) rentOut.textContent = `${fmt.format(monthlyRent)} / mo`;
+      if (grossYieldOut) grossYieldOut.textContent = `${grossPct.toFixed(2)}% / yr`;
+      if (netYieldOut) netYieldOut.textContent = `${netPct.toFixed(2)}% / yr`;
+      if (annualRentOut) annualRentOut.textContent = fmt.format(annual);
+      if (leaseTotalOut) {
+        const dt = leaseTotalOut.previousElementSibling;
+        if (dt) dt.textContent = `Total Lease Term Commitment (${leaseMonths} mos)`;
+        leaseTotalOut.textContent = fmt.format(monthlyRent * leaseMonths);
+      }
+    }
+
+    rentSlider?.addEventListener('input', updateYield);
+    leaseRadios.forEach((r) => r.addEventListener('change', updateYield));
+
+    // Initial render
+    updateSun();
+    updateMortgage();
+    updateYield();
+  });
+</script>

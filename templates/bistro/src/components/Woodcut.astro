@@ -1,0 +1,216 @@
+---
+/**
+ * Woodcut.astro — 6 bespoke engraved culinary woodcut SVG plates:
+ *   - hearth-fire
+ *   - wine-carafe
+ *   - country-loaf
+ *   - artichoke
+ *   - fig-branch
+ *   - cheese-wheel
+ *
+ * Drawn strictly in inline SVG with zero external assets or stock photography.
+ * Pass `label` to expose role="img" with <title>; omit `label` when decorative.
+ */
+import type { woodcuts } from '../content.config';
+
+interface Props {
+  name: (typeof woodcuts)[number];
+  size?: number;
+  label?: string;
+  framed?: boolean;
+  class?: string;
+}
+
+const { name, size = 84, label, framed = true, class: cls = '' } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 120 120"
+  width={size}
+  height={size}
+  fill="none"
+  role={label ? 'img' : undefined}
+  aria-hidden={label ? undefined : 'true'}
+  class:list={['shrink-0 select-none text-iron', cls]}
+>
+  {label && <title>{label}</title>}
+
+  {
+    framed && (
+      <g>
+        <circle cx="60" cy="60" r="56" fill="#EFE6D5" fill-opacity="0.55" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+        <circle cx="60" cy="60" r="51.5" stroke="#7D1C2A" stroke-opacity="0.55" stroke-width="0.9" stroke-dasharray="2.2 2.2" />
+      </g>
+    )
+  }
+
+  {
+    name === 'hearth-fire' && (
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        {/* Masonry oven arch */}
+        <path d="M24 88 V58 A36 36 0 0 1 96 58 V88" stroke-width="1.8" />
+        <path d="M30 88 V58 A30 30 0 0 1 90 58 V88" stroke-width="1" stroke-opacity="0.55" />
+        {/* Arch voussoir brick ticks */}
+        <line x1="60" y1="22" x2="60" y2="28" stroke-width="1.1" />
+        <line x1="42" y1="27" x2="45" y2="32.5" stroke-width="1.1" />
+        <line x1="78" y1="27" x2="75" y2="32.5" stroke-width="1.1" />
+        <line x1="29" y1="40" x2="34" y2="43.5" stroke-width="1.1" />
+        <line x1="91" y1="40" x2="86" y2="43.5" stroke-width="1.1" />
+        {/* Hearth stone deck & hatching */}
+        <line x1="18" y1="88" x2="102" y2="88" stroke-width="2" />
+        <line x1="24" y1="93" x2="96" y2="93" stroke-width="1.1" stroke-opacity="0.6" />
+        {/* Split logs */}
+        <path d="M40 84 L80 75 M42 75 L78 84" stroke-width="2.2" />
+        {/* Woodcut flame in claret ink */}
+        <path
+          d="M60 36 C64 47 75 53 75 65 C75 73.5 68.5 79 60 79 C51.5 79 45 73.5 45 65 C45 57.5 49.5 52.5 53 48 C52.5 53 55 56 58 57.5 C56 50 57.5 42.5 60 36 Z"
+          fill="#7D1C2A"
+          fill-opacity="0.18"
+          stroke="#7D1C2A"
+          stroke-width="1.7"
+        />
+        <path
+          d="M60 54 C62.5 59 66.5 62 66.5 67.5 C66.5 71.5 63.6 74.5 60 74.5 C56.4 74.5 53.5 71.5 53.5 67.5 C53.5 63 57 59.5 60 54 Z"
+          fill="#7D1C2A"
+          stroke="#7D1C2A"
+          stroke-width="1.2"
+        />
+      </g>
+    )
+  }
+
+  {
+    name === 'wine-carafe' && (
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        {/* Bistro glass carafe */}
+        <path
+          d="M44 25 H58 M47 25 C47 35 48 41 43 49 C37 58 35 67 37 79 C38.5 87 44 92 51 92 C58 92 63.5 87 65 79 C67 67 65 58 59 49 C54 41 55 35 55 25"
+          stroke-width="1.75"
+        />
+        {/* Wine level inside carafe */}
+        <path
+          d="M37.5 68 Q51 64.5 64.5 68 C65.2 76 62 89 51 89 C40 89 36.8 76 37.5 68 Z"
+          fill="#7D1C2A"
+          fill-opacity="0.22"
+          stroke="#7D1C2A"
+          stroke-width="1.3"
+        />
+        {/* Engraved hatch lines */}
+        <line x1="41" y1="74" x2="54" y2="74" stroke="#7D1C2A" stroke-width="0.9" />
+        <line x1="42" y1="79" x2="58" y2="79" stroke="#7D1C2A" stroke-width="0.9" />
+        <line x1="45" y1="84" x2="56" y2="84" stroke="#7D1C2A" stroke-width="0.9" />
+        {/* Stemmed tasting glass */}
+        <path d="M72 52 H90 C90 63 86.5 69 81 69 C75.5 69 72 63 72 52 Z" stroke-width="1.6" />
+        <path d="M73.5 60 H88.5 C87.5 65.5 84.5 68.5 81 68.5 C77.5 68.5 74.5 65.5 73.5 60 Z" fill="#7D1C2A" fill-opacity="0.32" stroke="none" />
+        <line x1="81" y1="69" x2="81" y2="91" stroke-width="1.6" />
+        <line x1="73" y1="91" x2="89" y2="91" stroke-width="1.7" />
+      </g>
+    )
+  }
+
+  {
+    name === 'country-loaf' && (
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        {/* Wheat stalk above loaf */}
+        <path d="M36 36 Q60 26 84 36" stroke="#35542E" stroke-width="1.3" />
+        <ellipse cx="47" cy="31" rx="4" ry="2" transform="rotate(-18 47 31)" fill="#35542E" fill-opacity="0.25" stroke="#35542E" stroke-width="1.1" />
+        <ellipse cx="60" cy="29" rx="4" ry="2" fill="#35542E" fill-opacity="0.25" stroke="#35542E" stroke-width="1.1" />
+        <ellipse cx="73" cy="31" rx="4" ry="2" transform="rotate(18 73 31)" fill="#35542E" fill-opacity="0.25" stroke="#35542E" stroke-width="1.1" />
+        {/* Scored sourdough boule */}
+        <path
+          d="M23 78 C23 55 38 44 60 44 C82 44 97 55 97 78 C97 83 93 86 87 86 H33 C27 86 23 83 23 78 Z"
+          fill="#E3D6BF"
+          fill-opacity="0.55"
+          stroke-width="1.85"
+        />
+        {/* Blistered ear & lame score */}
+        <path d="M37 59 C48 50 71 50 83 60" stroke="#7D1C2A" stroke-width="1.7" />
+        <path d="M41 63 C52 56 68 56 79 63" stroke="#7D1C2A" stroke-width="1" stroke-opacity="0.7" />
+        {/* Crust woodcut hatching */}
+        <line x1="30" y1="74" x2="36" y2="82" stroke-width="1" stroke-opacity="0.55" />
+        <line x1="36" y1="73" x2="42" y2="82" stroke-width="1" stroke-opacity="0.55" />
+        <line x1="43" y1="75" x2="48" y2="82" stroke-width="1" stroke-opacity="0.55" />
+        <line x1="78" y1="74" x2="84" y2="82" stroke-width="1" stroke-opacity="0.55" />
+        <line x1="84" y1="72" x2="90" y2="81" stroke-width="1" stroke-opacity="0.55" />
+        {/* Wooden peel board */}
+        <line x1="19" y1="90" x2="101" y2="90" stroke-width="1.8" />
+      </g>
+    )
+  }
+
+  {
+    name === 'artichoke' && (
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        {/* Stem & leaves */}
+        <path d="M60 78 V96" stroke="#35542E" stroke-width="2.4" />
+        <path d="M60 88 C50 85 43 89 39 94 C47 94 54 92 60 88 Z" fill="#35542E" fill-opacity="0.2" stroke="#35542E" stroke-width="1.3" />
+        <path d="M60 86 C70 83 77 87 81 92 C73 92 66 90 60 86 Z" fill="#35542E" fill-opacity="0.2" stroke="#35542E" stroke-width="1.3" />
+        {/* Layered thorny bracts */}
+        <path d="M60 25 L51 40 L69 40 Z" fill="#7D1C2A" fill-opacity="0.16" stroke-width="1.5" />
+        <path d="M44 34 L39 51 L55 48 Z" stroke-width="1.5" />
+        <path d="M76 34 L81 51 L65 48 Z" stroke-width="1.5" />
+        <path d="M60 36 L49 54 L71 54 Z" fill="#35542E" fill-opacity="0.16" stroke-width="1.5" />
+        <path d="M36 47 L35 65 L52 62 Z" stroke-width="1.55" />
+        <path d="M84 47 L85 65 L68 62 Z" stroke-width="1.55" />
+        <path d="M60 49 L47 67 L73 67 Z" fill="#7D1C2A" fill-opacity="0.14" stroke-width="1.6" />
+        <path d="M39 63 C43 75 51 79 60 79 C69 79 77 75 81 63 L69 70 L60 63 L51 70 Z" fill="#35542E" fill-opacity="0.22" stroke-width="1.65" />
+      </g>
+    )
+  }
+
+  {
+    name === 'fig-branch' && (
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        {/* Branch */}
+        <path d="M26 36 Q56 42 90 31" stroke-width="2" />
+        {/* Lobed fig leaf */}
+        <path
+          d="M46 39 C36 44 26 52 29 61 C32 68 41 65 44 61 C42 69 47 77 54 75 C61 73 61 64 58 58 C64 61 71 58 71 51 C71 43 58 40 46 39 Z"
+          fill="#35542E"
+          fill-opacity="0.2"
+          stroke="#35542E"
+          stroke-width="1.55"
+        />
+        <path d="M46 39 L52 68 M48 51 L35 56 M50 55 L65 51" stroke="#35542E" stroke-width="1" stroke-opacity="0.7" />
+        {/* Ripe black fig hanging */}
+        <path
+          d="M75 35 C75 43 66 51 66 64 C66 75 73 83 82 83 C91 83 97 75 97 64 C97 51 87 43 85 35"
+          fill="#7D1C2A"
+          fill-opacity="0.24"
+          stroke="#7D1C2A"
+          stroke-width="1.7"
+        />
+        {/* Seed stippling */}
+        <circle cx="79" cy="63" r="1.1" fill="#7D1C2A" />
+        <circle cx="85" cy="61" r="1.1" fill="#7D1C2A" />
+        <circle cx="82" cy="68" r="1.1" fill="#7D1C2A" />
+        <circle cx="77" cy="71" r="1.1" fill="#7D1C2A" />
+        <circle cx="87" cy="70" r="1.1" fill="#7D1C2A" />
+      </g>
+    )
+  }
+
+  {
+    name === 'cheese-wheel' && (
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        {/* Farmhouse rind wheel with wedge cut out */}
+        <ellipse cx="56" cy="52" rx="31" ry="15" fill="#E3D6BF" fill-opacity="0.65" stroke-width="1.75" />
+        <path d="M25 52 V72 C25 80 39 87 56 87 C65 87 73 85 79 82 L62 68 V49" stroke-width="1.75" />
+        <path d="M87 52 V67 C87 71 84 75 79 78" stroke-width="1.6" />
+        {/* Cut paste interior hatching */}
+        <path d="M56 52 L79 62 V82 L56 71 Z" fill="#FAF5EB" stroke-width="1.5" />
+        <line x1="61" y1="60" x2="74" y2="66" stroke="#7D1C2A" stroke-width="0.9" stroke-opacity="0.65" />
+        <line x1="61" y1="66" x2="74" y2="72" stroke="#7D1C2A" stroke-width="0.9" stroke-opacity="0.65" />
+        {/* Rind basket weave marks */}
+        <line x1="33" y1="62" x2="33" y2="77" stroke-width="1" stroke-opacity="0.5" />
+        <line x1="41" y1="65" x2="41" y2="82" stroke-width="1" stroke-opacity="0.5" />
+        <line x1="49" y1="67" x2="49" y2="85" stroke-width="1" stroke-opacity="0.5" />
+        {/* Rosemary sprig */}
+        <path d="M36 33 Q55 29 73 33" stroke="#35542E" stroke-width="1.3" />
+        <line x1="45" y1="31" x2="42" y2="27" stroke="#35542E" stroke-width="1.2" />
+        <line x1="54" y1="30" x2="51" y2="26" stroke="#35542E" stroke-width="1.2" />
+        <line x1="63" y1="31" x2="60" y2="27" stroke="#35542E" stroke-width="1.2" />
+      </g>
+    )
+  }
+</svg>

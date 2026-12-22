@@ -1,0 +1,39 @@
+---
+interface Item {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="grid gap-2">
+  {
+    items.map((item, idx) => (
+      <details
+        class:list={[
+          'linen-disclosure group rounded-xl p-5 sm:p-6',
+          idx % 2 === 0 ? 'bg-oatmeal' : 'bg-birch',
+        ]}
+        open={idx === 0}
+      >
+        <summary class="flex items-center justify-between gap-4 text-base sm:text-lg font-semibold text-plum">
+          <span>{item.question}</span>
+          <span
+            aria-hidden="true"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-linen text-rose font-sans text-lg font-bold transition-transform group-open:rotate-45"
+          >
+            +
+          </span>
+        </summary>
+        <p class="mt-3.5 max-w-3xl text-sm sm:text-base leading-relaxed text-mulberry">
+          {item.answer}
+        </p>
+      </details>
+    ))
+  }
+</div>

@@ -1,0 +1,62 @@
+[
+  {
+    "group": "Core Ledger & Posting",
+    "feature": "Included live reconciled volume",
+    "values": { "sandbox": "$25,000 / mo", "growth": "$250,000 / mo", "enterprise": "Custom ($5M+)" }
+  },
+  {
+    "group": "Core Ledger & Posting",
+    "feature": "Overage volume rate",
+    "values": { "sandbox": "0.45%", "growth": "0.25% – 0.18%", "enterprise": "From 0.04%" }
+  },
+  {
+    "group": "Core Ledger & Posting",
+    "feature": "Atomic multi-leg journal entries",
+    "values": { "sandbox": true, "growth": true, "enterprise": true }
+  },
+  {
+    "group": "Core Ledger & Posting",
+    "feature": "Idempotency retention window",
+    "values": { "sandbox": "72 hours", "growth": "30 days", "enterprise": "365 days" }
+  },
+  {
+    "group": "Splits, Tax & FX",
+    "feature": "ISO currencies & minor-unit tables",
+    "values": { "sandbox": "38 currencies", "growth": "38 currencies", "enterprise": "135+ currencies" }
+  },
+  {
+    "group": "Splits, Tax & FX",
+    "feature": "Automated jurisdiction tax reserve legs",
+    "values": { "sandbox": false, "growth": true, "enterprise": true }
+  },
+  {
+    "group": "Splits, Tax & FX",
+    "feature": "Escrow holds & milestone releases",
+    "values": { "sandbox": false, "growth": true, "enterprise": true }
+  },
+  {
+    "group": "Splits, Tax & FX",
+    "feature": "Locked cross-currency FX quotes",
+    "values": { "sandbox": "Sandbox only", "growth": "15-min lock", "enterprise": "Custom window" }
+  },
+  {
+    "group": "Audit, Security & Support",
+    "feature": "Monotonic sequence webhooks",
+    "values": { "sandbox": true, "growth": true, "enterprise": true }
+  },
+  {
+    "group": "Audit, Security & Support",
+    "feature": "Scheduled ERP & data-warehouse exports",
+    "values": { "sandbox": false, "growth": "Daily snapshot", "enterprise": "Streaming CDC" }
+  },
+  {
+    "group": "Audit, Security & Support",
+    "feature": "Single sign-on (SAML) & dual-control approvals",
+    "values": { "sandbox": false, "growth": false, "enterprise": true }
+  },
+  {
+    "group": "Audit, Security & Support",
+    "feature": "Support response SLA",
+    "values": { "sandbox": "Community & docs", "growth": "1 business day", "enterprise": "1 hour 24/7" }
+  }
+]

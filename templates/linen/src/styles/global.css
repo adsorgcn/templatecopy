@@ -1,0 +1,516 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/lora/wght.css';
+@import '@fontsource-variable/lora/wght-italic.css';
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/figtree/wght-italic.css';
+
+/* ── Nordic Daylight Linen Design Tokens ───────────────────────────────────
+   Edit brand colors and typefaces here. See DESIGN.md for WCAG ratios. */
+@theme {
+  --color-*: initial;
+  --color-linen: #f8f4ec;
+  --color-oatmeal: #efe8dc;
+  --color-birch: #e2d5c1;
+  --color-plum: #2a1c26;
+  --color-mulberry: #614e59;
+  --color-rose: #8e3646;
+  --color-rose-deep: #732937;
+  --color-flax: #d8ccc0;
+  --color-blush: #e8a4b0;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: 'Lora Variable', 'Lora Fallback', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Figtree Variable', 'Figtree Fallback', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Metric-matched local fallbacks to prevent layout shift before WOFF2 arrives */
+@font-face {
+  font-family: 'Lora Fallback';
+  src: local('Georgia');
+  size-adjust: 101.5%;
+  ascent-override: 97%;
+  descent-override: 26%;
+}
+
+@font-face {
+  font-family: 'Figtree Fallback';
+  src: local('Arial');
+  size-adjust: 100.8%;
+  ascent-override: 95%;
+  descent-override: 25%;
+}
+
+:root {
+  --shell-max: 82rem;
+  --shell-pad: clamp(0.75rem, 3vw, 2.25rem);
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-linen);
+    color: var(--color-plum);
+    font-family: var(--font-sans);
+    font-size: 1.03125rem;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    accent-color: var(--color-rose);
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  ::selection {
+    background-color: var(--color-rose);
+    color: var(--color-linen);
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-rose);
+    outline-offset: 3px;
+  }
+
+  /* On dark plum surfaces, use blush rose outline for >8:1 contrast */
+  .surface-plum :focus-visible {
+    outline-color: var(--color-blush);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img, svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+
+  input, select, textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    color: inherit;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Visually hidden utility (accessible to screen readers; reveals on focus for skip link) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: calc(var(--shell-max) + var(--shell-pad) * 2);
+    margin-inline: auto;
+    padding-inline: var(--shell-pad);
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Flat buttons — zero shadows, zero gradients, zero decorative borders */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-lg);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: background-color 0.2s var(--ease-calm), color 0.2s var(--ease-calm), transform 0.18s var(--ease-calm);
+  }
+
+  .btn:active {
+    transform: scale(0.985);
+  }
+
+  .btn-rose {
+    background-color: var(--color-rose);
+    color: var(--color-linen);
+  }
+
+  .btn-rose:hover {
+    background-color: var(--color-rose-deep);
+  }
+
+  .btn-plum {
+    background-color: var(--color-plum);
+    color: var(--color-linen);
+  }
+
+  .btn-plum:hover {
+    background-color: var(--color-rose);
+  }
+
+  .btn-birch {
+    background-color: var(--color-birch);
+    color: var(--color-plum);
+  }
+
+  .btn-birch:hover {
+    background-color: var(--color-plum);
+    color: var(--color-linen);
+  }
+
+  .btn-linen {
+    background-color: var(--color-linen);
+    color: var(--color-plum);
+  }
+
+  .btn-linen:hover {
+    background-color: var(--color-birch);
+  }
+
+  .link-inline {
+    color: var(--color-rose);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+
+  .link-inline:hover {
+    color: var(--color-plum);
+  }
+
+  .surface-plum .link-inline {
+    color: var(--color-blush);
+  }
+
+  /* Flat form inputs seated inside oatmeal or birch tiles */
+  .input-linen {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.95rem;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-linen);
+    color: var(--color-plum);
+    transition: background-color 0.2s var(--ease-calm);
+  }
+
+  .input-linen::placeholder {
+    color: var(--color-mulberry);
+    opacity: 0.85;
+  }
+
+  .input-linen:user-invalid {
+    outline: 2px solid var(--color-rose);
+    outline-offset: 1px;
+  }
+
+  textarea.input-linen {
+    min-height: 7.5rem;
+    resize: vertical;
+  }
+
+  /* Editorial prose for treatments, practitioner bios, care guides and policies */
+  .prose-linen {
+    color: var(--color-plum);
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    max-width: 66ch;
+  }
+
+  .prose-linen > * + * {
+    margin-top: 1.15em;
+  }
+
+  .prose-linen h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.2;
+    margin-top: 2em;
+    color: var(--color-plum);
+  }
+
+  .prose-linen h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
+    font-weight: 500;
+    line-height: 1.3;
+    margin-top: 1.6em;
+    color: var(--color-plum);
+  }
+
+  .prose-linen h2 + *,
+  .prose-linen h3 + * {
+    margin-top: 0.55em;
+  }
+
+  .prose-linen p {
+    color: var(--color-plum);
+  }
+
+  .prose-linen a {
+    color: var(--color-rose);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    font-weight: 500;
+  }
+
+  .prose-linen a:hover {
+    color: var(--color-plum);
+  }
+
+  .prose-linen strong {
+    font-weight: 600;
+    color: var(--color-plum);
+  }
+
+  .prose-linen ul,
+  .prose-linen ol {
+    padding-left: 1.35rem;
+  }
+
+  .prose-linen ul {
+    list-style: disc;
+  }
+
+  .prose-linen ol {
+    list-style: decimal;
+  }
+
+  .prose-linen li + li {
+    margin-top: 0.45em;
+  }
+
+  .prose-linen li::marker {
+    color: var(--color-rose);
+    font-weight: 600;
+  }
+
+  .prose-linen blockquote {
+    background-color: var(--color-oatmeal);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.35rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-plum);
+  }
+
+  .prose-linen code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    background-color: var(--color-oatmeal);
+    padding: 0.15em 0.4em;
+    border-radius: 0.35rem;
+  }
+
+  /* Responsive container-query data tables (fees & opening hours) */
+  .table-region {
+    container-type: inline-size;
+    overflow-x: auto;
+    max-inline-size: 100%;
+  }
+
+  .linen-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .linen-table thead th {
+    text-align: left;
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-mulberry);
+  }
+
+  .linen-table tbody tr {
+    background-color: var(--color-linen);
+  }
+
+  .linen-table tbody th,
+  .linen-table tbody td {
+    padding: 0.95rem 1rem;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .linen-table tbody th {
+    font-weight: 600;
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+  }
+
+  .linen-table tbody td:last-child {
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
+
+  @container (width < 540px) {
+    .linen-table,
+    .linen-table thead,
+    .linen-table tbody,
+    .linen-table tr,
+    .linen-table th,
+    .linen-table td {
+      display: block;
+    }
+
+    .linen-table thead {
+      display: none;
+    }
+
+    .linen-table tbody tr {
+      border-radius: var(--radius-lg);
+      padding: 0.85rem 1rem;
+      margin-block-end: 0.5rem;
+    }
+
+    .linen-table tbody th,
+    .linen-table tbody td {
+      padding: 0.25rem 0;
+      border-radius: 0;
+    }
+
+    .linen-table tbody td[data-label]::before {
+      content: attr(data-label) ": ";
+      font-weight: 600;
+      color: var(--color-mulberry);
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* Native details disclosure reset */
+  details.linen-disclosure > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  details.linen-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Triage body-map hotspot pulse */
+  .hotspot-ring {
+    transition: transform 0.25s var(--ease-calm), opacity 0.25s var(--ease-calm);
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  [data-hotspot][aria-pressed='true'] .hotspot-ring {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
+/* Fallback for older browsers without native accent-color support */
+@supports not (accent-color: #8e3646) {
+  input[type='checkbox'].check-fallback,
+  input[type='radio'].check-fallback {
+    appearance: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    background-color: var(--color-linen);
+    border-radius: 0.25rem;
+    display: inline-grid;
+    place-content: center;
+  }
+  input[type='radio'].check-fallback {
+    border-radius: 9999px;
+  }
+  input[type='checkbox'].check-fallback:checked,
+  input[type='radio'].check-fallback:checked {
+    background-color: var(--color-rose);
+  }
+  input[type='checkbox'].check-fallback:checked::before {
+    content: '✓';
+    color: var(--color-linen);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  input[type='radio'].check-fallback:checked::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background-color: var(--color-linen);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

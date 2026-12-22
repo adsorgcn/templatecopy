@@ -1,0 +1,729 @@
+---
+/**
+ * Interactive Multi-Stage Clash-Free Schedule Builder, Smart Pass Recommender & .ics Exporter.
+ * Used in 'hero' mode on / (day-tabbed preview) and 'full' mode on /schedule/ (full 3-day filterable grid).
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { absolute, getDayMeta, getRoomMeta, toMinutes } from '../lib/util';
+import CornerTicks from './CornerTicks.astro';
+import type { ClientSession, ScheduleConfig } from '../lib/schedule-client';
+
+interface Props {
+  mode?: 'hero' | 'full';
+}
+
+const { mode = 'full' } = Astro.props;
+
+const [rawSessions, rawSpeakers, rawPasses] = await Promise.all([
+  getCollection('sessions'),
+  getCollection('speakers'),
+  getCollection('passes'),
+]);
+
+const speakerMap = new Map(rawSpeakers.map((sp) => [sp.id, sp]));
+const sortedSessions = [...rawSessions].sort((a, b) => {
+  if (a.data.day !== b.data.day) return a.data.day.localeCompare(b.data.day);
+  const diff = toMinutes(a.data.start) - toMinutes(b.data.start);
+  if (diff !== 0) return diff;
+  return a.data.room.localeCompare(b.data.room);
+});
+
+const earlyPass = rawPasses.find((p) => p.data.id === 'early-bird');
+const confPass = rawPasses.find((p) => p.data.id === 'conference');
+const wsPass = rawPasses.find((p) => p.data.id === 'workshop');
+
+const clientSessions: ClientSession[] = sortedSessions.map((s) => {
+  const sp = speakerMap.get(s.data.speaker.id);
+  const dayMeta = getDayMeta(s.data.day);
+  const roomMeta = getRoomMeta(s.data.room);
+  return {
+    id: s.id,
+    code: s.data.code,
+    title: s.data.title,
+    summary: s.data.summary,
+    day: s.data.day,
+    dayCode: dayMeta.code,
+    dateIso: dayMeta.iso,
+    start: s.data.start,
+    end: s.data.end,
+    room: s.data.room,
+    roomCode: roomMeta.code,
+    roomName: roomMeta.name,
+    track: s.data.track,
+    speakerName: sp?.data.name ?? 'Program Speaker',
+    speakerOrg: sp?.data.org ?? site.name,
+    requiresWorkshop: s.data.requiresWorkshop,
+    url: absolute(`/sessions/${s.id}/`),
+  };
+});
+
+const scheduleCfg: ScheduleConfig = {
+  siteName: site.name,
+  venueName: site.event.venueName,
+  venueAddress: site.event.venueAddress,
+  utcOffset: site.event.utcOffset,
+  currencySymbol: site.payments.symbol,
+  earlyBirdPrice: earlyPass?.data.price ?? 340,
+  conferencePrice: confPass?.data.price ?? 460,
+  workshopPrice: wsPass?.data.price ?? 640,
+};
+
+const tracks = ['All', 'Keynote', 'Systems', 'Typography', 'Hardware', 'Workshop'] as const;
+---
+
+<div
+  class="timetable-builder border-2 border-night bg-paper"
+  data-timetable-root
+  data-mode={mode}
+>
+  <!-- Embedded JSON catalog for zero-fetch client-side clash detection & .ics generation -->
+  <script
+    type="application/json"
+    data-sessions-json
+    set:html={JSON.stringify({ sessions: clientSessions, config: scheduleCfg }).replace(/</g, '\\u003c')}
+  />
+
+  <!-- TOP COMMAND CONSOLE: Smart Pass Tally + Clash Status + .ics Export -->
+  <div class="border-b-2 border-night bg-night p-4 text-paper md:p-6">
+    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="stamp-mono bg-cobalt px-2 py-0.5 text-white">
+            CLASH-FREE TIMETABLE BUILDER
+          </span>
+          <span
+            data-clash-summary-pill
+            hidden
+            class="stamp-mono bg-punch px-2 py-0.5 font-semibold text-white"
+          >
+            ▲ TIME CLASH DETECTED
+          </span>
+        </div>
+        <p class="text-sm font-medium text-paper md:text-base" data-pass-tally-text>
+          0 sessions starred — star talks or Room C workshops to match your ideal pass.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          data-demo-preset
+          class="stamp-mono min-h-10 cursor-pointer border border-paper/40 bg-transparent px-3 py-2 text-paper hover:border-paper hover:bg-paper/10"
+          title="Load 3 parallel talks + 1 Room C workshop to test clash detection"
+        >
+          LOAD SAMPLE + CLASH
+        </button>
+        <button
+          type="button"
+          data-clear-starred
+          hidden
+          class="stamp-mono min-h-10 cursor-pointer border border-paper/40 bg-transparent px-3 py-2 text-paper hover:border-punch hover:bg-punch hover:text-white"
+        >
+          CLEAR
+        </button>
+        <a
+          href="/tickets/"
+          data-pass-tally-link
+          class="btn btn-cobalt min-h-10 px-3.5 py-2"
+        >
+          MATCHING PASS →
+        </a>
+        <button
+          type="button"
+          data-export-ics
+          class="btn btn-punch min-h-10 px-4 py-2"
+        >
+          EXPORT MY .ICS CALENDAR
+        </button>
+      </div>
+    </div>
+
+    <p
+      class="stamp-mono mt-3 text-xs text-paper/75"
+      role="status"
+      aria-live="polite"
+      data-schedule-announcer
+    >
+      SAVED LOCALLY IN YOUR BROWSER · ZERO SERVER TRACKING · RFC 5545 .ICS EXPORT
+    </p>
+  </div>
+
+  <!-- FILTER & DAY CONTROLS -->
+  {
+    mode === 'hero' ? (
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-night bg-paper-tint px-4 py-3 md:px-6">
+        <div
+          role="tablist"
+          aria-label="Conference days"
+          class="flex flex-wrap items-center gap-2"
+          data-hero-day-tabs
+        >
+          {site.event.days.map((d, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`hero-tab-${d.id}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              tabindex={idx === 0 ? '0' : '-1'}
+              data-day-filter={d.id}
+              class:list={[
+                'stamp-mono relative min-h-10 cursor-pointer border-2 px-3.5 py-2 transition-colors',
+                idx === 0
+                  ? 'border-night bg-cobalt text-white'
+                  : 'border-night bg-paper text-night hover:border-cobalt hover:text-cobalt',
+              ]}
+            >
+              <span class="font-semibold">{d.code}</span>
+              <span class="ml-1.5 hidden sm:inline opacity-85">· {d.label.split('·')[1]?.trim()}</span>
+            </button>
+          ))}
+        </div>
+        <a
+          href="/schedule/"
+          class="stamp-mono text-night underline decoration-cobalt decoration-2 underline-offset-4 hover:text-cobalt"
+        >
+          OPEN FULL 3-DAY MATRIX (12 SESSIONS) →
+        </a>
+      </div>
+    ) : (
+      <div class="grid gap-4 border-b-2 border-night bg-paper-tint p-4 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Day filter group -->
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by day">
+            <span class="stamp-mono mr-1 text-slate">DAY:</span>
+            <button
+              type="button"
+              data-filter-day="all"
+              aria-pressed="true"
+              class="stamp-mono min-h-9 cursor-pointer border-2 border-night bg-cobalt px-3 py-1.5 text-white"
+            >
+              ALL 3 DAYS
+            </button>
+            {site.event.days.map((d) => (
+              <button
+                type="button"
+                data-filter-day={d.id}
+                aria-pressed="false"
+                class="stamp-mono min-h-9 cursor-pointer border-2 border-night bg-paper px-3 py-1.5 text-night hover:border-cobalt hover:text-cobalt"
+              >
+                {d.code}
+              </button>
+            ))}
+          </div>
+
+          <!-- Starred-only toggle -->
+          <button
+            type="button"
+            data-filter-starred
+            aria-pressed="false"
+            class="stamp-mono min-h-9 cursor-pointer border-2 border-night bg-paper px-3.5 py-1.5 font-semibold text-night hover:border-cobalt hover:text-cobalt"
+          >
+            ★ MY STARRED (<span data-starred-filter-count>0</span>)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-night/20 pt-3">
+          <!-- Track filter group -->
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by track">
+            <span class="stamp-mono mr-1 text-slate">TRACK:</span>
+            {tracks.map((tr, idx) => (
+              <button
+                type="button"
+                data-filter-track={tr === 'All' ? 'all' : tr}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'stamp-mono min-h-8 cursor-pointer border px-2.5 py-1',
+                  idx === 0
+                    ? 'border-night bg-night text-paper'
+                    : 'border-night bg-paper text-night hover:border-cobalt hover:text-cobalt',
+                ]}
+              >
+                {tr}
+              </button>
+            ))}
+          </div>
+
+          <!-- Room filter group -->
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by hall">
+            <span class="stamp-mono mr-1 text-slate">ROOM:</span>
+            <button
+              type="button"
+              data-filter-room="all"
+              aria-pressed="true"
+              class="stamp-mono min-h-8 cursor-pointer border border-night bg-night px-2.5 py-1 text-paper"
+            >
+              ALL HALLS
+            </button>
+            {site.event.rooms.map((rm) => (
+              <button
+                type="button"
+                data-filter-room={rm.id}
+                aria-pressed="false"
+                class="stamp-mono min-h-8 cursor-pointer border border-night bg-paper px-2.5 py-1 text-night hover:border-cobalt hover:text-cobalt"
+              >
+                {rm.code}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  <!-- SESSION MATRIX BY DAY -->
+  <div class="divide-y-2 divide-night" data-days-container>
+    {
+      site.event.days.map((d, dayIdx) => {
+        const daySessions = sortedSessions.filter((s) => s.data.day === d.id);
+        const hiddenInHero = mode === 'hero' && dayIdx !== 0;
+
+        return (
+          <section
+            data-day-section={d.id}
+            role={mode === 'hero' ? 'tabpanel' : undefined}
+            aria-labelledby={mode === 'hero' ? `hero-tab-${d.id}` : undefined}
+            hidden={hiddenInHero ? true : undefined}
+            class="p-4 md:p-6"
+          >
+            <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-cobalt pb-3">
+              <div class="flex flex-wrap items-baseline gap-3">
+                <span class="stamp-mono bg-cobalt px-2 py-0.5 text-white">{d.code}</span>
+                <h3 class="poster-head text-2xl text-night md:text-3xl">{d.label}</h3>
+              </div>
+              <p class="stamp-mono text-slate">DOORS &amp; ESPRESSO {d.doors} · {site.event.venueName.toUpperCase()}</p>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              {daySessions.map((session) => {
+                const sp = speakerMap.get(session.data.speaker.id);
+                const roomMeta = getRoomMeta(session.data.room);
+                const isWorkshop = session.data.requiresWorkshop;
+
+                return (
+                  <article
+                    class="grid-cell flex flex-col justify-between p-5"
+                    data-session-card={session.id}
+                    data-day={session.data.day}
+                    data-track={session.data.track}
+                    data-room={session.data.room}
+                    data-starred="false"
+                    data-clash="false"
+                  >
+                    <CornerTicks />
+
+                    <div>
+                      <!-- Coordinate top row -->
+                      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-night/20 pb-3">
+                        <p class="stamp-mono font-semibold text-cobalt">
+                          {roomMeta.code} · {session.data.start}–{session.data.end}
+                        </p>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span
+                            class:list={[
+                              'stamp-mono px-2 py-0.5',
+                              isWorkshop
+                                ? 'border border-punch bg-paper text-punch font-semibold'
+                                : session.data.track === 'Keynote'
+                                  ? 'bg-night text-paper'
+                                  : 'bg-paper-tint text-night',
+                            ]}
+                          >
+                            {session.data.track}
+                            {session.data.seatCap ? ` · CAP ${session.data.seatCap}` : ''}
+                          </span>
+                          <span class="stamp-mono text-slate">{session.data.code}</span>
+                        </div>
+                      </div>
+
+                      <!-- Clash warning stamp (revealed dynamically when two overlapping talks are starred) -->
+                      <div
+                        data-clash-badge
+                        hidden
+                        class="mt-3 flex items-center justify-between gap-2 bg-punch px-3 py-1.5 text-white"
+                      >
+                        <span class="stamp-mono font-semibold">
+                          ■ TIME CLASH · PICK ONE IN THIS SLOT
+                        </span>
+                        <span class="stamp-mono text-[0.6875rem]">OVERLAP</span>
+                      </div>
+
+                      <!-- Session Title -->
+                      <h4 class="poster-head mt-3.5 text-xl leading-tight text-night md:text-2xl">
+                        <a
+                          href={`/sessions/${session.id}/`}
+                          class="hover:text-cobalt focus-visible:text-cobalt"
+                        >
+                          {session.data.title}
+                        </a>
+                      </h4>
+
+                      <p class="mt-2 text-sm leading-relaxed text-slate">
+                        {session.data.summary}
+                      </p>
+                    </div>
+
+                    <!-- Speaker & Star Toggle Footer -->
+                    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-night/20 pt-3.5">
+                      <div class="min-w-0">
+                        {sp && (
+                          <a
+                            href={`/speakers/${sp.id}/`}
+                            class="group inline-block text-sm font-semibold text-night hover:text-cobalt"
+                          >
+                            <span class="underline decoration-cobalt/50 underline-offset-4 group-hover:decoration-cobalt">
+                              {sp.data.name}
+                            </span>
+                            <span class="stamp-mono ml-1.5 block text-[0.6875rem] text-slate sm:inline">
+                              // {sp.data.org}
+                            </span>
+                          </a>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        data-star-toggle={session.id}
+                        aria-pressed="false"
+                        aria-label={`Add ${session.data.title} to your schedule`}
+                        class="stamp-mono inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 border-2 border-night bg-paper px-3 py-1.5 font-semibold text-night transition-colors hover:border-cobalt hover:bg-cobalt hover:text-white"
+                      >
+                        <span data-star-icon aria-hidden="true">+</span>
+                        <span data-star-label>STAR</span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
+
+  <!-- Empty filter state -->
+  <div data-empty-filter hidden class="p-10 text-center">
+    <p class="poster-head text-2xl text-night">NO SESSIONS MATCH YOUR CURRENT FILTER</p>
+    <p class="mt-2 text-sm text-slate">
+      Reset the track, hall or starred filter above to view all twelve symposium talks and workshops.
+    </p>
+    <button type="button" data-reset-filters class="btn btn-cobalt mt-5">
+      SHOW ALL 12 SESSIONS
+    </button>
+  </div>
+</div>
+
+<script>
+  import {
+    readStarred,
+    writeStarred,
+    toggleStarred,
+    onScheduleChange,
+    detectClashes,
+    computePassTally,
+    downloadIcsFile,
+    type ClientSession,
+    type ScheduleConfig,
+  } from '../lib/schedule-client';
+
+  document.querySelectorAll<HTMLElement>('[data-timetable-root]').forEach((root) => {
+    const mode = root.dataset.mode || 'full';
+    const jsonEl = root.querySelector<HTMLScriptElement>('[data-sessions-json]');
+    if (!jsonEl?.textContent) return;
+
+    const payload = JSON.parse(jsonEl.textContent) as {
+      sessions: ClientSession[];
+      config: ScheduleConfig;
+    };
+    const { sessions, config } = payload;
+
+    const tallyText = root.querySelector<HTMLElement>('[data-pass-tally-text]');
+    const tallyLink = root.querySelector<HTMLAnchorElement>('[data-pass-tally-link]');
+    const clashSummaryPill = root.querySelector<HTMLElement>('[data-clash-summary-pill]');
+    const announcer = root.querySelector<HTMLElement>('[data-schedule-announcer]');
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-clear-starred]');
+    const demoBtn = root.querySelector<HTMLButtonElement>('[data-demo-preset]');
+    const exportBtn = root.querySelector<HTMLButtonElement>('[data-export-ics]');
+    const emptyState = root.querySelector<HTMLElement>('[data-empty-filter]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-filters]');
+    const starredFilterCount = root.querySelector<HTMLElement>('[data-starred-filter-count]');
+
+    let activeDay = mode === 'hero' ? 'day-1' : 'all';
+    let activeTrack = 'all';
+    let activeRoom = 'all';
+    let onlyStarred = false;
+
+    // Check URL query ?view=starred on /schedule/
+    if (mode === 'full' && new URLSearchParams(window.location.search).get('view') === 'starred') {
+      onlyStarred = true;
+    }
+
+    function announce(msg: string) {
+      if (announcer) announcer.textContent = msg;
+    }
+
+    function applyFilters(starredSet: Set<string>) {
+      if (mode === 'hero') {
+        root.querySelectorAll<HTMLElement>('[data-day-section]').forEach((sec) => {
+          sec.hidden = sec.dataset.daySection !== activeDay;
+        });
+        root.querySelectorAll<HTMLButtonElement>('[data-day-filter]').forEach((tab) => {
+          const selected = tab.dataset.dayFilter === activeDay;
+          tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+          tab.tabIndex = selected ? 0 : -1;
+          tab.classList.toggle('bg-cobalt', selected);
+          tab.classList.toggle('text-white', selected);
+          tab.classList.toggle('bg-paper', !selected);
+          tab.classList.toggle('text-night', !selected);
+        });
+        return;
+      }
+
+      // Full schedule filtering
+      let visibleTotal = 0;
+      root.querySelectorAll<HTMLElement>('[data-day-section]').forEach((sec) => {
+        const dayId = sec.dataset.daySection || '';
+        const dayMatches = activeDay === 'all' || activeDay === dayId;
+        let visibleInDay = 0;
+
+        sec.querySelectorAll<HTMLElement>('[data-session-card]').forEach((card) => {
+          const id = card.dataset.sessionCard || '';
+          const track = card.dataset.track || '';
+          const room = card.dataset.room || '';
+          const match =
+            dayMatches &&
+            (activeTrack === 'all' || activeTrack === track) &&
+            (activeRoom === 'all' || activeRoom === room) &&
+            (!onlyStarred || starredSet.has(id));
+
+          card.hidden = !match;
+          if (match) {
+            visibleInDay++;
+            visibleTotal++;
+          }
+        });
+
+        sec.hidden = visibleInDay === 0;
+      });
+
+      if (emptyState) emptyState.hidden = visibleTotal > 0;
+
+      // Update filter button active styles
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-day]').forEach((btn) => {
+        const on = btn.dataset.filterDay === activeDay;
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.classList.toggle('bg-cobalt', on);
+        btn.classList.toggle('text-white', on);
+        btn.classList.toggle('bg-paper', !on);
+        btn.classList.toggle('text-night', !on);
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-track]').forEach((btn) => {
+        const on = btn.dataset.filterTrack === activeTrack;
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.classList.toggle('bg-night', on);
+        btn.classList.toggle('text-paper', on);
+        btn.classList.toggle('bg-paper', !on);
+        btn.classList.toggle('text-night', !on);
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-room]').forEach((btn) => {
+        const on = btn.dataset.filterRoom === activeRoom;
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.classList.toggle('bg-night', on);
+        btn.classList.toggle('text-paper', on);
+        btn.classList.toggle('bg-paper', !on);
+        btn.classList.toggle('text-night', !on);
+      });
+
+      const starFilterBtn = root.querySelector<HTMLButtonElement>('[data-filter-starred]');
+      if (starFilterBtn) {
+        starFilterBtn.setAttribute('aria-pressed', onlyStarred ? 'true' : 'false');
+        starFilterBtn.classList.toggle('bg-cobalt', onlyStarred);
+        starFilterBtn.classList.toggle('text-white', onlyStarred);
+        starFilterBtn.classList.toggle('bg-paper', !onlyStarred);
+        starFilterBtn.classList.toggle('text-night', !onlyStarred);
+      }
+    }
+
+    function render(ids: string[]) {
+      const starredSet = new Set(ids);
+      const { clashingIds, pairs } = detectClashes(sessions, starredSet);
+      const tally = computePassTally(sessions, starredSet, config);
+
+      if (tallyText) tallyText.textContent = tally.summary;
+      if (tallyLink) {
+        tallyLink.href = tally.href;
+        tallyLink.textContent =
+          tally.total > 0
+            ? `${tally.passName.toUpperCase()} (${config.currencySymbol}${tally.price}) →`
+            : 'VIEW PASSES →';
+      }
+
+      if (clashSummaryPill) {
+        clashSummaryPill.hidden = pairs.length === 0;
+        clashSummaryPill.textContent =
+          pairs.length === 1
+            ? '▲ 1 TIME CLASH · PICK ONE'
+            : `▲ ${pairs.length} TIME CLASHES · PICK ONE`;
+      }
+
+      if (clearBtn) clearBtn.hidden = ids.length === 0;
+      if (starredFilterCount) starredFilterCount.textContent = String(ids.length);
+
+      root.querySelectorAll<HTMLElement>('[data-session-card]').forEach((card) => {
+        const id = card.dataset.sessionCard || '';
+        const isStarred = starredSet.has(id);
+        const isClash = clashingIds.has(id);
+
+        card.dataset.starred = isStarred ? 'true' : 'false';
+        card.dataset.clash = isClash ? 'true' : 'false';
+
+        const clashBadge = card.querySelector<HTMLElement>('[data-clash-badge]');
+        if (clashBadge) clashBadge.hidden = !isClash;
+
+        const btn = card.querySelector<HTMLButtonElement>('[data-star-toggle]');
+        const icon = card.querySelector<HTMLElement>('[data-star-icon]');
+        const label = card.querySelector<HTMLElement>('[data-star-label]');
+        if (btn && icon && label) {
+          btn.setAttribute('aria-pressed', isStarred ? 'true' : 'false');
+          icon.textContent = isStarred ? '★' : '+';
+          label.textContent = isStarred ? 'STARRED' : 'STAR';
+          btn.classList.toggle('bg-cobalt', isStarred && !isClash);
+          btn.classList.toggle('border-cobalt', isStarred && !isClash);
+          btn.classList.toggle('bg-punch', isStarred && isClash);
+          btn.classList.toggle('border-punch', isStarred && isClash);
+          btn.classList.toggle('text-white', isStarred);
+          btn.classList.toggle('bg-paper', !isStarred);
+          btn.classList.toggle('border-night', !isStarred);
+          btn.classList.toggle('text-night', !isStarred);
+        }
+      });
+
+      applyFilters(starredSet);
+    }
+
+    // Star toggle click delegation
+    root.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const starBtn = target.closest<HTMLButtonElement>('[data-star-toggle]');
+      if (starBtn) {
+        const id = starBtn.dataset.starToggle;
+        if (!id) return;
+        const added = toggleStarred(id);
+        const s = sessions.find((item) => item.id === id);
+        const current = new Set(readStarred());
+        const { clashingIds } = detectClashes(sessions, current);
+        if (added && clashingIds.has(id)) {
+          announce(`TIME CLASH: "${s?.title}" overlaps another starred session at ${s?.start}. Pick one to resolve.`);
+        } else if (added) {
+          announce(`Starred "${s?.title}" (${current.size} in your schedule).`);
+        } else {
+          announce(`Removed "${s?.title}" (${current.size} remaining).`);
+        }
+        return;
+      }
+
+      const dayTab = target.closest<HTMLButtonElement>('[data-day-filter]');
+      if (dayTab && dayTab.dataset.dayFilter) {
+        activeDay = dayTab.dataset.dayFilter;
+        applyFilters(new Set(readStarred()));
+        return;
+      }
+
+      const fDay = target.closest<HTMLButtonElement>('[data-filter-day]');
+      if (fDay && fDay.dataset.filterDay) {
+        activeDay = fDay.dataset.filterDay;
+        applyFilters(new Set(readStarred()));
+        return;
+      }
+
+      const fTrack = target.closest<HTMLButtonElement>('[data-filter-track]');
+      if (fTrack && fTrack.dataset.filterTrack) {
+        activeTrack = fTrack.dataset.filterTrack;
+        applyFilters(new Set(readStarred()));
+        return;
+      }
+
+      const fRoom = target.closest<HTMLButtonElement>('[data-filter-room]');
+      if (fRoom && fRoom.dataset.filterRoom) {
+        activeRoom = fRoom.dataset.filterRoom;
+        applyFilters(new Set(readStarred()));
+        return;
+      }
+
+      const fStar = target.closest<HTMLButtonElement>('[data-filter-starred]');
+      if (fStar) {
+        onlyStarred = !onlyStarred;
+        applyFilters(new Set(readStarred()));
+      }
+    });
+
+    // Keyboard arrow navigation on Hero day tablist
+    const tablist = root.querySelector<HTMLElement>('[data-hero-day-tabs]');
+    if (tablist) {
+      tablist.addEventListener('keydown', (e) => {
+        const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const idx = tabs.indexOf(document.activeElement as HTMLButtonElement);
+        if (idx < 0) return;
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          tabs[next].focus();
+          activeDay = tabs[next].dataset.dayFilter || 'day-1';
+          applyFilters(new Set(readStarred()));
+        }
+      });
+    }
+
+    demoBtn?.addEventListener('click', () => {
+      // Star Day 1 keynote + BOTH parallel 11:00 Day 1 talks (triggers Clash!) + Day 1 Room C workshop (triggers Workshop Pass!)
+      if (mode === 'hero') activeDay = 'day-1';
+      onlyStarred = false;
+      writeStarred([
+        'twenty-year-interfaces',
+        'optical-grids-at-micro-scale',
+        'deterministic-rail-telemetry',
+        'workshop-grid-typesetting-rules',
+      ]);
+      announce(
+        'Loaded 3 talks + 1 workshop on Day 01 — notice the 11:00 TIME CLASH badge across Hall A & Hall B and the Full + Workshops Pass recommendation.',
+      );
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      onlyStarred = false;
+      writeStarred([]);
+      announce('Cleared all starred sessions from your browser.');
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activeDay = 'all';
+      activeTrack = 'all';
+      activeRoom = 'all';
+      onlyStarred = false;
+      applyFilters(new Set(readStarred()));
+    });
+
+    exportBtn?.addEventListener('click', () => {
+      const ids = new Set(readStarred());
+      const picked = sessions.filter((s) => ids.has(s.id));
+      if (picked.length === 0) {
+        announce('STAR AT LEAST ONE SESSION BELOW FIRST TO DOWNLOAD YOUR PERSONAL .ICS CALENDAR.');
+        const firstStar = root.querySelector<HTMLButtonElement>('[data-star-toggle]');
+        firstStar?.focus();
+        return;
+      }
+      downloadIcsFile(picked, config, 'gridweek-schedule.ics');
+      announce(`Downloaded gridweek-schedule.ics with ${picked.length} starred ${picked.length === 1 ? 'session' : 'sessions'}.`);
+    });
+
+    render(readStarred());
+    onScheduleChange(render);
+  });
+</script>

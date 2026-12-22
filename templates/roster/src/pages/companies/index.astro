@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CompanyMark from '../../components/CompanyMark.astro';
+import { formatBand, formatUtcSpan } from '../../lib/util';
+import { breadcrumbSchema, webPageSchema } from '../../lib/schema';
+
+const [allCompanies, allJobs] = await Promise.all([
+  getCollection('companies'),
+  getCollection('jobs'),
+]);
+
+const sortedCompanies = [...allCompanies].sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Verified Hiring Companies"
+  description="Remote and hybrid engineering, design, product, and data organizations that publish verified base pay bands and UTC synchronous overlap windows."
+  schema={[
+    webPageSchema('CollectionPage', 'Verified Hiring Companies', '/companies/'),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: 'Companies', href: '/companies/' },
+    ]),
+  ]}
+>
+  <PageHead
+    kicker="Verified Employers · Transparent Working Hours"
+    title="Organizations hiring with open pay bands."
+    lead="Every company listed below commits to publishing numeric base salary ranges, explicit UTC overlap windows, and candid written feedback for every candidate interviewed."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Companies' }]}
+  >
+    <a href="/post-a-job/" class="btn-ghost text-sm">
+      List your organization →
+    </a>
+  </PageHead>
+
+  <section class="shell section-y">
+    <div class="grid gap-px border border-line bg-line md:grid-cols-2">
+      {
+        sortedCompanies.map((co) => {
+          const roles = allJobs.filter((j) => j.data.company.id === co.id);
+          const minPay = roles.length ? Math.min(...roles.map((r) => r.data.salaryMin)) : 0;
+          const maxPay = roles.length ? Math.max(...roles.map((r) => r.data.salaryMax)) : 0;
+
+          return (
+            <article class="flex flex-col justify-between bg-tarmac p-7 transition-colors hover:bg-bay sm:p-8">
+              <div>
+                <div class="flex items-start justify-between gap-4">
+                  <div class="flex items-center gap-3.5">
+                    <CompanyMark mark={co.data.mark} size={44} />
+                    <div>
+                      <h2 class="text-xl font-semibold text-chalk">
+                        <a href={`/companies/${co.id}/`} class="hover:text-amber">
+                          {co.data.name}
+                        </a>
+                      </h2>
+                      <p class="font-mono text-xs text-slate">
+                        {co.data.sector} · {co.data.size}
+                      </p>
+                    </div>
+                  </div>
+                  <span class="mono-num text-xs text-amber">
+                    {roles.length} {roles.length === 1 ? 'open role' : 'open roles'}
+                  </span>
+                </div>
+
+                <p class="mt-4 text-sm leading-relaxed text-mist">
+                  {co.data.summary}
+                </p>
+
+                <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-4 text-xs">
+                  <div>
+                    <dt class="telemetry text-slate">UTC Span</dt>
+                    <dd class="mono-num mt-1 text-chalk">
+                      {formatUtcSpan(co.data.utcMin, co.data.utcMax)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="telemetry text-slate">Core Sync Window</dt>
+                    <dd class="mono-num mt-1 text-chalk">{co.data.coreHoursUtc}</dd>
+                  </div>
+                  <div>
+                    <dt class="telemetry text-slate">Remote Policy</dt>
+                    <dd class="mt-1 text-mist">{co.data.remotePolicy}</dd>
+                  </div>
+                  <div>
+                    <dt class="telemetry text-slate">Active Pay Span</dt>
+                    <dd class="mono-num mt-1 text-amber">
+                      {roles.length ? formatBand(minPay, maxPay) : '—'}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="mt-6 flex items-center justify-between border-t border-line pt-4 text-xs">
+                <span class="font-mono text-slate">
+                  {co.data.stack.slice(0, 4).join(' · ')}
+                </span>
+                <a href={`/companies/${co.id}/`} class="telemetry text-amber hover:underline">
+                  Inspect profile →
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</Base>

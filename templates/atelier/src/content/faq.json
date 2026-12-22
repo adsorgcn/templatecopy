@@ -1,0 +1,32 @@
+[
+  {
+    "question": "Why do you refuse hourly billing on every engagement?",
+    "answer": "Hourly billing rewards slowness and turns every status meeting into a tax meter. When we lock a written specification and a fixed fee before kickoff, the incentives align: our job is to ship clean, durable work on the exact Friday we promised, and you know your total capital outlay before signing.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "Who actually designs and writes the code once we sign?",
+    "answer": "The same principals you meet on the intake call. Plumbline is intentionally capped at nine senior practitioners across Zurich and Montreal — we employ zero account managers, zero junior hand-off layers and zero white-label subcontractors.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "What happens if our requirements shift mid-sprint?",
+    "answer": "Every sprint begins with a Week 1 Specification Lock. If new telemetry surfaces mid-build, we trade equivalent scope items one-for-one at zero extra cost so the launch date holds. If you genuinely need net-new capabilities, we price them as a clean follow-on module rather than inflating the active sprint.",
+    "on": ["pricing"]
+  },
+  {
+    "question": "Can we start with the $4,800 Redline Audit before committing to a full build?",
+    "answer": "Yes — nearly half of our long-term clients start there. You receive a complete architectural redline deck, runtime waterfall teardown and 30-day backlog in seven business days. If you commission a Fixed-Scope Sprint or Retainer within 45 days, 100% of the audit fee is credited to your first invoice.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "How do you integrate with an existing in-house engineering team?",
+    "answer": "We work directly inside your version control repository through standard pull requests, automated checks and written architecture decision records. We never throw static design mockups over a wall and wish your engineers luck.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "Who owns the intellectual property, design tokens and source code?",
+    "answer": "You own 100% of every deliverable — source code, W3C token files, custom SVG plates, copy and documentation — upon settlement of each milestone invoice, with zero ongoing license fees or proprietary runtime lock-in.",
+    "on": ["pricing"]
+  }
+]

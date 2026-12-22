@@ -1,0 +1,143 @@
+---
+/**
+ * Interactive Monthly Volume Cost & Reconciliation Savings Estimator.
+ * Accessible native range slider from $10k/mo to $2M/mo.
+ */
+interface Props {
+  instanceId?: string;
+}
+const { instanceId = 'vol-calc' } = Astro.props;
+const sliderId = `${instanceId}-slider`;
+---
+
+<div class="folio" data-volume-calc>
+  <div class="sheet p-6 sm:p-9">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <label for={sliderId} class="text-base font-semibold text-ink">
+            Monthly reconciled volume
+          </label>
+          <output for={sliderId} class="headline tabular text-3xl text-banknote" data-vol-display>
+            $250,000 / mo
+          </output>
+        </div>
+
+        <div class="mt-4">
+          <input
+            id={sliderId}
+            name="monthly_volume"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="42"
+            aria-valuetext="$250,000 per month"
+            class="ledger-slider"
+            data-vol-slider
+          />
+          <div class="mt-1 flex justify-between font-mono text-xs text-slate" aria-hidden="true">
+            <span>$10k</span>
+            <span>$100k</span>
+            <span>$500k</span>
+            <span>$2M/mo</span>
+          </div>
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-slate">
+          Internal ledger transfers, tax reserve sweeps, contra-entry refunds and sandbox traffic are always <strong class="font-semibold text-ink">$0</strong>.
+        </p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-3 lg:col-span-6">
+        <div class="rounded-xl bg-stone/75 p-4 ring-1 ring-ruling/70">
+          <p class="readout text-slate">Marginal rate</p>
+          <p class="headline tabular mt-2 text-3xl text-ink" data-rate-display>0.25%</p>
+          <p class="mt-1 font-mono text-xs text-copper" data-bps-display>25 bps tier</p>
+        </div>
+
+        <div class="rounded-xl bg-stone/75 p-4 ring-1 ring-ruling/70">
+          <p class="readout text-slate">Est. monthly total</p>
+          <p class="headline tabular mt-2 text-3xl text-banknote" data-cost-display>$190</p>
+          <p class="mt-1 font-mono text-xs text-slate" data-plan-rec>Growth (annual)</p>
+        </div>
+
+        <div class="rounded-xl bg-stone/75 p-4 ring-1 ring-ruling/70">
+          <p class="readout text-slate">Close time saved</p>
+          <p class="headline tabular mt-2 text-3xl text-ink" data-hours-display>34 hrs</p>
+          <p class="mt-1 font-mono text-xs text-slate">vs. manual CSV batch</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Smooth log-like stops from $10k to $2M
+  const volumeFromStep = (v: number) => {
+    const minLog = Math.log(10000);
+    const maxLog = Math.log(2000000);
+    const raw = Math.exp(minLog + (v / 100) * (maxLog - minLog));
+    if (raw < 50000) return Math.round(raw / 5000) * 5000;
+    if (raw < 500000) return Math.round(raw / 10000) * 10000;
+    return Math.round(raw / 50000) * 50000;
+  };
+
+  const tierBps = (vol: number) => {
+    if (vol <= 25000) return 0;
+    if (vol <= 100000) return 35;
+    if (vol <= 750000) return 25;
+    return 18;
+  };
+
+  const estimateCost = (vol: number) => {
+    if (vol <= 25000) return { cost: 0, plan: 'Sandbox & Seed' };
+    // Sandbox base $0 + 0.45% above 25k vs Growth annual $190 ($250k included, then tiered)
+    const sandboxCost = Math.round(((vol - 25000) * 45) / 10000);
+    let growthOverage = 0;
+    if (vol > 250000) {
+      const tier1 = Math.min(vol - 250000, 500000);
+      const tier2 = Math.max(0, vol - 750000);
+      growthOverage = Math.round((tier1 * 25 + tier2 * 18) / 10000);
+    }
+    const growthCost = 190 + growthOverage;
+    return sandboxCost < growthCost
+      ? { cost: sandboxCost, plan: 'Seed + overage' }
+      : { cost: growthCost, plan: 'Growth (annual)' };
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-volume-calc]').forEach((box) => {
+    const slider = box.querySelector<HTMLInputElement>('[data-vol-slider]');
+    const volEl = box.querySelector<HTMLElement>('[data-vol-display]');
+    const rateEl = box.querySelector<HTMLElement>('[data-rate-display]');
+    const bpsEl = box.querySelector<HTMLElement>('[data-bps-display]');
+    const costEl = box.querySelector<HTMLElement>('[data-cost-display]');
+    const planEl = box.querySelector<HTMLElement>('[data-plan-rec]');
+    const hoursEl = box.querySelector<HTMLElement>('[data-hours-display]');
+    if (!slider || !volEl || !rateEl || !bpsEl || !costEl || !planEl || !hoursEl) return;
+
+    const sync = () => {
+      const step = Number(slider.value);
+      slider.style.setProperty('--attr-min', slider.min || '0');
+      slider.style.setProperty('--attr-max', slider.max || '100');
+      slider.style.setProperty('--control-value', String(step));
+
+      const vol = volumeFromStep(step);
+      const bps = tierBps(vol);
+      const { cost, plan } = estimateCost(vol);
+      const hours = Math.max(8, Math.round(Math.log10(vol / 2500) * 18));
+
+      const fmtVol = `$${vol.toLocaleString('en-US')} / mo`;
+      volEl.textContent = fmtVol;
+      rateEl.textContent = bps === 0 ? '0.00%' : `${(bps / 100).toFixed(2)}%`;
+      bpsEl.textContent = bps === 0 ? 'Included free tier' : `${bps} bps tier`;
+      costEl.textContent = `$${cost.toLocaleString('en-US')}`;
+      planEl.textContent = plan;
+      hoursEl.textContent = `${hours} hrs`;
+      slider.setAttribute('aria-valuetext', `${fmtVol}, estimated monthly fee $${cost}`);
+    };
+
+    sync();
+    slider.addEventListener('input', sync);
+  });
+</script>

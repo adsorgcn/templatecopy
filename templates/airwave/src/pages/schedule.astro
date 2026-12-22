@@ -1,0 +1,156 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { webPage, breadcrumbs } from '../lib/schema';
+
+const [rawSchedule, rawSeries] = await Promise.all([
+  getCollection('schedule'),
+  getCollection('series'),
+]);
+
+const schedule = rawSchedule.sort((a, b) => a.data.position - b.data.position);
+const seriesMap = new Map(rawSeries.map((s) => [s.data.id, s.data.title]));
+
+function shiftHour(utcHour: number, utcTime: string, offsetHours: number): string {
+  const mins = utcTime.includes(':30') ? '30' : '00';
+  const raw = (utcHour + offsetHours + 24) % 24;
+  const dayShift = utcHour + offsetHours >= 24 ? ' (+1d)' : utcHour + offsetHours < 0 ? ' (-1d)' : '';
+  return `${String(raw).padStart(2, '0')}:${mins}${dayShift}`;
+}
+---
+
+<Base
+  title="Broadcast Schedule"
+  description={`Weekly live stream, RSS premiere and encore timetable for ${site.name} across UTC, Halifax, London and Tokyo zones.`}
+  schema={[
+    webPage('WebPage', 'Broadcast Schedule', '/schedule/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Schedule', href: '/schedule/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Schedule' }]}
+    eyebrow={`WEEKLY CLOCK · ${site.station.callSign}`}
+    title="Broadcast & release timetable"
+    lead="Every tape drop and Room 3B warm-up stream runs on Coordinated Universal Time. Compare reference studio cities below or view in your browser's local timezone."
+  >
+    <p class="readout mt-5 text-coral" data-local-tz-banner>
+      REFERENCE CLOCK: UTC ±00:00
+    </p>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- Schedule Cards / Responsive Studio Timetable -->
+      <div class="grid gap-4">
+        {
+          schedule.map((slot) => {
+            const { data } = slot;
+            const halifax = shiftHour(data.utcHour, data.utcTime, -4);
+            const berlin = shiftHour(data.utcHour, data.utcTime, 1);
+            const tokyo = shiftHour(data.utcHour, data.utcTime, 9);
+            const mins = data.utcTime.includes(':30') ? 30 : 0;
+
+            return (
+              <article
+                class="console-panel p-5 sm:p-6"
+                data-schedule-slot
+                data-utc-hour={data.utcHour}
+                data-utc-min={mins}
+              >
+                <div class="flex flex-col justify-between gap-4 border-b border-wire pb-4 lg:flex-row lg:items-center">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      {data.mode === 'Live Stream' && <span class="led-cue" aria-hidden="true" />}
+                      <span class="readout text-coral">{data.day}</span>
+                      <span class="text-wire" aria-hidden="true">·</span>
+                      <span class="readout rounded border border-wire bg-booth px-2 py-0.5 text-[0.66rem] text-tape">
+                        {data.mode}
+                      </span>
+                      <span class="readout text-cue">
+                        {seriesMap.get(data.series) ?? data.series}
+                      </span>
+                    </div>
+                    <h2 class="mt-2 text-xl font-bold text-tape sm:text-2xl">{data.title}</h2>
+                  </div>
+
+                  <p class="readout text-cue">Desk: {data.host}</p>
+                </div>
+
+                <p class="mt-4 max-w-3xl text-sm leading-relaxed text-cue">{data.summary}</p>
+
+                <!-- Multi-zone UTC reference bar -->
+                <dl class="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-wire bg-booth p-3.5 sm:grid-cols-5">
+                  <div>
+                    <dt class="readout text-[0.62rem] text-coral">UTC Reference</dt>
+                    <dd class="timecode mt-1 text-sm font-semibold text-tape">{data.utcTime}</dd>
+                  </div>
+                  <div>
+                    <dt class="readout text-[0.62rem] text-cue">Halifax (AST)</dt>
+                    <dd class="timecode mt-1 text-sm text-tape">{halifax}</dd>
+                  </div>
+                  <div>
+                    <dt class="readout text-[0.62rem] text-cue">Central Europe</dt>
+                    <dd class="timecode mt-1 text-sm text-tape">{berlin}</dd>
+                  </div>
+                  <div>
+                    <dt class="readout text-[0.62rem] text-cue">Tokyo (JST)</dt>
+                    <dd class="timecode mt-1 text-sm text-tape">{tokyo}</dd>
+                  </div>
+                  <div class="col-span-2 border-t border-wire pt-2 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
+                    <dt class="readout text-[0.62rem] text-coral">Your Local Clock</dt>
+                    <dd class="timecode mt-1 text-sm font-semibold text-tape" data-local-slot>
+                      {data.utcTime}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <!-- Syndication reminder -->
+      <div class="channel-card mt-10 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="text-lg font-bold text-tape">Prefer listening on your own clock?</h2>
+          <p class="mt-1 text-sm text-cue">
+            Every Thursday premiere and alternate Sunday field dispatch lands in the open RSS feed within sixty seconds of air time.
+          </p>
+        </div>
+        <a href="/episodes/rss.xml" class="btn btn-coral shrink-0 text-sm">
+          Get RSS Audio Feed
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
+  const offsetMin = -new Date().getTimezoneOffset();
+  const sign = offsetMin >= 0 ? '+' : '-';
+  const absH = String(Math.floor(Math.abs(offsetMin) / 60)).padStart(2, '0');
+  const absM = String(Math.abs(offsetMin) % 60).padStart(2, '0');
+
+  const banner = document.querySelector<HTMLElement>('[data-local-tz-banner]');
+  if (banner) {
+    banner.textContent = `DETECTED LISTENER ZONE: ${tz.toUpperCase()} (UTC${sign}${absH}:${absM})`;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-schedule-slot]').forEach((card) => {
+    const h = Number(card.dataset.utcHour) || 0;
+    const m = Number(card.dataset.utcMin) || 0;
+    const totalUtcMin = h * 60 + m + offsetMin;
+    const wrapped = ((totalUtcMin % 1440) + 1440) % 1440;
+    const localH = String(Math.floor(wrapped / 60)).padStart(2, '0');
+    const localM = String(wrapped % 60).padStart(2, '0');
+    const dayShift = totalUtcMin >= 1440 ? ' (+1d)' : totalUtcMin < 0 ? ' (-1d)' : '';
+    const out = card.querySelector<HTMLElement>('[data-local-slot]');
+    if (out) out.textContent = `${localH}:${localM}${dayShift}`;
+  });
+</script>

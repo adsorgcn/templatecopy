@@ -1,0 +1,153 @@
+---
+/**
+ * /journal/[slug]/ — Individual Architectural Essay with Section Diagram,
+ * Author Broker Card, Table of Contents and Optional AdSense Slot (`journal`).
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageMasthead from '../../components/PageMasthead.astro';
+import JournalDiagram from '../../components/JournalDiagram.astro';
+import BrokerPlate from '../../components/BrokerPlate.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { breadcrumbs } from '../../lib/schema';
+import { absolute, isoDate, readMinutes, shortDate } from '../../lib/util';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', (p) => !p.data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+const author = await getEntry(d.author);
+const allPosts = (await getCollection('journal', (p) => !p.data.draft && p.id !== post.id)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const toc = headings.filter((h) => h.depth === 2);
+const mins = readMinutes(post.body);
+const path = `/journal/${post.id}/`;
+---
+
+<Base
+  title={d.title}
+  description={d.description}
+  type="article"
+  published={d.date}
+  modified={d.updated ?? d.date}
+  schema={[
+    {
+      '@type': 'Article',
+      headline: d.title,
+      description: d.description,
+      url: absolute(path),
+      datePublished: d.date.toISOString(),
+      dateModified: (d.updated ?? d.date).toISOString(),
+      author: { '@type': 'Person', name: author.data.name },
+      publisher: { '@type': 'Organization', name: site.name },
+    },
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+      { label: d.title },
+    ]),
+  ]}
+>
+  <PageMasthead
+    sheetCode={`${d.category.toUpperCase()} · ${mins} MIN READ`}
+    title={d.title}
+    lead={d.description}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+      { label: d.category },
+    ]}
+  >
+    <p class="stamp mt-5 text-mortar">
+      Published <time datetime={isoDate(d.date)}>{shortDate(d.date)}</time> · By{' '}
+      <a href="/agents/" class="arch-link">{author.data.name}</a> ({author.data.role})
+    </p>
+  </PageMasthead>
+
+  <article class="section-y border-b border-carbon">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left Sidebar: TOC & Author Surveyor Card -->
+      <aside class="space-y-6 lg:col-span-4">
+        {
+          toc.length > 0 && (
+            <nav aria-label="On this page" class="border border-carbon bg-plaster p-5">
+              <p class="stamp text-carbon">SECTION INDEX</p>
+              <ol class="mt-3 space-y-2 border-t border-rule pt-3 text-xs">
+                {toc.map((h, i) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="text-mortar hover:text-blueprint">
+                      <span class="font-mono text-blueprint">0{i + 1}</span> · {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+
+        <div class="border border-carbon bg-vellum p-5">
+          <p class="stamp text-mortar">AUTHOR &amp; SURVEYOR</p>
+          <div class="mt-3 grid grid-cols-4 items-center gap-3">
+            <div class="col-span-1">
+              <BrokerPlate
+                variant={author.data.portraitVariant}
+                name={author.data.name}
+                code={author.data.code}
+              />
+            </div>
+            <div class="col-span-3">
+              <p class="heading-arch text-sm text-carbon">{author.data.name}</p>
+              <p class="text-xs text-mortar">{author.data.role}</p>
+            </div>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-mortar">{author.data.background}</p>
+          <a
+            href={`/contact/?agent=${encodeURIComponent(author.data.name)}`}
+            class="btn btn-outline mt-4 w-full text-xs"
+          >
+            Ask {author.data.name.split(' ')[0]} a Question →
+          </a>
+        </div>
+      </aside>
+
+      <!-- Right 8 cols: Technical Diagram, Essay Content & Optional AdSlot -->
+      <div class="min-w-0 lg:col-span-8">
+        <div class="mb-8 border border-carbon bg-vellum p-3">
+          <JournalDiagram variant={d.diagram} title={d.title} />
+        </div>
+
+        <div class="prose-survey">
+          <Content />
+        </div>
+
+        <AdSlot name="journal" />
+
+        <div class="mt-12 border-t border-carbon pt-8">
+          <p class="stamp text-mortar">FURTHER FIELD NOTES</p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-3">
+            {
+              allPosts.map((other) => (
+                <a
+                  href={`/journal/${other.id}/`}
+                  class="block border border-rule bg-vellum p-4 transition-colors hover:border-blueprint"
+                >
+                  <p class="stamp text-[0.65rem] text-blueprint">{other.data.category}</p>
+                  <p class="heading-arch mt-1 text-sm text-carbon">{other.data.title}</p>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>

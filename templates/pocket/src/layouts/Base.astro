@@ -1,0 +1,142 @@
+---
+/**
+ * Base page shell shared across all routes:
+ * preloads local variable fonts, wires SEO & RSS links, renders Header & Footer,
+ * and registers scroll-reveal + copy-button invoker listeners.
+ */
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
+import sansFont from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import { site } from '../site.config';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { ComponentProps } from 'astro/types';
+
+type SeoProps = ComponentProps<typeof Seo>;
+interface Props extends SeoProps {}
+
+const seo = Astro.props;
+const adClient = site.ads.adsenseClient.trim();
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F6F6F3" />
+    <meta name="color-scheme" content="light" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href="/blog/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} changelog`} href="/changelog/rss.xml" />
+    <Seo {...seo} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      adClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class="bg-alabaster text-obsidian">
+    <a href="#main" class="skip">Skip to main content</a>
+    <Header />
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Progressive scroll-reveal
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window && revealEls.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-in'));
+      }
+
+      // Modern Web Guidance copy-button handler (Invoker Commands + click fallback + VoiceOver repeat announcement)
+      const copyTimers = new WeakMap<HTMLElement, number>();
+      let lastAnnouncement = '';
+
+      function reportCopy(btn: HTMLElement, ok: boolean) {
+        const tip = btn.nextElementSibling as HTMLElement | null;
+        window.clearTimeout(copyTimers.get(btn));
+        btn.removeAttribute('data-copied');
+        btn.removeAttribute('data-failed');
+        let msg = ok ? 'Copied' : 'Copy failed';
+        if (msg === lastAnnouncement) msg += '\u00A0';
+        lastAnnouncement = msg;
+        if (tip) tip.textContent = '';
+        void btn.offsetWidth;
+        btn.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        if (tip) requestAnimationFrame(() => (tip.textContent = msg));
+        copyTimers.set(
+          btn,
+          window.setTimeout(() => {
+            btn.removeAttribute('data-copied');
+            btn.removeAttribute('data-failed');
+            if (tip) tip.textContent = '';
+          }, 2000),
+        );
+      }
+
+      async function performCopy(btn: HTMLElement, target: HTMLElement) {
+        const text =
+          target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+            ? target.value
+            : (target.dataset.copyValue ?? target.innerText).trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          reportCopy(btn, true);
+        } catch {
+          reportCopy(btn, false);
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener(
+          'command',
+          (ev: Event) => {
+            const ce = ev as Event & { command?: string; source?: HTMLElement };
+            if (ce.command === '--copy' && ce.source && ce.target instanceof HTMLElement) {
+              performCopy(ce.source, ce.target);
+            }
+          },
+          true,
+        );
+      } else {
+        document.addEventListener('click', (ev) => {
+          if (ev.defaultPrevented) return;
+          const btn = (ev.target as HTMLElement).closest?.<HTMLElement>('button[command="--copy"]');
+          if (!btn) return;
+          const id = btn.getAttribute('commandfor');
+          const target = id ? document.getElementById(id) : null;
+          if (target) performCopy(btn, target);
+        });
+      }
+    </script>
+  </body>
+</html>

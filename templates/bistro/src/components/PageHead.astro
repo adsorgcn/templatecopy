@@ -1,0 +1,63 @@
+---
+import Woodcut from './Woodcut.astro';
+import type { woodcuts } from '../content.config';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs?: Crumb[];
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  woodcut?: (typeof woodcuts)[number];
+  narrow?: boolean;
+}
+
+const { crumbs = [], eyebrow, title, lead, woodcut, narrow = false } = Astro.props;
+---
+
+<section class="border-b border-rule bg-paper/75 pt-10 pb-12 sm:pt-14 sm:pb-16">
+  <div class="shell">
+    {
+      crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" class="mb-6">
+          <ol class="flex flex-wrap items-center gap-2 text-xs font-medium text-umber">
+            {crumbs.map((c, i) => (
+              <li class="flex items-center gap-2">
+                {i > 0 && <span aria-hidden="true" class="text-rule">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-claret hover:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span aria-current="page" class="text-iron">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div class:list={[narrow ? 'max-w-[52ch]' : 'max-w-[64ch]']}>
+        {eyebrow && <p class="readout mb-3 text-claret">{eyebrow}</p>}
+        <h1 class="headline text-display-l text-iron">{title}</h1>
+        {lead && <p class="mt-4 text-lg leading-relaxed text-umber">{lead}</p>}
+        <slot />
+      </div>
+      {
+        woodcut && (
+          <div class="hidden shrink-0 md:block">
+            <Woodcut name={woodcut} size={104} />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

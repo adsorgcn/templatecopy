@@ -1,0 +1,17 @@
+{
+  "id": "listener",
+  "name": "Public Broadcast",
+  "badge": "OPEN FEED",
+  "blurb": "Every Thursday main-desk episode, chapter markers and complete searchable web transcripts, free on the open web.",
+  "monthly": 0,
+  "annual": 0,
+  "perks": [
+    "Weekly public RSS audio feed in any pod catcher",
+    "48-bar chapter scrubber & full timestamped web transcripts",
+    "Show notes, signal-chain diagrams and reading lists",
+    "Open access to the Thursday 22:00 UTC schedule"
+  ],
+  "cta": "Subscribe via RSS",
+  "featured": false,
+  "order": 1
+}

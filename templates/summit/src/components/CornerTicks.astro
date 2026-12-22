@@ -1,0 +1,32 @@
+---
+/**
+ * Crosshair corner ticks that lock onto interactive speaker and session cells on hover/focus.
+ */
+interface Props {
+  tone?: 'cobalt' | 'punch' | 'paper';
+}
+const { tone = 'cobalt' } = Astro.props;
+const borderCls =
+  tone === 'punch'
+    ? 'border-punch'
+    : tone === 'paper'
+      ? 'border-paper'
+      : 'border-cobalt';
+---
+
+<span
+  aria-hidden="true"
+  class:list={['corner-tick pointer-events-none absolute -top-px -left-px h-2.5 w-2.5 border-t-2 border-l-2', borderCls]}
+></span>
+<span
+  aria-hidden="true"
+  class:list={['corner-tick pointer-events-none absolute -top-px -right-px h-2.5 w-2.5 border-t-2 border-r-2', borderCls]}
+></span>
+<span
+  aria-hidden="true"
+  class:list={['corner-tick pointer-events-none absolute -bottom-px -left-px h-2.5 w-2.5 border-b-2 border-l-2', borderCls]}
+></span>
+<span
+  aria-hidden="true"
+  class:list={['corner-tick pointer-events-none absolute -right-px -bottom-px h-2.5 w-2.5 border-r-2 border-b-2', borderCls]}
+></span>

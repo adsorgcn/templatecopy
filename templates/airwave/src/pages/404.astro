@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+---
+
+<Base
+  title="404 · Carrier Signal Lost"
+  description={`No broadcast tape or transcript exists at this address on ${site.name}. Return to the main desk or browse the episode archive.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell max-w-3xl text-center">
+      <div class="console-panel mx-auto max-w-xl p-6 sm:p-10">
+        <p class="readout text-coral">404 · DEAD AIR ON THIS FREQUENCY</p>
+
+        <div class="my-6 rounded-xl border border-wire bg-booth p-5" aria-hidden="true">
+          <svg viewBox="0 0 400 72" class="h-16 w-full" fill="none">
+            <line x1="0" y1="36" x2="148" y2="36" stroke="#98A1B0" stroke-dasharray="3 4" stroke-width="1.5" />
+            <path d="M148 36 l10 -18 12 36 10 -26 8 8" stroke="#FF6B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="188" y1="36" x2="400" y2="36" stroke="#28303D" stroke-width="1.5" />
+            <circle cx="188" cy="36" r="3.5" fill="#FF6B4A" />
+          </svg>
+        </div>
+
+        <h1 class="text-display-m font-bold text-tape">No tape threaded on this reel.</h1>
+        <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-cue sm:text-base">
+          The frequency you tuned to has moved or never went to air. Cue the latest episode from the main studio desk or search the full transcript archive.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a href="/" class="btn btn-coral">Return to Studio Desk</a>
+          <a href="/episodes/" class="btn btn-channel">Browse All Episodes</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

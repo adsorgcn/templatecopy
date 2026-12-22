@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import MovementStudy from '../../components/MovementStudy.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import { bookingHref, linkAttrs, money } from '../../lib/util';
+import { breadcrumbs, webPageSchema } from '../../lib/schema';
+
+const [rawTreatments, rawTeam] = await Promise.all([
+  getCollection('treatments'),
+  getCollection('team'),
+]);
+
+const treatments = rawTreatments.sort((a, b) => a.data.order - b.data.order);
+const teamById = new Map(rawTeam.map((m) => [m.id, m]));
+const tones = ['oatmeal', 'birch', 'plum', 'birch', 'plum', 'oatmeal'] as const;
+---
+
+<Base
+  title="Treatments & One-on-One Sessions"
+  description="Six unhurried 60-minute and 45-minute physiotherapy and movement appointments for backs, necks, shoulders, knees, post-surgery rehab and annual baselines."
+  schema={[
+    webPageSchema('CollectionPage', 'Treatments & One-on-One Sessions', '/treatments/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Treatments', href: '/treatments/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Treatments' }]}
+    eyebrow="One Patient Per Room"
+    title="Six unhurried appointments, each spent entirely one-on-one."
+    lead="Whether you are calming an acute lumbar spasm, rebuilding overhead shoulder strength, or checking running stride symmetry, your physiotherapist stays with you from the first minute to the sixty-minute mark."
+    asideTitle="Transparent Pricing"
+    asideBody="Initial 60-minute sessions range from $140 to $150 ($115 for our 45-minute annual baseline), with itemized registered-physiotherapy receipts issued immediately."
+    asideTone="plum"
+  >
+    <a slot="aside" href="/book/" class="btn btn-rose text-sm w-full">
+      <span>Compare fees &amp; benefit tiers</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </PageHead>
+
+  <section class="shell pt-2">
+    <div class="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+      {
+        treatments.map((tr, idx) => {
+          const tone = tones[idx % tones.length]!;
+          const dark = tone === 'plum';
+          const lead = teamById.get(tr.data.lead.id);
+          const bookUrl = bookingHref(tr.id);
+          return (
+            <article
+              class:list={[
+                'rounded-xl p-6 flex flex-col justify-between gap-6',
+                tone === 'oatmeal' && 'bg-oatmeal text-plum',
+                tone === 'birch' && 'bg-birch text-plum',
+                dark && 'bg-plum text-linen surface-plum',
+              ]}
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                  <span
+                    class:list={[
+                      'rounded-md px-2.5 py-1',
+                      dark ? 'bg-mulberry/55 text-blush' : 'bg-linen text-rose',
+                    ]}
+                  >
+                    {tr.data.bodyArea}
+                  </span>
+                  <span class:list={['tnum', dark ? 'text-flax' : 'text-mulberry']}>
+                    {tr.data.duration} min · {money(tr.data.fee)} initial / {money(tr.data.followUpFee)} follow-up
+                  </span>
+                </div>
+
+                <div class:list={['mt-4 rounded-lg p-3.5', dark ? 'bg-mulberry/30' : 'bg-linen']}>
+                  <MovementStudy study={tr.data.study} tone={dark ? 'dark' : 'light'} />
+                </div>
+
+                <h2 class:list={['mt-4 font-display text-2xl font-medium', dark ? 'text-linen' : 'text-plum']}>
+                  <a href={`/treatments/${tr.id}/`} class="hover:underline underline-offset-4">
+                    {tr.data.title}
+                  </a>
+                </h2>
+
+                <p class:list={['mt-2 text-sm leading-relaxed', dark ? 'text-flax' : 'text-mulberry']}>
+                  {tr.data.summary}
+                </p>
+
+                <ul class="mt-4 grid gap-1.5 text-xs" role="list">
+                  {tr.data.focusAreas.map((f) => (
+                    <li class="flex items-start gap-2">
+                      <span class={dark ? 'text-blush' : 'text-rose'} aria-hidden="true">•</span>
+                      <span class={dark ? 'text-flax' : 'text-plum'}>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="grid gap-3">
+                {lead && (
+                  <div class:list={['rounded-lg p-3 text-xs', dark ? 'bg-mulberry/35 text-flax' : 'bg-linen text-mulberry']}>
+                    Lead clinician:{' '}
+                    <a
+                      href={`/team/${lead.id}/`}
+                      class:list={['font-semibold underline underline-offset-2', dark ? 'text-linen' : 'text-plum']}
+                    >
+                      {lead.data.name}
+                    </a>{' '}
+                    · {lead.data.credentials}
+                  </div>
+                )}
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href={bookUrl} {...linkAttrs(bookUrl)} class="btn btn-rose flex-1 text-sm">
+                    <span>Book ({money(tr.data.fee)})</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <a
+                    href={`/treatments/${tr.id}/`}
+                    class:list={['btn text-sm', dark ? 'btn-linen' : 'btn-plum']}
+                  >
+                    Room notes
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <BookingBand />
+</Base>

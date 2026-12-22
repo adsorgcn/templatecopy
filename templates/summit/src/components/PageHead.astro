@@ -1,0 +1,64 @@
+---
+/**
+ * Swiss poster page header with coordinate breadcrumb, serial stamp and single H1.
+ */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  code?: string;
+  crumbs?: Crumb[];
+  title: string;
+  accent?: string;
+  lead?: string;
+}
+
+const { code = 'SEC-01', crumbs = [], title, accent, lead } = Astro.props;
+---
+
+<section class="relative z-10 border-b-2 border-night bg-paper">
+  <div class="shell py-10 md:py-14">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-night/25 pb-4">
+      {
+        crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb">
+            <ol class="stamp-mono flex flex-wrap items-center gap-2 text-slate">
+              {crumbs.map((c, idx) => (
+                <li class="flex items-center gap-2">
+                  {idx > 0 && <span aria-hidden="true">/</span>}
+                  {c.href ? (
+                    <a href={c.href} class="text-night underline decoration-cobalt decoration-2 underline-offset-4 hover:text-cobalt">
+                      {c.label}
+                    </a>
+                  ) : (
+                    <span class="text-cobalt">{c.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <p class="stamp-mono bg-cobalt px-2.5 py-1 text-white">{code}</p>
+    </div>
+
+    <div class="mt-7 grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <h1 class="poster-head text-display-l text-night">
+          {title}
+          {accent && <span class="block text-cobalt">{accent}</span>}
+        </h1>
+      </div>
+      {
+        lead && (
+          <p class="text-base leading-relaxed text-slate md:text-lg lg:col-span-4">
+            {lead}
+          </p>
+        )
+      }
+    </div>
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,641 @@
+---
+/**
+ * Signature Playable Component:
+ * Four-Season Daylight Dial & Interactive Headland Floorplan Room Picker.
+ *
+ * Driven directly by `src/content/rooms/*.md` and `site.seasons` (`src/site.config.ts`).
+ * Supports pointer clicks, full keyboard Tab/Enter/Space/Arrow navigation, URL query
+ * sync, `prefers-reduced-motion: reduce`, and `aria-live="polite"` announcements.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { site, type SeasonId } from '../site.config';
+import { money, portalTotal, directSavings } from '../lib/format';
+import RoomPlan from './RoomPlan.astro';
+
+interface Props {
+  rooms: CollectionEntry<'rooms'>[];
+  instanceId?: string;
+  initialRoomSlug?: string;
+}
+
+const { rooms, instanceId = 'hero', initialRoomSlug = 'jetty-cabin' } = Astro.props;
+const sorted = [...rooms].sort((a, b) => a.data.order - b.data.order);
+const defaultRoom = sorted.find((r) => r.id === initialRoomSlug) ?? sorted[0];
+const defaultSeason: SeasonId = site.defaultSeason;
+const defaultNights: number = site.defaultNights;
+const defaultSeasonMeta = site.seasons.find((s) => s.id === defaultSeason) ?? site.seasons[0];
+
+const defaultNightly = defaultRoom.data.rates[defaultSeason];
+const defaultDirect = defaultNightly * defaultNights;
+const defaultPortal = portalTotal(defaultDirect);
+const defaultSaved = directSavings(defaultDirect);
+
+const roomPayload = sorted.map((r) => ({
+  slug: r.id,
+  title: r.data.title,
+  roomNumber: r.data.roomNumber,
+  wing: r.data.wing,
+  areaSqm: r.data.areaSqm,
+  bed: r.data.bed,
+  occupancy: r.data.occupancy,
+  aspect: r.data.aspect,
+  dogsWelcome: r.data.dogsWelcome,
+  highlightPerk: r.data.highlightPerk,
+  rates: r.data.rates,
+}));
+
+const mapCoords: Record<
+  string,
+  {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    bay: string;
+    num: string;
+    labelX: number;
+    labelY: number;
+  }
+> = {
+  'cliffside-suite': {
+    x: 78,
+    y: 168,
+    w: 94,
+    h: 58,
+    bay: 'M78 176 L64 184 V210 L78 218',
+    num: '05',
+    labelX: 125,
+    labelY: 242,
+  },
+  'keepers-loft': {
+    x: 246,
+    y: 126,
+    w: 88,
+    h: 52,
+    bay: 'M334 138 H344 V166 H334',
+    num: '01',
+    labelX: 290,
+    labelY: 116,
+  },
+  'courtyard-room': {
+    x: 236,
+    y: 196,
+    w: 104,
+    h: 46,
+    bay: 'M252 242 H324',
+    num: '03–04',
+    labelX: 288,
+    labelY: 258,
+  },
+  'garden-annex': {
+    x: 186,
+    y: 282,
+    w: 88,
+    h: 48,
+    bay: 'M202 330 H258',
+    num: '07',
+    labelX: 230,
+    labelY: 348,
+  },
+  'boathouse-studio': {
+    x: 392,
+    y: 222,
+    w: 86,
+    h: 54,
+    bay: 'M478 232 V266',
+    num: '06',
+    labelX: 435,
+    labelY: 293,
+  },
+  'jetty-cabin': {
+    x: 506,
+    y: 150,
+    w: 82,
+    h: 50,
+    bay: 'M588 158 V192',
+    num: '02',
+    labelX: 547,
+    labelY: 140,
+  },
+};
+---
+
+<div
+  class="chalk-panel overflow-hidden"
+  data-headland-picker={instanceId}
+  data-rooms={JSON.stringify(roomPayload)}
+  data-seasons={JSON.stringify(site.seasons)}
+  data-portal-pct={site.stay.portalMarkupPct}
+  data-direct-perk={site.stay.directPerk}
+  data-currency={site.payments.currency}
+  data-locale={site.locale}
+  data-default-room={defaultRoom.id}
+  data-default-season={defaultSeason}
+  data-default-nights={defaultNights}
+>
+  <!-- Top Controls Bar: Four-Season Daylight Dial + Stay Length Stepper -->
+  <div class="border-b border-rail bg-sand/65 p-4 sm:p-5">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+      <!-- 4 Seasons Dial -->
+      <div class="min-w-0 flex-1">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span class="readout text-beacon">01 · Four-Season Daylight Dial</span>
+          <span class="readout text-[0.7rem] text-pebble" data-season-telemetry>
+            Daylight {defaultSeasonMeta.daylight} · Sea {defaultSeasonMeta.seaTemp} · High water {defaultSeasonMeta.highTide}
+          </span>
+        </div>
+        <div
+          class="grid grid-cols-2 gap-2 sm:grid-cols-4"
+          role="group"
+          aria-label="Select stay season"
+        >
+          {
+            site.seasons.map((s) => {
+              const active = s.id === defaultSeason;
+              return (
+                <button
+                  type="button"
+                  class="season-tab"
+                  data-season-btn={s.id}
+                  aria-pressed={active ? 'true' : 'false'}
+                >
+                  <span class="font-serif text-base font-medium leading-tight text-slate">
+                    {s.name}
+                  </span>
+                  <span class="readout text-[0.66rem] text-pebble">
+                    {s.months} · {s.daylight}
+                  </span>
+                </button>
+              );
+            })
+          }
+        </div>
+      </div>
+
+      <!-- Nights Stepper (1 to 7 nights) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rail pt-3 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-5">
+        <div>
+          <span class="readout block text-pebble">02 · Stay Length</span>
+          <span class="font-serif text-lg font-medium text-slate">
+            <span class="mono-num" data-nights-val>{defaultNights}</span>{' '}
+            <span data-nights-word>{defaultNights === 1 ? 'night' : 'nights'}</span>
+          </span>
+        </div>
+        <div class="inline-flex items-center border border-rail-strong bg-chalk" role="group" aria-label="Adjust number of nights">
+          <button
+            type="button"
+            class="inline-flex h-10 w-10 items-center justify-center text-base font-semibold text-slate hover:bg-sand disabled:opacity-40"
+            data-nights-step="-1"
+            aria-label="Decrease stay length by one night"
+          >
+            −
+          </button>
+          <span class="mono-num min-w-[2.5rem] border-x border-rail px-2 text-center text-sm font-medium" aria-hidden="true" data-nights-badge>
+            {defaultNights}n
+          </span>
+          <button
+            type="button"
+            class="inline-flex h-10 w-10 items-center justify-center text-base font-semibold text-slate hover:bg-sand disabled:opacity-40"
+            data-nights-step="1"
+            aria-label="Increase stay length by one night"
+          >
+            +
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Interactive Stage: Headland SVG Map (Left/Top) + Room Plan & Tariff Inspector (Right/Bottom) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12">
+    <!-- Interactive SVG Headland & Floorplan Map -->
+    <div class="border-b border-rail p-4 sm:p-5 lg:col-span-7 lg:border-r lg:border-b-0">
+      <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <span class="readout text-pebble">03 · North Ness Headland Plan (Click or Tab any room)</span>
+        <span class="readout text-[0.68rem] text-beacon" data-season-label>
+          {defaultSeasonMeta.name} · {defaultSeasonMeta.months}
+        </span>
+      </div>
+
+      <div class="relative overflow-hidden border border-rail bg-chalk">
+        <svg
+          viewBox="0 0 740 390"
+          class="w-full h-auto"
+          role="group"
+          aria-label="Interactive architectural map of Tidehouse headland showing six rooms and cabins"
+          data-headland-svg
+          data-season={defaultSeason}
+        >
+          <!-- Seasonal Sky & Skerry Sound Sea Background -->
+          <rect x="0" y="0" width="740" height="390" fill="#EAE3D5" data-sky-fill />
+          <path
+            d="M0 104 Q 170 86, 352 98 T 740 84 V 390 H 0 Z"
+            fill="#C7D2D6"
+            fill-opacity="0.62"
+            data-sea-fill
+          />
+
+          <!-- Faint Bathymetric Tide Contours in Skerry Sound -->
+          <path
+            d="M420 112 C 500 108, 608 118, 728 106"
+            fill="none"
+            stroke="#162026"
+            stroke-opacity="0.16"
+            stroke-dasharray="6 5"
+          />
+          <path
+            d="M484 268 C 562 248, 646 254, 730 236"
+            fill="none"
+            stroke="#162026"
+            stroke-opacity="0.16"
+            stroke-dasharray="4 6"
+          />
+
+          <!-- Seasonal Sun Azimuth Arc & Solar Disc -->
+          <path
+            d="M 52 98 Q 370 28 692 94"
+            fill="none"
+            stroke="#984420"
+            stroke-opacity="0.52"
+            stroke-width="1.3"
+            stroke-dasharray="5 5"
+            data-sun-arc
+          />
+          <g data-sun-disc transform="translate(472, 62)">
+            <circle cx="0" cy="0" r="13" fill="#984420" fill-opacity="0.14" />
+            <circle cx="0" cy="0" r="6" fill="#FAF9F5" stroke="#984420" stroke-width="2" />
+          </g>
+
+          <!-- Granite Headland Landmass & Topographic Contours -->
+          <path
+            d="M 0 144 C 54 128, 134 114, 224 108 C 318 102, 392 114, 444 148 C 484 174, 496 208, 504 252 C 512 298, 462 346, 392 368 L 0 390 Z"
+            fill="#FAF9F5"
+            stroke="#162026"
+            stroke-width="1.8"
+          />
+          <path
+            d="M 16 176 C 78 152, 168 136, 266 138 C 354 140, 420 176, 446 244 C 464 294, 420 338, 344 358"
+            fill="none"
+            stroke="#162026"
+            stroke-opacity="0.15"
+            stroke-width="1"
+          />
+
+          <!-- Walled Herb Garden & Flagstone Court enclosures -->
+          <rect
+            x="222"
+            y="180"
+            width="132"
+            height="72"
+            fill="#EFECE3"
+            stroke="#162026"
+            stroke-opacity="0.35"
+            stroke-dasharray="3 2"
+          />
+          <rect
+            x="170"
+            y="270"
+            width="124"
+            height="72"
+            fill="#EFECE3"
+            fill-opacity="0.7"
+            stroke="#162026"
+            stroke-opacity="0.35"
+            stroke-dasharray="5 3"
+          />
+          <!-- 7-Mile Coastal Footpath leading West -->
+          <path
+            d="M 18 334 C 74 324, 126 322, 170 314"
+            fill="none"
+            stroke="#984420"
+            stroke-width="1.5"
+            stroke-dasharray="4 4"
+          />
+          <text
+            x="24"
+            y="324"
+            fill="#505C64"
+            font-family="JetBrains Mono Variable, monospace"
+            font-size="8.5"
+            letter-spacing="0.7"
+          >
+            ← 7-MILE CLIFF TRACK
+          </text>
+
+          <!-- Stone Slipway & Supper Room Main Wing -->
+          <path
+            d="M 468 242 L 548 274 L 534 304 L 456 270 Z"
+            fill="#E3DECF"
+            stroke="#162026"
+            stroke-opacity="0.45"
+            stroke-width="1"
+          />
+          <rect
+            x="354"
+            y="156"
+            width="64"
+            height="46"
+            fill="#EFECE3"
+            stroke="#162026"
+            stroke-opacity="0.5"
+            stroke-width="1.1"
+          />
+          <text
+            x="386"
+            y="182"
+            text-anchor="middle"
+            fill="#505C64"
+            font-family="JetBrains Mono Variable, monospace"
+            font-size="7.5"
+            letter-spacing="0.5"
+          >
+            SUPPER
+          </text>
+
+          <!-- Eastern Timber Pier, Cedar Jetty Sauna & Swimming Ladder -->
+          <rect
+            x="442"
+            y="168"
+            width="238"
+            height="14"
+            fill="#EFECE3"
+            stroke="#162026"
+            stroke-width="1.3"
+          />
+          <!-- Jetty Sauna at pier end -->
+          <g>
+            <circle
+              cx="666"
+              cy="154"
+              r="24"
+              fill="#E09166"
+              fill-opacity="0.24"
+              data-sauna-glow
+            />
+            <rect
+              x="644"
+              y="138"
+              width="44"
+              height="30"
+              fill="#FAF9F5"
+              stroke="#984420"
+              stroke-width="1.7"
+            />
+            <line x1="654" y1="138" x2="654" y2="126" stroke="#162026" stroke-width="1.4" />
+            <text
+              x="666"
+              y="157"
+              text-anchor="middle"
+              fill="#984420"
+              font-family="JetBrains Mono Variable, monospace"
+              font-size="7.5"
+              font-weight="600"
+            >
+              SAUNA
+            </text>
+            <!-- Swimming ladder -->
+            <line x1="694" y1="168" x2="694" y2="196" stroke="#984420" stroke-width="1.4" />
+            <line x1="702" y1="168" x2="702" y2="196" stroke="#984420" stroke-width="1.4" />
+            <line x1="694" y1="177" x2="702" y2="177" stroke="#984420" />
+            <line x1="694" y1="186" x2="702" y2="186" stroke="#984420" />
+          </g>
+
+          <!-- Interactive Room & Cabin Architectural Footprints (6 distinct spaces = 7 rooms) -->
+          {
+            sorted.map((room) => {
+              const pos = mapCoords[room.id] ?? mapCoords['jetty-cabin'];
+              const isSelected = room.id === defaultRoom.id;
+              return (
+                <g
+                  class="room-pin"
+                  role="button"
+                  tabindex="0"
+                  data-room-pin={room.id}
+                  data-active={isSelected ? 'true' : 'false'}
+                  aria-pressed={isSelected ? 'true' : 'false'}
+                  aria-label={`${room.data.title} (${room.data.roomNumber}), ${room.data.areaSqm} square metres, ${room.data.wing}`}
+                >
+                  <rect
+                    class="pin-ring"
+                    x={pos.x - 5}
+                    y={pos.y - 5}
+                    width={pos.w + 10}
+                    height={pos.h + 10}
+                    rx="3"
+                    fill="none"
+                    stroke="#984420"
+                    stroke-width="1.4"
+                    stroke-dasharray="3 2"
+                    opacity={isSelected ? '1' : '0'}
+                  />
+                  <rect
+                    class="pin-fill"
+                    x={pos.x}
+                    y={pos.y}
+                    width={pos.w}
+                    height={pos.h}
+                    rx="1.5"
+                  />
+                  <!-- Directional bay window highlight -->
+                  <path class="pin-bay" d={pos.bay} fill="none" />
+                  <!-- Room Number Badge & Name inside footprint -->
+                  <rect
+                    class="pin-badge"
+                    x={pos.x + 6}
+                    y={pos.y + 6}
+                    width={pos.num.length > 2 ? 32 : 20}
+                    height="14"
+                    rx="1.5"
+                  />
+                  <text
+                    class="pin-num"
+                    x={pos.x + 6 + (pos.num.length > 2 ? 16 : 10)}
+                    y={pos.y + 16}
+                    text-anchor="middle"
+                    font-family="JetBrains Mono Variable, monospace"
+                    font-size="8"
+                    font-weight="600"
+                  >
+                    {pos.num}
+                  </text>
+                  <text
+                    x={pos.x + 7}
+                    y={pos.y + 34}
+                    fill="#162026"
+                    font-family="Plus Jakarta Sans Variable, sans-serif"
+                    font-size="9.5"
+                    font-weight="600"
+                  >
+                    {room.data.title}
+                  </text>
+                  <text
+                    x={pos.x + 7}
+                    y={pos.y + 45}
+                    fill="#505C64"
+                    font-family="JetBrains Mono Variable, monospace"
+                    font-size="7.5"
+                  >
+                    {room.data.areaSqm} m²
+                  </text>
+                </g>
+              );
+            })
+          }
+
+          <!-- Compass & Scale Legend inside Chart -->
+          <g transform="translate(692, 42)">
+            <circle cx="0" cy="0" r="16" fill="#FAF9F5" fill-opacity="0.85" stroke="#162026" stroke-opacity="0.25" />
+            <path d="M0 -11 L3.5 3 L0 0 L-3.5 3 Z" fill="#984420" />
+            <text
+              x="0"
+              y="12"
+              text-anchor="middle"
+              fill="#162026"
+              font-family="JetBrains Mono Variable, monospace"
+              font-size="7.5"
+              font-weight="600"
+            >
+              N
+            </text>
+          </g>
+          <g transform="translate(556, 360)">
+            <line x1="0" y1="0" x2="88" y2="0" stroke="#162026" stroke-width="1.2" />
+            <line x1="0" y1="-4" x2="0" y2="4" stroke="#162026" stroke-width="1.2" />
+            <line x1="88" y1="-4" x2="88" y2="4" stroke="#162026" stroke-width="1.2" />
+            <text
+              x="96"
+              y="3"
+              fill="#162026"
+              font-family="JetBrains Mono Variable, monospace"
+              font-size="8"
+            >
+              25 M · SKERRY SOUND
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Synchronized Keyboard/Touch Quick Room Strip -->
+      <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Quick room selector">
+        {
+          sorted.map((room) => {
+            const active = room.id === defaultRoom.id;
+            return (
+              <button
+                type="button"
+                class:list={[
+                  'inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1.5 text-xs transition-colors',
+                  active
+                    ? 'border-beacon bg-sand font-semibold text-slate'
+                    : 'border-rail bg-chalk text-pebble hover:border-rail-strong hover:text-slate',
+                ]}
+                data-room-pill={room.id}
+                aria-pressed={active ? 'true' : 'false'}
+              >
+                <span class="mono-num text-[0.7rem] text-beacon">{room.data.roomNumber.replace('Nos. ', '').replace('No. ', '')}</span>
+                <span>{room.data.title}</span>
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <p class="mt-3 text-xs leading-relaxed text-pebble" data-season-note>
+        {defaultSeasonMeta.note}
+      </p>
+    </div>
+
+    <!-- Right Architectural Floorplan Snippet + Direct Rate Calculator -->
+    <div class="flex flex-col justify-between bg-sand/35 p-4 sm:p-5 lg:col-span-5">
+      <div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="readout text-beacon" data-room-meta>
+              {defaultRoom.data.roomNumber} · {defaultRoom.data.wing}
+            </p>
+            <h3 class="serif-h3 mt-1 text-slate" data-room-title>
+              {defaultRoom.data.title}
+            </h3>
+          </div>
+          <div class="text-right">
+            <p class="mono-num text-lg font-semibold text-slate">
+              <span data-room-nightly>{money(defaultNightly)}</span>
+              <span class="text-xs font-normal text-pebble"> / night</span>
+            </p>
+            <p class="readout text-[0.66rem] text-pebble" data-room-area>
+              {defaultRoom.data.areaSqm} m² · {defaultRoom.data.occupancy}
+            </p>
+          </div>
+        </div>
+
+        <!-- Pre-rendered Dimensioned Floorplan Snippets (zero network fetch on switch) -->
+        <div class="mt-3.5">
+          {
+            sorted.map((room) => (
+              <div
+                data-plan-snippet={room.id}
+                hidden={room.id !== defaultRoom.id ? true : undefined}
+              >
+                <RoomPlan
+                  planId={room.data.planId}
+                  title={room.data.title}
+                  areaSqm={room.data.areaSqm}
+                  widthM={room.data.dimensions.widthM}
+                  depthM={room.data.dimensions.depthM}
+                  aspect={room.data.aspect}
+                  compact={true}
+                />
+              </div>
+            ))
+          }
+        </div>
+
+        <dl class="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-rail pt-3 text-xs">
+          <div>
+            <dt class="readout text-[0.65rem] text-pebble">Sleeping</dt>
+            <dd class="mt-0.5 font-medium text-slate" data-room-bed>{defaultRoom.data.bed}</dd>
+          </div>
+          <div>
+            <dt class="readout text-[0.65rem] text-pebble">Direct perk</dt>
+            <dd class="mt-0.5 font-medium text-slate" data-room-perk>{defaultRoom.data.highlightPerk}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Commission-Free Direct Stay Total vs 18% Portal Price Box -->
+      <div class="mt-4 border border-rail-strong bg-chalk p-3.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <p class="text-sm font-semibold text-slate" data-direct-headline>
+            {defaultNights} {defaultNights === 1 ? 'night' : 'nights'} in {defaultRoom.data.title} · {money(defaultDirect)} direct
+          </p>
+          <span class="readout text-[0.66rem] text-pebble line-through" data-portal-price>
+            {money(defaultPortal)} portals
+          </span>
+        </div>
+        <p class="mt-1.5 text-xs leading-relaxed text-pebble" data-direct-savings>
+          Saves <strong class="font-semibold text-beacon">{money(defaultSaved)}</strong> vs third-party booking portals ({site.stay.portalMarkupPct}% commission) + {site.stay.directPerk}.
+        </p>
+
+        <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+          <a
+            href={`/book/?room=${defaultRoom.id}&season=${defaultSeason}&nights=${defaultNights}`}
+            class="btn-beacon flex-1 !min-h-[2.65rem] !px-4 !text-sm"
+            data-reserve-link
+          >
+            <span>Reserve direct</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href={`/rooms/${defaultRoom.id}/`}
+            class="btn-outline !min-h-[2.65rem] !px-3.5 !text-xs"
+            data-detail-link
+          >
+            Room plan
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-picker-live></p>
+</div>

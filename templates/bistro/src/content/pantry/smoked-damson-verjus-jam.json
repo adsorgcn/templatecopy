@@ -1,0 +1,15 @@
+{
+  "name": "Ember-Smoked Damson & Green Verjus Preserve",
+  "category": "Jars & Ferments",
+  "weight": "210g glass jar",
+  "price": 15,
+  "schedule": "Autumn batch · 64 jars potted",
+  "summary": "Tart orchard damsons roasted gently in cooling oak ash and cooked down with unripe vineyard verjus instead of heavy pectin.",
+  "ingredients": "Bracken Hill damson plums, unrefined cane sugar, green grape verjus, bay leaf.",
+  "allergens": "None of the major nine",
+  "storage": "Unopened twelve months in a cool cupboard; refrigerate after opening.",
+  "woodcut": "fig-branch",
+  "paymentKey": "damsonJam",
+  "featured": false,
+  "order": 5
+}

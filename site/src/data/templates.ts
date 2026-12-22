@@ -24,6 +24,18 @@ export const templates: TemplateLook[] = [
   { slug: 'cohort', demoBrand: 'Fernstep', ground: '#F2ECDF' },
   { slug: 'manual', demoBrand: 'Halftick', ground: '#F3F3F1' },
   { slug: 'shelf', demoBrand: 'Fettlework', ground: '#F2ECE3' },
+  { slug: 'atelier', demoBrand: 'Plumbline', ground: '#F4F1EA' },
+  { slug: 'ledger', demoBrand: 'Clearbook', ground: '#F7F4EE' },
+  { slug: 'roster', demoBrand: 'Dayshift', ground: '#0D1014' },
+  { slug: 'linen', demoBrand: 'Birchroom', ground: '#F8F4EC' },
+  { slug: 'summit', demoBrand: 'Gridweek', ground: '#F4F4F0' },
+  { slug: 'pocket', demoBrand: 'Sundial', ground: '#F6F6F3' },
+  { slug: 'harbor', demoBrand: 'Tidehouse', ground: '#FAF9F5' },
+  { slug: 'bistro', demoBrand: 'Ember & Salt', ground: '#FAF5EB' },
+  { slug: 'parcel', demoBrand: 'Cornerstone', ground: '#F4F3EE' },
+  { slug: 'airwave', demoBrand: 'Nightband', ground: '#0B0D10' },
+  { slug: 'benchmark', demoBrand: 'Scalebench', ground: '#F4F5F7' },
+  { slug: 'launchpad', demoBrand: 'Anvil', ground: '#0A0D0C' },
 ];
 
 export const lookOf = (slug: string): TemplateLook | undefined => templates.find((t) => t.slug === slug);

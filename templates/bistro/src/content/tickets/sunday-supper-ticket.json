@@ -1,0 +1,17 @@
+{
+  "name": "Sunday Long-Table Hearth Supper",
+  "subtitle": "Four family-style wood-oven courses around our fourteen-seat cellar table",
+  "price": 74,
+  "unit": "per guest",
+  "when": "Sundays at 18:30 · 14 seats each week",
+  "includes": [
+    "Welcome pour of Chalkridge sparkling or Green Verjus & Fig-Leaf Shrub",
+    "Warm Red Fife levain, three shared seasonal starters and wood-roasted centerpiece",
+    "Hearth-baked pudding, aged ewe cheese and cellar-temperature digestif",
+    "Vegetarian, gluten-free and dairy-free adaptations noted on booking"
+  ],
+  "paymentKey": "sundaySupper",
+  "woodcut": "hearth-fire",
+  "featured": true,
+  "order": 1
+}

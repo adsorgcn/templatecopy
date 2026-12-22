@@ -1,0 +1,101 @@
+---
+import type { JOURNAL_MOTIFS } from '../content.config';
+
+interface Props {
+  motif: (typeof JOURNAL_MOTIFS)[number];
+  title: string;
+}
+
+const { motif, title } = Astro.props;
+---
+
+<div class="paper-panel p-4">
+  <svg
+    viewBox="0 0 420 180"
+    role="img"
+    aria-label={`Architectural line vignette for ${title}`}
+    class="w-full h-auto"
+  >
+    <rect x="8" y="8" width="404" height="164" fill="#FAF9F5" stroke="#162026" stroke-opacity="0.16" />
+
+    {
+      motif === 'sauna' && (
+        <g stroke="#162026" fill="none">
+          <!-- Pier pilings & water -->
+          <rect x="8" y="122" width="404" height="50" fill="#EFECE3" stroke="none" />
+          <line x1="8" y1="122" x2="412" y2="122" stroke-width="1.2" />
+          <line x1="44" y1="108" x2="328" y2="108" stroke-width="2" />
+          <line x1="84" y1="108" x2="84" y2="146" stroke-width="1.5" />
+          <line x1="164" y1="108" x2="164" y2="146" stroke-width="1.5" />
+          <line x1="254" y1="108" x2="254" y2="146" stroke-width="1.5" />
+          <line x1="312" y1="108" x2="312" y2="150" stroke-width="1.5" />
+          <!-- Cedar sauna house & chimney -->
+          <rect x="224" y="62" width="76" height="46" fill="#FAF9F5" stroke="#984420" stroke-width="1.8" />
+          <rect x="258" y="74" width="32" height="22" fill="#EFECE3" stroke="#984420" stroke-width="1.2" />
+          <line x1="242" y1="62" x2="242" y2="42" stroke-width="1.6" />
+          <path d="M242 36 C248 28, 258 32, 266 22" stroke="#984420" stroke-dasharray="3 3" stroke-width="1.2" />
+          <!-- Stone swimming ladder -->
+          <line x1="328" y1="102" x2="328" y2="144" stroke="#984420" stroke-width="1.5" />
+          <line x1="340" y1="102" x2="340" y2="144" stroke="#984420" stroke-width="1.5" />
+          <line x1="328" y1="114" x2="340" y2="114" stroke="#984420" />
+          <line x1="328" y1="126" x2="340" y2="126" stroke="#984420" />
+          <line x1="328" y1="138" x2="340" y2="138" stroke="#984420" />
+        </g>
+      )
+    }
+
+    {
+      motif === 'footpath' && (
+        <g stroke="#162026" fill="none">
+          <!-- Topographic headland contours -->
+          <path d="M24 148 Q 112 72, 224 96 T 396 64" stroke-opacity="0.22" stroke-width="1" />
+          <path d="M24 130 Q 118 52, 230 78 T 396 44" stroke-opacity="0.32" stroke-width="1" />
+          <!-- Dashed 7-mile coastal track -->
+          <path d="M36 144 C 110 92, 184 114, 252 82 S 340 48, 376 56" stroke="#984420" stroke-width="2" stroke-dasharray="5 4" />
+          <!-- Waypoint rings -->
+          <circle cx="36" cy="144" r="4.5" fill="#FAF9F5" stroke="#984420" stroke-width="1.8" />
+          <circle cx="196" cy="96" r="4" fill="#FAF9F5" stroke="#162026" stroke-width="1.4" />
+          <circle cx="376" cy="56" r="5" fill="#FAF9F5" stroke="#984420" stroke-width="2" />
+          <!-- Dunness iron beacon -->
+          <path d="M370 50 L376 28 L382 50 M372 40 H380" stroke="#162026" stroke-width="1.4" />
+        </g>
+      )
+    }
+
+    {
+      motif === 'foraging' && (
+        <g stroke="#162026" fill="none">
+          <!-- Botanical kelp & chanterelle drafting plate -->
+          <line x1="210" y1="22" x2="210" y2="158" stroke-opacity="0.18" />
+          <!-- Left: Sea dulse frond -->
+          <path d="M112 148 C112 118, 92 98, 96 68 C99 48, 114 42, 112 30" stroke="#984420" stroke-width="1.7" />
+          <path d="M112 126 C128 110, 140 88, 134 60" stroke="#984420" stroke-width="1.4" />
+          <path d="M110 104 C92 90, 78 76, 82 54" stroke="#162026" stroke-width="1.2" />
+          <!-- Right: Birch chanterelle & table bowl -->
+          <path d="M276 138 V104 C276 92, 256 84, 252 76 C272 72, 304 72, 320 76 C314 86, 294 92, 294 104 V138 Z" fill="#EFECE3" stroke="#162026" stroke-width="1.4" />
+          <line x1="278" y1="84" x2="266" y2="76" stroke-opacity="0.45" />
+          <line x1="286" y1="86" x2="286" y2="74" stroke-opacity="0.45" />
+          <line x1="292" y1="84" x2="306" y2="76" stroke-opacity="0.45" />
+        </g>
+      )
+    }
+
+    {
+      motif === 'boat' && (
+        <g stroke="#162026" fill="none">
+          <!-- Sound horizon & Outer Skerry silhouette -->
+          <path d="M280 112 Q 326 84, 368 102 L 398 112 Z" fill="#EFECE3" stroke="#162026" stroke-width="1.2" />
+          <rect x="334" y="68" width="8" height="24" fill="#FAF9F5" stroke="#162026" stroke-width="1.2" />
+          <circle cx="338" cy="64" r="3.5" fill="#FAF9F5" stroke="#984420" stroke-width="1.5" />
+          <line x1="20" y1="112" x2="400" y2="112" stroke-opacity="0.35" />
+          <!-- Mail skiff North Star -->
+          <path d="M74 116 L92 132 H166 L186 112 Z" fill="#FAF9F5" stroke="#162026" stroke-width="1.6" />
+          <rect x="112" y="98" width="28" height="16" fill="#EFECE3" stroke="#162026" stroke-width="1.2" />
+          <line x1="148" y1="74" x2="148" y2="114" stroke="#984420" stroke-width="1.5" />
+          <!-- Crossing bearing line -->
+          <line x1="196" y1="106" x2="324" y2="74" stroke="#984420" stroke-dasharray="4 4" stroke-width="1.2" />
+        </g>
+      )
+    }
+  </svg>
+</div>

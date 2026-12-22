@@ -1,0 +1,37 @@
+[
+  {
+    "question": "Why does Scalebench report 95% confidence intervals (± ms) instead of single point numbers?",
+    "answer": "Single-run benchmark numbers hide scheduler jitter, background compaction bursts, and network tail variance. We execute 50 independent runs per concurrency point after cold cache flush and compute non-parametric 10,000-sample bootstrap 95% confidence intervals so you can see whether a 0.4 ms difference is statistically real or noise.",
+    "on": ["methodology"]
+  },
+  {
+    "question": "What does it mean when a contender sits on the Pareto Frontier?",
+    "answer": "A contender is Pareto-optimal on our Cost-vs-Latency plot if no other active contender simultaneously achieves both a lower normalized cost ($/1M operations) and a lower p99 tail latency. Contenders off the frontier are not necessarily bad tools — for example, LoomSQL trades higher cost and latency for 3-zone synchronous zero-RPO SQL consensus.",
+    "on": ["methodology"]
+  },
+  {
+    "question": "Do affiliate links or sponsored placements influence composite scores?",
+    "answer": "Never. Several top-scoring contenders (including Best Value winner BorealCache and SQL Pareto contender QuarryDB) have zero affiliate relationship with Scalebench. Conversely, contenders with active affiliate links (such as TideGraph) rank near the bottom when their measured cost and tail latency underperform.",
+    "on": ["methodology", "advertise"]
+  },
+  {
+    "question": "Can a vendor challenge a configuration flag or request a version re-test?",
+    "answer": "Yes. Every harness script and client driver configuration is published in our open repository. If a vendor ships a new GA release or identifies a suboptimal documented default flag, we verify the change on identical hardware and publish the updated run hash.",
+    "on": ["methodology", "advertise"]
+  },
+  {
+    "question": "Why are there no 5-star user aggregateRating widgets on review pages?",
+    "answer": "Unverified user star ratings reward marketing brigades rather than engineering merit, and fabricated rating markup violates search-engine structured data rules. Scalebench publishes strictly reproducible laboratory measurements and deterministic weighted sub-scores.",
+    "on": ["methodology"]
+  },
+  {
+    "question": "What format are Raw Dataset Pro archives delivered in?",
+    "answer": "Subscribers receive weekly Zstd-compressed columnar Parquet tables, RFC-4180 CSV summaries, and JSON schema manifests containing all 50 raw runs per concurrency step, SHA-256 run hashes, and itemized billing audit breakdowns.",
+    "on": ["advertise"]
+  },
+  {
+    "question": "Can a Priority Re-Test customer block publication if their new release regresses?",
+    "answer": "No. Vendors receive a 48-hour factual check window to confirm version numbers and documented driver flags before publication, but all completed bare-metal runs are published in full to preserve benchmark integrity.",
+    "on": ["advertise"]
+  }
+]

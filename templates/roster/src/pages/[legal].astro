@@ -1,0 +1,95 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { isoDate, shortDate } from '../lib/util';
+import { breadcrumbSchema, webPageSchema } from '../lib/schema';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({
+    params: { legal: page.id },
+    props: { page, all: pages },
+  }));
+}
+
+const { page, all } = Astro.props;
+const { Content, headings } = await render(page);
+const path = `/${page.id}/`;
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base
+  title={page.data.title}
+  description={page.data.description}
+  schema={[
+    webPageSchema('WebPage', page.data.title, path, page.data.description),
+    breadcrumbSchema([
+      { label: 'Home', href: '/' },
+      { label: page.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    kicker="Legal & Editorial Governance"
+    title={page.data.title}
+    lead={page.data.description}
+    crumbs={[{ label: 'Home', href: '/' }, { label: page.data.title }]}
+  >
+    <p class="telemetry text-slate">
+      Updated <time datetime={isoDate(page.data.updated)}>{shortDate(page.data.updated)}</time>
+    </p>
+  </PageHead>
+
+  <section class="shell section-y">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <aside class="lg:col-span-4" aria-label="Policy sections">
+        <div class="lg:sticky lg:top-24">
+          {
+            toc.length > 0 && (
+              <div>
+                <p class="telemetry text-slate">On this page</p>
+                <ol class="mt-4 space-y-2.5 border-l border-line pl-4" role="list">
+                  {toc.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} class="text-sm text-mist transition-colors hover:text-amber">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          }
+
+          <div class="mt-10 border-t border-line pt-6">
+            <p class="telemetry text-slate">Related policies</p>
+            <ul class="mt-3 space-y-2" role="list">
+              {
+                all
+                  .filter((p) => p.id !== page.id)
+                  .map((p) => (
+                    <li>
+                      <a href={`/${p.id}/`} class="text-sm text-mist hover:text-chalk">
+                        {p.data.title} →
+                      </a>
+                    </li>
+                  ))
+              }
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <div class="min-w-0 lg:col-span-8">
+        <div class="prose-board">
+          <Content />
+        </div>
+        <p class="mt-12 border-t border-line pt-6 text-sm text-slate">
+          Policy inquiries: <a href={`mailto:${site.email}`} class="text-link">{site.email}</a> · {site.company.legalName}
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

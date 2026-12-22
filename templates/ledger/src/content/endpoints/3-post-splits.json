@@ -1,0 +1,18 @@
+{
+  "order": 3,
+  "method": "POST",
+  "path": "/v1/splits",
+  "title": "Execute a rule-driven settlement split",
+  "summary": "Applies jurisdiction tax rules and basis-point platform commission schedules to a gross inflow in one atomic step.",
+  "status": "201 Created",
+  "idempotent": true,
+  "fields": [
+    { "name": "gross_amount", "type": "integer (minor units)", "note": "Total incoming amount in cents, pence or zero-decimal minor units." },
+    { "name": "tax_rule", "type": "string", "note": "Configured jurisdiction rule code (e.g. eu_de_vat_standard or us_ma_saas)." },
+    { "name": "fee_bps", "type": "integer", "note": "Platform fee in basis points (25 = 0.25%), rounded half-even." },
+    { "name": "destination_account", "type": "string", "note": "Merchant or seller account receiving the net remainder." }
+  ],
+  "requestJson": "{\n  \"idempotency_key\": \"idem_spl_4109_eu\",\n  \"currency\": \"EUR\",\n  \"gross_amount\": 125000,\n  \"source_account\": \"acct_buyer_vespera\",\n  \"destination_account\": \"acct_vnd_halcyon_eu\",\n  \"tax_rule\": \"eu_de_vat_1900\",\n  \"fee_bps\": 25\n}",
+  "responseJson": "{\n  \"split_id\": \"spl_01JEF91K8P3T0N6R\",\n  \"entry_id\": \"ent_01JEF91K8Q7W2C9M\",\n  \"breakdown\": {\n    \"gross\": 125000,\n    \"platform_fee\": 312,\n    \"tax_reserve\": 23750,\n    \"merchant_net\": 100938\n  },\n  \"delta\": 0\n}",
+  "ledgerEffect": "Computes integer minor-unit shares, assigns any half-unit remainder deterministically so shares sum to gross_amount, and commits the 4-leg entry."
+}

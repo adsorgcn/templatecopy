@@ -1,0 +1,488 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CornerTicks from '../components/CornerTicks.astro';
+import { site } from '../site.config';
+import { formatMoney, passCheckoutHref, linkAttrs } from '../lib/util';
+import { webPage, breadcrumbs, faqPage } from '../lib/schema';
+
+const [rawPasses, rawCompare, rawFaq, rawSessions] = await Promise.all([
+  getCollection('passes'),
+  getCollection('compare'),
+  getCollection('faq'),
+  getCollection('sessions'),
+]);
+
+const passes = [...rawPasses].sort((a, b) => a.data.order - b.data.order);
+const compareRows = [...rawCompare].sort((a, b) => a.data.position - b.data.position);
+const ticketFaq = [...rawFaq]
+  .filter((f) => f.data.on.includes('tickets'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const compareGroups = [...new Set(compareRows.map((r) => r.data.group))];
+const workshopSlugs = rawSessions.filter((s) => s.data.requiresWorkshop).map((s) => s.id);
+const teamConfiguredLink = site.payments.links['team-pack']?.trim() || '';
+
+const title = 'Tickets & Passes';
+---
+
+<Base
+  title={title}
+  description={`Reserve Early Bird ($340), General Conference ($460), Full + Workshops ($640) or Team 5-Pack passes for ${site.name} (${site.event.datesLabel}, Basel).`}
+  schema={[
+    webPage('WebPage', title, '/tickets/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/tickets/' },
+    ]),
+    faqPage(ticketFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <PageHead
+    code="ADMISSION // 640 CAP"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Tickets' }]}
+    title="Symposium Passes"
+    accent="& Studio Blocks"
+    lead="Every credential includes three days of hot concourse catering, barista espresso, our 48-page sewn timetable manual, DRM-free 1080p talk archives and a 3-day Basel Zone 10 transit card."
+  >
+    <!-- Live Personal Schedule Recommendation Banner (synced from localStorage) -->
+    <div
+      data-tickets-schedule-banner
+      data-workshop-slugs={JSON.stringify(workshopSlugs)}
+      hidden
+      class="mt-8 flex flex-wrap items-center justify-between gap-4 border-2 border-night bg-night p-4 text-paper"
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="stamp-mono bg-punch px-2.5 py-1 font-semibold text-white">
+          MATCHED TO YOUR SCHEDULE
+        </span>
+        <p class="text-sm font-medium text-paper" data-tickets-banner-text></p>
+      </div>
+      <a href="/schedule/?view=starred" class="stamp-mono text-paper underline decoration-cobalt decoration-2 underline-offset-4 hover:text-white">
+        REVIEW MY STARRED TALKS →
+      </a>
+    </div>
+  </PageHead>
+
+  <!-- 4 PASS TIERS -->
+  <section class="section-y border-b-2 border-night">
+    <div class="shell">
+      <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        {
+          passes.map((p) => {
+            const href = passCheckoutHref(p.data.id);
+            return (
+              <article
+                data-pass-card={p.data.id}
+                class:list={[
+                  'grid-cell flex flex-col justify-between p-6',
+                  p.data.featured ? 'border-2 border-cobalt bg-[#EEF1FB]' : 'bg-paper',
+                ]}
+              >
+                <CornerTicks tone={p.data.featured ? 'punch' : 'cobalt'} />
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="stamp-mono text-xs text-slate">{p.data.code}</span>
+                    <span
+                      data-pass-badge
+                      class:list={[
+                        'stamp-mono px-2 py-0.5 text-[0.6875rem] font-semibold text-white',
+                        p.data.featured ? 'bg-punch' : 'bg-cobalt',
+                      ]}
+                    >
+                      {p.data.badge}
+                    </span>
+                  </div>
+
+                  <div
+                    data-pass-selected-flag
+                    hidden
+                    class="stamp-mono mt-3 bg-punch px-2.5 py-1 text-center font-semibold text-white"
+                  >
+                    ★ RECOMMENDED FOR YOUR PICKS
+                  </div>
+
+                  <h2 class="poster-head mt-4 text-3xl text-night">{p.data.name}</h2>
+
+                  <div class="mt-4 flex items-baseline gap-2.5 border-y border-night/20 py-3">
+                    <span class="poster-head text-4xl text-night">{formatMoney(p.data.price)}</span>
+                    {p.data.regularPrice && (
+                      <span class="stamp-mono text-xs text-slate line-through">
+                        {formatMoney(p.data.regularPrice)}
+                      </span>
+                    )}
+                  </div>
+
+                  <p class="stamp-mono mt-2 text-xs text-slate">{p.data.unit}</p>
+                  <p class="mt-3 text-sm leading-relaxed text-night/90">{p.data.blurb}</p>
+
+                  <ul class="mt-5 space-y-2.5 text-xs leading-relaxed text-night">
+                    {p.data.features.map((feat) => (
+                      <li class="flex items-start gap-2">
+                        <span
+                          class:list={[
+                            'mt-1 inline-block h-2 w-2 shrink-0',
+                            p.data.featured ? 'bg-punch' : 'bg-cobalt',
+                          ]}
+                          aria-hidden="true"
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-6 pt-2">
+                  <a
+                    href={href}
+                    {...linkAttrs(href)}
+                    class:list={[
+                      'btn w-full',
+                      p.data.featured ? 'btn-punch' : 'btn-cobalt',
+                    ]}
+                  >
+                    {p.data.cta} →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE TEAM GROUP DISCOUNT CALCULATOR (1–15 ATTENDEES) -->
+  <section id="group-calculator" class="section-y border-b-2 border-night bg-paper-tint/70">
+    <div class="shell">
+      <div class="border-2 border-night bg-paper p-6 md:p-10" data-group-calc data-team-link={teamConfiguredLink}>
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7">
+            <p class="stamp-mono text-cobalt">AUTOMATIC STUDIO &amp; DEPARTMENT TIERS</p>
+            <h2 class="poster-head mt-2 text-display-m text-night">
+              TEAM GROUP DISCOUNT CALCULATOR
+            </h2>
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate md:text-base">
+              Slide from 1 to 15 attendees to compute your consolidated invoice total. You do not need attendee names today—reserve the seat block now and assign names up to 72 hours before Day 01.
+            </p>
+
+            <div class="mt-7">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <label for="team-seats-slider" class="field-label mb-0">
+                  NUMBER OF ATTENDEES
+                </label>
+                <output
+                  for="team-seats-slider"
+                  data-calc-seats-out
+                  class="poster-head text-3xl text-cobalt"
+                >
+                  5 ATTENDEES · 15% OFF
+                </output>
+              </div>
+
+              <div class="mt-3">
+                <input
+                  type="range"
+                  id="team-seats-slider"
+                  class="swiss-slider"
+                  min="1"
+                  max="15"
+                  step="1"
+                  value="5"
+                  aria-valuetext="5 attendees, 15% studio discount"
+                  data-calc-slider
+                />
+                <div class="stamp-mono mt-1 flex justify-between text-[0.6875rem] text-slate" aria-hidden="true">
+                  <span>1–2 (STD)</span>
+                  <span>3–4 (-10%)</span>
+                  <span>5–9 (-15%)</span>
+                  <span>10–15 (-20%)</span>
+                </div>
+              </div>
+
+              <label class="mt-6 flex cursor-pointer items-start gap-3 border border-night bg-paper-tint p-3.5">
+                <input
+                  type="checkbox"
+                  data-calc-workshops
+                  class="mt-1 h-4 w-4 shrink-0 accent-cobalt"
+                />
+                <span class="text-sm text-night">
+                  <strong class="font-semibold">Add Room C Workshop bench access (+$160 / seat)</strong>
+                  <span class="block text-xs text-slate">
+                    Includes afternoon drafting &amp; CAN-bus labs plus take-home diagnostic hardware for every seat.
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Right Readout Ledger -->
+          <div class="border-2 border-night bg-night p-6 text-paper lg:col-span-5">
+            <div class="flex items-center justify-between border-b border-paper/20 pb-3">
+              <span class="stamp-mono text-paper/75">CONSOLIDATED QUOTE</span>
+              <span data-calc-tier-badge class="stamp-mono bg-punch px-2 py-0.5 font-semibold text-white">
+                STUDIO TIER · SAVE 15%
+              </span>
+            </div>
+
+            <dl class="mt-5 space-y-3 border-b border-paper/20 pb-5 text-sm">
+              <div class="flex items-baseline justify-between">
+                <dt class="stamp-mono text-paper/70">RATE PER ATTENDEE</dt>
+                <dd class="poster-head text-2xl text-white" data-calc-per-seat>$390 / SEAT</dd>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <dt class="stamp-mono text-paper/70">STANDARD LIST VALUE</dt>
+                <dd class="stamp-mono text-paper/60 line-through" data-calc-list-total>$2,300</dd>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <dt class="stamp-mono text-paper/70">TEAM SAVINGS</dt>
+                <dd class="stamp-mono font-semibold text-[#7CE38B]" data-calc-savings>SAVE $350</dd>
+              </div>
+            </dl>
+
+            <div class="mt-5 flex items-baseline justify-between">
+              <span class="stamp-mono text-paper/80">INVOICE TOTAL (INCL. VAT)</span>
+              <span class="poster-head text-4xl text-white" data-calc-total>$1,950</span>
+            </div>
+
+            <a
+              href={teamConfiguredLink || '/contact/?topic=tickets&pass=team-pack&seats=5'}
+              {...linkAttrs(teamConfiguredLink || '/contact/')}
+              data-calc-cta
+              class="btn btn-punch mt-6 w-full"
+            >
+              REQUEST 5-SEAT INVOICE / CHECKOUT →
+            </a>
+            <p class="mt-3 text-xs text-paper/70">
+              Single PO / VAT invoice · Free attendee name edits until 11 Oct 2027.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASS COMPARISON MATRIX (320PX SAFE SCROLL REGION) -->
+  <section class="section-y border-b-2 border-night">
+    <div class="shell">
+      <div class="mb-6">
+        <p class="stamp-mono text-cobalt">SIDE-BY-SIDE SPECIFICATION</p>
+        <h2 class="poster-head mt-2 text-display-m text-night">PASS COMPARISON MATRIX</h2>
+      </div>
+
+      <div tabindex="0" role="region" aria-label="Pass comparison" class="table-scroll">
+        <table class="w-full min-w-[38rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b-2 border-night bg-night text-paper">
+              <th scope="col" class="stamp-mono p-4">ENTITLEMENT</th>
+              {passes.map((p) => (
+                <th scope="col" class="stamp-mono border-l border-paper/20 p-4">
+                  <span class="block text-paper/70">{p.data.code}</span>
+                  <span class="mt-0.5 block text-white">{p.data.name}</span>
+                  <span class="mt-0.5 block text-[#9FB4FF]">{formatMoney(p.data.price)}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              compareGroups.map((grp) => (
+                <>
+                  <tr class="border-y border-night bg-paper-tint">
+                    <th colspan={passes.length + 1} scope="colgroup" class="stamp-mono px-4 py-2 text-cobalt">
+                      // {grp}
+                    </th>
+                  </tr>
+                  {compareRows
+                    .filter((r) => r.data.group === grp)
+                    .map((row) => (
+                      <tr class="border-b border-night/25 bg-paper">
+                        <th scope="row" class="p-4 font-medium text-night">
+                          {row.data.feature}
+                        </th>
+                        {passes.map((p) => {
+                          const val = row.data.values[p.data.id];
+                          return (
+                            <td class="stamp-mono border-l border-night/20 p-4">
+                              {val === true ? (
+                                <span class="inline-block bg-cobalt px-2 py-0.5 text-white">INCLUDED</span>
+                              ) : val === false ? (
+                                <span class="text-slate">—</span>
+                              ) : (
+                                <span class="font-semibold text-night">{val}</span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                </>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKET & REFUND FAQ -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="stamp-mono text-cobalt">BILLING, REFUNDS &amp; GRANTS</p>
+        <h2 class="poster-head mt-2 text-display-s text-night">TICKET DESK FAQ</h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate">
+          Need a vendor onboarding form, Schengen visa invitation letter or custom seat count? Write directly to{' '}
+          <a href={`mailto:${site.emails.tickets}`} class="font-semibold text-cobalt underline underline-offset-4">
+            {site.emails.tickets}
+          </a>{' '}
+          or review our full <a href="/refund/" class="font-semibold text-cobalt underline underline-offset-4">Refund &amp; Transfer Policy</a>.
+        </p>
+      </div>
+
+      <div class="divide-y-2 divide-night border-2 border-night bg-paper lg:col-span-8">
+        {
+          ticketFaq.map((item, idx) => (
+            <details class="group p-5" open={idx === 0}>
+              <summary class="flex cursor-pointer list-none items-start justify-between gap-4">
+                <span class="poster-head text-xl text-night group-hover:text-cobalt">
+                  {item.data.question}
+                </span>
+                <span class="stamp-mono shrink-0 border border-night bg-paper-tint px-2 py-0.5 text-night group-open:bg-cobalt group-open:text-white" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <p class="mt-3 border-t border-night/15 pt-3 text-sm leading-relaxed text-slate">
+                {item.data.answer}
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { readStarred, onScheduleChange } from '../lib/schedule-client';
+
+  // 1. Highlight pre-selected ?pass=<id> or localStorage schedule match
+  const params = new URLSearchParams(window.location.search);
+  const queryPass = params.get('pass');
+  const banner = document.querySelector<HTMLElement>('[data-tickets-schedule-banner]');
+  const bannerText = document.querySelector<HTMLElement>('[data-tickets-banner-text]');
+  const workshopSlugs = new Set<string>(
+    JSON.parse(banner?.dataset.workshopSlugs || '[]') as string[],
+  );
+
+  function syncPassRecommendation(starredIds: string[]) {
+    let targetPass = queryPass || '';
+    const wsCount = starredIds.filter((id) => workshopSlugs.has(id)).length;
+    const talkCount = starredIds.length - wsCount;
+
+    if (starredIds.length > 0 && banner && bannerText) {
+      banner.hidden = false;
+      if (wsCount > 0) {
+        if (!targetPass) targetPass = 'workshop';
+        bannerText.textContent = `You starred ${talkCount} ${talkCount === 1 ? 'talk' : 'talks'} and ${wsCount} Room C ${wsCount === 1 ? 'workshop' : 'workshops'} — select Full + Workshops ($640) to lock your lab bench.`;
+      } else {
+        if (!targetPass) targetPass = 'early-bird';
+        bannerText.textContent = `You starred ${talkCount} stage ${talkCount === 1 ? 'talk' : 'talks'} (0 Room C workshops) — Early Bird ($340) or General Conference ($460) covers your full itinerary.`;
+      }
+    } else if (banner && starredIds.length === 0) {
+      banner.hidden = true;
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-pass-card]').forEach((card) => {
+      const match = Boolean(targetPass && card.dataset.passCard === targetPass);
+      card.classList.toggle('ring-2', match);
+      card.classList.toggle('ring-punch', match);
+      const flag = card.querySelector<HTMLElement>('[data-pass-selected-flag]');
+      if (flag) flag.hidden = !match;
+    });
+  }
+
+  syncPassRecommendation(readStarred());
+  onScheduleChange(syncPassRecommendation);
+
+  // 2. Interactive Team Group Discount Calculator (1–15 attendees)
+  const calcRoot = document.querySelector<HTMLElement>('[data-group-calc]');
+  if (calcRoot) {
+    const slider = calcRoot.querySelector<HTMLInputElement>('[data-calc-slider]');
+    const wsCheck = calcRoot.querySelector<HTMLInputElement>('[data-calc-workshops]');
+    const seatsOut = calcRoot.querySelector<HTMLElement>('[data-calc-seats-out]');
+    const tierBadge = calcRoot.querySelector<HTMLElement>('[data-calc-tier-badge]');
+    const perSeatEl = calcRoot.querySelector<HTMLElement>('[data-calc-per-seat]');
+    const listTotalEl = calcRoot.querySelector<HTMLElement>('[data-calc-list-total]');
+    const savingsEl = calcRoot.querySelector<HTMLElement>('[data-calc-savings]');
+    const totalEl = calcRoot.querySelector<HTMLElement>('[data-calc-total]');
+    const ctaEl = calcRoot.querySelector<HTMLAnchorElement>('[data-calc-cta]');
+    const configuredTeamLink = calcRoot.dataset.teamLink || '';
+
+    const fmt = (n: number) => '$' + n.toLocaleString('en-US');
+
+    function updateCalc() {
+      if (!slider) return;
+      const seats = Number(slider.value) || 5;
+      const withWs = Boolean(wsCheck?.checked);
+
+      // Sync CSS custom properties for range track progress fallback
+      slider.style.setProperty('--attr-min', slider.min || '1');
+      slider.style.setProperty('--attr-max', slider.max || '15');
+      slider.style.setProperty('--control-value', String(seats));
+
+      const baseSeat = 460;
+      let discountPct = 0;
+      let discountedBase = baseSeat;
+      let tierLabel = 'SINGLE RATE · 0% OFF';
+
+      if (seats >= 10) {
+        discountPct = 20;
+        discountedBase = 368;
+        tierLabel = 'DEPARTMENT TIER · SAVE 20%';
+      } else if (seats >= 5) {
+        discountPct = 15;
+        discountedBase = 390; // Exact match to Team 5-Pack ($1,950 for 5)
+        tierLabel = 'STUDIO TIER · SAVE 15%';
+      } else if (seats >= 3) {
+        discountPct = 10;
+        discountedBase = 414;
+        tierLabel = 'SQUAD TIER · SAVE 10%';
+      }
+
+      const wsAddon = withWs ? 160 : 0;
+      const listSeat = baseSeat + (withWs ? 180 : 0);
+      const finalSeat = discountedBase + wsAddon;
+      const listTotal = listSeat * seats;
+      const finalTotal = finalSeat * seats;
+      const saved = listTotal - finalTotal;
+
+      const seatWord = seats === 1 ? '1 ATTENDEE' : `${seats} ATTENDEES`;
+      slider.setAttribute(
+        'aria-valuetext',
+        `${seats} ${seats === 1 ? 'attendee' : 'attendees'}, ${discountPct}% discount, ${fmt(finalTotal)} total`,
+      );
+
+      if (seatsOut) {
+        seatsOut.textContent =
+          discountPct > 0 ? `${seatWord} · ${discountPct}% OFF` : `${seatWord} · STANDARD`;
+      }
+      if (tierBadge) tierBadge.textContent = tierLabel;
+      if (perSeatEl) perSeatEl.textContent = `${fmt(finalSeat)} / SEAT`;
+      if (listTotalEl) listTotalEl.textContent = fmt(listTotal);
+      if (savingsEl) savingsEl.textContent = saved > 0 ? `SAVE ${fmt(saved)}` : 'ADD 3+ TO SAVE 10%';
+      if (totalEl) totalEl.textContent = fmt(finalTotal);
+      if (ctaEl) {
+        ctaEl.textContent = `RESERVE ${seats}-SEAT ${withWs ? 'WORKSHOP ' : ''}BLOCK →`;
+        if (!configuredTeamLink) {
+          ctaEl.href = `/contact/?topic=tickets&pass=${withWs ? 'workshop' : 'team-pack'}&seats=${seats}`;
+        }
+      }
+    }
+
+    slider?.addEventListener('input', updateCalc);
+    wsCheck?.addEventListener('change', updateCalc);
+    updateCalc();
+  }
+</script>

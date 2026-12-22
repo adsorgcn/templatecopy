@@ -1,0 +1,79 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RailSection from '../components/RailSection.astro';
+import { site } from '../site.config';
+import { formatDate } from '../lib/format';
+
+export async function getStaticPaths() {
+  const legal = await getCollection('legal');
+  return legal.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doc, allLegal: legal },
+  }));
+}
+
+interface Props {
+  doc: CollectionEntry<'legal'>;
+  allLegal: CollectionEntry<'legal'>[];
+}
+
+const { doc, allLegal } = Astro.props;
+const { Content } = await render(doc);
+const d = doc.data;
+---
+
+<Base
+  title={d.title}
+  description={d.description}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: d.title, href: `/${doc.id}/` },
+  ]}
+>
+  <PageHead
+    eyebrow={d.eyebrow}
+    title={d.title}
+    lead={d.description}
+    datum={`Updated ${formatDate(d.updated)} · ${site.company.legalName}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: d.title, href: `/${doc.id}/` },
+    ]}
+  />
+
+  <RailSection
+    id="policy-body"
+    eyebrow="House Ledger"
+    title="Plain-spoken"
+    italic="coastal terms."
+    note={`Questions about this policy? Write directly to ${site.email}.`}
+  >
+    <div slot="rail" class="mt-6">
+      <p class="readout text-pebble">All Policies</p>
+      <ul class="mt-2.5 grid gap-1.5 text-sm">
+        {
+          allLegal.map((item) => (
+            <li>
+              <a
+                href={`/${item.id}/`}
+                class:list={[
+                  'inline-block py-0.5',
+                  item.id === doc.id ? 'font-semibold text-beacon underline' : 'text-slate hover:text-beacon',
+                ]}
+                aria-current={item.id === doc.id ? 'page' : undefined}
+              >
+                {item.data.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="prose-harbor">
+      <Content />
+    </div>
+  </RailSection>
+</Base>

@@ -1,0 +1,53 @@
+---
+/**
+ * Closing Architectural Call-to-Action Band.
+ * Routes paid discovery / audit links from site.config.ts with clean /contact/ fallback.
+ */
+import { site } from '../site.config';
+import { bookingHref, planActionHref, linkAttrs } from '../lib/util';
+
+interface Props {
+  code?: string;
+  heading?: string;
+  sub?: string;
+}
+
+const {
+  code = 'SHEET 09 // COMMISSION AN ENGAGEMENT',
+  heading = 'Start with a seven-day Redline Audit, or send a fixed-scope brief.',
+  sub = 'Two founding principals review every inquiry within one business day. Zero account executives, zero hourly timesheets, 100% of your audit fee credited if you move into a build sprint.',
+} = Astro.props;
+
+const auditUrl = planActionHref('audit');
+const callUrl = bookingHref('discovery-call');
+---
+
+<section class="ledger-band bg-graphite text-vellum">
+  <div class="shell section-y">
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+      <div class="min-w-0 lg:col-span-8">
+        <p class="spec-label text-caliper">{code}</p>
+        <h2 class="headline mt-4 text-display-m text-vellum">
+          {heading}
+        </h2>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-vellum/80 md:text-lg">
+          {sub}
+        </p>
+      </div>
+
+      <div class="min-w-0 flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col lg:items-stretch">
+        <a href="/contact/" class="btn btn-caliper w-full justify-between">
+          <span>Send a project brief</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a href={auditUrl} {...linkAttrs(auditUrl)} class="btn border-2 border-vellum/60 text-vellum hover:border-caliper hover:text-caliper w-full justify-between">
+          <span>Commission $4,800 audit</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a href={callUrl} {...linkAttrs(callUrl)} class="pt-1 text-center font-mono text-xs uppercase tracking-wider text-vellum/75 underline underline-offset-4 hover:text-caliper">
+          Or book a 25-min principal architecture call ({site.availability.quarter})
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

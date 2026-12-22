@@ -1,0 +1,75 @@
+---
+/**
+ * Anodized bead-blasted aluminum hardware chassis (`handset`, `slate` or `desktop`)
+ * wrapping a crisp coded OLED screen (`container-type: inline-size`).
+ * Zero raster screenshots and zero OS-specific trademark chrome.
+ */
+import type { FormFactorId } from '../site.config';
+
+interface Props {
+  variant?: FormFactorId;
+  titlebar?: string;
+  caption?: string;
+  class?: string;
+}
+
+const {
+  variant = 'handset',
+  titlebar = '~/Sundial/2026-12-22.md',
+  caption,
+  class: cls = '',
+} = Astro.props;
+---
+
+<figure class:list={['w-full', cls]}>
+  <div
+    class="bezel-shell"
+    data-chassis-variant={variant}
+  >
+    {/* Handset physical earpiece slit */}
+    {
+      variant === 'handset' && (
+        <div class="mb-2 flex items-center justify-center gap-2 pt-0.5" aria-hidden="true">
+          <span class="h-1.5 w-14 rounded-full bg-[#15171b] shadow-inner" />
+          <span class="h-1.5 w-1.5 rounded-full bg-[#15171b]" />
+        </div>
+      )
+    }
+
+    {/* Slate edge sensor dot */}
+    {
+      variant === 'slate' && (
+        <div class="mb-1.5 flex items-center justify-center pt-0.5" aria-hidden="true">
+          <span class="h-1.5 w-8 rounded-full bg-[#15171b]" />
+        </div>
+      )
+    }
+
+    <div class="oled-screen">
+      {/* Desktop neutral anodized window titlebar */}
+      {
+        variant === 'desktop' && (
+          <div class="flex items-center justify-between gap-2 border-b border-oled-line bg-oled-surface/90 px-3.5 py-2">
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span class="h-2.5 w-2.5 rounded-full border border-oled-line bg-[#2a2f3a]" />
+              <span class="h-2.5 w-2.5 rounded-full border border-oled-line bg-[#2a2f3a]" />
+              <span class="h-2.5 w-2.5 rounded-full border border-oled-line bg-[#2a2f3a]" />
+            </div>
+            <span class="truncate font-mono text-[0.6875rem] text-oled-muted">{titlebar}</span>
+            <span class="font-mono text-[0.65rem] text-phosphor">LOCAL</span>
+          </div>
+        )
+      }
+
+      <slot />
+    </div>
+  </div>
+
+  {
+    caption && (
+      <figcaption class="mt-2.5 text-center font-mono text-xs text-graphite">
+        {caption}
+      </figcaption>
+    )
+  }
+</figure>

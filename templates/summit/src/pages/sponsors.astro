@@ -1,0 +1,246 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SponsorMark from '../components/SponsorMark.astro';
+import CornerTicks from '../components/CornerTicks.astro';
+import { site } from '../site.config';
+import { formatMoney, linkAttrs, sponsorCheckoutHref } from '../lib/util';
+import { webPage, breadcrumbs, faqPage } from '../lib/schema';
+
+const [rawSponsors, rawProspectus, rawFaq] = await Promise.all([
+  getCollection('sponsors'),
+  getCollection('prospectus'),
+  getCollection('faq'),
+]);
+
+const sponsors = [...rawSponsors].sort((a, b) => a.data.position - b.data.position);
+const prospectus = [...rawProspectus].sort((a, b) => a.data.position - b.data.position);
+const sponsorFaq = [...rawFaq]
+  .filter((f) => f.data.on.includes('sponsors'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const tiers = ['Keystone', 'Stage', 'Supporter'] as const;
+const title = 'Sponsors & Prospectus';
+---
+
+<Base
+  title={title}
+  description={`Meet the engineering toolmakers and foundries underwriting ${site.name} ${site.event.year}, and review our transparent 2027 sponsorship prospectus.`}
+  schema={[
+    webPage('WebPage', title, '/sponsors/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Sponsors', href: '/sponsors/' },
+    ]),
+    faqPage(sponsorFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <PageHead
+    code="PARTNERS // EDITORIAL FIREWALL"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Sponsors' }]}
+    title="Partners &"
+    accent="2027 Prospectus"
+    lead="Sponsors underwrite real-time stenography, community rail grants and espresso service—and showcase working hardware on the North Concourse. Speaking slots are never sold."
+  />
+
+  <!-- CURRENT PARTNERS BY TIER -->
+  <section class="section-y border-b-2 border-night">
+    <div class="shell space-y-12">
+      {
+        tiers.map((tier) => {
+          const group = sponsors.filter((s) => s.data.tier === tier);
+          return (
+            <div>
+              <div class="mb-5 flex items-baseline justify-between border-b-2 border-night pb-2.5">
+                <h2 class="poster-head text-2xl text-night md:text-3xl">{tier} Partners</h2>
+                <span class="stamp-mono text-cobalt">0{group.length} ORGANIZATIONS</span>
+              </div>
+
+              <div
+                class:list={[
+                  'grid gap-5',
+                  tier === 'Keystone' ? 'md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3',
+                ]}
+              >
+                {group.map((sp) => (
+                  <a
+                    href={sp.data.href}
+                    {...linkAttrs(sp.data.href)}
+                    class="grid-cell group flex flex-col justify-between p-6"
+                  >
+                    <CornerTicks />
+                    <div>
+                      <div class="flex items-start justify-between gap-4">
+                        <SponsorMark mark={sp.data.mark} />
+                        <span class="stamp-mono bg-paper-tint px-2 py-0.5 text-night">
+                          {sp.data.sector}
+                        </span>
+                      </div>
+                      <h3 class="poster-head mt-4 text-2xl text-night group-hover:text-cobalt">
+                        {sp.data.name} <span class="text-base" aria-hidden="true">↗</span>
+                      </h3>
+                      <p class="mt-2 text-sm leading-relaxed text-slate">{sp.data.blurb}</p>
+                    </div>
+                    <p class="stamp-mono mt-5 border-t border-night/15 pt-3 text-xs text-cobalt">
+                      VISIT ENGINEERING SITE →
+                    </p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- 2027 SPONSOR PROSPECTUS -->
+  <section id="prospectus" class="section-y border-b-2 border-night bg-paper-tint/70">
+    <div class="shell">
+      <div class="mb-8 grid gap-4 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="stamp-mono text-cobalt">BOOKING OPEN FOR EDITION {site.event.edition}</p>
+          <h2 class="poster-head mt-2 text-display-m text-night">
+            TRANSPARENT SPONSORSHIP PACKAGES
+          </h2>
+        </div>
+        <p class="text-sm leading-relaxed text-slate lg:col-span-4">
+          Published pricing for every partner. Reserve directly online or request a vendor invoice via{' '}
+          <a href={`mailto:${site.emails.sponsors}`} class="font-semibold text-cobalt underline underline-offset-4">
+            {site.emails.sponsors}
+          </a>.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          prospectus.map((pkg, idx) => {
+            const href = sponsorCheckoutHref(pkg.data.id);
+            const highlight = idx === 0;
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between border-2 border-night p-6',
+                  highlight ? 'bg-night text-paper' : 'bg-paper text-night',
+                ]}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="stamp-mono text-xs opacity-75">{pkg.data.code}</span>
+                    <span class="stamp-mono bg-punch px-2 py-0.5 text-white">
+                      {pkg.data.slotsLeft} OF {pkg.data.slotsTotal} LEFT
+                    </span>
+                  </div>
+
+                  <h3 class="poster-head mt-4 text-3xl">{pkg.data.tier}</h3>
+                  <p class="poster-head mt-3 border-y border-current/20 py-3 text-4xl">
+                    {formatMoney(pkg.data.price)}
+                  </p>
+                  <p class="mt-3 text-sm leading-relaxed opacity-85">{pkg.data.summary}</p>
+
+                  <ul class="mt-5 space-y-2.5 text-xs leading-relaxed">
+                    {pkg.data.deliverables.map((d) => (
+                      <li class="flex items-start gap-2">
+                        <span
+                          class:list={[
+                            'mt-1 inline-block h-2 w-2 shrink-0',
+                            highlight ? 'bg-punch' : 'bg-cobalt',
+                          ]}
+                          aria-hidden="true"
+                        />
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <a
+                  href={href}
+                  {...linkAttrs(href)}
+                  class:list={['btn mt-7 w-full', highlight ? 'btn-punch' : 'btn-cobalt']}
+                >
+                  INQUIRE / RESERVE {pkg.data.code} →
+                </a>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <!-- Summary Specification Table -->
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="Sponsorship prospectus deliverables summary"
+        class="table-scroll mt-10"
+      >
+        <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b-2 border-night bg-night text-paper">
+              <th scope="col" class="stamp-mono p-4">PACKAGE SPECIFICATION</th>
+              <th scope="col" class="stamp-mono border-l border-paper/20 p-4">KEYSTONE ($18,000)</th>
+              <th scope="col" class="stamp-mono border-l border-paper/20 p-4">STAGE ($9,500)</th>
+              <th scope="col" class="stamp-mono border-l border-paper/20 p-4">SUPPORTER ($3,800)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-night/25 bg-paper">
+            <tr>
+              <th scope="row" class="p-4 font-medium text-night">North Concourse Hardware Space</th>
+              <td class="stamp-mono border-l border-night/20 p-4">6m × 3m Teardown Bay</td>
+              <td class="stamp-mono border-l border-night/20 p-4">3m × 2m Demo Bench</td>
+              <td class="stamp-mono border-l border-night/20 p-4">Shared Guild Shelf</td>
+            </tr>
+            <tr>
+              <th scope="row" class="p-4 font-medium text-night">Included Attendee Badges</th>
+              <td class="stamp-mono border-l border-night/20 p-4">8 Full + Workshops</td>
+              <td class="stamp-mono border-l border-night/20 p-4">4 General Conference</td>
+              <td class="stamp-mono border-l border-night/20 p-4">2 General Conference</td>
+            </tr>
+            <tr>
+              <th scope="row" class="p-4 font-medium text-night">48-Page Sewn Handbook Credit</th>
+              <td class="stamp-mono border-l border-night/20 p-4">Full-Page Schematic</td>
+              <td class="stamp-mono border-l border-night/20 p-4">Half-Page Note</td>
+              <td class="stamp-mono border-l border-night/20 p-4">Colophon &amp; Emblem</td>
+            </tr>
+            <tr>
+              <th scope="row" class="p-4 font-medium text-night">RFID Lead Scanning / Email Lists</th>
+              <td class="stamp-mono border-l border-night/20 p-4 text-punch">NEVER SOLD</td>
+              <td class="stamp-mono border-l border-night/20 p-4 text-punch">NEVER SOLD</td>
+              <td class="stamp-mono border-l border-night/20 p-4 text-punch">NEVER SOLD</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPONSOR FAQ -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="stamp-mono text-cobalt">PARTNERSHIP RULES</p>
+        <h2 class="poster-head mt-2 text-display-s text-night">SPONSORSHIP FAQ</h2>
+      </div>
+      <div class="divide-y-2 divide-night border-2 border-night bg-paper lg:col-span-8">
+        {
+          sponsorFaq.map((item, idx) => (
+            <details class="group p-5" open={idx === 0}>
+              <summary class="flex cursor-pointer list-none items-start justify-between gap-4">
+                <span class="poster-head text-xl text-night group-hover:text-cobalt">
+                  {item.data.question}
+                </span>
+                <span class="stamp-mono shrink-0 border border-night bg-paper-tint px-2 py-0.5 text-night group-open:bg-cobalt group-open:text-white" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <p class="mt-3 border-t border-night/15 pt-3 text-sm leading-relaxed text-slate">
+                {item.data.answer}
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,13 @@
+{
+  "code": "BRK-04",
+  "name": "Tomas Keller",
+  "role": "Senior Advisor · Modernist Villas & Daylight Audits",
+  "background": "Specializes in mid-century ridge residences, clerestory section geometry and low-energy triple-glazed retrofits surrounding the Old Observatory perimeter.",
+  "specialtyDistricts": ["old-observatory", "linden-hill"],
+  "languages": ["English", "German", "Italian"],
+  "email": "tomas.demo@example.com",
+  "phone": "+1 (555) 014-8204",
+  "licenseCode": "CS-BRK-119 (Fictional Demo ID)",
+  "portraitVariant": "grid",
+  "order": 4
+}

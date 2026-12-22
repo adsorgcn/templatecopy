@@ -1,0 +1,15 @@
+{
+  "name": "Toasted Spelt & Black Sesame Batard",
+  "category": "Morning Loaves",
+  "weight": "720g batard",
+  "price": 12,
+  "schedule": "Fri–Sun · Out of the oven at 08:30",
+  "summary": "Nutty ancient-grain spelt folded with toasted sesame porridge for a custardy crumb and blistered, seed-crusted ear.",
+  "ingredients": "Wholegrain spelt flour, bread wheat flour, toasted white and black sesame seeds, water, sea salt, levain.",
+  "allergens": "Gluten (spelt, wheat), sesame",
+  "storage": "Best within three days; toast thickly for cultured butter or aged ewe cheese.",
+  "woodcut": "country-loaf",
+  "paymentKey": "speltBatard",
+  "featured": false,
+  "order": 2
+}

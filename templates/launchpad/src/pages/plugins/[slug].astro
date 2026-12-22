@@ -1,0 +1,169 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CopySnippet from '../../components/CopySnippet.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { breadcrumbs, article } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const plugins = (await getCollection('plugins')).sort((a, b) => a.data.order - b.data.order);
+  return plugins.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, siblings: plugins.filter((p) => p.id !== entry.id).slice(0, 4) },
+  }));
+};
+
+const { entry, siblings } = Astro.props;
+const p = entry.data;
+const { Content } = await render(entry);
+const path = `/plugins/${entry.id}/`;
+---
+
+<Base
+  title={`${p.name} (${p.packageName})`}
+  description={p.summary}
+  schema={[
+    article({
+      type: 'TechArticle',
+      title: `${p.name} — ${p.packageName}`,
+      description: p.summary,
+      path,
+      date: new Date('2026-11-01T00:00:00Z'),
+      author: p.author,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Plugins', href: '/plugins/' },
+      { label: p.name, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    index={`PLUGIN // ${p.category.toUpperCase()}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Plugins', href: '/plugins/' },
+      { label: p.name },
+    ]}
+    title={p.name}
+    lead={p.summary}
+  >
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      <span
+        class:list={[
+          'badge',
+          p.category === 'Pro' ? 'badge-flame' : p.category === 'Core' ? 'badge-mint' : '',
+        ]}
+      >
+        {p.category} edition
+      </span>
+      <span class="badge">{p.packageName}</span>
+      <span class="badge">v{p.version}</span>
+      <span class="badge">{p.sizeKb} kB WASI</span>
+    </div>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Left: Install + TOML + Documentation -->
+      <div class="min-w-0 lg:col-span-8">
+        <div class="space-y-4">
+          <CopySnippet
+            id="plugin-detail-install"
+            label="01 // ADD MODULE TO ANVIL.LOCK"
+            code={p.installCmd}
+            prompt="$"
+            copyLabel={`Copy install command for ${p.name}`}
+          />
+          <CopySnippet
+            id="plugin-detail-toml"
+            label="02 // ANVIL.TOML CONFIGURATION"
+            code={p.configToml.trim()}
+            copyLabel={`Copy anvil.toml configuration for ${p.name}`}
+          />
+        </div>
+
+        <div class="prose-anvil mt-10">
+          <Content />
+        </div>
+      </div>
+
+      <!-- Right: Module Datasheet & Capability Audit -->
+      <aside class="space-y-6 lg:col-span-4" aria-label="Plugin specifications">
+        <div class="chassis-card p-5">
+          <p class="readout text-mint">MODULE DATASHEET</p>
+          <dl class="mt-4 divide-y divide-wire font-mono text-xs">
+            <div class="flex justify-between gap-3 py-2.5">
+              <dt class="text-slate">Package</dt>
+              <dd class="text-bone">{p.packageName}</dd>
+            </div>
+            <div class="flex justify-between gap-3 py-2.5">
+              <dt class="text-slate">Edition</dt>
+              <dd class={p.category === 'Pro' ? 'text-flame' : 'text-mint'}>{p.category}</dd>
+            </div>
+            <div class="flex justify-between gap-3 py-2.5">
+              <dt class="text-slate">Binary footprint</dt>
+              <dd class="text-bone tabular">{p.sizeKb} kB (.wasm)</dd>
+            </div>
+            <div class="flex justify-between gap-3 py-2.5">
+              <dt class="text-slate">ABI target</dt>
+              <dd class="text-bone">WASI Plugin ABI v2</dd>
+            </div>
+            <div class="flex justify-between gap-3 py-2.5">
+              <dt class="text-slate">Maintainer</dt>
+              <dd class="text-bone">{p.author}</dd>
+            </div>
+          </dl>
+
+          <p class="readout mt-5 text-slate">Sandbox capabilities</p>
+          <ul class="mt-2.5 space-y-1.5 font-mono text-xs">
+            {
+              p.capabilities.map((cap) => (
+                <li class="rounded border border-wire bg-chassis px-2.5 py-1.5 text-alloy">
+                  {cap}
+                </li>
+              ))
+            }
+          </ul>
+
+          {
+            p.category === 'Pro' && (
+              <div class="mt-5 rounded border border-flame/40 bg-flame/10 p-3.5 text-xs text-bone">
+                <p class="font-mono font-semibold text-flame">PRO LICENSE MODULE</p>
+                <p class="mt-1 text-alloy">
+                  Unlocked offline with a Pro Solo, Team Commercial or Enterprise{' '}
+                  <code class="text-bone">.anvilkey</code>.
+                </p>
+                <a href="/pricing/" class="mt-2.5 inline-block font-mono text-flame underline">
+                  Compare Pro license tiers →
+                </a>
+              </div>
+            )
+          }
+        </div>
+
+        <div class="chassis-card p-5">
+          <p class="readout text-slate">Other WASI modules</p>
+          <ul class="mt-3.5 divide-y divide-wire">
+            {
+              siblings.map((s) => (
+                <li class="py-2.5 first:pt-0 last:pb-0">
+                  <a href={`/plugins/${s.id}/`} class="group flex items-center justify-between gap-2">
+                    <span class="text-sm font-medium text-bone group-hover:text-mint">{s.data.name}</span>
+                    <span class="font-mono text-xs text-slate">{s.data.sizeKb} kB</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a href="/plugins/" class="mt-4 inline-block font-mono text-xs text-mint hover:underline">
+            ← All plugins
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <CtaBand snippetId={`plug-cta-${entry.id}`} />
+</Base>

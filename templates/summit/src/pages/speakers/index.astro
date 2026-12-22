@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SpeakerPortrait from '../../components/SpeakerPortrait.astro';
+import CornerTicks from '../../components/CornerTicks.astro';
+import { site } from '../../site.config';
+import { getDayMeta, getRoomMeta } from '../../lib/util';
+import { webPage, breadcrumbs } from '../../lib/schema';
+
+const [rawSpeakers, rawSessions] = await Promise.all([
+  getCollection('speakers'),
+  getCollection('sessions'),
+]);
+
+const speakers = [...rawSpeakers].sort((a, b) => a.data.order - b.data.order);
+const sessionsBySpeaker = new Map<string, typeof rawSessions>();
+for (const s of rawSessions) {
+  const list = sessionsBySpeaker.get(s.data.speaker.id) ?? [];
+  list.push(s);
+  sessionsBySpeaker.set(s.data.speaker.id, list);
+}
+
+const title = 'Speakers';
+---
+
+<Base
+  title={title}
+  description={`Meet the eight systems engineers, type designers and mechanical architects speaking and leading hands-on labs at ${site.name} ${site.event.year}.`}
+  schema={[
+    webPage('CollectionPage', title, '/speakers/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/speakers/' },
+    ]),
+  ]}
+>
+  <PageHead
+    code="ROSTER // 08 PRACTITIONERS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Speakers' }]}
+    title="Practitioners &"
+    accent="Lab Instructors"
+    lead="Every speaker on the Gridweek roster builds or maintains production hardware, typefaces, kernels or technical manuals. Zero pay-to-play sponsor slots."
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        speakers.map((sp) => {
+          const talks = sessionsBySpeaker.get(sp.id) ?? [];
+          return (
+            <article class="grid-cell flex flex-col justify-between bg-paper">
+              <CornerTicks />
+              <div>
+                <a href={`/speakers/${sp.id}/`} class="block">
+                  <SpeakerPortrait
+                    motif={sp.data.portrait}
+                    serial={sp.data.serial}
+                    name={sp.data.name}
+                  />
+                </a>
+                <div class="p-5">
+                  <p class="stamp-mono text-xs text-cobalt">
+                    {sp.data.org} · {sp.data.city}
+                  </p>
+                  <h2 class="poster-head mt-1.5 text-2xl text-night">
+                    <a href={`/speakers/${sp.id}/`} class="hover:text-cobalt">
+                      {sp.data.name}
+                    </a>
+                  </h2>
+                  <p class="mt-1 text-xs font-medium text-slate">{sp.data.role}</p>
+                  <p class="mt-3 text-sm leading-relaxed text-night/90">{sp.data.topic}</p>
+                </div>
+              </div>
+
+              <div class="divide-y divide-night/15 border-t border-night bg-paper-tint">
+                {talks.map((t) => (
+                  <a
+                    href={`/sessions/${t.id}/`}
+                    class="block px-5 py-3 transition-colors hover:bg-cobalt hover:text-white"
+                  >
+                    <span class="stamp-mono block text-[0.6875rem] opacity-80">
+                      {getDayMeta(t.data.day).code} · {getRoomMeta(t.data.room).code} · {t.data.start}
+                    </span>
+                    <span class="mt-0.5 block text-xs font-semibold">
+                      {t.data.title} →
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</Base>

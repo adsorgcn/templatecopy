@@ -1,0 +1,262 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SleeveArt from '../components/SleeveArt.astro';
+import { site } from '../site.config';
+import { planCheckoutLink, linkAttrs } from '../lib/util';
+import { webPage, breadcrumbs, faqPage } from '../lib/schema';
+
+const [rawPlans, rawFaq] = await Promise.all([
+  getCollection('plans'),
+  getCollection('faq'),
+]);
+
+const plans = rawPlans.sort((a, b) => a.data.order - b.data.order);
+const faqs = rawFaq
+  .filter((f) => f.data.on.includes('membership'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((f) => f.data);
+
+const bonusTapes = [
+  {
+    code: 'BONUS 024 · 29:40',
+    title: 'Cutting a Locked 1 kHz Azimuth Groove in Real Time',
+    sleeve: 'tonearm' as const,
+    note: 'Unedited 29-minute lathe calibration pass recorded right after EP. 048 in Glasgow.',
+  },
+  {
+    code: 'BONUS 023 · 41:15',
+    title: 'Harbour Hydrophone Dawn Stems (24-bit Stereo Ambience)',
+    sleeve: 'shortwave' as const,
+    note: 'Forty minutes of pure slack-tide underwater ambience without narration—mixed for deep work.',
+  },
+  {
+    code: 'BONUS 022 · 33:10',
+    title: 'Room 3B Bench Q&A: Quiet Preamp Gain Staging',
+    sleeve: 'ribbon-mic' as const,
+    note: 'Tomas demonstrates impedance loading across four passive ribbon transformers.',
+  },
+];
+---
+
+<Base
+  title="Nightband Club Membership"
+  description={`Support ${site.name} directly. Unlock an ad-free private RSS feed, Late Shift bonus dispatches and lossless studio ambience packs.`}
+  schema={[
+    webPage('WebPage', 'Membership', '/membership/'),
+    faqPage(faqs),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Membership', href: '/membership/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Membership' }]}
+    eyebrow="LISTENER-SUPPORTED BROADCASTING"
+    title="Keep the studio booth independent"
+    lead="Our Thursday flagship episodes and web transcripts stay free for everyone because Nightband Club members underwrite tape, travel and mastering time."
+  />
+
+  <!-- Billing Cycle Switcher & Three Supporter Tiers -->
+  <section class="section-y border-b border-wire">
+    <div class="shell">
+      <div class="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <fieldset class=" inline-flex items-center gap-1 rounded-xl border border-wire bg-deck p-1.5">
+          <legend class="sr-only">Choose membership billing cycle</legend>
+          <label class="cursor-pointer">
+            <input type="radio" name="billing-cycle" value="monthly" checked class="peer sr-only" />
+            <span class="block rounded-lg px-4 py-2 text-xs font-semibold text-cue transition-colors peer-checked:bg-coral peer-checked:text-on-coral peer-focus-visible:outline-2 peer-focus-visible:outline-coral">
+              Monthly
+            </span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="billing-cycle" value="annual" class="peer sr-only" />
+            <span class="block rounded-lg px-4 py-2 text-xs font-semibold text-cue transition-colors peer-checked:bg-coral peer-checked:text-on-coral peer-focus-visible:outline-2 peer-focus-visible:outline-coral">
+              Annual <span class="timecode opacity-85">(Save ~18%)</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <p class="readout text-cue">14-DAY NO-QUESTIONS REFUND · WORKS IN ANY RSS APP</p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          plans.map((p) => {
+            const { data } = p;
+            const monthlyHref = planCheckoutLink(data.id, 'monthly');
+            const annualHref = planCheckoutLink(data.id, 'annual');
+            const isFree = data.monthly === 0;
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between rounded-2xl p-6 sm:p-8',
+                  data.featured
+                    ? 'console-panel border-coral/70 ring-1 ring-coral/35'
+                    : 'channel-card',
+                ]}
+                data-plan-card
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class:list={['readout text-[0.68rem]', data.featured ? 'text-coral' : 'text-cue']}>
+                      {data.badge}
+                    </span>
+                    {data.featured && <span class="led-cue" aria-hidden="true" />}
+                  </div>
+
+                  <h2 class="mt-3 text-2xl font-bold text-tape">{data.name}</h2>
+                  <p class="mt-2 text-sm leading-relaxed text-cue">{data.blurb}</p>
+
+                  <div class="mt-6 border-y border-wire py-5">
+                    {isFree ? (
+                      <div class="flex items-baseline gap-2">
+                        <span class="font-display text-4xl font-bold text-tape">{site.payments.symbol}0</span>
+                        <span class="readout text-cue">forever open</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div data-price-monthly class="flex items-baseline gap-2">
+                          <span class="font-display text-4xl font-bold text-tape">
+                            {site.payments.symbol}{data.monthly}
+                          </span>
+                          <span class="readout text-cue">/ month ({site.payments.currency})</span>
+                        </div>
+                        <div data-price-annual hidden class="flex items-baseline gap-2">
+                          <span class="font-display text-4xl font-bold text-tape">
+                            {site.payments.symbol}{data.annual}
+                          </span>
+                          <span class="readout text-cue">/ year ({site.payments.currency})</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <ul class="mt-6 space-y-3 text-sm text-tape">
+                    {data.perks.map((perk) => (
+                      <li class="flex items-start gap-2.5">
+                        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-coral" aria-hidden="true" />
+                        <span>{perk}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-8 pt-4">
+                  <a
+                    data-cta-monthly
+                    href={monthlyHref}
+                    {...linkAttrs(monthlyHref)}
+                    class:list={['btn w-full', data.featured ? 'btn-coral' : 'btn-channel']}
+                  >
+                    {data.cta}
+                  </a>
+                  <a
+                    data-cta-annual
+                    hidden
+                    href={annualHref}
+                    {...linkAttrs(annualHref)}
+                    class:list={['btn w-full', data.featured ? 'btn-coral' : 'btn-channel']}
+                  >
+                    {data.cta} {isFree ? '' : '(Annual)'}
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Bonus Feed Preview Showcase -->
+  <section class="section-y border-b border-wire bg-deck/30">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="readout text-coral">INSIDE THE PRIVATE FEED</p>
+        <h2 class="mt-2 text-display-m font-bold text-tape">Recent bonus dispatches on Nightband Club</h2>
+        <p class="mt-3 text-sm leading-relaxed text-cue sm:text-base">
+          Members paste one private RSS URL into their favorite pod catcher and unlock every bonus tape immediately alongside ad-free main episodes.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        {
+          bonusTapes.map((b) => (
+            <article class="channel-card p-5 sm:p-6">
+              <div class="flex items-center justify-between gap-4">
+                <div class="w-16 shrink-0">
+                  <SleeveArt kind={b.sleeve} />
+                </div>
+                <span class="readout rounded border border-wire bg-booth px-2 py-1 text-[0.65rem] text-coral">
+                  CLUB TAPE
+                </span>
+              </div>
+              <p class="readout mt-4 text-cue">{b.code}</p>
+              <h3 class="mt-1.5 text-lg font-bold text-tape">{b.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-cue">{b.note}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Membership FAQ -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="readout text-coral">MEMBERSHIP FAQ</p>
+        <h2 class="mt-2 text-display-s font-bold text-tape">Plain answers before you join</h2>
+        <p class="mt-3 text-sm text-cue">
+          Need a studio invoice or have a feed question? Email{' '}
+          <a href={`mailto:${site.emails.members || site.email}`} class="link">
+            {site.emails.members || site.email}
+          </a>.
+        </p>
+      </div>
+
+      <div class="space-y-3 lg:col-span-8">
+        {
+          faqs.map((item, idx) => (
+            <details class="channel-card group p-5" open={idx === 0}>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-tape [&::-webkit-details-marker]:hidden">
+                <span>{item.question}</span>
+                <span class="readout shrink-0 text-coral transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p class="mt-3 border-t border-wire pt-3 text-sm leading-relaxed text-cue">{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const radios = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="billing-cycle"]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-plan-card]'));
+
+  function syncCycle() {
+    const annual = radios.find((r) => r.checked)?.value === 'annual';
+    cards.forEach((card) => {
+      const mPrice = card.querySelector<HTMLElement>('[data-price-monthly]');
+      const aPrice = card.querySelector<HTMLElement>('[data-price-annual]');
+      const mCta = card.querySelector<HTMLElement>('[data-cta-monthly]');
+      const aCta = card.querySelector<HTMLElement>('[data-cta-annual]');
+      if (mPrice && aPrice) {
+        mPrice.hidden = annual;
+        aPrice.hidden = !annual;
+      }
+      if (mCta && aCta) {
+        mCta.hidden = annual;
+        aCta.hidden = !annual;
+      }
+    });
+  }
+
+  radios.forEach((r) => r.addEventListener('change', syncCycle));
+  syncCycle();
+</script>

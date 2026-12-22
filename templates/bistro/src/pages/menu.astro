@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import MenuSheet from '../components/MenuSheet.astro';
+import { site } from '../site.config';
+import { breadcrumbs, menuSchema, webPage } from '../lib/schema';
+
+const allDishes = (await getCollection('dishes'))
+  .map((d) => d.data)
+  .sort((a, b) => a.position - b.position);
+
+const sectionsForSchema = [
+  {
+    name: 'Evening Small Plates',
+    items: allDishes.filter((d) => d.menu === 'evening' && d.course === 'small'),
+  },
+  {
+    name: 'From the Wood Oven',
+    items: allDishes.filter((d) => d.menu === 'evening' && d.course === 'hearth'),
+  },
+  {
+    name: 'Sweet & Farmhouse Cheese',
+    items: allDishes.filter((d) => d.menu === 'evening' && d.course === 'sweet'),
+  },
+  {
+    name: 'Sunday Wood-Oven Lunch',
+    items: allDishes.filter((d) => d.menu === 'sunday'),
+  },
+];
+---
+
+<Base
+  title="Seasonal Menu & Cellar Sheet"
+  description={`Explore the complete wood-fired evening menu, 125ml natural cellar pours, Sunday lunch roasts and zero-proof ferments at ${site.name}, with live chef dietary modifications.`}
+  schema={[
+    webPage('WebPage', `${site.name} Seasonal Menu`, '/menu/'),
+    menuSchema(sectionsForSchema),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Menu', href: '/menu/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Menu' }]}
+    eyebrow="Autumn Sheet № 14 · Wood Oven, Cellar & Fermentary"
+    title="Seasonal Menu & Pairing Ledger"
+    lead="Toggle your dietary stamps to inspect native dishes and inline chef modifications, build a shared table check for your party size, and carry your choices straight to your reservation."
+    woodcut="artichoke"
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <MenuSheet mode="full" />
+
+      {/* Kitchen Footnotes: Allergens, Corkage & Sourcing */}
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        <div class="rounded border border-rule bg-crumb/65 p-5">
+          <h2 class="readout text-claret">Open-Hearth Allergy Note</h2>
+          <p class="mt-2 text-sm text-umber">{site.policy.allergyNote}</p>
+        </div>
+
+        <div class="rounded border border-rule bg-crumb/65 p-5">
+          <h2 class="readout text-claret">Cellar &amp; Corkage</h2>
+          <p class="mt-2 text-sm text-umber">
+            All wines are poured in 125ml bistro glasses or 750ml bottles. Bringing a special bottle? Corkage is{' '}
+            <strong class="text-iron">{site.policy.corkage}</strong>.
+          </p>
+        </div>
+
+        <div class="rounded border border-rule bg-crumb/65 p-5">
+          <h2 class="readout text-herb">Large Tables &amp; Feasts</h2>
+          <p class="mt-2 text-sm text-umber">
+            Parties of eight to fourteen dine family-style in our vaulted downstairs room. Explore menus and floor plans on{' '}
+            <a href="/private-dining/" class="link font-semibold">
+              Private Dining →
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

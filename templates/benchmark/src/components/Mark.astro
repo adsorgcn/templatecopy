@@ -1,0 +1,23 @@
+---
+/** Precision vernier reticle + Pareto curve SVG brand mark. */
+interface Props {
+  class?: string;
+}
+const { class: cls = 'h-7 w-7' } = Astro.props;
+---
+
+<svg class={cls} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <rect width="32" height="32" rx="6" fill="#10151D" />
+  <path d="M7 8v17h18" stroke="#CBD2DC" stroke-width="1.5" stroke-linecap="square" />
+  <path
+    d="M9.5 11.5L13 18.5L18.5 21.5L24.5 22.5"
+    stroke="#34D399"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <line x1="10.8" y1="18.5" x2="15.2" y2="18.5" stroke="#F4F5F7" stroke-width="1.2" />
+  <circle cx="13" cy="18.5" r="2.5" fill="#34D399" stroke="#10151D" stroke-width="1" />
+  <circle cx="18.5" cy="21.5" r="1.9" fill="#F4F5F7" />
+  <circle cx="9.5" cy="11.5" r="1.9" fill="#F4F5F7" />
+</svg>

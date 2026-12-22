@@ -1,0 +1,22 @@
+{
+  "id": "core",
+  "name": "MIT Core",
+  "badge": "OPEN SOURCE · MIT",
+  "blurb": "Full static binary, zero-allocation link scanner and WASI plugin host for personal and commercial sites.",
+  "priceOnce": 0,
+  "priceAnnual": 0,
+  "unit": "forever · unlimited sites",
+  "note": "Permissive MIT license — ship commercial client work with zero attribution requirements.",
+  "features": [
+    "Single 3.4 MB static binary (Linux x64/arm64 & Desktop)",
+    "Parallel SIMD HTML, CSS & JS minifier",
+    "Zero-allocation link, fragment & canonical verifier",
+    "Capability-scoped WASI Plugin ABI v2 runtime",
+    "All Core & Community plugins included",
+    "Reproducible zstd tarballs & Ed25519 manifest sealing"
+  ],
+  "cta": "Read 5-min quickstart",
+  "featured": false,
+  "contactSales": false,
+  "order": 1
+}

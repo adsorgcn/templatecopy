@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CornerTicks from '../components/CornerTicks.astro';
+import { site } from '../site.config';
+import { webPage, breadcrumbs, organization } from '../lib/schema';
+
+const principles = [
+  {
+    code: 'RULE-01',
+    title: 'Practitioners on stage, never sales pitches',
+    body: 'Every talk and Room C workshop is selected by working systems engineers, typemakers and mechanical designers. Commercial sponsorship and editorial selection never cross paths.',
+  },
+  {
+    code: 'RULE-02',
+    title: 'Capped at 640 so everyone fits one hall',
+    body: 'When a symposium stays small enough to share morning keynotes and eat lunch at real tables, hallway conversations happen naturally without VIP ropes.',
+  },
+  {
+    code: 'RULE-03',
+    title: 'Zero badge tracking, zero lead scanners',
+    body: 'Your badge is printed cardstock and a Basel tram pass—not an RFID beacon. Sponsors earn attention by putting torn-down instruments and real engineers on the concourse.',
+  },
+  {
+    code: 'RULE-04',
+    title: 'Built to outlast the weekend',
+    body: 'Every attendee leaves with a sewn 48-page timetable handbook, offline reference archives and—for workshop passholders—calibrated hardware kits built for studio benches.',
+  },
+];
+
+const organizers = [
+  {
+    name: 'Lukas Meier',
+    role: 'Program Co-Chair · Industrial Systems',
+    note: 'Former test-bench architect; curates Hardware and Room C mechanical labs.',
+  },
+  {
+    name: 'Sabine Hartmann',
+    role: 'Program Co-Chair · Typography & Information Design',
+    note: 'Editorial typographer and grid historian; curates Typography and manual specimens.',
+  },
+  {
+    name: 'Jonas Lindqvist',
+    role: 'Production & Acoustic Stage Director',
+    note: 'Designs hall isolation, live stenography ledgers and stage projection pipelines.',
+  },
+  {
+    name: 'Miriam Kaelin',
+    role: 'Operations, Accessibility & Travel Grants',
+    note: 'Runs attendee support, step-free floor inspection and community grant stipends.',
+  },
+];
+
+const title = 'About Gridweek';
+---
+
+<Base
+  title={title}
+  description={`How ${site.name} began in ${site.company.founded}, the four editorial rules we run the symposium by, and the fictional demo team behind ${site.company.legalName}.`}
+  schema={[
+    organization(),
+    webPage('AboutPage', title, '/about/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'About', href: '/about/' },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`COLOPHON // EST. ${site.company.founded}`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title={`Why ${site.name}`}
+    accent="Exists"
+    lead="Most technology conferences split into pure software abstractions in one city and physical manufacturing trade shows in another. Gridweek puts compiler writers, font engineers and machinists in the same locomotive shed for three days."
+  />
+
+  <!-- FOUR OPERATING RULES -->
+  <section class="section-y border-b-2 border-night">
+    <div class="shell">
+      <div class="mb-8">
+        <p class="stamp-mono text-cobalt">EDITORIAL CHARTER</p>
+        <h2 class="poster-head mt-2 text-display-m text-night">FOUR RULES WE DO NOT BEND</h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {
+          principles.map((p) => (
+            <article class="grid-cell p-6 md:p-8">
+              <CornerTicks />
+              <span class="stamp-mono bg-cobalt px-2 py-0.5 text-white">{p.code}</span>
+              <h3 class="poster-head mt-4 text-2xl text-night">{p.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate md:text-base">{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ORGANIZING COMMITTEE & FACTS -->
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="stamp-mono text-cobalt">PROGRAM &amp; PRODUCTION DESK</p>
+        <h2 class="poster-head mt-2 text-3xl text-night">ORGANIZING COMMITTEE</h2>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          {
+            organizers.map((person) => (
+              <div class="border-2 border-night bg-paper p-5">
+                <h3 class="poster-head text-xl text-night">{person.name}</h3>
+                <p class="stamp-mono mt-1 text-xs text-cobalt">{person.role}</p>
+                <p class="mt-2.5 text-xs leading-relaxed text-slate">{person.note}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <aside class="border-2 border-night bg-night p-6 text-paper md:p-8 lg:col-span-5">
+        <p class="stamp-mono text-paper/75">SYMPOSIUM RECORD</p>
+        <h2 class="poster-head mt-2 text-3xl text-white">EDITION {site.event.edition} AT A GLANCE</h2>
+        <dl class="mt-6 divide-y divide-paper/15 text-sm">
+          <div class="flex justify-between py-3">
+            <dt class="stamp-mono text-paper/70">FIRST HELD</dt>
+            <dd class="font-semibold text-white">{site.company.founded} · Basel</dd>
+          </div>
+          <div class="flex justify-between py-3">
+            <dt class="stamp-mono text-paper/70">2027 DATES</dt>
+            <dd class="font-semibold text-white">{site.event.datesLabel}</dd>
+          </div>
+          <div class="flex justify-between py-3">
+            <dt class="stamp-mono text-paper/70">VENUE</dt>
+            <dd class="font-semibold text-white">{site.event.venueName}</dd>
+          </div>
+          <div class="flex justify-between py-3">
+            <dt class="stamp-mono text-paper/70">ATTENDANCE CAP</dt>
+            <dd class="font-semibold text-white">{site.event.capacity} Badges</dd>
+          </div>
+          <div class="flex justify-between py-3">
+            <dt class="stamp-mono text-paper/70">ORGANIZER</dt>
+            <dd class="font-semibold text-white">{site.company.legalName}</dd>
+          </div>
+        </dl>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/tickets/" class="btn btn-punch">GET PASSES →</a>
+          <a href="/contact/" class="btn btn-on-cobalt">CONTACT DESK</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>

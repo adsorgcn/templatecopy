@@ -1,0 +1,87 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PipelineSvg from '../../components/PipelineSvg.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const enriched = await Promise.all(
+  posts.map(async (post) => ({
+    post,
+    author: await getEntry(post.data.author),
+    minutes: readMinutes(post.body),
+  })),
+);
+
+const title = 'Engineering Notes';
+const description = `Deep technical essays from the ${site.name} maintainers on zero-allocation HTML scanning, static musl binaries, reproducible tarballs and offline Ed25519 licensing.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    webPage('CollectionPage', title, '/blog/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Engineering Notes', href: '/blog/' },
+    ]),
+  ]}
+>
+  <PageHead
+    index="05 // SYSTEMS ENGINEERING NOTES"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Notes' }]}
+    title="Notes from the"
+    accent="compiler &amp; sandbox."
+    lead="Measured benchmarks, data structures and trade-offs behind a forty-millisecond static site bundler."
+  >
+    <div class="mt-5">
+      <a href="/blog/rss.xml" class="badge badge-mint hover:underline">
+        RSS Feed (/blog/rss.xml)
+      </a>
+    </div>
+  </PageHead>
+
+  <section class="section-y">
+    <div class="shell grid gap-6 md:grid-cols-2">
+      {
+        enriched.map(({ post, author, minutes }) => (
+          <article class="chassis-card flex flex-col justify-between overflow-hidden p-6">
+            <div>
+              <PipelineSvg variant={post.data.diagram} />
+
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                <span class="text-mint">{post.data.readout}</span>
+                <span class="text-slate">
+                  <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time> · {minutes} min read
+                </span>
+              </div>
+
+              <h2 class="display-heading mt-3 text-xl text-bone sm:text-2xl">
+                <a href={`/blog/${post.id}/`} class="hover:text-mint">
+                  {post.data.title}
+                </a>
+              </h2>
+              <p class="mt-2.5 text-sm leading-relaxed text-alloy">{post.data.description}</p>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-wire pt-4 font-mono text-xs">
+              <span class="text-slate">By {author.data.name} ({author.data.role})</span>
+              <a href={`/blog/${post.id}/`} class="text-mint hover:underline">
+                Read note →
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaBand snippetId="blog-closing-cmd" />
+</Base>

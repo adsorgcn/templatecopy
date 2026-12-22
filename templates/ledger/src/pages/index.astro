@@ -1,0 +1,301 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import FolioTag from '../components/FolioTag.astro';
+import LedgerSandbox from '../components/LedgerSandbox.astro';
+import Engraving from '../components/Engraving.astro';
+import VolumeCalculator from '../components/VolumeCalculator.astro';
+import PlanCards from '../components/PlanCards.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import { organization, website, softwareApp, faqPage } from '../lib/schema';
+
+const logos = (await getCollection('logos')).map((l) => l.data).sort((a, b) => a.position - b.position);
+const features = (await getCollection('features')).map((f) => f.data).sort((a, b) => a.position - b.position);
+const stories = (await getCollection('customers')).sort((a, b) => +b.data.date - +a.data.date);
+const plans = (await getCollection('plans')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const faqs = (await getCollection('faq'))
+  .map((f) => f.data)
+  .sort((a, b) => a.position - b.position)
+  .filter((f) => f.on.includes('home'));
+
+const wordmarkClass: Record<string, string> = {
+  serif: 'font-[var(--font-display)] text-xl italic tracking-tight',
+  mono: 'font-mono text-sm tracking-tight',
+  heavy: 'font-sans text-base font-bold tracking-tight',
+  spaced: 'font-sans text-xs font-semibold tracking-[0.22em]',
+};
+
+const steps = [
+  {
+    num: '01',
+    code: 'POST /v1/entries',
+    title: 'Validate minor units & idempotency',
+    body: 'Incoming writes lock involved accounts in canonical order, hash the payload against your Idempotency-Key, and verify ISO-4217 decimal exponents.',
+  },
+  {
+    num: '02',
+    code: 'SUM(DR) == SUM(CR)',
+    title: 'Split tax, fee & net legs atomically',
+    body: 'Jurisdiction VAT or sales tax reserves, basis-point fees and merchant payouts post as one indivisible journal group with zero rounding drift.',
+  },
+  {
+    num: '03',
+    code: 'EVENT entry.reconciled',
+    title: 'Dispatch sequence-signed webhooks',
+    body: 'Only after storage seals the hash chain does the transactional outbox emit HMAC-SHA256 webhooks stamped with per-account sequence counters.',
+  },
+];
+---
+
+<Base schema={[organization(), website(), softwareApp(plans), faqPage(faqs)]}>
+  <!-- HERO + PLAYABLE DOUBLE-ENTRY SANDBOX -->
+  <section class="border-b border-ruling/80 pt-10 pb-16 md:pt-16 md:pb-24">
+    <div class="shell">
+      <div class="max-w-4xl">
+        <FolioTag folio="FOLIO 01" label="PROGRAMMABLE DOUBLE-ENTRY LEDGER API" />
+        <h1 class="headline mt-4 text-display-xl text-ink">
+          Every cent accounted for <em class="banknote-em">before the webhook lands.</em>
+        </h1>
+        <p class="mt-6 max-w-[60ch] text-lg leading-relaxed text-slate sm:text-xl">
+          {site.name} is the multi-currency billing, jurisdiction tax split and double-entry ledger API for software teams who refuse to debug floating-point drift on Friday night.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href={site.cta.primary.href} {...linkAttrs(site.cta.primary.href)} class="btn btn-banknote">
+            {site.cta.primary.label}
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/reference/" class="btn btn-paper">Explore API reference</a>
+        </div>
+
+        <ul class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-slate">
+          <li class="inline-flex items-center gap-2">
+            <span class="size-1.5 rounded-full bg-banknote" aria-hidden="true"></span>
+            38 ISO-4217 currencies
+          </li>
+          <li class="inline-flex items-center gap-2">
+            <span class="size-1.5 rounded-full bg-copper" aria-hidden="true"></span>
+            1.8 ms median balance read
+          </li>
+          <li class="inline-flex items-center gap-2">
+            <span class="size-1.5 rounded-full bg-banknote" aria-hidden="true"></span>
+            Independent annual security audit
+          </li>
+        </ul>
+      </div>
+
+      <div class="mt-12 md:mt-14" data-reveal>
+        <LedgerSandbox />
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUSTED WORDMARKS -->
+  <section class="border-b border-ruling/80 bg-stone/45 py-10" aria-label="Trusted finance and engineering teams">
+    <div class="shell">
+      <p class="readout text-center text-slate">
+        RECONCILING DAILY PAYOUTS FOR 420+ PRODUCT &amp; TREASURY TEAMS
+      </p>
+      <ul class="mt-6 grid grid-cols-2 items-center gap-y-5 gap-x-6 text-center text-ink/80 sm:grid-cols-4 lg:grid-cols-8">
+        {
+          logos.map((logo) => (
+            <li class={wordmarkClass[logo.style]}>{logo.name}</li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3-STEP SETTLEMENT ARCHITECTURE -->
+  <section id="architecture" class="section-y border-b border-ruling/80" aria-labelledby="arch-title">
+    <div class="shell">
+      <div class="max-w-3xl" data-reveal>
+        <FolioTag folio="FOLIO 02" label="SETTLEMENT ARCHITECTURE" />
+        <h2 id="arch-title" class="headline mt-4 text-display-m text-ink">
+          Three deterministic steps from payment capture <em class="banknote-em">to general ledger.</em>
+        </h2>
+      </div>
+
+      <div class="mt-12 grid gap-6 lg:grid-cols-3">
+        {
+          steps.map((step, idx) => (
+            <article class="folio flex" data-reveal style={`--d:${idx}`}>
+              <div class="sheet flex flex-1 flex-col justify-between p-6 sm:p-8">
+                <div>
+                  <div class="flex items-center justify-between border-b border-ruling/80 pb-4">
+                    <span class="font-mono text-xs font-semibold text-copper">STEP {step.num}</span>
+                    <code class="rounded bg-stone px-2 py-0.5 font-mono text-xs text-ink">{step.code}</code>
+                  </div>
+                  <h3 class="headline mt-5 text-2xl text-ink">{step.title}</h3>
+                  <p class="mt-3 text-[0.95rem] leading-relaxed text-slate">{step.body}</p>
+                </div>
+                <div class="mt-6 flex items-center gap-2 font-mono text-xs text-banknote">
+                  <span class="size-1.5 rounded-full bg-banknote" aria-hidden="true" />
+                  <span>Serializable isolation</span>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE CARDS WITH INLINE LEDGER SPECIMENS & ENGRAVINGS -->
+  <section id="features" class="section-y border-b border-ruling/80 bg-stone/35" aria-labelledby="features-title">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end" data-reveal>
+        <div class="max-w-2xl">
+          <FolioTag folio="FOLIO 03" label="ACCOUNTING PRIMITIVES" />
+          <h2 id="features-title" class="headline mt-4 text-display-m text-ink">
+            Built like a statutory ledger, <em class="banknote-em">ergonomic like a modern SDK.</em>
+          </h2>
+        </div>
+        <a href="/reference/" class="link font-medium">Read all 6 core endpoints →</a>
+      </div>
+
+      <div class="mt-12 grid gap-6 lg:grid-cols-12">
+        {
+          features.map((feat, idx) => (
+            <article
+              class:list={['folio flex', feat.size === 'wide' ? 'lg:col-span-7' : 'lg:col-span-5']}
+              data-reveal
+              style={`--d:${idx % 3}`}
+            >
+              <div class="sheet flex flex-1 flex-col justify-between p-6 sm:p-8">
+                <div>
+                  <Engraving variant={feat.engraving} seedKey={`feat-${idx}-${feat.engraving}`} aspect="card" class="mb-6 h-40" />
+                  <h3 class="headline text-2xl text-ink">{feat.title}</h3>
+                  <p class="mt-2.5 text-[0.95rem] leading-relaxed text-slate">{feat.body}</p>
+                </div>
+
+                <div class="mt-6 rounded-lg bg-stone/70 p-3.5 ring-1 ring-ruling/80">
+                  <ul class="space-y-1.5 font-mono text-xs">
+                    {feat.specimen.map((row) => (
+                      <li class="flex items-center justify-between gap-2">
+                        <span class="inline-flex min-w-0 items-center gap-2">
+                          <span class={row.side === 'DR' ? 'badge-dr' : 'badge-cr'}>{row.side}</span>
+                          <span class="truncate text-ink">{row.account}</span>
+                        </span>
+                        <span class="tabular shrink-0 font-semibold text-ink">{row.amount}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE VOLUME SAVINGS ESTIMATOR -->
+  <section class="section-y border-b border-ruling/80" aria-labelledby="estimator-title">
+    <div class="shell">
+      <div class="mb-10 max-w-2xl" data-reveal>
+        <FolioTag folio="FOLIO 04" label="VOLUME ECONOMICS" />
+        <h2 id="estimator-title" class="headline mt-4 text-display-m text-ink">
+          Basis-point tiers that <em class="banknote-em">compress as you scale.</em>
+        </h2>
+        <p class="mt-3 text-base text-slate">
+          Drag your monthly customer inflow volume to inspect marginal basis-point tiers and engineering close hours saved.
+        </p>
+      </div>
+      <div data-reveal>
+        <VolumeCalculator instanceId="home-vol" />
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER AUDIT STORIES -->
+  <section class="section-y border-b border-ruling/80 bg-stone/35" aria-labelledby="stories-title">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end" data-reveal>
+        <div>
+          <FolioTag folio="FOLIO 05" label="VERIFIED CUSTOMER BOOKS" />
+          <h2 id="stories-title" class="headline mt-4 text-display-m text-ink">
+            Audited in production across <em class="banknote-em">freight, wholesale &amp; cloud.</em>
+          </h2>
+        </div>
+        <a href="/customers/" class="link font-medium">Read all customer stories →</a>
+      </div>
+
+      <div class="mt-12 grid gap-6 lg:grid-cols-3">
+        {
+          stories.map((story, idx) => (
+            <article class="folio flex" data-reveal style={`--d:${idx}`}>
+              <a
+                href={`/customers/${story.id}/`}
+                class="sheet group flex flex-1 flex-col justify-between p-6 sm:p-8 transition-colors hover:bg-cotton/70"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2 border-b border-ruling/80 pb-4">
+                    <span class="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+                      {story.data.company}
+                    </span>
+                    <span class="font-mono text-xs text-slate">{story.data.industry}</span>
+                  </div>
+                  <h3 class="headline mt-5 text-2xl text-ink group-hover:text-banknote">
+                    {story.data.headline}
+                  </h3>
+                  <blockquote class="mt-4 border-l-2 border-copper pl-3.5 text-sm italic leading-relaxed text-slate">
+                    “{story.data.quote.text}”
+                  </blockquote>
+                </div>
+
+                <div class="mt-8 grid grid-cols-2 gap-3 border-t border-ruling/80 pt-5">
+                  {story.data.stats.slice(0, 2).map((st) => (
+                    <div>
+                      <p class="headline tabular text-2xl text-banknote">{st.value}</p>
+                      <p class="mt-0.5 text-xs text-slate">{st.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING PREVIEW -->
+  <section class="section-y border-b border-ruling/80" aria-labelledby="home-pricing-title">
+    <div class="shell">
+      <div class="mx-auto mb-10 max-w-2xl text-center" data-reveal>
+        <FolioTag folio="FOLIO 06" label="TRANSPARENT TARIFF" />
+        <h2 id="home-pricing-title" class="headline mt-4 text-display-m text-ink">
+          Start free up to $25k/mo. <em class="banknote-em">Upgrade when live volume grows.</em>
+        </h2>
+      </div>
+      <PlanCards id="home-plans" headingLevel="h3" />
+      <p class="mt-8 text-center text-sm text-slate">
+        Need the full 12-row capability matrix? <a href="/pricing/#compare" class="link">Compare all plan specifications</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- HOME FAQ -->
+  <section class="section-y border-b border-ruling/80 bg-stone/35" aria-labelledby="home-faq-title">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4" data-reveal>
+        <FolioTag folio="ADDENDUM" label="ARCHITECTURAL FAQ" />
+        <h2 id="home-faq-title" class="headline mt-4 text-display-s text-ink">
+          Questions engineers ask <em class="banknote-em">before integrating.</em>
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-slate">
+          Evaluating {site.name} for a regulated or multi-entity rollout? <a href="/contact/?topic=sales" class="link">Talk with a solutions architect</a>.
+        </p>
+      </div>
+      <div class="lg:col-span-8" data-reveal>
+        <Faq items={faqs} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

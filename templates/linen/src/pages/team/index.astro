@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PractitionerPlate from '../../components/PractitionerPlate.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import { breadcrumbs, webPageSchema } from '../../lib/schema';
+
+const [rawTeam, rawTreatments] = await Promise.all([
+  getCollection('team'),
+  getCollection('treatments'),
+]);
+
+const team = rawTeam.sort((a, b) => a.data.order - b.data.order);
+const treatments = rawTreatments.sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Practitioners & Clinical Team"
+  description="Meet the four registered physiotherapists leading our 60-minute spine, shoulder, running gait and post-surgical rehabilitation rooms."
+  schema={[
+    webPageSchema('CollectionPage', 'Practitioners & Clinical Team', '/team/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Practitioners', href: '/team/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Practitioners' }]}
+    eyebrow="Registered Clinicians"
+    title="Four clinicians, four sunlit ground-floor rooms."
+    lead="We do not employ junior aides or double-book beds across hallways. The practitioner whose name is on your appointment confirmation greets you at reception and stays with you for the full hour."
+    asideTitle="Direct Billing Receipts"
+    asideBody="Every clinician holds active physiotherapy registration so your itemized session receipt qualifies for employer extended health plans."
+    asideTone="birch"
+  >
+    <a slot="aside" href="/#triage" class="btn btn-plum text-sm w-full">
+      Match a clinician by body area →
+    </a>
+  </PageHead>
+
+  <section class="shell pt-2">
+    <div class="grid gap-2 lg:grid-cols-2">
+      {
+        team.map((member, idx) => {
+          // 2x2 Checkerboard rotation: [oatmeal, birch, birch, oatmeal] so adjacent tiles never match!
+          const useBirch = idx === 1 || idx === 2;
+          const led = treatments.filter((t) => t.data.lead.id === member.id);
+          return (
+            <article
+              class:list={[
+                'rounded-xl p-6 sm:p-8 grid gap-6 sm:grid-cols-12',
+                useBirch ? 'bg-birch' : 'bg-oatmeal',
+              ]}
+            >
+              <div class="sm:col-span-5 flex flex-col justify-between gap-3">
+                <PractitionerPlate
+                  name={member.data.name}
+                  portrait={member.data.portrait}
+                  room={member.data.room}
+                />
+                <div class="rounded-lg bg-linen p-3 text-xs">
+                  <p class="font-semibold text-plum">{member.data.registrationId}</p>
+                  <p class="mt-0.5 text-mulberry">{member.data.yearsPractising} years in clinical practice</p>
+                  <p class="mt-1 text-mulberry">Languages: {member.data.languages.join(', ')}</p>
+                </div>
+              </div>
+
+              <div class="sm:col-span-7 flex flex-col justify-between gap-5">
+                <div>
+                  <p class="text-xs font-semibold text-rose">{member.data.credentials}</p>
+                  <h2 class="mt-1 font-display text-2xl sm:text-3xl font-medium text-plum">
+                    <a href={`/team/${member.id}/`} class="hover:underline underline-offset-4">
+                      {member.data.name}
+                    </a>
+                  </h2>
+                  <p class="mt-0.5 text-sm font-medium text-mulberry">{member.data.role}</p>
+                  <p class="mt-3 text-sm text-plum leading-relaxed">{member.data.summary}</p>
+
+                  <p class="mt-4 eyebrow text-mulberry">Clinical Focus</p>
+                  <ul class="mt-2 grid gap-1 text-xs text-plum" role="list">
+                    {member.data.clinicalFocus.map((cf) => (
+                      <li class="flex items-start gap-2">
+                        <span class="text-rose" aria-hidden="true">•</span>
+                        <span>{cf}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="grid gap-2.5">
+                  {led.length > 0 && (
+                    <div class="flex flex-wrap gap-1.5">
+                      {led.map((tr) => (
+                        <a
+                          href={`/treatments/${tr.id}/`}
+                          class="rounded-md bg-linen px-2.5 py-1 text-xs font-semibold text-plum hover:bg-plum hover:text-linen transition-colors"
+                        >
+                          {tr.data.title} →
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  <a href={`/team/${member.id}/`} class="btn btn-rose text-sm w-full">
+                    <span>View {member.data.name.split(' ')[0]}’s bio &amp; booking</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <BookingBand />
+</Base>

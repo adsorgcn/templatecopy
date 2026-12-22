@@ -1,0 +1,283 @@
+---
+/**
+ * /listings/ — Client-side filterable & URL-synced property register
+ * (?type=sale|rent|sold|all&district=...&rooms=...&max=...&sort=...).
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageMasthead from '../../components/PageMasthead.astro';
+import ListingCard from '../../components/ListingCard.astro';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const [allListings, allDistricts] = await Promise.all([
+  getCollection('listings'),
+  getCollection('districts'),
+]);
+
+const districts = allDistricts.sort((a, b) => a.data.order - b.data.order);
+const districtMap = new Map(districts.map((d) => [d.id, d.data.name]));
+const listings = allListings.sort((a, b) => a.data.order - b.data.order);
+
+const saleCount = listings.filter((l) => l.data.tenure === 'sale').length;
+const rentCount = listings.filter((l) => l.data.tenure === 'rent').length;
+const soldCount = listings.filter((l) => l.data.tenure === 'sold').length;
+---
+
+<Base
+  title="Property Register & Floorplans"
+  description="Filter measured architectural apartments, townhouses and studio workshops for sale and to let by tenure, district, room count and price per square metre."
+  schema={[
+    webPage('CollectionPage', 'Property Register & Floorplans', '/listings/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Listings' }]),
+  ]}
+>
+  <PageMasthead
+    sheetCode={`SHEET 02 / ${saleCount + rentCount} ACTIVE LOTS + ${soldCount} SOLD BENCHMARK`}
+    title="Measured homes & studio spaces"
+    lead="Every listing carries a laser-measured floorplan, true compass orientation and price per square metre alongside district medians."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Listings' }]}
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- Filter & URL-Synced Control Sheet -->
+      <form
+        id="listings-filter-form"
+        class="border-2 border-carbon bg-plaster p-4 md:p-5"
+        aria-label="Filter property register"
+      >
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label for="filter-type" class="survey-label">Tenure</label>
+            <select id="filter-type" name="type" class="survey-select">
+              <option value="active">All Active ({saleCount + rentCount})</option>
+              <option value="sale">For Sale ({saleCount})</option>
+              <option value="rent">To Let ({rentCount})</option>
+              <option value="sold">Sold Reference ({soldCount})</option>
+              <option value="all">Entire Register ({listings.length})</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-district" class="survey-label">District</label>
+            <select id="filter-district" name="district" class="survey-select">
+              <option value="all">All Districts</option>
+              {districts.map((d) => <option value={d.id}>{d.data.name}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-rooms" class="survey-label">Minimum Rooms</label>
+            <select id="filter-rooms" name="rooms" class="survey-select">
+              <option value="0">Any Room Count</option>
+              <option value="3">3+ Rooms</option>
+              <option value="4">4+ Rooms</option>
+              <option value="5">5+ Rooms</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-max" class="survey-label">Price / $/m² Ceiling</label>
+            <select id="filter-max" name="max" class="survey-select">
+              <option value="0">No Maximum</option>
+              <option value="8500">Sale Rate ≤ $8,500 / m²</option>
+              <option value="10000">Sale Rate ≤ $10,000 / m²</option>
+              <option value="1000000">Sale Price ≤ $1,000,000</option>
+              <option value="1200000">Sale Price ≤ $1,200,000</option>
+              <option value="4500">Monthly Rent ≤ $4,500</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-sort" class="survey-label">Sort Order</label>
+            <select id="filter-sort" name="sort" class="survey-select">
+              <option value="featured">Survey Register Order</option>
+              <option value="sqm-asc">Lowest $/m² First</option>
+              <option value="area-desc">Largest Area (m²)</option>
+              <option value="price-asc">Price: Low to High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-3">
+          <p class="stamp text-carbon" aria-live="polite" id="filter-status">
+            Showing {saleCount + rentCount} active properties
+          </p>
+          <button type="button" id="filter-reset" class="btn btn-subtle px-3 py-1.5 text-xs">
+            Reset Filters
+          </button>
+        </div>
+      </form>
+
+      <!-- Listing Cards Grid -->
+      <div id="listings-grid" class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {
+          listings.map((entry) => (
+            <ListingCard
+              entry={entry}
+              districtName={districtMap.get(entry.data.district.id) ?? entry.data.district.id}
+            />
+          ))
+        }
+      </div>
+
+      <!-- Empty Filter State -->
+      <div
+        id="listings-empty"
+        class="mt-8 hidden border border-carbon bg-vellum p-10 text-center"
+        role="status"
+      >
+        <p class="stamp text-blueprint">ZERO MATCHING LOTS</p>
+        <h2 class="heading-arch mt-2 text-xl text-carbon">
+          No properties match that exact filter combination.
+        </h2>
+        <p class="mx-auto mt-2 max-w-md text-sm text-mortar">
+          Clear the maximum rate ceiling or expand across neighbouring districts to inspect all measured floorplans.
+        </p>
+        <button type="button" id="empty-reset-btn" class="btn btn-primary mt-5">
+          Show All Active Lots
+        </button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#listings-filter-form');
+  const grid = document.querySelector<HTMLElement>('#listings-grid');
+  const emptyBox = document.querySelector<HTMLElement>('#listings-empty');
+  const statusEl = document.querySelector<HTMLElement>('#filter-status');
+  const resetBtn = document.querySelector<HTMLButtonElement>('#filter-reset');
+  const emptyResetBtn = document.querySelector<HTMLButtonElement>('#empty-reset-btn');
+
+  const typeSel = document.querySelector<HTMLSelectElement>('#filter-type');
+  const distSel = document.querySelector<HTMLSelectElement>('#filter-district');
+  const roomsSel = document.querySelector<HTMLSelectElement>('#filter-rooms');
+  const maxSel = document.querySelector<HTMLSelectElement>('#filter-max');
+  const sortSel = document.querySelector<HTMLSelectElement>('#filter-sort');
+
+  if (form && grid && typeSel && distSel && roomsSel && maxSel && sortSel) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-listing-card]'));
+    cards.forEach((c, idx) => {
+      c.dataset.origIndex = String(idx);
+    });
+
+    // Hydrate selects from URL query string
+    const params = new URLSearchParams(window.location.search);
+    const qType = params.get('type');
+    if (qType && ['active', 'sale', 'rent', 'sold', 'all'].includes(qType)) {
+      typeSel.value = qType === 'all' ? 'active' : qType;
+    }
+    const qDist = params.get('district');
+    if (qDist && Array.from(distSel.options).some((o) => o.value === qDist)) {
+      distSel.value = qDist;
+    }
+    const qRooms = params.get('rooms');
+    if (qRooms && Array.from(roomsSel.options).some((o) => o.value === qRooms)) {
+      roomsSel.value = qRooms;
+    }
+    const qMax = params.get('max');
+    if (qMax && Array.from(maxSel.options).some((o) => o.value === qMax)) {
+      maxSel.value = qMax;
+    }
+    const qSort = params.get('sort');
+    if (qSort && Array.from(sortSel.options).some((o) => o.value === qSort)) {
+      sortSel.value = qSort;
+    }
+
+    function applyFilters(pushUrl = true) {
+      if (!typeSel || !distSel || !roomsSel || !maxSel || !sortSel || !grid) return;
+      const tenureFilter = typeSel.value;
+      const distFilter = distSel.value;
+      const minRooms = Number(roomsSel.value || 0);
+      const maxVal = Number(maxSel.value || 0);
+      const sortMode = sortSel.value;
+
+      const sorted = [...cards].sort((a, b) => {
+        if (sortMode === 'sqm-asc') {
+          return Number(a.dataset.sqmRate || 0) - Number(b.dataset.sqmRate || 0);
+        }
+        if (sortMode === 'area-desc') {
+          return Number(b.dataset.sqm || 0) - Number(a.dataset.sqm || 0);
+        }
+        if (sortMode === 'price-asc') {
+          return Number(a.dataset.price || 0) - Number(b.dataset.price || 0);
+        }
+        return Number(a.dataset.origIndex || 0) - Number(b.dataset.origIndex || 0);
+      });
+
+      let visibleCount = 0;
+      sorted.forEach((card) => {
+        grid.appendChild(card);
+        const tenure = card.dataset.tenure || 'sale';
+        const district = card.dataset.district || '';
+        const rooms = Number(card.dataset.rooms || 0);
+        const price = Number(card.dataset.price || 0);
+        const sqmRate = Number(card.dataset.sqmRate || 0);
+
+        let match = true;
+        if (tenureFilter === 'active' && tenure === 'sold') match = false;
+        else if (tenureFilter === 'sale' && tenure !== 'sale') match = false;
+        else if (tenureFilter === 'rent' && tenure !== 'rent') match = false;
+        else if (tenureFilter === 'sold' && tenure !== 'sold') match = false;
+
+        if (distFilter !== 'all' && district !== distFilter) match = false;
+        if (minRooms > 0 && rooms < minRooms) match = false;
+
+        if (maxVal > 0) {
+          if (maxVal <= 20000 && maxVal !== 4500) {
+            // Sale $/m² ceiling
+            if (tenure === 'rent' || sqmRate > maxVal) match = false;
+          } else if (maxVal === 4500) {
+            if (tenure !== 'rent' || price > 4500) match = false;
+          } else {
+            if (price > maxVal) match = false;
+          }
+        }
+
+        card.classList.toggle('hidden', !match);
+        if (match) visibleCount++;
+      });
+
+      if (statusEl) {
+        statusEl.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'property' : 'properties'}`;
+      }
+      if (emptyBox) {
+        emptyBox.classList.toggle('hidden', visibleCount > 0);
+      }
+
+      if (pushUrl) {
+        const next = new URLSearchParams();
+        if (tenureFilter !== 'active') next.set('type', tenureFilter);
+        if (distFilter !== 'all') next.set('district', distFilter);
+        if (minRooms > 0) next.set('rooms', String(minRooms));
+        if (maxVal > 0) next.set('max', String(maxVal));
+        if (sortMode !== 'featured') next.set('sort', sortMode);
+        const qs = next.toString();
+        const url = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
+        window.history.replaceState(null, '', url);
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      applyFilters(true);
+    });
+    [typeSel, distSel, roomsSel, maxSel, sortSel].forEach((el) =>
+      el.addEventListener('change', () => applyFilters(true)),
+    );
+
+    const resetAll = () => {
+      typeSel.value = 'active';
+      distSel.value = 'all';
+      roomsSel.value = '0';
+      maxSel.value = '0';
+      sortSel.value = 'featured';
+      applyFilters(true);
+    };
+    resetBtn?.addEventListener('click', resetAll);
+    emptyResetBtn?.addEventListener('click', resetAll);
+
+    applyFilters(false);
+  }
+</script>

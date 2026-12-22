@@ -1,0 +1,153 @@
+---
+/**
+ * /about/ — Practice Method, Measurement Standards & Brokerage Principles
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/PageMasthead.astro';
+import BrokerPlate from '../components/BrokerPlate.astro';
+import { site } from '../site.config';
+import { breadcrumbs, organizationSchema, webPage } from '../lib/schema';
+
+const agents = (await getCollection('agents')).sort((a, b) => a.data.order - b.data.order);
+
+const standards = [
+  {
+    code: 'STD-01',
+    title: 'Laser-measured net internal m²',
+    body: 'We measure enclosed habitable rooms to ±3 mm with a calibrated laser disto. Balconies, recessed loggias, eaves below 1.50 m and walled gardens are reported on their own line rather than padded into internal square metres.',
+  },
+  {
+    code: 'STD-02',
+    title: 'True compass & clinometer daylighting',
+    body: 'Every floorplan carries an honest magnetic-corrected north bearing and primary facade azimuth so buyers can inspect morning, noon and winter afternoon daylight depth before traveling across town.',
+  },
+  {
+    code: 'STD-03',
+    title: 'Published price per square metre',
+    body: 'Staging furniture leaves with the seller; structural spans, ceiling height and $/m² remain. We publish $/m² alongside district medians on every residential sale and studio workshop lease.',
+  },
+  {
+    code: 'STD-04',
+    title: 'Surveyors at every viewing',
+    body: 'Viewings are hosted exclusively by the partner or director who measured the building — armed with floor-buildup notes, service-charge ledgers and structural wall-thickness drawings.',
+  },
+];
+---
+
+<Base
+  title={`About ${site.name}`}
+  description={`How ${site.name} measures architectural floorplans, sun-path compass bearings and price per square metre across residential sales and studio lettings.`}
+  schema={[
+    organizationSchema(),
+    webPage('AboutPage', `About ${site.name}`, '/about/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About' }]),
+  ]}
+>
+  <PageMasthead
+    sheetCode={`PRACTICE DOSSIER / FOUNDED ${site.company.founded}`}
+    title={`An architectural brokerage built around the survey sheet`}
+    lead={`${site.name} was founded in ${site.company.founded} by conservation surveyors and former project architects tired of unscaled floorplans, missing north arrows and hidden corridor loss.`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+  />
+
+  <section class="section-y border-b border-carbon">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="prose-survey lg:col-span-7">
+        <h2>Why we treat every home like an architectural drawing</h2>
+        <p>
+          Most property marketing hides the three facts that actually govern daily life inside a building: how deep
+          winter sunlight reaches into the rooms you use most, how much of the advertised floor area is lost to dark
+          hallways, and how the asking price per square metre compares with neighbouring streets of similar construction.
+        </p>
+        <p>
+          Before accepting an instruction, a senior advisor from <strong>{site.company.legalName}</strong> spends two
+          hours on site measuring room widths, soffit heights, window lintel elevations and opposite-parapet shadow
+          angles. Those measurements feed the interactive sun-path floorplan and district{' '}
+          <code>$/m²</code> ledger on every listing dossier.
+        </p>
+        <blockquote>
+          “A well-proportioned 96 m² dual-aspect apartment with 3.20 m ceilings and unobstructed southeast light lives
+          larger — and holds value better — than a dark 120 m² corridor conversion.”
+        </blockquote>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="border-2 border-carbon bg-vellum p-6">
+          <p class="stamp text-blueprint">PRACTICE LEDGER</p>
+          <dl class="mt-4 divide-y divide-rule text-sm">
+            <div class="flex justify-between py-3">
+              <dt class="text-mortar">Registered Entity</dt>
+              <dd class="font-semibold text-carbon">{site.company.legalName}</dd>
+            </div>
+            <div class="flex justify-between py-3">
+              <dt class="text-mortar">Survey Office</dt>
+              <dd class="text-right font-medium text-carbon">{site.company.address}</dd>
+            </div>
+            <div class="flex justify-between py-3">
+              <dt class="text-mortar">Desk Hours</dt>
+              <dd class="font-medium text-carbon">{site.company.officeHours}</dd>
+            </div>
+            <div class="flex justify-between py-3">
+              <dt class="text-mortar">Measurement Tolerance</dt>
+              <dd class="tabular font-semibold text-blueprint">±3 mm Laser / ±1° Azimuth</dd>
+            </div>
+            <div class="flex justify-between py-3">
+              <dt class="text-mortar">Registry Note</dt>
+              <dd class="text-right font-mono text-xs text-mortar">{site.company.licenseNote}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOUR MEASUREMENT STANDARDS -->
+  <section class="section-y border-b border-carbon bg-plaster" aria-labelledby="standards-heading">
+    <div class="shell">
+      <p class="stamp text-blueprint">METHODOLOGY</p>
+      <h2 id="standards-heading" class="heading-arch mt-1 text-display-s text-carbon">
+        Four rules on every {site.name} instruction
+      </h2>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {
+          standards.map((s) => (
+            <div class="border border-carbon bg-vellum p-6">
+              <span class="stamp text-blueprint">{s.code}</span>
+              <h3 class="heading-arch mt-2 text-lg text-carbon">{s.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-mortar">{s.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNER TEAM OVERVIEW -->
+  <section class="section-y" aria-labelledby="team-overview-heading">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-carbon pb-3">
+        <div>
+          <p class="stamp text-mortar">PARTNERS &amp; SURVEYORS</p>
+          <h2 id="team-overview-heading" class="heading-arch mt-1 text-display-s text-carbon">
+            The architectural desk
+          </h2>
+        </div>
+        <a href="/agents/" class="btn btn-outline">Full Broker Profiles →</a>
+      </div>
+
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          agents.map((a) => (
+            <div class="border border-carbon bg-vellum p-4">
+              <BrokerPlate variant={a.data.portraitVariant} name={a.data.name} code={a.data.code} />
+              <h3 class="heading-arch mt-3 text-base text-carbon">{a.data.name}</h3>
+              <p class="mt-0.5 text-xs text-mortar">{a.data.role}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

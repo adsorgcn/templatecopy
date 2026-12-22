@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+---
+
+<Base
+  title="404 — Off the Chart"
+  description={`That page does not exist on ${site.name}. Return to the headland plan, inspect our rooms or write to the front desk.`}
+  noindex={true}
+>
+  <section class="bg-chalk py-16 lg:py-24">
+    <div class="shell">
+      <div class="rail-grid">
+        <div class="rail-left">
+          <div class="rail-ring-anchor">
+            <span class="rail-ring" aria-hidden="true"></span>
+            <p class="readout text-beacon">404 · Bearing Not Found</p>
+          </div>
+          <p class="readout mt-4 text-[0.7rem] text-pebble">{site.coordinates.display}</p>
+        </div>
+
+        <div class="rail-right">
+          <h1 class="serif-h1 text-slate">
+            Past the breakwater, <em>off the chart.</em>
+          </h1>
+          <p class="mt-4 max-w-xl text-base leading-relaxed text-pebble">
+            The address you followed may have moved with the season or no longer exists. Use the links below to
+            return to the North Ness headland plan or open our commission-free reservation desk.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="/" class="btn-beacon">
+              <span>Back to headland home</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/rooms/" class="btn-outline">Rooms & floorplans</a>
+            <a href="/book/" class="btn-outline">Reserve direct</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

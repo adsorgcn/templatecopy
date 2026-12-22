@@ -1,0 +1,18 @@
+{
+  "title": "Autumn Gale Three-Night Watch",
+  "season": "autumn",
+  "nights": 3,
+  "room": "jetty-cabin",
+  "packagePrice": 660,
+  "regularPrice": 720,
+  "validWindow": "15 Sep – 30 Nov",
+  "tag": "Most booked in autumn",
+  "summary": "Three storm-season nights in Jetty Cabin with birch logs stacked high, evening supper on arrival night and two private cedar sauna firings above the tide.",
+  "includes": [
+    "3 nights in Jetty Cabin directly over the eastern shingle",
+    "Arrival-night three-course supper for two at the 19:30 oak table",
+    "Two private 60-minute wood-fired jetty sauna sessions with linen robes",
+    "Morning larder breakfast daily plus thermos broth for the cliff path"
+  ],
+  "order": 1
+}

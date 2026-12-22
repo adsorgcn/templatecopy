@@ -1,0 +1,64 @@
+---
+/**
+ * /404.html — Uncharted Parcel / Missing Survey Sheet
+ */
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const quickRoutes = [
+  { label: 'Property Register', href: '/listings/' },
+  { label: 'District $/m² Guides', href: '/districts/' },
+  { label: 'Valuation Estimator', href: '/valuation/' },
+  { label: 'Return Home', href: '/' },
+];
+---
+
+<Base
+  title="404 — Uncharted Parcel"
+  description={`This survey sheet or lot URL does not exist on ${site.name}. Return to the active property register or district guides.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell">
+      <div class="mx-auto max-w-3xl border-2 border-carbon bg-vellum p-8 md:p-12">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+          <span class="stamp text-blueprint">ERROR 404 / LOT OFF-REGISTER</span>
+          <span class="stamp text-mortar">COORDINATES UNMAPPED</span>
+        </div>
+
+        <div class="mt-8 grid items-center gap-8 md:grid-cols-12">
+          <div class="md:col-span-7">
+            <h1 class="heading-arch text-display-m text-carbon">This parcel is not on the survey sheet.</h1>
+            <p class="mt-3 text-sm leading-relaxed text-mortar">
+              The lot may have been archived after completion, or the address contains a mistyped reference. Use one of
+              our active ledgers below to continue inspecting floorplans.
+            </p>
+          </div>
+          <div class="md:col-span-5">
+            <svg viewBox="0 0 220 160" class="w-full border border-rule bg-limestone" role="img" aria-label="Dashed unmapped plot boundary diagram">
+              <rect x="28" y="24" width="164" height="112" fill="none" stroke="#1A43B5" stroke-width="1.6" stroke-dasharray="5 4" />
+              <line x1="28" y1="24" x2="192" y2="136" stroke="#D3D0C6" stroke-width="1" />
+              <line x1="192" y1="24" x2="28" y2="136" stroke="#D3D0C6" stroke-width="1" />
+              <rect x="78" y="64" width="64" height="32" fill="#FAF9F5" stroke="#131413" stroke-width="1.4" />
+              <text x="110" y="84" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="12" font-weight="700" fill="#131413">
+                LOT 404
+              </text>
+            </svg>
+          </div>
+        </div>
+
+        <ul class="mt-8 flex flex-wrap gap-2.5 border-t border-rule pt-6">
+          {
+            quickRoutes.map((r, idx) => (
+              <li>
+                <a href={r.href} class:list={['btn', idx === 0 ? 'btn-primary' : 'btn-outline']}>
+                  {r.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

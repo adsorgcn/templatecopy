@@ -1,0 +1,50 @@
+---
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs?: Crumb[];
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  narrow?: boolean;
+}
+
+const { crumbs = [], eyebrow, title, lead, narrow = false } = Astro.props;
+---
+
+<section class="border-b border-wire bg-deck/45 py-12 sm:py-16">
+  <div class="shell">
+    {
+      crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" class="mb-5">
+          <ol class="flex flex-wrap items-center gap-2 text-xs text-cue">
+            {crumbs.map((c, idx) => (
+              <li class="flex items-center gap-2">
+                {idx > 0 && <span class="text-wire" aria-hidden="true">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-tape">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="text-tape" aria-current="page">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class:list={[narrow ? 'max-w-3xl' : 'max-w-4xl']}>
+      {eyebrow && <p class="readout mb-3 text-coral">{eyebrow}</p>}
+      <h1 class="text-display-l font-bold text-tape">{title}</h1>
+      {lead && <p class="mt-4 max-w-2xl text-base leading-relaxed text-cue sm:text-lg">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

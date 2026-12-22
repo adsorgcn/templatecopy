@@ -1,0 +1,15 @@
+{
+  "name": "Hearth-Charred Shallot & Fermented Chili Crisp",
+  "category": "Jars & Ferments",
+  "weight": "190ml glass jar",
+  "price": 16,
+  "schedule": "Daily at the bakery window & host stand",
+  "summary": "Crisp copper shallots, lacto-fermented red chilies, toasted hazelnut nibs and wild fennel pollen infused in cold-pressed rapeseed oil.",
+  "ingredients": "Cold-pressed oil, shallots, fermented red chilies, toasted hazelnuts, garlic, toasted sesame, bay salt, fennel pollen.",
+  "allergens": "Tree nuts (hazelnut), sesame, alliums",
+  "storage": "Shelf-stable six months; stir well from the bottom before spooning over eggs or greens.",
+  "woodcut": "hearth-fire",
+  "paymentKey": "chiliCrisp",
+  "featured": true,
+  "order": 4
+}

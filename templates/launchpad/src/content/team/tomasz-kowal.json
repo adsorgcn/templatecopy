@@ -1,0 +1,8 @@
+{
+  "name": "Tomasz Kowal",
+  "handle": "@tkowal",
+  "role": "Compiler & SIMD Pipeline",
+  "bio": "Maintains the zero-allocation HTML byte scanner, CSS selector folder and work-stealing thread scheduler across x86_64 and arm64.",
+  "focus": "SIMD tokenizer · HTML scanner",
+  "order": 2
+}

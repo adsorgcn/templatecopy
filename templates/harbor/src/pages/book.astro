@@ -1,0 +1,473 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RailSection from '../components/RailSection.astro';
+import { site } from '../site.config';
+import { money, portalTotal, directSavings } from '../lib/format';
+
+const rooms = (await getCollection('rooms')).sort((a, b) => a.data.order - b.data.order);
+const vouchers = (await getCollection('vouchers')).sort((a, b) => a.data.order - b.data.order);
+const offers = (await getCollection('offers')).sort((a, b) => a.data.order - b.data.order);
+
+const defaultRoom = rooms.find((r) => r.id === 'jetty-cabin') ?? rooms[0];
+const defaultSeason = site.defaultSeason;
+const defaultNights = site.defaultNights;
+const defaultNightly = defaultRoom.data.rates[defaultSeason];
+const defaultDirect = defaultNightly * defaultNights;
+
+const roomPayload = rooms.map((r) => ({
+  slug: r.id,
+  title: r.data.title,
+  roomNumber: r.data.roomNumber,
+  wing: r.data.wing,
+  areaSqm: r.data.areaSqm,
+  bed: r.data.bed,
+  occupancy: r.data.occupancy,
+  aspect: r.data.aspect,
+  dogsWelcome: r.data.dogsWelcome,
+  highlightPerk: r.data.highlightPerk,
+  rates: r.data.rates,
+}));
+
+const voucherPayload = vouchers.map((v) => ({
+  id: v.id,
+  title: v.data.title,
+  code: v.data.code,
+  amount: v.data.amount,
+  link: (site.payments.links[v.id] ?? '').trim(),
+}));
+
+const offerPayload = offers.map((o) => ({
+  id: o.id,
+  title: o.data.title,
+  room: o.data.room.id,
+  season: o.data.season,
+  nights: o.data.nights,
+  packagePrice: o.data.packagePrice,
+}));
+
+const bookingUrl = site.bookingUrl.trim();
+const formAction = site.formEndpoint.trim() || undefined;
+
+const title = 'Reserve Direct & Gift Vouchers';
+const description =
+  'Commission-free direct room reservation and gift voucher desk for Tidehouse. Pre-calculates seasonal tariffs, 18% portal savings and wood-fired jetty sauna inclusions.';
+---
+
+<Base
+  title={title}
+  description={description}
+  crumbs={[
+    { label: 'Home', href: '/' },
+    { label: title, href: '/book/' },
+  ]}
+>
+  <PageHead
+    eyebrow="Commission-Free Front Desk"
+    title="Reserve your stay"
+    italic="directly with the house."
+    lead="Every direct room reservation saves the 18% commission added by third-party booking portals, includes morning larder breakfast and a private sixty-minute firing of the wood-fired jetty sauna, and carries our 14-day coastal weather guarantee."
+    datum={`0% Portal Fee · Reply Within 1 Day · ${site.email}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: title, href: '/book/' },
+    ]}
+  />
+
+  <div
+    data-booking-desk
+    data-rooms={JSON.stringify(roomPayload)}
+    data-vouchers={JSON.stringify(voucherPayload)}
+    data-offers={JSON.stringify(offerPayload)}
+    data-portal-pct={site.stay.portalMarkupPct}
+    data-currency={site.payments.currency}
+    data-locale={site.locale}
+    data-booking-url={bookingUrl}
+  >
+    <!-- ── 01. DIRECT STAY RESERVATION DESK ──────────────────────────────── -->
+    <RailSection
+      id="stay-desk"
+      eyebrow="01 · Room & Cabin Reservation"
+      title="Select room, season"
+      italic="and preferred dates."
+      note="Arriving via the coastal rail line? Note your train arrival in the message box so we can meet heavier bags at Skerry Harbor Station."
+      datum={`Check-in ${site.stay.checkIn} · Out ${site.stay.checkOut}`}
+    >
+      <div class="grid gap-8 xl:grid-cols-12">
+        <!-- Reservation Form -->
+        <form
+          class="chalk-panel grid gap-4 p-5 sm:p-6 xl:col-span-7"
+          method={formAction ? 'POST' : undefined}
+          action={formAction}
+          data-mailto-fallback="Direct Room Reservation"
+          data-email={site.email}
+          data-site-name={site.name}
+        >
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field">
+              <label for="book-room" class="field-label">Room or cabin</label>
+              <select id="book-room" name="Room" class="field-input">
+                {
+                  rooms.map((r) => (
+                    <option value={r.id} selected={r.id === defaultRoom.id}>
+                      {r.data.roomNumber} · {r.data.title} ({r.data.areaSqm} m²)
+                    </option>
+                  ))
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="book-season" class="field-label">Season tariff band</label>
+              <select id="book-season" name="Season" class="field-input">
+                {
+                  site.seasons.map((s) => (
+                    <option value={s.id} selected={s.id === defaultSeason}>
+                      {s.name} ({s.months})
+                    </option>
+                  ))
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="field">
+              <label for="book-arrival" class="field-label">Preferred check-in</label>
+              <input
+                type="date"
+                id="book-arrival"
+                name="Check_in_date"
+                required
+                data-error="err-arrival"
+                class="field-input mono-num"
+              />
+              <span id="err-arrival" class="field-error">Please choose a check-in date.</span>
+            </div>
+
+            <div class="field">
+              <label for="book-nights" class="field-label">Nights (1–14)</label>
+              <input
+                type="number"
+                id="book-nights"
+                name="Nights"
+                min="1"
+                max="14"
+                value={defaultNights}
+                required
+                data-error="err-nights"
+                class="field-input mono-num"
+              />
+              <span id="err-nights" class="field-error">Enter between 1 and 14 nights.</span>
+            </div>
+
+            <div class="field">
+              <label for="book-guests" class="field-label">Guests</label>
+              <select id="book-guests" name="Guests" class="field-input">
+                <option value="1">1 adult</option>
+                <option value="2" selected>2 adults</option>
+                <option value="3">2 adults + 1 child</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Optional House Additions -->
+          <fieldset class="border border-rail bg-sand/45 p-4">
+            <legend class="readout px-1 text-beacon">House Table & Sauna Preferences</legend>
+            <div class="mt-1 grid gap-2.5 text-sm">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="book-supper"
+                  name="Arrival_Supper"
+                  value="Yes — 19:30 three-course sitting ($68/guest)"
+                  class="mt-1 h-4 w-4 accent-beacon"
+                />
+                <span>
+                  <strong class="font-medium text-slate">Reserve arrival-night 19:30 supper table</strong>
+                  <span class="block text-xs text-pebble">$68 per guest · Three seasonal coastal courses</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="book-dog"
+                  name="Bringing_Dog"
+                  value="Yes — 1 quiet dog ($25 per stay)"
+                  class="mt-1 h-4 w-4 accent-beacon"
+                />
+                <span>
+                  <strong class="font-medium text-slate">Bringing one quiet dog ($25 stay fee)</strong>
+                  <span class="block text-xs text-pebble" data-dog-hint>
+                    Jetty Cabin & Garden Annex welcome one dog.
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field">
+              <label for="book-name" class="field-label">Full name</label>
+              <input
+                type="text"
+                id="book-name"
+                name="Guest_Name"
+                autocomplete="name"
+                required
+                placeholder="Clara Lindqvist"
+                data-error="err-name"
+                class="field-input"
+              />
+              <span id="err-name" class="field-error">Please enter your name.</span>
+            </div>
+
+            <div class="field">
+              <label for="book-email" class="field-label">Email address</label>
+              <input
+                type="email"
+                id="book-email"
+                name="Email"
+                autocomplete="email"
+                required
+                placeholder="clara@example.org"
+                data-error="err-email"
+                class="field-input"
+              />
+              <span id="err-email" class="field-error">Please enter a valid email address.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="book-notes" class="field-label">
+              Sauna slot preference (dawn / dusk), dietary notes or train arrival time
+            </label>
+            <textarea
+              id="book-notes"
+              name="Notes"
+              rows="3"
+              placeholder="Preferred 17:00 sauna firing; arriving on the 14:20 harbor train..."
+              class="field-input"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rail pt-4">
+            <p class="text-xs text-pebble">
+              Protected by our <a href="/refund/" class="text-link">{site.stay.freeCancelDays}-day cancellation & storm guarantee</a>.
+            </p>
+            <button type="submit" class="btn-beacon">
+              <span>Send direct reservation request</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <p
+            hidden
+            data-form-status
+            role="status"
+            class="border border-beacon/40 bg-sand p-3 text-xs font-medium text-slate"
+          ></p>
+        </form>
+
+        <!-- Live Direct Tariff & Portal Comparison Ledger -->
+        <aside class="paper-panel flex flex-col justify-between p-5 sm:p-6 xl:col-span-5" aria-label="Direct tariff summary">
+          <div>
+            <p class="readout text-beacon">Estimated Direct Folio</p>
+            <h3 class="serif-h3 mt-1.5 text-slate">Commission-free breakdown</h3>
+
+            <dl class="mt-5 grid gap-3 border-t border-rail pt-4 text-sm">
+              <div class="flex items-baseline justify-between gap-3">
+                <dt class="text-slate" data-sum-room>
+                  {defaultRoom.data.title} · {defaultNights} nights × {money(defaultNightly)}
+                </dt>
+                <dd class="mono-num font-medium text-slate" data-sum-room-price>
+                  {money(defaultDirect)}
+                </dd>
+              </div>
+
+              <div class="flex items-baseline justify-between gap-3" hidden data-sum-extras-row>
+                <dt class="text-pebble" data-sum-extras-label>Additions</dt>
+                <dd class="mono-num text-slate" data-sum-extras-price>$0</dd>
+              </div>
+
+              <div class="flex items-baseline justify-between gap-3 text-xs text-pebble">
+                <dt>Morning larder breakfast (daily)</dt>
+                <dd class="readout text-beacon">Included</dd>
+              </div>
+
+              <div class="flex items-baseline justify-between gap-3 text-xs text-pebble">
+                <dt>Private 60-min wood-fired jetty sauna</dt>
+                <dd class="readout text-beacon">Included</dd>
+              </div>
+
+              <div class="flex items-baseline justify-between gap-3 border-t border-rail-strong pt-3 text-base font-semibold text-slate">
+                <dt>Estimated direct total</dt>
+                <dd class="mono-num text-lg" data-sum-total>{money(defaultDirect)}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-5 border border-rail bg-chalk p-4 text-xs">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-pebble">Equivalent on third-party portals (+{site.stay.portalMarkupPct}%)</span>
+                <span class="mono-num text-pebble line-through" data-sum-portal>
+                  {money(portalTotal(defaultDirect))}
+                </span>
+              </div>
+              <p class="mt-1.5 font-medium text-beacon">
+                You save <span class="mono-num" data-sum-saved>{money(directSavings(defaultDirect))}</span> booking direct with {site.name}.
+              </p>
+            </div>
+
+            {
+              bookingUrl && (
+                <div class="mt-5 border-t border-rail pt-4">
+                  <p class="mb-2 text-xs text-pebble">Prefer instant card checkout via our booking engine?</p>
+                  <a
+                    href={bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-outline w-full !text-sm"
+                    data-external-checkout
+                  >
+                    <span>Instant booking checkout</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              )
+            }
+          </div>
+
+          <div class="mt-6 border-t border-rail pt-4 text-xs text-pebble">
+            <p class="font-medium text-slate">How direct confirmation works</p>
+            <p class="mt-1 leading-relaxed">
+              Our front desk verifies your room configuration (king or twin, dog porch, sauna hour) and replies
+              the same day with a secure deposit invoice for the first night.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </RailSection>
+
+    <!-- ── 02. GIFT VOUCHER REQUEST DESK ─────────────────────────────────── -->
+    <RailSection
+      id="voucher-desk"
+      eyebrow="02 · Gift Voucher Order Desk"
+      title="Send a numbered headland"
+      italic="gift folio."
+      note="Choose postal delivery on heavy letterpress cotton card (wax-corded sea-chalk envelope) or a printable digital PDF sent within 24 hours."
+      datum="Valid 24 Months · All 4 Seasons"
+    >
+      <form
+        class="chalk-panel grid gap-4 p-5 sm:p-6 max-w-3xl"
+        method={formAction ? 'POST' : undefined}
+        action={formAction}
+        data-mailto-fallback="Gift Voucher Order"
+        data-email={site.email}
+        data-site-name={site.name}
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="field">
+            <label for="voucher-id" class="field-label">Select gift voucher</label>
+            <select id="voucher-id" name="Voucher" class="field-input">
+              {
+                vouchers.map((v) => (
+                  <option value={v.id}>
+                    {v.data.code} · {v.data.title} ({money(v.data.amount)})
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="voucher-delivery" class="field-label">Delivery format</label>
+            <select id="voucher-delivery" name="Delivery" class="field-input">
+              <option value="Letterpress card by post (no extra charge)">Letterpress card by post (included)</option>
+              <option value="Printable PDF folio by email">Printable PDF folio by email</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="field">
+            <label for="voucher-recipient" class="field-label">Recipient name(s)</label>
+            <input
+              type="text"
+              id="voucher-recipient"
+              name="Recipient_Name"
+              required
+              placeholder="Henrik & Clara"
+              data-error="err-v-rec"
+              class="field-input"
+            />
+            <span id="err-v-rec" class="field-error">Please enter the recipient name.</span>
+          </div>
+
+          <div class="field">
+            <label for="voucher-buyer-email" class="field-label">Your email address</label>
+            <input
+              type="email"
+              id="voucher-buyer-email"
+              name="Sender_Email"
+              autocomplete="email"
+              required
+              placeholder="you@example.org"
+              data-error="err-v-email"
+              class="field-input"
+            />
+            <span id="err-v-email" class="field-error">Please enter a valid email address.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="voucher-message" class="field-label">
+            Handwritten card inscription & postal address (if posted)
+          </label>
+          <textarea
+            id="voucher-message"
+            name="Inscription_and_Address"
+            rows="3"
+            placeholder="For an autumn weekend by the sea..."
+            class="field-input"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rail pt-4">
+          <p class="mono-num text-sm font-semibold text-slate" data-voucher-amount>
+            {vouchers[0]?.data.code} · {money(vouchers[0]?.data.amount ?? 190)}
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            {
+              voucherPayload.some((v) => v.link) && (
+                <a
+                  href={voucherPayload.find((v) => v.link)?.link}
+                  hidden={!voucherPayload[0]?.link ? true : undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-outline !text-sm"
+                  data-voucher-pay-link
+                >
+                  <span>Pay online directly</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )
+            }
+            <button type="submit" class="btn-beacon">
+              <span>Request gift voucher folio</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <p
+          hidden
+          data-form-status
+          role="status"
+          class="border border-beacon/40 bg-sand p-3 text-xs font-medium text-slate"
+        ></p>
+      </form>
+    </RailSection>
+  </div>
+</Base>

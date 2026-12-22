@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tue-late-shift",
+    "day": "Tuesday",
+    "utcTime": "23:30 UTC",
+    "utcHour": 23,
+    "title": "Late Shift Mailbag & Bench Clinic",
+    "series": "late-shift",
+    "mode": "Club Feed",
+    "host": "Tomas Lindqvist & Maren Solis",
+    "summary": "Listener voicemails, room-acoustics troubleshooting, tape azimuth calibration notes and extended studio outtakes."
+  },
+  {
+    "id": "thu-live-booth",
+    "day": "Thursday",
+    "utcTime": "21:30 UTC",
+    "utcHour": 21,
+    "title": "Room 3B Warm-Up & Level Check",
+    "series": "main-desk",
+    "mode": "Live Stream",
+    "host": "Tomas Lindqvist",
+    "summary": "Thirty minutes of raw harbour hydrophone ambience and analog test tones while the master two-track warms to bias."
+  },
+  {
+    "id": "thu-premiere",
+    "day": "Thursday",
+    "utcTime": "22:00 UTC",
+    "utcHour": 22,
+    "title": "Main Desk Weekly Premiere",
+    "series": "main-desk",
+    "mode": "New Tape",
+    "host": "Maren Solis",
+    "summary": "Flagship weekly conversation published simultaneously to the open RSS feed, Nightband Club ad-free feed and web transcript archive."
+  },
+  {
+    "id": "fri-encore",
+    "day": "Friday",
+    "utcTime": "09:00 UTC",
+    "utcHour": 9,
+    "title": "Morning European & Asian Desk Replay",
+    "series": "main-desk",
+    "mode": "Encore",
+    "host": "Maren Solis",
+    "summary": "Scheduled stream rebroadcast of Thursday night's conversation timed for daytime studio benches across Europe and East Asia."
+  },
+  {
+    "id": "sun-field-tape",
+    "day": "Sunday",
+    "utcTime": "20:00 UTC",
+    "utcHour": 20,
+    "title": "Field Tape Location Dispatch",
+    "series": "field-tape",
+    "mode": "New Tape",
+    "host": "Nadia Okafor",
+    "summary": "Uncompressed location soundscapes and maker bench portraits recorded outside the studio without narration clutter."
+  }
+]

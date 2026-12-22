@@ -1,0 +1,238 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { sponsorSlotLink, linkAttrs } from '../lib/util';
+import { webPage, breadcrumbs, faqPage } from '../lib/schema';
+
+const rawFaq = await getCollection('faq');
+const faqs = rawFaq
+  .filter((f) => f.data.on.includes('sponsors'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((f) => f.data);
+
+// Illustrative studio reach figures for the demo template (documented in README 上线前必换)
+const metrics = [
+  { value: '28,400', label: '30-day downloads per episode', note: 'Measured via static server enclosure requests without tracking cookies' },
+  { value: '81%', label: 'Average episode completion', note: 'Long-form evening and workshop bench listening sessions' },
+  { value: '2 max', label: 'Sponsor credits per broadcast', note: 'Zero dynamic ad-network clutter or mid-sentence breaks' },
+  { value: 'Permanent', label: 'Baked-in & transcribed link', note: 'Remains in the public RSS archive and searchable web show notes' },
+];
+
+const slots = [
+  {
+    id: 'preroll',
+    code: 'SLOT A · 00:15',
+    title: 'Pre-Roll 30s Credit',
+    price: '$480 / episode',
+    summary: 'Crisp opening underwriting credit right before the cold open, introducing who makes the tool and one clear URL.',
+    deliverables: [
+      '25–30 second host-voiced studio credit at top of show',
+      'Permanent partner link at the top of episode show notes',
+      'Draft script shared 7 days ahead for factual sign-off',
+    ],
+  },
+  {
+    id: 'midroll',
+    code: 'SLOT B · CHAPTER BREAK',
+    title: 'Mid-Roll 60s Host Read',
+    price: '$860 / episode',
+    summary: 'Unhurried 60-second bench story read by Maren Solis at the natural midpoint chapter transition, tested firsthand in Room 3B.',
+    featured: true,
+    deliverables: [
+      '60–75 second personal host-read narrative at main chapter break',
+      'Highlighted Partner Pick card in sidebar & transcript page',
+      'Dedicated chapter pin note & custom vanity URL support',
+    ],
+  },
+  {
+    id: 'season',
+    code: 'SERIES UNDERWRITER · 4 EPISODES',
+    title: 'Season Partner Block',
+    price: '$2,950 / 4 episodes',
+    summary: 'Four consecutive Thursday broadcasts with category exclusivity and hands-on studio bench testing.',
+    deliverables: [
+      'Four 60-second Mid-Roll host reads across one full month',
+      '100% category exclusivity across audio and show notes',
+      'Post-run wrap memo with static landing-redirect counts',
+    ],
+  },
+];
+---
+
+<Base
+  title="Sponsor Prospectus"
+  description={`Underwrite an episode of ${site.name}. Host-read 30s Pre-Roll, 60s Mid-Roll and Season Partner packages for thoughtful tools, books and hardware.`}
+  schema={[
+    webPage('WebPage', 'Sponsors', '/sponsors/'),
+    faqPage(faqs),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Sponsors', href: '/sponsors/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Sponsors' }]}
+    eyebrow="UNDERWRITING & MEDIA KIT · SEASON 04"
+    title="Thoughtful host reads, zero ad-tech surveillance"
+    lead="Nightband reaches mastering engineers, software builders, acousticians, industrial designers and makers who value durable tools over loud hype."
+  >
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <a href="#slots" class="btn btn-coral text-sm">View slot formats &amp; rates</a>
+      <a href={`mailto:${site.emails.sponsors || site.email}`} class="btn btn-channel text-sm">
+        Email {site.emails.sponsors || site.email}
+      </a>
+    </div>
+  </PageHead>
+
+  <!-- Audience Reach & Listener Profile (Disclaimer-safe sample kit) -->
+  <section class="section-y border-b border-wire">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p class="readout text-coral">AUDIENCE TELEMETRY</p>
+          <h2 class="mt-2 text-display-m font-bold text-tape">How our audience listens</h2>
+        </div>
+        <p class="text-xs text-cue">
+          Rolling 90-day studio figures based on first-party RSS enclosure logs (illustrative season averages; actual episode reach varies by topic).
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          metrics.map((m) => (
+            <div class="channel-card p-5 sm:p-6">
+              <p class="font-display text-3xl font-bold text-tape">{m.value}</p>
+              <p class="mt-2 text-sm font-semibold text-coral">{m.label}</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-cue">{m.note}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Three Sponsor Slot Formats -->
+  <section id="slots" class="section-y border-b border-wire bg-deck/30 scroll-mt-20">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="readout text-coral">SPONSORSHIP FORMATS</p>
+        <h2 class="mt-2 text-display-m font-bold text-tape">Pick an underwriting slot</h2>
+        <p class="mt-3 text-sm leading-relaxed text-cue sm:text-base">
+          Reserve a single episode or underwrite a four-week run. Every booking includes script approval before tape lock.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {
+          slots.map((slot) => {
+            const href = sponsorSlotLink(slot.id);
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between rounded-2xl p-6 sm:p-8',
+                  slot.featured ? 'console-panel border-coral/70 ring-1 ring-coral/35' : 'channel-card',
+                ]}
+              >
+                <div>
+                  <p class="readout text-coral">{slot.code}</p>
+                  <h3 class="mt-2 text-2xl font-bold text-tape">{slot.title}</h3>
+                  <p class="timecode mt-3 text-lg font-semibold text-tape">{slot.price}</p>
+                  <p class="mt-3 text-sm leading-relaxed text-cue">{slot.summary}</p>
+
+                  <ul class="mt-6 space-y-2.5 border-t border-wire pt-5 text-sm text-tape">
+                    {slot.deliverables.map((d) => (
+                      <li class="flex items-start gap-2.5">
+                        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-coral" aria-hidden="true" />
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-8 pt-4">
+                  <a
+                    href={href}
+                    {...linkAttrs(href)}
+                    class:list={['btn w-full', slot.featured ? 'btn-coral' : 'btn-channel']}
+                  >
+                    Reserve {slot.title} →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Sample Host-Read Teleprompter Script -->
+  <section class="section-y border-b border-wire">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-5">
+        <p class="readout text-coral">STUDIO VOICE SPECIMEN</p>
+        <h2 class="mt-2 text-display-m font-bold text-tape">What a 60-second read sounds like</h2>
+        <p class="mt-3 text-sm leading-relaxed text-cue sm:text-base">
+          Listeners never skip our chapter breaks because sponsor credits sound like the rest of the broadcast: specific, honest about technical details and free of exclamation-point copywriting.
+        </p>
+      </div>
+
+      <div class="console-panel p-6 sm:p-8 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-wire pb-3">
+          <span class="readout flex items-center gap-2 text-coral">
+            <span class="led-cue" aria-hidden="true" />
+            MID-ROLL CUE SHEET · 00:58 EST. READ TIME
+          </span>
+          <span class="readout text-cue">VOICE: MAREN SOLIS</span>
+        </div>
+
+        <div class="mt-5 space-y-4 font-sans text-sm leading-relaxed text-tape sm:text-base">
+          <p class="readout text-xs text-cue">[24:12 · NATURAL CHAPTER TRANSITION — ROOM TONE UNDER]</p>
+          <p>
+            “Before we step back into Kieran’s cutting room, tonight’s broadcast is supported by{' '}
+            <strong class="text-coral-bright">Kestrel Optical Works</strong>. For the past six weeks Tomas has kept their articulated stereo inspection arm clamped to our quarter-inch tape bench here in Room 3B.”
+          </p>
+          <p>
+            “Instead of fighting a plastic gooseneck that droops every time you touch the focus ring, Kestrel machines counterweight brass joints that stay put within half a millimeter—and the warm 4000K ring lamp renders solder joints and head gaps without harsh glare.”
+          </p>
+          <p>
+            “See full optical drawings and take fifteen percent off your first bench build at{' '}
+            <code class="timecode rounded bg-booth px-1.5 py-0.5 text-xs text-coral border border-wire">
+              gear.example.org/nightband
+            </code>—linked as always in the show notes.”
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sponsor FAQ -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="readout text-coral">UNDERWRITING FAQ</p>
+        <h2 class="mt-2 text-display-s font-bold text-tape">Booking &amp; editorial standards</h2>
+        <p class="mt-3 text-sm text-cue">
+          Ready to check open Thursdays? Use our <a href="/contact/?topic=sponsor" class="link">sponsor desk form</a>.
+        </p>
+      </div>
+
+      <div class="space-y-3 lg:col-span-8">
+        {
+          faqs.map((item, idx) => (
+            <details class="channel-card group p-5" open={idx === 0}>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-tape [&::-webkit-details-marker]:hidden">
+                <span>{item.question}</span>
+                <span class="readout shrink-0 text-coral transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p class="mt-3 border-t border-wire pt-3 text-sm leading-relaxed text-cue">{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,461 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HeadlandPlan from '../components/HeadlandPlan.astro';
+import RoomPlan from '../components/RoomPlan.astro';
+import RailSection from '../components/RailSection.astro';
+import JournalIllustration from '../components/JournalIllustration.astro';
+import { site } from '../site.config';
+import { money, formatDate } from '../lib/format';
+import { lodgingSchema } from '../lib/schema';
+
+const rooms = (await getCollection('rooms')).sort((a, b) => a.data.order - b.data.order);
+const offers = (await getCollection('offers')).sort((a, b) => a.data.order - b.data.order);
+const journal = (await getCollection('journal', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const supper = (await getCollection('supper')).sort((a, b) => a.data.order - b.data.order);
+
+const roomById = new Map(rooms.map((r) => [r.id, r]));
+const guestNotes = rooms
+  .filter((r) => r.data.guestNote)
+  .map((r) => ({ roomTitle: r.data.title, roomSlug: r.id, ...r.data.guestNote! }));
+
+const minWinterRate = Math.min(...rooms.map((r) => r.data.rates.winter));
+---
+
+<Base
+  title={site.name}
+  description={site.description}
+  schema={[lodgingSchema()]}
+>
+  <!-- ── HERO + SIGNATURE FOUR-SEASON HEADLAND FLOORPLAN PICKER ─────────── -->
+  <section class="bg-chalk">
+    <div class="shell">
+      <div class="rail-grid">
+        <!-- Left 4-col architectural rail datum -->
+        <div class="rail-left flex flex-col justify-between !pb-4 lg:!pb-12">
+          <div>
+            <div class="rail-ring-anchor">
+              <span class="rail-ring" aria-hidden="true"></span>
+              <p class="readout text-beacon">Direct Coastal Stay Desk</p>
+            </div>
+
+            <dl class="mt-6 grid gap-3 border-t border-rail pt-5 text-xs">
+              <div class="flex items-baseline justify-between gap-2">
+                <dt class="readout text-pebble">Datum</dt>
+                <dd class="mono-num font-medium text-slate">{site.coordinates.display}</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <dt class="readout text-pebble">Capacity</dt>
+                <dd class="mono-num text-slate">{site.stay.totalKeys} rooms · 6 floorplans</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <dt class="readout text-pebble">Direct Tariff</dt>
+                <dd class="mono-num text-slate">From {money(minWinterRate)} / night</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <dt class="readout text-pebble">Portal Fee</dt>
+                <dd class="mono-num font-semibold text-beacon">0% (Save {site.stay.portalMarkupPct}%)</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mt-8 hidden border-t border-rail pt-5 lg:block">
+            <p class="readout text-pebble">Included on every direct booking</p>
+            <ul class="mt-2.5 grid gap-1.5 text-xs text-slate">
+              <li>· Private 60-minute wood-fired jetty sauna slot</li>
+              <li>· Morning larder breakfast (07:30 – 10:00)</li>
+              <li>· {site.stay.freeCancelDays}-day free cancellation & storm credit guarantee</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right 8-col poetic editorial statement -->
+        <div class="rail-right !pt-2 !pb-8 lg:!pb-12">
+          <p class="readout text-pebble">North Ness Headland · Skerry Sound</p>
+          <h1 class="serif-hero mt-3 text-slate">
+            Seven rooms on the headland, <em>open all four seasons.</em>
+          </h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-pebble sm:text-lg">
+            A restored 1894 stone watch house, larch jetty cabins, a cedar sauna above the tide line and a
+            sixteen-seat evening supper table. Turn the seasonal light dial below and select any room on the
+            headland plan to inspect its architectural drawing and commission-free direct tariff.
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="/book/" class="btn-beacon">
+              <span>Reserve direct</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/rooms/" class="btn-outline">
+              <span>Compare all 6 floorplans</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-width Interactive Four-Season Daylight Dial & Headland Floorplan Picker -->
+      <div class="pb-14 lg:pb-20">
+        <HeadlandPlan rooms={rooms} instanceId="home-hero" initialRoomSlug="jetty-cabin" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ── THE 6 ROOMS & CABINS ────────────────────────────────────────────── -->
+  <RailSection
+    id="rooms"
+    eyebrow="01 · Rooms & Cabins"
+    title="Six distinct spaces,"
+    italic="seven brass keys."
+    note="Every room is drawn to its coastal aspect—from the upper watch-house dormer looking down Skerry Sound to the larch cabin cantilevered twenty paces from the sauna pier."
+    datum={`${site.stay.checkIn} Check-in · Breakfast & Sauna Included`}
+  >
+    <div slot="rail" class="mt-6">
+      <a href="/rooms/" class="text-link text-sm">
+        <span>Full seasonal tariff table</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      {
+        rooms.map((room) => {
+          const low = Math.min(
+            room.data.rates.winter,
+            room.data.rates.spring,
+            room.data.rates.autumn,
+            room.data.rates.summer,
+          );
+          const high = Math.max(
+            room.data.rates.winter,
+            room.data.rates.spring,
+            room.data.rates.autumn,
+            room.data.rates.summer,
+          );
+          return (
+            <article class="chalk-panel flex flex-col justify-between p-4 sm:p-5">
+              <div>
+                <div class="mb-3 flex items-baseline justify-between gap-2">
+                  <span class="readout text-beacon">
+                    {room.data.roomNumber} · {room.data.wing}
+                  </span>
+                  <span class="readout text-pebble">{room.data.areaSqm} m²</span>
+                </div>
+
+                <a href={`/rooms/${room.id}/`} class="block group">
+                  <RoomPlan
+                    planId={room.data.planId}
+                    title={room.data.title}
+                    areaSqm={room.data.areaSqm}
+                    widthM={room.data.dimensions.widthM}
+                    depthM={room.data.dimensions.depthM}
+                    aspect={room.data.aspect}
+                    compact={true}
+                  />
+                  <h3 class="serif-h3 mt-4 text-slate group-hover:text-beacon transition-colors">
+                    {room.data.title}
+                  </h3>
+                </a>
+
+                <p class="mt-2 text-sm leading-relaxed text-pebble">{room.data.summary}</p>
+              </div>
+
+              <div class="mt-5 border-t border-rail pt-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-pebble">
+                  <span>{room.data.bed} · {room.data.occupancy}</span>
+                  {room.data.dogsWelcome && (
+                    <span class="readout rounded-[2px] bg-sand px-2 py-0.5 text-[0.65rem] text-slate">
+                      Dog welcome
+                    </span>
+                  )}
+                </div>
+
+                <div class="mt-3 flex items-center justify-between gap-3">
+                  <p class="mono-num text-sm font-semibold text-slate">
+                    {money(low)} – {money(high)}{' '}
+                    <span class="text-xs font-normal text-pebble">/ night direct</span>
+                  </p>
+                  <div class="flex items-center gap-3 text-xs">
+                    <a href={`/rooms/${room.id}/`} class="text-link">Plan</a>
+                    <a
+                      href={`/book/?room=${room.id}&season=${site.defaultSeason}&nights=${site.defaultNights}`}
+                      class="btn-beacon !min-h-[2.15rem] !px-3 !py-1 !text-xs"
+                    >
+                      Reserve
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </RailSection>
+
+  <!-- ── EVENING SUPPER TABLE & WOOD-FIRED JETTY SAUNA (DARK SLATE BAND) ── -->
+  <RailSection
+    id="supper-sauna"
+    dark={true}
+    eyebrow="02 · Supper & Jetty Sauna"
+    title="Cedar steam at dusk,"
+    italic="one oak table at 19:30."
+    note="Life at Tidehouse turns around two daily rituals: an unhurried plunge off the eastern pier before lantern-fall, and a single coastal supper cooked from day-boat creels and our walled herb beds."
+    datum="86 °C Birch Stove · 16 Supper Seats"
+  >
+    <div slot="rail" class="mt-6">
+      <a href="/dining/" class="btn-lantern !text-sm">
+        <span>Explore sample menu & sauna hours</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="grid gap-6">
+      <!-- Architectural Pier & Supper Elevation SVG -->
+      <div class="border border-chalk/15 bg-slate p-4 sm:p-6">
+        <svg
+          viewBox="0 0 680 186"
+          role="img"
+          aria-label="Architectural elevation showing the main stone supper room connected by flagstone path to the timber jetty sauna above Skerry Sound"
+          class="w-full h-auto"
+        >
+          <!-- Horizon & tide -->
+          <line x1="20" y1="138" x2="660" y2="138" stroke="#FAF9F5" stroke-opacity="0.28" stroke-width="1.2" />
+          <line x1="340" y1="154" x2="652" y2="154" stroke="#E09166" stroke-opacity="0.35" stroke-dasharray="6 5" />
+          <!-- Stone supper house gable (left) -->
+          <path d="M56 138 V74 L126 38 L196 74 V138" fill="none" stroke="#FAF9F5" stroke-width="1.7" />
+          <rect x="82" y="92" width="36" height="26" fill="#E09166" fill-opacity="0.18" stroke="#E09166" stroke-width="1.2" />
+          <rect x="134" y="92" width="36" height="26" fill="#E09166" fill-opacity="0.18" stroke="#E09166" stroke-width="1.2" />
+          <line x1="172" y1="58" x2="172" y2="34" stroke="#FAF9F5" stroke-width="1.5" />
+          <!-- Flagstone path & eastern timber jetty (right) -->
+          <line x1="196" y1="132" x2="574" y2="132" stroke="#FAF9F5" stroke-width="1.8" />
+          <line x1="364" y1="132" x2="364" y2="166" stroke="#FAF9F5" stroke-opacity="0.55" stroke-width="1.4" />
+          <line x1="444" y1="132" x2="444" y2="166" stroke="#FAF9F5" stroke-opacity="0.55" stroke-width="1.4" />
+          <line x1="528" y1="132" x2="528" y2="166" stroke="#FAF9F5" stroke-opacity="0.55" stroke-width="1.4" />
+          <!-- Cedar sauna cabin & sea ladder -->
+          <rect x="486" y="88" width="76" height="44" fill="#162026" stroke="#E09166" stroke-width="1.8" />
+          <rect x="524" y="98" width="28" height="20" fill="#E09166" fill-opacity="0.24" stroke="#E09166" stroke-width="1.2" />
+          <line x1="504" y1="88" x2="504" y2="66" stroke="#FAF9F5" stroke-width="1.4" />
+          <path d="M504 60 C512 50, 524 54, 534 42" fill="none" stroke="#E09166" stroke-dasharray="3 3" stroke-width="1.2" />
+          <line x1="584" y1="126" x2="584" y2="168" stroke="#E09166" stroke-width="1.5" />
+          <line x1="596" y1="126" x2="596" y2="168" stroke="#E09166" stroke-width="1.5" />
+          <line x1="584" y1="138" x2="596" y2="138" stroke="#E09166" />
+          <line x1="584" y1="150" x2="596" y2="150" stroke="#E09166" />
+          <!-- Architectural callout labels -->
+          <text x="56" y="26" fill="#C5CDD1" font-family="JetBrains Mono Variable, monospace" font-size="8.5" letter-spacing="1">
+            19:30 OAK SUPPER TABLE · 16 SEATS
+          </text>
+          <text x="454" y="26" fill="#E09166" font-family="JetBrains Mono Variable, monospace" font-size="8.5" letter-spacing="1">
+            CEDAR JETTY SAUNA · 20 PACES TO SEA
+          </text>
+        </svg>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        {
+          supper.map((sec) => (
+            <div class="border border-chalk/15 bg-chalk/[0.03] p-5">
+              <p class="readout text-lantern">{sec.data.hours}</p>
+              <h3 class="serif-h3 mt-1.5 text-chalk">{sec.data.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-mist">{sec.data.summary}</p>
+              <ul class="mt-4 grid gap-2 border-t border-chalk/12 pt-3 text-xs text-chalk/90">
+                {sec.data.items.slice(0, 2).map((item) => (
+                  <li class="flex items-start justify-between gap-2">
+                    <span class="font-medium">{item.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </RailSection>
+
+  <!-- ── SEASONAL MULTI-NIGHT OFFERS & GIFT VOUCHERS ─────────────────────── -->
+  <RailSection
+    id="offers"
+    eyebrow="03 · Seasonal Stays & Vouchers"
+    title="Stay three nights or longer,"
+    italic="settled into the tide."
+    note="Multi-night seasonal packages pair room tariffs with arrival-night suppers, packed cliff-walk lunches and extended sauna firings—booked commission-free with our house desk."
+    datum="4 Seasonal Packages · 24-Month Gift Vouchers"
+  >
+    <div slot="rail" class="mt-6 flex flex-col gap-2">
+      <a href="/offers/" class="text-link text-sm">
+        <span>All packages & gift vouchers</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      {
+        offers.map((offer) => {
+          const room = roomById.get(offer.data.room.id);
+          const saved = offer.data.regularPrice - offer.data.packagePrice;
+          return (
+            <article class="paper-panel flex flex-col justify-between p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="readout text-beacon">{offer.data.validWindow}</span>
+                  <span class="readout rounded-[2px] bg-chalk px-2 py-0.5 text-[0.65rem] text-slate">
+                    {offer.data.nights} nights
+                  </span>
+                </div>
+                <h3 class="serif-h3 mt-2.5 text-slate">{offer.data.title}</h3>
+                {room && (
+                  <p class="readout mt-1 text-[0.68rem] text-pebble">
+                    {room.data.title} ({room.data.areaSqm} m²)
+                  </p>
+                )}
+                <p class="mt-2.5 text-sm leading-relaxed text-pebble">{offer.data.summary}</p>
+                <ul class="mt-4 grid gap-1.5 border-t border-rail pt-3 text-xs text-slate">
+                  {offer.data.includes.map((inc) => (
+                    <li>· {inc}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-5 flex items-center justify-between gap-3 border-t border-rail pt-4">
+                <div>
+                  <p class="mono-num text-base font-semibold text-slate">
+                    {money(offer.data.packagePrice)}{' '}
+                    <span class="text-xs font-normal text-pebble line-through">
+                      {money(offer.data.regularPrice)}
+                    </span>
+                  </p>
+                  <p class="readout text-[0.65rem] text-beacon">Save {money(saved)} direct package</p>
+                </div>
+                <a href={`/book/?offer=${offer.id}`} class="btn-beacon !min-h-[2.35rem] !px-3.5 !text-xs">
+                  Request dates →
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <div class="mt-6 chalk-panel flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+      <div>
+        <p class="readout text-beacon">Numbered Letterpress & Digital Folios</p>
+        <h3 class="serif-h3 mt-1 text-slate">Give a night on the headland or supper & sauna for two</h3>
+        <p class="mt-1 text-sm text-pebble">
+          Gift vouchers remain valid across all four seasons for 24 months and ship in a sea-chalk cotton envelope.
+        </p>
+      </div>
+      <a href="/offers/#vouchers" class="btn-outline shrink-0 !text-sm">
+        <span>Gift vouchers</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </RailSection>
+
+  <!-- ── SURROUNDINGS & TIDE JOURNAL ─────────────────────────────────────── -->
+  <RailSection
+    id="journal"
+    eyebrow="04 · Tide & Field Journal"
+    title="Notes from the pier,"
+    italic="footpath and kitchen."
+    note="Tide tables for cold-water swimmers, mileposts along the seven-mile North Ness cliff loop, autumn kelp gathering and seasonal mail-boat crossings to Outer Skerry."
+    datum="RSS Available · Updated Each Season"
+  >
+    <div slot="rail" class="mt-6">
+      <a href="/journal/" class="text-link text-sm">
+        <span>Read all field notes</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      {
+        journal.map((post) => (
+          <article class="chalk-panel flex flex-col justify-between p-4 sm:p-5">
+            <div>
+              <JournalIllustration motif={post.data.motif} title={post.data.title} />
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <span class="readout text-beacon">{post.data.fieldDatum}</span>
+                <time datetime={post.data.date.toISOString()} class="readout text-[0.68rem] text-pebble">
+                  {formatDate(post.data.date)}
+                </time>
+              </div>
+              <h3 class="serif-h3 mt-2 text-slate">
+                <a href={`/journal/${post.id}/`} class="hover:text-beacon transition-colors">
+                  {post.data.title}
+                </a>
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-pebble">{post.data.description}</p>
+            </div>
+            <div class="mt-4 border-t border-rail pt-3">
+              <a href={`/journal/${post.id}/`} class="text-link text-xs">
+                <span>Read note ({post.data.readingMinutes} min)</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </RailSection>
+
+  <!-- ── GUEST LOGBOOK NOTES (auto-hidden when guestNote removed) ─────────── -->
+  {
+    guestNotes.length > 0 && (
+      <RailSection
+        id="logbook"
+        eyebrow="05 · House Logbook"
+        title="Entries left on the"
+        italic="hallway slate."
+        note="Lines written in the linen guest ledger beside the barometer before catching the morning coastal train."
+      >
+        <div class="grid gap-5 sm:grid-cols-2">
+          {guestNotes.slice(0, 4).map((n) => (
+            <blockquote class="paper-panel flex flex-col justify-between p-5">
+              <p class="font-serif text-xl italic leading-snug text-slate">“{n.quote}”</p>
+              <footer class="mt-4 flex flex-wrap items-baseline justify-between gap-2 border-t border-rail pt-3 text-xs">
+                <span class="font-semibold text-slate">
+                  {n.guest} <span class="font-normal text-pebble">· {n.origin}</span>
+                </span>
+                <a href={`/rooms/${n.roomSlug}/`} class="readout text-[0.68rem] text-beacon hover:underline">
+                  {n.roomTitle} · {n.season}
+                </a>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </RailSection>
+    )
+  }
+
+  <!-- ── DIRECT BOOKING CLOSING BAND ─────────────────────────────────────── -->
+  <RailSection
+    id="direct-promise"
+    eyebrow="06 · Reserve Direct"
+    title="Zero portal commission,"
+    italic="every season of the year."
+    note="Booking directly with our house desk saves the 18% fee charged by third-party booking portals, guarantees our fourteen-day weather and cancellation policy, and reserves your private hour in the wood-fired jetty sauna."
+    datum={`${site.email} · ${site.phone}`}
+  >
+    <div class="paper-panel flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+      <div class="max-w-xl">
+        <p class="readout text-beacon">Commission-Free Front Desk</p>
+        <p class="serif-h3 mt-2 text-slate">
+          Tell us your preferred room, season and arrival week—or send a numbered headland gift voucher.
+        </p>
+        <p class="mt-2 text-sm text-pebble">
+          Arriving by rail? Note your train time on the reservation desk and we will arrange harbor luggage collection.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2.5 shrink-0 sm:items-end">
+        <a href="/book/" class="btn-beacon">
+          <span>Open reservation desk</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/contact/" class="text-link text-xs">
+          <span>Ferry, train & walking directions →</span>
+        </a>
+      </div>
+    </div>
+  </RailSection>
+</Base>

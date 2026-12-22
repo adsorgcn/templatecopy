@@ -1,0 +1,51 @@
+---
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  kicker?: string;
+  title: string;
+  lead?: string;
+  crumbs?: Crumb[];
+}
+
+const { kicker, title, lead, crumbs = [] } = Astro.props;
+---
+
+<section class="border-b border-line py-12 lg:py-16">
+  <div class="shell">
+    {
+      crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" class="mb-5">
+          <ol class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate" role="list">
+            {crumbs.map((c, idx) => (
+              <li class="flex items-center gap-2">
+                {idx > 0 && <span aria-hidden="true">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="text-mist hover:text-amber">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="text-chalk">{c.label}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        {kicker && <p class="telemetry mb-3 text-amber">{kicker}</p>}
+        <h1 class="text-display-m text-chalk">{title}</h1>
+        {lead && <p class="mt-4 max-w-2xl text-base text-mist sm:text-lg">{lead}</p>}
+      </div>
+      <div class="lg:col-span-4 lg:flex lg:justify-end">
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>

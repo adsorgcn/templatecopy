@@ -1,0 +1,64 @@
+---
+import { site } from '../site.config';
+import { bookingHref, linkAttrs } from '../lib/util';
+
+interface Props {
+  eyebrow?: string;
+  heading?: string;
+  body?: string;
+  treatmentSlug?: string;
+}
+
+const {
+  eyebrow = 'Calm One-on-One Appointments',
+  heading = 'Ready for an unhurried hour in daylight?',
+  body = 'No double-booked rooms, no surprise add-on fees, and an itemized receipt emailed immediately after every session.',
+  treatmentSlug,
+} = Astro.props;
+
+const primaryHref = bookingHref(treatmentSlug);
+---
+
+<section class="shell pt-8 sm:pt-12">
+  <div class="grid gap-2 lg:grid-cols-12">
+    <div class="rounded-xl bg-plum p-7 text-linen surface-plum sm:p-10 lg:col-span-8 flex flex-col justify-between gap-6">
+      <div>
+        <p class="eyebrow text-blush">{eyebrow}</p>
+        <h2 class="mt-3 font-display text-2xl sm:text-4xl font-medium text-linen max-w-2xl">
+          {heading}
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-flax max-w-xl leading-relaxed">
+          {body}
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href={primaryHref} {...linkAttrs(primaryHref)} class="btn btn-rose">
+          <span>Book your session</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/book/" class="btn btn-linen">
+          Compare fees &amp; packages
+        </a>
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-birch p-7 sm:p-9 lg:col-span-4 flex flex-col justify-between gap-5">
+      <div>
+        <p class="eyebrow text-mulberry">Before You Commit</p>
+        <h3 class="mt-2 font-display text-xl font-medium text-plum">
+          Unsure which 60-minute visit fits?
+        </h3>
+        <p class="mt-2.5 text-sm text-mulberry leading-relaxed">
+          Write a two-sentence note describing what hurts or what goal you are training toward. A practitioner replies within one business day.
+        </p>
+      </div>
+      <div class="rounded-lg bg-linen p-4 text-sm">
+        <p class="font-semibold text-plum">{site.company.neighbourhood}</p>
+        <p class="mt-1 text-mulberry">{site.hours[0]?.days}: {site.hours[0]?.time}</p>
+        <a href="/contact/" class="mt-2 inline-block font-semibold link-inline">
+          Ask reception a question →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
