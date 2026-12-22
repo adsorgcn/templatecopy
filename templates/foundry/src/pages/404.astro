@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+---
+
+<Base
+  title="404 — Glyph Not Found (.notdef)"
+  description={`The requested page or specimen route does not exist in the ${site.name} catalog.`}
+  noindex={true}
+>
+  <section class="py-16 sm:py-24">
+    <div class="shell">
+      <div class="mx-auto max-w-2xl specimen-sheet crop-corners p-6 text-center sm:p-10">
+        <!-- Typographic .notdef missing-glyph box -->
+        <div class="mx-auto mb-5 flex h-24 w-20 items-center justify-center rounded-xs border-2 border-ink bg-card">
+          <svg width="44" height="58" viewBox="0 0 44 58" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="38" height="52" stroke="#141413" stroke-width="2" />
+            <line x1="3" y1="3" x2="41" y2="55" stroke="#B82E18" stroke-width="1.8" />
+            <line x1="41" y1="3" x2="3" y2="55" stroke="#B82E18" stroke-width="1.8" />
+          </svg>
+        </div>
+
+        <span class="code-chip code-chip-punch">HTTP 404 · GLYPH .NOTDEF (U+FFFD)</span>
+        <h1 class="serif-display mt-3 text-broadsheet-m font-bold text-ink">
+          This specimen sheet is missing from the drawer.
+        </h1>
+        <p class="mx-auto mt-3 max-w-lg text-base leading-relaxed text-proof">
+          The URL may have moved to a new major release or contained a mistyped slug. Return to the main broadsheet or inspect the full foundry catalog.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <a href="/" class="btn btn-punch text-sm">
+            Back to Specimen Broadsheet
+          </a>
+          <a href="/catalog/" class="btn btn-outline text-sm">
+            Browse All Assets
+          </a>
+          <a href="/pass/" class="btn btn-outline text-sm">
+            All-Access Vault Pass
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

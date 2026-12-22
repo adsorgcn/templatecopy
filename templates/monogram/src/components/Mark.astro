@@ -1,0 +1,35 @@
+---
+/** @block monogram/brand/Mark */
+interface Props {
+  size?: number;
+}
+
+const { size = 28 } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  fill="none"
+  aria-hidden="true"
+  class="shrink-0"
+>
+  <rect
+    x="0.75"
+    y="0.75"
+    width="30.5"
+    height="30.5"
+    fill="var(--paper-card)"
+    stroke="var(--paper-ink)"
+    stroke-width="1.5"
+  />
+  <line x1="1" y1="8.5" x2="31" y2="8.5" stroke="var(--paper-rule)" stroke-width="1" />
+  <circle cx="25.5" cy="4.75" r="2" fill="var(--paper-accent)" />
+  <path
+    d="M7.5 13V25M14 13V25M7.5 18.8H14M18.5 13V25H24.8"
+    stroke="var(--paper-ink)"
+    stroke-width="1.8"
+    stroke-linecap="square"
+  />
+</svg>

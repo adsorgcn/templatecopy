@@ -1,0 +1,13 @@
+{
+  "code": "APP-01",
+  "sector": "Subsea Acoustic Telemetry",
+  "clientAlias": "Northwind Oceanics (Bergen)",
+  "partRef": "kw-204-bulkhead-gland",
+  "alloyUsed": "316L Marine Stainless · Passivated",
+  "annualVolume": "4,200 pcs / yr",
+  "challenge": "Slow capillary seawater ingress past helical lathe tool marks on 250 m seabed sensor nodes during 18-month deployments.",
+  "outcome": "Switched radial and face O-ring grooves to zero-spiral plunge burnishing (Ra 0.3 um) with 100% 30-bar hydrostatic lot logging.",
+  "metricLabel": "Field Seal Survival",
+  "metricValue": "100% @ 30 bar",
+  "order": 1
+}

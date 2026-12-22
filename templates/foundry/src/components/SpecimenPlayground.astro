@@ -1,0 +1,825 @@
+---
+/** @block foundry/interactive/SpecimenPlayground */
+import { site } from '../site.config';
+import { money } from '../lib/format';
+
+interface Props {
+  uid?: string;
+  assetTitle?: string;
+  assetSlug?: string;
+  paymentKey?: string;
+  basePrice?: number;
+  catalogSoloTotal?: number;
+  defaultMode?: 'serif' | 'grotesk' | 'mono' | 'icons';
+  initialText?: string;
+  formats?: string[];
+  freeTrial?: boolean;
+}
+
+const {
+  uid = 'hero',
+  assetTitle = 'Broadsheet Variable Serif',
+  assetSlug = 'broadsheet-serif',
+  paymentKey = 'broadsheet-serif',
+  basePrice = 85,
+  catalogSoloTotal = 490,
+  defaultMode = 'serif',
+  initialText = 'Broadsheet Architecture & Perpetual Type Rights',
+  formats = ['.woff2', '.otf', '.ttf'],
+  freeTrial = true,
+} = Astro.props;
+
+// 16 crafted 24x24px keyline vector icons for the live Icon Grid specimen mode
+const stageIcons = [
+  { id: 'bezier', code: 'U+E001', name: 'Bezier Node', box: '18×18 sq', d: 'M4 18C4 10 10 6 20 6M7 6h6M4 15v6M17 3h6v6h-6z' },
+  { id: 'serif', code: 'U+E002', name: 'Type Glyph', box: '18×18 sq', d: 'M5 19L12 5l7 14M7.5 14h9M4 19h4M16 19h4' },
+  { id: 'grid', code: 'U+E003', name: 'Keyline Grid', box: '18×18 sq', d: 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18' },
+  { id: 'compass', code: 'U+E004', name: 'Optical Loupe', box: 'Ø20 circ', d: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM16.2 7.8l-2.4 6-6 2.4 2.4-6z' },
+  { id: 'nib', code: 'U+E005', name: 'Contour Nib', box: '16×20 port', d: 'M12 3l6 10-3.5 8h-5L6 13zM12 3v9M12 14a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z' },
+  { id: 'kerning', code: 'U+E006', name: 'Kern Pair', box: '20×16 land', d: 'M3 17l3.5-10L10 17M4.2 14h4.6M14 5l-3 14M15 7l3.5 10L22 7' },
+  { id: 'archive', code: 'U+E007', name: 'Source ZIP', box: '18×18 sq', d: 'M3 5h18v4H3zM5 9v10h14V9M10 13h4' },
+  { id: 'terminal', code: 'U+E008', name: 'WOFF2 CLI', box: '20×16 land', d: 'M3 4h18v16H3zM7 9l3.5 3L7 15M13 15h4' },
+  { id: 'license', code: 'U+E009', name: 'Perpetual Seal', box: 'Ø20 circ', d: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8.5 12.5l2.5 2.5 5-5.5' },
+  { id: 'baseline', code: 'U+E00A', name: 'Metric Rule', box: '20×16 land', d: 'M2 18h20M2 6h20M6 6v12M18 6v12M10 10h4' },
+  { id: 'layers', code: 'U+E00B', name: 'Master Stack', box: '20×16 land', d: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5' },
+  { id: 'sliders', code: 'U+E00C', name: 'Variable Axis', box: '18×18 sq', d: 'M4 7h16M4 12h16M4 17h16M9 5v4M15 10v4M11 15v4' },
+  { id: 'download', code: 'U+E00D', name: 'Direct Fetch', box: '18×18 sq', d: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19h16' },
+  { id: 'book', code: 'U+E00E', name: 'Broadsheet', box: '20×16 land', d: 'M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14' },
+  { id: 'lock', code: 'U+E00F', name: 'Zero Telemetry', box: '16×20 port', d: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2' },
+  { id: 'spark', code: 'U+E010', name: 'Registration', box: 'Ø20 circ', d: 'M12 2v20M2 12h20M6 6l12 12M18 6L6 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
+];
+
+const initialTier = site.seatTiers[0];
+const initialVaultPrice = initialTier.vaultPrice;
+const initialThreeCost = basePrice * 3;
+const initialSavingsVsThree = Math.max(0, initialThreeCost - initialVaultPrice);
+const initialAssetLink = (site.payments.links[paymentKey] ?? '').trim();
+const trialPackLink = (site.payments.links['trial-pack'] ?? '').trim();
+
+const deskConfig = {
+  basePrice,
+  catalogSoloTotal,
+  paymentKey,
+  assetSlug,
+  symbol: site.payments.symbol,
+  currency: site.payments.currency,
+  locale: site.locale,
+  seatTiers: site.seatTiers,
+  licenseScopes: site.licenseScopes,
+  paymentLinks: site.payments.links,
+};
+---
+
+<div
+  data-specimen-desk
+  data-config={JSON.stringify(deskConfig)}
+  class="grid gap-5 lg:grid-cols-12 lg:items-start"
+>
+  <!-- LEFT 7 COLS: LIVE INTERACTIVE SPECIMEN STAGE -->
+  <div class="specimen-sheet crop-corners p-4 sm:p-6 lg:col-span-7">
+    <!-- Top toolbar: Mode tabs + Metric & Surface toggles -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-metric pb-3.5">
+      <div class="mode-bar" role="group" aria-label="Specimen preview mode">
+        <button
+          type="button"
+          class="mode-tab"
+          data-mode-btn="serif"
+          aria-pressed={defaultMode === 'serif' ? 'true' : 'false'}
+        >
+          Variable Serif
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          data-mode-btn="grotesk"
+          aria-pressed={defaultMode === 'grotesk' ? 'true' : 'false'}
+        >
+          Geometric Sans
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          data-mode-btn="mono"
+          aria-pressed={defaultMode === 'mono' ? 'true' : 'false'}
+        >
+          Monospace
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          data-mode-btn="icons"
+          aria-pressed={defaultMode === 'icons' ? 'true' : 'false'}
+        >
+          24px Icon Grid
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          data-toggle-metrics
+          aria-pressed="true"
+          class="code-chip cursor-pointer py-1.5 transition-colors aria-pressed:border-bezier aria-pressed:bg-bezier-wash aria-pressed:text-bezier"
+        >
+          <span aria-hidden="true">⊞</span> Guidelines
+        </button>
+        <button
+          type="button"
+          data-toggle-surface
+          aria-pressed="false"
+          class="code-chip cursor-pointer py-1.5 transition-colors aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream"
+        >
+          <span aria-hidden="true">◐</span> Night Ink
+        </button>
+      </div>
+    </div>
+
+    <!-- Preset bar & live axis readout -->
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sample text presets">
+        <span class="spec-mono mr-1 text-proof">Presets:</span>
+        <button
+          type="button"
+          data-preset-text={initialText}
+          class="code-chip cursor-pointer hover:border-ink"
+        >
+          Editorial
+        </button>
+        <button
+          type="button"
+          data-preset-text="Sphinx of black quartz, judge my vow — 1984"
+          class="code-chip cursor-pointer hover:border-ink"
+        >
+          Pangram
+        </button>
+        <button
+          type="button"
+          data-preset-text="№ 0123456789 · $4,280.50 · +18.4% · U+0041"
+          class="code-chip cursor-pointer hover:border-ink"
+        >
+          Numerals
+        </button>
+      </div>
+
+      <p data-axis-telemetry class="spec-mono text-[0.68rem] text-proof">
+        OPSZ 52 · WGHT 560 · TRACK -0.020EM
+      </p>
+    </div>
+
+    <!-- THE LIVE SPECIMEN CANVAS -->
+    <div
+      data-stage
+      data-metrics="on"
+      data-surface="paper"
+      class="specimen-stage mt-3 min-h-56 overflow-hidden p-4 sm:min-h-64 sm:p-6"
+    >
+      <!-- Metric X-Height / Cap-Height / Baseline / Descender Guidelines -->
+      <div class="metric-overlay" aria-hidden="true" data-text-metrics hidden={defaultMode === 'icons'}>
+        <div class="metric-line" style="top: 22%">
+          <span class="metric-tag">CAP 740</span>
+        </div>
+        <div class="metric-line" style="top: 41%">
+          <span class="metric-tag">X-HT 520</span>
+        </div>
+        <div class="metric-line metric-line-base" style="top: 72%">
+          <span class="metric-tag metric-tag-base">BASE 0</span>
+        </div>
+        <div class="metric-line" style="top: 86%">
+          <span class="metric-tag">DESC -220</span>
+        </div>
+      </div>
+
+      <!-- Editable Type Specimen Stage -->
+      <div
+        data-editable-text
+        role="textbox"
+        aria-multiline="true"
+        aria-label={`Editable live type specimen for ${assetTitle} — click to type custom text`}
+        contenteditable="true"
+        spellcheck="false"
+        hidden={defaultMode === 'icons'}
+        style={`font-size: 52px; font-weight: 560; letter-spacing: -0.02em; line-height: 1.14; font-family: ${
+          defaultMode === 'grotesk'
+            ? 'var(--font-sans)'
+            : defaultMode === 'mono'
+              ? 'var(--font-mono)'
+              : 'var(--font-serif)'
+        }; font-variation-settings: ${
+          defaultMode === 'serif' ? "'opsz' 52, 'wght' 560, 'SOFT' 35" : "'wght' 560"
+        };`}
+        class="relative z-10 max-w-full wrap-anywhere outline-none focus-visible:ring-2 focus-visible:ring-punch/50"
+      >
+        {initialText}
+      </div>
+
+      <!-- 24px Vector Icon Grid Stage (shown when mode === 'icons') -->
+      <div data-icon-grid-wrap hidden={defaultMode !== 'icons'} class="relative z-10">
+        <div
+          data-icon-grid
+          style="--icon-px: 38px; --icon-sw: 1.75; --icon-gap: 0.65rem;"
+          class="grid grid-cols-4 gap-2.5 sm:grid-cols-8"
+        >
+          {
+            stageIcons.map((ic, idx) => (
+              <button
+                type="button"
+                data-stage-icon
+                data-icon-code={ic.code}
+                data-icon-name={ic.name}
+                data-icon-box={ic.box}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                aria-label={`${ic.name} (${ic.code}, ${ic.box})`}
+                class="group/ic relative flex aspect-square items-center justify-center rounded-xs border border-metric/70 p-1.5 transition-colors hover:border-bezier aria-pressed:border-punch aria-pressed:bg-punch/10"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  style="width: var(--icon-px); height: var(--icon-px);"
+                  class="max-h-full max-w-full transition-all"
+                >
+                  <g data-icon-keyline class="opacity-70">
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="#1D4ED8"
+                      stroke-width="0.45"
+                      stroke-dasharray="1.5 1.5"
+                    />
+                    <rect
+                      x="3"
+                      y="3"
+                      width="18"
+                      height="18"
+                      rx="1.5"
+                      stroke="#B82E18"
+                      stroke-width="0.45"
+                      stroke-dasharray="1.5 1.5"
+                    />
+                  </g>
+                  <path
+                    d={ic.d}
+                    stroke="currentColor"
+                    style="stroke-width: var(--icon-sw);"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            ))
+          }
+        </div>
+        <p data-icon-caption class="spec-mono mt-3 text-[0.7rem] opacity-80">
+          SELECTED: U+E001 · BEZIER NODE · KEYLINE 18×18 SQ · LIVE STROKE 1.75PX
+        </p>
+      </div>
+    </div>
+
+    <p class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-proof">
+      <span>Click directly inside the specimen sheet above to type your own headline or numbers.</span>
+      <span class="spec-mono text-[0.68rem]">100% LOCAL SELF-HOSTED WOFF2 &amp; SVG</span>
+    </p>
+
+    <!-- 3 Real-Time Native Sliders: Size, Weight, Tracking -->
+    <div class="mt-4 grid gap-3 border-t border-metric pt-4 sm:grid-cols-3 sm:gap-4">
+      <div>
+        <div class="flex items-center justify-between text-xs">
+          <label for={`${uid}-size`} class="spec-mono text-ink">Size</label>
+          <output id={`${uid}-size-out`} for={`${uid}-size`} class="spec-mono text-punch">
+            52px
+          </output>
+        </div>
+        <input
+          type="range"
+          id={`${uid}-size`}
+          data-slider="size"
+          class="foundry-slider"
+          min="28"
+          max="104"
+          step="1"
+          value="52"
+          aria-valuetext="52 pixels"
+        />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-xs">
+          <label for={`${uid}-weight`} class="spec-mono text-ink">Weight</label>
+          <output id={`${uid}-weight-out`} for={`${uid}-weight`} class="spec-mono text-punch">
+            560
+          </output>
+        </div>
+        <input
+          type="range"
+          id={`${uid}-weight`}
+          data-slider="weight"
+          class="foundry-slider"
+          min="300"
+          max="800"
+          step="10"
+          value="560"
+          aria-valuetext="Weight 560"
+        />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-xs">
+          <label for={`${uid}-tracking`} class="spec-mono text-ink">Tracking</label>
+          <output id={`${uid}-tracking-out`} for={`${uid}-tracking`} class="spec-mono text-punch">
+            -0.020em
+          </output>
+        </div>
+        <input
+          type="range"
+          id={`${uid}-tracking`}
+          data-slider="tracking"
+          class="foundry-slider"
+          min="-0.05"
+          max="0.12"
+          step="0.005"
+          value="-0.02"
+          aria-valuetext="-0.020 em"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT 5 COLS: SEAT-MULTIPLIER LICENSE DESK -->
+  <aside
+    id={uid === 'hero' ? 'license-desk' : `${uid}-license-desk`}
+    aria-label="Perpetual seat-license calculator"
+    class="specimen-card p-4 sm:p-6 lg:col-span-5"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-metric pb-3">
+      <div>
+        <span class="spec-mono text-punch">Seat-License Desk</span>
+        <h2 class="serif-display text-lg font-bold text-ink" data-desk-asset-title>
+          {assetTitle}
+        </h2>
+      </div>
+      <span class="code-chip">Perpetual · $0/yr</span>
+    </div>
+
+    <!-- Step 1: Team Size Slider + Quick Tier Pills -->
+    <div class="mt-4">
+      <div class="flex items-center justify-between text-xs">
+        <label for={`${uid}-seats`} class="spec-mono text-ink">1. Team Size (Workstations)</label>
+        <output id={`${uid}-seats-out`} for={`${uid}-seats`} data-seat-badge class="spec-mono text-punch">
+          {initialTier.label} · {initialTier.seats}
+        </output>
+      </div>
+      <input
+        type="range"
+        id={`${uid}-seats`}
+        data-seat-slider
+        class="foundry-slider mt-1"
+        min="0"
+        max={String(site.seatTiers.length - 1)}
+        step="1"
+        value="0"
+        aria-valuetext={`${initialTier.label} (${initialTier.seats})`}
+      />
+      <div class="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4" role="group" aria-label="Team size presets">
+        {
+          site.seatTiers.map((tier, idx) => (
+            <button
+              type="button"
+              data-seat-btn={String(idx)}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class="rounded-xs border border-metric bg-cream px-2 py-1.5 text-center font-mono text-[0.7rem] font-medium text-proof transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream"
+            >
+              {tier.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Step 2: License Scope -->
+    <div class="mt-4">
+      <span class="spec-mono block text-ink">2. License Scope</span>
+      <div class="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3" role="group" aria-label="License scope">
+        {
+          site.licenseScopes.map((sc, idx) => (
+            <button
+              type="button"
+              data-scope-btn={sc.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class="rounded-xs border border-metric bg-cream px-2.5 py-2 text-left transition-colors hover:border-ink aria-pressed:border-punch aria-pressed:bg-punch-wash/70"
+            >
+              <span class="block font-mono text-xs font-semibold text-ink">{sc.label}</span>
+              <span class="block font-mono text-[0.65rem] text-proof">{sc.badge}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p data-scope-summary class="mt-2 text-xs leading-relaxed text-proof">
+        {site.licenseScopes[0].summary}
+      </p>
+    </div>
+
+    <!-- Live Perpetual Fee Readout -->
+    <div class="mt-4 rounded-xs border border-metric bg-cream p-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <span data-price-eyebrow class="spec-mono block text-[0.68rem] text-proof">
+            ONE-TIME PERPETUAL FEE · {initialTier.seats.toUpperCase()}
+          </span>
+          <div class="mt-0.5 flex items-baseline gap-2">
+            <span data-live-price class="serif-display text-3xl font-bold text-ink tabular-nums sm:text-4xl">
+              {money(basePrice)}
+            </span>
+            <span class="font-mono text-xs text-proof">USD once, forever</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1" data-format-badges>
+          {formats.map((f) => <span class="code-chip">{f}</span>)}
+        </div>
+      </div>
+
+      <!-- Dynamic Single vs All-Access Vault Pass Comparison Callout -->
+      <div
+        data-vault-callout
+        class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xs border border-bezier/30 bg-bezier-wash/70 px-3 py-2 text-xs text-ink"
+      >
+        <span data-vault-compare-text>
+          Buying 2+ items? <strong>Vault Pass ({money(initialVaultPrice)})</strong> saves{' '}
+          <strong>{money(initialSavingsVsThree)}</strong> vs 3 assets &amp; unlocks all 8 releases.
+        </span>
+        <button
+          type="button"
+          data-select-vault
+          class="spec-mono shrink-0 text-bezier underline underline-offset-2 hover:text-ink"
+        >
+          Apply Vault &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- Direct Checkout CTA reading site.payments.links (hidden automatically if link is empty) -->
+    <div class="mt-4 grid gap-2">
+      <a
+        data-checkout-link
+        href={initialAssetLink ? `${initialAssetLink}?seats=solo&scope=web-print` : '#'}
+        target="_blank"
+        rel="noopener"
+        hidden={!initialAssetLink}
+        class="btn btn-punch w-full justify-between"
+      >
+        <span data-checkout-label>License {assetTitle} ({initialTier.label})</span>
+        <span class="font-mono text-xs" aria-hidden="true">&#8599;</span>
+      </a>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+        {
+          freeTrial && trialPackLink ? (
+            <a
+              href={trialPackLink}
+              target="_blank"
+              rel="noopener"
+              class="spec-mono text-ink underline decoration-rule-strong underline-offset-4 hover:text-punch"
+            >
+              Download Free Trial (.zip) &#8599;
+            </a>
+          ) : (
+            <a
+              href="/pass/"
+              class="spec-mono text-ink underline decoration-rule-strong underline-offset-4 hover:text-punch"
+            >
+              Compare All-Access Vault &rarr;
+            </a>
+          )
+        }
+        <a href="/licensing/" class="spec-mono text-proof hover:text-ink">
+          5-Rule EULA &rarr;
+        </a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  interface TierCfg {
+    id: string;
+    label: string;
+    seats: string;
+    multiplier: number;
+    vaultPrice: number;
+    paymentKey: string;
+    note: string;
+  }
+  interface ScopeCfg {
+    id: string;
+    label: string;
+    factor: number;
+    badge: string;
+    summary: string;
+  }
+  interface DeskCfg {
+    basePrice: number;
+    catalogSoloTotal: number;
+    paymentKey: string;
+    assetSlug: string;
+    symbol: string;
+    currency: string;
+    locale: string;
+    seatTiers: TierCfg[];
+    licenseScopes: ScopeCfg[];
+    paymentLinks: Record<string, string>;
+  }
+
+  function syncRangeTrack(input: HTMLInputElement) {
+    input.style.setProperty('--attr-min', input.min || '0');
+    input.style.setProperty('--attr-max', input.max || '100');
+    input.style.setProperty('--control-value', input.value);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-specimen-desk]').forEach((desk) => {
+    const raw = desk.dataset.config;
+    if (!raw) return;
+    const cfg: DeskCfg = JSON.parse(raw);
+    const fmtMoney = (n: number) =>
+      new Intl.NumberFormat(cfg.locale, {
+        style: 'currency',
+        currency: cfg.currency,
+        maximumFractionDigits: 0,
+      }).format(Math.round(n));
+
+    // --- 1. Live Type & Icon Specimen Stage ---
+    const stage = desk.querySelector<HTMLElement>('[data-stage]');
+    const editable = desk.querySelector<HTMLElement>('[data-editable-text]');
+    const textMetrics = desk.querySelector<HTMLElement>('[data-text-metrics]');
+    const iconWrap = desk.querySelector<HTMLElement>('[data-icon-grid-wrap]');
+    const iconGrid = desk.querySelector<HTMLElement>('[data-icon-grid]');
+    const iconCaption = desk.querySelector<HTMLElement>('[data-icon-caption]');
+    const telemetry = desk.querySelector<HTMLElement>('[data-axis-telemetry]');
+
+    const modeBtns = desk.querySelectorAll<HTMLButtonElement>('[data-mode-btn]');
+    const metricsBtn = desk.querySelector<HTMLButtonElement>('[data-toggle-metrics]');
+    const surfaceBtn = desk.querySelector<HTMLButtonElement>('[data-toggle-surface]');
+    const presetBtns = desk.querySelectorAll<HTMLButtonElement>('[data-preset-text]');
+    const iconBtns = desk.querySelectorAll<HTMLButtonElement>('[data-stage-icon]');
+
+    const sizeSlider = desk.querySelector<HTMLInputElement>('[data-slider="size"]');
+    const weightSlider = desk.querySelector<HTMLInputElement>('[data-slider="weight"]');
+    const trackSlider = desk.querySelector<HTMLInputElement>('[data-slider="tracking"]');
+
+    let activeMode =
+      Array.from(modeBtns).find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.modeBtn ||
+      'serif';
+    let selectedIcon = { code: 'U+E001', name: 'BEZIER NODE', box: '18×18 SQ' };
+
+    // Plain-text paste guard for contenteditable stage
+    editable?.addEventListener('paste', (ev) => {
+      ev.preventDefault();
+      const text = ev.clipboardData?.getData('text/plain') ?? '';
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      sel.deleteFromDocument();
+      sel.getRangeAt(0).insertNode(document.createTextNode(text));
+      sel.collapseToEnd();
+    });
+
+    function updateSpecimen() {
+      const size = Number(sizeSlider?.value ?? 52);
+      const weight = Number(weightSlider?.value ?? 560);
+      const tracking = Number(trackSlider?.value ?? -0.02);
+
+      if (sizeSlider) {
+        syncRangeTrack(sizeSlider);
+        sizeSlider.setAttribute('aria-valuetext', `${size} pixels`);
+        const out = desk.querySelector<HTMLElement>(`#${sizeSlider.id}-out`);
+        if (out) out.textContent = `${size}px`;
+      }
+      if (weightSlider) {
+        syncRangeTrack(weightSlider);
+        weightSlider.setAttribute('aria-valuetext', `Weight ${weight}`);
+        const out = desk.querySelector<HTMLElement>(`#${weightSlider.id}-out`);
+        if (out) out.textContent = String(weight);
+      }
+      if (trackSlider) {
+        syncRangeTrack(trackSlider);
+        const formattedTrack = `${tracking >= 0 ? '+' : ''}${tracking.toFixed(3)}em`;
+        trackSlider.setAttribute('aria-valuetext', `${tracking.toFixed(3)} em`);
+        const out = desk.querySelector<HTMLElement>(`#${trackSlider.id}-out`);
+        if (out) out.textContent = formattedTrack;
+      }
+
+      const isIcons = activeMode === 'icons';
+      if (editable) editable.hidden = isIcons;
+      if (textMetrics) textMetrics.hidden = isIcons;
+      if (iconWrap) iconWrap.hidden = !isIcons;
+
+      if (!isIcons && editable) {
+        const opsz = Math.min(144, Math.max(9, Math.round(size * 1.15)));
+        editable.style.fontSize = `${size}px`;
+        editable.style.fontWeight = String(weight);
+        editable.style.letterSpacing = `${tracking}em`;
+        editable.style.fontFamily =
+          activeMode === 'grotesk'
+            ? 'var(--font-sans)'
+            : activeMode === 'mono'
+              ? 'var(--font-mono)'
+              : 'var(--font-serif)';
+        editable.style.fontVariationSettings =
+          activeMode === 'serif'
+            ? `'opsz' ${opsz}, 'wght' ${weight}, 'SOFT' 35`
+            : `'wght' ${weight}`;
+        if (telemetry) {
+          telemetry.textContent =
+            activeMode === 'serif'
+              ? `OPSZ ${opsz} · WGHT ${weight} · TRACK ${tracking.toFixed(3)}EM`
+              : `${activeMode.toUpperCase()} · WGHT ${weight} · TRACK ${tracking.toFixed(3)}EM`;
+        }
+      } else if (iconGrid) {
+        const iconPx = Math.round(20 + ((size - 28) / (104 - 28)) * 32);
+        const strokeW = +(1.15 + ((weight - 300) / 500) * 1.35).toFixed(2);
+        const gapRem = +(0.45 + ((tracking + 0.05) / 0.17) * 0.65).toFixed(2);
+        iconGrid.style.setProperty('--icon-px', `${iconPx}px`);
+        iconGrid.style.setProperty('--icon-sw', String(strokeW));
+        iconGrid.style.gap = `${gapRem}rem`;
+        if (telemetry) {
+          telemetry.textContent = `GRID 24×24 · RENDER ${iconPx}PX · STROKE ${strokeW}PX`;
+        }
+        if (iconCaption) {
+          iconCaption.textContent = `SELECTED: ${selectedIcon.code} · ${selectedIcon.name.toUpperCase()} · KEYLINE ${selectedIcon.box.toUpperCase()} · STROKE ${strokeW}PX`;
+        }
+      }
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeMode = btn.dataset.modeBtn || 'serif';
+        modeBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'),
+        );
+        updateSpecimen();
+      });
+    });
+
+    metricsBtn?.addEventListener('click', () => {
+      const next = metricsBtn.getAttribute('aria-pressed') !== 'true';
+      metricsBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      if (stage) stage.dataset.metrics = next ? 'on' : 'off';
+      desk.querySelectorAll<SVGGElement>('[data-icon-keyline]').forEach((g) => {
+        g.style.display = next ? '' : 'none';
+      });
+    });
+
+    surfaceBtn?.addEventListener('click', () => {
+      const next = surfaceBtn.getAttribute('aria-pressed') !== 'true';
+      surfaceBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      if (stage) stage.dataset.surface = next ? 'night' : 'paper';
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (editable && btn.dataset.presetText) {
+          editable.textContent = btn.dataset.presetText;
+        }
+        if (activeMode === 'icons') {
+          const firstTextBtn = desk.querySelector<HTMLButtonElement>('[data-mode-btn="serif"]');
+          firstTextBtn?.click();
+        }
+      });
+    });
+
+    iconBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        iconBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'),
+        );
+        selectedIcon = {
+          code: btn.dataset.iconCode || 'U+E001',
+          name: btn.dataset.iconName || 'Icon',
+          box: btn.dataset.iconBox || '24×24',
+        };
+        updateSpecimen();
+      });
+    });
+
+    [sizeSlider, weightSlider, trackSlider].forEach((s) =>
+      s?.addEventListener('input', updateSpecimen),
+    );
+
+    // --- 2. Dynamic Seat-License Calculator ---
+    const seatSlider = desk.querySelector<HTMLInputElement>('[data-seat-slider]');
+    const seatBtns = desk.querySelectorAll<HTMLButtonElement>('[data-seat-btn]');
+    const seatBadge = desk.querySelector<HTMLElement>('[data-seat-badge]');
+    const scopeBtns = desk.querySelectorAll<HTMLButtonElement>('[data-scope-btn]');
+    const scopeSummary = desk.querySelector<HTMLElement>('[data-scope-summary]');
+    const priceEyebrow = desk.querySelector<HTMLElement>('[data-price-eyebrow]');
+    const livePrice = desk.querySelector<HTMLElement>('[data-live-price]');
+    const vaultCompareText = desk.querySelector<HTMLElement>('[data-vault-compare-text]');
+    const selectVaultBtn = desk.querySelector<HTMLButtonElement>('[data-select-vault]');
+    const checkoutLink = desk.querySelector<HTMLAnchorElement>('[data-checkout-link]');
+    const checkoutLabel = desk.querySelector<HTMLElement>('[data-checkout-label]');
+    const assetTitleEl = desk.querySelector<HTMLElement>('[data-desk-asset-title]');
+    const baseAssetTitle = assetTitleEl?.textContent?.trim() || 'Asset';
+
+    let tierIndex = 0;
+    let scopeId = cfg.licenseScopes[0].id;
+
+    function updateLicense() {
+      const tier = cfg.seatTiers[tierIndex] ?? cfg.seatTiers[0];
+      const scope =
+        cfg.licenseScopes.find((s) => s.id === scopeId) ?? cfg.licenseScopes[0];
+
+      if (seatSlider) {
+        seatSlider.value = String(tierIndex);
+        syncRangeTrack(seatSlider);
+        seatSlider.setAttribute('aria-valuetext', `${tier.label} (${tier.seats})`);
+      }
+      seatBtns.forEach((b, idx) =>
+        b.setAttribute('aria-pressed', idx === tierIndex ? 'true' : 'false'),
+      );
+      scopeBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.scopeBtn === scopeId ? 'true' : 'false'),
+      );
+
+      if (seatBadge) seatBadge.textContent = `${tier.label} · ${tier.seats}`;
+      if (scopeSummary) scopeSummary.textContent = scope.summary;
+
+      const isVault = scope.id === 'vault';
+      const singleFee = Math.round(cfg.basePrice * tier.multiplier * (isVault ? 1 : scope.factor));
+      const vaultFee = tier.vaultPrice;
+      const fullCatalogValue = Math.round(cfg.catalogSoloTotal * tier.multiplier);
+      const activePrice = isVault ? vaultFee : singleFee;
+
+      if (livePrice) livePrice.textContent = fmtMoney(activePrice);
+      if (priceEyebrow) {
+        priceEyebrow.textContent = isVault
+          ? `ALL-ACCESS VAULT PASS · ${tier.seats.toUpperCase()}`
+          : `ONE-TIME PERPETUAL FEE · ${tier.seats.toUpperCase()}`;
+      }
+
+      if (vaultCompareText && selectVaultBtn) {
+        if (isVault) {
+          const catalogSavings = Math.max(0, fullCatalogValue - vaultFee);
+          vaultCompareText.textContent = `All 8 catalog releases unlocked — saves ${fmtMoney(catalogSavings)} off ${fmtMoney(fullCatalogValue)} individual total.`;
+          selectVaultBtn.hidden = true;
+        } else {
+          selectVaultBtn.hidden = false;
+          const threeAssets = singleFee * 3;
+          const saveVsThree = Math.max(0, threeAssets - vaultFee);
+          const delta = vaultFee - singleFee;
+          if (delta <= 0) {
+            vaultCompareText.textContent = `Vault Pass (${fmtMoney(vaultFee)}) costs less than this single tier and unlocks all 8 assets!`;
+          } else if (saveVsThree > 0) {
+            vaultCompareText.textContent = `Buying 2+ items? Vault Pass (${fmtMoney(vaultFee)}) saves ${fmtMoney(saveVsThree)} vs 3 single licenses (${fmtMoney(threeAssets)}).`;
+          } else {
+            vaultCompareText.textContent = `Add +${fmtMoney(delta)} for the Vault Pass (${fmtMoney(vaultFee)}) to unlock all 8 catalog assets.`;
+          }
+        }
+      }
+
+      // Resolve configured checkout URL from site.payments.links; hide CTA if left empty
+      const rawUrl = isVault
+        ? (cfg.paymentLinks[tier.paymentKey] ?? '').trim()
+        : (cfg.paymentLinks[cfg.paymentKey] ?? '').trim();
+
+      if (checkoutLink) {
+        if (rawUrl) {
+          const sep = rawUrl.includes('?') ? '&' : '?';
+          checkoutLink.href = `${rawUrl}${sep}seats=${encodeURIComponent(tier.id)}&scope=${encodeURIComponent(scope.id)}`;
+          checkoutLink.hidden = false;
+        } else {
+          checkoutLink.hidden = true;
+        }
+      }
+      if (checkoutLabel) {
+        checkoutLabel.textContent = isVault
+          ? `Get All-Access Vault (${tier.label} · ${fmtMoney(vaultFee)})`
+          : `License ${baseAssetTitle} (${tier.label} · ${fmtMoney(singleFee)})`;
+      }
+    }
+
+    seatSlider?.addEventListener('input', () => {
+      tierIndex = Number(seatSlider.value);
+      updateLicense();
+    });
+
+    seatBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tierIndex = Number(btn.dataset.seatBtn ?? 0);
+        updateLicense();
+      });
+    });
+
+    scopeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        scopeId = btn.dataset.scopeBtn || 'web-print';
+        updateLicense();
+      });
+    });
+
+    selectVaultBtn?.addEventListener('click', () => {
+      scopeId = 'vault';
+      updateLicense();
+    });
+
+    updateSpecimen();
+    updateLicense();
+  });
+</script>

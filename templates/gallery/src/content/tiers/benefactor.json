@@ -1,0 +1,20 @@
+{
+  "id": "benefactor",
+  "paymentKey": "benefactor",
+  "code": "CIRCLE // 03",
+  "name": "Benefactor",
+  "price": 2400,
+  "cadence": "per year",
+  "taxDeductible": "$1,920 tax-deductible",
+  "blurb": "Direct underwriting for newly commissioned artist editions, paper conservation fellowships and free under-25 gallery access.",
+  "benefits": [
+    "All Print Patron privileges including the annual signed rag edition framed in raw oak",
+    "Acknowledgement on the Northlight annual exhibition colophon wall (or anonymity on request)",
+    "Annual winter candlelit dinner in Room I with exhibiting artists and curators",
+    "Private after-hours curatorial walkthrough for up to ten guests once per year",
+    "Complimentary white-glove domestic framing consultation with our conservation studio"
+  ],
+  "cta": "Join as Benefactor",
+  "featured": false,
+  "order": 3
+}

@@ -1,0 +1,64 @@
+---
+/**
+ * @block forge/brand/Mark
+ * Orthographic bore-datum factory emblem + brand wordmark.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  inverted?: boolean;
+}
+const { inverted = false } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-2.5 select-none">
+  <svg
+    width="30"
+    height="30"
+    viewBox="0 0 36 36"
+    fill="none"
+    aria-hidden="true"
+    class="shrink-0"
+  >
+    <rect
+      x="1.5"
+      y="1.5"
+      width="33"
+      height="33"
+      fill={inverted ? '#1B2230' : '#FAFBFD'}
+      stroke={inverted ? '#F2F4F7' : '#11161F'}
+      stroke-width="2.25"
+    />
+    <circle
+      cx="18"
+      cy="18"
+      r="10"
+      stroke={inverted ? '#F2F4F7' : '#11161F'}
+      stroke-width="1.8"
+    />
+    <circle cx="18" cy="18" r="4.2" fill={inverted ? '#5C8DFF' : '#1445C0'} />
+    <line x1="18" y1="3" x2="18" y2="9" stroke={inverted ? '#F2F4F7' : '#11161F'} stroke-width="1.8" />
+    <line x1="18" y1="27" x2="18" y2="33" stroke={inverted ? '#F2F4F7' : '#11161F'} stroke-width="1.8" />
+    <line x1="3" y1="18" x2="9" y2="18" stroke={inverted ? '#F2F4F7' : '#11161F'} stroke-width="1.8" />
+    <line x1="27" y1="18" x2="33" y2="18" stroke={inverted ? '#F2F4F7' : '#11161F'} stroke-width="1.8" />
+    <rect x="27" y="4" width="5" height="5" fill="#9A4A17" />
+  </svg>
+  <span class="flex flex-col leading-none">
+    <span
+      class:list={[
+        'font-display text-base font-semibold tracking-tight sm:text-lg',
+        inverted ? 'text-surface' : 'text-steel',
+      ]}
+    >
+      {site.name}
+    </span>
+    <span
+      class:list={[
+        'hidden sm:block font-mono text-[10px] uppercase tracking-widest mt-0.5',
+        inverted ? 'text-billet/80' : 'text-gunmetal',
+      ]}
+    >
+      5-Axis OEM // Print-to-Part
+    </span>
+  </span>
+</span>

@@ -1,0 +1,29 @@
+---
+/** @block timber/monetization/AdSlot */
+import { site } from '../site.config';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+const { name, class: cls = '' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slot = (site.ads.slots[name] ?? '').trim();
+---
+
+{
+  client && (
+    <aside class:list={['millwork-sheet my-12 bg-ash p-4', cls]} aria-label="Advertisement">
+      <p class="dim-code mb-3 text-bark">Sponsored Notice // Workshop Journal</p>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={client}
+        data-ad-slot={slot || undefined}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  )
+}

@@ -1,0 +1,216 @@
+---
+/**
+ * 2027 Departure Calendar (/calendar/) — Complete 12-departure ledger with
+ * interactive status filtering (Open / 2 Berths Left / Waitlist), visual berth pips,
+ * guide leader links and responsive 320px-safe table container.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { formatMeters, formatMoney, shortDate } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const [rawDeps, rawExps, rawLeaders] = await Promise.all([
+  getCollection('departures'),
+  getCollection('expeditions'),
+  getCollection('leaders'),
+]);
+
+const departures = rawDeps.sort((a, b) => +a.data.startDate - +b.data.startDate);
+const expMap = new Map(rawExps.map((e) => [e.id, e.data]));
+const leaderMap = new Map(rawLeaders.map((l) => [l.id, l.data]));
+
+const totalOpenBerths = departures.reduce((acc, d) => acc + d.data.openBerths, 0);
+---
+
+<Base
+  title="2027 Expedition Departure Calendar"
+  description="Twelve scheduled 2027 small-group alpine, fjord, gravel-pass and winter plateau crossings with live open-berth counts, assigned leaders and tariffs."
+  schema={[
+    webPage('CollectionPage', '2027 Expedition Departure Calendar', '/calendar/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: '2027 Calendar', href: '/calendar/' }]),
+  ]}
+>
+  <PageHead
+    code="SCHEDULE // 2027 FIELD LEDGER"
+    coordinates="12 SCHEDULED CROSSINGS"
+    grade={`${totalOpenBerths} BERTHS OPEN`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: '2027 Calendar' }]}
+    title="2027 scheduled departures"
+    accent="&amp; live berth availability."
+    lead="Every departure is capped strictly at eight walkers or riders and guaranteed to run once four berths are reserved. Solo walkers pay zero single-supplement surcharge."
+  />
+
+  <section class="section-y" data-calendar-board>
+    <div class="shell">
+      {/* Status Filter Controls */}
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-obsidian pb-4">
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter departures by availability status">
+          {(['All', 'Open', '2 Berths Left', 'Waitlist'] as const).map((status, idx) => (
+            <button
+              type="button"
+              data-status-filter={status}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'cursor-pointer border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors',
+                idx === 0
+                  ? 'border-pine bg-pine font-semibold text-white'
+                  : 'border-obsidian bg-vellum text-obsidian hover:bg-contour',
+              ]}
+            >
+              {status === 'All' ? `All Departures (${departures.length})` : status}
+            </button>
+          ))}
+        </div>
+
+        <p class="font-mono text-xs text-lichen" aria-live="polite" data-calendar-count>
+          Showing all {departures.length} scheduled 2027 departures
+        </p>
+      </div>
+
+      {/* Responsive Survey Table */}
+      <div
+        class="survey-table-wrap mt-6"
+        tabindex="0"
+        role="region"
+        aria-label="2027 scheduled expedition departures"
+      >
+        <table class="survey-table">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Dates (2027)</th>
+              <th scope="col">Expedition &amp; Grade</th>
+              <th scope="col">Season Window</th>
+              <th scope="col">Leader</th>
+              <th scope="col">Berth Allocation</th>
+              <th scope="col">Tariff</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {departures.map((dep) => {
+              const exp = expMap.get(dep.data.expedition.id);
+              const leader = leaderMap.get(dep.data.leader.id);
+              const badgeClass =
+                dep.data.status === 'Waitlist'
+                  ? 'contour-stamp'
+                  : dep.data.status === '2 Berths Left'
+                    ? 'grade-stamp'
+                    : 'pine-stamp';
+              return (
+                <tr data-dep-row={dep.data.status}>
+                  <td class="font-mono text-xs font-semibold text-lichen">{dep.data.id}</td>
+                  <td class="font-mono text-xs text-obsidian whitespace-nowrap">
+                    {shortDate(dep.data.startDate)}
+                    <span class="block text-lichen">to {shortDate(dep.data.endDate)}</span>
+                  </td>
+                  <td>
+                    <a
+                      href={`/expeditions/${dep.data.expedition.id}/`}
+                      class="font-display text-base font-semibold text-obsidian hover:text-pine hover:underline"
+                    >
+                      {exp?.title ?? dep.data.expedition.id}
+                    </a>
+                    <span class="mt-0.5 block font-mono text-[11px] text-lichen">
+                      {exp ? `${exp.grade} · Apex ${formatMeters(exp.maxElevationM)}` : ''} · {dep.data.rendezvous}
+                    </span>
+                  </td>
+                  <td class="font-mono text-xs text-obsidian">{dep.data.season}</td>
+                  <td class="text-xs">
+                    <a href="/guides/" class="font-medium text-obsidian hover:text-waypoint hover:underline">
+                      {leader?.name ?? 'Principal Guide'}
+                    </a>
+                  </td>
+                  <td>
+                    <span class={badgeClass}>{dep.data.status}</span>
+                    <div class="mt-1.5 flex items-center gap-1" aria-hidden="true">
+                      {Array.from({ length: dep.data.groupCap }, (_, i) => {
+                        const filled = i < dep.data.groupCap - dep.data.openBerths;
+                        return (
+                          <span
+                            class:list={[
+                              'inline-block h-2 w-2 border border-obsidian',
+                              filled ? 'bg-obsidian' : 'bg-vellum',
+                            ]}
+                          />
+                        );
+                      })}
+                      <span class="ml-1 font-mono text-[11px] text-lichen">
+                        {dep.data.openBerths} open
+                      </span>
+                    </div>
+                  </td>
+                  <td class="font-mono text-sm font-semibold text-obsidian">
+                    {formatMoney(dep.data.tariff)}
+                  </td>
+                  <td>
+                    <a
+                      href={`/book/?route=${dep.data.expedition.id}&departure=${dep.data.id}#questionnaire`}
+                      class="btn btn-pine min-h-8 px-3 py-1.5 text-[11px]"
+                    >
+                      {dep.data.status === 'Waitlist' ? 'Waitlist' : 'Hold Berth'}
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Private Charter Note */}
+      <div class="atlas-card mt-8 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+        <div>
+          <p class="utm-label text-waypoint">PRIVATE 8-WALKER BLOCKS</p>
+          <p class="mt-1 text-sm text-obsidian">
+            Travelling with four to eight friends, a cycling club or an architectural studio? Any of our six lines can be chartered privately on custom shoulder-season dates.
+          </p>
+        </div>
+        <a href="/book/?tier=bespokeCharter#questionnaire" class="btn btn-vellum shrink-0 text-xs">
+          Request Private Charter →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<script>
+  const board = document.querySelector<HTMLElement>('[data-calendar-board]');
+  if (board) {
+    const btns = board.querySelectorAll<HTMLButtonElement>('[data-status-filter]');
+    const rows = board.querySelectorAll<HTMLTableRowElement>('[data-dep-row]');
+    const countEl = board.querySelector<HTMLElement>('[data-calendar-count]');
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const status = btn.dataset.statusFilter ?? 'All';
+        let visible = 0;
+
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'cursor-pointer border border-pine bg-pine px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-white'
+            : 'cursor-pointer border border-obsidian bg-vellum text-obsidian hover:bg-contour px-3 py-1.5 font-mono text-xs uppercase tracking-wider';
+        });
+
+        rows.forEach((row) => {
+          const show = status === 'All' || row.dataset.depRow === status;
+          row.hidden = !show;
+          if (show) visible++;
+        });
+
+        if (countEl) {
+          countEl.textContent =
+            status === 'All'
+              ? `Showing all ${visible} scheduled 2027 departures`
+              : `Showing ${visible} departure${visible === 1 ? '' : 's'} with status "${status}"`;
+        }
+      });
+    });
+  }
+</script>

@@ -1,0 +1,8 @@
+{
+  "name": "Mara Voss",
+  "role": "Principal Protocol Architect",
+  "handle": "@mvoss",
+  "bio": "Maintains the Skillloom Manifest v2.4 schema and leads capability-sandbox audits for local tool servers.",
+  "focus": "Capability Sandboxes & JSON-RPC",
+  "order": 1
+}

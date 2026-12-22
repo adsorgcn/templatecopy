@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ev-800v",
+    "code": "DRV-01",
+    "label": "Battery EV (400V/800V)",
+    "shortLabel": "Battery EV",
+    "labourRate": 135,
+    "bayStamp": "BAY 01 // 1,000V HV ISOLATED",
+    "fluidSpec": "Dielectric Glycol (< 5 µS/cm) · DOT 4 LV Class 6 · HL Load Tyres",
+    "torqueSpec": "145 Nm Wheel Lug · 8.5 Nm HV Busbar · IEC 61557 Isolation",
+    "partsMultiplier": 1.0,
+    "defaultSelected": true
+  },
+  {
+    "id": "dual-hybrid",
+    "code": "DRV-02",
+    "label": "Dual-Motor Hybrid",
+    "shortLabel": "Plug-In / Dual Hybrid",
+    "labourRate": 125,
+    "bayStamp": "BAY 02 // HV + ICE TELEMETRY",
+    "fluidSpec": "API SP 0W-16 Full-Synthetic · Dual Inverter Coolant · DOT 4 LV",
+    "torqueSpec": "135 Nm Wheel Lug · 28 Nm Sump Plug · E-Axle Transaxle Fill",
+    "partsMultiplier": 1.02,
+    "defaultSelected": false
+  },
+  {
+    "id": "touring-ice",
+    "code": "DRV-03",
+    "label": "Touring Petrol / Diesel",
+    "shortLabel": "Touring Petrol / Diesel",
+    "labourRate": 115,
+    "bayStamp": "BAY 04 // MECHANICAL HOIST",
+    "fluidSpec": "ACEA C3 / API SP 0W-20 · DOT 4 Class 6 · 75W-90 Differential",
+    "torqueSpec": "140 Nm Wheel Lug · 25 Nm Filter Housing · 32 Nm Sump Seal",
+    "partsMultiplier": 0.94,
+    "defaultSelected": false
+  },
+  {
+    "id": "cargo-van",
+    "code": "DRV-04",
+    "label": "Commercial Cargo Van",
+    "shortLabel": "Light Commercial Van",
+    "labourRate": 120,
+    "bayStamp": "BAY 05 // 5-TONNE HEAVY LIFT",
+    "fluidSpec": "Low-SAPS 5W-30 Heavy-Duty · DOT 4 HD · C-Load Commercial Spec",
+    "torqueSpec": "180 Nm Commercial Lug · 55 Nm Caliper Carrier · Payload Geometry",
+    "partsMultiplier": 1.15,
+    "defaultSelected": false
+  }
+]

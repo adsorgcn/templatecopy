@@ -1,0 +1,20 @@
+{
+  "id": "capped-execution",
+  "code": "SCHEDULE § F-02",
+  "name": "Capped Stage Execution",
+  "blurb": "Complete transaction closing, cross-border tax restructuring, enterprise licensing overhaul or arbitration pleading phase governed by a hard written ceiling.",
+  "price": 8800,
+  "priceDisplay": "$6,200 – $16,500+",
+  "unit": "hard written stage cap",
+  "turnaround": "2–8 weeks per stage",
+  "deliverables": [
+    "Two chambers partners assigned directly (lead counsel + tax or accounting co-counsel)",
+    "Definitive agreements, intercompany instruments, statutory elections or tribunal filings",
+    "Counterparty negotiation rounds & redline turns included within the stage cap",
+    "Controller-ready accounting schedules, board minutes & closing funds-flow binder",
+    "Written change-order governance: cap never moves unless statutory perimeter changes"
+  ],
+  "cta": "Scope Capped Mandate",
+  "featured": true,
+  "order": 2
+}

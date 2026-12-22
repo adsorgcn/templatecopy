@@ -1,0 +1,44 @@
+[
+  {
+    "id": "filing-cutoff",
+    "question": "Why does Morningwire file at 06:00 UTC sharp six days a week?",
+    "answer": "06:00 UTC lands ahead of European power and freight clearing, overlaps late-afternoon Asian foundry and port closeout ledgers, and arrives before North American East Coast logistics desks open. Every dispatch cites timestamped primary filings settled overnight rather than recycling yesterday's press releases.",
+    "on": ["home", "subscribe"]
+  },
+  {
+    "id": "budget-modes",
+    "question": "How does the Front-Page Reading-Time Budget Switch work?",
+    "answer": "Every story in Morningwire is filed simultaneously in three densities: 2-Min Telegraph Wire (three verified timestamped facts plus market delta), 10-Min Executive Briefing (lead thesis, key chart metric, and read time), and Full Broadsheet Desk (complete multi-column reportage with generative SVG data plates). Your choice persists locally across visits.",
+    "on": ["home"]
+  },
+  {
+    "id": "seat-transfer",
+    "question": "Can we reassign seats on a Team 10-Seat License when analysts rotate desks?",
+    "answer": "Yes. Team administrators can transfer any of the 10 named seats across company email addresses at any time without pro-rata surcharges. We also support purchase-order invoicing and domain-wide SSO upgrades for groups above 25 seats.",
+    "on": ["subscribe"]
+  },
+  {
+    "id": "internal-sharing",
+    "question": "May we quote Morningwire charts and wire bullets inside internal procurement or trading memos?",
+    "answer": "Pro Desk subscribers may quote brief excerpts with attribution internally. The Team 10-Seat License explicitly includes an internal redistribution right allowing full chart plates and 3-bullet wire summaries to be pasted into internal board decks, risk committees, and Slack channels.",
+    "on": ["subscribe"]
+  },
+  {
+    "id": "cancellation-refunds",
+    "question": "What is your cancellation and refund policy for monthly and annual plans?",
+    "answer": "Monthly plans cancel in one click effective at the end of the current billing cycle. First-time annual Pro Desk and Team 10-Seat subscriptions carry a 14-day full-refund guarantee, and pro-rata unused-quarter refunds are available for corporate restructurings as detailed on /refund/.",
+    "on": ["subscribe"]
+  },
+  {
+    "id": "editorial-firewall",
+    "question": "Do Morning Briefing underwriters influence sector desk coverage or benchmark selection?",
+    "answer": "Never. Sponsor slots in the 06:00 UTC edition are strictly labeled 'Underwritten by', capped at 240 plain-text characters with zero tracking pixels, and sold exclusively by our commercial desk. Sector editors have zero visibility into upcoming sponsors prior to filing.",
+    "on": ["advertise", "home"]
+  },
+  {
+    "id": "sponsor-lead-time",
+    "question": "How far in advance should sponsors book 06:00 UTC Masthead or Weekly Desk slots?",
+    "answer": "Each 06:00 UTC edition carries at most one Masthead Note and one Mid-Edition Data Ledger slot. Copy and compliance URLs are locked 48 hours prior to publication so we can verify factual claims and external link integrity.",
+    "on": ["advertise"]
+  }
+]

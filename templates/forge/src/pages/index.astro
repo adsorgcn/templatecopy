@@ -1,0 +1,190 @@
+---
+/**
+ * Homepage (/) — Kestrel Works B2B Industrial & OEM/ODM Precision Manufacturing Brochure.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ExplodedQuoter from '../components/ExplodedQuoter.astro';
+import ProductCard from '../components/ProductCard.astro';
+import CapabilityMatrix from '../components/CapabilityMatrix.astro';
+import QualityLabBand from '../components/QualityLabBand.astro';
+import SampleKitBand from '../components/SampleKitBand.astro';
+import ApplicationsBand from '../components/ApplicationsBand.astro';
+import FaqBand from '../components/FaqBand.astro';
+import RfqCtaBand from '../components/RfqCtaBand.astro';
+import { site } from '../site.config';
+import { shortDate } from '../lib/util';
+import { organizationSchema, websiteSchema, faqSchema } from '../lib/schema';
+
+const [rawProducts, rawKits, rawApps, rawNotes, rawFaq] = await Promise.all([
+  getCollection('products'),
+  getCollection('kits'),
+  getCollection('applications'),
+  getCollection('notes', (n) => !n.data.draft),
+  getCollection('faq', (f) => f.data.on.includes('home')),
+]);
+
+const products = rawProducts.sort((a, b) => a.data.order - b.data.order);
+const heroProduct = products[0];
+const kitsMeta = rawKits
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((k) => ({
+    id: k.data.id,
+    name: k.data.name,
+    priceUsd: k.data.priceUsd,
+    checkoutUrl: (site.payments.links[k.data.id] ?? '').trim(),
+  }));
+const notes = rawNotes.sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+
+const plantTelemetry = [
+  { label: '5-Axis Bore Repeatability', value: '±0.005 mm', note: 'Single-setup H6 concentricity' },
+  { label: 'Prototype EXW Dispatch', value: '9 – 12 days', note: '25-pc lots with Bridge CMM CSV' },
+  { label: 'Lot Inspection Coverage', value: '100% PMI + FAI', note: 'XRF alloy scan & helium leak test' },
+  { label: 'Global Export Delivery', value: '38 Countries', note: 'EXW · FCA · DAP · DDP ISPM-15' },
+];
+---
+
+<Base
+  schema={[
+    organizationSchema(),
+    websiteSchema(),
+    faqSchema(rawFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <!-- SECTION 01 // HERO & INTERACTIVE EXPLODED ASSEMBLY INSPECTOR + MOQ QUOTER -->
+  <section class="py-10 sm:py-14 lg:py-16">
+    <div class="shell">
+      <div class="grid gap-8 pb-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="part-chip">OEM / ODM DIRECT PLANT // BAY-B2</span>
+            <span class="tolerance-chip">25-PC PROTOTYPE TO 20,000-PC BLANKET</span>
+          </div>
+          <h1 class="headline text-display-l text-steel">
+            {site.tagline}.
+          </h1>
+        </div>
+        <div class="lg:col-span-4">
+          <p class="text-base leading-relaxed text-gunmetal">
+            5-axis milled enclosures, Swiss turn-milled IP68 bulkheads and zero-backlash actuator stages built directly from your STEP and 2D GD&amp;T prints—shipped worldwide with serialized Bridge CMM reports.
+          </p>
+        </div>
+      </div>
+
+      <!-- Signature Interactive Exploded Assembly Inspector & Live MOQ BOM Quoter -->
+      <ExplodedQuoter
+        product={heroProduct}
+        kits={kitsMeta}
+        mode="hero"
+        defaultQty={250}
+        defaultFinish="6061-t6-clear"
+      />
+
+      <!-- 4-Cell Plant Telemetry Bar -->
+      <dl class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          plantTelemetry.map((item) => (
+            <div class="spec-panel-machined bg-surface p-4">
+              <dt class="spec-code text-gunmetal">{item.label}</dt>
+              <dd class="metric-value mt-1.5 text-2xl text-steel sm:text-3xl">{item.value}</dd>
+              <p class="mt-1 font-mono text-xs text-gunmetal">{item.note}</p>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- SECTION 02 // OEM REFERENCE ASSEMBLIES & PRODUCT LINES -->
+  <section class="section-y datum-band">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
+        <div class="max-w-2xl">
+          <p class="spec-code text-cobalt">SECTION 02 // OEM REFERENCE ASSEMBLIES</p>
+          <h2 class="headline mt-2 text-display-m text-steel">
+            Configurable platform hardware or 100% custom to your CAD.
+          </h2>
+          <p class="mt-3 text-base text-gunmetal">
+            Inspect six representative production assemblies below—each complete with sub-component tolerances, dimensional tables and live MOQ volume breaks—or transmit your own proprietary drawing package.
+          </p>
+        </div>
+        <a href="/products/" class="btn btn-steel text-xs">
+          <span>All 6 Reference Assemblies</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {products.map((entry) => <ProductCard entry={entry} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 03 // 5-AXIS CAPABILITIES & TOLERANCE SCHEDULE -->
+  <CapabilityMatrix showFullCta={true} />
+
+  <!-- SECTION 04 // METROLOGY & LOT TRACEABILITY -->
+  <QualityLabBand />
+
+  <!-- SECTION 05 // PHYSICAL SAMPLE KITS & EXPORT LOGISTICS -->
+  <SampleKitBand kits={rawKits} />
+
+  <!-- SECTION 06 // OEM INDUSTRY APPLICATIONS -->
+  <ApplicationsBand applications={rawApps} />
+
+  <!-- SECTION 07 // DFM APPLICATION NOTES -->
+  <section class="section-y datum-band">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
+        <div class="max-w-2xl">
+          <p class="spec-code text-cobalt">SECTION 07 // DFM ENGINEERING DESIGN GUIDES</p>
+          <h2 class="headline mt-2 text-display-m text-steel">
+            Shop-floor design notes written by our CAM &amp; metrology leads.
+          </h2>
+          <p class="mt-3 text-base text-gunmetal">
+            Reference tables for pocket wall stability, IP68 elastomer squeeze, Type III hardcoat thread compensation and ocean export crating.
+          </p>
+        </div>
+        <a href="/notes/" class="btn btn-plate text-xs">
+          <span>All DFM Application Notes</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {
+          notes.map((n) => (
+            <article class="spec-panel-heavy bg-surface p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5 font-mono text-xs">
+                  <span class="font-semibold text-cobalt">{n.data.docNo} // {n.data.topic}</span>
+                  <time datetime={n.data.date.toISOString().slice(0, 10)} class="text-gunmetal">
+                    {shortDate(n.data.date)}
+                  </time>
+                </div>
+                <h3 class="mt-3.5 font-display text-lg font-semibold leading-snug text-steel">
+                  <a href={`/notes/${n.id}/`} class="hover:text-cobalt">
+                    {n.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-gunmetal">{n.data.description}</p>
+              </div>
+              <div class="mt-4 border-t border-rule pt-3 flex items-center justify-between font-mono text-xs">
+                <span class="text-brass truncate mr-3">Rule: {n.data.keyRule}</span>
+                <a href={`/notes/${n.id}/`} class="text-link shrink-0 font-semibold">
+                  Read →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 08 // PROCUREMENT FAQ -->
+  <FaqBand items={rawFaq} />
+
+  <!-- SECTION 09 // CLOSING RFQ CTA -->
+  <RfqCtaBand />
+</Base>

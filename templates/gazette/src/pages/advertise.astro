@@ -1,0 +1,189 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+import FaqAccordion from '../components/FaqAccordion.astro';
+
+const adFaqs = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('advertise'))
+  .map((f) => f.data);
+
+const audienceStats = [
+  { label: '06:00 UTC Verified Subscribers', value: '42,800+', note: 'Corporate & trade domain emails' },
+  { label: '6-Day Median Open Rate', value: '64.2%', note: 'Server-verified plain-text & HTML reads' },
+  { label: 'Procurement & Trading Principals', value: '71%', note: 'VP Supply Chain, Chartering, Fab Ops & Counsel' },
+  { label: 'External Tracking Pixels Permitted', value: '0', note: '100% first-party plain-text copy standard' },
+];
+
+const slotSpecs = [
+  {
+    code: 'SLOT A // 06:00 MASTHEAD',
+    name: '06:00 UTC Top Masthead Underwriter',
+    placement: 'Above-the-fold header line in the Monday–Saturday 06:00 UTC Morning Briefing',
+    copySpec: 'Headline (max 65 chars) + 1 factual sentence (max 175 chars) + 1 verified HTTPS link',
+    cadence: '6-Day Full-Week Run (Mon–Sat)',
+    rate: '$3,800 / week',
+  },
+  {
+    code: 'SLOT B // DATA LEDGER',
+    name: 'Mid-Edition Benchmark Ledger Note',
+    placement: 'Directly beneath the 4-indicator overnight market fixing table in /briefings/ & email',
+    copySpec: 'Sponsor name + 240-char technical note + 1 whitepaper or dataset URL (no popups)',
+    cadence: '3-Edition Strip (Mon/Wed/Fri or Tue/Thu/Sat)',
+    rate: '$2,100 / 3 issues',
+  },
+  {
+    code: 'SLOT C // DESK UNDERWRITER',
+    name: 'Weekly Sector Bureau Underwriter',
+    placement: 'Exclusive single-sponsor credit on Maritime, Grid & Energy, Silicon, or Trade Policy desk',
+    copySpec: 'Plain-text colophon box (max 260 chars) clearly labeled "Underwritten by"',
+    cadence: '7-Day Exclusive Bureau Residency',
+    rate: '$2,900 / desk-week',
+  },
+];
+---
+
+<BaseLayout
+  title="Media Kit & 06:00 UTC Briefing Sponsorships"
+  description="Underwrite Morningwire’s 06:00 UTC Morning Briefing: audience demographics, strict plain-text sponsor slot specifications, rate card, and editorial firewall policy."
+>
+  <section class="border-b-2 border-press bg-column">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+        COMMERCIAL UNDERWRITING // MEDIA KIT 2026
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-press sm:text-5xl">
+        Reach Physical-Market Decision Makers at{' '}
+        <span class="italic text-wire">06:00 UTC</span>
+      </h1>
+      <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate">
+        {site.name} reaches chartering principals, HVDC balancing traders, wafer procurement directors, and customs counsel before their morning standups. Every sponsorship is strictly plain-text, zero-pixel, and governed by a hard editorial firewall.
+      </p>
+
+      <!-- 4 Readership Metrics -->
+      <dl class="mt-8 grid grid-cols-1 gap-px border border-press bg-rule sm:grid-cols-2 lg:grid-cols-4">
+        {
+          audienceStats.map((stat) => (
+            <div class="bg-cell p-4 sm:p-5">
+              <dt class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate">
+                {stat.label}
+              </dt>
+              <dd class="mt-1.5 font-display text-3xl font-extrabold text-press tabular-nums">
+                {stat.value}
+              </dd>
+              <dd class="mt-1 font-mono text-xs text-slate">{stat.note}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- Slot Specifications & Rate Card -->
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-labelledby="specs-heading">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+          INVENTORY &amp; COPY SPECIFICATIONS
+        </p>
+        <h2 id="specs-heading" class="mt-1 font-display text-2xl font-bold text-press sm:text-3xl">
+          Morning Briefing Sponsor Slot Specs
+        </h2>
+      </div>
+      <a
+        href="/contact/?inquiry=sponsor"
+        class="border border-wire bg-wire px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:border-press hover:bg-press"
+      >
+        Book Available Dates →
+      </a>
+    </div>
+
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="specs-heading"
+      class="table-wrapper"
+    >
+      <table class="broadsheet-table stack-mobile">
+        <thead>
+          <tr>
+            <th scope="col">Slot Format</th>
+            <th scope="col">Placement</th>
+            <th scope="col">Copy &amp; Technical Spec</th>
+            <th scope="col">Run Cadence</th>
+            <th scope="col">Published Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            slotSpecs.map((slot) => (
+              <tr>
+                <th scope="row">
+                  <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-wire">
+                    {slot.code}
+                  </span>
+                  <span class="mt-0.5 block font-display text-base font-bold text-press">
+                    {slot.name}
+                  </span>
+                </th>
+                <td data-col-label="Placement">{slot.placement}</td>
+                <td data-col-label="Copy Spec">{slot.copySpec}</td>
+                <td data-col-label="Cadence" class="font-mono text-xs">{slot.cadence}</td>
+                <td data-col-label="Rate" class="font-mono font-bold text-press tabular-nums">
+                  {slot.rate}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Live Mock Preview of a 06:00 UTC Sponsor Unit -->
+    <div class="mt-10 grid grid-cols-1 gap-8 border-2 border-press bg-cell p-6 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+          WIRE SPECIMEN // ACTUAL RENDERING
+        </p>
+        <h3 class="mt-1 font-display text-2xl font-bold text-press">
+          Why Plain-Text Underwriting Outperforms Banner Clutter
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate">
+          Corporate mail gateways across banks, utilities, and semiconductor fabs routinely strip third-party tracking images. Because {site.name} renders sponsor notes as clean first-party typography, 100% of readers see your message instantaneously.
+        </p>
+      </div>
+
+      <div class="border border-press bg-broadsheet p-4 font-mono text-xs lg:col-span-7">
+        <div class="flex items-center justify-between border-b border-rule pb-2 text-[10px] uppercase tracking-widest text-slate">
+          <span>UNDERWRITTEN BY · SPECIMEN SLOT A</span>
+          <span>234 / 240 CHARS</span>
+        </div>
+        <p class="mt-3 text-sm font-bold text-press">
+          Northhaven Maritime Clearing Ledger — Live Berth &amp; Draft Telemetry
+        </p>
+        <p class="mt-1.5 leading-relaxed text-slate">
+          Audit hourly cutter-dredging soundings, feeder barge queues, and demurrage triggers across 38 northern estuary terminals in one CSV/JSON feed.
+        </p>
+        <p class="mt-2.5">
+          <a
+            href="https://maritime-ledger.example.org/sample-feed"
+            target="_blank"
+            rel="noopener"
+            class="font-bold text-cobalt underline underline-offset-4 hover:text-wire"
+          >
+            Inspect Sample Port Ledger (maritime-ledger.example.org) ↗
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <div class="mx-auto mt-6 max-w-4xl">
+      <FaqAccordion
+        items={adFaqs}
+        heading="Commercial Firewall & Booking Deadlines"
+        kicker="SPONSORSHIP STANDARDS"
+        headingId="advertise-faq-heading"
+      />
+    </div>
+  </section>
+</BaseLayout>

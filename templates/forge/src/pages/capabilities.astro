@@ -1,0 +1,230 @@
+---
+/**
+ * /capabilities/ — 5-Axis Machine Park Ledger, Certified Alloy Matrix & Surface Finishes.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CapabilityMatrix from '../components/CapabilityMatrix.astro';
+import RfqCtaBand from '../components/RfqCtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const [rawMachines, rawAlloys] = await Promise.all([
+  getCollection('machines'),
+  getCollection('alloys'),
+]);
+const machines = rawMachines.sort((a, b) => a.data.order - b.data.order);
+const alloys = rawAlloys.sort((a, b) => a.data.order - b.data.order);
+
+const finishes = [
+  {
+    code: 'FIN-01',
+    name: 'Type II Sulfuric Anodize (Clear / Matte Black)',
+    film: '12 – 18 µm',
+    growth: '+0.007 mm / wall',
+    protection: '336h Neutral Salt Spray',
+    notes: 'Optional fine glass-bead pre-blast (Ra 1.2 µm uniform satin) prior to tank racking.',
+  },
+  {
+    code: 'FIN-02',
+    name: 'Type III Hardcoat Anodize + PTFE Seal',
+    film: '40 – 55 µm',
+    growth: '+0.025 mm / wall',
+    protection: '60+ HRC equiv. wear · 500h Salt Spray',
+    notes: 'H6 bearing journals and 6H threads masked with CNC silicone plugs or pre-offset +0.050 mm.',
+  },
+  {
+    code: 'FIN-03',
+    name: 'Trivalent Chromate Conversion (RoHS)',
+    film: '< 1.0 µm',
+    growth: '0.000 mm (Zero shift)',
+    protection: '< 2.5 mΩ electrical contact',
+    notes: 'Ideal for RF cavity interiors, grounding bosses and selective dual-finish masked housings.',
+  },
+  {
+    code: 'FIN-04',
+    name: 'Citric Passivation & Electropolishing (Stainless)',
+    film: '0.005 mm removal',
+    growth: '−0.005 mm / wall',
+    protection: 'Marine & Cleanroom Free-Iron Removal',
+    notes: 'Achieves Ra 0.2 µm mirror-clean micro-topography on 316L and 17-4PH sealing surfaces.',
+  },
+  {
+    code: 'FIN-05',
+    name: 'High-Phosphorus Electroless Nickel',
+    film: '10 – 25 µm',
+    growth: '+0.015 mm / wall (100% outward)',
+    protection: 'Uniform deposit inside blind bores',
+    notes: 'Applied to C11000 copper cold-plates and alloy steel transmission components.',
+  },
+];
+---
+
+<Base
+  title="5-Axis CNC Machine Park, Alloy Matrix & Surface Finishes"
+  description="Inspect Kestrel Works 26 CNC, Swiss turn-mill, wire EDM and vacuum die-casting cells, certified billet alloys and Type III hardcoat finishing specs."
+  schema={[
+    webPage('WebPage', '5-Axis CNC Machine Park, Alloy Matrix & Surface Finishes', '/capabilities/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Capabilities', href: '/capabilities/' }]),
+  ]}
+>
+  <PageHead
+    code="PLANT // CAPABILITIES"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Capabilities' }]}
+    title="26 spindle, EDM & vacuum casting cells under one roof."
+    lead="From 25-piece 5-axis billet prototypes to palletized horizontal tombstones and 450-ton vacuum die-casting, every operation runs under unified CAM post-processors and zero-point workholding."
+    metrics={[
+      { label: 'Floor Footprint', value: site.company.floorArea },
+      { label: 'Active Cells', value: `${site.company.machines} Units` },
+      { label: '5-Axis Repeat', value: '±0.004 mm' },
+      { label: 'Wire EDM Repeat', value: '±0.002 mm' },
+    ]}
+  />
+
+  <!-- Machine Park Ledger -->
+  <section class="section-y">
+    <div class="shell">
+      <div class="max-w-2xl mb-8">
+        <p class="spec-code text-cobalt">BAY LEDGER // EQUIPMENT LIST</p>
+        <h2 class="headline mt-2 text-display-m text-steel">
+          Production machine park &amp; positional repeatability.
+        </h2>
+        <p class="mt-3 text-base text-gunmetal">
+          All 5-axis and horizontal cells are equipped with through-spindle high-pressure coolant, optical tool-breakage lasers and wireless spindle touch probes.
+        </p>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {
+          machines.map((m) => (
+            <article class="spec-panel-heavy bg-surface p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 border-b border-rule pb-2.5">
+                  <span class="part-chip">{m.data.bay}</span>
+                  <span class="cobalt-chip">{m.data.units}× CELLS</span>
+                </div>
+                <h3 class="mt-3.5 font-display text-lg font-semibold text-steel">{m.data.model}</h3>
+                <p class="mt-1 font-mono text-xs text-gunmetal">{m.data.process}</p>
+              </div>
+
+              <dl class="mt-4 space-y-2 border-t border-rule pt-3.5 text-xs">
+                <div class="flex items-baseline justify-between gap-2">
+                  <dt class="spec-code text-gunmetal">Work Envelope</dt>
+                  <dd class="font-mono font-medium text-steel text-right">{m.data.envelope}</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <dt class="spec-code text-gunmetal">Repeatability</dt>
+                  <dd class="tolerance-chip">{m.data.repeatability}</dd>
+                </div>
+                <div class="pt-1 border-t border-rule/70">
+                  <dt class="spec-code text-gunmetal">Spindle &amp; Aux Spec</dt>
+                  <dd class="mt-0.5 font-mono text-steel">{m.data.spindleOrSpec}</dd>
+                </div>
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Process Tolerance Schedule -->
+  <CapabilityMatrix showFullCta={false} />
+
+  <!-- Certified Raw Stock & Alloy Matrix -->
+  <section id="alloys" class="section-y datum-band">
+    <div class="shell">
+      <div class="max-w-2xl mb-8">
+        <p class="spec-code text-cobalt">METALLURGY // RAW BILLET STOCK</p>
+        <h2 class="headline mt-2 text-display-m text-steel">
+          Certified wrought alloys stocked for 48-hour spindle start.
+        </h2>
+        <p class="mt-3 text-base text-gunmetal">
+          Every bar and plate lot arrives from vetted mills with heat-number certificates and passes handheld XRF verification before entering raw-stock racks.
+        </p>
+      </div>
+
+      <div class="spec-table-wrap" tabindex="0" role="region" aria-label="Certified alloy specifications">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th scope="col">Alloy Grade</th>
+              <th scope="col">Family &amp; Temper</th>
+              <th scope="col">Tensile (UTS)</th>
+              <th scope="col">Density</th>
+              <th scope="col">CTQ Tolerance</th>
+              <th scope="col">Compatible Treatments &amp; Applications</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              alloys.map((a) => (
+                <tr>
+                  <th scope="row" class="font-mono text-xs font-semibold text-cobalt">
+                    {a.data.grade}
+                  </th>
+                  <td>
+                    <p class="font-medium text-steel">{a.data.family}</p>
+                    <p class="text-xs text-gunmetal">{a.data.temper}</p>
+                  </td>
+                  <td class="font-mono text-xs text-steel">{a.data.tensileMpa}</td>
+                  <td class="font-mono text-xs text-gunmetal">{a.data.densityGcm3}</td>
+                  <td>
+                    <span class="tolerance-chip">{a.data.minTolerance}</span>
+                  </td>
+                  <td class="text-xs text-gunmetal">
+                    <p class="font-medium text-steel">{a.data.finishes}</p>
+                    <p class="mt-0.5">{a.data.typicalParts}</p>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Surface Finishing & Coating Allowance Schedule -->
+  <section id="finishes" class="section-y datum-band bg-plate/50">
+    <div class="shell">
+      <div class="max-w-2xl mb-8">
+        <p class="spec-code text-cobalt">POST-PROCESSING // COATING &amp; MASKING</p>
+        <h2 class="headline mt-2 text-display-m text-steel">
+          Surface finishing &amp; dimensional growth allowances.
+        </h2>
+        <p class="mt-3 text-base text-gunmetal">
+          Qualified finishing lines with in-house silicone plug masking, die-cut EMI tape masking and eddy-current film thickness verification.
+        </p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {
+          finishes.map((f) => (
+            <article class="spec-panel-heavy bg-surface p-5">
+              <div class="flex items-center justify-between gap-2 border-b border-rule pb-2.5">
+                <span class="part-chip">{f.code}</span>
+                <span class="tolerance-chip">{f.film}</span>
+              </div>
+              <h3 class="mt-3 font-display text-base font-semibold text-steel">{f.name}</h3>
+              <dl class="mt-3 grid grid-cols-2 gap-2 border-y border-rule py-2.5 font-mono text-xs">
+                <div>
+                  <dt class="text-gunmetal">Wall Shift</dt>
+                  <dd class="font-semibold text-steel">{f.growth}</dd>
+                </div>
+                <div>
+                  <dt class="text-gunmetal">Qualification</dt>
+                  <dd class="font-semibold text-cobalt">{f.protection}</dd>
+                </div>
+              </dl>
+              <p class="mt-3 text-xs leading-relaxed text-gunmetal">{f.notes}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <RfqCtaBand />
+</Base>

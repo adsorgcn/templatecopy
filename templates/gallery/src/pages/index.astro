@@ -1,0 +1,362 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ArtworkPlate from '../components/ArtworkPlate.astro';
+import WallPlaque from '../components/WallPlaque.astro';
+import ViewingRoomConsole from '../components/ViewingRoomConsole.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { shortDate, isoDate, readMinutes } from '../lib/util';
+import { artGallery, website } from '../lib/schema';
+
+const [rawExhibitions, rawWorks, rawEssays, rawCurators] = await Promise.all([
+  getCollection('exhibitions'),
+  getCollection('works'),
+  getCollection('essays', (e) => !e.data.draft),
+  getCollection('curators'),
+]);
+
+const exhibitions = rawExhibitions.sort((a, b) => a.data.order - b.data.order);
+const works = rawWorks.sort((a, b) => a.data.order - b.data.order);
+const essays = rawEssays.sort((a, b) => +b.data.date - +a.data.date);
+const curatorById = new Map(rawCurators.map((c) => [c.id, c.data]));
+
+const leadExhibition = exhibitions[0];
+const leadWork = works[0];
+const selectedWorks = works.slice(0, 4);
+const activeProgramme = exhibitions.filter((e) => e.data.status !== 'Archive');
+---
+
+<Base schema={[artGallery(), website()]}>
+  <!-- Swiss Kunsthalle Exhibition Poster Hero -->
+  <section class="border-b-2 border-carbon bg-wall pt-10 pb-14 md:pt-14 md:pb-20">
+    <div class="shell">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+        <!-- Left 7 Cols: Monumental Poster Typography & Flagship Exhibition -->
+        <div class="lg:col-span-7">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="badge-vermilion">{site.season.code}</span>
+            <span class="plaque-meta text-ash">{site.company.skylight}</span>
+          </div>
+
+          <h1 class="exhibition-title mt-5 text-display-l text-carbon">
+            Works on paper, <span class="italic text-vermilion">light and stone</span> from the last twenty years.
+          </h1>
+
+          <p class="mt-6 max-w-2xl text-base leading-relaxed text-ash md:text-lg">
+            {site.name} is an independent kunsthalle, paper conservation workshop and limited-edition print room in Basel. Four north-lit sawtooth galleries dedicated to cameraless photography, mineral monotypes, architectural screenprints and blind-embossed cotton rag.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="/exhibitions/" class="btn btn-carbon">
+              <span>Current exhibitions</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="#viewing-room" class="btn btn-vermilion">
+              <span>Enter viewing room</span>
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+            <a href="/visit/" class="btn btn-wall">
+              <span>Hours &amp; floor map</span>
+            </a>
+          </div>
+
+          <!-- Current Lead Exhibition Didactic Strip -->
+          {
+            leadExhibition && (
+              <div class="wall-plaque mt-10 bg-plinth/65 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="plaque-meta text-vermilion">
+                    NOW ON VIEW // {leadExhibition.data.room}
+                  </span>
+                  <span class="plaque-meta text-ash">
+                    <time datetime={isoDate(leadExhibition.data.startDate)}>{shortDate(leadExhibition.data.startDate)}</time>
+                    {' – '}
+                    <time datetime={isoDate(leadExhibition.data.endDate)}>{shortDate(leadExhibition.data.endDate)}</time>
+                  </span>
+                </div>
+                <p class="mt-2 font-serif text-2xl text-carbon">
+                  <a href={`/exhibitions/${leadExhibition.id}/`} class="hover:text-vermilion">
+                    {leadExhibition.data.title} →
+                  </a>
+                </p>
+                <p class="mt-1 text-sm text-ash">
+                  {leadExhibition.data.artists.join(' · ')}
+                </p>
+              </div>
+            )
+          }
+        </div>
+
+        <!-- Right 5 Cols: Framed Flagship Edition & 64mm Museum Wall Plaque -->
+        <div class="lg:col-span-5">
+          <div class="plinth-card p-5 sm:p-8">
+            <div class="mx-auto max-w-xs sm:max-w-sm">
+              <ArtworkPlate
+                variant={leadWork.data.plate}
+                frame={leadWork.data.defaultFrame}
+                title={leadWork.data.title}
+                artist={leadWork.data.artist}
+                editionLabel={`Ed. ${leadWork.data.editionTotal}`}
+              />
+            </div>
+            <div class="mt-6">
+              <WallPlaque
+                artist={leadWork.data.artist}
+                artistOrigin={leadWork.data.artistOrigin}
+                title={leadWork.data.title}
+                year={leadWork.data.year}
+                medium={leadWork.data.medium}
+                dimensions={leadWork.data.dimensions}
+                accessionNo={leadWork.data.accessionNo}
+                editionAvailable={leadWork.data.editionAvailable}
+                editionTotal={leadWork.data.editionTotal}
+                price={leadWork.data.price}
+                room={leadWork.data.room}
+                href={`/collection/${leadWork.id}/`}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Cell Kunsthalle Architectural Vitals Strip -->
+      <dl class="mt-14 grid gap-px border border-carbon bg-carbon sm:grid-cols-2 lg:grid-cols-4">
+        <div class="bg-wall p-5">
+          <dt class="plaque-meta text-ash">Exhibition Architecture</dt>
+          <dd class="figure-num mt-1.5 text-3xl text-carbon">Rooms I–IV</dd>
+          <p class="mt-1 text-xs text-ash">720 m² across 1928 north-lit weaving bays &amp; darkroom</p>
+        </div>
+        <div class="bg-wall p-5">
+          <dt class="plaque-meta text-ash">Natural Illumination</dt>
+          <dd class="figure-num mt-1.5 text-3xl text-carbon">5500K</dd>
+          <p class="mt-1 text-xs text-ash">28° north sawtooth roof Glazing · CRI 98 daylight</p>
+        </div>
+        <div class="bg-wall p-5">
+          <dt class="plaque-meta text-ash">Print Room Catalogue</dt>
+          <dd class="figure-num mt-1.5 text-3xl text-carbon">{works.length} Editions</dd>
+          <p class="mt-1 text-xs text-ash">Hand-pulled, blind-stamped &amp; reversible Kozo framed</p>
+        </div>
+        <div class="bg-wall p-5">
+          <dt class="plaque-meta text-ash">Timed Admission</dt>
+          <dd class="figure-num mt-1.5 text-3xl text-carbon">Thu–Sun</dd>
+          <p class="mt-1 text-xs text-ash">11:00–18:30 · Free Reading Room &amp; under-18 entry</p>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Exhibitions Programme Ledger -->
+  <section class="border-b border-carbon bg-plinth/40 section-y">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-carbon pb-6">
+        <div>
+          <p class="plaque-meta text-vermilion">01 // KUNSTHALLE PROGRAMME</p>
+          <h2 class="exhibition-title mt-2 text-display-m text-carbon">
+            Current &amp; upcoming <span class="italic">installations</span>
+          </h2>
+        </div>
+        <a href="/exhibitions/" class="btn btn-wall">
+          <span>Full programme &amp; archive ({exhibitions.length})</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-8 lg:grid-cols-3">
+        {
+          activeProgramme.map((ex) => {
+            const curator = curatorById.get(ex.data.curator.id);
+            return (
+              <article class="catalogue-box flex flex-col justify-between bg-wall">
+                <div>
+                  <div class="border-b border-rule bg-plinth/75 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class={ex.data.status === 'Current' ? 'badge-vermilion' : 'badge-plinth'}>
+                        {ex.data.status}
+                      </span>
+                      <span class="plaque-meta text-ash">{ex.data.room}</span>
+                    </div>
+                    <div class="mt-4">
+                      <ArtworkPlate
+                        variant={ex.data.plate}
+                        frame="aluminium"
+                        aspect="landscape"
+                        title={ex.data.title}
+                        editionLabel={ex.data.code}
+                      />
+                    </div>
+                  </div>
+
+                  <div class="p-6">
+                    <p class="plaque-meta text-ash">
+                      <time datetime={isoDate(ex.data.startDate)}>{shortDate(ex.data.startDate)}</time>
+                      {' – '}
+                      <time datetime={isoDate(ex.data.endDate)}>{shortDate(ex.data.endDate)}</time>
+                    </p>
+                    <h3 class="mt-2 font-serif text-2xl leading-snug text-carbon">
+                      <a href={`/exhibitions/${ex.id}/`} class="hover:text-vermilion">
+                        {ex.data.title}
+                      </a>
+                    </h3>
+                    <p class="mt-2 text-sm leading-relaxed text-ash">{ex.data.summary}</p>
+                  </div>
+                </div>
+
+                <div class="border-t border-rule px-6 py-4 font-mono text-xs">
+                  <p class="text-ash">
+                    Artists: <span class="text-carbon">{ex.data.artists.join(', ')}</span>
+                  </p>
+                  {curator && (
+                    <p class="mt-1 text-ash">
+                      Curator: <span class="text-carbon">{curator.name}</span>
+                    </p>
+                  )}
+                  <a href={`/exhibitions/${ex.id}/`} class="text-link mt-3 inline-block font-medium uppercase tracking-wider">
+                    Read room checklist →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Signature Interactive Viewing Room & Conservation Framing Console -->
+  <section class="border-b border-carbon bg-wall section-y">
+    <div class="shell">
+      <div class="mb-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="plaque-meta text-vermilion">02 // COLLECTOR VIEWING ROOM</p>
+          <h2 class="exhibition-title mt-2 text-display-m text-carbon">
+            Test gallery illumination, <span class="italic text-vermilion">true 1.75m human scale</span> and archival framing
+          </h2>
+        </div>
+        <p class="text-sm leading-relaxed text-ash lg:col-span-4">
+          Switch live between 5500K north skylight, 3000K evening track wash and our 45-lux dark projection chamber. Compare a monumental 140 × 110 cm photogram against an intimate 42 × 30 cm rag relief at exact 280 cm wall proportion.
+        </p>
+      </div>
+
+      <ViewingRoomConsole works={works} headingLevel="h3" />
+    </div>
+  </section>
+
+  <!-- Print Room Numbered Editions Grid -->
+  <section class="border-b border-carbon bg-plinth/35 section-y">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-carbon pb-6">
+        <div>
+          <p class="plaque-meta text-vermilion">03 // LIMITED-EDITION PRINT ROOM</p>
+          <h2 class="exhibition-title mt-2 text-display-m text-carbon">
+            Selected works on <span class="italic">mould-made rag &amp; baryta</span>
+          </h2>
+        </div>
+        <a href="/collection/" class="btn btn-carbon">
+          <span>View all {works.length} editions</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-8 md:grid-cols-2">
+        {
+          selectedWorks.map((work) => (
+            <article class="catalogue-box grid gap-6 bg-wall p-5 sm:grid-cols-12 sm:items-center sm:p-6">
+              <a
+                href={`/collection/${work.id}/`}
+                class="mx-auto block w-full max-w-[13rem] sm:col-span-5 sm:max-w-none"
+                aria-label={`Inspect ${work.data.title} by ${work.data.artist}`}
+              >
+                <ArtworkPlate
+                  variant={work.data.plate}
+                  frame={work.data.defaultFrame}
+                  title={work.data.title}
+                  artist={work.data.artist}
+                  editionLabel={`Ed. ${work.data.editionTotal}`}
+                />
+              </a>
+              <div class="sm:col-span-7">
+                <WallPlaque
+                  artist={work.data.artist}
+                  artistOrigin={work.data.artistOrigin}
+                  title={work.data.title}
+                  year={work.data.year}
+                  medium={work.data.medium}
+                  dimensions={work.data.dimensions}
+                  accessionNo={work.data.accessionNo}
+                  editionAvailable={work.data.editionAvailable}
+                  editionTotal={work.data.editionTotal}
+                  price={work.data.price}
+                  href={`/collection/${work.id}/`}
+                  compact
+                />
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+                  <span class="plaque-meta text-ash">{work.data.category}</span>
+                  <a href={`/collection/${work.id}/`} class="text-link font-mono text-xs uppercase tracking-wider">
+                    Dossier &amp; framing →
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Curatorial & Conservation Essays -->
+  <section class="bg-wall section-y">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-carbon pb-6">
+        <div>
+          <p class="plaque-meta text-vermilion">04 // MONOGRAPH &amp; CONSERVATION NOTES</p>
+          <h2 class="exhibition-title mt-2 text-display-m text-carbon">
+            Writing from the <span class="italic">skylight hall &amp; paper lab</span>
+          </h2>
+        </div>
+        <a href="/essays/" class="btn btn-wall">
+          <span>All essays &amp; RSS</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        {
+          essays.map((essay) => {
+            const author = curatorById.get(essay.data.author.id);
+            return (
+              <article class="wall-plaque flex flex-col justify-between bg-plinth/35 p-6">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="plaque-meta text-vermilion">{essay.data.folioNo}</span>
+                    <span class="plaque-meta text-ash">
+                      {essay.data.discipline} · {readMinutes(essay.body)} min read
+                    </span>
+                  </div>
+                  <h3 class="mt-3 font-serif text-2xl leading-snug text-carbon">
+                    <a href={`/essays/${essay.id}/`} class="hover:text-vermilion">
+                      {essay.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-ash">{essay.data.description}</p>
+                </div>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 font-mono text-xs text-ash">
+                  <span>
+                    {author ? author.name : site.name} ·{' '}
+                    <time datetime={isoDate(essay.data.date)}>{shortDate(essay.data.date)}</time>
+                  </span>
+                  <a href={`/essays/${essay.id}/`} class="text-link uppercase tracking-wider">
+                    Read essay →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

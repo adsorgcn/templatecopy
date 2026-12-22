@@ -1,0 +1,320 @@
+---
+/** @block commons/illustrations/WatershedMapSvg */
+interface Props {
+  variant?: 'basin-network' | 'willow-revetment' | 'telemetry-buoy' | 'allocation-plate';
+  caption?: string;
+  class?: string;
+}
+
+const {
+  variant = 'basin-network',
+  caption,
+  class: className = '',
+} = Astro.props;
+
+const titles: Record<NonNullable<Props['variant']>, string> = {
+  'basin-network': 'PLATE 01 // HYDROLOGICAL TRIBUTARY NETWORK & CC0 SENSOR ARRAY',
+  'willow-revetment': 'PLATE 02 // LIVE SALIX FASCINE & COIR-TOE RIVERBANK STABILIZATION',
+  'telemetry-buoy': 'PLATE 03 // SOLAR DISSOLVED-OXYGEN & TURBIDITY TELEMETRY BUOY',
+  'allocation-plate': 'PLATE 04 // AUDITED PENNY-FOR-PENNY EXPENDITURE RATIO LEDGER',
+};
+---
+
+<figure class:list={['border border-slate bg-card p-3 sm:p-4', className]}>
+  <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2 font-mono text-[11px] uppercase tracking-wider text-muted tabular-nums">
+    <span class="font-semibold text-slate">{titles[variant]}</span>
+    <span>CC0 1.0 SCHEMATIC</span>
+  </div>
+
+  {variant === 'basin-network' && (
+    <svg
+      viewBox="0 0 620 400"
+      class="h-auto w-full border border-rule bg-paper"
+      role="img"
+      aria-label="Hydrological map of Alderbrook Catchment, Kestrel Marsh, and Northfork Weir with active water-quality sensor stations"
+    >
+      <!-- Topographic contour curves -->
+      <path d="M 20 80 Q 170 40, 310 95 T 600 65" fill="none" stroke="#CFCBC0" stroke-width="1" stroke-dasharray="4 4" />
+      <path d="M 15 165 Q 200 130, 360 175 T 605 155" fill="none" stroke="#CFCBC0" stroke-width="1" stroke-dasharray="4 4" />
+      <path d="M 20 265 Q 210 230, 390 270 T 600 250" fill="none" stroke="#CFCBC0" stroke-width="1" stroke-dasharray="4 4" />
+      <path d="M 20 345 Q 240 318, 430 350 T 600 335" fill="none" stroke="#CFCBC0" stroke-width="1" stroke-dasharray="4 4" />
+
+      <!-- Marsh wetland hatching zone (Kestrel Marsh) -->
+      <ellipse cx="322" cy="222" rx="88" ry="44" fill="#EAE7DD" stroke="#CFCBC0" stroke-width="1.2" />
+      <line x1="268" y1="216" x2="282" y2="216" stroke="#4A555B" stroke-width="1.2" />
+      <line x1="348" y1="234" x2="364" y2="234" stroke="#4A555B" stroke-width="1.2" />
+      <line x1="305" y1="204" x2="320" y2="204" stroke="#4A555B" stroke-width="1.2" />
+
+      <!-- Alderbrook Headwater Tributary (Northwest) -->
+      <path
+        d="M 58 52 C 88 106, 146 130, 198 168 C 244 202, 286 218, 336 236"
+        fill="none"
+        stroke="#135D47"
+        stroke-width="3.6"
+        stroke-linecap="round"
+      />
+      <path
+        d="M 148 44 C 154 90, 174 132, 198 168"
+        fill="none"
+        stroke="#135D47"
+        stroke-width="2.3"
+        stroke-linecap="round"
+      />
+
+      <!-- Northfork Weir Branch (Northeast) -->
+      <path
+        d="M 488 48 C 464 108, 412 154, 376 198 C 358 218, 348 228, 336 236"
+        fill="none"
+        stroke="#135D47"
+        stroke-width="3.2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M 562 96 C 516 132, 444 166, 376 198"
+        fill="none"
+        stroke="#135D47"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+
+      <!-- Main Stem Estuary Flow -->
+      <path
+        d="M 336 236 C 388 262, 448 298, 566 348"
+        fill="none"
+        stroke="#135D47"
+        stroke-width="6"
+        stroke-linecap="round"
+      />
+
+      <!-- Restored Public Footpath Trail (Dashed Ochre) -->
+      <path
+        d="M 74 72 C 110 120, 162 146, 212 182 C 262 218, 314 244, 456 312"
+        fill="none"
+        stroke="#A65214"
+        stroke-width="2"
+        stroke-dasharray="6 4"
+      />
+
+      <!-- Weir Gate Symbol at Northfork -->
+      <line x1="414" y1="138" x2="436" y2="154" stroke="#151D21" stroke-width="3" />
+
+      <!-- Live Telemetry Sensor Pins -->
+      <g>
+        <circle cx="112" cy="108" r="11" fill="#135D47" fill-opacity="0.16" />
+        <circle cx="112" cy="108" r="5.5" fill="#A65214" stroke="#FCFBF8" stroke-width="2" />
+        <rect x="30" y="122" width="144" height="36" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+        <text x="38" y="137" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">ALDERBROOK // S-04</text>
+        <text x="38" y="150" font-family="monospace" font-size="9" fill="#135D47">DO 9.6 mg/L · 11.2°C</text>
+      </g>
+
+      <g>
+        <circle cx="446" cy="112" r="11" fill="#135D47" fill-opacity="0.16" />
+        <circle cx="446" cy="112" r="5.5" fill="#A65214" stroke="#FCFBF8" stroke-width="2" />
+        <rect x="458" y="54" width="144" height="36" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+        <text x="466" y="69" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">NORTHFORK // S-11</text>
+        <text x="466" y="82" font-family="monospace" font-size="9" fill="#135D47">DO 9.4 mg/L · PASS OPEN</text>
+      </g>
+
+      <g>
+        <circle cx="336" cy="236" r="13" fill="#135D47" fill-opacity="0.2" />
+        <circle cx="336" cy="236" r="6.5" fill="#135D47" stroke="#FCFBF8" stroke-width="2" />
+        <rect x="176" y="256" width="164" height="38" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+        <text x="184" y="271" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">KESTREL MARSH // S-14</text>
+        <text x="184" y="285" font-family="monospace" font-size="9" fill="#135D47">DO 8.9 mg/L · 1.8 NTU</text>
+      </g>
+
+      <g>
+        <circle cx="506" cy="322" r="11" fill="#135D47" fill-opacity="0.16" />
+        <circle cx="506" cy="322" r="5.5" fill="#135D47" stroke="#FCFBF8" stroke-width="2" />
+        <rect x="420" y="264" width="174" height="36" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+        <text x="428" y="279" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">LOWER CONFLUENCE // S-19</text>
+        <text x="428" y="292" font-family="monospace" font-size="9" fill="#135D47">FLOW 4.8 m³/s · CC0 LIVE</text>
+      </g>
+
+      <!-- Legend Footer inside SVG -->
+      <rect x="16" y="356" width="588" height="30" fill="#EAE7DD" stroke="#CFCBC0" stroke-width="1" />
+      <line x1="28" y1="371" x2="54" y2="371" stroke="#135D47" stroke-width="3.5" />
+      <text x="62" y="374" font-family="monospace" font-size="9.5" fill="#151D21">RESTORED CHANNEL</text>
+      <line x1="192" y1="371" x2="218" y2="371" stroke="#A65214" stroke-width="2" stroke-dasharray="5 3" />
+      <text x="226" y="374" font-family="monospace" font-size="9.5" fill="#151D21">PUBLIC TOWPATH</text>
+      <circle cx="358" cy="371" r="4.5" fill="#A65214" />
+      <text x="368" y="374" font-family="monospace" font-size="9.5" fill="#151D21">19 ACTIVE DO BUOYS (15-MIN PACKETS)</text>
+    </svg>
+  )}
+
+  {variant === 'willow-revetment' && (
+    <svg
+      viewBox="0 0 620 360"
+      class="h-auto w-full border border-rule bg-paper"
+      role="img"
+      aria-label="Engineering cross-section of live willow-stake riverbank stabilization, coir toe roll, and setback oak public footpath"
+    >
+      <!-- Water column on right -->
+      <path d="M 332 195 L 604 195 L 604 310 L 420 310 Z" fill="#135D47" fill-opacity="0.14" />
+      <!-- Winter spate high-water datum -->
+      <line x1="280" y1="146" x2="604" y2="146" stroke="#A65214" stroke-width="1.5" stroke-dasharray="6 4" />
+      <text x="434" y="138" font-family="monospace" font-size="9.5" fill="#A65214">WINTER SPATE DATUM (+0.85m)</text>
+      <!-- Mean summer flow line -->
+      <line x1="332" y1="195" x2="604" y2="195" stroke="#135D47" stroke-width="2" />
+      <text x="448" y="213" font-family="monospace" font-size="9.5" font-weight="700" fill="#135D47">MEAN FLOW ELEVATION</text>
+
+      <!-- Alluvial soil bank mass -->
+      <path
+        d="M 16 108 L 222 108 L 352 228 L 430 310 L 16 310 Z"
+        fill="#EAE7DD"
+        stroke="#151D21"
+        stroke-width="2"
+      />
+
+      <!-- Public Oak Boardwalk / Footpath Setback -->
+      <rect x="44" y="94" width="110" height="14" fill="#A65214" stroke="#151D21" stroke-width="1.5" />
+      <line x1="60" y1="108" x2="60" y2="132" stroke="#151D21" stroke-width="3" />
+      <line x1="138" y1="108" x2="138" y2="132" stroke="#151D21" stroke-width="3" />
+      <text x="38" y="80" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">PUBLIC OAK FOOTPATH (3.5m SETBACK)</text>
+
+      <!-- Coir Fibre Toe Roll & Chestnut Piles -->
+      <circle cx="352" cy="216" r="18" fill="#FCFBF8" stroke="#151D21" stroke-width="2" />
+      <circle cx="352" cy="216" r="11" fill="none" stroke="#A65214" stroke-width="1.5" stroke-dasharray="3 2" />
+      <line x1="334" y1="192" x2="334" y2="270" stroke="#151D21" stroke-width="3.5" />
+      <line x1="370" y1="202" x2="370" y2="282" stroke="#151D21" stroke-width="3.5" />
+
+      <!-- Live Willow Stakes & Fibrous Root Matrix -->
+      <line x1="235" y1="98" x2="205" y2="174" stroke="#135D47" stroke-width="3.5" />
+      <line x1="274" y1="134" x2="238" y2="210" stroke="#135D47" stroke-width="3.5" />
+      <line x1="312" y1="168" x2="274" y2="244" stroke="#135D47" stroke-width="3.5" />
+      <!-- Willow shoots -->
+      <path d="M 235 98 C 230 76, 244 66, 252 58" fill="none" stroke="#135D47" stroke-width="2" />
+      <path d="M 235 98 C 220 82, 214 70, 210 60" fill="none" stroke="#135D47" stroke-width="2" />
+      <path d="M 274 134 C 272 110, 286 98, 294 90" fill="none" stroke="#135D47" stroke-width="2" />
+      <path d="M 312 168 C 314 146, 326 136, 336 128" fill="none" stroke="#135D47" stroke-width="2" />
+      <!-- Root shear filaments -->
+      <path d="M 218 148 C 192 162, 184 184, 174 202" fill="none" stroke="#135D47" stroke-width="1.3" stroke-dasharray="3 2" />
+      <path d="M 254 178 C 226 196, 216 218, 204 236" fill="none" stroke="#135D47" stroke-width="1.3" stroke-dasharray="3 2" />
+      <path d="M 292 208 C 266 228, 254 248, 242 266" fill="none" stroke="#135D47" stroke-width="1.3" stroke-dasharray="3 2" />
+
+      <!-- Callout Labels -->
+      <rect x="336" y="42" width="256" height="44" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+      <text x="346" y="60" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">LIVE SALIX VIMINALIS STAKES</text>
+      <text x="346" y="75" font-family="monospace" font-size="9" fill="#4A555B">4 STAKES / METRE · $14.00 UNIT COST</text>
+
+      <rect x="386" y="246" width="206" height="42" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+      <text x="396" y="263" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">COIR TOE ROLL + GRAVEL BED</text>
+      <text x="396" y="277" font-family="monospace" font-size="9" fill="#4A555B">CHESTNUT PILES @ 0.8m CENTRES</text>
+
+      <rect x="16" y="320" width="588" height="26" fill="#FCFBF8" stroke="#CFCBC0" stroke-width="1" />
+      <text x="28" y="337" font-family="monospace" font-size="9.5" fill="#151D21">SHEAR STRENGTH +240% AFTER SEASON 2 ROOTING · ZERO CONCRETE RIP-RAP</text>
+    </svg>
+  )}
+
+  {variant === 'telemetry-buoy' && (
+    <svg
+      viewBox="0 0 620 360"
+      class="h-auto w-full border border-rule bg-paper"
+      role="img"
+      aria-label="Schematic of solar-powered dissolved-oxygen and water temperature telemetry buoy streaming CC0 packets"
+    >
+      <!-- Water surface -->
+      <rect x="16" y="138" width="588" height="178" fill="#135D47" fill-opacity="0.1" />
+      <line x1="16" y1="138" x2="604" y2="138" stroke="#135D47" stroke-width="2" />
+      <text x="30" y="128" font-family="monospace" font-size="9.5" font-weight="700" fill="#135D47">WATER SURFACE DATUM (0.00m)</text>
+
+      <!-- River bed -->
+      <rect x="16" y="316" width="588" height="28" fill="#EAE7DD" stroke="#151D21" stroke-width="1.5" />
+
+      <!-- LoRaWAN Antenna Mast & Radio Waves -->
+      <line x1="290" y1="36" x2="290" y2="96" stroke="#151D21" stroke-width="3" />
+      <circle cx="290" cy="34" r="4.5" fill="#A65214" />
+      <path d="M 272 26 A 22 22 0 0 0 272 46" fill="none" stroke="#A65214" stroke-width="1.5" />
+      <path d="M 308 26 A 22 22 0 0 1 308 46" fill="none" stroke="#A65214" stroke-width="1.5" />
+
+      <!-- Solar Cap & Floatation Collar -->
+      <polygon points="244,96 336,96 348,114 232,114" fill="#151D21" />
+      <rect x="224" y="114" width="132" height="36" fill="#A65214" stroke="#151D21" stroke-width="2" />
+      <rect x="256" y="150" width="68" height="38" fill="#FCFBF8" stroke="#151D21" stroke-width="2" />
+
+      <!-- Armored Sensor Cable & Optical DO Sonde at 1.2m -->
+      <line x1="290" y1="188" x2="290" y2="254" stroke="#151D21" stroke-width="2.5" />
+      <rect x="274" y="254" width="32" height="44" fill="#135D47" stroke="#151D21" stroke-width="2" />
+      <line x1="290" y1="298" x2="290" y2="316" stroke="#4A555B" stroke-width="1.5" stroke-dasharray="4 3" />
+      <rect x="272" y="316" width="36" height="14" fill="#151D21" />
+
+      <!-- Technical Callouts -->
+      <rect x="366" y="32" width="222" height="44" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+      <text x="376" y="49" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">LORAWAN 868/915 MHZ MAST</text>
+      <text x="376" y="64" font-family="monospace" font-size="9" fill="#4A555B">15-MIN CC0 JSON/CSV PACKETS</text>
+      <line x1="316" y1="38" x2="366" y2="48" stroke="#151D21" stroke-width="1" />
+
+      <rect x="376" y="94" width="212" height="42" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+      <text x="386" y="111" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">12W MONOCRYSTALLINE ARRAY</text>
+      <text x="386" y="125" font-family="monospace" font-size="9" fill="#4A555B">LIFEPO4 18-DAY WINTER RESERVE</text>
+
+      <rect x="352" y="246" width="236" height="50" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+      <text x="362" y="264" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">OPTICAL DO + TURBIDITY SONDE</text>
+      <text x="362" y="278" font-family="monospace" font-size="9" fill="#135D47">DEPTH 1.20m · ±0.1 mg/L ACCURACY</text>
+      <text x="362" y="290" font-family="monospace" font-size="8.5" fill="#4A555B">$2.75 / STATION-DAY OPERATING COST</text>
+      <line x1="306" y1="274" x2="352" y2="274" stroke="#151D21" stroke-width="1" />
+
+      <rect x="30" y="196" width="184" height="66" fill="#FCFBF8" stroke="#151D21" stroke-width="1.2" />
+      <text x="40" y="214" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">OPEN HARDWARE BOM</text>
+      <text x="40" y="229" font-family="monospace" font-size="9" fill="#4A555B">PCB + FIRMWARE MIT/CC0</text>
+      <text x="40" y="244" font-family="monospace" font-size="9" fill="#135D47">CALIBRATED QUARTERLY</text>
+    </svg>
+  )}
+
+  {variant === 'allocation-plate' && (
+    <svg
+      viewBox="0 0 620 300"
+      class="h-auto w-full border border-rule bg-paper"
+      role="img"
+      aria-label="Audited expenditure allocation chart showing 84 percent field bank and footpath works, 11 percent open water sensor network, and 5 percent independent audit and operations"
+    >
+      <text x="28" y="38" font-family="monospace" font-size="10.5" font-weight="700" fill="#151D21">
+        CHARTER MANDATE // PENNY-FOR-PENNY ALLOCATION LOCK
+      </text>
+      <text x="28" y="55" font-family="monospace" font-size="9.5" fill="#4A555B">
+        EVERY UNRESTRICTED CONTRIBUTION SPLITS AUTOMATICALLY ON RECEIPT
+      </text>
+
+      <!-- Proportional Stacked Bar (total width 564px) -->
+      <!-- 84% = 473.76 -> 474, 11% = 62, 5% = 28 -->
+      <rect x="28" y="76" width="472" height="44" fill="#135D47" />
+      <rect x="502" y="76" width="60" height="44" fill="#A65214" />
+      <rect x="564" y="76" width="28" height="44" fill="#151D21" />
+
+      <text x="42" y="103" font-family="monospace" font-size="12" font-weight="700" fill="#FFFFFF">84.0% FIELD WORKS</text>
+      <text x="514" y="103" font-family="monospace" font-size="11" font-weight="700" fill="#FFFFFF">11%</text>
+      <text x="570" y="103" font-family="monospace" font-size="10" font-weight="700" fill="#FFFFFF">5%</text>
+
+      <!-- 3 Ledger Breakdown Boxes -->
+      <rect x="28" y="142" width="180" height="128" fill="#FCFBF8" stroke="#151D21" stroke-width="1.4" />
+      <rect x="28" y="142" width="180" height="6" fill="#135D47" />
+      <text x="40" y="168" font-family="monospace" font-size="10" font-weight="700" fill="#135D47">84.0% FIELD &amp; FOOTPATHS</text>
+      <text x="40" y="188" font-family="monospace" font-size="9" fill="#151D21">· Live willow bank staking</text>
+      <text x="40" y="204" font-family="monospace" font-size="9" fill="#151D21">· Coir toe &amp; spawning gravel</text>
+      <text x="40" y="220" font-family="monospace" font-size="9" fill="#151D21">· Oak stiles &amp; boardwalks</text>
+      <text x="40" y="250" font-family="monospace" font-size="9.5" font-weight="700" fill="#4A555B">$0.84 OF EVERY $1.00</text>
+
+      <rect x="220" y="142" width="180" height="128" fill="#FCFBF8" stroke="#151D21" stroke-width="1.4" />
+      <rect x="220" y="142" width="180" height="6" fill="#A65214" />
+      <text x="232" y="168" font-family="monospace" font-size="10" font-weight="700" fill="#A65214">11.0% CC0 SENSOR GRID</text>
+      <text x="232" y="188" font-family="monospace" font-size="9" fill="#151D21">· Optical DO &amp; temp probes</text>
+      <text x="232" y="204" font-family="monospace" font-size="9" fill="#151D21">· LoRaWAN gateway relays</text>
+      <text x="232" y="220" font-family="monospace" font-size="9" fill="#151D21">· Public CC0 API hosting</text>
+      <text x="232" y="250" font-family="monospace" font-size="9.5" font-weight="700" fill="#4A555B">$0.11 OF EVERY $1.00</text>
+
+      <rect x="412" y="142" width="180" height="128" fill="#FCFBF8" stroke="#151D21" stroke-width="1.4" />
+      <rect x="412" y="142" width="180" height="6" fill="#151D21" />
+      <text x="424" y="168" font-family="monospace" font-size="10" font-weight="700" fill="#151D21">5.0% AUDIT &amp; CHARTER OPS</text>
+      <text x="424" y="188" font-family="monospace" font-size="9" fill="#151D21">· Independent CPA audit</text>
+      <text x="424" y="204" font-family="monospace" font-size="9" fill="#151D21">· Volunteer liability cover</text>
+      <text x="424" y="220" font-family="monospace" font-size="9" fill="#151D21">· Zero trustee salaries</text>
+      <text x="424" y="250" font-family="monospace" font-size="9.5" font-weight="700" fill="#4A555B">CAP LOCKED AT ≤ 5.0%</text>
+    </svg>
+  )}
+
+  {caption && (
+    <figcaption class="mt-2.5 font-mono text-xs leading-relaxed text-muted">
+      {caption}
+    </figcaption>
+  )}
+</figure>

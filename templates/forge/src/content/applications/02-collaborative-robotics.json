@@ -1,0 +1,13 @@
+{
+  "code": "APP-02",
+  "sector": "Mobile Collaborative Robotics",
+  "clientAlias": "Vektor Motion Systems (Munich)",
+  "partRef": "kw-408-rotary-actuator",
+  "alloyUsed": "7075-T651 · Type III Hard Black",
+  "annualVolume": "3,000 pcs / yr",
+  "challenge": "Two-setup lathe turning introduced 0.028 mm bearing coaxiality drift, causing audible harmonic ripple in 6-DOF wrist joints.",
+  "outcome": "Consolidated both opposing H6 cross-roller seats onto hydraulic expansion mandrels in one 5-axis setup, holding 0.007 mm TIR.",
+  "metricLabel": "Coaxiality Cpk",
+  "metricValue": "1.74 Cpk",
+  "order": 2
+}

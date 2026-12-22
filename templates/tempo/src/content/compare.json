@@ -1,0 +1,102 @@
+[
+  {
+    "group": "Session Access & Apparatus",
+    "feature": "Barbell Platforms & Kettlebell Tempo (Bay A · 1:10 cap)",
+    "values": {
+      "drop-in": true,
+      "pack-10": true,
+      "cadence-8": true,
+      "unlimited": true
+    }
+  },
+  {
+    "group": "Session Access & Apparatus",
+    "feature": "8-Carriage Reformer Mobility Hall (Bay B · 1:8 cap)",
+    "values": {
+      "drop-in": true,
+      "pack-10": true,
+      "cadence-8": true,
+      "unlimited": true
+    }
+  },
+  {
+    "group": "Session Access & Apparatus",
+    "feature": "Threshold Ergometer Deck & Recovery Contrast Lab (Bays C & D)",
+    "values": {
+      "drop-in": true,
+      "pack-10": true,
+      "cadence-8": true,
+      "unlimited": true
+    }
+  },
+  {
+    "group": "Session Access & Apparatus",
+    "feature": "Daily uncoached Open-Platform & Erg windows (3.5 hrs/day)",
+    "values": {
+      "drop-in": false,
+      "pack-10": false,
+      "cadence-8": "$14 bay drop-in",
+      "unlimited": "Included daily"
+    }
+  },
+  {
+    "group": "Booking & Credits",
+    "feature": "Advance timetable reservation window",
+    "values": {
+      "drop-in": "7 days ahead",
+      "pack-10": "14 days ahead",
+      "cadence-8": "21 days ahead",
+      "unlimited": "28 days ahead"
+    }
+  },
+  {
+    "group": "Booking & Credits",
+    "feature": "Unused session rollover or validity",
+    "values": {
+      "drop-in": "30 days",
+      "pack-10": "6 months",
+      "cadence-8": "Up to 2 roll forward",
+      "unlimited": "Unlimited"
+    }
+  },
+  {
+    "group": "Booking & Credits",
+    "feature": "Additional session top-up rate",
+    "values": {
+      "drop-in": "$34 / class",
+      "pack-10": "$28 / class",
+      "cadence-8": "$22 / class",
+      "unlimited": "$0 (included)"
+    }
+  },
+  {
+    "group": "Coaching & Perks",
+    "feature": "12-week mesocycle logbook & quarterly coach movement screen",
+    "values": {
+      "drop-in": false,
+      "pack-10": false,
+      "cadence-8": true,
+      "unlimited": true
+    }
+  },
+  {
+    "group": "Coaching & Perks",
+    "feature": "Complimentary travel / injury membership freeze",
+    "values": {
+      "drop-in": "N/A",
+      "pack-10": "+60d medical hold",
+      "cadence-8": "4 weeks / year",
+      "unlimited": "8 weeks / year"
+    }
+  },
+  {
+    "group": "Coaching & Perks",
+    "feature": "Complimentary friend trial passes",
+    "values": {
+      "drop-in": false,
+      "pack-10": "Shareable pack",
+      "cadence-8": "1 pass / quarter",
+      "unlimited": "2 passes / quarter"
+    }
+  }
+]

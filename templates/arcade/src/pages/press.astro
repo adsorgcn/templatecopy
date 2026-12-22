@@ -1,0 +1,249 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PressCopyKit from '../components/PressCopyKit.astro';
+import Mark from '../components/Mark.astro';
+import DioramaSvg from '../components/DioramaSvg.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { site } from '../site.config';
+---
+
+<BaseLayout
+  title="Journalist & Creator Press Kit"
+  description="Official Clockwork Harbor Press Kit by Saltglass Interactive Ltd.: 1-click copy Fact Sheet, 1-Sentence Pitch, 120-Word Boilerplate, vector emblems, streaming permission grant, and review key contact."
+>
+  <section class="chart-grid border-b border-rule py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+            EDITORIAL &amp; CREATOR DOSSIER // EMBARGO-CLEAR ASSETS
+          </p>
+          <h1 class="mt-2 font-display text-3xl font-extrabold text-parchment sm:text-5xl">
+            Journalist{' '}
+            <span class="text-lantern">Press Kit</span>{' '}
+            &amp; Copy Console
+          </h1>
+          <p class="mt-4 max-w-3xl text-base leading-relaxed text-fog sm:text-lg">
+            Everything needed for previews, reviews, festival programs, and video essays in one self-contained page—no 900MB zip archive login required.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="/contact/?topic=review-key"
+            class="inline-flex items-center gap-2 rounded-xs bg-lantern px-5 py-3 font-display text-sm font-bold text-dusk transition-transform hover:-translate-y-0.5 hover:bg-parchment"
+          >
+            <span>Request Press Build</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a
+            href={`mailto:${site.emails.press || site.email}`}
+            class="inline-flex items-center gap-2 rounded-xs border border-rule bg-hull px-4 py-3 font-mono text-xs font-semibold text-parchment transition-colors hover:border-lantern hover:text-lantern"
+          >
+            <span>{site.emails.press || site.email}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1-Click Journalist Press Kit Copy Console -->
+  <section class="border-b border-rule py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 max-w-2xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+          1-CLICK CLIPBOARD CONSOLE
+        </p>
+        <h2 class="mt-1.5 font-display text-2xl font-bold text-parchment sm:text-3xl">
+          Fact Sheet,{' '}
+          <span class="text-lantern">Pitch</span>{' '}
+          &amp; Boilerplate
+        </h2>
+        <p class="mt-2 text-sm text-fog">
+          Click any copy button to copy clean plain-text metadata directly to your clipboard.
+        </p>
+      </div>
+
+      <PressCopyKit />
+    </div>
+  </section>
+
+  <!-- Vector Emblem & Key Art Plate Showcase -->
+  <section class="border-b border-rule bg-hull/40 py-14 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+            BRAND MARKS &amp; ARCHITECTURAL KEY ART
+          </p>
+          <h2 class="mt-1.5 font-display text-2xl font-bold text-parchment sm:text-3xl">
+            Vector Emblem &amp;{' '}
+            <span class="text-lantern">Diorama</span>{' '}
+            Plates
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-3 font-mono text-xs">
+          <a
+            href="/favicon.svg"
+            class="rounded-xs border border-rule bg-hull px-3 py-1.5 text-parchment hover:border-lantern hover:text-lantern"
+          >
+            Open SVG Mark (/favicon.svg)
+          </a>
+          <a
+            href="/og.png"
+            class="rounded-xs border border-rule bg-hull px-3 py-1.5 text-parchment hover:border-lantern hover:text-lantern"
+          >
+            Open 1200×630 Key Plate (/og.png)
+          </a>
+        </div>
+      </div>
+
+      <!-- 3 Emblem Variants -->
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div class="brass-panel flex flex-col items-center justify-center bg-dusk p-8 text-center">
+          <Mark class="h-20 w-20" variant="default" />
+          <p class="mt-4 font-mono text-xs font-semibold text-parchment">
+            PRIMARY MARITIME BRASS MARK
+          </p>
+          <p class="mt-1 font-mono text-[11px] text-fog">
+            For dark dusk backgrounds (#0C141B)
+          </p>
+        </div>
+
+        <div class="brass-panel flex flex-col items-center justify-center bg-dusk p-8 text-center">
+          <Mark class="h-20 w-20" variant="mono-light" />
+          <p class="mt-4 font-mono text-xs font-semibold text-parchment">
+            MONOCHROME PARCHMENT KNOCKOUT
+          </p>
+          <p class="mt-1 font-mono text-[11px] text-fog">
+            Single-ink light stamp (#F4EDD9)
+          </p>
+        </div>
+
+        <div class="brass-panel flex flex-col items-center justify-center bg-parchment p-8 text-center">
+          <Mark class="h-20 w-20" variant="mono-dark" />
+          <p class="mt-4 font-mono text-xs font-bold text-dusk">
+            MONOCHROME PRINT INK STAMP
+          </p>
+          <p class="mt-1 font-mono text-[11px] text-dusk/80">
+            Newsprint &amp; light editorial layouts (#0C141B)
+          </p>
+        </div>
+      </div>
+
+      <!-- Two High-Contrast Architectural Diorama Plates -->
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <figure class="brass-panel p-4" data-tide-stage="low">
+          <DioramaSvg
+            kind="lock-station"
+            instanceId="press-plate-low"
+            label="Lock Gate No. 4 at 1.1m Low-Tide Day Shift"
+          />
+          <figcaption class="mt-3 flex items-center justify-between font-mono text-xs text-fog">
+            <span>PLATE A // LOCK GATE NO. 4 (1.1M DAY WATCH)</span>
+            <span class="text-parchment">VECTOR SVG</span>
+          </figcaption>
+        </figure>
+
+        <figure class="brass-panel p-4" data-tide-stage="high">
+          <DioramaSvg
+            kind="lock-station"
+            instanceId="press-plate-high"
+            label="Lock Gate No. 4 at 5.8m Spring-Tide Lantern Night"
+          />
+          <figcaption class="mt-3 flex items-center justify-between font-mono text-xs text-fog">
+            <span>PLATE B // LOCK GATE NO. 4 (5.8M LANTERN NIGHT)</span>
+            <span class="text-lantern">VECTOR SVG</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Streaming, Video Essay & Press Contact Grant -->
+  <section id="streaming-policy" class="border-b border-rule py-14 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="brass-panel p-6 sm:p-8 lg:col-span-7">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+            BLANKET CREATOR LICENSE // ZERO CONTENT-ID CLAIMS
+          </p>
+          <h2 class="mt-2 font-display text-2xl font-bold text-parchment">
+            Streaming &amp; Video Monetization Grant
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-fog sm:text-base">
+            <strong class="font-semibold text-parchment">{site.studio.legalName}</strong>{' '}
+            explicitly authorizes livestreamers, critics, podcasters, and video essayists to broadcast, archive, and monetize full or partial playthroughs of{' '}
+            <strong class="font-semibold text-parchment">{site.name}</strong>{' '}
+            via partner ads, viewer subscriptions, and sponsorships.
+          </p>
+          <ul class="mt-4 space-y-2 text-sm text-parchment">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rotate-45 bg-lantern" aria-hidden="true" />
+              <span>100% original in-house 26-track brass &amp; hydrophone score—never registered in automated Content-ID takedown pools.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rotate-45 bg-lantern" aria-hidden="true" />
+              <span>No separate written signature needed; link to this page if a platform requests verification.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rotate-45 bg-lantern" aria-hidden="true" />
+              <span>Courtesy request: please include a spoiler notice when broadcasting the final Act III tribunal sequence during launch week.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="brass-panel flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+          <div>
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-tide">
+              DIRECT PRESS DESK
+            </p>
+            <h2 class="mt-2 font-display text-2xl font-bold text-parchment">
+              Interviews &amp; Review Builds
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-fog">
+              DRM-free review archives for Windows, macOS, and Handheld Linux Deck dispatch three weeks before launch. Our four-person team is also available for architecture, audio synthesis, and narrative systems interviews.
+            </p>
+            <dl class="mt-5 space-y-2.5 border-t border-rule pt-4 font-mono text-xs">
+              <div class="flex justify-between gap-2">
+                <dt class="text-fog">PRESS EMAIL:</dt>
+                <dd>
+                  <a
+                    href={`mailto:${site.emails.press || site.email}`}
+                    class="font-semibold text-lantern underline underline-offset-4"
+                  >
+                    {site.emails.press || site.email}
+                  </a>
+                </dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-fog">STUDIO:</dt>
+                <dd class="text-parchment">{site.studio.legalName}</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-fog">RESPONSE SLA:</dt>
+                <dd class="text-tide">Within 24 Hours</dd>
+              </div>
+            </dl>
+          </div>
+
+          <a
+            href="/contact/?topic=review-key"
+            class="mt-6 inline-flex items-center justify-center rounded-xs bg-lantern px-5 py-3 font-display text-sm font-bold text-dusk transition-colors hover:bg-parchment"
+          >
+            Open Review Key Request Form &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <FaqAccordion
+        filterOn="press"
+        title="Press & Creator Questions"
+      />
+    </div>
+  </section>
+</BaseLayout>

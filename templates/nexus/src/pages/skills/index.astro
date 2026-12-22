@@ -1,0 +1,357 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import HostSwitcher from '../../components/HostSwitcher.astro';
+import SkillCard from '../../components/SkillCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { skillCategories } from '../../content.config';
+import { breadcrumbSchema } from '../../lib/schema';
+import { slugify } from '../../lib/util';
+
+const skills = (await getCollection('skills')).sort(
+  (a, b) => a.data.featuredOrder - b.data.featuredOrder,
+);
+
+const categories = skillCategories.filter((c) => skills.some((s) => s.data.category === c));
+---
+
+<Base
+  title="Skills, MCP Servers & Workflows Registry"
+  description="Search and filter audited coding-agent skills, local MCP protocol servers and deterministic workflows by capability permission, tier and domain."
+  schema={breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Registry', path: '/skills/' },
+  ])}
+>
+  <section class="border-b border-wire py-10 sm:py-14">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-2xl">
+          <p class="stencil text-patch">DIRECTORY // {skills.length} VERIFIED MANIFESTS</p>
+          <h1 class="mt-2 font-display text-display-m font-semibold text-bone">
+            Agent Skills &amp; Protocol Server Registry
+          </h1>
+          <p class="mt-2.5 text-sm leading-relaxed text-pewter sm:text-base">
+            Press <kbd class="rounded border border-wire bg-socket px-1.5 py-0.5 text-xs text-patch">/</kbd> to search
+            tools, schemas, or categories. Flip the host bar once to rewrite every card’s install command.
+          </p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="stencil mb-1.5 text-pewter">ACTIVE HOST SYNTAX</p>
+          <HostSwitcher label="Select agent host format for registry cards" />
+        </div>
+      </div>
+
+      <!-- Accessible Search & URL-Synced Filter Console -->
+      <search class="mt-8 block rack-module p-4 sm:p-5" aria-label="Filter registry packages">
+        <form id="registry-filter-form" action="/skills/" method="GET" class="space-y-4">
+          <div class="grid gap-3 md:grid-cols-12">
+            <div class="md:col-span-7">
+              <label for="skill-search-input" class="field-label">
+                Search packages, tool names, or capabilities
+              </label>
+              <div class="relative">
+                <input
+                  type="search"
+                  id="skill-search-input"
+                  name="q"
+                  class="field pr-12"
+                  placeholder="e.g. postgres, contrast, sbom, openapi..."
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                />
+                <kbd
+                  class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-wire bg-socket px-1.5 py-0.5 font-mono text-xs text-pewter"
+                  aria-hidden="true"
+                >
+                  /
+                </kbd>
+              </div>
+            </div>
+
+            <div class="md:col-span-5">
+              <label for="skill-category-select" class="field-label">Domain category</label>
+              <select id="skill-category-select" name="category" class="field field-select">
+                <option value="all">All categories ({skills.length})</option>
+                {
+                  categories.map((cat) => (
+                    <option value={slugify(cat)}>{cat}</option>
+                  ))
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Filter Pill Groups: Kind, Permission, Tier -->
+          <div class="grid gap-4 border-t border-wire pt-4 sm:grid-cols-3">
+            <fieldset class="min-w-0">
+              <legend class="stencil mb-2 text-pewter">Kind</legend>
+              <div class="flex flex-wrap gap-1.5" data-filter-group="kind">
+                {
+                  [
+                    { value: 'all', label: 'All' },
+                    { value: 'skill', label: 'Skill' },
+                    { value: 'mcp-server', label: 'MCP Server' },
+                    { value: 'workflow', label: 'Workflow' },
+                  ].map((opt, i) => (
+                    <button
+                      type="button"
+                      data-filter-btn
+                      data-key="kind"
+                      data-val={opt.value}
+                      aria-pressed={i === 0 ? 'true' : 'false'}
+                      class="filter-chip rounded-md border border-wire bg-rack px-2.5 py-1.5 font-mono text-xs text-pewter transition-colors hover:text-bone aria-pressed:border-patch aria-pressed:bg-socket aria-pressed:text-patch"
+                    >
+                      {opt.label}
+                    </button>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <fieldset class="min-w-0">
+              <legend class="stencil mb-2 text-pewter">Permission</legend>
+              <div class="flex flex-wrap gap-1.5" data-filter-group="perm">
+                {
+                  [
+                    { value: 'all', label: 'All' },
+                    { value: 'offline-safe', label: 'Offline-Safe' },
+                    { value: 'network', label: 'Network' },
+                  ].map((opt, i) => (
+                    <button
+                      type="button"
+                      data-filter-btn
+                      data-key="perm"
+                      data-val={opt.value}
+                      aria-pressed={i === 0 ? 'true' : 'false'}
+                      class="filter-chip rounded-md border border-wire bg-rack px-2.5 py-1.5 font-mono text-xs text-pewter transition-colors hover:text-bone aria-pressed:border-patch aria-pressed:bg-socket aria-pressed:text-patch"
+                    >
+                      {opt.label}
+                    </button>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <fieldset class="min-w-0">
+              <legend class="stencil mb-2 text-pewter">Tier</legend>
+              <div class="flex flex-wrap gap-1.5" data-filter-group="tier">
+                {
+                  [
+                    { value: 'all', label: 'All' },
+                    { value: 'free', label: 'Free' },
+                    { value: 'pro', label: 'Pro' },
+                  ].map((opt, i) => (
+                    <button
+                      type="button"
+                      data-filter-btn
+                      data-key="tier"
+                      data-val={opt.value}
+                      aria-pressed={i === 0 ? 'true' : 'false'}
+                      class="filter-chip rounded-md border border-wire bg-rack px-2.5 py-1.5 font-mono text-xs text-pewter transition-colors hover:text-bone aria-pressed:border-patch aria-pressed:bg-socket aria-pressed:text-patch"
+                    >
+                      {opt.label}
+                    </button>
+                  ))
+                }
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-wire pt-3 font-mono text-xs">
+            <p role="status" class="text-pewter" id="filter-count-status">
+              Showing all {skills.length} verified packages
+            </p>
+            <button
+              type="button"
+              id="reset-filters-btn"
+              hidden
+              class="text-patch hover:underline"
+            >
+              Reset all filters ×
+            </button>
+          </div>
+        </form>
+      </search>
+
+      <!-- Registry Grid -->
+      <div id="skills-grid" class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {skills.map((entry) => <SkillCard entry={entry} idPrefix="dir" />)}
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="skills-empty-state" hidden class="rack-module mt-8 p-10 text-center">
+        <p class="stencil text-patch">SIGNAL UNPATCHED // 0 MATCHES</p>
+        <h2 class="mt-2 font-display text-xl font-semibold text-bone">
+          No packages match that combination of filters.
+        </h2>
+        <p class="mx-auto mt-2 max-w-md text-sm text-pewter">
+          Clear one of the capability or tier filters, or submit your own audited manifest to the open registry.
+        </p>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <button type="button" id="empty-reset-btn" class="btn btn-patch">Reset filters</button>
+          <a href="/submit/" class="btn btn-socket">Submit a package</a>
+        </div>
+      </div>
+
+      <AdSlot name="directory" />
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('registry-filter-form') as HTMLFormElement | null;
+  const searchInput = document.getElementById('skill-search-input') as HTMLInputElement | null;
+  const catSelect = document.getElementById('skill-category-select') as HTMLSelectElement | null;
+  const countEl = document.getElementById('filter-count-status');
+  const resetBtn = document.getElementById('reset-filters-btn') as HTMLButtonElement | null;
+  const emptyResetBtn = document.getElementById('empty-reset-btn') as HTMLButtonElement | null;
+  const emptyBox = document.getElementById('skills-empty-state');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-skill-card]'));
+
+  const state: Record<'q' | 'kind' | 'perm' | 'tier' | 'category', string> = {
+    q: '',
+    kind: 'all',
+    perm: 'all',
+    tier: 'all',
+    category: 'all',
+  };
+
+  function readUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    state.q = (params.get('q') || '').trim();
+    state.kind = params.get('kind') || 'all';
+    state.perm = params.get('perm') || 'all';
+    state.tier = params.get('tier') || 'all';
+    state.category = params.get('category') || 'all';
+    if (searchInput) searchInput.value = state.q;
+    if (catSelect) {
+      const exists = Array.from(catSelect.options).some((o) => o.value === state.category);
+      catSelect.value = exists ? state.category : 'all';
+      state.category = catSelect.value;
+    }
+  }
+
+  function writeUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    (['q', 'kind', 'perm', 'tier', 'category'] as const).forEach((k) => {
+      const v = state[k];
+      if (!v || v === 'all') params.delete(k);
+      else params.set(k, v);
+    });
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
+    window.history.replaceState(null, '', nextUrl);
+  }
+
+  function applyFilters() {
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]').forEach((btn) => {
+      const key = btn.dataset.key as 'kind' | 'perm' | 'tier';
+      btn.setAttribute('aria-pressed', String(state[key] === btn.dataset.val));
+    });
+
+    const query = state.q.toLowerCase();
+    let shown = 0;
+
+    for (const card of cards) {
+      const matchKind = state.kind === 'all' || card.dataset.kind === state.kind;
+      const matchPerm = state.perm === 'all' || card.dataset.perm === state.perm;
+      const matchTier = state.tier === 'all' || card.dataset.tier === state.tier;
+      const matchCat = state.category === 'all' || card.dataset.category === state.category;
+      const matchQ = !query || (card.dataset.search || '').includes(query);
+
+      const visible = matchKind && matchPerm && matchTier && matchCat && matchQ;
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    }
+
+    const isFiltered =
+      Boolean(state.q) ||
+      state.kind !== 'all' ||
+      state.perm !== 'all' ||
+      state.tier !== 'all' ||
+      state.category !== 'all';
+
+    if (resetBtn) resetBtn.hidden = !isFiltered;
+    if (emptyBox) emptyBox.hidden = shown > 0;
+    if (countEl) {
+      countEl.textContent = isFiltered
+        ? `Showing ${shown} of ${cards.length} verified packages`
+        : `Showing all ${cards.length} verified packages`;
+    }
+  }
+
+  function resetAll() {
+    state.q = '';
+    state.kind = 'all';
+    state.perm = 'all';
+    state.tier = 'all';
+    state.category = 'all';
+    if (searchInput) searchInput.value = '';
+    if (catSelect) catSelect.value = 'all';
+    writeUrlState();
+    applyFilters();
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    writeUrlState();
+    applyFilters();
+  });
+
+  searchInput?.addEventListener('input', () => {
+    state.q = searchInput.value.trim();
+    writeUrlState();
+    applyFilters();
+  });
+
+  catSelect?.addEventListener('change', () => {
+    state.category = catSelect.value;
+    writeUrlState();
+    applyFilters();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.key as 'kind' | 'perm' | 'tier';
+      const val = btn.dataset.val || 'all';
+      state[key] = val;
+      writeUrlState();
+      applyFilters();
+    });
+  });
+
+  resetBtn?.addEventListener('click', resetAll);
+  emptyResetBtn?.addEventListener('click', resetAll);
+
+  // `/` keyboard shortcut focuses search input when not already typing in an editable element
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = (document.activeElement as HTMLElement | null)?.tagName || '';
+      const editable =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        (document.activeElement as HTMLElement | null)?.isContentEditable;
+      if (!editable && searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+    } else if (e.key === 'Escape' && document.activeElement === searchInput && searchInput) {
+      if (searchInput.value) {
+        searchInput.value = '';
+        state.q = '';
+        writeUrlState();
+        applyFilters();
+      } else {
+        searchInput.blur();
+      }
+    }
+  });
+
+  readUrlState();
+  applyFilters();
+</script>

@@ -1,0 +1,31 @@
+---
+/**
+ * @block beacon/core/Mark
+ * Watchpost geometric quorum & heartbeat mark.
+ */
+interface Props {
+  size?: number;
+}
+const { size = 28 } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  fill="none"
+  class="shrink-0"
+  aria-hidden="true"
+>
+  <rect width="32" height="32" rx="7" fill="#10182C" />
+  <circle cx="16" cy="16" r="10.2" stroke="#D4D9E4" stroke-opacity="0.28" stroke-width="1.2" />
+  <circle cx="16" cy="16" r="6.2" stroke="#1B46C2" stroke-width="1.6" />
+  <path
+    d="M5.5 16h4.2l2.1-4.8 3.1 9.6 2.3-6.6 1.8 1.8h7.5"
+    stroke="#F5F6FA"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="24.5" cy="8.2" r="2.2" fill="#067652" />
+</svg>

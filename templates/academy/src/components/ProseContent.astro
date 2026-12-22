@@ -1,0 +1,47 @@
+---
+/** @block academy/editorial/ProseContent */
+import { site } from '../site.config';
+
+const rawHtml = await Astro.slots.render('default');
+
+const tokenMap: Record<string, string> = {
+  '{{site.name}}': site.name,
+  '{{site.email}}': site.email,
+  '{{site.url}}': site.url,
+  '{{company.legalName}}': site.company.legalName,
+  '{{company.address}}': site.company.address,
+};
+
+let processed = rawHtml;
+for (const [token, val] of Object.entries(tokenMap)) {
+  processed = processed.split(token).join(val);
+}
+
+const affiliateSet = new Set<string>(site.affiliateHosts);
+const siteOrigin = site.url.replace(/\/$/, '');
+
+// Ensure all external links in rendered Markdown open in a new tab with rel="noopener"
+// (and rel="sponsored nofollow noopener" for registered affiliateHosts).
+processed = processed.replace(/<a\s+([^>]*?)href=(["'])(https?:\/\/[^"']+)\2([^>]*)>/gi, (full, pre, quote, href, post) => {
+  if (siteOrigin && href.startsWith(siteOrigin)) return full;
+  let rel = 'noopener';
+  try {
+    const host = new URL(href).hostname.toLowerCase();
+    if (affiliateSet.has(host)) {
+      rel = 'sponsored nofollow noopener';
+    }
+  } catch {
+    // ignore malformed URL
+  }
+  const cleanedPre = String(pre).replace(/\b(target|rel)=(["'])[^"']*\2\s*/gi, '');
+  const cleanedPost = String(post).replace(/\b(target|rel)=(["'])[^"']*\2\s*/gi, '');
+  return `<a ${cleanedPre}href=${quote}${href}${quote} target="_blank" rel="${rel}"${cleanedPost}>`;
+});
+
+// Wrap Markdown tables in accessible scrollable region containers for 320px zero-overflow
+processed = processed
+  .replace(/<table>/gi, '<div tabindex="0" role="region" aria-label="Technical data table" class="table-scroll"><table>')
+  .replace(/<\/table>/gi, '</table></div>');
+---
+
+<div class="prose-monograph" set:html={processed} />

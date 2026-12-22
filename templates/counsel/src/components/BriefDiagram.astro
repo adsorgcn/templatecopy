@@ -1,0 +1,280 @@
+---
+/** @block counsel/media/BriefDiagram */
+/**
+ * Fine engraved geometric & structural diagrams for the six practice groups and client briefings.
+ * Pure inline SVG — zero external image requests, crisp at every DPI.
+ */
+import type { diagrams } from '../content.config';
+
+interface Props {
+  kind: (typeof diagrams)[number];
+  label?: string;
+  class?: string;
+}
+
+const { kind, label, class: cls = '' } = Astro.props;
+---
+
+<div
+  class:list={[
+    'relative overflow-hidden border border-chambers bg-folio p-2.5',
+    cls,
+  ]}
+>
+  <svg
+    viewBox="0 0 360 180"
+    class="block h-auto w-full"
+    role={label ? 'img' : undefined}
+    aria-label={label || undefined}
+    aria-hidden={label ? undefined : 'true'}
+    fill="none"
+  >
+    <!-- Archival Margin Frame & Folio Rules -->
+    <rect x="4" y="4" width="352" height="172" stroke="#D6D0C2" stroke-width="1" />
+    <line x1="18" y1="4" x2="18" y2="176" stroke="#10282C" stroke-width="1" stroke-dasharray="2 3" />
+    <line x1="4" y1="26" x2="356" y2="26" stroke="#D6D0C2" stroke-width="0.75" />
+    <line x1="4" y1="156" x2="356" y2="156" stroke="#D6D0C2" stroke-width="0.75" />
+    <circle cx="11" cy="15" r="2.2" fill="#875616" />
+
+    {
+      kind === 'holding-tree' && (
+        <g>
+          <text x="28" y="18" fill="#4B5759" font-family="monospace" font-size="8.5" letter-spacing="1.2">
+            FIG. § P-01 // CROSS-BORDER ACQUISITION &amp; HOLDCO TREE
+          </text>
+          <!-- Parent Acquirer Box -->
+          <rect x="132" y="38" width="112" height="28" fill="#10282C" />
+          <text x="188" y="55" text-anchor="middle" fill="#FAF8F3" font-family="monospace" font-size="8.5">
+            PARENT HOLDCO
+          </text>
+          <!-- Connector Spine -->
+          <line x1="188" y1="66" x2="188" y2="88" stroke="#10282C" stroke-width="1.5" />
+          <line x1="78" y1="88" x2="298" y2="88" stroke="#10282C" stroke-width="1.5" />
+          <line x1="78" y1="88" x2="78" y2="108" stroke="#10282C" stroke-width="1.5" />
+          <line x1="188" y1="88" x2="188" y2="108" stroke="#875616" stroke-width="1.5" />
+          <line x1="298" y1="88" x2="298" y2="108" stroke="#9E2B1E" stroke-width="1.5" stroke-dasharray="3 2" />
+          <!-- Operating Subsidiaries -->
+          <rect x="34" y="108" width="88" height="34" fill="#FAF8F3" stroke="#10282C" stroke-width="1.25" />
+          <text x="78" y="123" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="8">
+            UK OPCO
+          </text>
+          <text x="78" y="135" text-anchor="middle" fill="#4B5759" font-family="monospace" font-size="7">
+            100% LOCKED-BOX
+          </text>
+
+          <rect x="144" y="108" width="88" height="34" fill="#F2EAD9" stroke="#875616" stroke-width="1.25" />
+          <text x="188" y="123" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="8">
+            CANADA IP CO
+          </text>
+          <text x="188" y="135" text-anchor="middle" fill="#875616" font-family="monospace" font-size="7">
+            RING-FENCED
+          </text>
+
+          <rect x="254" y="108" width="88" height="34" fill="#FAF8F3" stroke="#9E2B1E" stroke-width="1.25" />
+          <text x="298" y="123" text-anchor="middle" fill="#9E2B1E" font-family="monospace" font-size="8">
+            CARVE-OUT TSA
+          </text>
+          <text x="298" y="135" text-anchor="middle" fill="#4B5759" font-family="monospace" font-size="7">
+            DIVESTED ASSET
+          </text>
+          <text x="28" y="169" fill="#4B5759" font-family="monospace" font-size="7.5">
+            SPA SCHEDULE 4.2 · COMPLETION HIERARCHY VERIFIED
+          </text>
+        </g>
+      )
+    }
+
+    {
+      kind === 'treaty-conduit' && (
+        <g>
+          <text x="28" y="18" fill="#4B5759" font-family="monospace" font-size="8.5" letter-spacing="1.2">
+            FIG. § P-02 // BILATERAL TREATY &amp; SUBSTANCE CONDUIT
+          </text>
+          <circle cx="88" cy="92" r="34" fill="#FAF8F3" stroke="#10282C" stroke-width="1.5" />
+          <circle cx="88" cy="92" r="28" stroke="#D6D0C2" stroke-width="0.8" />
+          <text x="88" y="89" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="8.5">
+            JURISDICTION A
+          </text>
+          <text x="88" y="101" text-anchor="middle" fill="#4B5759" font-family="monospace" font-size="7">
+            OPERATING SOURCE
+          </text>
+
+          <circle cx="284" cy="92" r="34" fill="#10282C" />
+          <circle cx="284" cy="92" r="28" stroke="#875616" stroke-width="1" />
+          <text x="284" y="89" text-anchor="middle" fill="#FAF8F3" font-family="monospace" font-size="8.5">
+            JURISDICTION B
+          </text>
+          <text x="284" y="101" text-anchor="middle" fill="#F2EAD9" font-family="monospace" font-size="7">
+            BOARD SUBSTANCE
+          </text>
+
+          <!-- Treaty Gate -->
+          <line x1="122" y1="82" x2="250" y2="82" stroke="#875616" stroke-width="1.5" />
+          <polygon points="248,82 241,78 241,86" fill="#875616" />
+          <line x1="250" y1="102" x2="122" y2="102" stroke="#10282C" stroke-width="1.25" stroke-dasharray="3 3" />
+          <rect x="150" y="64" width="72" height="22" fill="#F2EAD9" stroke="#875616" stroke-width="1.2" />
+          <text x="186" y="78" text-anchor="middle" fill="#875616" font-family="monospace" font-size="8" font-weight="600">
+            5% WHT CAP
+          </text>
+          <text x="186" y="119" text-anchor="middle" fill="#9E2B1E" font-family="monospace" font-size="7.5">
+            MLI PPT CLEARED
+          </text>
+          <text x="28" y="169" fill="#4B5759" font-family="monospace" font-size="7.5">
+            ART. 10 DIVIDEND PROTOCOL · PILLAR TWO SAFE HARBOUR
+          </text>
+        </g>
+      )
+    }
+
+    {
+      kind === 'ip-ring' && (
+        <g>
+          <text x="28" y="18" fill="#4B5759" font-family="monospace" font-size="8.5" letter-spacing="1.2">
+            FIG. § P-03 // LICENSING PERIMETER &amp; LIABILITY SUPER-CAP
+          </text>
+          <circle cx="188" cy="91" r="52" stroke="#10282C" stroke-width="1.25" stroke-dasharray="4 3" />
+          <circle cx="188" cy="91" r="36" fill="#F2EAD9" stroke="#875616" stroke-width="1.25" />
+          <circle cx="188" cy="91" r="19" fill="#10282C" />
+          <text x="188" y="94" text-anchor="middle" fill="#FAF8F3" font-family="monospace" font-size="7.5">
+            CORE IP
+          </text>
+          <!-- Callout tags -->
+          <line x1="62" y1="56" x2="146" y2="74" stroke="#10282C" stroke-width="1" />
+          <rect x="30" y="44" width="76" height="20" fill="#FAF8F3" stroke="#10282C" stroke-width="1" />
+          <text x="68" y="57" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="7.5">
+            TENANT DATA
+          </text>
+
+          <line x1="230" y1="106" x2="294" y2="124" stroke="#9E2B1E" stroke-width="1" />
+          <rect x="256" y="116" width="88" height="22" fill="#F5E5E2" stroke="#9E2B1E" stroke-width="1" />
+          <text x="300" y="130" text-anchor="middle" fill="#9E2B1E" font-family="monospace" font-size="7.5">
+            2× ACV CAP
+          </text>
+          <text x="28" y="169" fill="#4B5759" font-family="monospace" font-size="7.5">
+            MODULAR MSA + DPA + BOUNDED AI OUTPUT INDEMNITY
+          </text>
+        </g>
+      )
+    }
+
+    {
+      kind === 'dispute-timeline' && (
+        <g>
+          <text x="28" y="18" fill="#4B5759" font-family="monospace" font-size="8.5" letter-spacing="1.2">
+            FIG. § P-04 // PHASE-CAPPED ARBITRATION &amp; RELIEF AXIS
+          </text>
+          <line x1="42" y1="92" x2="334" y2="92" stroke="#10282C" stroke-width="1.75" />
+          <!-- Phase Nodes -->
+          <rect x="44" y="50" width="66" height="26" fill="#10282C" />
+          <text x="77" y="66" text-anchor="middle" fill="#FAF8F3" font-family="monospace" font-size="7.5">
+            01 MERITS
+          </text>
+          <line x1="77" y1="76" x2="77" y2="92" stroke="#10282C" stroke-width="1.5" />
+          <circle cx="77" cy="92" r="4" fill="#10282C" />
+
+          <rect x="128" y="108" width="76" height="26" fill="#F5E5E2" stroke="#9E2B1E" stroke-width="1.25" />
+          <text x="166" y="124" text-anchor="middle" fill="#9E2B1E" font-family="monospace" font-size="7.5">
+            02 FREEZE / ESCROW
+          </text>
+          <line x1="166" y1="92" x2="166" y2="108" stroke="#9E2B1E" stroke-width="1.5" />
+          <circle cx="166" cy="92" r="4" fill="#9E2B1E" />
+
+          <rect x="218" y="50" width="114" height="26" fill="#F2EAD9" stroke="#875616" stroke-width="1.25" />
+          <text x="275" y="66" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="7.5">
+            03 SETTLEMENT / AWARD
+          </text>
+          <line x1="275" y1="76" x2="275" y2="92" stroke="#875616" stroke-width="1.5" />
+          <circle cx="275" cy="92" r="4" fill="#875616" />
+
+          <text x="28" y="169" fill="#4B5759" font-family="monospace" font-size="7.5">
+            PRE-ACTION LEVERAGE · WRITTEN PROCEDURAL STAGE CAPS
+          </text>
+        </g>
+      )
+    }
+
+    {
+      kind === 'governance-matrix' && (
+        <g>
+          <text x="28" y="18" fill="#4B5759" font-family="monospace" font-size="8.5" letter-spacing="1.2">
+            FIG. § P-05 // FIDUCIARY BOARD &amp; CROSS-BORDER LTIP MATRIX
+          </text>
+          <rect x="44" y="42" width="286" height="98" fill="#FAF8F3" stroke="#10282C" stroke-width="1.25" />
+          <line x1="140" y1="42" x2="140" y2="140" stroke="#10282C" stroke-width="1" />
+          <line x1="236" y1="42" x2="236" y2="140" stroke="#10282C" stroke-width="1" />
+          <line x1="44" y1="74" x2="330" y2="74" stroke="#10282C" stroke-width="1.25" />
+          <line x1="44" y1="107" x2="330" y2="107" stroke="#D6D0C2" stroke-width="1" />
+
+          <text x="92" y="61" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="8" font-weight="600">
+            BOARD CHARTER
+          </text>
+          <text x="188" y="61" text-anchor="middle" fill="#875616" font-family="monospace" font-size="8" font-weight="600">
+            HURDLE EQUITY
+          </text>
+          <text x="283" y="61" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="8" font-weight="600">
+            COVENANTS
+          </text>
+
+          <text x="92" y="94" text-anchor="middle" fill="#4B5759" font-family="monospace" font-size="7.5">
+            RECUSAL RULE
+          </text>
+          <text x="188" y="94" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="7.5">
+            $0 DRY TAX
+          </text>
+          <text x="283" y="94" text-anchor="middle" fill="#4B5759" font-family="monospace" font-size="7.5">
+            GOOD LEAVER
+          </text>
+
+          <text x="92" y="127" text-anchor="middle" fill="#4B5759" font-family="monospace" font-size="7.5">
+            SPECIAL COMM.
+          </text>
+          <text x="188" y="127" text-anchor="middle" fill="#875616" font-family="monospace" font-size="7.5">
+            CAPITAL GAIN
+          </text>
+          <text x="283" y="127" text-anchor="middle" fill="#9E2B1E" font-family="monospace" font-size="7.5">
+            GARDEN LEAVE
+          </text>
+
+          <text x="28" y="169" fill="#4B5759" font-family="monospace" font-size="7.5">
+            COMMON &amp; CIVIL LAW EXECUTIVE ALIGNMENT LEDGER
+          </text>
+        </g>
+      )
+    }
+
+    {
+      kind === 'compliance-ledger' && (
+        <g>
+          <text x="28" y="18" fill="#4B5759" font-family="monospace" font-size="8.5" letter-spacing="1.2">
+            FIG. § P-06 // STATUTORY IFRS &amp; WORKING-CAPITAL BRIDGE
+          </text>
+          <!-- Bar / Bridge reconciliation -->
+          <line x1="44" y1="136" x2="334" y2="136" stroke="#10282C" stroke-width="1.5" />
+          <rect x="56" y="70" width="48" height="66" fill="#10282C" />
+          <rect x="126" y="54" width="48" height="24" fill="#F2EAD9" stroke="#875616" stroke-width="1.25" />
+          <line x1="104" y1="70" x2="126" y2="70" stroke="#875616" stroke-width="1" stroke-dasharray="2 2" />
+          <rect x="196" y="54" width="48" height="32" fill="#F5E5E2" stroke="#9E2B1E" stroke-width="1.25" />
+          <rect x="266" y="86" width="52" height="50" fill="#10282C" />
+          <line x1="244" y1="86" x2="266" y2="86" stroke="#10282C" stroke-width="1" stroke-dasharray="2 2" />
+
+          <text x="80" y="62" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="7.5">
+            LOCAL GAAP
+          </text>
+          <text x="150" y="47" text-anchor="middle" fill="#875616" font-family="monospace" font-size="7.5">
+            +FX / R&amp;D
+          </text>
+          <text x="220" y="47" text-anchor="middle" fill="#9E2B1E" font-family="monospace" font-size="7.5">
+            −LEAKAGE
+          </text>
+          <text x="292" y="78" text-anchor="middle" fill="#10282C" font-family="monospace" font-size="7.5">
+            IFRS PEG
+          </text>
+
+          <text x="28" y="169" fill="#4B5759" font-family="monospace" font-size="7.5">
+            MULTI-ENTITY RECONCILIATION · ZERO AUDIT DISCREPANCY
+          </text>
+        </g>
+      )
+    }
+  </svg>
+</div>

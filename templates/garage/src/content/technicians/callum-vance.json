@@ -1,0 +1,11 @@
+{
+  "name": "Callum Vance",
+  "role": "Founder & High-Voltage Systems Master Technician",
+  "bayAssignment": "BAY 01–02 // HV ISOLATION",
+  "hvLevel": "HV Level 4 Live-Work & Pack Teardown",
+  "certId": "CERT-HV4-1904",
+  "yearsActive": 14,
+  "pattern": "hv-delta",
+  "bio": "Former powertrain test-cell lead specializing in 400V/800V traction pack isolation diagnostics, CAN-FD bus waveform analysis and proportional thermal-manifold repair.",
+  "order": 1
+}

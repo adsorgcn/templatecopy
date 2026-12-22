@@ -1,0 +1,80 @@
+---
+/** @block commons/sections/HomeHero */
+import { site } from '../site.config';
+import WatershedMapSvg from './WatershedMapSvg.astro';
+
+const metrics = [
+  { label: 'Willow Bank Stabilized', value: '4,820 m', sub: 'Across 3 river basins' },
+  { label: 'Public Footpaths & Stiles', value: '18.4 km', sub: 'Oak boardwalks & rights-of-way' },
+  { label: 'CC0 Telemetry Buoys', value: '19 Live', sub: '15-min optical DO packets' },
+  { label: 'Direct Program Ratio', value: '95.0%', sub: '84% field + 11% open data' },
+];
+---
+
+<section class="border-b-2 border-slate bg-paper">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+    <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <div class="inline-flex flex-wrap items-center gap-2 border border-slate bg-ledger px-3 py-1 font-mono text-xs uppercase tracking-wider text-slate">
+          <span class="h-2 w-2 bg-emerald" aria-hidden="true" />
+          <span>{site.stewardStatus.cycle} · Public Good Charter</span>
+        </div>
+
+        <h1 class="mt-5 font-serif text-4xl font-bold leading-[1.12] text-slate sm:text-5xl lg:text-[3.35rem]">
+          Restoring riverbanks,{' '}<span class="italic text-emerald">public footpaths</span>{' '}and open water data.
+        </h1>
+
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+          {site.organization.legalName} funds native willow-stake bank revetments, maintains public
+          towpath rights-of-way, and publishes unencumbered CC0 dissolved-oxygen telemetry across{' '}
+          {site.organization.basins.join(', ')}.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href={site.cta.primary.href}
+            class="inline-flex items-center gap-2 border border-emerald bg-emerald px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-slate hover:bg-slate"
+          >
+            <span>{site.cta.primary.label}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href={site.cta.secondary.href}
+            class="inline-flex items-center gap-2 border border-slate bg-card px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-slate transition-colors hover:bg-ledger"
+          >
+            <span>{site.cta.secondary.label}</span>
+          </a>
+        </div>
+
+        <p class="mt-4 font-mono text-xs text-muted tabular-nums">
+          Charter Cap: 5.0% maximum audit &amp; admin · Zero corporate paywalls on water data
+        </p>
+      </div>
+
+      <div class="lg:col-span-6">
+        <WatershedMapSvg
+          variant="basin-network"
+          caption="Active hydrological stewardship reaches across Alderbrook Catchment, Kestrel Marsh, and Northfork Weir. Telemetry packets publish every 15 minutes under CC0."
+        />
+      </div>
+    </div>
+
+    <dl class="mt-12 grid grid-cols-1 border border-slate bg-card sm:grid-cols-2 lg:grid-cols-4">
+      {metrics.map((m, idx) => (
+        <div
+          class:list={[
+            'p-5',
+            idx > 0 && 'border-t border-rule sm:border-t-0',
+            idx % 2 === 1 && 'sm:border-l sm:border-rule',
+            idx >= 2 && 'sm:border-t sm:border-rule lg:border-t-0',
+            idx >= 1 && 'lg:border-l lg:border-rule',
+          ]}
+        >
+          <dt class="font-mono text-xs uppercase tracking-wider text-muted">{m.label}</dt>
+          <dd class="mt-1.5 font-serif text-3xl font-bold text-slate tabular-nums">{m.value}</dd>
+          <p class="mt-1 font-mono text-xs text-emerald">{m.sub}</p>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

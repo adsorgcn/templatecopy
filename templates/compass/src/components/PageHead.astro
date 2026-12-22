@@ -1,0 +1,68 @@
+---
+/**
+ * @block compass/core/PageHead
+ * Topographic survey sheet header with breadcrumb trail, stamped datum tags and single Lora H1.
+ */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  code: string;
+  coordinates?: string;
+  grade?: string;
+  crumbs?: Crumb[];
+  title: string;
+  accent?: string;
+  lead?: string;
+}
+
+const { code, coordinates, grade, crumbs = [], title, accent, lead } = Astro.props;
+---
+
+<section class="border-b-[1.5px] border-obsidian bg-contour/45 py-10 lg:py-14">
+  <div class="shell">
+    {crumbs.length > 0 && (
+      <nav aria-label="Breadcrumb" class="mb-5">
+        <ol class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-lichen">
+          {crumbs.map((crumb, idx) => (
+            <li class="inline-flex items-center gap-2">
+              {idx > 0 && <span aria-hidden="true" class="text-rule">/</span>}
+              {crumb.href ? (
+                <a href={crumb.href} class="hover:text-waypoint hover:underline">
+                  {crumb.label}
+                </a>
+              ) : (
+                <span class="text-obsidian font-medium" aria-current="page">
+                  {crumb.label}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <span class="pine-stamp">{code}</span>
+          {coordinates && <span class="contour-stamp">{coordinates}</span>}
+          {grade && <span class="grade-stamp">{grade}</span>}
+        </div>
+        <h1 class="font-display text-display-m font-semibold text-obsidian">
+          {title}{accent ? <> <span class="italic font-normal text-pine">{accent}</span></> : null}
+        </h1>
+      </div>
+
+      {lead && (
+        <div class="lg:col-span-4">
+          <p class="border-l-2 border-pine pl-4 text-base leading-relaxed text-lichen">
+            {lead}
+          </p>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

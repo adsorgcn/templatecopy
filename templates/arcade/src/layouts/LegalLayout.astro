@@ -1,0 +1,87 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import MarkdownBody from '../components/MarkdownBody.astro';
+import { interpolateSiteTokens } from '../utils/legal';
+
+interface Props {
+  slug: 'privacy' | 'terms' | 'refund';
+}
+
+const { slug } = Astro.props;
+const entry = await getEntry('legal', slug);
+if (!entry) {
+  throw new Error(`Missing legal content entry: src/content/legal/${slug}.md`);
+}
+
+const { Content } = await render(entry);
+const title = interpolateSiteTokens(entry.data.title);
+const description = interpolateSiteTokens(entry.data.description);
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="chart-grid border-b border-rule py-12 sm:py-14">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+        {entry.data.code} // EFFECTIVE &amp; UPDATED {entry.data.updated}
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold text-parchment sm:text-4xl">
+        {title}
+      </h1>
+      <p class="mt-3 text-sm leading-relaxed text-fog sm:text-base">
+        {description}
+      </p>
+
+      <nav aria-label="Legal documents" class="mt-6 flex flex-wrap gap-2 font-mono text-xs">
+        <a
+          href="/privacy/"
+          aria-current={slug === 'privacy' ? 'page' : undefined}
+          class:list={[
+            'rounded-xs border px-3 py-1.5',
+            slug === 'privacy'
+              ? 'border-lantern bg-lantern font-bold text-dusk'
+              : 'border-rule bg-hull text-parchment hover:border-lantern',
+          ]}
+        >
+          Privacy Policy
+        </a>
+        <a
+          href="/terms/"
+          aria-current={slug === 'terms' ? 'page' : undefined}
+          class:list={[
+            'rounded-xs border px-3 py-1.5',
+            slug === 'terms'
+              ? 'border-lantern bg-lantern font-bold text-dusk'
+              : 'border-rule bg-hull text-parchment hover:border-lantern',
+          ]}
+        >
+          Terms of Service
+        </a>
+        <a
+          href="/refund/"
+          aria-current={slug === 'refund' ? 'page' : undefined}
+          class:list={[
+            'rounded-xs border px-3 py-1.5',
+            slug === 'refund'
+              ? 'border-lantern bg-lantern font-bold text-dusk'
+              : 'border-rule bg-hull text-parchment hover:border-lantern',
+          ]}
+        >
+          Refund &amp; Shipping
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <article class="py-12 sm:py-16">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div class="brass-panel p-6 sm:p-9">
+        <div class="harbor-prose">
+          <MarkdownBody>
+            <Content />
+          </MarkdownBody>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+
+const entries = (await getCollection('now')).sort((a, b) => a.data.order - b.data.order);
+
+const categories = [
+  'Studio Focus',
+  'Q2 Availability Ledger',
+  'Reading & Research',
+  'Bench & Tooling',
+] as const;
+---
+
+<BaseLayout
+  title="Now"
+  description={`Living /now ledger for ${site.principal.name}: current studio focus, Q2 advisory seat availability, active research reading, and daily specification tooling.`}
+>
+  <div class="index-shell py-12 sm:py-16">
+    <header class="pb-10 border-b border-paper-rule grid grid-cols-1 lg:grid-cols-4 gap-6 items-end">
+      <div class="lg:col-span-3 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          INDEX // LIVING /NOW LEDGER
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-paper-ink">
+          What the studio is{' '}
+          <span class="font-serif italic font-normal">focused on right now</span>
+        </h1>
+        <p class="text-base sm:text-lg text-paper-muted max-w-2xl leading-relaxed">
+          A periodic snapshot of active design-systems work, open advisory capacity, and desk
+          research from {site.principal.location}.
+        </p>
+      </div>
+      <div class="font-mono text-xs text-paper-muted lg:text-right space-y-1">
+        <p class="text-paper-ink font-semibold">STATION // 59.33° N, 18.07° E</p>
+        <p class="tnum">LAST VERIFIED · DEC 2026</p>
+      </div>
+    </header>
+
+    <div class="divide-y divide-paper-rule border-b border-paper-rule">
+      {
+        categories.map((cat, idx) => {
+          const group = entries.filter((e) => e.data.category === cat);
+          return (
+            <section class="py-10 grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+              <div class="space-y-1">
+                <p class="font-mono text-xs text-paper-accent tnum">0{idx + 1} // LEDGER</p>
+                <h2 class="text-lg font-semibold text-paper-ink">{cat}</h2>
+              </div>
+
+              <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-5">
+                {group.map((item) => (
+                  <article class="p-5 border border-paper-rule bg-paper-card flex flex-col justify-between gap-4">
+                    <div class="space-y-2.5">
+                      <div class="flex items-center justify-between gap-2 font-mono text-[11px]">
+                        <span class="text-paper-muted tnum">{item.data.code}</span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-paper-surface border border-paper-rule text-paper-ink font-semibold">
+                          <span class="w-1.5 h-1.5 rounded-full bg-paper-accent" aria-hidden="true" />
+                          <span>{item.data.status}</span>
+                        </span>
+                      </div>
+                      <h3 class="text-base font-semibold text-paper-ink">{item.data.title}</h3>
+                      <p class="text-sm text-paper-muted leading-relaxed">{item.data.detail}</p>
+                    </div>
+                    <p class="pt-3 border-t border-paper-rule font-mono text-[11px] text-paper-muted">
+                      {item.data.meta}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+
+    <div class="mt-12 p-6 border border-paper-rule bg-paper-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <p class="text-sm text-paper-ink">
+        Want to reserve the open Q2 fractional seat or commission a 2-week design system audit?
+      </p>
+      <a
+        href="/advisory/"
+        class="inline-flex items-center justify-center px-4 py-2.5 bg-paper-ink text-paper-bg hover:bg-paper-accent hover:text-white font-mono text-xs uppercase tracking-wider font-semibold shrink-0"
+      >
+        Check UTC Overlap &amp; Rates →
+      </a>
+    </div>
+  </div>
+</BaseLayout>

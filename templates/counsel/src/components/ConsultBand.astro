@@ -1,0 +1,63 @@
+---
+/** @block counsel/cta/ConsultBand */
+/**
+ * Closing chambers consultation & 24-hour conflict-check callout band.
+ * Reads site.bookingUrl (with graceful fallback to /consult/?matter=partner-consultation).
+ */
+import { site } from '../site.config';
+import { bookingHref, linkAttrs } from '../lib/util';
+
+interface Props {
+  citation?: string;
+  heading?: string;
+  subcopy?: string;
+}
+
+const {
+  citation = '§ Next Procedural Step // 24-Hour Conflict Clearance',
+  heading = 'Put a written ceiling on your next cross-border transaction, tax filing or dispute.',
+  subcopy = 'Submit non-confidential party names for a 24-hour conflict screen across our London and Toronto registers, or reserve a fixed-fee 60-minute partner strategy consultation.',
+} = Astro.props;
+
+const bookUrl = bookingHref('partner-consultation');
+---
+
+<section class="border-t-[3px] border-double border-chambers bg-chambers text-rag section-y">
+  <div class="shell">
+    <div class="border border-rag/25 bg-chambers-deep p-6 sm:p-10 md:p-12">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rag/20 pb-4">
+        <p class="font-serif text-lg italic text-brass-wash">{citation}</p>
+        <span class="docket-label text-rag/75">{site.docket.term} · {site.docket.conflictTurnaround}</span>
+      </div>
+
+      <div class="mt-7 grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-8">
+          <h2 class="folio-heading text-display-m text-rag">
+            {heading}
+          </h2>
+          <p class="mt-4 max-w-2xl text-sm leading-relaxed text-rag/80 md:text-base">
+            {subcopy}
+          </p>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col xl:flex-row lg:justify-end">
+          <a href="/consult/" class="btn btn-on-dark">
+            <span>Request conflict check</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a
+            href={bookUrl}
+            {...linkAttrs(bookUrl)}
+            class="btn border-[1.5px] border-rag/60 bg-transparent text-rag hover:border-brass-wash hover:bg-rag/10"
+          >
+            <span>Book partner consult</span>
+          </a>
+        </div>
+      </div>
+
+      <p class="mt-6 border-t border-rag/15 pt-4 font-mono text-[0.7rem] leading-relaxed text-rag/70">
+        NON-ENGAGEMENT NOTICE: Initial conflict screening is complimentary and creates no solicitor-client or CPA-client relationship prior to a countersigned engagement letter. Please withhold privileged adverse evidence until clearance is confirmed.
+      </p>
+    </div>
+  </div>
+</section>

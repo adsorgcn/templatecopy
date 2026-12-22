@@ -1,0 +1,19 @@
+{
+  "id": "vendor-ui-kit",
+  "code": "LIC-UI-01",
+  "name": "Partner Digital & Kiosk UI Kit",
+  "price": 240,
+  "unit": "per vendor team / year",
+  "summary": "Certified digital component library, fare-gate kiosk touch states, and automated WCAG 2.1 token linters for contracted mobility apps.",
+  "audience": "Mobility App & Ticketing Vendors",
+  "deliverables": [
+    "48 dark-concourse kiosk & mobile ticketing UI components",
+    "Automated CI contrast guard enforcing #101215 ink on Saffron",
+    "Bilingual departure table templates with tabular numerals",
+    "Quarterly v2.x token sync alerts via private release feed"
+  ],
+  "slaNote": "Includes 1 Design Standards Office pre-launch UI audit",
+  "cta": "License Digital UI Kit",
+  "featured": false,
+  "order": 1
+}

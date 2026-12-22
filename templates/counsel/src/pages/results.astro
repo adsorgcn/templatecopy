@@ -1,0 +1,186 @@
+---
+/**
+ * Representative Matter Results (/results/).
+ * Anonymized cross-border corporate, tax, IP, governance, accounting and arbitration
+ * dockets with practice filtering and mandatory ethical past-results disclosures.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ConsultBand from '../components/ConsultBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const results = (await getCollection('results')).sort((a, b) => a.data.order - b.data.order);
+const partners = await getCollection('partners');
+const partnerById = Object.fromEntries(partners.map((p) => [p.id, p]));
+
+const categories = ['All Practices', ...new Set(results.map((r) => r.data.practiceLabel))];
+---
+
+<Base
+  title="Representative Matter Results & Anonymized Dockets"
+  description={`Anonymized corporate M&A, bilateral treaty tax, enterprise IP licensing and commercial arbitration mandates handled by ${site.company.legalName}.`}
+  schema={[
+    webPage('CollectionPage', 'Representative Matter Results & Anonymized Dockets', '/results/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Results', href: '/results/' }]),
+  ]}
+>
+  <PageHead
+    citation="§ 03 — Representative Chambers Dockets"
+    docket="ANONYMIZED CLIENT RECORD // STAGE BUDGETS REPORTED"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Results' }]}
+    title="Measured outcomes."
+    accent="Confidentiality preserved."
+    lead="In compliance with professional secrecy duties, client entities are described by sector and jurisdiction. Every entry reports the capped fee structure alongside the commercial resolution."
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- Top Ethical & Regulatory Past-Results Notice -->
+      <div class="folio-sheet mb-8 bg-seal-wash/45 p-4 sm:p-5">
+        <p class="text-xs leading-relaxed text-chambers sm:text-sm">
+          <strong class="font-mono uppercase text-seal">§ Mandatory Ethical &amp; Advertising Notice:</strong>{' '}
+          The representative dockets summarized below illustrate the complexity, jurisdictional reach and fixed/capped stage pricing of mandates handled by {site.company.legalName}. Every legal, tax and arbitral proceeding turns on its specific evidentiary and statutory record; <strong>prior outcomes do not guarantee, warrant or predict a similar result in any future engagement.</strong>
+        </p>
+      </div>
+
+      <!-- Accessible Practice Filter Bar -->
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter representative dockets by practice">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                data-result-filter={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'min-h-10 border px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer',
+                  idx === 0
+                    ? 'border-chambers bg-chambers text-rag font-semibold'
+                    : 'border-chambers bg-rag text-chambers hover:bg-docket',
+                ]}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+        <p class="docket-label text-slate" aria-live="polite" data-result-count>
+          Showing all {results.length} dockets
+        </p>
+      </div>
+
+      <!-- Dockets Grid -->
+      <div class="grid gap-6 lg:grid-cols-2" data-result-grid>
+        {
+          results.map((res) => {
+            const lead = partnerById[res.data.leadPartner.id];
+            return (
+              <article
+                class="folio-memorandum flex flex-col justify-between bg-rag p-5 sm:p-7"
+                data-result-card
+                data-practice={res.data.practiceLabel}
+              >
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                    <span class="docket-label text-brass">{res.data.docketNo} · {res.data.year}</span>
+                    <span class="brass-tag">{res.data.practiceLabel}</span>
+                  </div>
+
+                  <p class="mt-3 font-mono text-xs text-slate">{res.data.jurisdictions}</p>
+                  <h2 class="folio-heading mt-1.5 text-2xl text-chambers">
+                    {res.data.title}
+                  </h2>
+                  <p class="mt-2 text-xs italic text-slate">
+                    Anonymized client: {res.data.clientProfile}
+                  </p>
+
+                  <div class="mt-4 space-y-3 border-t border-rule pt-4 text-sm leading-relaxed">
+                    <p class="text-slate">
+                      <strong class="font-mono text-xs uppercase text-chambers">Initial Posture:</strong>{' '}
+                      {res.data.posture}
+                    </p>
+                    <p class="text-chambers">
+                      <strong class="font-mono text-xs uppercase text-brass">Structured Resolution:</strong>{' '}
+                      {res.data.outcome}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-6">
+                  <dl class="grid grid-cols-3 gap-2 border-y border-chambers bg-folio py-3.5 px-3">
+                    {res.data.metrics.map((m) => (
+                      <div class="min-w-0">
+                        <dt class="font-mono text-[0.6875rem] uppercase text-slate truncate" title={m.label}>
+                          {m.label}
+                        </dt>
+                        <dd class="figure-num mt-0.5 text-lg font-semibold text-chambers sm:text-xl">
+                          {m.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate">
+                    <span>{res.data.feeStructure}</span>
+                    <div class="flex items-center gap-3">
+                      {lead && (
+                        <a href={`/partners/${lead.id}/`} class="text-link">
+                          {lead.data.name}
+                        </a>
+                      )}
+                      <a
+                        href={`/practices/${res.data.practice.id}/`}
+                        class="uppercase tracking-wider text-chambers hover:text-brass"
+                      >
+                        Practice →
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <ConsultBand />
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-result-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-result-card]');
+  const countEl = document.querySelector<HTMLElement>('[data-result-count]');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.resultFilter || 'All Practices';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.toggle('bg-chambers', active);
+        b.classList.toggle('text-rag', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('bg-rag', !active);
+        b.classList.toggle('text-chambers', !active);
+      });
+
+      let shown = 0;
+      cards.forEach((card) => {
+        const match = target === 'All Practices' || card.dataset.practice === target;
+        card.hidden = !match;
+        if (match) shown++;
+      });
+
+      if (countEl) {
+        countEl.textContent =
+          target === 'All Practices'
+            ? `Showing all ${shown} dockets`
+            : `Showing ${shown} docket${shown === 1 ? '' : 's'} in ${target}`;
+      }
+    });
+  });
+</script>

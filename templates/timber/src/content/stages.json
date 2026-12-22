@@ -1,0 +1,72 @@
+[
+  {
+    "code": "STAGE 01",
+    "stageNumber": 1,
+    "title": "Measured Survey",
+    "weeksWindow": "Weeks 01 – 02",
+    "paymentMilestone": "£950 fixed fee (100% credited on contract)",
+    "summary": "We visit site with a digital laser scanner, pin-and-capacitance timber/masonry moisture probes and physical timber & stone sample boards to record true structural geometry.",
+    "deliverables": [
+      "Point-cloud laser survey accurate to ±1.5 mm across walls, lintels and out-of-square reveals",
+      "Subfloor screed moisture, solid-wall breathability & existing consumer-unit MEP audit",
+      "Itemised line-by-line Bill of Quantities separating bench millwork, stone slabs and site trades"
+    ],
+    "signOffGate": "Client & architect review of Fixed-Price Feasibility Pack"
+  },
+  {
+    "code": "STAGE 02",
+    "stageNumber": 2,
+    "title": "Shop Drawings",
+    "weeksWindow": "Weeks 03 – 05",
+    "paymentMilestone": "25% timber & stone procurement deposit",
+    "summary": "Our CAD draughtspeople translate your architect's general arrangement plans into 1:10 elevations and 1:2 joinery cross-sections, locking every shadow gap and appliance cutout.",
+    "deliverables": [
+      "Full 1:10 room elevations, internal drawer/shelf schedules and 1:2 junction details",
+      "Coordinated first-fix plumbing, extraction ducting & lighting circuit setting-out drawings",
+      "Reserved kiln-batch timber boules and numbered quarry stone slab sign-off at our yard"
+    ],
+    "signOffGate": "Signed Fabrication Drawing Set & Physical Swatch Board"
+  },
+  {
+    "code": "STAGE 03",
+    "stageNumber": 3,
+    "title": "Bench Joinery",
+    "weeksWindow": "Weeks 06 – 10",
+    "paymentMilestone": "30% upon dry-fit workshop inspection",
+    "summary": "Before a single skip arrives at your house, your cabinetry, oak frames or courtyard joinery are machined, hand-fitted and dry-assembled on our Stroudwater benches.",
+    "deliverables": [
+      "Timber conditioned in our climate room to 8.5% ± 0.5% equilibrium moisture content",
+      "Mortise-and-tenon face frames, houndstooth dovetail drawers and book-matched grain runs",
+      "Complete dry-fit bench erection—clients and architects are invited to test every drawer before oiling"
+    ],
+    "signOffGate": "Workshop Dry-Fit Inspection & Moisture Log Certificate"
+  },
+  {
+    "code": "STAGE 04",
+    "stageNumber": 4,
+    "title": "Site Install",
+    "weeksWindow": "Weeks 11 – 14",
+    "paymentMilestone": "40% staggered across strip-out & practical completion",
+    "summary": "Our own employed site foremen, joiners, lime plasterers and stonemasons execute strip-out, MEP first-fix and scribed installation with H-class dust extraction.",
+    "deliverables": [
+      "Protected floor runs, structural steel/lintel prep, first-fix plumbing/wiring & breathable lime coats",
+      "Laser-levelled plinth setting, 3.0 mm scribed shadow-gap fillers and stone slab templating",
+      "Second-fix appliance commissioning, brass hardware fitting & Pressure/Part-P certificates"
+    ],
+    "signOffGate": "Practical Completion Walk-Through & Handover Dossier"
+  },
+  {
+    "code": "STAGE 05",
+    "stageNumber": 5,
+    "title": "12-Month Snagging Inspection",
+    "weeksWindow": "Handover + Month 12",
+    "paymentMilestone": "5% retention released at handover + scheduled 12-month visit",
+    "summary": "Solid timber breathes through its first four seasons in a heated home. We return automatically twelve months after completion to fine-tune every reveal.",
+    "deliverables": [
+      "Scheduled 12-month seasonal check after one full winter heating and summer humidity cycle",
+      "Micro-adjustment of solid brass butt hinges, pocket doors, casement stays and drawer runners",
+      "Complimentary re-buff of hardwax oil on island workzones and stone sealer inspection"
+    ],
+    "signOffGate": "10-Year Structural Joinery & Craftsmanship Warranty Log"
+  }
+]

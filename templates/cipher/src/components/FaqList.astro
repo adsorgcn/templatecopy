@@ -1,0 +1,32 @@
+---
+/**
+ * @block cipher/disclosure/FaqList
+ * Accessible native <details> accordion following Modern Web Guidance (no headings inside <summary>,
+ * leading +/- marker directly before label text, progressive height transition).
+ */
+interface Item {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: Item[];
+  openFirst?: boolean;
+}
+
+const { items, openFirst = true } = Astro.props;
+---
+
+<div class="cipher-accordion">
+  {
+    items.map((item, idx) => (
+      <details open={openFirst && idx === 0}>
+        <summary>{item.question}</summary>
+        <div class="pb-5 pl-8 pr-2 text-sm leading-relaxed text-ash sm:text-base">
+          <p>{item.answer}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>

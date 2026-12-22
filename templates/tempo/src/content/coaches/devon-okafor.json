@@ -1,0 +1,21 @@
+{
+  "code": "CCH-03",
+  "name": "Devon Okafor",
+  "role": "Aerobic Physiology & Threshold Conditioning Lead",
+  "credentials": [
+    "B.Sc. Exercise Physiology",
+    "Sub-Maximal Ventilatory & Wattage Specialist",
+    "Collegiate Rowing Conditioning Advisor"
+  ],
+  "specialties": [
+    "Zone-2 Mitochondrial Base",
+    "Lactate Threshold Erg Intervals",
+    "60-Second Heart-Rate Recovery"
+  ],
+  "coachingRatio": "1:10",
+  "yearsCoaching": 8,
+  "emblem": "erg",
+  "motto": "Pacing is discipline; redlining every Tuesday is just impatience disguised as grit.",
+  "bio": "Devon programs the Bay C Threshold Erg Deck. Every athlete works off personalized wattage and nasal-breathing ventilatory anchors on air-braked row, ski and bike ergometers—building measurable cardiac stroke volume without beating up knees or ankles.",
+  "order": 3
+}

@@ -1,0 +1,11 @@
+{
+  "code": "VOC-01",
+  "title": "Action First at Decision Points",
+  "channel": "Concourse & Pier Signage",
+  "principle": "Lead every directional or boarding message with the passenger verb or destination before operational qualifiers.",
+  "rationale": "Riders walking at 1.4 m/s under mezzanine lighting scan in 600-millisecond saccades. Putting administrative preambles before the destination delays wayfinding comprehension.",
+  "approvedExample": "F2 Harbor Catamaran → Slip 4 · Boarding Doors A–C",
+  "prohibitedExample": "Passengers wishing to travel on the F2 Harbor Catamaran service are advised to proceed toward Slip 4.",
+  "annotation": "6 words vs 18 words; route badge leads, slip number sits in tabular position.",
+  "order": 1
+}

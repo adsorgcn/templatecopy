@@ -1,0 +1,35 @@
+---
+/** @block canon/monetization/AdSlot */
+import { site } from '../site.config';
+
+export interface Props {
+  slot: keyof typeof site.ads.slots;
+}
+
+const { slot } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slotId = site.ads.slots[slot]?.trim() || '';
+const enabled = Boolean(client && slotId);
+---
+
+{enabled && (
+  <aside
+    aria-label="Sponsored notice"
+    class="my-10 rounded border border-rule bg-panel p-4"
+  >
+    <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-ash">
+      Sponsored Placement
+    </p>
+    <ins
+      class="adsbygoogle block"
+      style="display:block"
+      data-ad-client={client}
+      data-ad-slot={slotId}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    ></ins>
+    <script is:inline>
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </aside>
+)}

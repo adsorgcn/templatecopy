@@ -1,0 +1,6 @@
+{
+  "question": "Which Incoterms, export packaging and payment milestones do you support?",
+  "answer": "We ship globally under EXW, FCA, CIF, DAP and customs-cleared DDP (air express 3–5 days; LCL/FCL ocean 22–34 days in ISPM-15 VCI-lined crates). Standard commercial terms are 40% deposit on PO release and 60% upon signed pre-shipment CMM & FAI approval, or Net-30 for approved repeat OEM accounts.",
+  "on": ["home", "rfq"],
+  "order": 5
+}

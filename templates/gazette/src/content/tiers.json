@@ -1,0 +1,64 @@
+[
+  {
+    "id": "free-wire",
+    "code": "TIER 01 // WIRE",
+    "name": "Free Morning Wire",
+    "seatsLabel": "1 Individual Inbox Seat",
+    "monthlyPrice": 0,
+    "annualMonthlyPrice": 0,
+    "annualTotal": 0,
+    "unitNote": "Free forever · 06:00 UTC Mon–Sat",
+    "blurb": "The essential two-minute 06:00 UTC telegraph summary: overnight freight, grid, silicon, and tariff moves in three verified bullets per desk.",
+    "features": [
+      "06:00 UTC Monday–Saturday 3-bullet telegraph email",
+      "Live 6-benchmark broadsheet index tape access",
+      "Public Trade Policy & customs docket summaries",
+      "Standard RSS dispatch headline feed (/stories/rss.xml)"
+    ],
+    "ctaLabel": "Join Free 06:00 Wire",
+    "featured": false,
+    "order": 1
+  },
+  {
+    "id": "pro-desk",
+    "code": "TIER 02 // PRO DESK",
+    "name": "Pro Desk Edition",
+    "seatsLabel": "1 Named Analyst Seat",
+    "monthlyPrice": 39,
+    "annualMonthlyPrice": 31,
+    "annualTotal": 372,
+    "unitNote": "Save 20% ($96/yr) on annual billing",
+    "blurb": "Full broadsheet access across all four sector desks, high-resolution SVG/CSV chart ledgers, primary filing citations, and the complete 400+ issue archive.",
+    "features": [
+      "Everything in Free Morning Wire plus full long-form dispatches",
+      "All 4 Sector Desks: Maritime, Grid & Energy, Silicon & Policy",
+      "Full vector data plates & underlying benchmark CSV series",
+      "Searchable archive of 418+ 06:00 UTC Morning Briefing editions",
+      "Intraday surcharge, HVDC outage & customs gazette flash alerts"
+    ],
+    "ctaLabel": "Subscribe · Pro Desk",
+    "featured": true,
+    "order": 2
+  },
+  {
+    "id": "team-10",
+    "code": "TIER 03 // CORPORATE DESK",
+    "name": "Team 10-Seat License",
+    "seatsLabel": "Up to 10 Transferable Seats",
+    "monthlyPrice": 260,
+    "annualMonthlyPrice": 210,
+    "annualTotal": 2520,
+    "unitNote": "$21/seat/mo billed annually · Single VAT/PO invoice",
+    "blurb": "Built for procurement desks, freight forwarders, power trading floors, and trade counsel teams needing shared feeds and centralized invoicing.",
+    "features": [
+      "10 named reader seats with instant self-serve seat reassignment",
+      "Internal Slack, Teams & webhook JSON morning wire delivery",
+      " Internal redistribution license for client & board memos",
+      "Quarterly methodology & benchmark Q&A with sector desk editors",
+      "Purchase-order billing, vendor onboarding & single corporate invoice"
+    ],
+    "ctaLabel": "License 10-Seat Desk",
+    "featured": false,
+    "order": 3
+  }
+]

@@ -1,0 +1,99 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CtaBand from '../../components/CtaBand.astro';
+
+const dispatches = (
+  await getCollection('dispatches', ({ data }) => !data.draft)
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: '2-digit',
+  });
+---
+
+<BaseLayout
+  title="Field Dispatches & Hydrological Findings"
+  description="Peer-auditable field notes on willow-stake turbidity attenuation, open-hardware Revision-3 dissolved-oxygen buoys, oak fen boardwalks, and quarterly ledger reconciliations."
+>
+  <section class="border-b-2 border-slate bg-ledger/55 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+            Open Hydrological Notebook
+          </p>
+          <h1 class="mt-2 font-serif text-4xl font-bold text-slate sm:text-5xl">
+            Field Dispatches &amp;{' '}<span class="italic text-emerald">Telemetry Findings</span>
+          </h1>
+          <p class="mt-3 max-w-2xl text-base leading-relaxed text-muted">
+            Storm-pulse hydrograph comparisons, open-hardware sensor bills of materials, and quarterly
+            accounting notes from our catchment stewards.
+          </p>
+        </div>
+
+        <a
+          href="/dispatches/rss.xml"
+          class="inline-flex items-center gap-2 self-start border border-slate bg-card px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate hover:bg-paper"
+        >
+          <span>RSS 2.0 Feed</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="space-y-6">
+        {dispatches.map((post) => (
+          <article class="border border-slate bg-card p-6 transition-colors hover:bg-paper sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3 font-mono text-xs uppercase tracking-wider text-muted tabular-nums">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-emerald">{post.data.issueCode}</span>
+                <span>·</span>
+                <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+                <span>·</span>
+                <span>{post.data.basin}</span>
+              </div>
+              <span>{post.data.readingMinutes} min read</span>
+            </div>
+
+            <h2 class="mt-4 font-serif text-2xl font-bold leading-snug text-slate sm:text-3xl">
+              <a
+                href={`/dispatches/${post.id}/`}
+                class="hover:text-emerald hover:underline hover:underline-offset-4"
+              >
+                {post.data.title}
+              </a>
+            </h2>
+
+            <p class="mt-3 text-base leading-relaxed text-muted">
+              {post.data.description}
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
+              <p class="font-mono text-xs text-slate">
+                By <span class="font-semibold">{post.data.author}</span> ·{' '}
+                <span class="text-muted">{post.data.authorRole}</span>
+              </p>
+
+              <div class="flex flex-wrap gap-1.5">
+                {post.data.tags.map((tag) => (
+                  <span class="border border-rule bg-ledger px-2 py-0.5 font-mono text-[11px] text-slate">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

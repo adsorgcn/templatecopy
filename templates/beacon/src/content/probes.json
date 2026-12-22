@@ -1,0 +1,266 @@
+[
+  {
+    "id": "global",
+    "label": "Global Quorum",
+    "pops": "5/5 Regional Quorums · 24 POPs",
+    "sla90d": "99.984%",
+    "baseLatencyMs": 34,
+    "jitterSeed": 17,
+    "checksPerDay": 2880,
+    "tlsDaysRemaining": 68,
+    "degradedDays": [
+      {
+        "day": 31,
+        "dateLabel": "24 Oct 2026",
+        "incidentId": "INC-204",
+        "uptimePct": "99.18%",
+        "p95Ms": 412,
+        "failedChecks": 14,
+        "headline": "Upstream Transit Packet Loss in FRA-02 Peer",
+        "summary": "Three independent regional probe nodes confirmed elevated TCP SYN retransmissions and HTTP 502 responses before automated BGP drainage restored baseline latency.",
+        "timeline": [
+          {
+            "time": "14:02:11 UTC",
+            "stage": "Quorum 3/5 alert",
+            "detail": "FRA-02, DUB-01 and IAD-01 confirmed HTTP 502 / TLS handshake timeout (p95: 412 ms); single-node jitter gate passed."
+          },
+          {
+            "time": "14:04:05 UTC",
+            "stage": "BGP reroute webhook",
+            "detail": "Signed escalation webhook triggered automated traffic drain away from degraded secondary Frankfurt transit peer."
+          },
+          {
+            "time": "14:09:18 UTC",
+            "stage": "Resolved (7m 07s)",
+            "detail": "All 5 regional quorums returned 200 OK across three consecutive 10-second verification windows (p95: 35 ms)."
+          }
+        ]
+      },
+      {
+        "day": 68,
+        "dateLabel": "30 Nov 2026",
+        "incidentId": "INC-219",
+        "uptimePct": "99.42%",
+        "p95Ms": 286,
+        "failedChecks": 9,
+        "headline": "OCSP Stapling Refresh Lag on Edge TLS Terminators",
+        "summary": "TLS handshake latency breached the 250 ms SLO threshold on cold connections when an upstream certificate responder stalled.",
+        "timeline": [
+          {
+            "time": "08:17:40 UTC",
+            "stage": "Quorum 4/5 degraded",
+            "detail": "Synthetic TLS inspector measured p95 handshake latency at 286 ms (SLO ceiling: 250 ms) while HTTP status remained 200."
+          },
+          {
+            "time": "08:21:12 UTC",
+            "stage": "Staple cache rotated",
+            "detail": "Pre-warmed signed OCSP staple cache pushed to edge terminators; fallback responder pinned."
+          },
+          {
+            "time": "08:25:04 UTC",
+            "stage": "Resolved (7m 24s)",
+            "detail": "Cold TLS 1.3 handshake p95 settled back to 33 ms across all 24 probe POPs."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "na",
+    "label": "North America",
+    "pops": "SEA-01 · SJC-02 · ORD-01 · IAD-01",
+    "sla90d": "99.989%",
+    "baseLatencyMs": 26,
+    "jitterSeed": 31,
+    "checksPerDay": 2880,
+    "tlsDaysRemaining": 68,
+    "degradedDays": [
+      {
+        "day": 31,
+        "dateLabel": "24 Oct 2026",
+        "incidentId": "INC-204",
+        "uptimePct": "99.51%",
+        "p95Ms": 248,
+        "failedChecks": 6,
+        "headline": "Cross-Atlantic Quorum Confirmation for INC-204",
+        "summary": "IAD-01 observed elevated cross-region replication latency during the Frankfurt upstream transit event while West Coast POPs remained nominal.",
+        "timeline": [
+          {
+            "time": "14:02:11 UTC",
+            "stage": "Quorum 3/5 alert",
+            "detail": "IAD-01 cast the third confirming quorum vote alongside FRA-02 and DUB-01 (p95: 248 ms)."
+          },
+          {
+            "time": "14:04:05 UTC",
+            "stage": "BGP reroute webhook",
+            "detail": "East-coast failover affinity shifted read replicas to ORD-01 within 114 seconds."
+          },
+          {
+            "time": "14:09:18 UTC",
+            "stage": "Resolved",
+            "detail": "North American probe mesh p95 returned to 25 ms with zero dropped packets."
+          }
+        ]
+      },
+      {
+        "day": 68,
+        "dateLabel": "30 Nov 2026",
+        "incidentId": "INC-219",
+        "uptimePct": "99.58%",
+        "p95Ms": 264,
+        "failedChecks": 5,
+        "headline": "OCSP Stapling Refresh Lag (NA Terminators)",
+        "summary": "Cold TLS 1.3 handshakes from IAD-01 and ORD-01 crossed 250 ms before edge staple rotation completed.",
+        "timeline": [
+          {
+            "time": "08:17:40 UTC",
+            "stage": "Latency SLO alert",
+            "detail": "ORD-01 and IAD-01 synthetic probes logged 264 ms TLS handshake p95."
+          },
+          {
+            "time": "08:21:12 UTC",
+            "stage": "Staple cache rotated",
+            "detail": "Pre-signed OCSP staples distributed to North American edge nodes."
+          },
+          {
+            "time": "08:25:04 UTC",
+            "stage": "Resolved",
+            "detail": "Handshake p95 stabilized at 26 ms across SEA, SJC, ORD and IAD."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eu",
+    "label": "Europe",
+    "pops": "FRA-02 · DUB-01 · AMS-01 · ZRH-01",
+    "sla90d": "99.981%",
+    "baseLatencyMs": 39,
+    "jitterSeed": 53,
+    "checksPerDay": 2880,
+    "tlsDaysRemaining": 68,
+    "degradedDays": [
+      {
+        "day": 31,
+        "dateLabel": "24 Oct 2026",
+        "incidentId": "INC-204",
+        "uptimePct": "98.89%",
+        "p95Ms": 468,
+        "failedChecks": 19,
+        "headline": "Frankfurt Secondary Transit Peer Packet Loss",
+        "summary": "FRA-02 and DUB-01 detected 11% packet drop on an upstream carrier interface and triggered automated BGP drain in 114 seconds.",
+        "timeline": [
+          {
+            "time": "14:02:11 UTC",
+            "stage": "Quorum 3/5 alert",
+            "detail": "FRA-02 and DUB-01 failed three consecutive 10s synthetic checks (p95: 468 ms); IAD-01 corroborated."
+          },
+          {
+            "time": "14:04:05 UTC",
+            "stage": "BGP reroute",
+            "detail": "Carrier peer MED raised; European ingress shifted cleanly to AMS-01 and ZRH-01."
+          },
+          {
+            "time": "14:09:18 UTC",
+            "stage": "Resolved",
+            "detail": "European regional quorum p95 returned to 38 ms."
+          }
+        ]
+      },
+      {
+        "day": 68,
+        "dateLabel": "30 Nov 2026",
+        "incidentId": "INC-219",
+        "uptimePct": "99.34%",
+        "p95Ms": 298,
+        "failedChecks": 11,
+        "headline": "OCSP Stapling Refresh Lag (EU Terminators)",
+        "summary": "Cold TLS connections from AMS-01 and FRA-02 experienced 298 ms p95 verification delay.",
+        "timeline": [
+          {
+            "time": "08:17:40 UTC",
+            "stage": "Quorum 4/5 degraded",
+            "detail": "EU probes recorded 298 ms handshake p95 on uncached TLS sessions."
+          },
+          {
+            "time": "08:21:12 UTC",
+            "stage": "Staple cache rotated",
+            "detail": "Refreshed OCSP staples replicated to FRA, DUB, AMS and ZRH."
+          },
+          {
+            "time": "08:25:04 UTC",
+            "stage": "Resolved",
+            "detail": "TLS handshake p95 returned to 39 ms."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "apac",
+    "label": "Asia-Pacific",
+    "pops": "TYO-01 · SIN-01 · SYD-01 · ICN-01",
+    "sla90d": "99.978%",
+    "baseLatencyMs": 52,
+    "jitterSeed": 79,
+    "checksPerDay": 2880,
+    "tlsDaysRemaining": 68,
+    "degradedDays": [
+      {
+        "day": 31,
+        "dateLabel": "24 Oct 2026",
+        "incidentId": "INC-204",
+        "uptimePct": "99.62%",
+        "p95Ms": 215,
+        "failedChecks": 4,
+        "headline": "EU Control-Plane Sync Delay Observed From SIN-01",
+        "summary": "APAC data-plane ingress stayed healthy while cross-region audit replication queued briefly during INC-204.",
+        "timeline": [
+          {
+            "time": "14:02:11 UTC",
+            "stage": "Quorum witness",
+            "detail": "SIN-01 observed 215 ms control-plane sync delay while TYO-01 local endpoints remained 200 OK."
+          },
+          {
+            "time": "14:04:05 UTC",
+            "stage": "BGP reroute",
+            "detail": "Replication stream switched to trans-Pacific primary path."
+          },
+          {
+            "time": "14:09:18 UTC",
+            "stage": "Resolved",
+            "detail": "APAC synthetic p95 stabilized at 51 ms."
+          }
+        ]
+      },
+      {
+        "day": 68,
+        "dateLabel": "30 Nov 2026",
+        "incidentId": "INC-219",
+        "uptimePct": "99.31%",
+        "p95Ms": 318,
+        "failedChecks": 12,
+        "headline": "OCSP Stapling Refresh Lag (APAC Terminators)",
+        "summary": "Subsea round-trip amplification pushed uncached OCSP lookups to 318 ms p95 until staple pre-warming completed.",
+        "timeline": [
+          {
+            "time": "08:17:40 UTC",
+            "stage": "Quorum 4/5 degraded",
+            "detail": "TYO-01 and SYD-01 detected 318 ms TLS handshake p95."
+          },
+          {
+            "time": "08:21:12 UTC",
+            "stage": "Staple cache rotated",
+            "detail": "Edge terminators pinned pre-fetched staple bundles locally."
+          },
+          {
+            "time": "08:25:04 UTC",
+            "stage": "Resolved",
+            "detail": "APAC TLS handshake p95 returned to 52 ms."
+          }
+        ]
+      }
+    ]
+  }
+]

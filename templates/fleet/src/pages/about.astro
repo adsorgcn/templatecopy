@@ -1,0 +1,194 @@
+---
+/**
+ * About Coachworks, Depots & Crew (/about/).
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CrewBadge from '../components/CrewBadge.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, organization, webPage } from '../lib/schema';
+
+const crew = (await getCollection('crew')).sort((a, b) => a.data.order - b.data.order);
+
+const depotSpecs = [
+  {
+    code: 'DEPOT 01 // ZRH',
+    name: 'Zurich Apron Gate C',
+    location: 'Flughafenstrasse 84, Hangar C, 8302 Kloten-Zurich',
+    focus: 'Land Touring Coupes · 800V Electric Wagons · Overland Campers',
+    notes: 'Direct general-aviation apron staging 6 minutes from commercial arrivals; 320 kW in-hangar pre-conditioning.',
+  },
+  {
+    code: 'DEPOT 02 // GVA',
+    name: 'Geneva Alpine Depot',
+    location: 'Route de Pré-Bois 29, Hangar West, 1215 Meyrin-Geneva',
+    focus: 'Land Touring Coupes · Open-Top Roadsters · 800V Wagons · Campers',
+    notes: 'Gateway for Mont Blanc, Savoy Pre-Alps and Route Napoléon one-way descents to Antibes.',
+  },
+  {
+    code: 'DEPOT 03 // ANB',
+    name: 'Antibes Quai du Sud',
+    location: 'Quai du Sud 18, Slip 14–18, 06600 Antibes',
+    focus: 'Solstice 42 Daycruiser · Land Touring Coupes & Spyders',
+    notes: 'Dedicated 15-meter customs bunker slipway with vehicle-to-deck luggage transfer in under 10 minutes.',
+  },
+  {
+    code: 'DEPOT 04 // BGO',
+    name: 'Bergen Fjord Slipway 4',
+    location: 'Skuteviksboder 22, Pier 4, 5035 Bergen',
+    focus: 'Alpenglow Camper L2 · Boreal EX-7 · Solstice 42 Fjord Unit',
+    notes: 'Outfitted for Western Norway plateau loops and sheltered archipelago passages.',
+  },
+];
+---
+
+<Base
+  title="Coachworks, Depots & Principals"
+  description={`How ${site.name} commissions, maintains and hands over 34 bespoke grand tourers, 800V shooting brakes, overland campers and 42ft coastal cruisers across four European depots.`}
+  schema={[
+    webPage('AboutPage', 'Coachworks, Depots & Principals', '/about/'),
+    organization(),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 06 // HOUSE SPECIFICATION & EUROPEAN DEPOTS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title="Owned in-house."
+    accent="Prepared by technicians."
+    lead={`${site.company.legalName} is an independent touring garage and maritime charter house founded in ${site.company.founded} — never a peer-to-peer marketplace or sub-broker desk.`}
+  />
+
+  <!-- 01 // HOUSE OPERATING PRINCIPLES & TELEMETRY -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-5">
+        <p class="spec-label text-racing">01 // OPERATING DOCTRINE</p>
+        <h2 class="headline mt-2 text-display-s text-obsidian">
+          Why we abolished broker fleets and airport counter queues.
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-pewter sm:text-base">
+          Aggregator platforms promise exotic cars and day-yachts they neither own nor maintain, leaving travellers stranded with mismatched summer tyres in October or surprise refueling surcharges. We own every chassis and hull on our balance sheet, torque every wheel bolt in our own workshops, and hand over keys personally.
+        </p>
+
+        <dl class="mt-7 grid grid-cols-2 gap-3">
+          <div class="spec-frame bg-panel p-4">
+            <dt class="spec-label text-pewter">Founded</dt>
+            <dd class="telemetry-num mt-1 text-3xl text-obsidian">{site.company.founded}</dd>
+          </div>
+          <div class="spec-frame bg-panel p-4">
+            <dt class="spec-label text-pewter">Owned Units</dt>
+            <dd class="telemetry-num mt-1 text-3xl text-racing">{site.company.fleetCount}</dd>
+          </div>
+          <div class="spec-frame bg-panel p-4">
+            <dt class="spec-label text-pewter">European Depots</dt>
+            <dd class="telemetry-num mt-1 text-3xl text-obsidian">4</dd>
+          </div>
+          <div class="spec-frame bg-panel p-4">
+            <dt class="spec-label text-pewter">Min Tyre Tread</dt>
+            <dd class="telemetry-num mt-1 text-3xl text-obsidian">5.5 mm</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="grid min-w-0 gap-4 sm:grid-cols-2 lg:col-span-7">
+        {
+          [
+            {
+              code: 'STD-01',
+              title: 'Commissioned Direct From Coachbuilders',
+              body: 'Every unit is ordered without privacy-tint billboards, equipped with physical HVAC switchgear, full-size spare or forged repair kits, and extended long-range fuel or silicon-carbide battery cells.',
+            },
+            {
+              code: 'STD-02',
+              title: 'Post-Charter Micrometer & Fluid Audit',
+              body: 'Between charters each vehicle undergoes a 42-point lift inspection: brake disc thickness, dry-sump oil shear, tyre inner-shoulder wear and full infotainment data wipe.',
+            },
+            {
+              code: 'STD-03',
+              title: 'Complimentary Rigid Trunk Vault',
+              body: 'Decant into soft bridle touring duffels at our plinth while we seal and store your intercontinental hard suitcases — or courier them ahead on one-way Geneva-to-Antibes runs.',
+            },
+            {
+              code: 'STD-04',
+              title: 'Symmetrical Fuel & Hold Accounting',
+              body: 'Refuel yourself or let our depot bowser top up at posted municipal pump price with zero admin penalty. Security pre-authorizations release at the terminal upon check-in.',
+            },
+          ].map((p) => (
+            <article class="spec-frame bg-panel p-5">
+              <p class="spec-label text-racing">{p.code}</p>
+              <h3 class="headline mt-2 text-lg text-obsidian">{p.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-pewter">{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 // FOUR EUROPEAN HANDOVER DEPOTS -->
+  <section class="plinth-band section-y bg-plinth/50">
+    <div class="shell">
+      <div class="mb-8 max-w-2xl">
+        <p class="spec-label text-racing">02 // HANGARS &amp; QUAYS</p>
+        <h2 class="headline mt-2 text-display-m text-obsidian">
+          Four European handover plinths.
+        </h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {
+          depotSpecs.map((d) => (
+            <article class="spec-frame bg-panel p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5">
+                <span class="racing-tag">{d.code}</span>
+                <span class="font-mono text-xs text-pewter">07:00–21:00 Daily</span>
+              </div>
+              <h3 class="headline mt-3 text-xl text-obsidian">{d.name}</h3>
+              <p class="mt-1 font-mono text-xs text-racing">{d.focus}</p>
+              <p class="mt-2.5 text-sm leading-relaxed text-pewter">{d.notes}</p>
+              <p class="mt-4 border-t border-rule pt-2.5 font-mono text-xs text-obsidian">
+                {d.location}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 // PRINCIPALS, CAPTAINS & MASTER TECHNICIANS -->
+  <section class="plinth-band section-y bg-stone">
+    <div class="shell">
+      <div class="mb-8 max-w-2xl">
+        <p class="spec-label text-racing">03 // COMMAND &amp; TECHNICAL ROSTER</p>
+        <h2 class="headline mt-2 text-display-m text-obsidian">
+          Principals, port captains &amp; HV specialists.
+        </h2>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {
+          crew.map((member) => (
+            <article class="spec-frame bg-panel p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+                <CrewBadge name={member.data.name} emblem={member.data.emblem} />
+                <span class="stone-tag">{member.data.depot}</span>
+              </div>
+              <h3 class="headline mt-4 text-xl text-obsidian">{member.data.name}</h3>
+              <p class="font-mono text-xs font-semibold text-racing">{member.data.role}</p>
+              <p class="mt-1 font-mono text-xs text-pewter">
+                {member.data.credential} · {member.data.yearsActive} yrs active
+              </p>
+              <p class="mt-3 text-sm leading-relaxed text-pewter">{member.data.bio}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

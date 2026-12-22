@@ -1,0 +1,54 @@
+---
+/** @block canon/editorial/LegalDocument */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProseContent from './ProseContent.astro';
+import { site } from '../site.config';
+
+export interface Props {
+  code: string;
+  title: string;
+  description: string;
+  updated: string;
+}
+
+const { code, title, description, updated } = Astro.props;
+
+const cleanDesc = description
+  .replaceAll('{{site.name}}', site.name)
+  .replaceAll('{{site.email}}', site.email)
+  .replaceAll('{{site.url}}', site.url)
+  .replaceAll('{{company.legalName}}', site.company.legalName)
+  .replaceAll('{{company.address}}', site.company.address);
+---
+
+<BaseLayout title={title} description={cleanDesc}>
+  <article class="bg-canvas">
+    <header class="exhibition-grid border-b border-rule bg-panel/70">
+      <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
+          {code} // STANDARDS GOVERNANCE POLICY
+        </p>
+        <h1
+          id="main-content"
+          tabindex="-1"
+          class="mt-3 font-display text-3xl font-bold tracking-tight text-chalk sm:text-5xl"
+        >
+          {title}
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-ash">
+          {cleanDesc}
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-4 border-t border-rule pt-4 font-mono text-xs text-ash">
+          <span>Effective Revision: <strong class="text-chalk">{updated}</strong></span>
+          <span>Controller: <strong class="text-chalk">{site.company.legalName}</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <ProseContent interpolateTokens={true}>
+        <slot />
+      </ProseContent>
+    </div>
+  </article>
+</BaseLayout>

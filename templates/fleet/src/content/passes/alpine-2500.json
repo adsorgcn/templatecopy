@@ -1,0 +1,20 @@
+{
+  "id": "alpine2500",
+  "code": "PASS 01 // LAND & EV",
+  "name": "Alpine 2,500 Pass",
+  "seasonWindow": "12-Month Rolling Validity",
+  "blurb": "Ten flexible charter days across our Land Touring coupes, roadsters and 800V Electric Wagons, split across as many weekends or week-long trips as you wish.",
+  "price": 4900,
+  "unit": "per 12-month pass · €490 effective / day",
+  "allowanceSummary": "10 Charter Days · 2,500 km Pooled Log",
+  "perks": [
+    "Access to Valkyr GT-4, Kestrel S2 Spyder, Nordkapp E-Wagon & Boreal EX-7",
+    "2,500 km pooled distance log across bookings (unused km roll across trips)",
+    "Complimentary Airport Apron Handover in Zurich or Geneva (saves €240/trip)",
+    "Guaranteed 48-hour reservation notice outside peak August & Christmas weeks",
+    "50% reduction on standard refundable security hold pre-authorization"
+  ],
+  "cta": "Acquire Alpine 2,500 Pass",
+  "featured": false,
+  "order": 1
+}

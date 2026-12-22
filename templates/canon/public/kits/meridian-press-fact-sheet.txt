@@ -1,0 +1,22 @@
+NORTHSTAR MANUAL — MERIDIAN TRANSIT PRESS & EDITORIAL FACT DOSSIER
+Edition: v2.4.0 (Exhibition & Concourse Standard)
+Maintained by: Meridian Transit Identity & Design Standards Office
+Address: Pier 14 Wayfinding Annex, 480 Harborfront Walk, Northhaven, NH 03801
+
+1. NETWORK SCOPE (FICTIONAL SPECIMEN)
+- Operator: Meridian Transit
+- Rail Corridors: 4 electrified regional corridors (R1 Northhaven Line, R2 Quarry Ridge, R3 Estuary Loop, R4 Basin Express)
+- Ferry Crossings: 6 high-speed harbor catamaran routes (F1–F6)
+- Multimodal Stations: 82 step-free stations and 14 marine piers
+
+2. EDITORIAL ATTRIBUTION & LOGO RULES
+- Always refer to the operator as "Meridian Transit" on first and subsequent mentions.
+- Maintain a minimum 1.5x clear-space margin around the Compass-Arrow logomark on all sides.
+- Never place white or chalk text (#F3F4F6) over Transit Saffron (#F4B942) fills; use Night Canvas (#101215) dark ink exclusively (10.68:1 WCAG AAA contrast).
+
+3. COAT & FINISH DESIGNATIONS
+- MT-Coat 01: Night Canvas (#101215) — Matte Anodized Architectural Basalt
+- MT-Coat 04: Signal Chalk (#F3F4F6) — High-Reflectance Vitreous Enamel White
+- MT-Coat 06: Transit Saffron (#F4B942) — Retroreflective Safety Enamel Amber
+- MT-Coat 07: Interchange Vermilion (#E04F33) — High-Chroma Signal Oxide Red
+- MT-Coat 08: Harbor Cobalt (#3B82F6) — Marine Polyurethane Ferry Hull Blue

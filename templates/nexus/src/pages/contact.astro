@@ -1,0 +1,181 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { breadcrumbSchema } from '../lib/schema';
+
+const channels = [
+  { label: 'General & Licensing', email: site.email, note: 'Bundle licenses, enterprise mirrors & press' },
+  { label: 'Publisher Intake', email: site.emails.publishers, note: 'Manifest audits & Featured Pinned slots' },
+  { label: 'Package Support', email: site.emails.support, note: 'Host config syntax & lockfile troubleshooting' },
+  { label: 'Security Disclosures', email: site.emails.security, note: 'Capability mismatches & advisory reports' },
+].filter((c) => c.email && c.email.trim().length > 0);
+
+const formAction = site.formEndpoint.trim();
+---
+
+<Base
+  title="Contact & Security"
+  description={`Reach the ${site.name} registry maintainers for commercial Pro bundle licensing, publisher verification, or security disclosures.`}
+  schema={breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact/' },
+  ])}
+>
+  <section class="py-12 sm:py-16">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="stencil text-patch">DIRECT CHANNELS // RESPONSE WITHIN 1 BUSINESS DAY</p>
+        <h1 class="mt-2 font-display text-display-l font-semibold text-bone">
+          Contact {site.name}
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-pewter sm:text-lg">
+          Questions on Pro bundle team licenses, private intranet mirrors, Featured Pinned slots, or capability security
+          reports go straight to the maintainers.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-8 lg:grid-cols-12">
+        <!-- Channel Cards -->
+        <div class="space-y-4 lg:col-span-5">
+          {
+            channels.map((ch) => (
+              <div class="rack-module p-5">
+                <p class="stencil text-patch">{ch.label}</p>
+                <a
+                  href={`mailto:${ch.email}`}
+                  class="mt-1.5 block truncate font-mono text-sm font-semibold text-bone hover:text-patch"
+                >
+                  {ch.email}
+                </a>
+                <p class="mt-1 text-xs text-pewter">{ch.note}</p>
+              </div>
+            ))
+          }
+
+          <div class="rack-module p-5">
+            <p class="stencil text-pewter">REGISTERED OFFICE</p>
+            <p class="mt-2 text-sm font-semibold text-bone">{site.company.legalName}</p>
+            <p class="mt-1 text-xs leading-relaxed text-pewter">{site.company.address}</p>
+          </div>
+        </div>
+
+        <!-- Accessible Contact Form -->
+        <div class="lg:col-span-7">
+          <div class="rack-module p-6 sm:p-8">
+            <h2 id="contact-form-heading" class="font-display text-2xl font-semibold text-bone">
+              Send a message
+            </h2>
+            <p class="mt-1.5 text-sm text-pewter">
+              {
+                formAction
+                  ? 'Fill in the form below and we will reply by email.'
+                  : `Submitting opens your email client addressed to ${site.email} with your topic pre-filled.`
+              }
+            </p>
+
+            <form
+              id="nexus-contact-form"
+              aria-labelledby="contact-form-heading"
+              action={formAction || `mailto:${site.email}`}
+              method={formAction ? 'POST' : 'GET'}
+              data-mailto={formAction ? '' : site.email}
+              class="mt-6 space-y-5"
+            >
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="contact-name" class="field-label">Your name *</label>
+                  <input
+                    type="text"
+                    id="contact-name"
+                    name="name"
+                    required
+                    autocomplete="name"
+                    class="field"
+                    placeholder="Alex Rivera"
+                  />
+                </div>
+
+                <div>
+                  <label for="contact-email" class="field-label">Work or personal email *</label>
+                  <input
+                    type="email"
+                    id="contact-email"
+                    name="email"
+                    required
+                    autocomplete="email"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    class="field"
+                    placeholder="alex@example.org"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="contact-topic" class="field-label">Topic *</label>
+                <select id="contact-topic" name="topic" required class="field field-select">
+                  <option value="bundle-ship-pack">Pro License: Autonomous Ship Pack</option>
+                  <option value="bundle-audit-pack">Pro License: Zero-Trust Security &amp; QA Pack</option>
+                  <option value="bundle-studio-all-access">Pro License: Registry Studio All-Access</option>
+                  <option value="featured-slot">Publisher Featured Pinned Slot</option>
+                  <option value="security">Security / Capability Report</option>
+                  <option value="general" selected>General Registry Inquiry</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="contact-message" class="field-label">Message *</label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={5}
+                  required
+                  class="field"
+                  placeholder="Tell us about your team size, target agent host formats, or package question..."
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-wire pt-4">
+                <span class="font-mono text-xs text-pewter">No marketing lists · Direct reply only</span>
+                <button type="submit" class="btn btn-patch">
+                  <span>Send message</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              <p role="status" id="contact-form-status" class="font-mono text-xs text-safe"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const topicSelect = document.getElementById('contact-topic') as HTMLSelectElement | null;
+  const params = new URLSearchParams(window.location.search);
+  const bundleParam = params.get('bundle');
+  const topicParam = params.get('topic');
+  if (topicSelect) {
+    const candidate = bundleParam ? `bundle-${bundleParam}` : topicParam;
+    if (candidate && Array.from(topicSelect.options).some((o) => o.value === candidate)) {
+      topicSelect.value = candidate;
+    }
+  }
+
+  const form = document.getElementById('nexus-contact-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('contact-form-status');
+  form?.addEventListener('submit', (e) => {
+    const mailto = form.dataset.mailto;
+    if (!mailto) return;
+    e.preventDefault();
+    const data = new FormData(form);
+    const subject = encodeURIComponent(`[Skillloom] ${data.get('topic')} — ${data.get('name')}`);
+    const body = encodeURIComponent(
+      `From: ${data.get('name')} <${data.get('email')}>\nTopic: ${data.get('topic')}\n\n${data.get('message')}`,
+    );
+    if (statusEl) statusEl.textContent = `Opening your mail client addressed to ${mailto}...`;
+    window.location.href = `mailto:${mailto}?subject=${subject}&body=${body}`;
+  });
+</script>

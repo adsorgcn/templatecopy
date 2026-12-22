@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const routes = [
+  { code: '01', label: 'Training House Home', href: '/' },
+  { code: '02', label: '7-Day Coached Timetable', href: '/schedule/' },
+  { code: '03', label: 'Six 12-Week Training Tracks', href: '/programs/' },
+  { code: '04', label: 'Memberships & Break-Even Calculator', href: '/memberships/' },
+  { code: '05', label: 'Book a $34 Trial Session', href: '/contact/' },
+];
+---
+
+<Base
+  title="404 — Court Out of Bounds"
+  description={`This bay or timetable route does not exist on ${site.name}. Return to the active 7-day class schedule or training programs.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell">
+      <div class="court-box-heavy bg-concrete/60 p-6 sm:p-10 md:p-14">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-iron pb-4">
+          <span class="cadence-tag">ERR-404 // OUT OF COURT BOUNDS</span>
+          <span class="spec-label text-slate">UNASSIGNED BAY COORDINATE</span>
+        </div>
+
+        <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div class="min-w-0 lg:col-span-7">
+            <p class="font-display text-5xl font-bold uppercase tracking-tight text-cadence sm:text-7xl" aria-hidden="true">
+              404 // NO RACK
+            </p>
+            <h1 class="headline mt-4 text-display-m text-iron">
+              This training floor coordinate is unassigned.
+            </h1>
+            <p class="mt-4 max-w-xl text-base leading-relaxed text-slate md:text-lg">
+              The link may carry a mistyped program slug or an archived cycle URL. Step back onto one of our active training house routes below.
+            </p>
+          </div>
+
+          <div class="min-w-0 lg:col-span-5">
+            <p class="spec-label mb-3 text-iron font-semibold">Active Floor Coordinates</p>
+            <ul class="divide-y divide-iron border-2 border-iron bg-chalk">
+              {
+                routes.map((r) => (
+                  <li>
+                    <a
+                      href={r.href}
+                      class="flex items-center justify-between gap-3 px-4 py-3.5 font-mono text-xs uppercase tracking-wider text-iron transition-colors hover:bg-concrete hover:text-cadence"
+                    >
+                      <span>
+                        <span class="mr-2 font-semibold text-cadence">{r.code}</span>
+                        {r.label}
+                      </span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

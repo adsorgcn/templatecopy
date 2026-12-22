@@ -1,0 +1,21 @@
+{
+  "id": "drop-in",
+  "code": "PASS-01",
+  "name": "Single Drop-In",
+  "blurb": "One coached 55-minute session in any Barbell, Reformer, Erg Conditioning or Sunday Contrast block. Ideal for visiting lifters or first-time floor trials.",
+  "price": 34,
+  "unit": "per single coached session",
+  "perClassNote": "$34.00 / class · 30-day booking window",
+  "sessionsIncluded": 1,
+  "topUpRate": 34,
+  "commitment": "Zero recurring billing",
+  "features": [
+    "Valid across all 4 apparatus bays (Barbell, Reformer, Erg, Contrast)",
+    "Includes calibrated chalk, grip mat, filtered electrolytes and locker towel",
+    "Full $34 credited toward Cadence 8 or Unlimited Club if joined within 7 days",
+    "Reschedule without penalty up to 12 hours before class start"
+  ],
+  "cta": "Book $34 drop-in",
+  "featured": false,
+  "order": 1
+}

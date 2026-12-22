@@ -1,0 +1,20 @@
+{
+  "docketNo": "MATTER § AV-2025-19",
+  "practice": "commercial-disputes",
+  "practiceLabel": "Commercial Disputes",
+  "leadPartner": "marcus-thorne",
+  "clientProfile": "Selling founder syndicate of an aerospace tooling manufacturer",
+  "jurisdictions": "London Seat · Cross-Border Enforcement",
+  "title": "Pre-Hearing Settlement of $18.5M Post-Closing Earnout & EBITDA Reclassification Claim",
+  "posture": "Acquirer withheld the entire two-year earnout tranche by reclassifying routine R&D overhead into divisional operating expenses contrary to the SPA accounting hierarchy.",
+  "outcome": "Paired targeted Redfern forensic ledger disclosure with an expedited partial-award application, prompting a $16.2M cash settlement 14 weeks prior to full evidentiary hearing.",
+  "metrics": [
+    { "label": "Cash Recovery", "value": "$16.2M (87.5%)" },
+    { "label": "Time to Resolution", "value": "19 Weeks" },
+    { "label": "Hearing Costs Saved", "value": "~$340k Est." }
+  ],
+  "feeStructure": "Phase I Merits Brief ($4,200) + Two Capped Procedural Phases ($26,000)",
+  "year": 2025,
+  "featured": true,
+  "order": 3
+}

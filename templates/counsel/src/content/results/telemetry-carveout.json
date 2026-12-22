@@ -1,0 +1,20 @@
+{
+  "docketNo": "MATTER § AV-2026-08",
+  "practice": "corporate-ma",
+  "practiceLabel": "Corporate & M&A",
+  "leadPartner": "eleanor-vance",
+  "clientProfile": "UK-headquartered industrial telemetry group (420 staff, three operating entities)",
+  "jurisdictions": "England & Wales · Ontario · Delaware",
+  "title": "Divisional Carve-Out & Locked-Box Sale of Industrial Sensor Subsidiary ($68M EV)",
+  "posture": "Parent group sought to divest a non-core telemetry division sharing software IP and field-service personnel across three countries within a 75-day buyer exclusivity window.",
+  "outcome": "Executed ring-fenced IP cross-licences, transitional service schedules and a locked-box share purchase agreement with zero post-closing leakage claims or price adjustments.",
+  "metrics": [
+    { "label": "Transaction Value", "value": "$68.0M EV" },
+    { "label": "Signing-to-Close", "value": "54 Days" },
+    { "label": "Post-Close Adjustments", "value": "$0 Disputed" }
+  ],
+  "feeStructure": "Phase I Fixed ($5,100) + Capped Execution ($22,500)",
+  "year": 2026,
+  "featured": true,
+  "order": 1
+}

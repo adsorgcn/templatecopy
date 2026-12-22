@@ -1,0 +1,39 @@
+---
+/** @block canon/editorial/ProseContent */
+import { site } from '../site.config';
+
+export interface Props {
+  interpolateTokens?: boolean;
+}
+
+const { interpolateTokens = false } = Astro.props;
+const affiliateSet = new Set<string>(site.affiliateHosts);
+
+let html = await Astro.slots.render('default');
+
+if (interpolateTokens) {
+  html = html
+    .replaceAll('{{site.name}}', site.name)
+    .replaceAll('{{site.email}}', site.email)
+    .replaceAll('{{site.url}}', site.url)
+    .replaceAll('{{company.legalName}}', site.company.legalName)
+    .replaceAll('{{company.address}}', site.company.address);
+}
+
+// Decorate external <a href="https://..."> tags at static build time with target="_blank" and rel="noopener"
+html = html.replace(/<a\s+([^>]*href=["'](https?:\/\/[^"']+)["'][^>]*)>/gi, (full, attrs: string, href: string) => {
+  if (href.startsWith(site.url)) return full;
+  let isAffiliate = false;
+  try {
+    const host = new URL(href).hostname.toLowerCase();
+    isAffiliate = affiliateSet.has(host);
+  } catch {}
+  const relValue = isAffiliate ? 'sponsored nofollow noopener' : 'noopener';
+  const cleaned = attrs
+    .replace(/\s*target=["'][^"']*["']/gi, '')
+    .replace(/\s*rel=["'][^"']*["']/gi, '');
+  return `<a ${cleaned} target="_blank" rel="${relValue}">`;
+});
+---
+
+<div class="prose-canon" set:html={html} />

@@ -1,0 +1,311 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { money, shortDate, readingMinutes } from '../lib/format';
+import { organizationSchema } from '../lib/schema';
+import SpecimenPlayground from '../components/SpecimenPlayground.astro';
+import CatalogCard from '../components/CatalogCard.astro';
+import IconKeylineInspector from '../components/IconKeylineInspector.astro';
+import EulaMatrix from '../components/EulaMatrix.astro';
+import SpecimenArt from '../components/SpecimenArt.astro';
+
+const catalog = (await getCollection('catalog')).sort((a, b) => a.data.order - b.data.order);
+const eulaRules = (await getCollection('eula')).sort((a, b) => a.data.position - b.data.position);
+const homeFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position);
+const journal = (await getCollection('journal', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const teamEntries = await getCollection('team');
+const authorsById = Object.fromEntries(teamEntries.map((t) => [t.id, t.data]));
+
+const heroAsset = catalog[0];
+const catalogSoloTotal = catalog.reduce((sum, item) => sum + item.data.price, 0);
+const soloVault = site.seatTiers[0];
+const vaultSavings = Math.max(0, catalogSoloTotal - soloVault.vaultPrice);
+const soloVaultCheckout = (site.payments.links[soloVault.paymentKey] ?? '').trim();
+---
+
+<Base
+  title={site.name}
+  description={site.description}
+  schema={[organizationSchema()]}
+>
+  <!-- 1. BROADSHEET MASTHEAD & INTERACTIVE SPECIMEN HERO -->
+  <section class="border-b border-metric pt-8 pb-12 sm:pt-12 sm:pb-16">
+    <div class="shell">
+      <!-- Editorial broadsheet dateline strip (ruled press bar, never a biscuit pill) -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-y border-rule-strong py-2 font-mono text-xs text-proof">
+        <span>{site.edition.issue.toUpperCase()} · {site.edition.updated}</span>
+        <span>{catalog.length} RELEASES · {site.edition.upm.toUpperCase()}</span>
+        <span>ONE-TIME SEAT EULA · $0/YR RECURRING</span>
+      </div>
+
+      <div class="mb-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <h1 class="serif-display text-broadsheet-l font-bold text-ink">
+            {site.tagline}.
+          </h1>
+        </div>
+        <div class="lg:col-span-4">
+          <p class="text-base leading-relaxed text-proof">
+            Type directly onto the proof sheet below, toggle 1000-UPM metric guidelines, scrub optical axes and calculate an instant perpetual workstation license.
+          </p>
+        </div>
+      </div>
+
+      <SpecimenPlayground
+        uid="hero"
+        assetTitle={heroAsset.data.title}
+        assetSlug={heroAsset.id}
+        paymentKey={heroAsset.data.paymentKey}
+        basePrice={heroAsset.data.price}
+        catalogSoloTotal={catalogSoloTotal}
+        defaultMode={heroAsset.data.specimenMode}
+        initialText={heroAsset.data.sampleText}
+        formats={heroAsset.data.formats}
+        freeTrial={heroAsset.data.freeTrial}
+      />
+    </div>
+  </section>
+
+  <!-- 2. ALL-ACCESS VAULT PASS BROADSHEET CALLOUT -->
+  <section class="border-b border-metric bg-card py-10 sm:py-12" aria-labelledby="vault-banner-heading">
+    <div class="shell">
+      <div class="specimen-sheet crop-corners p-5 sm:p-8">
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7">
+            <span class="spec-mono text-punch">Complete Foundry Archive · Perpetual Bundle</span>
+            <h2 id="vault-banner-heading" class="serif-display mt-1 text-broadsheet-s font-bold text-ink">
+              All {catalog.length} typefaces, icon grids &amp; Astro kits for {money(soloVault.vaultPrice)} once.
+            </h2>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-proof sm:text-base">
+              Separately, the catalog totals <strong class="text-ink">{money(catalogSoloTotal)}</strong> at Solo tier. The All-Access Vault Pass saves <strong class="text-punch">{money(vaultSavings)}</strong> immediately, automatically upgrades every asset to <strong class="text-ink">Web + Print + App Embed</strong> scope, and includes every 2027 foundry release with zero recurring fees.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 rounded-xs border border-metric bg-paper p-4 sm:flex-row sm:items-center sm:justify-between lg:col-span-5 lg:flex-col lg:items-stretch">
+            <div class="flex items-baseline justify-between gap-3">
+              <div>
+                <span class="spec-mono block text-[0.68rem] text-proof">SOLO VAULT PASS</span>
+                <span class="serif-display text-3xl font-bold text-ink">{money(soloVault.vaultPrice)}</span>
+                <span class="ml-1 font-mono text-xs text-proof line-through">{money(catalogSoloTotal)}</span>
+              </div>
+              <span class="code-chip code-chip-punch">Save {money(vaultSavings)}</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              {
+                soloVaultCheckout && (
+                  <a
+                    href={soloVaultCheckout}
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-punch flex-1 text-sm"
+                  >
+                    Unlock Vault Pass &#8599;
+                  </a>
+                )
+              }
+              <a href="/pass/" class="btn btn-outline flex-1 text-sm">
+                Compare 4 Seat Tiers &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 8 DIGITAL ASSETS CATALOG GRID -->
+  <section class="section-y border-b border-metric" aria-labelledby="catalog-grid-heading">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-metric pb-5">
+        <div>
+          <span class="spec-mono text-punch">Foundry Index · 01–0{catalog.length}</span>
+          <h2 id="catalog-grid-heading" class="serif-display mt-1 text-broadsheet-m font-bold text-ink">
+            Type families, 24px icon grids &amp; static UI kits
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/catalog/?filter=trial" class="btn btn-outline py-2 text-xs">
+            5 Free Trials
+          </a>
+          <a href="/catalog/" class="btn btn-ink py-2 text-xs">
+            Filter Full Catalog &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {catalog.map((item, idx) => <CatalogCard item={item} index={idx} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE 24PX ICON KEYLINE INSPECTOR -->
+  <section class="section-y border-b border-metric bg-card/65" aria-labelledby="keyline-section-heading">
+    <div class="shell">
+      <div class="mb-8 max-w-2xl">
+        <span class="spec-mono text-punch">Optical Engineering · Vector Precision</span>
+        <h2 id="keyline-section-heading" class="serif-display mt-1 text-broadsheet-m font-bold text-ink">
+          Calibrated to surface area, not naive bounding boxes
+        </h2>
+        <p class="mt-2 text-base leading-relaxed text-proof">
+          Every icon in our 480-glyph set sits inside four mathematical optical containers so circular, square and portrait forms carry identical visual weight at 16–24 pixels.
+        </p>
+      </div>
+
+      <IconKeylineInspector />
+    </div>
+  </section>
+
+  <!-- 5. PERPETUAL EULA CLARITY TABLE -->
+  <section class="section-y border-b border-metric" aria-labelledby="eula-section-heading">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="spec-mono text-punch">No Legalese Traps · Five Plain Rules</span>
+          <h2 id="eula-section-heading" class="serif-display mt-1 text-broadsheet-m font-bold text-ink">
+            Perpetual licensing you can read in ninety seconds
+          </h2>
+          <p class="mt-2 text-base text-proof">
+            Self-hosted files, zero pageview meters, zero telemetry scripts and lifetime rights for the workstations you license.
+          </p>
+        </div>
+        <a href="/licensing/" class="btn btn-outline text-sm">
+          Full EULA &amp; Seat Examples &rarr;
+        </a>
+      </div>
+
+      <EulaMatrix rules={eulaRules} captionId="home-eula-caption" />
+    </div>
+  </section>
+
+  <!-- 6. FOUNDRY SPECIMEN NOTES & PRODUCTION WORKBENCH (AFFILIATE DISCLOSURE) -->
+  <section class="section-y border-b border-metric bg-card/50" aria-labelledby="notes-heading">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-metric pb-5">
+        <div>
+          <span class="spec-mono text-punch">Specimen Journal · Technical Monographs</span>
+          <h2 id="notes-heading" class="serif-display mt-1 text-broadsheet-m font-bold text-ink">
+            Notes from the drawing board
+          </h2>
+        </div>
+        <a href="/journal/" class="btn btn-outline text-sm">
+          All {journal.length} Essays &amp; RSS &rarr;
+        </a>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {
+          journal.map((post, idx) => {
+            const author = authorsById[post.data.author.id];
+            return (
+              <article
+                data-reveal
+                style={`--d:${idx}`}
+                class="specimen-sheet flex flex-col justify-between p-4 sm:p-5"
+              >
+                <div>
+                  <div class="mb-3 flex items-center justify-between gap-2">
+                    <span class="code-chip">{post.data.codepoint}</span>
+                    <span class="spec-mono text-[0.68rem] text-proof">
+                      {readingMinutes(post.body)} MIN
+                    </span>
+                  </div>
+                  <a href={`/journal/${post.id}/`} tabindex="-1" aria-hidden="true" class="block">
+                    <SpecimenArt variant={post.data.artVariant} />
+                  </a>
+                  <h3 class="serif-display mt-4 text-lg font-bold leading-snug text-ink">
+                    <a href={`/journal/${post.id}/`} class="hover:text-punch hover:underline hover:underline-offset-4">
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-proof">
+                    {post.data.description}
+                  </p>
+                </div>
+                <div class="mt-4 flex items-center justify-between border-t border-metric pt-3 font-mono text-xs text-proof">
+                  <span>{author?.name ?? site.name}</span>
+                  <time datetime={post.data.date.toISOString()}>{shortDate(post.data.date)}</time>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      {
+        site.affiliateTools.length > 0 && (
+          <div class="mt-12 rounded-xs border border-metric bg-paper p-5 sm:p-6">
+            <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-metric pb-3">
+              <div>
+                <span class="spec-mono text-punch">Foundry Workbench</span>
+                <h3 class="serif-display text-lg font-bold text-ink">
+                  Contour, subsetting &amp; proofing tools we verify every master with
+                </h3>
+              </div>
+              <p class="font-mono text-xs text-proof">
+                Disclosure: partner links (`rel="sponsored"`) may earn a small commission at zero extra cost.
+              </p>
+            </div>
+            <div class="grid gap-4 md:grid-cols-3">
+              {site.affiliateTools.map((tool) => (
+                <a
+                  href={tool.href}
+                  target="_blank"
+                  rel="sponsored nofollow noopener"
+                  class="specimen-sheet block p-4 transition-colors hover:border-ink"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="spec-mono text-punch">{tool.kind}</span>
+                    <span class="font-mono text-xs text-proof" aria-hidden="true">&#8599;</span>
+                  </div>
+                  <p class="serif-display mt-1 text-base font-bold text-ink">{tool.name}</p>
+                  <p class="mt-1.5 text-xs leading-relaxed text-proof">{tool.note}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 7. FREQUENTLY ASKED QUESTIONS -->
+  <section class="section-y" aria-labelledby="home-faq-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <span class="spec-mono text-punch">Licensing &amp; Delivery FAQ</span>
+        <h2 id="home-faq-heading" class="serif-display mt-1 text-broadsheet-s font-bold text-ink">
+          Straight answers before you buy
+        </h2>
+        <p class="mt-2.5 text-sm leading-relaxed text-proof">
+          Need custom enterprise seat language, OEM app embedding or an invoice in another currency? Write directly to our licensing desk.
+        </p>
+        <a href="/contact/" class="btn btn-outline mt-5 text-sm">
+          Ask the Licensing Desk &rarr;
+        </a>
+      </div>
+
+      <div class="lg:col-span-8">
+        {
+          homeFaq.map((item, idx) => (
+            <details class="fold" open={idx === 0}>
+              <summary>
+                <span>{item.data.question}</span>
+                <span class="fold-mark" aria-hidden="true">+</span>
+              </summary>
+              <div class="fold-body">
+                <p>{item.data.answer}</p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,21 @@
+{
+  "id": "cadence-8",
+  "code": "MEM-08",
+  "name": "Cadence 8 / mo",
+  "blurb": "Eight coached sessions every 4-week billing block—designed specifically for a disciplined 2×/week strength-plus-reformer pairing.",
+  "price": 184,
+  "unit": "per 4-week cycle (8 sessions)",
+  "perClassNote": "$23.00 / class · +$22 member top-up",
+  "sessionsIncluded": 8,
+  "topUpRate": 22,
+  "commitment": "4-week cycle · Freeze or cancel with 7d notice",
+  "features": [
+    "Lowest cost-per-session at 2×/week ($23.00 per coached block)",
+    "Up to 2 unused credits roll forward into the following 4-week cycle",
+    "Extra sessions above 8 billed at $22 flat member top-up rate",
+    "21-day priority booking window + quarterly coach movement check-in"
+  ],
+  "cta": "Join Cadence 8",
+  "featured": false,
+  "order": 3
+}

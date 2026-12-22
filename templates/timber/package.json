@@ -1,0 +1,37 @@
+{
+  "name": "timber",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Timber — tactile craft monograph and renovation estimator template for a custom residential contractor, architectural joinery workshop, timber extension builder or courtyard landscaper. Astro + Tailwind, fully static.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "og": "node scripts/make-og.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "deploy": "npm run build && npx wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "opentype.js": "1.3.4",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT",
+  "author": "Eastsoft Inc."
+}

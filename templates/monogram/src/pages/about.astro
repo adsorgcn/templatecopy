@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SystemDiagramSvg from '../components/SystemDiagramSvg.astro';
+import { site } from '../site.config';
+
+const principles = [
+  {
+    code: 'P.01',
+    title: 'Separate Ten-Year State from Seasonal Paper',
+    body: 'URLs, keyboard mnemonics, and state transitions form a long-lived contract with expert operators. Visual warmth and surface contrast live cleanly in replaceable semantic tokens.',
+  },
+  {
+    code: 'P.02',
+    title: 'Sixty-Four Tokens Over Four Hundred Guesses',
+    body: 'When a design system grows past human working memory, engineers revert to hardcoded hex values. Small, strict token vocabularies ship dark, warm, and high-glare themes without regressions.',
+  },
+  {
+    code: 'P.03',
+    title: 'Chromatic Scarcity in High-Load Rooms',
+    body: 'Healthy systems should read like quiet printed paper. Reserving saturated vermilion exclusively for unacknowledged exceptions cuts triage time when real incidents arrive.',
+  },
+  {
+    code: 'P.04',
+    title: 'Leave Self-Sustaining Engineering Artifacts',
+    body: 'Slide decks decay within two sprints. Every advisory engagement concludes with versioned token schemas, statecharts, and reference pull requests owned wholly by your internal staff.',
+  },
+];
+---
+
+<BaseLayout
+  title="About & Method"
+  description={`About ${site.principal.name} and ${site.company.legalName}—independent systems design and fractional product advisory practice in Stockholm.`}
+>
+  <div class="index-shell py-12 sm:py-16">
+    <header class="pb-10 border-b border-paper-rule grid grid-cols-1 lg:grid-cols-4 gap-8 items-end">
+      <div class="lg:col-span-3 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          PRACTICE // ABOUT &amp; OPERATING METHOD
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-paper-ink">
+          An independent practice built for{' '}
+          <span class="font-serif italic font-normal">complex operational software</span>
+        </h1>
+        <p class="text-base sm:text-lg text-paper-muted max-w-2xl leading-relaxed">
+          {site.company.legalName} is a solo-principal systems design studio founded by{' '}
+          {site.principal.name} in {site.company.founded}. No junior handoffs, no account-manager
+          telephone—every critique, schematic, and reference commit is authored directly.
+        </p>
+      </div>
+      <div class="font-mono text-xs text-paper-muted lg:text-right space-y-1">
+        <p class="text-paper-ink font-semibold">{site.company.legalName}</p>
+        <p>{site.principal.location}</p>
+      </div>
+    </header>
+
+    <!-- Biography & Architectural Schematic -->
+    <section class="py-12 border-b border-paper-rule grid grid-cols-1 lg:grid-cols-4 gap-10 items-start">
+      <div class="lg:col-span-2 space-y-4 text-sm sm:text-base text-paper-ink leading-relaxed">
+        <h2 class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          01 // BACKGROUND
+        </h2>
+        <p>
+          Before opening my independent advisory practice in Stockholm, I spent half a decade inside
+          industrial metrology and telemetry engineering studios in Zurich and Sweden—designing
+          rotary-encoder instrument menus, 1-bit transflective displays, and browser-based fleet
+          timetables where operators work eight-hour shifts under pressure.
+        </p>
+        <p class="text-paper-muted">
+          That background shaped a durable conviction: most digital product friction comes not from
+          a shortage of decorative flourish, but from ambiguous state machines, undisciplined token
+          trees, and proportional numbers that refuse to line up in columns.
+        </p>
+        <p class="text-paper-muted">
+          Today I divide my calendar between two long-term fractional principal seats (1 day/week),
+          fixed two-week design system audits, and writing technical notes in this archive.
+        </p>
+      </div>
+
+      <div class="lg:col-span-2">
+        <SystemDiagramSvg
+          variant="state-machine"
+          plateCode="METHOD PLATE"
+          caption="Explicit finite state transitions prevent modal dead-ends and chromatic alarm fatigue."
+        />
+      </div>
+    </section>
+
+    <!-- 4 Operating Principles -->
+    <section class="py-12 border-b border-paper-rule space-y-8">
+      <div class="space-y-1">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          02 // FOUR OPERATING PRINCIPLES
+        </p>
+        <h2 class="text-2xl font-semibold tracking-tight text-paper-ink">
+          How architectural decisions are evaluated
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {
+          principles.map((p) => (
+            <article class="p-5 border border-paper-rule bg-paper-card space-y-3">
+              <p class="font-mono text-xs text-paper-accent font-semibold tnum">{p.code}</p>
+              <h3 class="text-base font-semibold text-paper-ink leading-snug">{p.title}</h3>
+              <p class="text-sm text-paper-muted leading-relaxed">{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Practice Colophon & Entity Ledger -->
+    <section class="pt-12 grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div class="space-y-1">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          03 // CORPORATE LEDGER
+        </p>
+        <h2 class="text-xl font-semibold text-paper-ink">Practice Details</h2>
+      </div>
+
+      <dl class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-6 p-6 border border-paper-rule bg-paper-card font-mono text-xs">
+        <div class="space-y-1">
+          <dt class="text-[10px] uppercase tracking-wider text-paper-muted">Legal Entity</dt>
+          <dd class="text-paper-ink font-semibold">{site.company.legalName}</dd>
+          <dd class="text-paper-muted">{site.company.registration}</dd>
+        </div>
+        <div class="space-y-1">
+          <dt class="text-[10px] uppercase tracking-wider text-paper-muted">Registered Office</dt>
+          <dd class="text-paper-ink font-sans text-sm">{site.company.address}</dd>
+        </div>
+        <div class="space-y-1">
+          <dt class="text-[10px] uppercase tracking-wider text-paper-muted">Direct Correspondence</dt>
+          <dd>
+            <a
+              href={`mailto:${site.email}`}
+              class="text-paper-ink underline decoration-paper-accent underline-offset-4 break-all"
+            >
+              {site.email}
+            </a>
+          </dd>
+          <dd class="pt-1">
+            <a href="/contact/" class="text-paper-accent hover:underline">
+              Open Inquiry Brief →
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+</BaseLayout>

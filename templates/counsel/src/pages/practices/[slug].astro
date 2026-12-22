@@ -1,0 +1,241 @@
+---
+/**
+ * Practice Group Detail Folio (/practices/[slug]/).
+ * Shows schematic diagram, fixed/capped stage table, deliverables, co-staffed partners,
+ * representative dockets and authored client briefings.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import BriefDiagram from '../../components/BriefDiagram.astro';
+import PartnerSeal from '../../components/PartnerSeal.astro';
+import ConsultBand from '../../components/ConsultBand.astro';
+import { shortDate } from '../../lib/util';
+import { breadcrumbs, practiceService } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const practices = await getCollection('practices');
+  return practices.map((practice) => ({
+    params: { slug: practice.id },
+    props: { practice },
+  }));
+}
+
+const { practice } = Astro.props;
+const { Content } = await render(practice);
+
+const partners = await getCollection('partners');
+const partnerById = Object.fromEntries(partners.map((p) => [p.id, p]));
+const lead = partnerById[practice.data.leadPartner.id];
+const coCounsel = practice.data.coCounsel.map((ref) => partnerById[ref.id]).filter(Boolean);
+
+const relatedResults = (await getCollection('results'))
+  .filter((r) => r.data.practice.id === practice.id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const relatedBriefings = (await getCollection('briefings', (b) => !b.data.draft))
+  .filter((b) => b.data.practice.id === practice.id)
+  .sort((a, b) => +b.data.date - +a.data.date);
+
+const consultUrl = `/consult/?area=${practice.data.triageArea}&matter=${practice.id}`;
+---
+
+<Base
+  title={`${practice.data.title} (${practice.data.code})`}
+  description={practice.data.summary}
+  schema={[
+    practiceService({
+      name: practice.data.title,
+      description: practice.data.summary,
+      path: `/practices/${practice.id}/`,
+      feeBand: `Phase I ${practice.data.phaseOneFee}; Stage II ${practice.data.executionBand}`,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Practices', href: '/practices/' },
+      { label: practice.data.shortTitle, href: `/practices/${practice.id}/` },
+    ]),
+  ]}
+>
+  <PageHead
+    citation={`${practice.data.code} — Practice Specification Folio`}
+    docket={`PHASE I ${practice.data.phaseOneFee.toUpperCase()} // ${practice.data.turnaround.toUpperCase()}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Practices', href: '/practices/' },
+      { label: practice.data.shortTitle },
+    ]}
+    title={practice.data.title}
+    lead={practice.data.tagline}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Sticky Left Chambers Specification Rail (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Practice fee and partner summary">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="folio-memorandum bg-rag p-5">
+            <BriefDiagram kind={practice.data.diagram} />
+
+            <dl class="mt-5 divide-y divide-rule text-sm">
+              <div class="py-2.5 first:pt-0">
+                <dt class="docket-label text-slate">Phase I Diagnostic Fee</dt>
+                <dd class="figure-num mt-0.5 text-2xl text-chambers">{practice.data.phaseOneFee}</dd>
+              </div>
+              <div class="py-2.5">
+                <dt class="docket-label text-slate">Stage II Execution Ceiling</dt>
+                <dd class="figure-num mt-0.5 text-xl text-brass">{practice.data.executionBand}</dd>
+              </div>
+              <div class="py-2.5 last:pb-0">
+                <dt class="docket-label text-slate">Typical Phase I Turnaround</dt>
+                <dd class="mt-0.5 font-mono text-xs text-chambers">{practice.data.turnaround}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-5 grid gap-2.5 border-t border-chambers pt-4">
+              <a href={consultUrl} class="btn btn-chambers w-full">
+                <span>Triage &amp; conflict check</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <a href="/fees/" class="btn btn-rag w-full">
+                <span>Full fee comparison</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Assigned Chambers Counsel -->
+          <div class="folio-box bg-docket/60 p-5">
+            <p class="docket-label border-b border-chambers pb-2 text-chambers">Assigned Chambers Partners</p>
+            <div class="mt-4 space-y-4">
+              {
+                lead && (
+                  <div class="flex items-start gap-3">
+                    <PartnerSeal name={lead.data.name} seal={lead.data.seal} size="sm" />
+                    <div class="min-w-0 text-xs">
+                      <span class="brass-tag mb-1">Practice Chair</span>
+                      <a href={`/partners/${lead.id}/`} class="text-link block font-serif text-lg font-medium">
+                        {lead.data.name}
+                      </a>
+                      <p class="text-slate">{lead.data.chambers} · {lead.data.admissions[0]}</p>
+                    </div>
+                  </div>
+                )
+              }
+              {
+                coCounsel.map((co) => (
+                  <div class="flex items-start gap-3 border-t border-rule pt-3">
+                    <PartnerSeal name={co.data.name} seal={co.data.seal} size="sm" />
+                    <div class="min-w-0 text-xs">
+                      <p class="docket-label text-slate">Co-Counsel</p>
+                      <a href={`/partners/${co.id}/`} class="text-link block font-serif text-base font-medium">
+                        {co.data.name}
+                      </a>
+                      <p class="text-slate">{co.data.role}</p>
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Folio Column (8 cols) -->
+      <div class="min-w-0 space-y-12 lg:col-span-8">
+        <!-- Stage-by-Stage Fixed/Capped Schedule -->
+        <div class="folio-memorandum bg-rag p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-chambers pb-3">
+            <h2 class="folio-heading text-2xl text-chambers">Stage-by-Stage Fee &amp; Output Schedule</h2>
+            <span class="docket-label text-brass">ZERO HOURLY SURPRISES</span>
+          </div>
+          <div class="mt-5 divide-y divide-rule">
+            {
+              practice.data.stages.map((st) => (
+                <div class="grid gap-3 py-4 first:pt-1 last:pb-1 sm:grid-cols-12">
+                  <div class="min-w-0 sm:col-span-4">
+                    <span class="docket-label text-brass">{st.stage}</span>
+                    <p class="mt-1 font-mono text-xs font-semibold text-chambers">{st.fee}</p>
+                  </div>
+                  <div class="min-w-0 sm:col-span-8">
+                    <h3 class="font-serif text-xl font-medium text-chambers">{st.title}</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-slate">{st.output}</p>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Written Deliverables Checklist -->
+        <div class="folio-sheet bg-folio/60 p-5 sm:p-7">
+          <h2 class="folio-heading text-2xl text-chambers">Included Written Work Product</h2>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            {
+              practice.data.deliverables.map((item) => (
+                <li class="flex items-start gap-2.5 border border-rule bg-rag p-3.5 text-sm text-chambers">
+                  <span class="font-serif text-base italic text-brass" aria-hidden="true">§</span>
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <!-- Practice Methodology Prose -->
+        <div class="prose-folio">
+          <Content />
+        </div>
+
+        <!-- Representative Matter Results for this Practice -->
+        {
+          relatedResults.length > 0 && (
+            <div class="border-t-[3px] border-double border-chambers pt-8">
+              <p class="docket-label text-brass">REPRESENTATIVE DOCKET // ANONYMIZED RECORD</p>
+              <div class="mt-4 space-y-4">
+                {relatedResults.map((res) => (
+                  <article class="folio-box bg-docket/45 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                      <span class="text-brass">{res.data.docketNo}</span>
+                      <span class="text-slate">{res.data.jurisdictions}</span>
+                    </div>
+                    <h3 class="folio-heading mt-1.5 text-xl text-chambers">{res.data.title}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate">{res.data.outcome}</p>
+                    <p class="mt-3 font-mono text-xs text-chambers">Fee structure: {res.data.feeStructure}</p>
+                  </article>
+                ))}
+              </div>
+              <p class="mt-3 text-xs text-slate">
+                Prior outcomes depended on specific statutory and contractual facts and do not guarantee a similar result.{' '}
+                <a href="/results/" class="text-link">View all representative results →</a>
+              </p>
+            </div>
+          )
+        }
+
+        <!-- Authored Client Briefings for this Practice -->
+        {
+          relatedBriefings.length > 0 && (
+            <div class="border-t border-rule pt-8">
+              <p class="docket-label text-brass">CLIENT BRIEFINGS IN THIS PRACTICE</p>
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                {relatedBriefings.map((b) => (
+                  <a
+                    href={`/briefings/${b.id}/`}
+                    class="folio-box block bg-rag p-4 transition-colors hover:bg-docket/50"
+                  >
+                    <p class="font-mono text-xs text-brass">
+                      {b.data.docketNo} · {shortDate(b.data.date)}
+                    </p>
+                    <h3 class="folio-heading mt-1.5 text-lg leading-snug text-chambers">{b.data.title}</h3>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <ConsultBand />
+</Base>

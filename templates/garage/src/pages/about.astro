@@ -1,0 +1,192 @@
+---
+/**
+ * About the Workshop, Technician High-Voltage Certifications & Calibrated Equipment (/about/).
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import WorkshopSchematicSvg from '../components/WorkshopSchematicSvg.astro';
+import TechnicianBadge from '../components/TechnicianBadge.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const technicians = (await getCollection('technicians')).sort((a, b) => a.data.order - b.data.order);
+const equipment = (await getCollection('equipment')).sort((a, b) => a.data.position - b.data.position);
+
+const charterRules = [
+  {
+    code: 'RULE 01',
+    title: 'Zero Commissioned Service Writers',
+    body: 'You speak directly with certified bay technicians and advisors salaried on quality and first-visit accuracy — never paid commission on upsold flushes or prematurely swapped pads.',
+  },
+  {
+    code: 'RULE 02',
+    title: 'Annual ISO Metrology Recertification',
+    body: 'Every torque wrench, 1,000V insulation tester, 4-camera alignment target and refrigerant scale carries an active external calibration certificate logged below.',
+  },
+  {
+    code: 'RULE 03',
+    title: 'Old Parts Bagged in Your Bay Tote',
+    body: 'Every non-core filter, pad, disc, bushing and seal removed from your vehicle stays in a labelled crate beside your hoist until you inspect and sign off at collection.',
+  },
+  {
+    code: 'RULE 04',
+    title: 'Component-Level Repair Over Assembly Swaps',
+    body: 'Where safe and durable, we replace an $85 proportional coolant valve, corroded HV harness pin or control-arm hydro-bushing rather than quoting a $4,200 complete module.',
+  },
+];
+---
+
+<Base
+  title="About, HV Certifications & Calibrated Equipment"
+  description={`Meet the Level 3/4 high-voltage and mechanical technicians at ${site.name}, inspect our ISO-calibrated workshop equipment ledger, and read our four-rule flat-rate charter.`}
+  schema={[
+    webPage('AboutPage', 'About, HV Certifications & Calibrated Equipment', '/about/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About & Equipment', href: '/about/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 06 // TECHNICIAN CREDENTIALS & METROLOGY"
+    bayStamp={`EST. ${site.company.founded} · ${site.company.bays} BAYS`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About & Equipment' }]}
+    title="Service manual rigour."
+    accent="Independent shop honesty."
+    lead="We built BaySeven because modern electric and touring cars outgrew quick-lube guesswork — while franchised showrooms buried owners behind service-desk scripts."
+  />
+
+  <!-- WORKSHOP STORY + 7-BAY FLOOR ARCHITECTURE -->
+  <section class="section-y bg-card" aria-labelledby="charter-heading">
+    <div class="shell space-y-14">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="min-w-0 lg:col-span-5 space-y-4">
+          <p class="spec-label text-cobalt">THE WORKSHOP CHARTER</p>
+          <h2 id="charter-heading" class="headline text-display-s text-graphite">
+            Built like an aircraft maintenance bay, <span class="text-cobalt">priced on a flat-rate job card.</span>
+          </h2>
+          <p class="text-sm leading-relaxed text-steel sm:text-base">
+            Founded in {site.company.founded}, {site.company.legalName} operates seven segregated bays under one roof: two 1,000V high-voltage isolation bays, a laser-levelled 4-camera alignment rack, two mechanical and 5-tonne commercial hoists, a dedicated POE heat-pump station, and a positive-pressure ceramic cleanroom.
+          </p>
+          <p class="text-sm leading-relaxed text-steel sm:text-base">
+            Every job card prints exact labour tenths, OE part codes, fluid batch numbers and fastener torque values — backed by our {site.company.warrantySummary}.
+          </p>
+        </div>
+
+        <div class="min-w-0 lg:col-span-7">
+          <WorkshopSchematicSvg variant="bay-floor-plan" />
+        </div>
+      </div>
+
+      <!-- 4 Workshop Charter Cards -->
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          charterRules.map((r) => (
+            <div class="job-box bg-panel p-5">
+              <span class="stamp-cobalt text-[0.68rem]">{r.code}</span>
+              <h3 class="mt-3 font-display text-lg font-bold text-graphite">{r.title}</h3>
+              <p class="mt-2 text-xs leading-relaxed text-steel sm:text-sm">{r.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNICIAN HIGH-VOLTAGE & MECHANICAL CERTIFICATIONS ROSTER -->
+  <section class="section-y ledger-band bg-bay" aria-labelledby="roster-heading">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="spec-label text-cobalt">CERTIFIED PERSONNEL // HIGH-VOLTAGE &amp; KINEMATICS</p>
+        <h2 id="roster-heading" class="headline mt-2 text-display-m text-graphite">
+          Technicians on the <span class="text-cobalt">torque wrenches.</span>
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-steel sm:text-base">
+          Every technician signing off a job card holds active high-voltage de-energisation credentials alongside trade mechanical or optical chassis qualifications.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          technicians.map((t) => (
+            <article class="job-box-heavy bg-panel p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-3 border-b border-rule pb-4">
+                  <TechnicianBadge name={t.data.name} pattern={t.data.pattern} size={58} />
+                  <div class="text-right font-mono text-xs">
+                    <span class="stamp-safety text-[0.66rem]">{t.data.certId}</span>
+                    <p class="mt-1.5 text-[0.7rem] font-semibold text-steel">{t.data.yearsActive} yrs bench exp.</p>
+                  </div>
+                </div>
+
+                <h3 class="mt-4 font-display text-xl font-bold text-graphite">{t.data.name}</h3>
+                <p class="mt-0.5 text-xs font-semibold text-cobalt font-mono uppercase">{t.data.role}</p>
+                <p class="mt-3 text-sm leading-relaxed text-steel">{t.data.bio}</p>
+              </div>
+
+              <div class="mt-5 perf-top pt-3.5 font-mono text-xs space-y-1">
+                <p class="text-graphite">
+                  <span class="text-steel">Assigned:</span> <strong>{t.data.bayAssignment}</strong>
+                </p>
+                <p class="text-cobalt font-semibold">{t.data.hvLevel}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CALIBRATED WORKSHOP EQUIPMENT & METROLOGY LEDGER -->
+  <section class="section-y ledger-band bg-card" aria-labelledby="equipment-heading">
+    <div class="shell">
+      <div class="mb-7 max-w-3xl">
+        <p class="spec-label text-cobalt">METROLOGY REGISTER // ACTIVE CALIBRATION CERTIFICATES</p>
+        <h2 id="equipment-heading" class="headline mt-2 text-display-m text-graphite">
+          Calibrated equipment &amp; <span class="text-cobalt">test bench tolerances.</span>
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-steel">
+          Precision claims mean nothing without traceable calibration. Below is the active metrology ledger across Bays 01 through 07.
+        </p>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="equipment-table-caption"
+        class="ledger-table-wrap"
+      >
+        <table class="ledger-table">
+          <caption id="equipment-table-caption" class="sr-only">
+            Calibrated diagnostic, alignment, torque and high-voltage test equipment across Bays 01 to 07
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Bay</th>
+              <th scope="col">Instrument / Bench</th>
+              <th scope="col">Diagnostic Application</th>
+              <th scope="col">Reference Standard</th>
+              <th scope="col">Verified Tolerance</th>
+              <th scope="col">Cert. Valid</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              equipment.map((eq) => (
+                <tr>
+                  <td class="font-mono text-xs font-bold text-cobalt whitespace-nowrap">{eq.data.bay}</td>
+                  <th scope="row">{eq.data.instrument}</th>
+                  <td class="text-steel">{eq.data.purpose}</td>
+                  <td class="font-mono text-xs">{eq.data.standard}</td>
+                  <td class="font-mono text-xs font-semibold text-graphite whitespace-nowrap">{eq.data.tolerance}</td>
+                  <td class="font-mono text-xs whitespace-nowrap">{eq.data.calibratedUntil}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

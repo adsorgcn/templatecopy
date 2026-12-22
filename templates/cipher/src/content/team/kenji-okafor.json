@@ -1,0 +1,8 @@
+{
+  "name": "Kenji Okafor",
+  "handle": "kokafor",
+  "role": "Protocol & SDK Architect",
+  "bio": "Maintains the zero-dependency Rust and WebAssembly receipt verifiers, deterministic circuit compiler and developer SDKs.",
+  "focus": "WASM Verifiers & Compiler Tooling",
+  "order": 4
+}

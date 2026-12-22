@@ -1,0 +1,18 @@
+{
+  "id": "sampleBox",
+  "code": "PKG-03",
+  "name": "Couriered Timber, Stone & Brass Swatch Chest",
+  "summary": "Physical dovetailed ash sample box containing oiled hardwood offcuts, honed & flamed quarry stone tiles and an unlacquered sand-cast brass pull.",
+  "price": 95,
+  "turnaround": "Dispatched within 48 hours",
+  "creditNote": "Deducted in full against any Measured Survey or build contract",
+  "deliverables": [
+    "Three oiled hardwood blocks: Quarter-Sawn White Oak, Smoked Walnut & English Ash",
+    "Two 100 × 100 mm quarry stone tiles: Wychwood Oolitic & Flamed Pennant",
+    "One solid unlacquered sand-cast brass cabinet pull & lime-plaster biscuit",
+    "Printed workshop care & seasonal humidity specification card"
+  ],
+  "ctaLabel": "Order Swatch Chest",
+  "featured": false,
+  "order": 3
+}

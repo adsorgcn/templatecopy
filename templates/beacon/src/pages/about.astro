@@ -1,0 +1,176 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RailTag from '../components/RailTag.astro';
+import TelemetrySvg from '../components/TelemetrySvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { initials } from '../lib/util';
+import { webPage, breadcrumbs } from '../lib/schema';
+
+const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.order - b.order);
+const founded = site.company.founded;
+
+const principles = [
+  {
+    code: 'INVARIANT 01',
+    title: 'Never page a human on uncorroborated single-node data',
+    body: 'A single colocation POP timing out is a hypothesis, not an incident. Every alert requires multi-ASN corroboration within seconds so on-call engineers trust every page that rings.',
+  },
+  {
+    code: 'INVARIANT 02',
+    title: 'Status pages must share zero fate with monitored compute',
+    body: 'We operate our hosted status edge on an independent domain registrar, authoritative DNS and static anycast Autonomous System so communication survives worst-case outages.',
+  },
+  {
+    code: 'INVARIANT 03',
+    title: 'Compliance should reflect this hour, not last year’s PDF',
+    body: 'Security assurance belongs alongside live operational telemetry, backed by automated cryptographic control checks and zero customer response-body storage.',
+  },
+];
+
+const milestones = [
+  {
+    year: String(founded),
+    note: `Founded ${site.company.legalName} in Seattle; deployed initial 8-POP multi-ASN synthetic probe mesh.`,
+  },
+  {
+    year: String(founded + 1),
+    note: 'Launched out-of-band AS64599 static status page edge with ed25519 snapshot signing.',
+  },
+  {
+    year: String(founded + 2),
+    note: 'Introduced continuous Trust Center control attestations, HSM envelope KMS and recipient-watermarked audit bundles.',
+  },
+  {
+    year: String(founded + 3),
+    note: 'Expanded to 24 carrier-diverse POPs executing over 1.8 billion monthly synthetic handshakes.',
+  },
+];
+
+const title = 'About';
+const description = `Learn why ${site.company.legalName} built ${site.name} to unify multi-ASN quorum monitoring, out-of-band status pages and continuous security Trust Centers.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    webPage('AboutPage', `About ${site.name}`, '/about/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/about/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    code="COMPANY // THESIS"
+    label={`FOUNDED ${founded} · ${site.company.legalName.toUpperCase()}`}
+    title="Built by operators tired of"
+    accent="3 a.m. false alarms and stale compliance PDFs."
+    lead={`${site.name} started with a simple observation: uptime telemetry, public incident communication and security assurance are three chapters of the same operational dossier.`}
+  />
+
+  <!-- KEY FIGURES -->
+  <section class="border-b border-line/85 py-12" aria-label="Operational figures">
+    <div class="shell grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {
+        [
+          { value: '340+', label: 'Infrastructure & SaaS teams' },
+          { value: '24 POPs', label: 'Carrier-diverse probe locations' },
+          { value: '99.984%', label: 'Rolling 90-day quorum SLA' },
+          { value: '0 bytes', label: 'Customer response-body retention' },
+        ].map((stat) => (
+          <div class="dossier">
+            <div class="dossier-sheet p-5 sm:p-6">
+              <p class="headline tabular text-3xl text-navy sm:text-4xl">{stat.value}</p>
+              <p class="mt-1 font-mono text-xs text-slate">{stat.label}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ENGINEERING INVARIANTS -->
+  <section class="section-y border-b border-line/85" aria-labelledby="invariants-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <RailTag code="PRINCIPLES" label="OPERATIONAL INVARIANTS" />
+        <h2 id="invariants-heading" class="headline mt-4 text-display-s text-navy">
+          Three rules we <em class="ultra-em">refuse to compromise.</em>
+        </h2>
+        <div class="mt-6">
+          <TelemetrySvg variant="bgp-anycast" seedKey="about-anycast" aspect="card" />
+        </div>
+      </div>
+
+      <div class="space-y-5 lg:col-span-8">
+        {
+          principles.map((p) => (
+            <article class="dossier">
+              <div class="dossier-sheet p-6 sm:p-8">
+                <p class="readout text-ultramarine">{p.code}</p>
+                <h3 class="headline mt-2 text-2xl text-navy">{p.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate">{p.body}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CHRONOLOGY & TEAM -->
+  <section class="section-y bg-panel/25" aria-labelledby="team-heading">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <RailTag code="CHRONOLOGY" label="MILESTONES & LEADERSHIP" />
+        <h2 id="team-heading" class="headline mt-4 text-display-s text-navy">
+          The engineers <em class="ultra-em">on the watch.</em>
+        </h2>
+
+        <ol class="mt-8 space-y-4 border-l border-line pl-4">
+          {
+            milestones.map((m) => (
+              <li>
+                <p class="font-mono text-xs font-bold text-ultramarine">{m.year}</p>
+                <p class="mt-0.5 text-sm leading-relaxed text-slate">{m.note}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:col-span-8">
+        {
+          team.map((member) => (
+            <article class="dossier">
+              <div class="dossier-sheet flex h-full flex-col justify-between p-6">
+                <div>
+                  <div class="flex items-center gap-3">
+                    <span
+                      class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-navy font-mono text-xs font-semibold text-paper"
+                      aria-hidden="true"
+                    >
+                      {initials(member.name)}
+                    </span>
+                    <div>
+                      <h3 class="font-semibold text-navy">{member.name}</h3>
+                      <p class="font-mono text-xs text-ultramarine">{member.role}</p>
+                    </div>
+                  </div>
+                  <p class="mt-4 text-sm leading-relaxed text-slate">{member.bio}</p>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

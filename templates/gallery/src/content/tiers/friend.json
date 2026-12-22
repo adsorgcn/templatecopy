@@ -1,0 +1,19 @@
+{
+  "id": "friend",
+  "paymentKey": "friend",
+  "code": "CIRCLE // 01",
+  "name": "Friend",
+  "price": 140,
+  "cadence": "per year",
+  "taxDeductible": "100% charitable contribution",
+  "blurb": "Unlimited timed-free entry to every exhibition across Rooms I–IV, preview evenings and Reading Room borrowing privileges.",
+  "benefits": [
+    "Unlimited admission for you and one accompanied guest across all seasons",
+    "Invitations to four seasonal Thursday vernissage previews",
+    "15% patron reduction on Northlight exhibition monographs and catalogues",
+    "Quarterly printed programme broadsheet posted on cotton newsprint"
+  ],
+  "cta": "Join as Friend",
+  "featured": false,
+  "order": 1
+}

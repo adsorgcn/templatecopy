@@ -1,0 +1,8 @@
+{
+  "name": "Nadia Okafor",
+  "role": "Registry Maintainer & Tooling Engineer",
+  "handle": "@nokafor",
+  "bio": "Builds the multi-host config compiler and dry-run trace harness for community skill publishers.",
+  "focus": "Host Config Compilation",
+  "order": 4
+}

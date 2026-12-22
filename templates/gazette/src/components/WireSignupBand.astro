@@ -1,0 +1,115 @@
+---
+/** @block gazette/conversion/WireSignupBand */
+import { site } from '../site.config';
+
+interface Props {
+  heading?: string;
+  subcopy?: string;
+}
+
+const {
+  heading = 'Receive the 06:00 UTC Telegraph Wire Before Markets Open',
+  subcopy = 'Three verified facts per sector desk — container freight, HVDC grids, 300mm wafers, and customs tariffs — filed Monday through Saturday in a single plain-text dispatch.',
+} = Astro.props;
+
+const endpoint = site.formEndpoint.trim();
+const fallbackMail = site.emails.subscriptions || site.email;
+---
+
+<section
+  class="border-y-2 border-press bg-column"
+  aria-labelledby="wire-signup-heading"
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div class="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-wire">
+          <span class="inline-block h-2 w-2 bg-wire" aria-hidden="true"></span>
+          <span>FREE 06:00 UTC TELEGRAPH EDITION</span>
+        </div>
+        <h2
+          id="wire-signup-heading"
+          class="mt-2 font-display text-2xl font-bold tracking-tight text-press sm:text-3xl"
+        >
+          {heading}
+        </h2>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
+          {subcopy}
+        </p>
+      </div>
+
+      <div class="lg:col-span-5">
+        <form
+          class="wire-signup-form border border-press bg-cell p-4"
+          action={endpoint || undefined}
+          method={endpoint ? 'POST' : undefined}
+          data-endpoint={endpoint}
+          data-fallback-email={fallbackMail}
+          data-site-name={site.name}
+        >
+          <label
+            for="wire-email-input"
+            class="block font-mono text-[11px] font-bold uppercase tracking-wider text-press"
+          >
+            Corporate or Desk Email Address
+          </label>
+          <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+            <input
+              id="wire-email-input"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="analyst@company.example.org"
+              class="min-w-0 flex-1 border border-press bg-broadsheet px-3 py-2 font-mono text-xs text-press placeholder:text-slate"
+            />
+            <button
+              type="submit"
+              class="shrink-0 bg-wire px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-press"
+            >
+              File My Seat
+            </button>
+          </div>
+          <p class="mt-2 font-mono text-[11px] text-slate">
+            Zero tracking pixels · One-click unsubscribe · See{' '}
+            <a href="/privacy/" class="text-press underline underline-offset-2">
+              Privacy Policy
+            </a>
+            .
+          </p>
+          <p
+            class="wire-signup-status mt-2 hidden border-l-2 border-up bg-broadsheet px-2.5 py-1.5 font-mono text-xs text-up"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('.wire-signup-form')) {
+    form.addEventListener('submit', (e) => {
+      const endpoint = form.dataset.endpoint || '';
+      if (endpoint) return; // Native POST to configured endpoint
+      e.preventDefault();
+      const input = form.querySelector<HTMLInputElement>('input[name="email"]');
+      const status = form.querySelector<HTMLElement>('.wire-signup-status');
+      const email = input?.value.trim() || '';
+      if (!email) return;
+
+      const targetMail = form.dataset.fallbackEmail || '';
+      const siteName = form.dataset.siteName || 'Morningwire';
+      const subject = encodeURIComponent(`[${siteName}] Free 06:00 UTC Morning Wire Enrollment`);
+      const body = encodeURIComponent(
+        `Please enroll the following address in the 06:00 UTC Morning Wire dispatch:\n\nReader Email: ${email}\nTier: Free Morning Wire (06:00 UTC Mon–Sat)\n`,
+      );
+      window.location.href = `mailto:${targetMail}?subject=${subject}&body=${body}`;
+      if (status) {
+        status.textContent = `Prepared 06:00 UTC enrollment dispatch for ${email} via your mail client.`;
+        status.classList.remove('hidden');
+      }
+    });
+  }
+</script>

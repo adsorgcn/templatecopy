@@ -1,0 +1,11 @@
+{
+  "grade": "Ti-6Al-4V (Grade 5)",
+  "family": "Titanium",
+  "temper": "Annealed Alpha-Beta Bar & Plate",
+  "tensileMpa": "950 MPa",
+  "densityGcm3": "4.43 g/cm³",
+  "minTolerance": "±0.005 mm",
+  "finishes": "Alkaline Clean, Color Voltage Anodize, Micro-Bead Blast",
+  "typicalParts": "Deep-ocean pressure housings, surgical wrist gimbals, UAV actuator mounts",
+  "order": 6
+}

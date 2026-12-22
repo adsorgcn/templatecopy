@@ -1,0 +1,8 @@
+{
+  "name": "Dr. Maren Solberg",
+  "handle": "msolberg",
+  "role": "Chief Cryptographer",
+  "bio": "Researched sub-linear lookup arguments and transparent polynomial commitments at the Helvetia Applied Algebra Lab before co-founding the Nullproof Foundation.",
+  "focus": "Plonkish Arithmetization & Recursion",
+  "order": 1
+}

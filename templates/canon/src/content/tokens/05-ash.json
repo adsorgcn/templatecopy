@@ -1,0 +1,16 @@
+{
+  "id": "ash",
+  "name": "Ballast Ash",
+  "cssVar": "--color-ash",
+  "tailwindKey": "ash",
+  "hex": "#9DA4B0",
+  "rgb": "157, 164, 176",
+  "hsl": "218° 11% 65%",
+  "coatCode": "MT-Coat 05",
+  "finish": "Brushed Aluminum Secondary Legend",
+  "role": "Secondary metadata, bilingual subtitle tracks, architectural coordinate ticks, and prose paragraphs (>6.8:1 on Night Canvas).",
+  "group": "Typography & Ink",
+  "recommendedInk": "#101215",
+  "prohibitedOn": ["chalk", "saffron", "cobalt", "vermilion"],
+  "order": 5
+}

@@ -1,0 +1,99 @@
+---
+/** @block commons/chrome/Footer */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t-2 border-slate bg-ledger text-slate">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+    <div class="grid grid-cols-1 gap-10 border-b border-rule pb-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <Mark class="h-8 w-8 shrink-0" />
+          <span class="font-serif text-xl font-bold text-slate">{site.name}</span>
+        </a>
+        <p class="mt-2 font-mono text-xs uppercase tracking-wider text-emerald">
+          {site.organization.legalName}
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          {site.footer.blurb}
+        </p>
+        <dl class="mt-5 space-y-1.5 border-t border-rule pt-4 font-mono text-xs text-slate tabular-nums">
+          <div class="flex flex-wrap gap-x-2">
+            <dt class="text-muted">Charter:</dt>
+            <dd>{site.organization.charterCode}</dd>
+          </div>
+          <div class="flex flex-wrap gap-x-2">
+            <dt class="text-muted">Data License:</dt>
+            <dd>{site.organization.dataLicense}</dd>
+          </div>
+          <div class="flex flex-wrap gap-x-2">
+            <dt class="text-muted">Towpath Desk:</dt>
+            <dd>
+              <a href={`mailto:${site.email}`} class="text-emerald underline underline-offset-2 hover:text-ochre">
+                {site.email}
+              </a>
+            </dd>
+          </div>
+          <div class="flex flex-wrap gap-x-2">
+            <dt class="text-muted">Address:</dt>
+            <dd>{site.organization.address}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+        {site.footer.columns.map((col) => (
+          <div>
+            <p class="border-b border-rule pb-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate">
+              {col.title}
+            </p>
+            <ul class="mt-3 space-y-2 text-sm">
+              {col.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="text-muted transition-colors hover:text-emerald hover:underline hover:underline-offset-4"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-col justify-between gap-4 text-xs text-muted sm:flex-row sm:items-center">
+      <div class="space-y-1">
+        <p class="font-mono">
+          © {year} {site.organization.legalName}. Founded {site.organization.founded}.
+        </p>
+        <p class="text-[11px]">
+          Catchments under active stewardship: {site.organization.basins.join(' · ')}.
+        </p>
+      </div>
+
+      {site.social.length > 0 && (
+        <ul class="flex flex-wrap items-center gap-4 font-mono text-xs">
+          {site.social.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1 text-slate underline underline-offset-4 hover:text-emerald"
+              >
+                <span>{item.label}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</footer>

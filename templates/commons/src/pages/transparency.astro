@@ -1,0 +1,318 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WatershedMapSvg from '../components/WatershedMapSvg.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+
+const ledgerEntries = (await getCollection('ledger')).map((e) => e.data);
+const ratios = (await getCollection('ratios')).map((r) => r.data);
+const trustees = (await getCollection('trustees')).map((t) => t.data);
+const transparencyFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('transparency'))
+  .map((f) => f.data);
+
+const symbol = site.payments.symbol;
+const totalIncome = ledgerEntries
+  .filter((e) => e.kind === 'income')
+  .reduce((s, e) => s + e.amountUsd, 0);
+const totalDisbursed = ledgerEntries
+  .filter((e) => e.kind === 'disbursement')
+  .reduce((s, e) => s + e.amountUsd, 0);
+const escrowReserve = totalIncome - totalDisbursed;
+---
+
+<BaseLayout
+  title="Open Financial Ledger & Charter Governance"
+  description="Inspect Watershed Trust's dollar-for-dollar annual receipts and grant disbursements, 5-year administrative ratio history, and unpaid trustees conflict register."
+>
+  <section class="border-b-2 border-slate bg-ledger/55 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+        Public Double-Entry Verification · {site.organization.charterCode}
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-bold text-slate sm:text-5xl">
+        Open Financial Ledger &amp;{' '}<span class="italic text-emerald">Governance Charter</span>
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+        We publish every grant tranche, sawmill timber invoice, buoy component order, and audit bill
+        to the exact dollar. No executive salaries, no black-box overhead pools.
+      </p>
+
+      <dl class="mt-8 grid grid-cols-1 border border-slate bg-card sm:grid-cols-3">
+        <div class="p-5">
+          <dt class="font-mono text-xs uppercase tracking-wider text-muted">FY 2026 Receipts (YTD)</dt>
+          <dd class="mt-1 font-serif text-3xl font-bold text-slate tabular-nums">
+            {symbol}{totalIncome.toLocaleString('en-US')}
+          </dd>
+          <p class="mt-1 font-mono text-xs text-emerald">412 monthly stewards + civic grants</p>
+        </div>
+        <div class="border-t border-rule p-5 sm:border-t-0 sm:border-l">
+          <dt class="font-mono text-xs uppercase tracking-wider text-muted">FY 2026 Disbursed to Date</dt>
+          <dd class="mt-1 font-serif text-3xl font-bold text-emerald tabular-nums">
+            {symbol}{totalDisbursed.toLocaleString('en-US')}
+          </dd>
+          <p class="mt-1 font-mono text-xs text-muted">6 voucher batches settled</p>
+        </div>
+        <div class="border-t border-rule p-5 sm:border-t-0 sm:border-l">
+          <dt class="font-mono text-xs uppercase tracking-wider text-muted">Ring-Fenced Q4 Reach Escrow</dt>
+          <dd class="mt-1 font-serif text-3xl font-bold text-ochre tabular-nums">
+            {symbol}{escrowReserve.toLocaleString('en-US')}
+          </dd>
+          <p class="mt-1 font-mono text-xs text-muted">Committed to Nov–Jan winter staking</p>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Allocation Plate + Charter Rules -->
+  <section aria-labelledby="charter-lock-heading" class="border-b-2 border-slate bg-paper py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <WatershedMapSvg
+            variant="allocation-plate"
+            caption="Charter Article IV allocation lock verified quarterly by Brackenford Civic Ledger Partnership LLP."
+          />
+        </div>
+        <div class="space-y-4 lg:col-span-5">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-ochre">
+            Governance Charter Summary
+          </p>
+          <h2 id="charter-lock-heading" class="font-serif text-2xl font-bold text-slate sm:text-3xl">
+            Four{' '}<span class="italic text-emerald">Non-Negotiable</span>{' '}Fiscal Rules
+          </h2>
+          <ol class="space-y-3 border-t border-rule pt-4 text-sm leading-relaxed text-slate">
+            <li class="border border-rule bg-card p-3.5">
+              <strong class="font-mono text-xs uppercase text-emerald">Article IV.1 — 5.0% Hard Admin Cap:</strong>{' '}
+              Statutory audit, volunteer liability insurance, and towpath office rent may never exceed 5.0% of gross annual receipts.
+            </li>
+            <li class="border border-rule bg-card p-3.5">
+              <strong class="font-mono text-xs uppercase text-emerald">Article IV.2 — Zero Board Compensation:</strong>{' '}
+              Trustees receive $0 salary, $0 attendance fee, and must recuse from any local trade tender where an overlap exists.
+            </li>
+            <li class="border border-rule bg-card p-3.5">
+              <strong class="font-mono text-xs uppercase text-emerald">Article IV.3 — Automatic Surplus Sweep:</strong>{' '}
+              Any unspent operational budget at quarter-end sweeps automatically into active riverbank bio-engineering grants.
+            </li>
+            <li class="border border-rule bg-card p-3.5">
+              <strong class="font-mono text-xs uppercase text-emerald">Article V.1 — Perpetual CC0 Dedication:</strong>{' '}
+              All sensor feeds, firmware, and engineering CAD funded by the Trust enter the public domain immediately under CC0 1.0.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Table 1: Open Annual Financial Ledger -->
+  <section aria-labelledby="open-ledger-heading" class="border-b-2 border-slate bg-ledger/45 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+          Dollar-for-Dollar Voucher Register
+        </p>
+        <h2 id="open-ledger-heading" class="mt-1 font-serif text-2xl font-bold text-slate sm:text-3xl">
+          FY 2026 Open{' '}<span class="italic text-emerald">Financial Ledger</span>
+        </h2>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="ledger-table-caption"
+        class="max-w-full overflow-x-auto border-2 border-slate bg-card"
+      >
+        <table class="w-full min-w-[720px] border-collapse text-left text-sm tabular-nums">
+          <caption id="ledger-table-caption" class="sr-only">
+            FY 2026 itemized receipts and grant disbursements to the exact dollar
+          </caption>
+          <thead class="border-b-2 border-slate bg-ledger font-mono text-xs uppercase tracking-wider text-slate">
+            <tr>
+              <th scope="col" class="px-4 py-3">Entry</th>
+              <th scope="col" class="px-4 py-3">Date</th>
+              <th scope="col" class="px-4 py-3">Catchment</th>
+              <th scope="col" class="px-4 py-3">Ledger Pool</th>
+              <th scope="col" class="px-4 py-3">Counterparty &amp; Memo</th>
+              <th scope="col" class="px-4 py-3 text-right">Amount (USD)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule">
+            {ledgerEntries.map((row) => {
+              const isIncome = row.kind === 'income';
+              return (
+                <tr class="hover:bg-paper">
+                  <th scope="row" class="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate">
+                    {row.entryCode}
+                  </th>
+                  <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-muted">{row.date}</td>
+                  <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate">{row.basin}</td>
+                  <td class="whitespace-nowrap px-4 py-3 font-mono text-xs">
+                    <span
+                      class:list={[
+                        'inline-block border px-2 py-0.5 text-[11px]',
+                        isIncome
+                          ? 'border-emerald bg-emerald/10 font-semibold text-emerald'
+                          : 'border-rule bg-ledger text-slate',
+                      ]}
+                    >
+                      {row.category}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <p class="font-semibold text-slate">{row.counterparty}</p>
+                    <p class="mt-0.5 text-xs text-muted">{row.memo}</p>
+                  </td>
+                  <td
+                    class:list={[
+                      'whitespace-nowrap px-4 py-3 text-right font-mono text-sm font-bold',
+                      isIncome ? 'text-emerald' : 'text-slate',
+                    ]}
+                  >
+                    {isIncome ? '+' : '−'}{symbol}{row.amountUsd.toLocaleString('en-US')}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Table 2: 5-Year Administrative Ratio History -->
+  <section aria-labelledby="ratio-history-heading" class="border-b-2 border-slate bg-paper py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-ochre">
+          Multi-Year Audit Continuity
+        </p>
+        <h2 id="ratio-history-heading" class="mt-1 font-serif text-2xl font-bold text-slate sm:text-3xl">
+          5-Year Administrative{' '}<span class="italic text-emerald">Ratio History</span>
+        </h2>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="ratios-table-caption"
+        class="max-w-full overflow-x-auto border-2 border-slate bg-card"
+      >
+        <table class="w-full min-w-[700px] border-collapse text-left text-sm tabular-nums">
+          <caption id="ratios-table-caption" class="sr-only">
+            Five-year audited program and administrative expenditure ratios from FY 2022 through FY 2026
+          </caption>
+          <thead class="border-b-2 border-slate bg-ledger font-mono text-xs uppercase tracking-wider text-slate">
+            <tr>
+              <th scope="col" class="px-4 py-3">Fiscal Year</th>
+              <th scope="col" class="px-4 py-3 text-right">Gross Receipts</th>
+              <th scope="col" class="px-4 py-3 text-right">Field Works %</th>
+              <th scope="col" class="px-4 py-3 text-right">CC0 Sensors %</th>
+              <th scope="col" class="px-4 py-3 text-right">Audit &amp; Ops %</th>
+              <th scope="col" class="px-4 py-3 text-right">Bank Staked</th>
+              <th scope="col" class="px-4 py-3">Auditor Opinion</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule">
+            {ratios.map((r) => (
+              <tr class="hover:bg-paper">
+                <th scope="row" class="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate">
+                  {r.fiscalYear}
+                </th>
+                <td class="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-semibold text-slate">
+                  {symbol}{r.totalReceiptsUsd.toLocaleString('en-US')}
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-bold text-emerald">
+                  {r.fieldPct.toFixed(1)}%
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-semibold text-ochre">
+                  {r.sensorPct.toFixed(1)}%
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-semibold text-slate">
+                  {r.opsPct.toFixed(1)}%
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-slate">
+                  {r.willowMetres.toLocaleString('en-US')} m · {r.buoysActive} buoys
+                </td>
+                <td class="px-4 py-3 text-xs text-muted">{r.auditNote}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Table 3: Trustees & Conflict-of-Interest Register -->
+  <section aria-labelledby="trustees-heading" class="border-b-2 border-slate bg-ledger/45 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+          Board Register &amp; Recusal Log
+        </p>
+        <h2 id="trustees-heading" class="mt-1 font-serif text-2xl font-bold text-slate sm:text-3xl">
+          Board of{' '}<span class="italic text-emerald">Unpaid Trustees</span>
+        </h2>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="trustees-table-caption"
+        class="max-w-full overflow-x-auto border-2 border-slate bg-card"
+      >
+        <table class="w-full min-w-[720px] border-collapse text-left text-sm">
+          <caption id="trustees-table-caption" class="sr-only">
+            Watershed Trust board of trustees, committee assignments, compensation, and conflict declarations
+          </caption>
+          <thead class="border-b-2 border-slate bg-ledger font-mono text-xs uppercase tracking-wider text-slate">
+            <tr>
+              <th scope="col" class="px-4 py-3">Trustee</th>
+              <th scope="col" class="px-4 py-3">Role &amp; Committee</th>
+              <th scope="col" class="px-4 py-3">Term</th>
+              <th scope="col" class="px-4 py-3">Compensation</th>
+              <th scope="col" class="px-4 py-3">Specialty &amp; Conflict Declaration</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule">
+            {trustees.map((t) => (
+              <tr class="hover:bg-paper">
+                <th scope="row" class="whitespace-nowrap px-4 py-3 font-serif text-base font-bold text-slate">
+                  {t.name}
+                </th>
+                <td class="px-4 py-3">
+                  <p class="font-semibold text-slate">{t.role}</p>
+                  <p class="font-mono text-xs text-muted">{t.committee}</p>
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-muted tabular-nums">
+                  {t.term}
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-emerald">
+                  {t.compensation}
+                </td>
+                <td class="px-4 py-3 text-xs leading-relaxed">
+                  <p class="text-slate">{t.specialty}</p>
+                  <p class="mt-0.5 font-mono text-[11px] text-muted">Register: {t.conflictDeclaration}</p>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-paper py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <FaqAccordion
+        headingId="transparency-faq-heading"
+        eyebrow="Audit & Open Data Verification"
+        title="Ledger & Governance Questions"
+        items={transparencyFaq}
+      />
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

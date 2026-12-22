@@ -1,0 +1,246 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RailTag from '../components/RailTag.astro';
+import PlanCards from '../components/PlanCards.astro';
+import CheckCalculator from '../components/CheckCalculator.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { softwareApp, faqPage, breadcrumbs } from '../lib/schema';
+
+const plans = (await getCollection('plans')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const rows = (await getCollection('compare')).map((r) => r.data).sort((a, b) => a.position - b.position);
+const groups = [...new Set(rows.map((r) => r.group))].map((g) => ({
+  name: g,
+  rows: rows.filter((r) => r.group === g),
+}));
+const faqs = (await getCollection('faq'))
+  .map((f) => f.data)
+  .sort((a, b) => a.position - b.position)
+  .filter((f) => f.on.includes('pricing'));
+
+const title = 'Pricing';
+const description = `${site.name} pricing: free Telemetry Seed up to 15 endpoints, Quorum Pro with 10-second multi-ASN checks and custom Enterprise Trust Center agreements.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={[
+    softwareApp(plans),
+    faqPage(faqs),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: title, href: '/pricing/' },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+    code="TARIFF // SLA"
+    label="ENDPOINT & TRUST CENTER PLANS"
+    title="Flat endpoint pricing,"
+    accent="zero surge fees during an incident."
+    lead="Every plan includes multi-region quorum verification, TLS chain inspection and out-of-band status publishing. Automatic quorum confirmation retries never cost extra."
+  />
+
+  <section class="pt-14 pb-20 md:pt-20" aria-label="Subscription plans">
+    <div class="shell">
+      <PlanCards id="pricing-plans" headingLevel="h2" />
+      <p class="mt-8 text-center text-sm text-slate">
+        All prices in {site.payments.currency}, excluding applicable tax. New Quorum Pro subscriptions carry a 30-day base-fee refund guarantee.
+      </p>
+    </div>
+  </section>
+
+  <!-- PROBE CHECK INTERVAL & SLA CALCULATOR -->
+  <section class="section-y border-t border-line/85 bg-panel/35" aria-labelledby="pricing-calc-heading">
+    <div class="shell">
+      <div class="mb-10 max-w-2xl">
+        <RailTag code="ESTIMATOR" label="CHECK INTERVAL & SLA CALCULATOR" />
+        <h2 id="pricing-calc-heading" class="headline mt-4 text-display-m text-navy">
+          Calculate monthly checks <em class="ultra-em">&amp; detection speed.</em>
+        </h2>
+      </div>
+      <CheckCalculator instanceId="pricing-calc" />
+    </div>
+  </section>
+
+  <!-- 320px-SAFE RESPONSIVE PLAN CAPABILITY MATRIX -->
+  <section id="compare" class="section-y border-t border-line/85" aria-labelledby="compare-heading">
+    <div class="shell">
+      <RailTag code="MATRIX" label="FULL CAPABILITY SPECIFICATION" />
+      <h2 id="compare-heading" class="headline mt-4 text-display-m text-navy">
+        Compare every <em class="ultra-em">probe &amp; governance control.</em>
+      </h2>
+
+      <div class="dossier mt-10">
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Plan capability comparison"
+          class="compare-region dossier-sheet overflow-x-auto"
+        >
+          <table
+            class="compare-table w-full border-collapse text-left"
+            style={`--plan-1:"${plans[0]?.name ?? 'Seed'}"; --plan-2:"${plans[1]?.name ?? 'Quorum Pro'}"; --plan-3:"${plans[2]?.name ?? 'Enterprise'}";`}
+          >
+            <caption class="sr-only">Detailed capability comparison across {site.name} plans</caption>
+            <thead>
+              <tr class="border-b border-line bg-panel/65">
+                <th scope="col" class="p-4 align-bottom sm:p-5">
+                  <span class="readout text-slate">Capability</span>
+                </th>
+                {
+                  plans.map((p) => (
+                    <th scope="col" class:list={['p-4 align-bottom sm:p-5', p.featured && 'bg-ultramarine/6']}>
+                      <span class="headline block text-2xl leading-none text-navy">{p.name}</span>
+                      <span class="mt-1.5 block font-mono text-xs font-normal text-slate">
+                        {p.monthly === null
+                          ? 'Custom'
+                          : p.monthly === 0
+                            ? 'Free forever'
+                            : `${site.payments.symbol}${p.annual}/mo annual`}
+                      </span>
+                    </th>
+                  ))
+                }
+              </tr>
+            </thead>
+            {
+              groups.map((g) => (
+                <tbody>
+                  <tr class="group-row border-t border-line bg-panel/45">
+                    <th scope="colgroup" colspan={plans.length + 1} class="readout px-4 py-3 text-ultramarine sm:px-5">
+                      {g.name}
+                    </th>
+                  </tr>
+                  {g.rows.map((r) => (
+                    <tr class="feature-row border-t border-line/75">
+                      <th scope="row" class="px-4 py-3.5 text-[0.9375rem] font-medium text-navy sm:px-5">
+                        {r.feature}
+                      </th>
+                      {plans.map((p, idx) => {
+                        const val = r.values[p.id];
+                        return (
+                          <td
+                            data-col={idx + 1}
+                            class:list={[
+                              'px-4 py-3.5 text-[0.9375rem] text-slate sm:px-5',
+                              p.featured && 'bg-ultramarine/6 font-medium text-navy',
+                            ]}
+                          >
+                            {val === true ? (
+                              <span class="inline-flex items-center gap-1.5 text-ok">
+                                <svg viewBox="0 0 16 16" class="size-4" fill="none" aria-hidden="true">
+                                  <path
+                                    d="M2.5 8.5l3.5 3.5 7.5-8"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                  />
+                                </svg>
+                                <span class="sr-only">Included</span>
+                              </span>
+                            ) : val === false || val === undefined ? (
+                              <>
+                                <span class="text-slate/50" aria-hidden="true">—</span>
+                                <span class="sr-only">Not included</span>
+                              </>
+                            ) : (
+                              <span class="font-mono text-xs sm:text-sm">{val}</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              ))
+            }
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING FAQ -->
+  <section class="section-y border-t border-line/85 bg-panel/30" aria-labelledby="pricing-faq-title">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <RailTag code="PROCUREMENT" label="METERING & CONTRACTS" />
+        <h2 id="pricing-faq-title" class="headline mt-4 text-display-s text-navy">
+          Answers on quotas, <em class="ultra-em">trials &amp; DPAs.</em>
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-slate">
+          Annual PO or vendor onboarding? Email{' '}
+          <a href={`mailto:${site.emails.sales || site.email}`} class="link">
+            {site.emails.sales || site.email}
+          </a>.
+        </p>
+      </div>
+      <div class="lg:col-span-8">
+        <Faq items={faqs} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .compare-region {
+    position: relative;
+    max-inline-size: 100%;
+    container-type: inline-size;
+  }
+
+  @container (width < 640px) {
+    .compare-table,
+    .compare-table tbody,
+    .compare-table tr,
+    .compare-table th,
+    .compare-table td {
+      display: block;
+    }
+    .compare-table thead {
+      display: none;
+    }
+    .compare-table .feature-row {
+      padding-block: 0.35rem 0.65rem;
+    }
+    .compare-table .feature-row th[scope='row'] {
+      padding-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .compare-table .feature-row td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.35rem;
+    }
+    .compare-table .feature-row td[data-col='1']::before {
+      content: var(--plan-1);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-slate);
+    }
+    .compare-table .feature-row td[data-col='2']::before {
+      content: var(--plan-2);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-ultramarine);
+      font-weight: 600;
+    }
+    .compare-table .feature-row td[data-col='3']::before {
+      content: var(--plan-3);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-slate);
+    }
+  }
+</style>

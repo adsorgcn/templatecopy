@@ -1,0 +1,6 @@
+{
+  "question": "Do you sign mutual NDAs before we upload proprietary drawings?",
+  "answer": "Yes. You can check the Mutual NDA box on our RFQ desk prior to transmitting CAD files. We execute mutual non-disclosure agreements within 4 business hours and isolate customer STEP models on air-gapped CAM workstations.",
+  "on": ["home", "rfq"],
+  "order": 6
+}

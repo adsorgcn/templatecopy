@@ -1,0 +1,78 @@
+---
+/** @block arcade/commerce/EditionCards */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import BuyButton from './BuyButton.astro';
+
+const rawEditions = await getCollection('editions');
+const editions = rawEditions.sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+  {
+    editions.map(({ data }) => (
+      <article
+        class:list={[
+          'brass-panel flex flex-col justify-between p-6 sm:p-7',
+          data.featured ? 'ring-1 ring-lantern' : '',
+        ]}
+      >
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs text-fog">{data.code}</span>
+            <span
+              class:list={[
+                'rounded-xs px-2 py-0.5 font-mono text-[11px] font-bold',
+                data.featured
+                  ? 'bg-lantern text-dusk'
+                  : 'border border-rule bg-deck text-parchment',
+              ]}
+            >
+              {data.badge}
+            </span>
+          </div>
+
+          <h3 class="mt-4 font-display text-2xl font-bold text-parchment">
+            {data.name}
+          </h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-fog">
+            {data.subtitle}
+          </p>
+
+          <div class="mt-5 flex items-baseline gap-2 border-y border-rule py-4">
+            <span class="font-display text-4xl font-extrabold text-parchment tabular-nums">
+              {site.payments.symbol}{data.price}
+            </span>
+            <span class="font-mono text-xs text-fog">
+              {site.payments.currency} · ONE-TIME ARCHIVE LICENSE
+            </span>
+          </div>
+
+          <p class="mt-4 font-mono text-xs font-medium text-tide">
+            {data.format}
+          </p>
+
+          <ul class="mt-4 space-y-2.5 text-sm text-parchment">
+            {data.includes.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1 h-2 w-2 shrink-0 rotate-45 bg-lantern" aria-hidden="true" />
+                <span class="leading-snug">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="mt-7 pt-4">
+          <BuyButton
+            editionId={data.id}
+            label={data.ctaLabel}
+            featured={data.featured}
+          />
+          <p class="mt-2.5 text-center font-mono text-[11px] leading-relaxed text-fog">
+            {data.deliveryNote}
+          </p>
+        </div>
+      </article>
+    ))
+  }
+</div>

@@ -1,0 +1,192 @@
+---
+/**
+ * Client Briefing Memorandum Detail (/briefings/[slug]/).
+ * Includes partner attribution, structural BriefDiagram, mandatory Legal & Tax Non-Reliance
+ * Notice, optional AdSlot (zero markup when site.ads.adsenseClient is empty), and related notes.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import BriefDiagram from '../../components/BriefDiagram.astro';
+import PartnerSeal from '../../components/PartnerSeal.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ConsultBand from '../../components/ConsultBand.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const briefings = await getCollection('briefings', (b) => !b.data.draft);
+  return briefings.map((briefing) => ({
+    params: { slug: briefing.id },
+    props: { briefing },
+  }));
+}
+
+const { briefing } = Astro.props;
+const { Content } = await render(briefing);
+
+const partners = await getCollection('partners');
+const partnerById = Object.fromEntries(partners.map((p) => [p.id, p]));
+const author = partnerById[briefing.data.author.id];
+
+const practices = await getCollection('practices');
+const practice = practices.find((p) => p.id === briefing.data.practice.id);
+
+const others = (await getCollection('briefings', (b) => !b.data.draft && b.id !== briefing.id))
+  .sort((a, b) => +b.data.date - +a.data.date)
+  .slice(0, 2);
+
+const mins = readMinutes(briefing.body);
+---
+
+<Base
+  title={`${briefing.data.title} (${briefing.data.docketNo})`}
+  description={briefing.data.description}
+  type="article"
+  published={briefing.data.date}
+  modified={briefing.data.updated ?? briefing.data.date}
+  schema={[
+    article({
+      title: briefing.data.title,
+      description: briefing.data.description,
+      path: `/briefings/${briefing.id}/`,
+      date: briefing.data.date,
+      updated: briefing.data.updated,
+      author: author?.data.name,
+      authorPath: author ? `/partners/${author.id}/` : undefined,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Briefings', href: '/briefings/' },
+      { label: briefing.data.docketNo, href: `/briefings/${briefing.id}/` },
+    ]),
+  ]}
+>
+  <PageHead
+    citation={`${briefing.data.docketNo} — Client Memorandum`}
+    docket={`${briefing.data.jurisdiction.toUpperCase()} // ${mins} MIN READ`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Briefings', href: '/briefings/' },
+      { label: briefing.data.docketNo },
+    ]}
+    title={briefing.data.title}
+    lead={briefing.data.description}
+  />
+
+  <article class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Sticky Left Folio Metadata & Author Dossier (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Memorandum citation and author">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="folio-memorandum bg-rag p-5">
+            <BriefDiagram kind={briefing.data.diagram} />
+
+            <dl class="mt-4 divide-y divide-rule text-xs">
+              <div class="py-2.5 first:pt-0">
+                <dt class="docket-label text-slate">Docket Citation</dt>
+                <dd class="mt-0.5 font-mono font-semibold text-chambers">{briefing.data.docketNo}</dd>
+              </div>
+              <div class="py-2.5">
+                <dt class="docket-label text-slate">Published</dt>
+                <dd class="mt-0.5 font-mono text-chambers">
+                  <time datetime={isoDate(briefing.data.date)}>{shortDate(briefing.data.date)}</time>
+                </dd>
+              </div>
+              <div class="py-2.5">
+                <dt class="docket-label text-slate">Jurisdictional Scope</dt>
+                <dd class="mt-0.5 font-mono text-chambers">{briefing.data.jurisdiction}</dd>
+              </div>
+              {
+                practice && (
+                  <div class="py-2.5 last:pb-0">
+                    <dt class="docket-label text-slate">Practice Group</dt>
+                    <dd class="mt-0.5">
+                      <a href={`/practices/${practice.id}/`} class="text-link font-serif text-base font-medium">
+                        {practice.data.code} · {practice.data.title}
+                      </a>
+                    </dd>
+                  </div>
+                )
+              }
+            </dl>
+
+            {
+              briefing.data.tags.length > 0 && (
+                <div class="mt-4 flex flex-wrap gap-1.5 border-t border-rule pt-3">
+                  {briefing.data.tags.map((tag) => (
+                    <span class="brass-tag">{tag}</span>
+                  ))}
+                </div>
+              )
+            }
+          </div>
+
+          {
+            author && (
+              <div class="folio-box bg-docket/60 p-5">
+                <p class="docket-label border-b border-chambers pb-2 text-chambers">Authoring Partner</p>
+                <div class="mt-4 flex items-start gap-3">
+                  <PartnerSeal name={author.data.name} seal={author.data.seal} />
+                  <div class="min-w-0 text-xs">
+                    <a href={`/partners/${author.id}/`} class="text-link font-serif text-lg font-medium">
+                      {author.data.name}
+                    </a>
+                    <p class="mt-0.5 text-slate">{author.data.role}</p>
+                    <p class="mt-1 font-mono text-[0.7rem] text-slate">{author.data.chambers} Chambers</p>
+                  </div>
+                </div>
+                <a href={`/consult/?partner=${author.id}`} class="btn btn-chambers mt-4 w-full text-xs">
+                  <span>Instruct {author.data.name.split(' ')[0]} →</span>
+                </a>
+              </div>
+            )
+          }
+        </div>
+      </aside>
+
+      <!-- Main Memorandum Prose (8 cols) -->
+      <div class="min-w-0 lg:col-span-8">
+        <!-- Legal & Tax Non-Reliance Banner -->
+        <div class="folio-sheet mb-8 bg-docket/55 p-4 text-xs leading-relaxed text-slate">
+          <strong class="font-mono uppercase text-chambers">§ Legal &amp; Tax Non-Reliance Notice:</strong>{' '}
+          This Client Briefing is published by {site.company.legalName} for general informational purposes only and does not constitute formal legal, tax or accounting advice tailored to your entity facts. See our{' '}
+          <a href="/terms/" class="text-link">Terms &amp; Non-Reliance Notice</a>.
+        </div>
+
+        <div class="prose-folio">
+          <Content />
+        </div>
+
+        <!-- Optional AdSense Slot (renders nothing when site.ads.adsenseClient is empty) -->
+        <AdSlot name="briefings" />
+
+        {
+          others.length > 0 && (
+            <div class="mt-12 border-t-[3px] border-double border-chambers pt-8">
+              <p class="docket-label text-brass">FURTHER CHAMBERS MEMORANDA</p>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+                {others.map((o) => (
+                  <article class="folio-box bg-rag p-5">
+                    <p class="font-mono text-xs text-brass">
+                      {o.data.docketNo} · {shortDate(o.data.date)}
+                    </p>
+                    <h2 class="folio-heading mt-1.5 text-xl leading-snug text-chambers">
+                      <a href={`/briefings/${o.id}/`} class="hover:text-brass">
+                        {o.data.title}
+                      </a>
+                    </h2>
+                    <p class="mt-2 text-xs leading-relaxed text-slate">{o.data.description}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </article>
+
+  <ConsultBand />
+</Base>

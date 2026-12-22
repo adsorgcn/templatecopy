@@ -1,0 +1,231 @@
+---
+/**
+ * General Correspondence & Chambers Coordinates (/contact/).
+ * Provides direct chambers desks, London & Toronto addresses, and a general non-engagement
+ * correspondence form (routing active legal/tax conflict checks clearly to /consult/).
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const endpoint = site.formEndpoint.trim();
+
+const desks = [
+  {
+    label: 'Conflict Check & New Mandate Intake',
+    email: site.emails.intake || site.email,
+    note: '24-hour conflict screening for M&A, treaty tax, IP licensing and commercial arbitration.',
+  },
+  {
+    label: 'International Tax & Statutory Filings Desk',
+    email: site.emails.taxDesk,
+    note: 'Pillar Two substance reviews, treaty residency certificates and multi-entity IFRS ledgers.',
+  },
+  {
+    label: 'Academic, Press & Chambers Administration',
+    email: site.emails.press,
+    note: 'Speaking invitations, guest lectures, bar panel inquiries and vendor correspondence.',
+  },
+  {
+    label: 'General Counsel, Ethics & Data Privacy',
+    email: site.emails.ethics,
+    note: 'Terms of engagement questions, trust-account statements and privacy requests.',
+  },
+].filter((d) => d.email);
+---
+
+<Base
+  title="General Correspondence & Chambers Desks"
+  description={`Contact ${site.company.legalName} in London and Toronto for chambers correspondence, academic inquiries or direct routing to our 24-hour conflict-check desk.`}
+  schema={[
+    webPage('ContactPage', 'General Correspondence & Chambers Desks', '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]),
+  ]}
+>
+  <PageHead
+    citation="§ 09 — Chambers Correspondence & Desks"
+    docket="LONDON (BISHOPSGATE) // TORONTO (BAY STREET)"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Direct chambers desks."
+    accent="Prompt partner routing."
+    lead="For prospective legal, tax or dispute mandates requiring a 24-hour conflict check and fixed-fee stage estimate, use our dedicated Matter Triage & Conflict Desk."
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left Correspondence Sheet (7 cols) -->
+      <div class="min-w-0 lg:col-span-7">
+        <div class="folio-sheet mb-6 bg-docket/60 p-4 sm:p-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed text-chambers sm:text-sm">
+              <strong class="font-mono uppercase text-brass">§ Instructing Counsel?</strong>{' '}
+              Scope fixed fees and run a 24-hour conflict check on our dedicated consultation desk.
+            </p>
+            <a href="/consult/" class="btn btn-chambers shrink-0 text-xs">
+              <span>Open conflict desk →</span>
+            </a>
+          </div>
+        </div>
+
+        <form
+          class="folio-memorandum bg-rag p-5 sm:p-8"
+          action={endpoint || `mailto:${site.email}`}
+          method={endpoint ? 'post' : 'get'}
+          aria-labelledby="general-contact-heading"
+          data-contact-form
+          data-fallback-email={site.email}
+          data-has-endpoint={endpoint ? 'true' : 'false'}
+        >
+          <div class="border-b border-chambers pb-3.5">
+            <p class="docket-label text-brass">FORM AV-02 // GENERAL CHAMBERS CORRESPONDENCE</p>
+            <h2 id="general-contact-heading" class="folio-heading mt-1 text-2xl text-chambers">
+              Send a General Inquiry
+            </h2>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="g-name">01 // Your Name *</label>
+              <input
+                class="field-input"
+                id="g-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                placeholder="Dr. Alistair Finch"
+              />
+            </div>
+            <div>
+              <label class="field-label" for="g-email">02 // Email Address *</label>
+              <input
+                class="field-input"
+                id="g-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                placeholder="afinch@organization.example.org"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="g-org">03 // Organization</label>
+              <input
+                class="field-input"
+                id="g-org"
+                name="organization"
+                type="text"
+                autocomplete="organization"
+                placeholder="Organization or publication"
+              />
+            </div>
+            <div>
+              <label class="field-label" for="g-desk">04 // Routing Desk</label>
+              <select class="field-input field-select" id="g-desk" name="desk">
+                <option value="General Chambers Administration">General Chambers Administration</option>
+                <option value="New Mandate / Conflict Inquiry">New Mandate / Conflict Inquiry</option>
+                <option value="Press, Speaking & Academic">Press, Speaking &amp; Academic</option>
+                <option value="Billing, Trust & Ethics Desk">Billing, Trust &amp; Ethics Desk</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="field-label" for="g-message">05 // Message (Non-Confidential) *</label>
+            <textarea
+              class="field-input min-h-36 resize-y"
+              id="g-message"
+              name="message"
+              rows="5"
+              required
+              placeholder="How may our London or Toronto chambers assist? Please do not transmit confidential adverse legal or tax evidence through general correspondence."
+            ></textarea>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-4 border-t border-chambers pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed text-slate">
+              Governed by our <a href="/privacy/" class="text-link">Privacy Policy</a> and{' '}
+              <a href="/terms/" class="text-link">Non-Reliance Notice</a>.
+            </p>
+            <button type="submit" class="btn btn-chambers shrink-0">
+              <span>Send correspondence</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Direct Desks & Chambers Locations (5 cols) -->
+      <aside class="min-w-0 lg:col-span-5" aria-label="Direct chambers desks and offices">
+        <div class="space-y-6">
+          <div class="folio-memorandum bg-docket/60 p-6">
+            <p class="docket-label border-b border-chambers pb-2 text-chambers">Direct Chambers Desks</p>
+            <ul class="mt-4 divide-y divide-rule">
+              {
+                desks.map((d) => (
+                  <li class="py-3.5 first:pt-0 last:pb-0">
+                    <p class="font-serif text-lg font-medium text-chambers">{d.label}</p>
+                    <p class="mt-1 text-xs leading-relaxed text-slate">{d.note}</p>
+                    <a
+                      href={`mailto:${d.email}`}
+                      class="text-link mt-2 inline-block font-mono text-xs font-medium break-all"
+                    >
+                      {d.email}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="folio-box bg-rag p-6">
+            <p class="docket-label border-b border-rule pb-2 text-chambers">Chambers Addresses &amp; Hours</p>
+            <ul class="mt-3 space-y-2 font-mono text-xs text-chambers">
+              {site.company.chambers.map((c) => <li>§ {c}</li>)}
+            </ul>
+            <p class="mt-3 text-xs text-slate">
+              Chambers Reception Hours: Monday–Friday, 08:30–18:30 local time (by confirmed appointment only).
+            </p>
+            <address class="mt-4 border-t border-rule pt-3 not-italic text-xs leading-relaxed text-slate">
+              <strong class="text-chambers">{site.company.legalName}</strong>
+              <br />
+              {site.company.address}
+            </address>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form && form.dataset.hasEndpoint === 'false') {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const to = form.dataset.fallbackEmail || 'hello@example.com';
+      const name = String(fd.get('name') || '').trim();
+      const desk = String(fd.get('desk') || '').trim();
+      const subject = `Chambers Inquiry (${desk}) — ${name}`;
+      const body = [
+        `Name: ${name}`,
+        `Email: ${fd.get('email') || ''}`,
+        `Organization: ${fd.get('organization') || '—'}`,
+        `Routing Desk: ${desk}`,
+        '',
+        'Message:',
+        String(fd.get('message') || '').trim(),
+      ].join('\n');
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

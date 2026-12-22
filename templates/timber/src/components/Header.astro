@@ -1,0 +1,154 @@
+---
+/** @block timber/navigation/Header */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import Mark from './Mark.astro';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) => {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(href);
+};
+---
+
+{
+  site.announcement.text && (
+    <div class="border-b border-charcoal bg-moss text-moss-ink">
+      <div class="shell flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+        <p class="min-w-0 font-mono tracking-wide">
+          <span class="mr-2 inline-block border border-moss-ink/40 bg-charcoal px-1.5 py-0.5 text-[0.68rem] font-semibold uppercase text-moss-ink">
+            BENCH SCHEDULE
+          </span>
+          <span>{site.announcement.text}</span>
+        </p>
+        {site.announcement.href && (
+          <a
+            href={site.announcement.href}
+            {...linkAttrs(site.announcement.href)}
+            class="shrink-0 font-mono text-[0.72rem] uppercase tracking-wider text-moss-ink underline underline-offset-4 hover:text-oak"
+          >
+            Survey dates →
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<header class="sticky top-0 z-40 border-b-[1.5px] border-charcoal bg-limestone/95 backdrop-blur-xs">
+  <div class="shell flex min-h-16 items-center justify-between gap-3 py-2.5">
+    <div class="flex min-w-0 items-center gap-3.5">
+      <a href="/" class="shrink-0" aria-label={`${site.name} home`}>
+        <Mark />
+      </a>
+      <span
+        class="hidden 2xl:inline-flex items-center gap-2 border-l border-grain pl-3.5 font-mono text-[0.7rem] uppercase tracking-wider text-bark"
+      >
+        <span class="inline-block h-2 w-2 bg-moss" aria-hidden="true"></span>
+        <span>{site.availability.season} · {site.availability.note}</span>
+      </span>
+    </div>
+
+    <nav aria-label="Primary" class="hidden lg:flex items-center gap-0.5 xl:gap-1">
+      {
+        site.nav.map((item) => {
+          const current = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              {...linkAttrs(item.href)}
+              aria-current={current ? 'page' : undefined}
+              class:list={[
+                'px-2.5 xl:px-3 py-2 font-mono text-[0.72rem] uppercase tracking-wider transition-colors',
+                current
+                  ? 'border border-charcoal bg-oak font-semibold text-moss'
+                  : 'border border-transparent text-charcoal hover:bg-ash hover:text-moss',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="hidden lg:flex items-center gap-2">
+      <a href={site.cta.secondary.href} class="btn btn-limestone min-h-10 px-3 py-2 text-[0.72rem]">
+        {site.cta.secondary.label}
+      </a>
+      <a href={site.cta.primary.href} class="btn btn-moss min-h-10 px-3.5 py-2 text-[0.72rem]">
+        <span>{site.cta.primary.label}</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <!-- Mobile zero-overflow disclosure sheet (verified at 320px width) -->
+    <details class="relative lg:hidden" data-mobile-nav>
+      <summary
+        class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 border-[1.5px] border-charcoal bg-oak px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-wider text-charcoal"
+      >
+        <span>Sheets</span>
+        <span aria-hidden="true" class="text-moss">+</span>
+      </summary>
+      <div
+        class="fixed inset-x-0 top-[calc(4rem+2px)] z-50 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b-2 border-charcoal bg-limestone p-4 sm:left-auto sm:right-4 sm:top-full sm:mt-2 sm:w-80 sm:border-2"
+      >
+        <p class="dim-code border-b border-grain pb-2 text-bark">
+          {site.availability.season} · {site.availability.note}
+        </p>
+        <nav aria-label="Mobile Primary" class="mt-3 grid gap-1">
+          {
+            site.nav.map((item) => {
+              const current = isActive(item.href);
+              return (
+                <a
+                  href={item.href}
+                  {...linkAttrs(item.href)}
+                  aria-current={current ? 'page' : undefined}
+                  class:list={[
+                    'flex items-center justify-between border px-3 py-2.5 font-mono text-xs uppercase tracking-wider',
+                    current
+                      ? 'border-charcoal bg-oak font-semibold text-moss'
+                      : 'border-grain bg-limestone text-charcoal hover:border-charcoal',
+                  ]}
+                >
+                  <span>{item.label}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              );
+            })
+          }
+        </nav>
+        <div class="mt-4 grid gap-2 border-t border-grain pt-3">
+          <a href={site.cta.primary.href} class="btn btn-moss w-full text-xs">
+            <span>{site.cta.primary.label}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href={site.cta.secondary.href} class="btn btn-limestone w-full text-xs">
+            {site.cta.secondary.label}
+          </a>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  details[data-mobile-nav] > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+
+<script>
+  const mobileNav = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+  if (mobileNav) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileNav.open) mobileNav.open = false;
+    });
+    document.addEventListener('click', (e) => {
+      if (mobileNav.open && !mobileNav.contains(e.target as Node)) {
+        mobileNav.open = false;
+      }
+    });
+  }
+</script>

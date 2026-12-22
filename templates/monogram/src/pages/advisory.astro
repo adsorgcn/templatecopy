@@ -1,0 +1,199 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BuyButton from '../components/BuyButton.astro';
+import AdvisorySlotCalc from '../components/AdvisorySlotCalc.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { site } from '../site.config';
+
+const advisoryFaq = (await getCollection('faq')).filter((f) => f.data.on.includes('advisory'));
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: advisoryFaq.map((f) => ({
+    '@type': 'Question',
+    name: f.data.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.data.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="Advisory & Rates"
+  description="Fixed-scope design system audits, 90-minute architecture critiques, and 1-day/week fractional principal engagements with Henrik Lind."
+  jsonLd={faqLd}
+>
+  <div class="index-shell py-12 sm:py-16">
+    <!-- Page Masthead -->
+    <header class="pb-10 border-b border-paper-rule grid grid-cols-1 lg:grid-cols-4 gap-6 items-end">
+      <div class="lg:col-span-3 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          INDEX // ADVISORY &amp; FRACTIONAL PRACTICE
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-paper-ink">
+          Fixed-scope clarity &amp;{' '}
+          <span class="font-serif italic font-normal">principal systems direction</span>
+        </h1>
+        <p class="text-base sm:text-lg text-paper-muted max-w-2xl leading-relaxed">
+          Three transparent ways to work together—published fees, explicit deliverables, and zero
+          agency account-management overhead.
+        </p>
+      </div>
+      <div class="p-4 border border-paper-rule bg-paper-card font-mono text-xs space-y-1">
+        <p class="flex items-center gap-2 text-paper-ink font-semibold">
+          <span class="w-2 h-2 rounded-full bg-paper-accent" aria-hidden="true" />
+          <span>{site.availability.badge}</span>
+        </p>
+        <p class="text-paper-muted font-sans text-xs leading-relaxed">{site.availability.note}</p>
+      </div>
+    </header>
+
+    <!-- 01 // 3 Fixed-Scope Advisory Format Cards wired to BuyButton.astro -->
+    <section class="py-12" aria-label="Advisory engagement formats">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {
+          site.advisoryFormats.map((fmt) => (
+            <article
+              class:list={[
+                'border bg-paper-card flex flex-col justify-between p-6',
+                fmt.featured ? 'border-paper-ink' : 'border-paper-rule',
+              ]}
+            >
+              <div class="space-y-4">
+                <div class="flex items-center justify-between gap-2 font-mono text-xs">
+                  <span class="text-paper-muted">{fmt.code}</span>
+                  {fmt.featured ? (
+                    <span class="px-2 py-0.5 bg-paper-accent text-white text-[10px] uppercase tracking-widest font-semibold">
+                      Most Commissioned
+                    </span>
+                  ) : (
+                    <span class="text-paper-muted tnum">Next: {fmt.nextSlot}</span>
+                  )}
+                </div>
+
+                <div>
+                  <h2 class="text-xl font-semibold tracking-tight text-paper-ink">{fmt.name}</h2>
+                  <p class="font-mono text-2xl sm:text-3xl font-semibold text-paper-ink tnum mt-2">
+                    {fmt.priceLabel}
+                  </p>
+                  <p class="font-mono text-xs text-paper-muted mt-0.5">
+                    {fmt.cadence} · {fmt.turnaround}
+                  </p>
+                </div>
+
+                <p class="text-sm text-paper-muted leading-relaxed border-t border-paper-rule pt-4">
+                  {fmt.summary}
+                </p>
+
+                <div class="space-y-2 pt-1">
+                  <p class="font-mono text-[10px] uppercase tracking-widest text-paper-muted">
+                    Deliverables Ledger
+                  </p>
+                  <ul class="space-y-2 text-xs sm:text-sm text-paper-ink leading-snug">
+                    {fmt.deliverables.map((d) => (
+                      <li class="flex items-start gap-2">
+                        <span class="font-mono text-xs text-paper-accent mt-0.5" aria-hidden="true">
+                          ■
+                        </span>
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <p class="text-xs text-paper-muted bg-paper-surface p-3 border border-paper-rule leading-relaxed">
+                  <strong class="text-paper-ink font-medium">Best for:</strong> {fmt.idealFor}
+                </p>
+              </div>
+
+              <div class="pt-6 mt-6 border-t border-paper-rule">
+                <BuyButton
+                  formatId={fmt.id}
+                  label={`Book ${fmt.priceLabel} Slot ↗`}
+                  fallbackLabel={`Reserve ${fmt.nextSlot} Slot →`}
+                  variant={fmt.featured ? 'primary' : 'outline'}
+                  class="w-full"
+                />
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 02 // Scrollable Scope & Governance Matrix (Zero 320px Overflow) -->
+    <section class="py-12 border-t border-paper-rule space-y-6">
+      <div class="space-y-1.5">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          02 // SCOPE MATRIX
+        </p>
+        <h2 class="text-2xl font-semibold tracking-tight text-paper-ink">
+          Side-by-side engagement specification
+        </h2>
+      </div>
+
+      <div
+        class="table-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Advisory formats comparison matrix"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Parameter</th>
+              <th scope="col">90-Min Critique ($420)</th>
+              <th scope="col">2-Week Audit ($4,800)</th>
+              <th scope="col">Fractional Principal ($3,600/mo)</th>
+            </tr>
+          </thead>
+          <tbody class="tnum">
+            <tr>
+              <th scope="row" class="font-medium text-paper-ink">Time Commitment</th>
+              <td>Single 90m call + prep</td>
+              <td>10 dedicated business days</td>
+              <td>1 fixed architecture day / week</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-paper-ink">Live UTC Overlap</th>
+              <td>1.5h single session</td>
+              <td>2h/wk (kickoff + readout)</td>
+              <td>2–3h weekly pairing block</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-paper-ink">Repository &amp; Code PRs</th>
+              <td>Read-only inspection</td>
+              <td>Reference token/component PR</td>
+              <td>Ongoing PR authorship &amp; review</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-paper-ink">Written Specification</th>
+              <td>24h redline action memo</td>
+              <td>Full audit dossier + 90d roadmap</td>
+              <td>Continuous ADRs &amp; statecharts</td>
+            </tr>
+            <tr>
+              <th scope="row" class="font-medium text-paper-ink">Upgrade Credit</th>
+              <td>100% credited to Audit (30d)</td>
+              <td> Roadmap feeds Fractional Q1</td>
+              <td>Quarterly renewal or handoff</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 03 // Interactive UTC Overlap & Engagement Estimator -->
+    <AdvisorySlotCalc sectionCode="03 // INTERACTIVE UTC OVERLAP & SLOT ESTIMATOR" />
+
+    <!-- 04 // FAQ Accordion -->
+    <FaqAccordion
+      sectionCode="04 // TERMS, IP & OVERLAP FAQ"
+      items={advisoryFaq.map((f) => f.data)}
+    />
+  </div>
+</BaseLayout>

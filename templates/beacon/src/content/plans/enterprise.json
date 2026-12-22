@@ -1,0 +1,22 @@
+{
+  "id": "enterprise",
+  "name": "Assurance & Enterprise",
+  "blurb": "For regulated infrastructure platforms requiring NDA-gated audit vaults, private probes and custom SLAs.",
+  "monthly": null,
+  "annual": null,
+  "unit": "annual agreement",
+  "rateNote": "Unlimited endpoints · 5-second checks · 99.99% SLA",
+  "note": "Annual PO invoicing, DPA & security review included",
+  "features": [
+    "Unlimited endpoints & 5-second synthetic cadence",
+    "Private VPC probe agents & custom quorum topologies",
+    "NDA-gated Trust Center with per-recipient watermarks",
+    "SAML 2.0 / OIDC SSO, SCIM & 7-year audit retention",
+    "Dedicated solutions engineer & quarterly game-day review",
+    "Contractual 99.99% platform SLA & mutual DPA"
+  ],
+  "cta": "Request enterprise briefing",
+  "featured": false,
+  "contactSales": true,
+  "order": 3
+}

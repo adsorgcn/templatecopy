@@ -1,0 +1,197 @@
+---
+/** @block timber/illustration/MaterialSwatchSvg */
+import type { swatchPatterns } from '../content.config';
+
+interface Props {
+  pattern: (typeof swatchPatterns)[number];
+  code?: string;
+  class?: string;
+}
+
+const { pattern, code, class: cls = '' } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 240 128"
+  class:list={['block w-full h-auto border border-charcoal', cls]}
+  role="img"
+  aria-label={code ? `Material swatch ${code} (${pattern.replace(/-/g, ' ')})` : pattern.replace(/-/g, ' ')}
+>
+  {
+    pattern === 'quartersawn-oak' && (
+      <g>
+        <rect width="240" height="128" fill="#DFD3BE" />
+        <path
+          d="M0 18 Q65 14 130 19 T240 17 M0 37 Q70 40 145 35 T240 38 M0 56 Q80 53 160 57 T240 55 M0 76 Q60 79 135 74 T240 77 M0 96 Q75 93 155 98 T240 95 M0 114 Q85 117 170 112 T240 115"
+          fill="none"
+          stroke="#B39F82"
+          stroke-width="1.2"
+        />
+        {/* Silver medullary ray flecks characteristic of quarter-sawn oak */}
+        <path
+          d="M28 24 l22 -3 M92 48 l28 -2 M164 30 l19 3 M46 86 l25 -3 M136 92 l30 2 M188 70 l24 -2 M74 108 l22 -2"
+          stroke="#ECE4D4"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          opacity="0.85"
+        />
+      </g>
+    )
+  }
+
+  {
+    pattern === 'smoked-walnut' && (
+      <g>
+        <rect width="240" height="128" fill="#5A4334" />
+        <path
+          d="M0 16 C60 8, 120 26, 240 14 M0 36 C75 28, 140 46, 240 34 M0 58 C65 50, 150 68, 240 56 M0 80 C85 72, 145 90, 240 78 M0 102 C70 94, 155 110, 240 100 M0 118 C80 112, 160 124, 240 116"
+          fill="none"
+          stroke="#3E2C21"
+          stroke-width="1.5"
+        />
+        <path
+          d="M18 26 Q90 18 175 28 M40 68 Q115 60 210 70 M25 108 Q110 100 198 109"
+          fill="none"
+          stroke="#7A5E4B"
+          stroke-width="1.1"
+          opacity="0.75"
+        />
+      </g>
+    )
+  }
+
+  {
+    pattern === 'english-ash' && (
+      <g>
+        <rect width="240" height="128" fill="#EAE3D3" />
+        <path
+          d="M0 22 Q90 8 180 22 T240 20 M0 46 Q95 30 185 46 T240 44 M0 72 Q90 58 185 72 T240 70 M0 98 Q95 84 190 98 T240 96"
+          fill="none"
+          stroke="#C8BDA7"
+          stroke-width="1.35"
+        />
+        <path
+          d="M0 60 Q95 48 190 60 T240 58 M0 84 Q92 72 186 84 T240 82"
+          fill="none"
+          stroke="#9E8F76"
+          stroke-width="1"
+          opacity="0.65"
+        />
+      </g>
+    )
+  }
+
+  {
+    pattern === 'charred-larch' && (
+      <g>
+        <rect width="240" height="128" fill="#232220" />
+        <path
+          d="M0 14 H240 M0 28 H240 M0 42 H240 M0 56 H240 M0 70 H240 M0 84 H240 M0 98 H240 M0 112 H240"
+          stroke="#3B3833"
+          stroke-width="2"
+        />
+        <path
+          d="M36 0 V128 M84 0 V128 M138 0 V128 M192 0 V128"
+          stroke="#151413"
+          stroke-width="1"
+          stroke-dasharray="5 7"
+        />
+        <path d="M12 21 h48 M102 49 h64 M54 77 h72 M140 105 h58" stroke="#575149" stroke-width="1.2" />
+      </g>
+    )
+  }
+
+  {
+    pattern === 'oolitic-limestone' && (
+      <g>
+        <rect width="240" height="128" fill="#EFEBE2" />
+        <path d="M0 44 Q80 41 165 46 T240 43 M0 92 Q95 95 175 89 T240 91" fill="none" stroke="#D5CCB9" stroke-width="1" />
+        {/* Fine Jurassic shell & ooid mineral flecks */}
+        <circle cx="34" cy="28" r="1.8" fill="#C6BBA6" />
+        <circle cx="76" cy="62" r="2.2" fill="#CFC5B2" />
+        <circle cx="118" cy="30" r="1.5" fill="#BFB39C" />
+        <circle cx="158" cy="74" r="2.4" fill="#C9BEA9" />
+        <circle cx="202" cy="40" r="1.7" fill="#C4B8A2" />
+        <circle cx="52" cy="104" r="2.1" fill="#C8BDA8" />
+        <circle cx="142" cy="108" r="1.6" fill="#C1B59E" />
+        <circle cx="196" cy="98" r="2.0" fill="#CCC2AF" />
+        <path d="M88 22 a5 3 0 0 1 9 2 M170 56 a6 3 0 0 0 -10 2" fill="none" stroke="#B8AC95" stroke-width="1.1" />
+      </g>
+    )
+  }
+
+  {
+    pattern === 'pennant-stone' && (
+      <g>
+        <rect width="240" height="128" fill="#5D6260" />
+        <path
+          d="M0 24 L85 22 L165 26 L240 23 M0 64 L75 67 L155 62 L240 65 M0 102 L95 99 L180 104 L240 101"
+          fill="none"
+          stroke="#484C4A"
+          stroke-width="1.3"
+        />
+        <path
+          d="M22 42 l16 -1 M68 16 l18 1 M128 46 l22 -1 M184 82 l20 1 M46 84 l19 -1 M112 114 l24 0"
+          stroke="#7A807D"
+          stroke-width="1.4"
+        />
+      </g>
+    )
+  }
+
+  {
+    pattern === 'lime-plaster' && (
+      <g>
+        <rect width="240" height="128" fill="#EDE6DA" />
+        <path
+          d="M18 32 A48 36 0 0 1 104 28 M122 54 A56 40 0 0 1 218 48 M28 96 A52 34 0 0 0 124 92 M138 106 A44 30 0 0 1 216 98"
+          fill="none"
+          stroke="#D8CEBD"
+          stroke-width="1.4"
+          stroke-linecap="round"
+        />
+        <circle cx="64" cy="54" r="1.2" fill="#B9AC97" />
+        <circle cx="152" cy="30" r="1.3" fill="#B9AC97" />
+        <circle cx="182" cy="76" r="1.1" fill="#B9AC97" />
+        <circle cx="96" cy="108" r="1.4" fill="#B9AC97" />
+      </g>
+    )
+  }
+
+  {
+    pattern === 'cast-brass' && (
+      <g>
+        <rect width="240" height="128" fill="#B69354" />
+        <path
+          d="M0 12 H240 M0 24 H240 M0 36 H240 M0 48 H240 M0 60 H240 M0 72 H240 M0 84 H240 M0 96 H240 M0 108 H240 M0 120 H240"
+          stroke="#C8A76A"
+          stroke-width="1"
+          opacity="0.7"
+        />
+        <line x1="0" y1="0" x2="115" y2="128" stroke="#D9BC84" stroke-width="14" opacity="0.22" />
+        <circle cx="120" cy="64" r="16" fill="#9A793E" stroke="#1A1917" stroke-width="1.5" />
+        <circle cx="120" cy="64" r="5" fill="#DFC592" stroke="#1A1917" stroke-width="1.2" />
+      </g>
+    )
+  }
+
+  {/* Workshop punch plate label */}
+  {
+    code && (
+      <g>
+        <rect x="8" y="8" width="56" height="22" fill="#F6F3EE" stroke="#1A1917" stroke-width="1.2" />
+        <text
+          x="36"
+          y="23"
+          text-anchor="middle"
+          font-family="JetBrains Mono Variable, monospace"
+          font-size="10.5"
+          font-weight="600"
+          fill="#1A1917"
+        >
+          {code}
+        </text>
+      </g>
+    )
+  }
+</svg>

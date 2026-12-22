@@ -1,0 +1,10 @@
+{
+  "bay": "BAY-B2 // 5-AXIS",
+  "model": "KMC-500U Simultaneous 5-Axis Trunnion",
+  "process": "5-Axis Continuous Milling",
+  "units": 8,
+  "envelope": "520 x 450 x 400 mm",
+  "repeatability": "±0.004 mm",
+  "spindleOrSpec": "20,000 RPM HSK-A63 · 70 bar Through-Spindle Coolant",
+  "order": 1
+}

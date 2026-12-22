@@ -1,0 +1,28 @@
+{
+  "id": "audit-pack",
+  "name": "Zero-Trust Security & QA Pack",
+  "tagline": "Supply-chain SBOM gating, flaky test delta-debugging, zero-lock DDL planning and OpenAPI contract diffing.",
+  "price": 79,
+  "billingLabel": "one-time team license",
+  "licenseScope": "Up to 25 seats + unlimited CI runners",
+  "featured": true,
+  "order": 2,
+  "skills": [
+    "sbom-license-gate",
+    "flaky-test-bisector",
+    "schema-migrator",
+    "openapi-contract-diff"
+  ],
+  "highlights": [
+    "CycloneDX 1.6 & SARIF exporter templates for compliance queues",
+    "Strict egress-pinned MCP host policies (`mcp.json` & `harness.toml`)",
+    "Deterministic dry-run replay fixtures for internal security review",
+    "12 months of advisory schema & Postgres 17 lock-table updates"
+  ],
+  "deliverables": [
+    "4 audited packages (3 MCP servers + 1 deterministic workflow)",
+    "Rootless container & micro-VM sandbox policy profiles",
+    "Priority publisher issue escalation channel"
+  ],
+  "ctaLabel": "License Security & QA Pack"
+}

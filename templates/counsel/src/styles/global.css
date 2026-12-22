@@ -1,0 +1,726 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/eb-garamond/wght.css';
+@import '@fontsource-variable/eb-garamond/wght-italic.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* -------------------------------------------------------------------------
+   Design Tokens — Bound Legal Brief Folio, Deep Chambers Teal & Citations (§)
+   Edit colours or font stacks here; every folio, docket and memorandum updates.
+   ------------------------------------------------------------------------- */
+@theme {
+  --color-rag: #faf8f3;
+  --color-docket: #efece2;
+  --color-folio: #f5f2ea;
+  --color-chambers: #10282c;
+  --color-chambers-deep: #0b1d20;
+  --color-slate: #4b5759;
+  --color-rule: #d6d0c2;
+  --color-brass: #875616;
+  --color-brass-wash: #f2ead9;
+  --color-seal: #9e2b1e;
+  --color-seal-wash: #f5e5e2;
+
+  --font-serif: 'EB Garamond Variable', 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.45;
+  --text-display-s: clamp(1.55rem, 1.3rem + 1.1vw, 2.25rem);
+  --text-display-s--line-height: 1.14;
+  --text-display-m: clamp(2.05rem, 1.6rem + 2.1vw, 3.35rem);
+  --text-display-m--line-height: 1.07;
+  --text-display-l: clamp(2.35rem, 1.75rem + 3.1vw, 4.45rem);
+  --text-display-l--line-height: 1.03;
+
+  --ease-folio: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 3.5vw, 2.75rem);
+    --section: clamp(3.75rem, 6.8vw, 6.75rem);
+    --max: 88rem; /* 1408px chambers folio grid */
+    accent-color: var(--color-chambers);
+  }
+
+  html {
+    background-color: var(--color-rag);
+    color: var(--color-chambers);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.75rem;
+    interpolate-size: allow-keywords;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.64;
+    overflow-x: clip;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  ::selection {
+    background: var(--color-brass-wash);
+    color: var(--color-chambers);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-seal);
+    outline-offset: 2px;
+    border-radius: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Layout & Editorial Typography Utilities
+   ------------------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility folio-heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+
+@utility cite-mark {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-brass);
+}
+
+@utility docket-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.45;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility figure-num {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   Bound Legal Brief Folio Primitives
+   ------------------------------------------------------------------------- */
+@layer components {
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.65rem 1rem;
+    background: var(--color-chambers);
+    color: var(--color-rag);
+    border: 2px solid var(--color-seal);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: top 150ms var(--ease-folio);
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Double-ruled appellate section divider */
+  .folio-band {
+    border-top: 3px double var(--color-chambers);
+  }
+
+  /* Hairline folio leaf */
+  .folio-box {
+    position: relative;
+    background: var(--color-rag);
+    border: 1px solid var(--color-chambers);
+    border-radius: 0;
+  }
+
+  /* Bound brief sheet with left double-ruled spine */
+  .folio-sheet {
+    position: relative;
+    background: var(--color-rag);
+    border: 1px solid var(--color-chambers);
+    border-left: 4px double var(--color-chambers);
+    border-radius: 0;
+  }
+
+  /* Cover memorandum with top double rule */
+  .folio-memorandum {
+    position: relative;
+    background: var(--color-rag);
+    border: 1.5px solid var(--color-chambers);
+    border-top: 4px double var(--color-chambers);
+    border-radius: 0;
+  }
+
+  /* Archival docket stamps — strictly square corners, zero shadows */
+  .brass-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-brass-wash);
+    color: var(--color-brass);
+    border: 1px solid var(--color-brass);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  .seal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-seal-wash);
+    color: var(--color-seal);
+    border: 1px solid var(--color-seal);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  .chambers-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-chambers);
+    color: var(--color-rag);
+    border: 1px solid var(--color-chambers);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Centered section citation rule: ─── § 02 ─── */
+  .section-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .section-rule::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--color-rule);
+  }
+
+  /* Square-cornered chambers buttons (zero shadows, zero pill radii) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.875rem;
+    padding: 0.65rem 1.15rem;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    line-height: 1.25;
+    text-align: center;
+    transition:
+      background-color 150ms var(--ease-folio),
+      color 150ms var(--ease-folio),
+      border-color 150ms var(--ease-folio);
+  }
+
+  .btn-chambers {
+    background: var(--color-chambers);
+    color: var(--color-rag);
+    border: 1.5px solid var(--color-chambers);
+  }
+  .btn-chambers:hover {
+    background: var(--color-brass);
+    border-color: var(--color-brass);
+    color: var(--color-rag);
+  }
+
+  .btn-seal {
+    background: var(--color-seal);
+    color: var(--color-rag);
+    border: 1.5px solid var(--color-seal);
+  }
+  .btn-seal:hover {
+    background: var(--color-chambers);
+    border-color: var(--color-chambers);
+    color: var(--color-rag);
+  }
+
+  .btn-rag {
+    background: transparent;
+    color: var(--color-chambers);
+    border: 1.5px solid var(--color-chambers);
+  }
+  .btn-rag:hover {
+    background: var(--color-docket);
+    border-color: var(--color-brass);
+    color: var(--color-brass);
+  }
+
+  .btn-on-dark {
+    background: var(--color-rag);
+    color: var(--color-chambers);
+    border: 1.5px solid var(--color-rag);
+  }
+  .btn-on-dark:hover {
+    background: var(--color-brass-wash);
+    border-color: var(--color-brass-wash);
+    color: var(--color-chambers);
+  }
+
+  .btn .arrow {
+    transition: transform 150ms var(--ease-folio);
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* Inline editorial link */
+  .text-link {
+    color: var(--color-chambers);
+    text-decoration: underline;
+    text-decoration-color: var(--color-brass);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    transition: color 140ms var(--ease-folio);
+  }
+  .text-link:hover {
+    color: var(--color-brass);
+  }
+
+  /* Matter Triage Accessible Radio Option Cards */
+  .triage-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    min-height: 2.875rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--color-rule);
+    background: var(--color-rag);
+    color: var(--color-chambers);
+    cursor: pointer;
+    border-radius: 0;
+    transition:
+      border-color 140ms var(--ease-folio),
+      background-color 140ms var(--ease-folio);
+  }
+  .triage-option:hover {
+    border-color: var(--color-chambers);
+    background: var(--color-folio);
+  }
+  .triage-option:has(input:checked) {
+    border-color: var(--color-chambers);
+    background: var(--color-chambers);
+    color: var(--color-rag);
+  }
+  .triage-option:has(input:focus-visible) {
+    outline: 2px solid var(--color-seal);
+    outline-offset: 2px;
+  }
+  .triage-dot {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 1.5px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .triage-option:has(input:checked) .triage-dot::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--color-rag);
+  }
+
+  /* Ruled Chambers Form Controls */
+  .field-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--color-rag);
+    border: 1.5px solid var(--color-chambers);
+    border-radius: 0;
+    color: var(--color-chambers);
+    font: inherit;
+    font-size: max(1rem, 1em);
+    transition:
+      border-color 140ms var(--ease-folio),
+      background-color 140ms var(--ease-folio);
+  }
+  .field-input::placeholder {
+    color: var(--color-slate);
+    opacity: 0.72;
+  }
+  .field-input:focus {
+    outline: 2px solid var(--color-seal);
+    outline-offset: -2px;
+    border-color: var(--color-seal);
+    background: #ffffff;
+  }
+  .field-input:not([type='range']):user-invalid {
+    border-color: var(--color-seal);
+    background: var(--color-seal-wash);
+  }
+
+  .field-select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2310282c' stroke-width='1.75' stroke-linecap='square'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 12px 8px;
+  }
+
+  /* Responsive Fee Schedule Table Wrapper (safe down to 320px width) */
+  .folio-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border: 1.5px solid var(--color-chambers);
+    border-top: 4px double var(--color-chambers);
+    background: var(--color-rag);
+  }
+  .folio-table {
+    width: 100%;
+    min-width: 38rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .folio-table th,
+  .folio-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-right: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .folio-table th:last-child,
+  .folio-table td:last-child {
+    border-right: 0;
+  }
+  .folio-table thead th {
+    background: var(--color-docket);
+    border-bottom: 1.5px solid var(--color-chambers);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-chambers);
+  }
+  .folio-table tbody th {
+    font-weight: 600;
+    background: var(--color-rag);
+    color: var(--color-chambers);
+  }
+
+  /* Native <details> Accordion with section marker */
+  .folio-faq details {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .folio-faq details:first-of-type {
+    border-top: 3px double var(--color-chambers);
+  }
+  .folio-faq summary {
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 1.2rem 0.25rem;
+    cursor: pointer;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-chambers);
+  }
+  .folio-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .folio-faq summary::before {
+    content: '§';
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--color-chambers);
+    background: var(--color-docket);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1;
+    color: var(--color-brass);
+  }
+  .folio-faq details[open] > summary::before {
+    content: '−';
+    font-style: normal;
+    font-family: var(--font-mono);
+    background: var(--color-chambers);
+    border-color: var(--color-chambers);
+    color: var(--color-rag);
+  }
+  .folio-faq details::details-content {
+    overflow: clip;
+    contain: layout;
+  }
+  .folio-faq details:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .folio-faq details::details-content {
+      transition:
+        block-size 220ms var(--ease-folio),
+        content-visibility 220ms var(--ease-folio);
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  /* Editorial Long-form Legal & Tax Memorandum Prose */
+  .prose-folio {
+    max-width: 68ch;
+    color: var(--color-chambers);
+    font-size: 1.03125rem;
+    line-height: 1.78;
+  }
+  .prose-folio > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-folio h2 {
+    margin-top: 2.3em;
+    padding-top: 0.85em;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(1.55rem, 1.3rem + 1vw, 2.05rem);
+    line-height: 1.18;
+    letter-spacing: -0.018em;
+    color: var(--color-chambers);
+  }
+  .prose-folio h3 {
+    margin-top: 1.75em;
+    font-family: var(--font-serif);
+    font-size: 1.3125rem;
+    font-weight: 500;
+    color: var(--color-chambers);
+  }
+  .prose-folio h2 + *,
+  .prose-folio h3 + * {
+    margin-top: 0.65em;
+  }
+  .prose-folio a {
+    color: var(--color-chambers);
+    text-decoration: underline;
+    text-decoration-color: var(--color-brass);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+  .prose-folio a:hover {
+    color: var(--color-brass);
+  }
+  .prose-folio strong {
+    font-weight: 600;
+    color: var(--color-chambers);
+  }
+  .prose-folio ul,
+  .prose-folio ol {
+    padding-left: 1.45em;
+  }
+  .prose-folio ul {
+    list-style: none;
+  }
+  .prose-folio ul > li {
+    position: relative;
+  }
+  .prose-folio ul > li::before {
+    content: '§';
+    position: absolute;
+    left: -1.35em;
+    top: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.95em;
+    color: var(--color-brass);
+  }
+  .prose-folio ol {
+    list-style: decimal;
+    padding-left: 1.65em;
+  }
+  .prose-folio ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    font-weight: 500;
+    color: var(--color-brass);
+  }
+  .prose-folio li + li {
+    margin-top: 0.45em;
+  }
+  .prose-folio blockquote {
+    margin-block: 1.85em;
+    padding: 1.05rem 1.3rem;
+    background: var(--color-docket);
+    border-left: 3px solid var(--color-brass);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--color-chambers);
+  }
+  .prose-folio code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.14em 0.38em;
+    background: var(--color-docket);
+    border: 1px solid var(--color-rule);
+    color: var(--color-chambers);
+    overflow-wrap: anywhere;
+  }
+  .prose-folio pre {
+    padding: 1.15rem 1.25rem;
+    background: var(--color-docket);
+    border: 1px solid var(--color-chambers);
+    border-radius: 0;
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .prose-folio pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .prose-folio hr {
+    margin-block: 2.5em;
+    border: 0;
+    border-top: 3px double var(--color-chambers);
+  }
+  .prose-folio table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .prose-folio th,
+  .prose-folio td {
+    padding: 0.65em 0.85em;
+    border: 1px solid var(--color-rule);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-folio th {
+    background: var(--color-docket);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://specs.example.org/w3c-design-tokens/v1.json",
+  "$metadata": {
+    "system": "Northstar Manual",
+    "authority": "Meridian Transit Identity & Design Standards Office",
+    "version": "2.4.0",
+    "license": "MIT"
+  },
+  "meridian": {
+    "color": {
+      "canvas": { "$type": "color", "$value": "#101215", "$description": "MT-Coat 01 · Night Canvas primary dark backdrop" },
+      "panel": { "$type": "color", "$value": "#181B20", "$description": "MT-Coat 02 · Concourse Panel elevated card housing" },
+      "tile": { "$type": "color", "$value": "#21252C", "$description": "MT-Coat 03 · Platform Tile interactive surface" },
+      "rule": { "$type": "color", "$value": "#2E343E", "$description": "MT-Coat 00 · Structural blueprint hairline" },
+      "chalk": { "$type": "color", "$value": "#F3F4F6", "$description": "MT-Coat 04 · Signal Chalk primary ink (>15:1 on Canvas)" },
+      "ash": { "$type": "color", "$value": "#9DA4B0", "$description": "MT-Coat 05 · Ballast Ash secondary legend (>6.8:1 on Canvas)" },
+      "saffron": { "$type": "color", "$value": "#F4B942", "$description": "MT-Coat 06 · Transit Saffron beacon (MANDATORY #101215 dark ink)" },
+      "vermilion": { "$type": "color", "$value": "#E04F33", "$description": "MT-Coat 07 · Interchange Vermilion express & alert marker" },
+      "cobalt": { "$type": "color", "$value": "#3B82F6", "$description": "MT-Coat 08 · Harbor Cobalt marine ferry crossing route" },
+      "pass": { "$type": "color", "$value": "#34D399", "$description": "MT-Coat 09 · Signal Pass verified accessibility indicator" }
+    },
+    "typography": {
+      "display": { "$type": "fontFamily", "$value": ["Fraunces Variable", "Georgia", "serif"] },
+      "sans": { "$type": "fontFamily", "$value": ["Inter Variable", "system-ui", "sans-serif"] },
+      "mono": { "$type": "fontFamily", "$value": ["JetBrains Mono Variable", "monospace"] }
+    }
+  }
+}

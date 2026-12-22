@@ -1,0 +1,16 @@
+{
+  "id": "tile",
+  "name": "Platform Tile",
+  "cssVar": "--color-tile",
+  "tailwindKey": "tile",
+  "hex": "#21252C",
+  "rgb": "33, 37, 44",
+  "hsl": "218° 14% 15%",
+  "coatCode": "MT-Coat 03",
+  "finish": "Honed Ceramic Tactile Slate",
+  "role": "Interactive control wells, swatch mosaic headers, code blocks, and active tab surfaces.",
+  "group": "Foundation",
+  "recommendedInk": "#F3F4F6",
+  "prohibitedOn": ["canvas", "panel"],
+  "order": 3
+}

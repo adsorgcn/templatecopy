@@ -1,0 +1,28 @@
+{
+  "id": "ship-pack",
+  "name": "Autonomous Ship Pack",
+  "tagline": "Pre-release provenance, static link verification, contrast solving and build-cache diagnostics for product teams.",
+  "price": 49,
+  "billingLabel": "one-time team license",
+  "licenseScope": "Up to 15 seats + unlimited CI runners",
+  "featured": false,
+  "order": 1,
+  "skills": [
+    "release-auditor",
+    "monorepo-cache-doctor",
+    "seo-link-surgeon",
+    "wcag-contrast-fixer"
+  ],
+  "highlights": [
+    "Signed offline lockfile (`skillloom.lock.json`) for air-gapped CI",
+    "Pre-compiled configs for all 5 universal agent host profiles",
+    "12 months of deterministic fixture and spec updates",
+    "Zero seat-tracking telemetry or phone-home license pings"
+  ],
+  "deliverables": [
+    "4 verified manifests totaling 1,385 tokens combined",
+    "CI pipeline pre-release gate shell harness",
+    "Reproducible SHA-256 verification script"
+  ],
+  "ctaLabel": "License Ship Pack"
+}

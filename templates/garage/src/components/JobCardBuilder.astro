@@ -1,0 +1,534 @@
+---
+/** @block garage/interactive/JobCardBuilder */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { formatMoneyExact } from '../lib/util';
+
+interface Props {
+  uid?: string;
+  mode?: 'home' | 'page';
+  heading?: string;
+}
+
+const {
+  uid = 'main',
+  mode = 'home',
+  heading = 'Select your drivetrain and service operations to stamp an itemized job card.',
+} = Astro.props;
+
+const rawDrivetrains = (await getCollection('drivetrains')).sort((a, b) => a.data.position - b.data.position);
+const rawOperations = (await getCollection('operations')).sort((a, b) => a.data.position - b.data.position);
+
+const drivetrains = rawDrivetrains.map((d) => d.data);
+const operations = rawOperations.map((o) => o.data);
+
+const initDrv = drivetrains.find((d) => d.defaultSelected) ?? drivetrains[0];
+const initOps = operations.filter((o) => o.defaultChecked);
+
+const initHours = Number(initOps.reduce((acc, o) => acc + o.hours, 0).toFixed(1));
+const initLabour = initHours * initDrv.labourRate;
+const initParts = initOps.reduce((acc, o) => acc + Math.round(o.partsCost * initDrv.partsMultiplier), 0);
+const envFee = site.bayStatus.environmentalFee;
+const initTotal = initLabour + initParts + (initOps.length > 0 ? envFee : 0);
+const initOpIds = initOps.map((o) => o.id).join(',');
+const initHref = `/job-card/?drivetrain=${encodeURIComponent(initDrv.id)}&ops=${encodeURIComponent(initOpIds)}#drop-off`;
+---
+
+<div
+  class="job-box-heavy bg-card"
+  data-jobcard-builder
+  data-mode={mode}
+  data-symbol={site.payments.symbol}
+  data-env-fee={String(envFee)}
+  data-drivetrains={JSON.stringify(drivetrains)}
+  data-operations={JSON.stringify(operations)}
+>
+  <!-- Top Stamped Instrument Title Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-graphite bg-bay px-4 py-3.5 sm:px-6">
+    <div>
+      <p class="spec-label text-cobalt">INSTRUMENT // INTERACTIVE DRIVETRAIN &amp; FLAT-RATE JOB-CARD LEDGER</p>
+      <p class="mt-0.5 font-display text-base font-bold text-graphite sm:text-lg">{heading}</p>
+    </div>
+    <span class="stamp-safety" data-jc-top-stamp>
+      {initDrv.bayStamp}
+    </span>
+  </div>
+
+  <div class="grid lg:grid-cols-12">
+    <!-- Left Column (7 cols): Step 1 Drivetrain + Step 2 Multi-Select Service Operations -->
+    <div class="border-b-2 border-graphite p-4 sm:p-6 lg:col-span-7 lg:border-b-0 lg:border-r-2">
+      <!-- Step 01: Drivetrain Radio Selector (4 visible options per modern-web-guidance) -->
+      <fieldset>
+        <legend class="spec-label text-graphite">
+          01 // Select Vehicle Drivetrain (Adjusts Bay Rate &amp; Fluid Specification)
+        </legend>
+
+        <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+          {
+            drivetrains.map((drv) => {
+              const inputId = `jc-drv-${uid}-${drv.id}`;
+              return (
+                <label
+                  for={inputId}
+                  class="flex cursor-pointer items-start gap-3 border-[1.5px] border-graphite bg-panel p-3.5 transition-colors has-[:checked]:border-2 has-[:checked]:border-cobalt has-[:checked]:bg-cobalt-wash"
+                >
+                  <input
+                    id={inputId}
+                    type="radio"
+                    name={`jc-drivetrain-${uid}`}
+                    value={drv.id}
+                    checked={drv.id === initDrv.id}
+                    data-jc-drivetrain
+                    class="mt-1 h-4 w-4 shrink-0 accent-cobalt"
+                  />
+                  <span class="min-w-0 flex-1">
+                    <span class="flex flex-wrap items-center justify-between gap-1.5">
+                      <span class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-cobalt">
+                        {drv.code}
+                      </span>
+                      <span class="stamp-bay py-0.5 px-1.5 text-[0.68rem]">
+                        {site.payments.symbol}{drv.labourRate}/hr
+                      </span>
+                    </span>
+                    <span class="mt-1 block font-display text-sm font-bold text-graphite sm:text-base">
+                      {drv.label}
+                    </span>
+                    <span class="mt-0.5 block font-mono text-[0.7rem] text-steel">
+                      {drv.bayStamp}
+                    </span>
+                  </span>
+                </label>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+
+      <!-- Active Fluid & Torque Spec Strip -->
+      <div class="mt-4 border border-graphite bg-bay/80 p-3.5 font-mono text-xs">
+        <div class="grid gap-2 sm:grid-cols-2">
+          <div class="min-w-0">
+            <span class="block text-[0.68rem] font-bold uppercase tracking-wider text-steel">
+              Active Fluid &amp; Consumable Spec
+            </span>
+            <span class="mt-0.5 block font-semibold text-graphite" data-jc-fluid-spec>
+              {initDrv.fluidSpec}
+            </span>
+          </div>
+          <div class="min-w-0 sm:border-l sm:border-rule sm:pl-3">
+            <span class="block text-[0.68rem] font-bold uppercase tracking-wider text-steel">
+              Calibrated Torque Datum
+            </span>
+            <span class="mt-0.5 block font-semibold text-cobalt" data-jc-torque-spec>
+              {initDrv.torqueSpec}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 02: Multi-Select Service Operations -->
+      <fieldset class="mt-6 border-t border-rule pt-5">
+        <legend class="spec-label text-graphite">
+          02 // Toggle Flat-Rate Service Operations (Multi-Select)
+        </legend>
+
+        <div class="mt-3 space-y-2.5">
+          {
+            operations.map((op) => {
+              const inputId = `jc-op-${uid}-${op.id}`;
+              const opLabour = op.hours * initDrv.labourRate;
+              const opParts = Math.round(op.partsCost * initDrv.partsMultiplier);
+              return (
+                <label
+                  for={inputId}
+                  class="flex cursor-pointer items-start gap-3 border-[1.5px] border-graphite bg-panel p-3.5 transition-colors has-[:checked]:border-2 has-[:checked]:border-cobalt has-[:checked]:bg-cobalt-wash/60"
+                >
+                  <input
+                    id={inputId}
+                    type="checkbox"
+                    name={`jc-ops-${uid}`}
+                    value={op.id}
+                    checked={op.defaultChecked}
+                    data-jc-op
+                    class="mt-1 h-4 w-4 shrink-0 accent-cobalt"
+                  />
+                  <span class="min-w-0 flex-1">
+                    <span class="flex flex-wrap items-baseline justify-between gap-2">
+                      <span class="font-display text-sm font-bold text-graphite sm:text-base">
+                        <span class="mr-1.5 font-mono text-xs font-bold text-cobalt">{op.code}</span>
+                        {op.label}
+                      </span>
+                      <span class="font-mono text-xs font-bold text-graphite tabular-nums" data-jc-op-price={op.id}>
+                        {op.hours.toFixed(1)} hrs · {formatMoneyExact(opLabour + opParts)}
+                      </span>
+                    </span>
+                    <span class="mt-1 block text-xs leading-relaxed text-steel">
+                      {op.partsSpec}
+                    </span>
+                    <span class="mt-1 block font-mono text-[0.7rem] text-cobalt">
+                      Torque / Metrology: {op.torqueNote}
+                    </span>
+                  </span>
+                </label>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Right Column (5 cols): Live Stamped Workshop Job Card -->
+    <div class="bg-panel p-4 sm:p-6 lg:col-span-5 flex flex-col justify-between">
+      <div>
+        <!-- Clipboard Binder Punch-Hole Strip -->
+        <div class="flex items-center justify-between gap-2 border-b-2 border-graphite pb-3.5">
+          <div class="flex items-center gap-2">
+            <span class="punch-hole" aria-hidden="true"></span>
+            <span class="punch-hole" aria-hidden="true"></span>
+            <span class="spec-label ml-1 text-graphite">JOB CARD // JC-2027-074</span>
+          </div>
+          <span class="stamp-cobalt text-[0.68rem] py-0.5 px-2" data-jc-rate-badge>
+            {site.payments.symbol}{initDrv.labourRate}/HR FLAT
+          </span>
+        </div>
+
+        <!-- Selected Vehicle Header -->
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3 font-mono text-xs">
+          <div>
+            <span class="block text-[0.68rem] uppercase text-steel">Drivetrain Profile</span>
+            <strong class="text-graphite" data-jc-drv-title>{initDrv.label}</strong>
+          </div>
+          <div class="text-right">
+            <span class="block text-[0.68rem] uppercase text-steel">Assigned Bay</span>
+            <strong class="text-cobalt" data-jc-bay-short>{initDrv.bayStamp.split('//')[0].trim()}</strong>
+          </div>
+        </div>
+
+        <!-- Itemized Operations Table -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between font-mono text-[0.7rem] font-bold uppercase tracking-wider text-steel border-b border-graphite pb-1.5">
+            <span>Itemized Labour &amp; OE Parts</span>
+            <span>Line Total</span>
+          </div>
+
+          <ul class="divide-y divide-rule text-xs" data-jc-line-list>
+            {
+              initOps.map((op) => {
+                const lCost = op.hours * initDrv.labourRate;
+                const pCost = Math.round(op.partsCost * initDrv.partsMultiplier);
+                return (
+                  <li class="py-2.5">
+                    <div class="flex items-baseline justify-between gap-2 font-semibold text-graphite">
+                      <span>
+                        <span class="font-mono text-cobalt mr-1">{op.code}</span>
+                        {op.label}
+                      </span>
+                      <span class="font-mono tabular-nums">{formatMoneyExact(lCost + pCost)}</span>
+                    </div>
+                    <div class="mt-0.5 flex flex-wrap justify-between gap-2 font-mono text-[0.7rem] text-steel tabular-nums">
+                      <span>
+                        Labour: {op.hours.toFixed(1)} hrs × {site.payments.symbol}{initDrv.labourRate}/hr ({formatMoneyExact(lCost)})
+                      </span>
+                      <span>OE Parts: {formatMoneyExact(pCost)}</span>
+                    </div>
+                  </li>
+                );
+              })
+            }
+          </ul>
+
+          <p
+            hidden
+            data-jc-empty
+            class="my-4 border border-dashed border-graphite bg-card p-3.5 font-mono text-xs text-steel"
+          >
+            0 operations ticked. Toggle at least one flat-rate operation on the left to itemize labour hours and OE consumables.
+          </p>
+        </div>
+      </div>
+
+      <!-- Perforated Tear-Off Totals & Turnaround Stub -->
+      <div class="mt-5 perf-top pt-4">
+        <dl class="space-y-2 font-mono text-xs tabular-nums">
+          <div class="flex items-baseline justify-between gap-2">
+            <dt class="text-steel">
+              Flat-Rate Labour (<span data-jc-hours>{initHours.toFixed(1)} hrs × {site.payments.symbol}{initDrv.labourRate}/hr</span>)
+            </dt>
+            <dd class="font-semibold text-graphite" data-jc-labour-sum>{formatMoneyExact(initLabour)}</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <dt class="text-steel">OE-Grade Parts &amp; Sealed Fluids</dt>
+            <dd class="font-semibold text-graphite" data-jc-parts-sum>{formatMoneyExact(initParts)}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-steel flex flex-wrap items-center gap-1.5">
+              <span>Environmental Fluid Disposal</span>
+              <span class="inline-block border border-graphite bg-safety px-1.5 py-0.2 text-[0.65rem] font-bold text-graphite">
+                $0 HIDDEN %
+              </span>
+            </dt>
+            <dd class="font-semibold text-graphite" data-jc-env-sum>{formatMoneyExact(envFee)}</dd>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-2 border-t-2 border-graphite pt-3">
+            <dt class="font-bold uppercase text-graphite">Total Drive-Out Estimate</dt>
+            <dd class="metric-num text-2xl text-cobalt sm:text-3xl" data-jc-grand-total>
+              {formatMoneyExact(initTotal)}
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Turnaround & Earliest Bay Slot Grid -->
+        <div class="mt-4 grid gap-2 sm:grid-cols-2">
+          <div class="border border-graphite bg-card p-2.5">
+            <span class="block font-mono text-[0.66rem] font-bold uppercase tracking-wider text-steel">
+              Est. Bay Turnaround
+            </span>
+            <strong class="mt-0.5 block font-mono text-xs text-graphite" data-jc-turnaround>
+              Same-Day 16:30 Pickup
+            </strong>
+          </div>
+          <div class="border border-graphite bg-safety p-2.5">
+            <span class="block font-mono text-[0.66rem] font-bold uppercase tracking-wider text-graphite">
+              Earliest Open Bay Slot
+            </span>
+            <strong class="mt-0.5 block font-mono text-xs text-graphite" data-jc-slot>
+              Next Weekday · 08:00
+            </strong>
+          </div>
+        </div>
+
+        <p class="mt-3 font-mono text-[0.7rem] leading-relaxed text-steel">
+          Written sign-off rule: zero additional bolts or parts billed without timestamped hoist photo &amp; SMS/email approval.
+        </p>
+
+        {
+          mode === 'home' ? (
+            <a href={initHref} data-jc-cta-link class="btn btn-cobalt mt-4 w-full">
+              <span>Lock job card &amp; book bay</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          ) : (
+            <a href="#drop-off" data-jc-transfer-btn class="btn btn-cobalt mt-4 w-full">
+              <span>Transfer to Bay Drop-Off Form</span>
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+          )
+        }
+
+        <p class="sr-only" role="status" aria-live="polite" data-jc-live></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface Drivetrain {
+    id: string;
+    code: string;
+    label: string;
+    shortLabel: string;
+    labourRate: number;
+    bayStamp: string;
+    fluidSpec: string;
+    torqueSpec: string;
+    partsMultiplier: number;
+  }
+
+  interface Operation {
+    id: string;
+    code: string;
+    label: string;
+    hours: number;
+    partsCost: number;
+    partsSpec: string;
+    torqueNote: string;
+  }
+
+  function computeNextOpenSlot(): string {
+    const now = new Date();
+    const d = new Date(now);
+    d.setDate(d.getDate() + 1);
+    while (d.getDay() === 0 || d.getDay() === 6) {
+      d.setDate(d.getDate() + 1);
+    }
+    const label = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    return `${label} · 08:00`;
+  }
+
+  function fmtExact(symbol: string, n: number): string {
+    return `${symbol}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-jobcard-builder]').forEach((root) => {
+    const symbol = root.dataset.symbol || '$';
+    const envFeeBase = Number(root.dataset.envFee || '8');
+    const drivetrains: Drivetrain[] = JSON.parse(root.dataset.drivetrains || '[]');
+    const operations: Operation[] = JSON.parse(root.dataset.operations || '[]');
+
+    const drvRadios = root.querySelectorAll<HTMLInputElement>('[data-jc-drivetrain]');
+    const opBoxes = root.querySelectorAll<HTMLInputElement>('[data-jc-op]');
+
+    const topStamp = root.querySelector<HTMLElement>('[data-jc-top-stamp]');
+    const fluidEl = root.querySelector<HTMLElement>('[data-jc-fluid-spec]');
+    const torqueEl = root.querySelector<HTMLElement>('[data-jc-torque-spec]');
+    const rateBadge = root.querySelector<HTMLElement>('[data-jc-rate-badge]');
+    const drvTitle = root.querySelector<HTMLElement>('[data-jc-drv-title]');
+    const bayShort = root.querySelector<HTMLElement>('[data-jc-bay-short]');
+    const lineList = root.querySelector<HTMLElement>('[data-jc-line-list]');
+    const emptyMsg = root.querySelector<HTMLElement>('[data-jc-empty]');
+    const hoursEl = root.querySelector<HTMLElement>('[data-jc-hours]');
+    const labourSumEl = root.querySelector<HTMLElement>('[data-jc-labour-sum]');
+    const partsSumEl = root.querySelector<HTMLElement>('[data-jc-parts-sum]');
+    const envSumEl = root.querySelector<HTMLElement>('[data-jc-env-sum]');
+    const grandTotalEl = root.querySelector<HTMLElement>('[data-jc-grand-total]');
+    const turnaroundEl = root.querySelector<HTMLElement>('[data-jc-turnaround]');
+    const slotEl = root.querySelector<HTMLElement>('[data-jc-slot]');
+    const ctaLink = root.querySelector<HTMLAnchorElement>('[data-jc-cta-link]');
+    const liveEl = root.querySelector<HTMLElement>('[data-jc-live]');
+
+    const openSlotText = computeNextOpenSlot();
+    if (slotEl) slotEl.textContent = openSlotText;
+
+    // Apply URL query parameters when present (?drivetrain=...&ops=...)
+    const params = new URLSearchParams(window.location.search);
+    const qDrv = params.get('drivetrain');
+    const qOps = params.get('ops');
+
+    if (qDrv && drivetrains.some((d) => d.id === qDrv)) {
+      drvRadios.forEach((r) => {
+        r.checked = r.value === qDrv;
+      });
+    }
+    if (qOps) {
+      const wanted = new Set(
+        qOps
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      );
+      if (wanted.size > 0) {
+        opBoxes.forEach((b) => {
+          b.checked = wanted.has(b.value);
+        });
+      }
+    }
+
+    function render(announce = false) {
+      const activeDrvId =
+        Array.from(drvRadios).find((r) => r.checked)?.value || (drivetrains[0] && drivetrains[0].id);
+      const drv = drivetrains.find((d) => d.id === activeDrvId) || drivetrains[0];
+      if (!drv) return;
+
+      const selectedOps: Operation[] = [];
+      opBoxes.forEach((box) => {
+        const op = operations.find((o) => o.id === box.value);
+        if (!op) return;
+        const opLabour = op.hours * drv.labourRate;
+        const opParts = Math.round(op.partsCost * drv.partsMultiplier);
+        const priceTag = root.querySelector<HTMLElement>(`[data-jc-op-price="${op.id}"]`);
+        if (priceTag) {
+          priceTag.textContent = `${op.hours.toFixed(1)} hrs · ${fmtExact(symbol, opLabour + opParts)}`;
+        }
+        if (box.checked) selectedOps.push(op);
+      });
+
+      if (topStamp) topStamp.textContent = drv.bayStamp;
+      if (fluidEl) fluidEl.textContent = drv.fluidSpec;
+      if (torqueEl) torqueEl.textContent = drv.torqueSpec;
+      if (rateBadge) rateBadge.textContent = `${symbol}${drv.labourRate}/HR FLAT`;
+      if (drvTitle) drvTitle.textContent = drv.label;
+      if (bayShort) bayShort.textContent = drv.bayStamp.split('//')[0].trim();
+
+      if (lineList) {
+        lineList.innerHTML = '';
+        selectedOps.forEach((op) => {
+          const lCost = op.hours * drv.labourRate;
+          const pCost = Math.round(op.partsCost * drv.partsMultiplier);
+          const li = document.createElement('li');
+          li.className = 'py-2.5';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-baseline justify-between gap-2 font-semibold text-graphite';
+
+          const titleSpan = document.createElement('span');
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'font-mono text-cobalt mr-1';
+          codeSpan.textContent = op.code;
+          titleSpan.append(codeSpan, document.createTextNode(op.label));
+
+          const sumSpan = document.createElement('span');
+          sumSpan.className = 'font-mono tabular-nums';
+          sumSpan.textContent = fmtExact(symbol, lCost + pCost);
+
+          topRow.append(titleSpan, sumSpan);
+
+          const subRow = document.createElement('div');
+          subRow.className =
+            'mt-0.5 flex flex-wrap justify-between gap-2 font-mono text-[0.7rem] text-steel tabular-nums';
+          const labSpan = document.createElement('span');
+          labSpan.textContent = `Labour: ${op.hours.toFixed(1)} hrs × ${symbol}${drv.labourRate}/hr (${fmtExact(symbol, lCost)})`;
+          const partSpan = document.createElement('span');
+          partSpan.textContent = `OE Parts: ${fmtExact(symbol, pCost)}`;
+          subRow.append(labSpan, partSpan);
+
+          li.append(topRow, subRow);
+          lineList.appendChild(li);
+        });
+      }
+
+      if (emptyMsg) emptyMsg.hidden = selectedOps.length > 0;
+
+      const totalHours = Number(selectedOps.reduce((acc, o) => acc + o.hours, 0).toFixed(1));
+      const labourSum = totalHours * drv.labourRate;
+      const partsSum = selectedOps.reduce((acc, o) => acc + Math.round(o.partsCost * drv.partsMultiplier), 0);
+      const envFee = selectedOps.length > 0 ? envFeeBase : 0;
+      const grandTotal = labourSum + partsSum + envFee;
+
+      if (hoursEl) hoursEl.textContent = `${totalHours.toFixed(1)} hrs × ${symbol}${drv.labourRate}/hr`;
+      if (labourSumEl) labourSumEl.textContent = fmtExact(symbol, labourSum);
+      if (partsSumEl) partsSumEl.textContent = fmtExact(symbol, partsSum);
+      if (envSumEl) envSumEl.textContent = fmtExact(symbol, envFee);
+      if (grandTotalEl) grandTotalEl.textContent = fmtExact(symbol, grandTotal);
+
+      let turnaround = 'Select an operation';
+      if (selectedOps.length > 0) {
+        if (totalHours <= 1.2) turnaround = 'Same-Day 13:00 Pickup';
+        else if (totalHours <= 2.6) turnaround = 'Same-Day 16:30 Pickup';
+        else if (totalHours <= 4.4) turnaround = 'Same-Day 18:00 Pickup';
+        else turnaround = 'Next-Day 11:00 (Loaner EV)';
+      }
+      if (turnaroundEl) turnaroundEl.textContent = turnaround;
+
+      const opIds = selectedOps.map((o) => o.id).join(',');
+      if (ctaLink) {
+        ctaLink.href = `/job-card/?drivetrain=${encodeURIComponent(drv.id)}&ops=${encodeURIComponent(opIds)}#drop-off`;
+      }
+
+      if (announce && liveEl) {
+        liveEl.textContent = `Job card updated for ${drv.label}: ${selectedOps.length} operations, ${totalHours.toFixed(1)} hours, drive-out estimate ${fmtExact(symbol, grandTotal)}, turnaround ${turnaround}.`;
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('garage:jobcard-change', {
+          detail: {
+            drivetrainId: drv.id,
+            drivetrainLabel: drv.label,
+            labourRate: drv.labourRate,
+            fluidSpec: drv.fluidSpec,
+            bayStamp: drv.bayStamp,
+            ops: selectedOps.map((o) => ({ id: o.id, code: o.code, label: o.label, hours: o.hours })),
+            totalHours,
+            grandTotalFormatted: fmtExact(symbol, grandTotal),
+            turnaround,
+            openSlotText,
+          },
+        }),
+      );
+    }
+
+    drvRadios.forEach((r) => r.addEventListener('change', () => render(true)));
+    opBoxes.forEach((b) => b.addEventListener('change', () => render(true)));
+    render(false);
+  });
+</script>

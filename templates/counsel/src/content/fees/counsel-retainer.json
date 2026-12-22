@@ -1,0 +1,20 @@
+{
+  "id": "counsel-retainer",
+  "code": "SCHEDULE § F-03",
+  "name": "Outside General & Tax Counsel",
+  "blurb": "Predictable monthly partner access for multi-entity operating groups needing ongoing commercial contracts, board governance and cross-border tax compliance.",
+  "price": 5200,
+  "priceDisplay": "From $4,800",
+  "unit": "per month · 90-day review",
+  "turnaround": "48-hour partner response SLA",
+  "deliverables": [
+    "Named corporate partner and named tax/accounting partner on direct chambers desk",
+    "Enterprise customer/vendor contract redlines & data-processing riders (48h SLA)",
+    "Quarterly board minute packs, option grant maintenance & fiduciary conflict register",
+    "Quarterly intercompany transfer-pricing true-ups & treaty withholding monitoring",
+    "15% preferred cap reduction on standalone M&A acquisitions or tribunal proceedings"
+  ],
+  "cta": "Reserve Monthly Retainer",
+  "featured": false,
+  "order": 3
+}

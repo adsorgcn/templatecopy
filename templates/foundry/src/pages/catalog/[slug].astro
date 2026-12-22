@@ -1,0 +1,215 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+import { money, shortDate } from '../../lib/format';
+import { productSchema } from '../../lib/schema';
+import SpecimenPlayground from '../../components/SpecimenPlayground.astro';
+import SpecimenArt from '../../components/SpecimenArt.astro';
+import GlyphMap from '../../components/GlyphMap.astro';
+import IconKeylineInspector from '../../components/IconKeylineInspector.astro';
+import CatalogCard from '../../components/CatalogCard.astro';
+
+export async function getStaticPaths() {
+  const catalog = (await getCollection('catalog')).sort((a, b) => a.data.order - b.data.order);
+  const catalogSoloTotal = catalog.reduce((s, i) => s + i.data.price, 0);
+  return catalog.map((item) => ({
+    params: { slug: item.id },
+    props: {
+      item,
+      catalogSoloTotal,
+      related: catalog.filter((other) => other.id !== item.id).slice(0, 3),
+    },
+  }));
+}
+
+const { item, catalogSoloTotal, related } = Astro.props;
+const { data } = item;
+const { Content } = await render(item);
+
+const schema = productSchema({
+  slug: item.id,
+  title: data.title,
+  summary: data.summary,
+  price: data.price,
+  category: data.category,
+  version: data.version,
+});
+---
+
+<Base
+  title={data.title}
+  description={data.summary}
+  type="product"
+  price={{ amount: data.price, currency: site.payments.currency }}
+  crumbs={[
+    { name: 'Catalog', path: '/catalog/' },
+    { name: data.title, path: `/catalog/${item.id}/` },
+  ]}
+  schema={[schema]}
+>
+  <!-- Product Specimen Header & Interactive Playground -->
+  <section class="border-b border-metric pt-8 pb-12 sm:pt-10 sm:pb-16">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="mb-5 font-mono text-xs text-proof">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a href="/" class="hover:text-punch">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/catalog/" class="hover:text-punch">Catalog</a></li>
+          <li aria-hidden="true">/</li>
+          <li class="text-ink" aria-current="page">{data.title}</li>
+        </ol>
+      </nav>
+
+      <div class="mb-8 grid gap-6 border-b border-metric pb-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <div class="mb-2.5 flex flex-wrap items-center gap-2">
+            <span class="code-chip">{data.category}</span>
+            <span class="code-chip">v{data.version}</span>
+            <span class="code-chip">{data.itemCount}</span>
+            <span class="code-chip">{data.packageSize}</span>
+            {data.freeTrial && <span class="code-chip code-chip-punch">Free Trial Included</span>}
+          </div>
+          <h1 class="serif-display text-broadsheet-m font-bold text-ink">
+            {data.title}
+          </h1>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-proof sm:text-lg">
+            {data.tagline}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xs border border-metric bg-card px-4 py-3 lg:col-span-4">
+          <div>
+            <span class="spec-mono block text-[0.65rem] text-proof">SOLO PERPETUAL BASE</span>
+            <span class="serif-display text-2xl font-bold text-ink">{money(data.price)}</span>
+            <span class="ml-1 font-mono text-xs text-proof">once</span>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            {data.formats.map((fmt) => <span class="code-chip">{fmt}</span>)}
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Interactive Specimen Stage & Seat-Multiplier License Desk -->
+      <SpecimenPlayground
+        uid={item.id}
+        assetTitle={data.title}
+        assetSlug={item.id}
+        paymentKey={data.paymentKey}
+        basePrice={data.price}
+        catalogSoloTotal={catalogSoloTotal}
+        defaultMode={data.specimenMode}
+        initialText={data.sampleText}
+        formats={data.formats}
+        freeTrial={data.freeTrial}
+      />
+    </div>
+  </section>
+
+  <!-- Interactive Character Map (Typefaces) or 24px Keyline Inspector (Icon Sets) -->
+  {
+    data.category === 'Typefaces' && (
+      <section class="border-b border-metric bg-card/55 py-12">
+        <div class="shell">
+          <GlyphMap mode={data.specimenMode} title={data.title} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    data.category === 'Icon Sets' && (
+      <section class="border-b border-metric bg-card/55 py-12">
+        <div class="shell">
+          <IconKeylineInspector />
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Construction Plate, Technical Specs, Story & Version Changelog -->
+  <section class="section-y border-b border-metric">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-start">
+      <!-- Left 7 cols: Markdown Design Rationale & Architecture Plate -->
+      <div class="lg:col-span-7">
+        <div class="mb-8">
+          <span class="spec-mono mb-2 block text-punch">Architectural Drawing · {data.axes}</span>
+          <SpecimenArt variant={data.artVariant} />
+        </div>
+
+        <div class="prose-broadsheet">
+          <Content />
+        </div>
+      </div>
+
+      <!-- Right 5 cols: Technical Spec Sheet, Features & Version Changelog -->
+      <div class="grid gap-6 lg:col-span-5">
+        <div class="specimen-sheet p-5">
+          <div class="flex items-center justify-between border-b border-metric pb-3">
+            <h2 class="serif-display text-lg font-bold text-ink">Technical Specifications</h2>
+            <span class="spec-mono text-proof">UPDATED {shortDate(data.released)}</span>
+          </div>
+          <dl class="mt-3 divide-y divide-metric text-sm">
+            {
+              data.specs.map((sp) => (
+                <div class="grid gap-1 py-2.5 sm:grid-cols-12">
+                  <dt class="spec-mono text-proof sm:col-span-5">{sp.label}</dt>
+                  <dd class="font-medium text-ink sm:col-span-7">{sp.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <div class="mt-4 border-t border-metric pt-3.5">
+            <span class="spec-mono block text-proof">FEATURES &amp; TABLES</span>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              {data.features.map((feat) => <span class="code-chip">{feat}</span>)}
+            </div>
+          </div>
+        </div>
+
+        <!-- Version Changelog -->
+        <div class="specimen-card p-5">
+          <div class="flex items-center justify-between border-b border-metric pb-3">
+            <h2 class="serif-display text-lg font-bold text-ink">Release Changelog</h2>
+            <span class="code-chip">Free point updates</span>
+          </div>
+          <ol class="mt-4 grid gap-4">
+            {
+              data.changelog.map((entry) => (
+                <li class="border-l-2 border-punch pl-3.5">
+                  <div class="flex items-center justify-between gap-2 font-mono text-xs">
+                    <span class="font-semibold text-ink">v{entry.version}</span>
+                    <span class="text-proof">{entry.date}</span>
+                  </div>
+                  <p class="mt-1 text-xs leading-relaxed text-proof">{entry.note}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Catalog Releases -->
+  <section class="section-y bg-card/45" aria-labelledby="related-releases-heading">
+    <div class="shell">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="spec-mono text-punch">Companion Releases</span>
+          <h2 id="related-releases-heading" class="serif-display mt-1 text-2xl font-bold text-ink">
+            Pair with other foundry assets — or bundle all 8
+          </h2>
+        </div>
+        <a href="/pass/" class="btn btn-outline text-xs">
+          Inspect All-Access Vault Pass &rarr;
+        </a>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        {related.map((rel, idx) => <CatalogCard item={rel} index={idx} />)}
+      </div>
+    </div>
+  </section>
+</Base>

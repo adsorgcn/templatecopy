@@ -1,0 +1,62 @@
+[
+  {
+    "group": "Synthetic Probing & Quorum",
+    "feature": "Monitored endpoints included",
+    "values": { "starter": "15 endpoints", "quorum": "100 endpoints", "enterprise": "Unlimited" }
+  },
+  {
+    "group": "Synthetic Probing & Quorum",
+    "feature": "Minimum check interval",
+    "values": { "starter": "60 seconds", "quorum": "10 seconds", "enterprise": "5 seconds" }
+  },
+  {
+    "group": "Synthetic Probing & Quorum",
+    "feature": "Multi-ASN quorum verification",
+    "values": { "starter": "2-of-3 regions", "quorum": "3-of-5 regions (24 POPs)", "enterprise": "Custom quorum + private POPs" }
+  },
+  {
+    "group": "Synthetic Probing & Quorum",
+    "feature": "TLS leaf, chain, CAA & OCSP staple watchdog",
+    "values": { "starter": true, "quorum": true, "enterprise": true }
+  },
+  {
+    "group": "Public Status Pages",
+    "feature": "Out-of-band custom domain status pages",
+    "values": { "starter": "1 status page", "quorum": "5 status pages", "enterprise": "Unlimited + private SSO" }
+  },
+  {
+    "group": "Public Status Pages",
+    "feature": "90-day / 365-day telemetry retention",
+    "values": { "starter": "90 days", "quorum": "365 days", "enterprise": "7 years archival" }
+  },
+  {
+    "group": "Public Status Pages",
+    "feature": "Subscriber email, RSS & HMAC webhook feeds",
+    "values": { "starter": "RSS + Webhook", "quorum": "5,000 subscribers", "enterprise": "Unlimited subscribers" }
+  },
+  {
+    "group": "Public Status Pages",
+    "feature": "Component-scoped maintenance windows",
+    "values": { "starter": false, "quorum": true, "enterprise": true }
+  },
+  {
+    "group": "Trust Center & Governance",
+    "feature": "Hosted Security & Compliance Trust Center",
+    "values": { "starter": "Public overview", "quorum": "Live controls + sub-processors", "enterprise": "NDA-gated watermarked vault" }
+  },
+  {
+    "group": "Trust Center & Governance",
+    "feature": "Automated control evidence API",
+    "values": { "starter": false, "quorum": true, "enterprise": true }
+  },
+  {
+    "group": "Trust Center & Governance",
+    "feature": "SAML 2.0 / OIDC SSO & SCIM provisioning",
+    "values": { "starter": false, "quorum": false, "enterprise": true }
+  },
+  {
+    "group": "Trust Center & Governance",
+    "feature": "Contractual platform SLA & DPA",
+    "values": { "starter": "Standard terms", "quorum": "99.95% + DPA", "enterprise": "99.99% + custom MSA" }
+  }
+]

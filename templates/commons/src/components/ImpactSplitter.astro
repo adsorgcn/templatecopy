@@ -1,0 +1,595 @@
+---
+/** @block commons/interactive/ImpactSplitter */
+import { site } from '../site.config';
+import BuyButton from './BuyButton.astro';
+
+interface Props {
+  instanceId?: string;
+  defaultAmount?: number;
+  defaultCadence?: 'monthly' | 'single';
+}
+
+const {
+  instanceId = 'main',
+  defaultAmount = 75,
+  defaultCadence = 'monthly',
+} = Astro.props;
+
+const { fieldPct, sensorPct, opsPct, unitCosts } = site.allocation;
+const symbol = site.payments.symbol;
+const presets = [25, 75, 250, 1000];
+
+const isMonthly = defaultCadence === 'monthly';
+const horizonMultiplier = isMonthly ? 12 : 1;
+
+const totalCents = Math.round(defaultAmount * 100);
+const fieldCents = Math.round(totalCents * (fieldPct / 100));
+const sensorCents = Math.round(totalCents * (sensorPct / 100));
+const opsCents = totalCents - fieldCents - sensorCents;
+
+const fmtMoney = (cents: number) =>
+  `${symbol}${(cents / 100).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+const annualFieldUsd = (fieldCents / 100) * horizonMultiplier;
+const annualSensorUsd = (sensorCents / 100) * horizonMultiplier;
+
+const willowMetres = ((annualFieldUsd * 0.68) / unitCosts.willowMetre).toFixed(1);
+const boardwalkPlanks = ((annualFieldUsd * 0.32) / unitCosts.boardwalkPlank).toFixed(1);
+const telemetryDays = (annualSensorUsd / unitCosts.telemetryDay).toFixed(1);
+
+const monthlyLink = site.payments.links['steward-monthly']?.trim() || '';
+const singleLink = site.payments.links['single-gift']?.trim() || '';
+const sliderId = `gift-slider-${instanceId}`;
+const numberId = `gift-input-${instanceId}`;
+---
+
+<div
+  data-impact-splitter
+  data-symbol={symbol}
+  data-field-pct={fieldPct}
+  data-sensor-pct={sensorPct}
+  data-ops-pct={opsPct}
+  data-willow-cost={unitCosts.willowMetre}
+  data-plank-cost={unitCosts.boardwalkPlank}
+  data-telemetry-cost={unitCosts.telemetryDay}
+  data-monthly-url={monthlyLink}
+  data-single-url={singleLink}
+  data-cadence={defaultCadence}
+  data-amount={defaultAmount}
+  class="border-2 border-slate bg-card p-5 sm:p-8"
+>
+  <div class="flex flex-col justify-between gap-4 border-b border-rule pb-5 md:flex-row md:items-center">
+    <div>
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+        Interactive Open-Ledger Calculator
+      </p>
+      <h2 class="mt-1 font-serif text-2xl font-bold text-slate sm:text-3xl">
+        Penny-for-Penny{' '}<span class="italic text-emerald">Impact Splitter</span>
+      </h2>
+    </div>
+
+    <div
+      role="group"
+      aria-label="Contribution cadence"
+      class="inline-grid grid-cols-2 border border-slate bg-ledger p-1"
+    >
+      <button
+        type="button"
+        data-cadence-btn="monthly"
+        aria-pressed={isMonthly ? 'true' : 'false'}
+        class:list={[
+          'px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer',
+          isMonthly ? 'bg-emerald text-white' : 'text-slate hover:bg-card',
+        ]}
+      >
+        Monthly Steward
+      </button>
+      <button
+        type="button"
+        data-cadence-btn="single"
+        aria-pressed={!isMonthly ? 'true' : 'false'}
+        class:list={[
+          'px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer',
+          !isMonthly ? 'bg-emerald text-white' : 'text-slate hover:bg-card',
+        ]}
+      >
+        Single Contribution
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+    <!-- Left Column: Amount Presets, Custom Slider & Proportional SVG Morph -->
+    <div class="space-y-6 lg:col-span-7">
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-muted">
+            1. Select Preset or Drag Custom Amount
+          </span>
+          <span data-cadence-badge class="font-mono text-xs font-semibold text-emerald tabular-nums">
+            {isMonthly ? 'RECURRING MONTHLY · CANCEL ANYTIME' : 'ONE-TIME DIRECT GRANT'}
+          </span>
+        </div>
+
+        <div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {presets.map((val) => {
+            const selected = val === defaultAmount;
+            return (
+              <button
+                type="button"
+                data-preset-btn={val}
+                aria-pressed={selected ? 'true' : 'false'}
+                class:list={[
+                  'border px-3 py-2.5 font-mono text-sm font-semibold tabular-nums transition-colors cursor-pointer',
+                  selected
+                    ? 'border-slate bg-slate text-white'
+                    : 'border-rule bg-paper text-slate hover:border-slate',
+                ]}
+              >
+                {symbol}{val.toLocaleString('en-US')}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div class="border border-rule bg-paper p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label for={sliderId} class="font-mono text-xs uppercase tracking-wider text-muted">
+            Custom Gift ({symbol}15 – {symbol}2,500)
+          </label>
+          <div class="flex items-center gap-1.5 border border-slate bg-card px-2.5 py-1">
+            <span class="font-mono text-sm font-bold text-muted">{symbol}</span>
+            <label for={numberId} class="sr-only">Exact contribution amount in USD</label>
+            <input
+              id={numberId}
+              type="number"
+              min="15"
+              max="2500"
+              step="1"
+              value={defaultAmount}
+              data-amount-input
+              class="w-20 bg-transparent font-mono text-base font-bold text-slate tabular-nums focus:outline-none"
+            />
+            <span data-unit-suffix class="font-mono text-xs text-muted">
+              {isMonthly ? '/mo' : 'once'}
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <input
+            id={sliderId}
+            type="range"
+            min="15"
+            max="2500"
+            step="1"
+            value={defaultAmount}
+            data-amount-slider
+            class="commons-slider"
+          />
+          <div class="mt-1.5 flex justify-between font-mono text-[11px] text-muted tabular-nums">
+            <span>{symbol}15</span>
+            <span>{symbol}250</span>
+            <span>{symbol}1,000</span>
+            <span>{symbol}2,500</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proportional SVG Allocation & Reach Gauge Morph -->
+      <div class="border border-slate bg-paper p-4">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-muted tabular-nums">
+          <span class="font-semibold text-slate">2. Live Ledger Split &amp; Reach Scale</span>
+          <span data-total-pill class="font-semibold text-emerald">
+            TOTAL: {fmtMoney(totalCents)} {isMonthly ? '/ MONTH' : 'SINGLE GIFT'}
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 600 134"
+          class="h-auto w-full"
+          role="img"
+          aria-label="Proportional allocation bar splitting your contribution across 84% field works, 11% open water sensors, and 5% audit and operations, plus cumulative riverbank reach funded"
+        >
+          <!-- Top Bar: Charter Ratio Split (600px inner scale: 20..580 = 560px) -->
+          <text x="12" y="18" font-family="monospace" font-size="9.5" font-weight="700" fill="#151D21">
+            AUDITED RATIO // 84.0% FIELD · 11.0% SENSORS · 5.0% AUDIT &amp; OPS
+          </text>
+          <rect
+            data-svg-field-bar
+            x="12"
+            y="26"
+            width="480"
+            height="26"
+            fill="#135D47"
+            class="transition-all duration-200"
+          />
+          <rect
+            data-svg-sensor-bar
+            x="494"
+            y="26"
+            width="62"
+            height="26"
+            fill="#A65214"
+            class="transition-all duration-200"
+          />
+          <rect
+            data-svg-ops-bar
+            x="558"
+            y="26"
+            width="30"
+            height="26"
+            fill="#151D21"
+            class="transition-all duration-200"
+          />
+          <text
+            data-svg-field-label
+            x="22"
+            y="43"
+            font-family="monospace"
+            font-size="10.5"
+            font-weight="700"
+            fill="#FFFFFF"
+          >
+            84% ({fmtMoney(fieldCents)})
+          </text>
+          <text x="504" y="43" font-family="monospace" font-size="10" font-weight="700" fill="#FFFFFF">
+            11%
+          </text>
+          <text x="564" y="43" font-family="monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">
+            5%
+          </text>
+
+          <!-- Bottom Morphing Gauge: Funded Riverbank Reach Horizon (0 to 150m full reach benchmark) -->
+          <text
+            data-svg-horizon-caption
+            x="12"
+            y="78"
+            font-family="monospace"
+            font-size="9.5"
+            fill="#4A555B"
+          >
+            12-MONTH STEWARDSHIP REACH BENCHMARK (150m TARGET REACH)
+          </text>
+          <rect x="12" y="86" width="576" height="20" fill="#EAE7DD" stroke="#151D21" stroke-width="1.2" />
+          <rect
+            data-svg-reach-fill
+            x="13"
+            y="87"
+            width={Math.min(574, Math.max(12, Math.round((parseFloat(willowMetres) / 150) * 574)))}
+            height="18"
+            fill="#135D47"
+            class="transition-all duration-200"
+          />
+          <!-- Benchmark ticks along reach bar -->
+          <line x1="156" y1="86" x2="156" y2="112" stroke="#151D21" stroke-width="1" />
+          <line x1="300" y1="86" x2="300" y2="112" stroke="#151D21" stroke-width="1" />
+          <line x1="444" y1="86" x2="444" y2="112" stroke="#151D21" stroke-width="1" />
+          <text x="12" y="125" font-family="monospace" font-size="9" fill="#4A555B">0m</text>
+          <text x="144" y="125" font-family="monospace" font-size="9" fill="#4A555B">37.5m</text>
+          <text x="288" y="125" font-family="monospace" font-size="9" fill="#4A555B">75m</text>
+          <text x="430" y="125" font-family="monospace" font-size="9" fill="#4A555B">112.5m</text>
+          <text x="556" y="125" font-family="monospace" font-size="9" fill="#151D21">150m</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Right Column: Exact-Cent Ledger Receipt & Physical Field Output -->
+    <div class="flex flex-col justify-between border border-slate bg-ledger/65 p-5 lg:col-span-5">
+      <div>
+        <p class="border-b border-slate pb-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate">
+          3. Exact-Cent Ledger Allocation
+        </p>
+
+        <dl class="mt-3 divide-y divide-rule font-mono text-xs tabular-nums">
+          <div class="flex items-center justify-between gap-2 py-2.5">
+            <dt class="flex items-center gap-2 text-slate">
+              <span class="inline-block h-2.5 w-2.5 shrink-0 bg-emerald" aria-hidden="true" />
+              <span>84.0% Field Bank &amp; Footpath Works</span>
+            </dt>
+            <dd data-cent-field class="font-bold text-emerald text-sm">
+              {fmtMoney(fieldCents)}
+            </dd>
+          </div>
+          <div class="flex items-center justify-between gap-2 py-2.5">
+            <dt class="flex items-center gap-2 text-slate">
+              <span class="inline-block h-2.5 w-2.5 shrink-0 bg-ochre" aria-hidden="true" />
+              <span>11.0% Open Water Sensor Network</span>
+            </dt>
+            <dd data-cent-sensor class="font-bold text-ochre text-sm">
+              {fmtMoney(sensorCents)}
+            </dd>
+          </div>
+          <div class="flex items-center justify-between gap-2 py-2.5">
+            <dt class="flex items-center gap-2 text-slate">
+              <span class="inline-block h-2.5 w-2.5 shrink-0 bg-slate" aria-hidden="true" />
+              <span>5.0% Independent Audit &amp; Ops</span>
+            </dt>
+            <dd data-cent-ops class="font-bold text-slate text-sm">
+              {fmtMoney(opsCents)}
+            </dd>
+          </div>
+        </dl>
+
+        <div class="mt-5 border-t border-slate pt-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-slate">
+              Tangible Physical Output
+            </p>
+            <span data-output-horizon class="font-mono text-[11px] font-semibold text-emerald">
+              {isMonthly ? 'Per 12 Months' : 'Direct Gift'}
+            </span>
+          </div>
+
+          <ul class="mt-3 space-y-2.5">
+            <li class="border border-rule bg-card p-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <span
+                  data-out-willow
+                  class="font-serif text-xl font-bold text-emerald tabular-nums"
+                >
+                  {willowMetres} m
+                </span>
+                <span class="font-mono text-[10px] uppercase text-muted">@ {symbol}{unitCosts.willowMetre}/m</span>
+              </div>
+              <p class="mt-0.5 text-xs text-slate">
+                linear metres of native willow bank planted
+              </p>
+            </li>
+
+            <li class="border border-rule bg-card p-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <span
+                  data-out-planks
+                  class="font-serif text-xl font-bold text-slate tabular-nums"
+                >
+                  {boardwalkPlanks}
+                </span>
+                <span class="font-mono text-[10px] uppercase text-muted">@ {symbol}{unitCosts.boardwalkPlank}/unit</span>
+              </div>
+              <p class="mt-0.5 text-xs text-slate">
+                footpath stiles &amp; boardwalk planks installed
+              </p>
+            </li>
+
+            <li class="border border-rule bg-card p-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <span
+                  data-out-telemetry
+                  class="font-serif text-xl font-bold text-ochre tabular-nums"
+                >
+                  {telemetryDays} days
+                </span>
+                <span class="font-mono text-[10px] uppercase text-muted">@ {symbol}{unitCosts.telemetryDay.toFixed(2)}/day</span>
+              </div>
+              <p class="mt-0.5 text-xs text-slate">
+                days of open CC0 water-quality telemetry funded
+              </p>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-rule">
+        <div data-cta-wrapper>
+          <BuyButton
+            tierId={isMonthly ? 'steward-monthly' : 'single-gift'}
+            amount={defaultAmount}
+            cadence={defaultCadence}
+            label={
+              isMonthly
+                ? `Fund ${symbol}${defaultAmount}/mo as Monthly Steward`
+                : `Contribute ${symbol}${defaultAmount} Single Gift`
+            }
+            variant="primary"
+            class="w-full py-3"
+          />
+        </div>
+        <p class="mt-2 text-center font-mono text-[11px] text-muted">
+          Logged in quarterly ledger · Receipt &amp; Reach ID issued automatically
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initSplitters() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-impact-splitter]');
+    roots.forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const symbol = root.dataset.symbol || '$';
+      const fieldPct = parseFloat(root.dataset.fieldPct || '84');
+      const sensorPct = parseFloat(root.dataset.sensorPct || '11');
+      const willowCost = parseFloat(root.dataset.willowCost || '14');
+      const plankCost = parseFloat(root.dataset.plankCost || '28');
+      const telemetryCost = parseFloat(root.dataset.telemetryCost || '2.75');
+      const monthlyUrl = root.dataset.monthlyUrl || '';
+      const singleUrl = root.dataset.singleUrl || '';
+
+      let cadence: 'monthly' | 'single' =
+        root.dataset.cadence === 'single' ? 'single' : 'monthly';
+      let amount = parseFloat(root.dataset.amount || '75');
+
+      const cadenceBtns = root.querySelectorAll<HTMLButtonElement>('[data-cadence-btn]');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('[data-preset-btn]');
+      const slider = root.querySelector<HTMLInputElement>('[data-amount-slider]');
+      const numInput = root.querySelector<HTMLInputElement>('[data-amount-input]');
+      const unitSuffix = root.querySelector<HTMLElement>('[data-unit-suffix]');
+      const cadenceBadge = root.querySelector<HTMLElement>('[data-cadence-badge]');
+      const totalPill = root.querySelector<HTMLElement>('[data-total-pill]');
+      const centField = root.querySelector<HTMLElement>('[data-cent-field]');
+      const centSensor = root.querySelector<HTMLElement>('[data-cent-sensor]');
+      const centOps = root.querySelector<HTMLElement>('[data-cent-ops]');
+      const outHorizon = root.querySelector<HTMLElement>('[data-output-horizon]');
+      const outWillow = root.querySelector<HTMLElement>('[data-out-willow]');
+      const outPlanks = root.querySelector<HTMLElement>('[data-out-planks]');
+      const outTelemetry = root.querySelector<HTMLElement>('[data-out-telemetry]');
+      const svgFieldLabel = root.querySelector<SVGTextElement>('[data-svg-field-label]');
+      const svgHorizonCap = root.querySelector<SVGTextElement>('[data-svg-horizon-caption]');
+      const svgReachFill = root.querySelector<SVGRectElement>('[data-svg-reach-fill]');
+      const ctaAnchor = root.querySelector<HTMLAnchorElement>('[data-cta-wrapper] a');
+
+      const fmtMoney = (cents: number) =>
+        `${symbol}${(cents / 100).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`;
+
+      function render() {
+        const clamped = Math.min(2500, Math.max(15, Math.round(amount || 15)));
+        const totalCents = clamped * 100;
+        const fieldCents = Math.round(totalCents * (fieldPct / 100));
+        const sensorCents = Math.round(totalCents * (sensorPct / 100));
+        const opsCents = totalCents - fieldCents - sensorCents;
+
+        const isMonthly = cadence === 'monthly';
+        const mult = isMonthly ? 12 : 1;
+
+        const effectiveFieldUsd = (fieldCents / 100) * mult;
+        const effectiveSensorUsd = (sensorCents / 100) * mult;
+
+        const willowMetres = (effectiveFieldUsd * 0.68) / willowCost;
+        const planks = (effectiveFieldUsd * 0.32) / plankCost;
+        const telemetryDays = effectiveSensorUsd / telemetryCost;
+
+        cadenceBtns.forEach((btn) => {
+          const active = btn.dataset.cadenceBtn === cadence;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('bg-emerald', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-slate', !active);
+          btn.classList.toggle('hover:bg-card', !active);
+        });
+
+        presetBtns.forEach((btn) => {
+          const val = parseInt(btn.dataset.presetBtn || '0', 10);
+          const selected = val === clamped;
+          btn.setAttribute('aria-pressed', String(selected));
+          btn.classList.toggle('border-slate', selected);
+          btn.classList.toggle('bg-slate', selected);
+          btn.classList.toggle('text-white', selected);
+          btn.classList.toggle('border-rule', !selected);
+          btn.classList.toggle('bg-paper', !selected);
+          btn.classList.toggle('text-slate', !selected);
+        });
+
+        if (slider && Number(slider.value) !== clamped) {
+          slider.value = String(clamped);
+        }
+        if (numInput && document.activeElement !== numInput) {
+          numInput.value = String(clamped);
+        }
+
+        if (unitSuffix) unitSuffix.textContent = isMonthly ? '/mo' : 'once';
+        if (cadenceBadge) {
+          cadenceBadge.textContent = isMonthly
+            ? 'RECURRING MONTHLY · CANCEL ANYTIME'
+            : 'ONE-TIME DIRECT GRANT';
+        }
+        if (totalPill) {
+          totalPill.textContent = `TOTAL: ${fmtMoney(totalCents)} ${
+            isMonthly ? '/ MONTH' : 'SINGLE GIFT'
+          }`;
+        }
+
+        if (centField) centField.textContent = fmtMoney(fieldCents);
+        if (centSensor) centSensor.textContent = fmtMoney(sensorCents);
+        if (centOps) centOps.textContent = fmtMoney(opsCents);
+
+        if (outHorizon) outHorizon.textContent = isMonthly ? 'Per 12 Months' : 'Direct Gift';
+        if (outWillow) outWillow.textContent = `${willowMetres.toFixed(1)} m`;
+        if (outPlanks) outPlanks.textContent = planks.toFixed(1);
+        if (outTelemetry) outTelemetry.textContent = `${telemetryDays.toFixed(1)} days`;
+
+        if (svgFieldLabel) {
+          svgFieldLabel.textContent = `84% (${fmtMoney(fieldCents)})`;
+        }
+        if (svgHorizonCap) {
+          svgHorizonCap.textContent = isMonthly
+            ? '12-MONTH STEWARDSHIP REACH BENCHMARK (150m TARGET REACH)'
+            : 'SINGLE CONTRIBUTION REACH BENCHMARK (150m TARGET REACH)';
+        }
+        if (svgReachFill) {
+          const widthPx = Math.min(574, Math.max(8, Math.round((willowMetres / 150) * 574)));
+          svgReachFill.setAttribute('width', String(widthPx));
+        }
+
+        if (ctaAnchor) {
+          const tierId = isMonthly ? 'steward-monthly' : 'single-gift';
+          const configured = isMonthly ? monthlyUrl : singleUrl;
+          const labelSpan = ctaAnchor.querySelector('span');
+          const arrowSpan = ctaAnchor.querySelectorAll('span')[1];
+          const formattedWhole = clamped.toLocaleString('en-US');
+
+          if (labelSpan) {
+            labelSpan.textContent = isMonthly
+              ? `Fund ${symbol}${formattedWhole}/mo as Monthly Steward`
+              : `Contribute ${symbol}${formattedWhole} Single Gift`;
+          }
+
+          if (configured && /^https?:\/\//i.test(configured)) {
+            ctaAnchor.href = configured;
+            ctaAnchor.target = '_blank';
+            ctaAnchor.rel = 'noopener';
+            if (arrowSpan) arrowSpan.textContent = '↗';
+          } else {
+            const params = new URLSearchParams({
+              tier: tierId,
+              amount: String(clamped),
+              cadence,
+            });
+            ctaAnchor.href = `/contact/?${params.toString()}`;
+            ctaAnchor.removeAttribute('target');
+            ctaAnchor.removeAttribute('rel');
+            if (arrowSpan) arrowSpan.textContent = '→';
+          }
+        }
+      }
+
+      cadenceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cadence = btn.dataset.cadenceBtn === 'single' ? 'single' : 'monthly';
+          render();
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          amount = parseInt(btn.dataset.presetBtn || '75', 10);
+          if (numInput) numInput.value = String(amount);
+          render();
+        });
+      });
+
+      slider?.addEventListener('input', () => {
+        amount = parseInt(slider.value, 10) || 75;
+        if (numInput) numInput.value = String(amount);
+        render();
+      });
+
+      numInput?.addEventListener('input', () => {
+        const parsed = parseInt(numInput.value, 10);
+        if (!Number.isNaN(parsed)) {
+          amount = Math.min(2500, Math.max(15, parsed));
+          render();
+        }
+      });
+
+      numInput?.addEventListener('blur', () => {
+        const clamped = Math.min(2500, Math.max(15, Math.round(amount || 15)));
+        amount = clamped;
+        numInput.value = String(clamped);
+        render();
+      });
+    });
+  }
+
+  initSplitters();
+</script>

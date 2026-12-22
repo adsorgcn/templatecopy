@@ -1,0 +1,72 @@
+[
+  {
+    "id": "now-focus-01",
+    "code": "NOW-01",
+    "category": "Studio Focus",
+    "title": "Tri-Paper Token Compiler & Print-First Specification Sheets",
+    "status": "In Active Build",
+    "detail": "Refining a zero-dependency W3C token verifier that guarantees WCAG AA/AAA contrast simultaneously across daylight neutral, archival warm rag, and dark slate surfaces—plus automatic ISO A4 print fallbacks.",
+    "meta": "Updated December 2026 · Stockholm Studio",
+    "order": 1
+  },
+  {
+    "id": "now-focus-02",
+    "code": "NOW-02",
+    "category": "Studio Focus",
+    "title": "Maritime & Rail Timetable Matrix Grammar",
+    "status": "Client Retainer",
+    "detail": "Completing phase-two conductor handheld workflows and degraded offline sync indicators for regional rail operations.",
+    "meta": "1.5 days/wk committed through Q1 2027",
+    "order": 2
+  },
+  {
+    "id": "now-avail-01",
+    "code": "AVL-Q2",
+    "category": "Q2 Availability Ledger",
+    "title": "Fractional Principal Seat (1 day / week)",
+    "status": "1 Seat Open · Q2 2027",
+    "detail": "One recurring weekly seat opens June 2, 2027 for a technical B2B, infrastructure, or hardware-adjacent product engineering team.",
+    "meta": "Retainer · Quarterly cadence · UTC-6 to UTC+9 overlap",
+    "order": 3
+  },
+  {
+    "id": "now-avail-02",
+    "code": "AVL-AUD",
+    "category": "Q2 Availability Ledger",
+    "title": "Fixed-Scope Audits & 90-Min Critiques",
+    "status": "2 May Windows Open",
+    "detail": "Two 10-day Design System Audit slots open starting May 12, 2027. Single 90-minute Architecture Critiques remain bookable within 5 business days.",
+    "meta": "Fixed fee · Direct booking or inquiry brief",
+    "order": 4
+  },
+  {
+    "id": "now-read-01",
+    "code": "RDG-01",
+    "category": "Reading & Research",
+    "title": "Railway Timetable Typography & 19th-Century Bradshaw Matrices",
+    "status": "Desk Stack",
+    "detail": "Studying how Victorian and mid-century Swiss timetable compositors encoded conditional stops, platform rules, and ferry transfers using rule weights and typographic symbols alone—zero color ink required.",
+    "meta": "Archival specimen study",
+    "order": 5
+  },
+  {
+    "id": "now-read-02",
+    "code": "RDG-02",
+    "category": "Reading & Research",
+    "title": "Supervisory Control Ergonomics & Alarm Shelving Protocols",
+    "status": "Research Notes",
+    "detail": "Reviewing human-factors literature on auditory/chromatic alarm habituation during multi-hour night shifts in energy and maritime dispatch centers.",
+    "meta": "Feeding upcoming Note NTE-016",
+    "order": 6
+  },
+  {
+    "id": "now-bench-01",
+    "code": "BCH-01",
+    "category": "Bench & Tooling",
+    "title": "Plain-Text Statecharts & Static HTML Specifications",
+    "status": "Daily Rig",
+    "detail": "Delivering client architecture specs as self-contained static HTML/SVG repositories stored alongside production code—so specifications version cleanly in Git and never rot behind expired SaaS seats.",
+    "meta": "Zero external runtime dependencies",
+    "order": 7
+  }
+]

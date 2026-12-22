@@ -1,0 +1,56 @@
+[
+  {
+    "id": "vespera-compute",
+    "vendor": "Vespera Compute Ltd.",
+    "url": "https://vespera.example.org/trust",
+    "purpose": "Isolated container execution nodes for regional synthetic probes",
+    "dataScope": "Target endpoint URLs, TLS handshake metadata and timing histograms (no customer end-user PII)",
+    "region": "United States, Germany, Ireland, Japan, Singapore",
+    "safeguard": "DPA + Standard Contractual Clauses + ephemeral disk zeroing"
+  },
+  {
+    "id": "northbridge-vault",
+    "vendor": "Northbridge Object Vault Inc.",
+    "url": "https://northbridge.example.org/security",
+    "purpose": "Encrypted time-series telemetry archives and static status page snapshots",
+    "dataScope": "Aggregated 90-day uptime rollups, incident postmortems and signed control attestations",
+    "region": "United States (US-West) & European Union (Frankfurt)",
+    "safeguard": "DPA + Customer-managed AES-256-GCM envelope keys"
+  },
+  {
+    "id": "kestrel-anycast",
+    "vendor": "Kestrel Anycast DNS Corp.",
+    "url": "https://kestrel-dns.example.org/compliance",
+    "purpose": "Out-of-band authoritative DNS and DDoS mitigation for hosted status domains",
+    "dataScope": "Public DNS queries and TLS edge termination headers",
+    "region": "Global Anycast Edge",
+    "safeguard": "DPA + Separate registrar & ASN isolation policy"
+  },
+  {
+    "id": "solstice-kms",
+    "vendor": "Solstice Hardware Security AG",
+    "url": "https://solstice-hsm.example.org/attestations",
+    "purpose": "Dedicated FIPS-grade hardware security modules for root key wrapping",
+    "dataScope": "Cryptographic key-wrapping operations only; zero plaintext secret visibility",
+    "region": "Switzerland & United States",
+    "safeguard": "Dual-custody quorum ceremony + annual cryptographic audit"
+  },
+  {
+    "id": "halcyon-mail",
+    "vendor": "Halcyon Transactional Dispatch GmbH",
+    "url": "https://halcyon-mail.example.org/dpa",
+    "purpose": "Subscriber incident notifications, maintenance advisories and workspace invites",
+    "dataScope": "Subscriber email addresses and public incident timeline summaries",
+    "region": "European Union (Germany)",
+    "safeguard": "DPA + TLS-mandatory SMTP + 7-day delivery log purge"
+  },
+  {
+    "id": "alder-billing",
+    "vendor": "Alder Ledger & Settlement Inc.",
+    "url": "https://alder-pay.example.org/security",
+    "purpose": "Subscription invoicing and PCI-isolated payment card processing",
+    "dataScope": "Billing contact name, company tax ID and tokenized payment method reference",
+    "region": "United States & Ireland",
+    "safeguard": "DPA + Tokenized hosted checkout (cards never touch Watchpost)"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "name": "Tomas Kline",
+  "handle": "tkline",
+  "role": "Prover Systems Lead",
+  "bio": "Spent nine years writing SIMD finite-field kernels and multi-GPU FFT schedulers for high-throughput scientific computing clusters.",
+  "focus": "GPU NTT Kernels & Witness Enclaves",
+  "order": 2
+}

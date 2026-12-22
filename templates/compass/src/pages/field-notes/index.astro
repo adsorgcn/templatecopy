@@ -1,0 +1,104 @@
+---
+/**
+ * Field Notes Index (/field-notes/) — Practical backcountry dispatches on hut etiquette,
+ * layering architecture, whiteout compass navigation and leave-no-trace rations.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import TopoMapSvg from '../../components/TopoMapSvg.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { isoDate, readMinutes, shortDate } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const [rawNotes, rawLeaders] = await Promise.all([
+  getCollection('field-notes', (n) => !n.data.draft),
+  getCollection('leaders'),
+]);
+
+const notes = rawNotes.sort((a, b) => +b.data.date - +a.data.date);
+const leaderMap = new Map(rawLeaders.map((l) => [l.id, l.data]));
+---
+
+<Base
+  title="Field Notes & Backcountry Dispatches"
+  description="Practical essays from Ridgeline’s mountain and coastal leaders on stone hut etiquette, three-shell storm layering, whiteout compass bearings and leave-no-trace trail rations."
+  schema={[
+    webPage('CollectionPage', 'Field Notes & Backcountry Dispatches', '/field-notes/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Field Notes', href: '/field-notes/' }]),
+  ]}
+>
+  <PageHead
+    code="DISPATCHES // FIELD CRAFT ARCHIVE"
+    coordinates="RSS SYNDICATED"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Field Notes' }]}
+    title="Field notes on mountain craft,"
+    accent="kit weight &amp; quiet travel."
+    lead="Written after lights-out in stone refuges and coastal boathouses—no sponsored gear fluff, just what survives eight consecutive days off the valley road."
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3 font-mono text-xs text-lichen">
+        <span>{notes.length} Published Dispatches</span>
+        <a href="/field-notes/rss.xml" class="text-link font-semibold text-obsidian">
+          Subscribe via RSS (/field-notes/rss.xml) →
+        </a>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-2">
+        {notes.map((note) => {
+          const d = note.data;
+          const author = leaderMap.get(d.author.id);
+          return (
+            <article class="atlas-card-heavy flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-contour/50 px-5 py-2.5 font-mono text-xs">
+                  <span class="font-semibold text-obsidian">{d.code} · {d.elevationBand}</span>
+                  <time datetime={isoDate(d.date)} class="text-lichen">{shortDate(d.date)}</time>
+                </div>
+
+                <div class="p-5 pb-0">
+                  <a href={`/field-notes/${note.id}/`} class="block" tabindex="-1" aria-hidden="true">
+                    <TopoMapSvg
+                      variant="contour"
+                      motif={d.motif}
+                      coordinates={d.coordinates}
+                      maxElevationM={2400}
+                      label={d.code}
+                    />
+                  </a>
+                </div>
+
+                <div class="p-5">
+                  <div class="mb-2 flex flex-wrap gap-1.5">
+                    {d.tags.map((tag) => (
+                      <span class="contour-stamp">{tag}</span>
+                    ))}
+                  </div>
+                  <h2 class="mt-2 font-display text-2xl font-semibold text-obsidian">
+                    <a href={`/field-notes/${note.id}/`} class="hover:text-pine hover:underline">
+                      {d.title}
+                    </a>
+                  </h2>
+                  <p class="mt-2.5 text-sm leading-relaxed text-lichen">{d.description}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 border-t border-obsidian bg-map px-5 py-3.5 font-mono text-xs">
+                <span class="text-obsidian">
+                  By <strong>{author?.name ?? 'Field Principal'}</strong> · {readMinutes(note.body)} min read
+                </span>
+                <a href={`/field-notes/${note.id}/`} class="font-semibold uppercase text-pine hover:text-waypoint">
+                  Read Dispatch →
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

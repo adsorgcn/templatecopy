@@ -1,0 +1,100 @@
+---
+/** @block counsel/chrome/Footer */
+/**
+ * Bound legal folio footer with London & Toronto chambers desks, directory columns,
+ * external directory profiles and mandatory non-reliance / attorney-advertising disclosure.
+ */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import Mark from './Mark.astro';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="border-t-[3px] border-double border-chambers bg-docket text-chambers">
+  <div class="shell py-14 md:py-18">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
+        <a href="/" aria-label={`${site.name} home`}>
+          <Mark />
+        </a>
+        <p class="mt-3.5 font-serif text-xl italic leading-snug text-chambers">
+          “{site.tagline}.”
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-slate">
+          {site.footer.blurb}
+        </p>
+
+        <div class="mt-6 space-y-1.5 border-t border-rule pt-4 font-mono text-xs text-slate">
+          <p class="font-semibold uppercase text-chambers">Chambers // Direct Intake</p>
+          {site.company.chambers.map((c) => <p>{c}</p>)}
+          <p class="pt-1">
+            Chambers Desk:{' '}
+            <a href={`mailto:${site.email}`} class="text-link font-medium break-all">
+              {site.email}
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid min-w-0 gap-8 sm:grid-cols-2 md:grid-cols-4 lg:col-span-8">
+        {
+          site.footer.columns.map((col) => (
+            <div class="min-w-0">
+              <p class="docket-label border-b border-chambers pb-2 text-chambers">{col.title}</p>
+              <ul class="mt-3.5 space-y-2.5 text-sm">
+                {col.links.map((l) => (
+                  <li>
+                    <a
+                      href={l.href}
+                      {...linkAttrs(l.href)}
+                      class="text-slate transition-colors hover:text-brass hover:underline"
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Regulatory, Non-Reliance & Past-Results Notice -->
+    <div class="mt-12 border-t border-rule pt-6">
+      <p class="text-xs leading-relaxed text-slate">
+        <strong class="font-mono uppercase text-chambers">§ Regulatory &amp; Non-Reliance Notice:</strong>{' '}
+        Materials on this site are provided for general informational purposes only, do not constitute legal, tax or accounting advice, and do not create a solicitor-client or accountant-client relationship prior to written conflict clearance and a countersigned engagement letter. Prior representative results do not guarantee a similar outcome. {site.company.regulatoryNote}
+      </p>
+    </div>
+
+    <!-- Bottom Colophon -->
+    <div class="mt-6 border-t-[3px] border-double border-chambers pt-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="space-y-1 font-mono text-xs text-slate">
+          <p>
+            © {year} {site.company.legalName} · Founded {site.company.founded} · {site.company.partnersCount} Partners.
+          </p>
+          {site.company.address && <p class="text-[0.7rem] leading-relaxed">{site.company.address}</p>}
+        </div>
+
+        <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-wider">
+          {
+            site.social.map((s) => (
+              <li>
+                <a
+                  href={s.href}
+                  {...linkAttrs(s.href)}
+                  class="text-chambers underline underline-offset-4 hover:text-brass"
+                >
+                  {s.label} ↗
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>

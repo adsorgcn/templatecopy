@@ -1,0 +1,34 @@
+{
+  "order": 1,
+  "code": "INC-219",
+  "title": "OCSP Stapling Refresh Lag on Edge TLS Terminators",
+  "dateLabel": "30 Nov 2026 · Day 68",
+  "duration": "7m 24s",
+  "severity": "degraded",
+  "affectedServices": ["TLS, CAA & DNS Certificate Watchdog"],
+  "quorumVote": "4/5 Regional Quorums (ORD, FRA, AMS, TYO)",
+  "rootCause": "An upstream certificate authority OCSP responder experienced intermittent TCP resets while edge TLS terminators refreshed staple bundles with a short 2-second retry timeout, causing cold TLS 1.3 handshakes to fall back to synchronous validation (286 ms p95 vs 34 ms baseline).",
+  "remediation": "Extended pre-warmed signed OCSP staple cache retention to 48 hours with staggered background refresh at 50% TTL, and pinned redundant responder mirrors across all 24 probe POPs.",
+  "timeline": [
+    {
+      "time": "08:17:40 UTC",
+      "actor": "Quorum Router",
+      "event": "4/5 regional probe quorums crossed the 250 ms TLS handshake SLO ceiling (peak p95: 286 ms); HTTP availability remained 99.42%."
+    },
+    {
+      "time": "08:18:15 UTC",
+      "actor": "Status Automation",
+      "event": "Published degraded-performance advisory INC-219 on /status/ and dispatched HMAC-signed webhook to subscribers."
+    },
+    {
+      "time": "08:21:12 UTC",
+      "actor": "On-Call SRE",
+      "event": "Rotated edge terminators onto pre-warmed signed OCSP staple bundles and disabled synchronous cold-path responder fallback."
+    },
+    {
+      "time": "08:25:04 UTC",
+      "actor": "Quorum Router",
+      "event": "Verified 18 consecutive 10-second global synthetic intervals below 40 ms p95; marked INC-219 resolved."
+    }
+  ]
+}

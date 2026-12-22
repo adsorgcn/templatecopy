@@ -1,0 +1,16 @@
+{
+  "id": "canvas",
+  "name": "Night Canvas",
+  "cssVar": "--color-canvas",
+  "tailwindKey": "canvas",
+  "hex": "#101215",
+  "rgb": "16, 18, 21",
+  "hsl": "216° 14% 7%",
+  "coatCode": "MT-Coat 01",
+  "finish": "Matte Anodized Architectural Basalt",
+  "role": "Primary dark exhibition canvas, concourse monolith substrate, and mandatory dark ink on Transit Saffron fills.",
+  "group": "Foundation",
+  "recommendedInk": "#F3F4F6",
+  "prohibitedOn": ["panel", "tile"],
+  "order": 1
+}

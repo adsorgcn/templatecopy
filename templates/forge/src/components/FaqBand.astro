@@ -1,0 +1,41 @@
+---
+/**
+ * @block forge/faq/FaqBand
+ * Native progressive-disclosure procurement & DFM FAQ accordion.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  items: CollectionEntry<'faq'>[];
+  title?: string;
+}
+const { items, title = 'Commercial, CAD & inspection answers before you send prints.' } = Astro.props;
+const sorted = [...items].sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="section-y datum-band bg-plate/45">
+  <div class="shell grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="spec-code text-cobalt">PROCUREMENT FAQ // TERMS</p>
+      <h2 class="headline mt-2 text-display-s text-steel">{title}</h2>
+      <p class="mt-3 text-sm leading-relaxed text-gunmetal">
+        Need a mutual NDA executed prior to sharing proprietary STEP geometry? Request one on the RFQ desk or email our engineering intake directly.
+      </p>
+    </div>
+
+    <div class="lg:col-span-8">
+      <div class="forge-faq">
+        {
+          sorted.map((item, i) => (
+            <details open={i === 0 ? true : undefined}>
+              <summary>{item.data.question}</summary>
+              <div class="px-4 pb-5 pl-11 text-sm leading-relaxed text-gunmetal">
+                {item.data.answer}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

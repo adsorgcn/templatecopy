@@ -1,0 +1,6 @@
+{
+  "question": "Which CAD file formats do you require for an accurate DFM and BOM quote?",
+  "answer": "Send a 3D solid model in STEP (AP214 or AP242), Parasolid (.x_t) or IGES alongside a 2D PDF drawing calling out GD&T datums, thread classes, surface roughness (Ra) and coating masking zones. Our CAM desk returns a line-by-line DFM review within 24 business hours.",
+  "on": ["home", "rfq"],
+  "order": 2
+}

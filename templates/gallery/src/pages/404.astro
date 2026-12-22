@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const routes = [
+  { code: '01', label: 'Kunsthalle Home & Viewing Room', href: '/' },
+  { code: '02', label: 'Exhibitions Programme (Rooms I–IV)', href: '/exhibitions/' },
+  { code: '03', label: 'Print Room & Numbered Editions', href: '/collection/' },
+  { code: '04', label: 'Hours, Tickets & Gallery Floor Map', href: '/visit/' },
+  { code: '05', label: 'Collector & Registrar Desk', href: '/contact/' },
+];
+---
+
+<Base
+  title="404 — Unhung Wall Coordinate"
+  description={`This wall coordinate or accession reference is not installed on ${site.name}. Return to the active kunsthalle catalogue.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell">
+      <div class="catalogue-box bg-plinth/60 p-6 sm:p-10 md:p-14">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-carbon pb-4">
+          <span class="badge-vermilion">ERR-404 // UNHUNG WALL</span>
+          <span class="plaque-meta text-ash">REGISTRAR INDEX MISS</span>
+        </div>
+
+        <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7">
+            <p class="font-mono text-5xl font-medium tracking-tight text-vermilion sm:text-7xl" aria-hidden="true">
+              404 // BLANK WALL
+            </p>
+            <h1 class="exhibition-title mt-4 text-display-m text-carbon">
+              This accession sheet or gallery room is <span class="italic text-vermilion">not currently hung</span>.
+            </h1>
+            <p class="mt-4 max-w-xl text-base leading-relaxed text-ash md:text-lg">
+              The address may contain a mistyped slug or refer to a deinstalled room checklist. Choose one of the verified kunsthalle coordinates below.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5">
+            <p class="plaque-meta mb-3 text-carbon">Active Catalogue Coordinates</p>
+            <ul class="divide-y divide-rule border border-carbon bg-wall">
+              {
+                routes.map((r) => (
+                  <li>
+                    <a
+                      href={r.href}
+                      class="flex items-center justify-between gap-3 px-4 py-3.5 font-mono text-xs uppercase tracking-wider text-carbon transition-colors hover:bg-plinth hover:text-vermilion"
+                    >
+                      <span>
+                        <span class="mr-2 text-vermilion">{r.code}</span>{' '}{r.label}
+                      </span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

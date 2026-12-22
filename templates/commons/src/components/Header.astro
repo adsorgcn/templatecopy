@@ -1,0 +1,174 @@
+---
+/** @block commons/chrome/Header */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href);
+---
+
+<header class="border-b border-slate bg-paper sticky top-0 z-40">
+  {site.announcement.text && (
+    <div class="border-b border-rule bg-ledger px-3 py-1.5 sm:px-6">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs">
+        <p class="font-mono text-[11px] text-slate">
+          <span class="mr-2 inline-block bg-emerald px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+            Ledger Notice
+          </span>
+          {site.announcement.text}
+        </p>
+        {site.announcement.href && (
+          <a
+            href={site.announcement.href}
+            class="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald underline underline-offset-4 hover:text-ochre"
+          >
+            Inspect Projects →
+          </a>
+        )}
+      </div>
+    </div>
+  )}
+
+  <div class="hidden border-b border-rule bg-card px-6 py-1.5 lg:block">
+    <div class="mx-auto flex max-w-7xl items-center justify-between font-mono text-[11px] text-muted tabular-nums">
+      <span>{site.organization.legalName} · {site.organization.charterCode}</span>
+      <span>{site.stewardStatus.cycle} — {site.stewardStatus.note}</span>
+    </div>
+  </div>
+
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-6">
+    <a
+      href="/"
+      class="group flex min-w-0 items-center gap-2 sm:gap-2.5"
+      aria-label={`${site.name} — Home`}
+    >
+      <Mark class="h-7 w-7 shrink-0 sm:h-8 sm:w-8" />
+      <span class="truncate font-serif text-base font-bold tracking-tight text-slate sm:text-lg">
+        {site.name}
+      </span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden items-center gap-1 lg:flex">
+      {site.nav.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'px-3 py-1.5 text-sm transition-colors border-b-2',
+              active
+                ? 'border-emerald font-semibold text-emerald'
+                : 'border-transparent text-slate hover:border-rule hover:text-emerald',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="hidden items-center gap-2.5 lg:flex">
+      <a
+        href={site.cta.volunteer.href}
+        class="border border-slate bg-card px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-wider text-slate transition-colors hover:bg-ledger"
+      >
+        {site.cta.volunteer.label}
+      </a>
+      <a
+        href={site.cta.primary.href}
+        aria-current={isActive(site.cta.primary.href) ? 'page' : undefined}
+        class="border border-emerald bg-emerald px-4 py-2 font-mono text-xs font-medium uppercase tracking-wider text-white transition-colors hover:border-slate hover:bg-slate"
+      >
+        {site.cta.primary.label}
+      </a>
+    </div>
+
+    <button
+      type="button"
+      id="commons-menu-toggle"
+      aria-expanded="false"
+      aria-controls="commons-mobile-drawer"
+      class="inline-flex shrink-0 items-center gap-1.5 border border-slate bg-card px-2.5 py-1.5 font-mono text-xs font-medium uppercase tracking-wider text-slate hover:bg-ledger lg:hidden"
+    >
+      <svg
+        aria-hidden="true"
+        class="h-3.5 w-3.5"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+      >
+        <line x1="2" y1="4" x2="14" y2="4" />
+        <line x1="2" y1="8" x2="14" y2="8" />
+        <line x1="2" y1="12" x2="14" y2="12" />
+      </svg>
+      <span>Menu</span>
+    </button>
+  </div>
+
+  <nav
+    id="commons-mobile-drawer"
+    aria-label="Mobile Primary"
+    hidden
+    class="border-t border-slate bg-card px-4 py-4 lg:hidden"
+  >
+    <p class="mb-3 border-b border-rule pb-2 font-mono text-[11px] uppercase tracking-wider text-muted tabular-nums">
+      {site.stewardStatus.note}
+    </p>
+    <ul class="divide-y divide-rule">
+      {site.nav.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <li>
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'flex items-center justify-between py-2.5 text-sm',
+                active ? 'font-semibold text-emerald underline underline-offset-4' : 'text-slate',
+              ]}
+            >
+              <span>{item.label}</span>
+              <span aria-hidden="true" class="font-mono text-xs text-muted">→</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <a
+        href={site.cta.primary.href}
+        class="border border-emerald bg-emerald px-4 py-2.5 text-center font-mono text-xs font-medium uppercase tracking-wider text-white"
+      >
+        {site.cta.primary.label}
+      </a>
+      <a
+        href={site.cta.volunteer.href}
+        class="border border-slate bg-paper px-4 py-2.5 text-center font-mono text-xs font-medium uppercase tracking-wider text-slate"
+      >
+        {site.cta.volunteer.label}
+      </a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('commons-menu-toggle');
+  const drawer = document.getElementById('commons-mobile-drawer');
+  if (btn && drawer) {
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      drawer.hidden = open;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+        btn.setAttribute('aria-expanded', 'false');
+        drawer.hidden = true;
+        btn.focus();
+      }
+    });
+  }
+</script>

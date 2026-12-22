@@ -1,0 +1,122 @@
+---
+/**
+ * About Ridgeline (/about/) — Founding philosophy, the eight-walker ceiling,
+ * refuge & alpage economics, weather-rerouting doctrine and basecamp coordinates.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import TopoMapSvg from '../components/TopoMapSvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const principles = [
+  {
+    code: 'DOCTRINE 01',
+    title: 'Eight Walkers Is an Architectural Limit, Not a Marketing Tier',
+    body: 'Sixteen-person trekking groups turn narrow high cols into queues, overwhelm six-table mountain refuges, and force guides to pace to the slowest straggler while the front freezes. At eight walkers max, everyone hears the morning map briefing and sits together at one timber table.',
+  },
+  {
+    code: 'DOCTRINE 02',
+    title: 'No Luggage Shuttles Where Roads Do Not Belong',
+    body: 'Chasing walkers with diesel baggage vans Chain-links an itinerary to valley tarmac. Teaching walkers how to trim a three-season rucksack to 6.5 kg unlocks roadless 2,500-metre stone huts and tidal fjord hamlets unreachable by wheels.',
+  },
+  {
+    code: 'DOCTRINE 03',
+    title: 'Direct Spend into Upland Refuges & Working Boathouses',
+    body: 'Over 62% of every expedition tariff stays directly inside mountain communities: family-run alpage cheese huts, wooden skiff skippers, turf-cabin wardens and upland path-restoration trusts.',
+  },
+  {
+    code: 'DOCTRINE 04',
+    title: 'Paper Maps & Conservative Weather Margins',
+    body: 'We publish every route’s foul-weather contour bypass up front. When lightning or 75 km/h ridge gales close a high saddle, our leaders execute pre-walked valley alternatives without improvisation.',
+  },
+];
+---
+
+<Base
+  title="About Ridgeline & Our Eight-Walker Standard"
+  description="Founded in 2018 across Valserine and Skjold Harbour, Ridgeline leads small-group mountain traverses and coastal crossings capped strictly at eight walkers."
+  schema={[
+    webPage('AboutPage', `About ${site.name}`, '/about/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }]),
+  ]}
+>
+  <PageHead
+    code={`ESTABLISHED ${site.company.founded} // ${site.company.legalName}`}
+    coordinates={site.seasonLedger.datumCoords}
+    grade="MAX 8 WALKERS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title="Mapped by contour,"
+    accent="walked without haste."
+    lead="Ridgeline was founded by four backcountry leaders tired of twenty-person megaphone treks and luggage-van detours. We run six lines we know down to every spring and bail-out gully."
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-5">
+        <TopoMapSvg
+          variant="contour"
+          motif="granite-cirque"
+          coordinates="57°06'N · 03°41'W"
+          maxElevationM={2840}
+          label="SURVEY ARCHIVE // EST. 2018"
+        />
+
+        <dl class="mt-6 grid grid-cols-2 border-[1.5px] border-obsidian bg-vellum">
+          <div class="border-b border-r border-rule p-4">
+            <dt class="utm-label text-lichen">Founded</dt>
+            <dd class="datum-num mt-1 text-2xl text-obsidian">{site.company.founded}</dd>
+          </div>
+          <div class="border-b border-rule p-4">
+            <dt class="utm-label text-lichen">Group Ceiling</dt>
+            <dd class="datum-num mt-1 text-2xl text-pine">{site.company.groupCap} Walkers</dd>
+          </div>
+          <div class="border-r border-rule p-4">
+            <dt class="utm-label text-lichen">Salaried Leaders</dt>
+            <dd class="datum-num mt-1 text-2xl text-obsidian">4 Principals</dd>
+          </div>
+          <div class="p-4">
+            <dt class="utm-label text-lichen">2027 Crossings</dt>
+            <dd class="datum-num mt-1 text-2xl text-waypoint">12 Scheduled</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="space-y-6 lg:col-span-7">
+        <div class="prose-atlas">
+          <h2>Why We Only Operate Six Routes</h2>
+          <p>
+            Large adventure catalogues list two hundred itineraries across forty countries by white-labelling local ground agencies they visit once a decade. When a footbridge washes out in June or a refuge warden changes kitchen hours, nobody in the sales office knows until a group arrives at dusk.
+          </p>
+          <p>
+            <strong>{site.name}</strong> keeps its atlas deliberately small: six multi-day lines across high limestone cols, northern fjord headlands, pink-granite corries, timber gravel passes and sub-arctic basalt plateaus. Every route is walked, re-timed and re-checked each spring by the exact salaried leader whose name appears on your departure sheet.
+          </p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          {principles.map((p) => (
+            <article class="atlas-card p-5">
+              <p class="utm-label text-waypoint">{p.code}</p>
+              <h3 class="mt-2 font-display text-lg font-semibold text-obsidian">{p.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-lichen">{p.body}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="/guides/" class="btn btn-pine">
+            <span>Meet Our 4 Expedition Leaders</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/contact/" class="btn btn-vellum">
+            <span>Contact Basecamp Desk</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

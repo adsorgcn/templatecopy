@@ -1,0 +1,11 @@
+{
+  "code": "VOC-02",
+  "title": "Calm Operational Transparency",
+  "channel": "Service Alerts & Platform Audio",
+  "principle": "State exact minute estimates, physical cause in plain nouns, and the fastest viable transfer—never bureaucratic euphemisms.",
+  "rationale": "Vague phrases like 'operational inconvenience' erode rider trust during holds. Concrete cause and headway figures reduce platform crowding.",
+  "approvedExample": "R1 Northhaven delayed 8 min due to a drawbridge lift at Estuary Lock. For Harbor Pier, transfer to R3 across Platform 2.",
+  "prohibitedExample": "We apologize for the temporary operational inconvenience affecting R1 services today and appreciate your continued patience.",
+  "annotation": "Names the exact minutes (8 min), physical reason (drawbridge lift), and immediate alternative (R3 Platform 2).",
+  "order": 2
+}

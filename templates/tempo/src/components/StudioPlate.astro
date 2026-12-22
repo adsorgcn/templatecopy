@@ -1,0 +1,429 @@
+---
+/** @block tempo/art/StudioPlate */
+import type { studioPlates } from '../content.config';
+
+interface Props {
+  variant?: (typeof studioPlates)[number];
+  label?: string;
+  class?: string;
+}
+
+const { variant = 'barbell-rack', label, class: cls = '' } = Astro.props;
+
+const titles: Record<(typeof studioPlates)[number], string> = {
+  'barbell-rack': 'FIG 01 // CALIBRATED RACK ELEVATION & 3-1-1-0 VECTOR',
+  'reformer-carriage': 'FIG 02 // 5-SPRING REFORMER CARRIAGE & PULLEY VECTOR',
+  'hr-cadence': 'FIG 03 // VENTILATORY ZONE-2 & 60S HR RECOVERY CURVE',
+  'floor-bays': 'FIG 04 // ARCHITECTURAL FLOOR PLAN · BAYS A–D (25M)',
+  'kettlebell-arc': 'FIG 05 // BALLISTIC HINGE PARABOLA & 25M CARRY LANE',
+  'contrast-breath': 'FIG 06 // 88°C / 6°C CONTRAST & 4-2-6-2 BREATH WAVE',
+};
+
+const caption = label ?? titles[variant];
+---
+
+<figure class:list={['border-2 border-iron bg-chalk', cls]}>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-iron bg-concrete px-3.5 py-2">
+    <figcaption class="font-mono text-[0.7rem] font-medium uppercase tracking-wider text-iron">
+      {caption}
+    </figcaption>
+    <span class="font-mono text-[0.68rem] uppercase tracking-wider text-slate tabular">
+      SCALE 1:20 · TOL ±0.5MM
+    </span>
+  </div>
+
+  {
+    variant === 'barbell-rack' && (
+      <svg viewBox="0 0 640 340" class="block h-auto w-full" role="img" aria-label={caption}>
+        <rect width="640" height="340" fill="#F6F6F4" />
+        <!-- Subtle architectural grid lines -->
+        <g stroke="#E0E0D8" stroke-width="1">
+          <line x1="0" y1="68" x2="640" y2="68" />
+          <line x1="0" y1="136" x2="640" y2="136" />
+          <line x1="0" y1="204" x2="640" y2="204" />
+          <line x1="0" y1="272" x2="640" y2="272" />
+          <line x1="128" y1="0" x2="128" y2="340" />
+          <line x1="256" y1="0" x2="256" y2="340" />
+          <line x1="384" y1="0" x2="384" y2="340" />
+          <line x1="512" y1="0" x2="512" y2="340" />
+        </g>
+
+        <!-- Oak & rubber platform base -->
+        <rect x="44" y="294" width="552" height="16" fill="#EAEAE4" stroke="#141514" stroke-width="2" />
+        <rect x="196" y="294" width="248" height="16" fill="#E0E0D8" stroke="#141514" stroke-width="2" />
+
+        <!-- Power rack uprights with 25mm micro-spacing holes -->
+        <rect x="116" y="34" width="22" height="260" fill="#EAEAE4" stroke="#141514" stroke-width="2" />
+        <rect x="502" y="34" width="22" height="260" fill="#EAEAE4" stroke="#141514" stroke-width="2" />
+        <rect x="116" y="34" width="408" height="16" fill="#141514" />
+
+        <!-- Upright pin holes -->
+        <g fill="#141514">
+          <circle cx="127" cy="76" r="2.2" /><circle cx="513" cy="76" r="2.2" />
+          <circle cx="127" cy="100" r="2.2" /><circle cx="513" cy="100" r="2.2" />
+          <circle cx="127" cy="124" r="2.2" /><circle cx="513" cy="124" r="2.2" />
+          <circle cx="127" cy="148" r="2.2" /><circle cx="513" cy="148" r="2.2" />
+          <circle cx="127" cy="172" r="2.2" /><circle cx="513" cy="172" r="2.2" />
+          <circle cx="127" cy="196" r="2.2" /><circle cx="513" cy="196" r="2.2" />
+          <circle cx="127" cy="220" r="2.2" /><circle cx="513" cy="220" r="2.2" />
+          <circle cx="127" cy="244" r="2.2" /><circle cx="513" cy="244" r="2.2" />
+        </g>
+
+        <!-- Safety spotter bar at bottom pause height -->
+        <rect x="138" y="216" width="364" height="8" fill="#EAEAE4" stroke="#141514" stroke-width="1.5" />
+        <line x1="150" y1="206" x2="490" y2="206" stroke="#C43D12" stroke-width="1.5" stroke-dasharray="6 4" />
+
+        <!-- Barbell shaft & calibrated competition plate stacks -->
+        <line x1="48" y1="128" x2="592" y2="128" stroke="#141514" stroke-width="6" />
+        <!-- Left stack -->
+        <rect x="156" y="72" width="12" height="112" fill="#C43D12" stroke="#141514" stroke-width="1.5" />
+        <rect x="141" y="80" width="12" height="96" fill="#141514" />
+        <rect x="127" y="90" width="10" height="76" fill="#1F5C3F" stroke="#141514" stroke-width="1.5" />
+        <rect x="114" y="102" width="9" height="52" fill="#4F524E" />
+        <!-- Right stack -->
+        <rect x="472" y="72" width="12" height="112" fill="#C43D12" stroke="#141514" stroke-width="1.5" />
+        <rect x="487" y="80" width="12" height="96" fill="#141514" />
+        <rect x="503" y="90" width="10" height="76" fill="#1F5C3F" stroke="#141514" stroke-width="1.5" />
+        <rect x="517" y="102" width="9" height="52" fill="#4F524E" />
+
+        <!-- Eccentric / Pause / Concentric Tempo Vector -->
+        <line x1="292" y1="138" x2="292" y2="198" stroke="#C43D12" stroke-width="2.5" />
+        <polygon points="292,204 286,194 298,194" fill="#C43D12" />
+        <line x1="348" y1="202" x2="348" y2="142" stroke="#1F5C3F" stroke-width="2.5" />
+        <polygon points="348,136 342,146 354,146" fill="#1F5C3F" />
+
+        <!-- Callout tags -->
+        <rect x="206" y="76" width="228" height="28" fill="#141514" />
+        <text x="320" y="94" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="11" font-weight="600">
+          20KG BAR · CALIBRATED STEEL
+        </text>
+        <rect x="220" y="236" width="200" height="42" fill="#F9E6DF" stroke="#C43D12" stroke-width="1.5" />
+        <text x="320" y="254" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          3S ECCENTRIC · 1S PIN PAUSE
+        </text>
+        <text x="320" y="270" text-anchor="middle" fill="#C43D12" font-family="ui-monospace, monospace" font-size="10" font-weight="600">
+          ZERO BOUNCE // 1:10 FLOOR CAP
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'reformer-carriage' && (
+      <svg viewBox="0 0 640 340" class="block h-auto w-full" role="img" aria-label={caption}>
+        <rect width="640" height="340" fill="#F6F6F4" />
+        <g stroke="#E0E0D8" stroke-width="1">
+          <line x1="0" y1="85" x2="640" y2="85" />
+          <line x1="0" y1="170" x2="640" y2="170" />
+          <line x1="0" y1="255" x2="640" y2="255" />
+          <line x1="160" y1="0" x2="160" y2="340" />
+          <line x1="320" y1="0" x2="320" y2="340" />
+          <line x1="480" y1="0" x2="480" y2="340" />
+        </g>
+
+        <!-- Aluminum & maple reformer rail frame -->
+        <rect x="56" y="218" width="528" height="20" fill="#EAEAE4" stroke="#141514" stroke-width="2" />
+        <rect x="72" y="238" width="18" height="48" fill="#141514" />
+        <rect x="550" y="238" width="18" height="48" fill="#141514" />
+        <line x1="40" y1="286" x2="600" y2="286" stroke="#141514" stroke-width="2" />
+
+        <!-- Pulley riser tower (left) & rope vector -->
+        <rect x="64" y="102" width="14" height="116" fill="#EAEAE4" stroke="#141514" stroke-width="2" />
+        <circle cx="71" cy="112" r="7" fill="#F6F6F4" stroke="#141514" stroke-width="2" />
+        <line x1="78" y1="112" x2="318" y2="156" stroke="#C43D12" stroke-width="2" stroke-dasharray="6 4" />
+        <rect x="316" y="146" width="16" height="20" fill="#C43D12" />
+
+        <!-- Rolling carriage bed + shoulder blocks + headrest -->
+        <rect x="218" y="192" width="212" height="24" fill="#141514" />
+        <rect x="234" y="170" width="14" height="22" fill="#C43D12" />
+        <rect x="200" y="198" width="18" height="14" fill="#4F524E" />
+        <circle cx="244" cy="224" r="6" fill="#F6F6F4" stroke="#141514" stroke-width="2" />
+        <circle cx="404" cy="224" r="6" fill="#F6F6F4" stroke="#141514" stroke-width="2" />
+
+        <!-- 5-Spring Tension Bank connecting carriage to footbar gearbar -->
+        <line x1="430" y1="198" x2="532" y2="198" stroke="#C43D12" stroke-width="3" stroke-dasharray="5 3" />
+        <line x1="430" y1="205" x2="532" y2="205" stroke="#C43D12" stroke-width="3" stroke-dasharray="5 3" />
+        <line x1="430" y1="212" x2="532" y2="212" stroke="#1F5C3F" stroke-width="2.5" stroke-dasharray="5 3" />
+
+        <!-- 4-Position Footbar (right) -->
+        <line x1="548" y1="218" x2="520" y2="144" stroke="#141514" stroke-width="5" />
+        <circle cx="520" cy="144" r="6" fill="#C43D12" />
+        <path d="M 494 218 A 54 54 0 0 1 548 164" fill="none" stroke="#4F524E" stroke-width="1.5" stroke-dasharray="4 3" />
+
+        <!-- Thoracic articulation curve above carriage -->
+        <path d="M 224 134 Q 318 82 418 134" fill="none" stroke="#1F5C3F" stroke-width="2.5" />
+        <circle cx="224" cy="134" r="4" fill="#1F5C3F" />
+        <circle cx="321" cy="108" r="4" fill="#1F5C3F" />
+        <circle cx="418" cy="134" r="4" fill="#1F5C3F" />
+
+        <!-- Specification badges -->
+        <rect x="108" y="44" width="214" height="28" fill="#141514" />
+        <text x="215" y="62" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          PULLEY VECTOR 18.5° · 1:8 CAP
+        </text>
+        <rect x="384" y="44" width="204" height="28" fill="#F9E6DF" stroke="#C43D12" stroke-width="1.5" />
+        <text x="486" y="62" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          SPRINGS: 2 RED + 1 BLUE
+        </text>
+        <text x="320" y="314" text-anchor="middle" fill="#4F524E" font-family="ui-monospace, monospace" font-size="10.5">
+          RAIL LENGTH 2440 MM // SEGMENTAL SPINAL ARTICULATION
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'hr-cadence' && (
+      <svg viewBox="0 0 640 340" class="block h-auto w-full" role="img" aria-label={caption}>
+        <rect width="640" height="340" fill="#F6F6F4" />
+        <!-- Zone-2 target band -->
+        <rect x="64" y="136" width="496" height="68" fill="#E3EFE8" />
+        <line x1="64" y1="136" x2="560" y2="136" stroke="#1F5C3F" stroke-width="1.5" stroke-dasharray="5 4" />
+        <line x1="64" y1="204" x2="560" y2="204" stroke="#1F5C3F" stroke-width="1.5" stroke-dasharray="5 4" />
+        <!-- Threshold VT2 ceiling line -->
+        <line x1="64" y1="88" x2="560" y2="88" stroke="#C43D12" stroke-width="1.5" stroke-dasharray="4 3" />
+
+        <!-- Axes -->
+        <line x1="64" y1="42" x2="64" y2="278" stroke="#141514" stroke-width="2" />
+        <line x1="64" y1="278" x2="576" y2="278" stroke="#141514" stroke-width="2" />
+
+        <!-- Telemetry heart-rate / wattage trace -->
+        <polyline
+          fill="none"
+          stroke="#141514"
+          stroke-width="3"
+          points="64,254 108,186 168,168 232,164 268,98 318,94 344,166 398,92 448,90 488,92 528,196 560,214"
+        />
+        <!-- Highlighted threshold blocks -->
+        <circle cx="318" cy="94" r="4.5" fill="#C43D12" />
+        <circle cx="448" cy="90" r="4.5" fill="#C43D12" />
+        <circle cx="488" cy="92" r="4.5" fill="#C43D12" />
+        <circle cx="528" cy="196" r="5" fill="#1F5C3F" />
+
+        <!-- 60s HRR recovery drop indicator -->
+        <line x1="528" y1="92" x2="528" y2="188" stroke="#C43D12" stroke-width="2" />
+        <polygon points="528,192 523,183 533,183" fill="#C43D12" />
+
+        <!-- Labels -->
+        <rect x="78" y="148" width="188" height="24" fill="#1F5C3F" />
+        <text x="172" y="164" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="10" font-weight="600">
+          ZONE 2 · 74–78% HRMAX
+        </text>
+        <rect x="276" y="52" width="212" height="26" fill="#C43D12" />
+        <text x="382" y="69" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="10" font-weight="600">
+          VT2 CRUISE · 86% HRMAX
+        </text>
+        <rect x="404" y="224" width="176" height="36" fill="#EAEAE4" stroke="#141514" stroke-width="1.5" />
+        <text x="492" y="246" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          HRR-60S: −34 BPM DROP
+        </text>
+
+        <text x="64" y="304" fill="#4F524E" font-family="ui-monospace, monospace" font-size="10">00:00</text>
+        <text x="220" y="304" fill="#4F524E" font-family="ui-monospace, monospace" font-size="10">18:00 BIKE</text>
+        <text x="372" y="304" fill="#4F524E" font-family="ui-monospace, monospace" font-size="10">36:00 ROW/SKI</text>
+        <text x="518" y="304" fill="#4F524E" font-family="ui-monospace, monospace" font-size="10">55:00</text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'floor-bays' && (
+      <svg viewBox="0 0 640 340" class="block h-auto w-full" role="img" aria-label={caption}>
+        <rect width="640" height="340" fill="#F6F6F4" />
+        <!-- Outer architectural walls -->
+        <rect x="36" y="28" width="568" height="284" fill="#EAEAE4" stroke="#141514" stroke-width="2.5" />
+
+        <!-- BAY A: Barbell Platforms + 25m Carry Lane -->
+        <rect x="48" y="40" width="272" height="156" fill="#F6F6F4" stroke="#141514" stroke-width="1.5" />
+        <text x="60" y="58" fill="#141514" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">
+          BAY A // 10 BARBELL PLATFORMS
+        </text>
+        <g fill="#E0E0D8" stroke="#141514" stroke-width="1.2">
+          <rect x="60" y="70" width="42" height="34" />
+          <rect x="110" y="70" width="42" height="34" />
+          <rect x="160" y="70" width="42" height="34" />
+          <rect x="210" y="70" width="42" height="34" />
+          <rect x="260" y="70" width="42" height="34" />
+          <rect x="60" y="148" width="42" height="34" />
+          <rect x="110" y="148" width="42" height="34" />
+          <rect x="160" y="148" width="42" height="34" />
+          <rect x="210" y="148" width="42" height="34" />
+          <rect x="260" y="148" width="42" height="34" />
+        </g>
+        <!-- Central 25m carry strip -->
+        <rect x="60" y="114" width="242" height="24" fill="#F9E6DF" stroke="#C43D12" stroke-width="1.2" />
+        <text x="181" y="130" text-anchor="middle" fill="#C43D12" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">
+          25M CALIBRATED CARRY COURT
+        </text>
+
+        <!-- BAY B: 8 Reformer Carriages -->
+        <rect x="332" y="40" width="260" height="156" fill="#F6F6F4" stroke="#141514" stroke-width="1.5" />
+        <text x="344" y="58" fill="#141514" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">
+          BAY B // 8 REFORMER CARRIAGES
+        </text>
+        <g fill="#EAEAE4" stroke="#141514" stroke-width="1.2">
+          <rect x="346" y="72" width="50" height="50" />
+          <rect x="406" y="72" width="50" height="50" />
+          <rect x="466" y="72" width="50" height="50" />
+          <rect x="526" y="72" width="50" height="50" />
+          <rect x="346" y="132" width="50" height="50" />
+          <rect x="406" y="132" width="50" height="50" />
+          <rect x="466" y="132" width="50" height="50" />
+          <rect x="526" y="132" width="50" height="50" />
+        </g>
+
+        <!-- BAY C: Threshold Erg Deck -->
+        <rect x="48" y="206" width="272" height="94" fill="#F6F6F4" stroke="#141514" stroke-width="1.5" />
+        <text x="60" y="224" fill="#141514" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">
+          BAY C // ROW · SKI · BIKE ERGS (10)
+        </text>
+        <g stroke="#1F5C3F" stroke-width="2">
+          <line x1="64" y1="248" x2="132" y2="248" />
+          <line x1="64" y1="264" x2="132" y2="264" />
+          <line x1="64" y1="280" x2="132" y2="280" />
+          <line x1="158" y1="248" x2="226" y2="248" />
+          <line x1="158" y1="264" x2="226" y2="264" />
+          <line x1="158" y1="280" x2="226" y2="280" />
+        </g>
+        <rect x="244" y="242" width="60" height="44" fill="#1F5C3F" />
+        <text x="274" y="268" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">
+          VT1/VT2
+        </text>
+
+        <!-- BAY D: Contrast Sauna & Plunges -->
+        <rect x="332" y="206" width="260" height="94" fill="#F6F6F4" stroke="#141514" stroke-width="1.5" />
+        <text x="344" y="224" fill="#141514" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">
+          BAY D // THERMAL &amp; BREATH LAB (8)
+        </text>
+        <rect x="346" y="238" width="112" height="48" fill="#F9E6DF" stroke="#C43D12" stroke-width="1.5" />
+        <text x="402" y="266" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="10" font-weight="600">
+          88°C CEDAR SAUNA
+        </text>
+        <rect x="470" y="238" width="50" height="48" fill="#E3EFE8" stroke="#1F5C3F" stroke-width="1.5" />
+        <text x="495" y="266" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">
+          6°C
+        </text>
+        <rect x="528" y="238" width="50" height="48" fill="#E3EFE8" stroke="#1F5C3F" stroke-width="1.5" />
+        <text x="553" y="266" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">
+          10°C
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'kettlebell-arc' && (
+      <svg viewBox="0 0 640 340" class="block h-auto w-full" role="img" aria-label={caption}>
+        <rect width="640" height="340" fill="#F6F6F4" />
+        <line x1="48" y1="286" x2="592" y2="286" stroke="#141514" stroke-width="2" />
+
+        <!-- Parabolic ballistic swing & overhead trajectory -->
+        <path
+          d="M 124 238 Q 320 226 364 68"
+          fill="none"
+          stroke="#C43D12"
+          stroke-width="3"
+          stroke-dasharray="7 4"
+        />
+        <circle cx="124" cy="238" r="7" fill="#141514" />
+        <circle cx="294" cy="170" r="7" fill="#C43D12" />
+        <circle cx="364" cy="68" r="8" fill="#1F5C3F" />
+
+        <!-- Cast-iron kettlebell schematic profile (right) -->
+        <g transform="translate(432, 92)">
+          <path d="M 32 48 L 32 22 C 32 8 96 8 96 22 L 96 48" fill="none" stroke="#141514" stroke-width="10" />
+          <circle cx="64" cy="96" r="52" fill="#141514" />
+          <rect x="34" y="138" width="60" height="10" fill="#EAEAE4" stroke="#141514" stroke-width="2" />
+          <rect x="36" y="82" width="56" height="26" fill="#C43D12" />
+          <text x="64" y="99" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="12" font-weight="700">
+            24 KG
+          </text>
+        </g>
+
+        <!-- Hinge angle & cadence readouts -->
+        <rect x="64" y="54" width="218" height="30" fill="#141514" />
+        <text x="173" y="73" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          BALLISTIC CADENCE 2-0-X-1
+        </text>
+        <rect x="64" y="102" width="194" height="54" fill="#EAEAE4" stroke="#141514" stroke-width="1.5" />
+        <text x="80" y="124" fill="#141514" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          1. HIKE HINGE: 78° HIP
+        </text>
+        <text x="80" y="142" fill="#C43D12" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          2. PLANK SNAP: 180° LOCK
+        </text>
+
+        <!-- 25m Carry ticks along court baseline -->
+        <g stroke="#141514" stroke-width="1.5">
+          <line x1="80" y1="286" x2="80" y2="274" />
+          <line x1="176" y1="286" x2="176" y2="274" />
+          <line x1="272" y1="286" x2="272" y2="274" />
+          <line x1="368" y1="286" x2="368" y2="274" />
+          <line x1="464" y1="286" x2="464" y2="274" />
+          <line x1="560" y1="286" x2="560" y2="274" />
+        </g>
+        <text x="320" y="312" text-anchor="middle" fill="#4F524E" font-family="ui-monospace, monospace" font-size="10.5">
+          0M · 5M · 10M · 15M · 20M · 25M ASYMMETRIC SUITCASE &amp; RACK WALK
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'contrast-breath' && (
+      <svg viewBox="0 0 640 340" class="block h-auto w-full" role="img" aria-label={caption}>
+        <rect width="640" height="340" fill="#F6F6F4" />
+        <line x1="52" y1="184" x2="588" y2="184" stroke="#141514" stroke-width="1.5" stroke-dasharray="4 4" />
+
+        <!-- Round 1 & Round 2 Thermal Blocks -->
+        <rect x="76" y="72" width="144" height="112" fill="#F9E6DF" stroke="#C43D12" stroke-width="2" />
+        <text x="148" y="124" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="12" font-weight="700">
+          88°C SAUNA
+        </text>
+        <text x="148" y="144" text-anchor="middle" fill="#C43D12" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          14 MIN DRY HEAT
+        </text>
+
+        <rect x="232" y="184" width="76" height="84" fill="#E3EFE8" stroke="#1F5C3F" stroke-width="2" />
+        <text x="270" y="224" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="11" font-weight="700">
+          10°C
+        </text>
+        <text x="270" y="242" text-anchor="middle" fill="#1F5C3F" font-family="ui-monospace, monospace" font-size="10" font-weight="600">
+          2M PLUNGE
+        </text>
+
+        <rect x="324" y="72" width="144" height="112" fill="#F9E6DF" stroke="#C43D12" stroke-width="2" />
+        <text x="396" y="124" text-anchor="middle" fill="#141514" font-family="ui-monospace, monospace" font-size="12" font-weight="700">
+          88°C SAUNA
+        </text>
+        <text x="396" y="144" text-anchor="middle" fill="#C43D12" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          14 MIN ROUND 02
+        </text>
+
+        <rect x="480" y="184" width="84" height="96" fill="#1F5C3F" stroke="#141514" stroke-width="2" />
+        <text x="522" y="228" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">
+          6°C TUB
+        </text>
+        <text x="522" y="246" text-anchor="middle" fill="#E3EFE8" font-family="ui-monospace, monospace" font-size="10" font-weight="600">
+          120S RESET
+        </text>
+
+        <!-- 4-2-6-2 Nasal Breath Wave -->
+        <path
+          d="M 60 220 C 96 164, 124 164, 168 220 C 212 276, 250 276, 294 220 C 332 164, 366 164, 412 220 C 458 276, 496 276, 572 220"
+          fill="none"
+          stroke="#141514"
+          stroke-width="2.5"
+        />
+
+        <rect x="76" y="26" width="292" height="28" fill="#141514" />
+        <text x="222" y="44" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">
+          NASAL CADENCE: 4S IN · 2S HOLD · 6S OUT
+        </text>
+        <text x="320" y="314" text-anchor="middle" fill="#4F524E" font-family="ui-monospace, monospace" font-size="10.5">
+          BAY D // PHONE-FREE PARASYMPATHETIC DOWNSHIFT · CAP 8 ATHLETES
+        </text>
+      </svg>
+    )
+  }
+</figure>

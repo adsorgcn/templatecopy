@@ -1,0 +1,258 @@
+---
+/**
+ * Homepage (/) for Iron & Cadence — Swiss Gym Floor Chalk & Terracotta Velocity.
+ * Combines HomeHero, the dual playable ScheduleAndPassCalc instrument (7-day timetable
+ * filter + weekly cadence break-even calculator), all 6 training tracks, apparatus
+ * blueprint overview, coaching staff preview, recent training journal essays and FAQ.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HomeHero from '../components/HomeHero.astro';
+import ScheduleAndPassCalc from '../components/ScheduleAndPassCalc.astro';
+import StudioPlate from '../components/StudioPlate.astro';
+import CoachEmblem from '../components/CoachEmblem.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { shortDate, isoDate } from '../lib/util';
+import { exerciseGym, website, faqPage } from '../lib/schema';
+
+const [rawPrograms, rawCoaches, rawJournal, rawFaq] = await Promise.all([
+  getCollection('programs'),
+  getCollection('coaches'),
+  getCollection('journal', (p) => !p.data.draft),
+  getCollection('faq'),
+]);
+
+const programs = rawPrograms.sort((a, b) => a.data.order - b.data.order);
+const coaches = rawCoaches.sort((a, b) => a.data.order - b.data.order);
+const posts = rawJournal.sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const homeFaq = rawFaq
+  .filter((f) => f.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const coachMap = Object.fromEntries(coaches.map((c) => [c.id, c.data]));
+---
+
+<Base
+  description={site.description}
+  schema={[exerciseGym(), website(), faqPage(homeFaq.map((f) => f.data))]}
+>
+  <HomeHero />
+
+  <!-- 01 // SIGNATURE PLAYABLE INSTRUMENT: 7-DAY TIMETABLE + PASS BREAK-EVEN CALCULATOR -->
+  <section class="section-y bg-concrete/45">
+    <div class="shell">
+      <ScheduleAndPassCalc showTimetable={true} showCalculator={true} defaultSessionsPerWeek={3} uid="home" />
+    </div>
+  </section>
+
+  <!-- 02 // SIX COACHED TRAINING TRACKS -->
+  <section class="court-band section-y bg-chalk">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-iron pb-5">
+        <div class="max-w-2xl">
+          <p class="spec-label text-cadence">CURRICULUM // 12-WEEK PROGRESSIVE MESOCYCLES</p>
+          <h2 class="headline mt-2 text-display-m text-iron">
+            Six training tracks.{' '}<span class="text-cadence">Four dedicated bays.</span>
+          </h2>
+        </div>
+        <a href="/programs/" class="btn btn-chalk">
+          <span>Inspect all 6 tracks</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {
+          programs.map((prog) => {
+            const d = prog.data;
+            return (
+              <article class="court-box-heavy flex flex-col justify-between bg-chalk p-6 transition-colors hover:bg-concrete/40">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                    <span class="spec-label text-cadence">{d.code} // {d.bay}</span>
+                    <span class="bay-tag">{d.ratio} CAP · {d.durationMin}M</span>
+                  </div>
+
+                  <p class="spec-label mt-4 text-slate">{d.modality}</p>
+                  <h3 class="headline mt-1 text-2xl text-iron">
+                    <a href={`/programs/${prog.id}/`} class="hover:text-cadence hover:underline">
+                      {d.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-slate">{d.summary}</p>
+                </div>
+
+                <div class="mt-6 border-t border-rule pt-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                    <span class="bg-iron px-2 py-0.5 font-semibold text-chalk tabular">
+                      {d.tempoCode}
+                    </span>
+                    <a href={`/programs/${prog.id}/`} class="text-link font-semibold uppercase">
+                      Syllabus &amp; cycle →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 // APPARATUS & BIOMECHANICAL METHOD -->
+  <section class="court-band section-y bg-concrete/60">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div class="min-w-0 lg:col-span-5 lg:sticky lg:top-24">
+        <p class="spec-label text-cadence">APPARATUS ARCHITECTURE // NO GIMMICKS</p>
+        <h2 class="headline mt-2 text-display-m text-iron">
+          Why barbell lifters need springs,{' '}
+          <span class="text-cadence">and Pilates clients need iron.</span>
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-slate">
+          Heavy bilateral lifts build bone mineral density and prime-mover force, yet often lock ribcages into extension. Reformer springs restore thoracic rotation and deep pelvic control, yet rarely load tendons heavy enough for axial resilience. Housing both under one coaching standard solves the gap.
+        </p>
+
+        <ul class="mt-6 space-y-3 border-t border-iron pt-5 text-sm text-iron">
+          <li class="flex gap-2.5">
+            <span class="font-mono font-bold text-cadence" aria-hidden="true">01</span>
+            <span><strong>One unified pass:</strong> Move seamlessly between calibrated 20 kg barbells, 5-spring studio reformers, ergometers and 6°C cold immersion.</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="font-mono font-bold text-cadence" aria-hidden="true">02</span>
+            <span><strong>Individual station assignment:</strong> Never share a squat rack with two strangers of different heights or rush transitions against a siren.</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="font-mono font-bold text-cadence" aria-hidden="true">03</span>
+            <span><strong>Daylight &amp; chalk:</strong> Natural skylight court visibility, acoustic cedar baffles and zero mirrors on heavy hinged platforms.</span>
+          </li>
+        </ul>
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="/about/" class="btn btn-iron">
+            <span>Tour facility &amp; bays</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="min-w-0 grid gap-6 lg:col-span-7">
+        <StudioPlate variant="barbell-rack" />
+        <StudioPlate variant="reformer-carriage" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 // COACHING STAFF & TRAINING JOURNAL -->
+  <section class="court-band section-y bg-chalk">
+    <div class="shell">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <!-- Coaches Column (7 cols) -->
+        <div class="min-w-0 lg:col-span-7">
+          <div class="flex flex-wrap items-end justify-between gap-3 border-b-2 border-iron pb-4">
+            <div>
+              <p class="spec-label text-cadence">FLOOR LEADERSHIP // {coaches.length} FULL-TIME COACHES</p>
+              <h2 class="headline mt-1 text-display-s text-iron">Career coaches on the floor</h2>
+            </div>
+            <a href="/coaches/" class="text-link font-mono text-xs uppercase">Full credentials →</a>
+          </div>
+
+          <div class="mt-6 divide-y divide-rule border-2 border-iron bg-chalk">
+            {
+              coaches.map((c) => (
+                <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="flex items-center gap-4 min-w-0">
+                    <CoachEmblem name={c.data.name} code={c.data.code} emblem={c.data.emblem} size="sm" />
+                    <div class="min-w-0">
+                      <h3 class="headline text-xl text-iron">
+                        <a href={`/coaches/#${c.id}`} class="hover:text-cadence hover:underline">
+                          {c.data.name}
+                        </a>
+                      </h3>
+                      <p class="text-sm text-slate">{c.data.role}</p>
+                      <p class="mt-1 font-mono text-xs text-slate">
+                        {c.data.specialties.slice(0, 2).join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="shrink-0 sm:text-right">
+                    <span class="bay-tag">{c.data.coachingRatio} MAX · {c.data.yearsCoaching} YRS</span>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Journal Column (5 cols) -->
+        <div class="min-w-0 lg:col-span-5">
+          <div class="flex flex-wrap items-end justify-between gap-3 border-b-2 border-iron pb-4">
+            <div>
+              <p class="spec-label text-cadence">EDITORIAL // TRAINING NOTES</p>
+              <h2 class="headline mt-1 text-display-s text-iron">From the journal</h2>
+            </div>
+            <a href="/journal/" class="text-link font-mono text-xs uppercase">All essays →</a>
+          </div>
+
+          <div class="mt-6 space-y-4">
+            {
+              posts.map((post) => {
+                const authorId = typeof post.data.author === 'string' ? post.data.author : post.data.author.id;
+                const coach = coachMap[authorId];
+                return (
+                  <article class="court-box bg-concrete/45 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate">
+                      <span class="text-cadence font-semibold">{post.data.issueCode}</span>
+                      <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+                    </div>
+                    <h3 class="headline mt-2 text-xl text-iron">
+                      <a href={`/journal/${post.id}/`} class="hover:text-cadence hover:underline">
+                        {post.data.title}
+                      </a>
+                    </h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate">{post.data.description}</p>
+                    <p class="mt-3 font-mono text-xs text-iron">
+                      By {coach?.name ?? site.name} · {post.data.readingFocus}
+                    </p>
+                  </article>
+                );
+              })
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 // FREQUENTLY ASKED FLOOR QUESTIONS -->
+  <section class="court-band section-y bg-concrete/45">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
+        <p class="spec-label text-cadence">ORIENTATION // FLOOR BRIEFING</p>
+        <h2 class="headline mt-2 text-display-s text-iron">
+          First-visit essentials
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate">
+          Questions on scaling loads, footwear across bays, or combining strength and reformer blocks? Need a custom injury modification?{' '}
+          <a href="/contact/" class="text-link font-medium">Write the coaching desk</a>.
+        </p>
+      </div>
+
+      <div class="min-w-0 court-faq lg:col-span-8">
+        {
+          homeFaq.map((item, idx) => (
+            <details open={idx === 0}>
+              <summary>{item.data.question}</summary>
+              <div class="pb-5 pl-9 pr-2 text-sm leading-relaxed text-slate sm:text-base">
+                {item.data.answer}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,41 @@
+[
+  {
+    "id": "birch-concrete",
+    "code": "TIER-01",
+    "label": "Baltic Birch & Honed Concrete",
+    "shortLabel": "Birch & Concrete",
+    "multiplier": 0.86,
+    "leadWeeksDelta": 0,
+    "timberSpec": "Exposed 18 mm & 24 mm void-free Baltic birch multi-ply + ash lippings",
+    "surfaceSpec": "40 mm micro-vibrated pale grey cast concrete & brushed stainless sinks",
+    "hardwareSpec": "Satin 316 marine stainless pulls & heavy-duty soft-close runners",
+    "pattern": "english-ash",
+    "defaultSelected": false
+  },
+  {
+    "id": "oak-limestone",
+    "code": "TIER-02",
+    "label": "Quarter-Sawn White Oak & Limestone",
+    "shortLabel": "White Oak & Limestone",
+    "multiplier": 1.0,
+    "leadWeeksDelta": 1,
+    "timberSpec": "Kiln-dried European quarter-sawn white oak (MC 8.5%) + cedar slips",
+    "surfaceSpec": "30 mm honed Wychwood pale oolitic limestone with hand-eased arris",
+    "hardwareSpec": "Sand-cast unlacquered solid architectural brass butt hinges & pulls",
+    "pattern": "quartersawn-oak",
+    "defaultSelected": true
+  },
+  {
+    "id": "walnut-brass",
+    "code": "TIER-03",
+    "label": "Smoked Walnut & Brushed Brass",
+    "shortLabel": "Smoked Walnut & Brass",
+    "multiplier": 1.24,
+    "leadWeeksDelta": 2,
+    "timberSpec": "Chamber-fumed Dordogne heartwood walnut + ripple sycamore internals",
+    "surfaceSpec": "30 mm flamed & bronze-brushed dark pennant stone + integrated drainers",
+    "hardwareSpec": "Bespoke hand-patinated aged brass ironmongery & concealed pocket tracks",
+    "pattern": "smoked-walnut",
+    "defaultSelected": false
+  }
+]

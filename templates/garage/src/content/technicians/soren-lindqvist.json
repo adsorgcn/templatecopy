@@ -1,0 +1,11 @@
+{
+  "name": "Soren Lindqvist",
+  "role": "Chassis Kinematics & Laser Alignment Specialist",
+  "bayAssignment": "BAY 03 // OPTICAL RACK",
+  "hvLevel": "HV Level 3 Safe De-Energisation",
+  "certId": "CERT-KIN-2108",
+  "yearsActive": 11,
+  "pattern": "laser-cross",
+  "bio": "Calibrates multi-link, air-spring and heavy EV suspension geometry to 0.01° optical tolerance, eliminating inner-shoulder tyre scrub and steering off-centre drift.",
+  "order": 2
+}

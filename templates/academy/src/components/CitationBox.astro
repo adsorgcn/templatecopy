@@ -1,0 +1,227 @@
+---
+/** @block academy/interactive/CitationBox */
+interface Props {
+  monographNo: string;
+  doi: string;
+  bibtex: string;
+  apa: string;
+  license?: string;
+}
+
+const {
+  monographNo,
+  doi,
+  bibtex,
+  apa,
+  license = 'CC BY 4.0 Open Monograph',
+} = Astro.props;
+
+const cleanBibtex = bibtex.trim();
+const cleanApa = apa.trim();
+const uid = monographNo.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<section
+  data-citation-box
+  data-filename={`${uid}.bib`}
+  aria-label="Academic citation switcher"
+  class="border border-ink bg-folio"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-stone px-4 py-3 sm:px-5">
+    <div>
+      <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink">
+        CITE THIS MONOGRAPH // {monographNo}
+      </span>
+      <span class="ml-3 font-mono text-[11px] text-burgundy">
+        DOI: {doi}
+      </span>
+    </div>
+    <span class="font-mono text-[11px] text-slate">
+      {license}
+    </span>
+  </div>
+
+  <!-- Single-row Tablist following Modern Web Guidance tabs pattern -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-ivory px-4 sm:px-5">
+    <div
+      role="tablist"
+      aria-label="Citation format"
+      class="flex flex-nowrap overflow-x-auto"
+    >
+      <button
+        type="button"
+        role="tab"
+        id={`tab-bibtex-${uid}`}
+        aria-selected="true"
+        data-cite-tab="bibtex"
+        class="cite-tab relative shrink-0 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-ink transition-colors"
+      >
+        BibTeX (.bib)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id={`tab-apa-${uid}`}
+        aria-selected="false"
+        tabindex="-1"
+        data-cite-tab="apa"
+        class="cite-tab relative shrink-0 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-slate transition-colors hover:text-ink"
+      >
+        APA (7th Ed.)
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2 py-2">
+      <button
+        type="button"
+        data-cite-copy
+        class="border border-burgundy bg-burgundy px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:border-ink hover:bg-ink"
+      >
+        Copy BibTeX
+      </button>
+      <button
+        type="button"
+        data-cite-download
+        class="border border-ink bg-folio px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:bg-stone"
+      >
+        .bib ↓
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Panels -->
+  <div>
+    <div
+      role="tabpanel"
+      aria-labelledby={`tab-bibtex-${uid}`}
+      data-cite-panel="bibtex"
+      tabindex="0"
+    >
+      <div class="p-4 sm:p-5">
+        <pre
+          data-cite-source="bibtex"
+          class="overflow-x-auto border border-rule bg-ink p-4 font-mono text-xs leading-relaxed text-ivory"
+        ><code>{cleanBibtex}</code></pre>
+      </div>
+    </div>
+
+    <div
+      role="tabpanel"
+      aria-labelledby={`tab-apa-${uid}`}
+      data-cite-panel="apa"
+      hidden
+    >
+      <div class="p-4 sm:p-5">
+        <div
+          data-cite-source="apa"
+          class="border border-rule bg-ivory p-4 font-serif text-base leading-relaxed text-ink"
+        >
+          {cleanApa}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between gap-2 border-t border-rule bg-ivory px-4 py-2 font-mono text-[11px] text-slate sm:px-5">
+    <span>Persistent Archival Identifier: {doi}</span>
+    <span data-cite-status aria-live="polite" class="font-semibold text-lab"></span>
+  </div>
+</section>
+
+<style>
+  /* WCAG 1.4.1 non-color underline indicator on active tab */
+  .cite-tab[aria-selected='true'] {
+    color: var(--color-burgundy);
+  }
+  .cite-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--color-burgundy);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-citation-box]').forEach((box) => {
+    const tabs = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-cite-tab]'));
+    const panels = Array.from(box.querySelectorAll<HTMLElement>('[data-cite-panel]'));
+    const copyBtn = box.querySelector<HTMLButtonElement>('[data-cite-copy]');
+    const downloadBtn = box.querySelector<HTMLButtonElement>('[data-cite-download]');
+    const statusEl = box.querySelector<HTMLElement>('[data-cite-status]');
+    const filename = box.dataset.filename || 'monograph.bib';
+
+    let activeFormat: 'bibtex' | 'apa' = 'bibtex';
+
+    const selectTab = (format: 'bibtex' | 'apa', moveFocus = false) => {
+      activeFormat = format;
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.citeTab === format;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected && moveFocus) tab.focus();
+      });
+      panels.forEach((panel) => {
+        const visible = panel.dataset.citePanel === format;
+        panel.hidden = !visible;
+        if (visible) panel.tabIndex = 0;
+        else panel.removeAttribute('tabindex');
+      });
+      if (copyBtn) {
+        copyBtn.textContent = format === 'bibtex' ? 'Copy BibTeX' : 'Copy APA';
+      }
+      if (statusEl) statusEl.textContent = '';
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        selectTab(tab.dataset.citeTab === 'apa' ? 'apa' : 'bibtex');
+      });
+      tab.addEventListener('keydown', (ev) => {
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+          ev.preventDefault();
+          const nextIdx =
+            ev.key === 'ArrowRight'
+              ? (idx + 1) % tabs.length
+              : (idx - 1 + tabs.length) % tabs.length;
+          const nextFormat = tabs[nextIdx].dataset.citeTab === 'apa' ? 'apa' : 'bibtex';
+          selectTab(nextFormat, true);
+        }
+      });
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const src = box.querySelector<HTMLElement>(`[data-cite-source="${activeFormat}"]`);
+      const text = src?.textContent?.trim() ?? '';
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const label = activeFormat === 'bibtex' ? 'BibTeX' : 'APA';
+        if (statusEl) statusEl.textContent = `Copied ${label} citation ✓`;
+        if (copyBtn) copyBtn.textContent = `Copied ${label} ✓`;
+        window.setTimeout(() => {
+          if (copyBtn) {
+            copyBtn.textContent = activeFormat === 'bibtex' ? 'Copy BibTeX' : 'Copy APA';
+          }
+        }, 2200);
+      } catch {
+        if (statusEl) statusEl.textContent = 'Select text above and press Ctrl/Cmd+C';
+      }
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      const bibSrc = box.querySelector<HTMLElement>('[data-cite-source="bibtex"]');
+      const text = bibSrc?.textContent?.trim() ?? '';
+      if (!text) return;
+      const blob = new Blob([text + '\n'], { type: 'application/x-bibtex;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      if (statusEl) statusEl.textContent = `Downloaded ${filename} ✓`;
+    });
+  });
+</script>

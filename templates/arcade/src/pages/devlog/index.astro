@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DioramaSvg from '../../components/DioramaSvg.astro';
+import CtaBand from '../../components/CtaBand.astro';
+
+const rawPosts = await getCollection('devlog', ({ data }) => !data.draft);
+const posts = rawPosts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout
+  title="Engineering & Art Devlog"
+  description="Behind-the-scenes engineering, vector tide lighting, procedural hydrophone foley, and branching alibi clock dispatches from Saltglass Interactive Ltd."
+>
+  <section class="chart-grid border-b border-rule py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+            SALTGLASS STUDIO LOGBOOK // ARCHITECTURE, AUDIO &amp; CLOCKWORK
+          </p>
+          <h1 class="mt-2 font-display text-3xl font-extrabold text-parchment sm:text-5xl">
+            Engineering{' '}
+            <span class="text-lantern">Devlog</span>{' '}
+            Dispatches
+          </h1>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-fog sm:text-lg">
+            Technical notes from our Northport loft on building signed-distance ink dioramas, copper waveguide foley, and non-linear tidal timelines.
+          </p>
+        </div>
+
+        <a
+          href="/devlog/rss.xml"
+          class="inline-flex self-start items-center gap-2 rounded-xs border border-rule bg-hull px-4 py-2.5 font-mono text-xs font-semibold text-parchment transition-colors hover:border-lantern hover:text-lantern sm:self-auto"
+        >
+          <span class="h-2 w-2 rounded-full bg-lantern" aria-hidden="true" />
+          <span>Subscribe via RSS (/devlog/rss.xml)</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        {
+          posts.map((post, idx) => (
+            <article class="brass-panel flex flex-col justify-between overflow-hidden">
+              <div>
+                <div class="border-b border-rule" data-tide-stage={idx % 2 === 0 ? 'high' : 'low'}>
+                  <DioramaSvg
+                    kind={post.data.diorama}
+                    instanceId={`devlog-index-${post.id}`}
+                  />
+                </div>
+                <div class="p-6 sm:p-7">
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                    <span class="font-semibold text-lantern">{post.data.dispatchCode}</span>
+                    <span class="text-fog">
+                      <time datetime={post.data.date.toISOString()}>
+                        {post.data.date.toISOString().slice(0, 10)}
+                      </time>{' '}
+                      · {post.data.readingTime}
+                    </span>
+                  </div>
+
+                  <h2 class="mt-3 font-display text-2xl font-bold leading-snug text-parchment">
+                    <a href={`/devlog/${post.id}/`} class="hover:text-lantern">
+                      {post.data.title}
+                    </a>
+                  </h2>
+
+                  <p class="mt-3 text-sm leading-relaxed text-fog sm:text-base">
+                    {post.data.description}
+                  </p>
+
+                  <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Dispatch tags">
+                    {post.data.tags.map((tag) => (
+                      <li class="rounded-xs border border-rule bg-deck px-2 py-0.5 font-mono text-[11px] text-parchment">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-rule bg-dusk/50 px-6 py-4 font-mono text-xs">
+                <span class="text-fog">
+                  {post.data.author} · {post.data.authorRole}
+                </span>
+                <a
+                  href={`/devlog/${post.id}/`}
+                  class="shrink-0 font-semibold text-lantern hover:text-tide"
+                >
+                  Open Dispatch &rarr;
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

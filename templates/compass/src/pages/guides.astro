@@ -1,0 +1,141 @@
+---
+/**
+ * Expedition Leaders (/guides/) — Roster of 4 certified mountain, coastal and pass-cycling
+ * leaders with rotated compass-rose azimuth SVG dials, medical hours, languages and assigned lines.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import TopoMapSvg from '../components/TopoMapSvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const [rawLeaders, rawExpeditions] = await Promise.all([
+  getCollection('leaders'),
+  getCollection('expeditions'),
+]);
+
+const leaders = rawLeaders.sort((a, b) => a.data.order - b.data.order);
+const expeditions = rawExpeditions.sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Expedition Leaders & Field Standards"
+  description="Meet Ridgeline’s four salaried mountain, coastal and high-pass cycling leaders—certified in glacier travel, maritime VHF navigation and 160–240hr wilderness trauma care."
+  schema={[
+    webPage('CollectionPage', 'Expedition Leaders & Field Standards', '/guides/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Guides', href: '/guides/' }]),
+  ]}
+>
+  <PageHead
+    code="ROSTER // 04 EXPEDITION PRINCIPALS"
+    coordinates="160–240H WILDERNESS MEDICAL"
+    grade="ZERO SUBCONTRACTING"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Guides' }]}
+    title="Led in person by"
+    accent="the surveyors who drew the line."
+    lead="Every departure is guided by one of our four full-time principals. No seasonal casual contractors, no middlemen and strict 1:8 three-season (1:4 winter plateau) ratios."
+  />
+
+  <section class="section-y">
+    <div class="shell space-y-8">
+      {leaders.map((leader) => {
+        const d = leader.data;
+        const assigned = expeditions.filter((e) => e.data.leader.id === leader.id);
+        return (
+          <article class="atlas-card-heavy p-6 sm:p-8">
+            <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+              {/* Azimuth Dial & Telemetry Stamp */}
+              <div class="flex flex-row items-center gap-5 sm:flex-row lg:col-span-3 lg:flex-col lg:items-start">
+                <TopoMapSvg
+                  variant="compass"
+                  azimuthDeg={d.azimuthDeg}
+                  bearingLabel={d.bearingLabel}
+                />
+                <div class="font-mono text-xs">
+                  <p class="text-lichen">{d.coordinates}</p>
+                  <p class="mt-1 font-semibold text-obsidian">{d.seasonsLed} Field Seasons</p>
+                  <p class="mt-0.5 font-semibold text-pine">{d.firstAidHours} hrs Trauma Care</p>
+                </div>
+              </div>
+
+              {/* Bio, Certifications & Assigned Traverses */}
+              <div class="lg:col-span-9">
+                <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
+                  <div>
+                    <h2 class="font-display text-2xl font-semibold text-obsidian">{d.name}</h2>
+                    <p class="font-mono text-xs font-semibold uppercase tracking-wider text-waypoint">
+                      {d.role} · {d.homeRange}
+                    </p>
+                  </div>
+                  <span class="contour-stamp">Languages: {d.languages.join(', ')}</span>
+                </div>
+
+                <p class="mt-4 text-base leading-relaxed text-obsidian">{d.bio}</p>
+                <p class="mt-2 text-sm text-lichen">
+                  <strong class="font-mono text-xs uppercase text-obsidian">Field Specialty:</strong> {d.specialty}
+                </p>
+
+                <div class="mt-5 grid gap-5 border-t border-rule pt-4 sm:grid-cols-2">
+                  <div>
+                    <p class="utm-label text-obsidian">Licenses &amp; Medical Endorsements</p>
+                    <ul class="mt-2 space-y-1.5 text-xs text-lichen">
+                      {d.certifications.map((cert) => (
+                        <li class="flex items-start gap-2">
+                          <span class="mt-1 inline-block h-1.5 w-1.5 shrink-0 bg-pine" aria-hidden="true" />
+                          <span>{cert}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <p class="utm-label text-obsidian">2027 Assigned Expeditions</p>
+                    <ul class="mt-2 space-y-1.5 font-mono text-xs">
+                      {assigned.map((exp) => (
+                        <li>
+                          <a href={`/expeditions/${exp.id}/`} class="text-link font-medium">
+                            {exp.data.code} · {exp.data.title} →
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  {/* Field Safety & Communications Protocol */}
+  <section class="section-y survey-band bg-contour/40">
+    <div class="shell grid gap-6 md:grid-cols-3">
+      <div class="atlas-card p-5">
+        <p class="utm-label text-waypoint">PROTOCOL 01 // REDUNDANT NAVIGATION</p>
+        <h3 class="mt-2 font-display text-xl font-semibold text-obsidian">Paper, Brass &amp; Dual Satellite</h3>
+        <p class="mt-2 text-sm leading-relaxed text-lichen">
+          Leaders carry waterproof 1:25,000 paper sheets, optical sighting compasses, barometric altimeters and two-way satellite SOS messengers receiving twice-daily synoptic mountain forecasts.
+        </p>
+      </div>
+      <div class="atlas-card p-5">
+        <p class="utm-label text-pine">PROTOCOL 02 // CONSERVATIVE RATIOS</p>
+        <h3 class="mt-2 font-display text-xl font-semibold text-obsidian">1:8 Three-Season · 1:4 Winter</h3>
+        <p class="mt-2 text-sm leading-relaxed text-lichen">
+          Three-season hut traverses never exceed eight walkers per principal; sub-arctic snow-cap crossings on Basalt Mesa deploy two certified winter leaders for eight walkers.
+        </p>
+      </div>
+      <div class="atlas-card p-5">
+        <p class="utm-label text-obsidian">PROTOCOL 03 // BAIL-OUT CONTOURS</p>
+        <h3 class="mt-2 font-display text-xl font-semibold text-obsidian">Pre-Surveyed Foul-Weather Lines</h3>
+        <p class="mt-2 text-sm leading-relaxed text-lichen">
+          Every high col carries a verified low-level valley contour linking our refuges safely when electrical storms or 75 km/h ridge gusts close the skyline.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

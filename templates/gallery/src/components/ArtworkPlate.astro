@@ -1,0 +1,287 @@
+---
+/** @block gallery/media/ArtworkPlate */
+import type { artworkPlates } from '../content.config';
+
+export type ArtworkVariant = (typeof artworkPlates)[number];
+
+interface Props {
+  variant: ArtworkVariant;
+  frame?: 'aluminium' | 'oak' | 'unframed';
+  title?: string;
+  artist?: string;
+  editionLabel?: string;
+  aspect?: 'portrait' | 'landscape';
+  class?: string;
+}
+
+const {
+  variant,
+  frame = 'aluminium',
+  title,
+  artist,
+  editionLabel = 'A.P. I/II',
+  aspect = 'portrait',
+  class: cls = '',
+} = Astro.props;
+
+const label = title ? `${title}${artist ? ` by ${artist}` : ''}` : undefined;
+const vb = aspect === 'landscape' ? '0 0 520 380' : '0 0 400 500';
+---
+
+<div
+  class:list={['artwork-frame relative select-none', cls]}
+  data-artwork-frame={frame}
+>
+  <div class="artwork-molding">
+    <div class="artwork-mat">
+      <svg
+        viewBox={vb}
+        role={label ? 'img' : undefined}
+        aria-label={label}
+        aria-hidden={label ? undefined : 'true'}
+        class="block h-auto w-full"
+      >
+        {
+          aspect === 'landscape' ? (
+            /* Landscape exhibition banner crop (520 x 380) */
+            <>
+              <rect width="520" height="380" fill="#F8F5EE" />
+              <rect x="22" y="22" width="476" height="336" fill="none" stroke="#DAD5CA" stroke-width="1" />
+              {variant === 'meridian-arc' && (
+                <>
+                  <rect x="36" y="34" width="448" height="296" fill="#141413" />
+                  {[38, 66, 94, 122].map((r) => (
+                    <circle cx="260" cy="182" r={r} fill="none" stroke="#FAF8F4" stroke-width="0.9" opacity="0.58" />
+                  ))}
+                  <path d="M 260 60 A 122 122 0 0 1 382 182 L 260 182 Z" fill="#C4291C" />
+                  <path d="M 166 182 A 94 94 0 0 0 260 276 L 260 182 Z" fill="#FAF8F4" opacity="0.14" />
+                  <line x1="260" y1="34" x2="260" y2="330" stroke="#FAF8F4" stroke-width="1.1" />
+                  <line x1="36" y1="182" x2="484" y2="182" stroke="#FAF8F4" stroke-width="0.9" />
+                </>
+              )}
+              {variant === 'basalt-fold' && (
+                <>
+                  <rect x="36" y="34" width="448" height="296" fill="#EFEBE2" />
+                  <polygon points="56,52 276,52 238,312 56,312" fill="#161615" />
+                  <polygon points="282,52 464,52 464,312 245,312" fill="#2A2927" />
+                  <line x1="279" y1="46" x2="241" y2="318" stroke="#C4291C" stroke-width="2.2" />
+                  {[88, 128, 168, 208, 248, 284].map((y) => (
+                    <line x1="56" y1={y} x2="464" y2={y} stroke="#FAF8F4" stroke-width="0.6" opacity="0.24" />
+                  ))}
+                </>
+              )}
+              {variant === 'chromatic-grid' && (
+                <>
+                  <rect x="36" y="34" width="448" height="296" fill="#F6F2E9" />
+                  <rect x="56" y="52" width="164" height="120" fill="#1B2228" />
+                  <rect x="232" y="52" width="118" height="120" fill="#C4291C" />
+                  <rect x="362" y="52" width="102" height="260" fill="#D8D1C3" />
+                  <rect x="56" y="184" width="102" height="128" fill="#B57E46" />
+                  <rect x="170" y="184" width="180" height="128" fill="#2A2927" />
+                  <line x1="48" y1="178" x2="472" y2="178" stroke="#131312" stroke-width="1" />
+                  <line x1="226" y1="44" x2="226" y2="320" stroke="#131312" stroke-width="1" />
+                </>
+              )}
+              {variant === 'paper-relief' && (
+                <>
+                  <rect x="36" y="34" width="448" height="296" fill="#F7F4EC" />
+                  <rect x="78" y="64" width="364" height="236" fill="#F1EDE3" stroke="#FFFFFF" stroke-width="1.5" />
+                  <rect x="124" y="96" width="272" height="172" fill="#EAE4D7" stroke="#CFC8B8" stroke-width="1" />
+                  <rect x="176" y="128" width="168" height="108" fill="#FAF8F4" stroke="#DAD5CA" stroke-width="1" />
+                  <line x1="260" y1="54" x2="260" y2="310" stroke="#C4291C" stroke-width="1.6" stroke-dasharray="6 4" />
+                  <circle cx="260" cy="128" r="2.5" fill="#C4291C" />
+                  <circle cx="260" cy="236" r="2.5" fill="#C4291C" />
+                </>
+              )}
+              {variant === 'eclipse-study' && (
+                <>
+                  <rect x="36" y="34" width="448" height="296" fill="#171716" />
+                  <rect x="36" y="214" width="448" height="116" fill="#262421" />
+                  <circle cx="260" cy="176" r="84" fill="#EAE3D4" opacity="0.22" />
+                  <circle cx="260" cy="176" r="74" fill="#0D0D0C" stroke="#EAE3D4" stroke-width="1.2" />
+                  <line x1="56" y1="214" x2="464" y2="214" stroke="#C4291C" stroke-width="1.4" />
+                </>
+              )}
+              {variant === 'vertical-cadence' && (
+                <>
+                  <rect x="36" y="34" width="448" height="296" fill="#F4F0E6" />
+                  <rect x="64" y="54" width="42" height="256" fill="#131312" />
+                  <rect x="118" y="54" width="18" height="256" fill="#C4291C" />
+                  <rect x="148" y="54" width="68" height="256" fill="#DCD6C8" />
+                  <rect x="228" y="54" width="28" height="256" fill="#131312" />
+                  <rect x="268" y="54" width="92" height="256" fill="#57544F" />
+                  <rect x="372" y="54" width="14" height="256" fill="#C4291C" />
+                  <rect x="398" y="54" width="58" height="256" fill="#131312" />
+                  <line x1="52" y1="182" x2="468" y2="182" stroke="#FAF8F4" stroke-width="1.1" />
+                </>
+              )}
+              <text x="38" y="348" fill="#57544F" font-family="monospace" font-size="9" letter-spacing="1.2">
+                {editionLabel}
+              </text>
+              <text x="482" y="348" text-anchor="end" fill="#57544F" font-family="monospace" font-size="9" letter-spacing="1.2">
+                NORTHLIGHT EDITIONS
+              </text>
+            </>
+          ) : (
+            /* Portrait museum print sheet (400 x 500) */
+            <>
+              <rect width="400" height="500" fill="#F8F5EE" />
+              {/* Intaglio debossed plate mark */}
+              <rect x="24" y="24" width="352" height="436" fill="none" stroke="#DAD5CA" stroke-width="1" />
+
+              {variant === 'chromatic-grid' && (
+                <>
+                  <rect x="38" y="38" width="324" height="398" fill="#F4F0E6" />
+                  <rect x="52" y="52" width="136" height="156" fill="#192126" />
+                  <rect x="198" y="52" width="150" height="96" fill="#C4291C" />
+                  <rect x="198" y="158" width="72" height="130" fill="#D9D2C4" />
+                  <rect x="280" y="158" width="68" height="264" fill="#272624" />
+                  <rect x="52" y="218" width="136" height="70" fill="#B67E45" />
+                  <rect x="52" y="298" width="218" height="124" fill="#E6E0D2" />
+                  <rect x="128" y="330" width="110" height="60" fill="#C4291C" opacity="0.88" />
+                  <line x1="44" y1="213" x2="356" y2="213" stroke="#131312" stroke-width="0.9" />
+                  <line x1="193" y1="44" x2="193" y2="428" stroke="#131312" stroke-width="0.9" />
+                  {/* Screenprint registration crosshairs */}
+                  <line x1="46" y1="46" x2="54" y2="46" stroke="#131312" stroke-width="0.8" />
+                  <line x1="50" y1="42" x2="50" y2="50" stroke="#131312" stroke-width="0.8" />
+                  <line x1="346" y1="426" x2="354" y2="426" stroke="#131312" stroke-width="0.8" />
+                  <line x1="350" y1="422" x2="350" y2="430" stroke="#131312" stroke-width="0.8" />
+                </>
+              )}
+
+              {variant === 'basalt-fold' && (
+                <>
+                  <rect x="38" y="38" width="324" height="398" fill="#EFECE3" />
+                  <polygon points="54,56 218,56 182,418 54,418" fill="#151514" />
+                  <polygon points="225,56 346,56 346,418 189,418" fill="#2B2A27" />
+                  <polygon points="189,240 346,196 346,418 189,418" fill="#1F1E1C" />
+                  <line x1="221.5" y1="50" x2="185.5" y2="424" stroke="#C4291C" stroke-width="2" />
+                  {[92, 134, 176, 218, 260, 302, 344, 386].map((y) => (
+                    <line x1="54" y1={y} x2="346" y2={y} stroke="#FAF8F4" stroke-width="0.55" opacity="0.24" />
+                  ))}
+                  <rect x="54" y="56" width="292" height="362" fill="none" stroke="#131312" stroke-width="0.8" />
+                </>
+              )}
+
+              {variant === 'meridian-arc' && (
+                <>
+                  <rect x="38" y="38" width="324" height="398" fill="#141413" />
+                  {[32, 58, 84, 110, 136].map((r) => (
+                    <circle cx="200" cy="236" r={r} fill="none" stroke="#FAF8F4" stroke-width="0.85" opacity="0.56" />
+                  ))}
+                  <path d="M 200 100 A 136 136 0 0 1 336 236 L 200 236 Z" fill="#C4291C" />
+                  <path d="M 116 236 A 84 84 0 0 0 200 320 L 200 236 Z" fill="#FAF8F4" opacity="0.16" />
+                  <line x1="200" y1="54" x2="200" y2="420" stroke="#FAF8F4" stroke-width="1" />
+                  <line x1="52" y1="236" x2="348" y2="236" stroke="#FAF8F4" stroke-width="0.9" />
+                  <circle cx="200" cy="236" r="3.5" fill="#FAF8F4" />
+                  {[76, 108, 140, 172, 228, 260, 292, 324].map((x) => (
+                    <line x1={x} y1="232" x2={x} y2="240" stroke="#FAF8F4" stroke-width="0.75" />
+                  ))}
+                </>
+              )}
+
+              {variant === 'paper-relief' && (
+                <>
+                  <rect x="38" y="38" width="324" height="398" fill="#F8F5EE" />
+                  {/* Layered blind-embossed rag paper planes */}
+                  <rect x="66" y="70" width="268" height="334" fill="#F2EEE5" />
+                  <line x1="66" y1="70" x2="334" y2="70" stroke="#FFFFFF" stroke-width="1.8" />
+                  <line x1="66" y1="70" x2="66" y2="404" stroke="#FFFFFF" stroke-width="1.8" />
+                  <line x1="66" y1="404" x2="334" y2="404" stroke="#CBC4B5" stroke-width="1.4" />
+                  <line x1="334" y1="70" x2="334" y2="404" stroke="#CBC4B5" stroke-width="1.4" />
+
+                  <rect x="104" y="114" width="192" height="246" fill="#EAE4D8" />
+                  <line x1="104" y1="114" x2="296" y2="114" stroke="#CAC3B4" stroke-width="1.3" />
+                  <line x1="104" y1="114" x2="104" y2="360" stroke="#CAC3B4" stroke-width="1.3" />
+                  <line x1="104" y1="360" x2="296" y2="360" stroke="#FFFFFF" stroke-width="1.6" />
+                  <line x1="296" y1="114" x2="296" y2="360" stroke="#FFFFFF" stroke-width="1.6" />
+
+                  <rect x="142" y="162" width="116" height="150" fill="#FAF8F4" stroke="#DAD5CA" stroke-width="0.9" />
+                  {/* Iron-oxide hand-stitched datum thread */}
+                  <line x1="200" y1="84" x2="200" y2="390" stroke="#C4291C" stroke-width="1.6" stroke-dasharray="7 4" />
+                  <circle cx="200" cy="162" r="2.6" fill="#C4291C" />
+                  <circle cx="200" cy="237" r="2.6" fill="#C4291C" />
+                  <circle cx="200" cy="312" r="2.6" fill="#C4291C" />
+                </>
+              )}
+
+              {variant === 'eclipse-study' && (
+                <>
+                  <rect x="38" y="38" width="324" height="398" fill="#171716" />
+                  <rect x="38" y="286" width="324" height="150" fill="#252320" />
+                  <circle cx="200" cy="212" r="102" fill="#EAE3D4" opacity="0.16" />
+                  <circle cx="200" cy="212" r="90" fill="#EAE3D4" opacity="0.24" />
+                  <circle cx="200" cy="212" r="82" fill="#0D0D0C" stroke="#EAE3D4" stroke-width="1.1" />
+                  <line x1="54" y1="286" x2="346" y2="286" stroke="#C4291C" stroke-width="1.5" />
+                  {/* Baryta darkroom exposure step-wedge */}
+                  {['#131312', '#2E2C29', '#57544F', '#8B867D', '#C2BCB0', '#EFECE5'].map((c, idx) => (
+                    <rect x={116 + idx * 28} y="394" width="24" height="10" fill={c} stroke="#3A3834" stroke-width="0.5" />
+                  ))}
+                </>
+              )}
+
+              {variant === 'vertical-cadence' && (
+                <>
+                  <rect x="38" y="38" width="324" height="398" fill="#F3EFE5" />
+                  <rect x="58" y="62" width="34" height="350" fill="#131312" />
+                  <rect x="102" y="62" width="14" height="350" fill="#C4291C" />
+                  <rect x="126" y="62" width="52" height="350" fill="#D9D3C6" />
+                  <rect x="188" y="62" width="22" height="350" fill="#131312" />
+                  <rect x="220" y="62" width="64" height="350" fill="#57544F" />
+                  <rect x="294" y="62" width="10" height="350" fill="#C4291C" />
+                  <rect x="314" y="62" width="28" height="350" fill="#131312" />
+                  <line x1="48" y1="184" x2="352" y2="184" stroke="#FAF8F4" stroke-width="1.1" />
+                  <line x1="48" y1="308" x2="352" y2="308" stroke="#131312" stroke-width="0.8" />
+                </>
+              )}
+
+              {/* Pencil margin inscription below intaglio plate mark */}
+              <text x="38" y="452" fill="#57544F" font-family="monospace" font-size="8.5" letter-spacing="1.1">
+                {editionLabel}
+              </text>
+              <text x="362" y="452" text-anchor="end" fill="#57544F" font-family="monospace" font-size="8.5" letter-spacing="1.1">
+                NL · RAG 310
+              </text>
+            </>
+          )
+        }
+      </svg>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Calibrated shadowless museum frame finishes — switchable live via data-artwork-frame */
+  .artwork-frame[data-artwork-frame='aluminium'] .artwork-molding {
+    background: #131312;
+    padding: 7%;
+    border: 1px solid #2c2b29;
+  }
+  .artwork-frame[data-artwork-frame='aluminium'] .artwork-mat {
+    background: #f5f2eb;
+    padding: 8%;
+    border: 1px solid #dad5ca;
+  }
+
+  .artwork-frame[data-artwork-frame='oak'] .artwork-molding {
+    background: #b89464;
+    padding: 5.5%;
+    border: 2px solid #87663c;
+  }
+  .artwork-frame[data-artwork-frame='oak'] .artwork-mat {
+    background: #e6e1d6;
+    padding: 4.5%;
+    border: 1px solid #c9c1b2;
+  }
+
+  .artwork-frame[data-artwork-frame='unframed'] .artwork-molding {
+    background: transparent;
+    padding: 0;
+    border: 0;
+  }
+  .artwork-frame[data-artwork-frame='unframed'] .artwork-mat {
+    background: #f8f5ee;
+    padding: 0;
+    border: 1px solid #cbc5b8;
+  }
+</style>

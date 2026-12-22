@@ -1,0 +1,29 @@
+---
+/**
+ * @block cipher/brand/Mark
+ * 1-bit pixel cryptographic null-set and proof seal mark.
+ */
+interface Props {
+  size?: number;
+  class?: string;
+}
+
+const { size = 28, class: cls = '' } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  class:list={['shrink-0', cls]}
+>
+  <rect width="32" height="32" fill="#111418" />
+  <rect x="0.5" y="0.5" width="31" height="31" fill="none" stroke="#272D37" stroke-width="1" />
+  <path fill="#F5F7FA" d="M7 7h12v3H7zM7 10h3v12H7zM10 22h12v3H10zM22 10h3v12h-3z" />
+  <path
+    fill="#5EEAD4"
+    d="M22 6h4v4h-4zM19 10h3v3h-3zM16 13h3v3h-3zM13 16h3v3h-3zM10 19h3v3h-3zM6 22h4v4H6z"
+  />
+</svg>

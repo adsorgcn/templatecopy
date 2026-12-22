@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers 静态站配置。上线前把 name 改成你的站名（英文小写、连字符）。
+  // 官方文档：https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/
+  "name": "nexus-site",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "id": "cv-exp-01",
+    "section": "experience",
+    "period": "2019 – Present",
+    "org": "Henrik Lind Advisory AB",
+    "role": "Independent Principal Systems Designer & Fractional Advisor",
+    "location": "Stockholm, Sweden (Remote UTC-8 to UTC+9)",
+    "summary": "Independent practice advising technical product, infrastructure, and embedded hardware teams on design-token architecture, high-density operational UI, and state-machine grammar.",
+    "highlights": [
+      "Retained fractional principal across transit ticketing (Kestrel Rail), treasury infrastructure (Vellum Ledger), and SCADA control systems (Nordic Grid Telemetry).",
+      "Delivered 24 fixed-scope design system audits reducing token bloat by an average of 68% while establishing WCAG AAA / high-contrast environmental themes.",
+      "Mentored 18 senior IC product designers and frontend staff engineers into internal systems-architecture ownership."
+    ],
+    "metric": "24 audits · 9 fractional retainers",
+    "order": 1
+  },
+  {
+    "id": "cv-exp-02",
+    "section": "experience",
+    "period": "2017 – 2019",
+    "org": "Vesper Systems Group AB",
+    "role": "Staff Interface Architect",
+    "location": "Stockholm, Sweden",
+    "summary": "Led cross-platform UI architecture and design-token tooling across four industrial telemetry and fleet-scheduling applications.",
+    "highlights": [
+      "Authored Vesper's unified semantic token specification, collapsing four acquired CSS codebases into one accessible component core.",
+      "Designed keyboard-first dispatch tables handling 80,000 live asset rows at 60fps without modal lockups.",
+      "Co-authored the internal engineering hiring rubric for design-systems engineers."
+    ],
+    "metric": "4 products unified",
+    "order": 2
+  },
+  {
+    "id": "cv-exp-03",
+    "section": "experience",
+    "period": "2015 – 2017",
+    "org": "Aurelia Instruments GmbH",
+    "role": "Senior Embedded UI & Human Factors Designer",
+    "location": "Zurich, Switzerland",
+    "summary": "Designed rotary-encoder interfaces, monochrome status displays, and desktop calibration benches for laboratory metrology instruments.",
+    "highlights": [
+      "Established non-scrolling paged menu banks mapped 1:1 to physical bezel keys across six benchtop analyzer models.",
+      "Calibrated 1-bit transflective LCD and low-halirance OLED typography for gloved cleanroom operation.",
+      "Reduced operator calibration setup steps from 14 screens to 4 deterministic checkpoints."
+    ],
+    "metric": "6 instrument lines shipped",
+    "order": 3
+  },
+  {
+    "id": "cv-exp-04",
+    "section": "experience",
+    "period": "2014 – 2015",
+    "org": "Fjordline Digital Signal Lab",
+    "role": "Interaction Designer & Frontend Technologist",
+    "location": "Gothenburg, Sweden",
+    "summary": "Built browser-based vector schematics, timetable matrices, and coastal vessel manifest tools.",
+    "highlights": [
+      "Prototyped SVG port-berth allocation timelines directly in production TypeScript and CSS.",
+      "Introduced print-ready ISO A4 fallback stylesheets for harbor master manifest sign-off."
+    ],
+    "metric": "First production SVG engines",
+    "order": 4
+  },
+  {
+    "id": "cv-adv-01",
+    "section": "advisory",
+    "period": "2024 – 2026",
+    "org": "Kestrel Rail & Vellum Ledger",
+    "role": "Fractional Principal Seat (1–1.5 days/wk)",
+    "location": "Nordics & Western Europe",
+    "summary": "Ongoing weekly design-engineering architecture pairing, token governance, and kiosk/workbench redline reviews.",
+    "highlights": [
+      "Cut regional kiosk fare-selection median duration by 41% (84s to 49s).",
+      "Pruned treasury workbench token taxonomy from 312 variables to 64 tri-paper primitives."
+    ],
+    "metric": "Active reference architecture",
+    "order": 5
+  },
+  {
+    "id": "cv-adv-02",
+    "section": "advisory",
+    "period": "2021 – 2024",
+    "org": "Nordic Grid, Solstice Camera & Harbor Freight EDI",
+    "role": "Fixed-Phase Principal Systems Advisor",
+    "location": "Stockholm / Baltic / Remote",
+    "summary": "Multi-quarter engagements delivering deterministic fault statecharts, embedded rotary OS menus, and EDIFACT diff workbenches.",
+    "highlights": [
+      "Lowered cascading substation fault isolation latency by 58% in full-load dispatcher simulations.",
+      "Raised maritime short-sea first-pass customs clearance rate from 91.8% to 99.4%."
+    ],
+    "metric": "3 mission-critical systems",
+    "order": 6
+  },
+  {
+    "id": "cv-wrt-01",
+    "section": "writing",
+    "period": "2022 – 2026",
+    "org": "Monogram Technical Notebook & Symposia",
+    "role": "Author & Guest Lecturer",
+    "location": "Stockholm / European Design-Engineering Forums",
+    "summary": "Ongoing monograph series and invited lectures on interface longevity, chromatic scarcity, and design-token restraint.",
+    "highlights": [
+      "Published 15 technical notes on shearing layers in UI state, rotary detents, and multi-paper reading ergonomics.",
+      "Guest critic on human-machine control surfaces at Nordic industrial interaction workshops."
+    ],
+    "metric": "15 published notes",
+    "order": 7
+  },
+  {
+    "id": "cv-edu-01",
+    "section": "education",
+    "period": "2011 – 2014",
+    "org": "Nordic Institute of Industrial & Interaction Design",
+    "role": "M.Sc. in Human-Machine Systems & Visual Communication",
+    "location": "Stockholm, Sweden",
+    "summary": "Thesis on typographic hierarchy, tabular numerals, and error detection speed in high-density supervisory control displays.",
+    "highlights": [
+      "Graduated with distinction; studio concentration in Swiss typographic grids and embedded instrument ergonomics."
+    ],
+    "metric": "M.Sc. Distinction",
+    "order": 8
+  }
+]

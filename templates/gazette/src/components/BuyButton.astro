@@ -1,0 +1,40 @@
+---
+/** @block gazette/monetization/BuyButton */
+import { site } from '../site.config';
+
+interface Props {
+  tierId: 'free-wire' | 'pro-desk' | 'team-10';
+  label: string;
+  featured?: boolean;
+  billing?: 'annual' | 'monthly';
+}
+
+const {
+  tierId,
+  label,
+  featured = false,
+  billing = 'annual',
+} = Astro.props;
+
+const directUrl = site.payments.links[tierId]?.trim() || '';
+const isExternal = /^https?:\/\//i.test(directUrl);
+const href = directUrl || `/contact/?plan=${tierId}&billing=${billing}`;
+---
+
+<a
+  href={href}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener' : undefined}
+  data-buy-button
+  data-tier-id={tierId}
+  data-has-direct={directUrl ? 'true' : 'false'}
+  class:list={[
+    'inline-flex w-full items-center justify-center border px-4 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-wider transition-colors',
+    featured
+      ? 'border-wire bg-wire text-white hover:border-press hover:bg-press'
+      : 'border-press bg-press text-white hover:border-wire hover:bg-wire',
+  ]}
+>
+  <span>{label}</span>
+  {isExternal && <span class="ml-1.5" aria-hidden="true">↗</span>}
+</a>

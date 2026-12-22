@@ -1,0 +1,159 @@
+---
+/**
+ * /about/ — Plant Architecture, Manufacturing Principles & Engineering Leads.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import BadgeSvg from '../components/BadgeSvg.astro';
+import RfqCtaBand from '../components/RfqCtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+
+const principles = [
+  {
+    code: 'PRIN-01',
+    title: 'Single-Setup Datum Integrity',
+    body: 'Whenever opposing bearing journals, seal bores and bolt circles govern actuator alignment, we tool 5-axis trunnion mandrels or wire-EDM fixtures so critical datums finish without re-clamping.',
+  },
+  {
+    code: 'PRIN-02',
+    title: 'Direct CAM Engineers on Every RFQ',
+    body: 'Your STEP and 2D GD&T files are reviewed directly by the programmers who post toolpaths—never passed blindly through commission brokers or anonymous sub-tier job shops.',
+  },
+  {
+    code: 'PRIN-03',
+    title: 'Bridge-to-Scale Under One Roof',
+    body: 'Start at 25-piece billet prototypes in 9 days, validate pilot runs at 250 pieces, and transition seamlessly into 450T vacuum die-casting plus horizontal tombstone post-machining at 5,000+ units.',
+  },
+  {
+    code: 'PRIN-04',
+    title: 'Zero Unverified Shipments',
+    body: 'Our 20 °C climate-controlled metrology room holds veto authority over the shipping dock. Every export crate leaves with XRF raw-alloy verification and serialized Bridge CMM data.',
+  },
+];
+
+const plantFacts = [
+  { label: 'Established', value: String(site.company.founded), note: 'Direct OEM / ODM export plant' },
+  { label: 'Machining & Assembly Floor', value: site.company.floorArea, note: '5-axis, turn-mill, EDM & clean assembly' },
+  { label: 'Active CNC & QA Cells', value: `${site.company.machines} Units`, note: 'Including 2 scanning Bridge CMMs' },
+  { label: 'Export Share', value: '92% Direct Export', note: 'EU, UK, US, Canada & APAC hardware OEMs' },
+];
+---
+
+<Base
+  title="Plant Overview, Floor Architecture & Engineering Leads"
+  description={`Inside ${site.name} (${site.company.legalName}): ${site.company.floorArea} 5-axis CNC, Swiss turn-mill and IP68 assembly plant built for machined-to-print OEM hardware exports.`}
+  schema={[
+    webPage('AboutPage', `About ${site.name}`, '/about/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }]),
+  ]}
+>
+  <PageHead
+    code="PLANT // PROFILE"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title="Built for hardware teams who read CMM reports before marketing decks."
+    lead={`${site.name} (${site.company.legalName}) was founded in ${site.company.founded} to close the gap between fast prototype job shops that collapse at volume and rigid Tier-1 foundries that refuse 250-piece pilot lots.`}
+    metrics={[
+      { label: 'Founded', value: String(site.company.founded) },
+      { label: 'Plant Floor', value: site.company.floorArea },
+      { label: 'Spindle Cells', value: `${site.company.machines} Cells` },
+      { label: 'QA Standard', value: 'KW-QMS-900' },
+    ]}
+  />
+
+  <!-- Plant Floor Facts & Operating Story -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="spec-code text-cobalt">FLOOR ARCHITECTURE // OPERATIONS</p>
+        <h2 class="headline mt-2 text-display-s text-steel">
+          One traceable traveler from raw billet rack to ISPM-15 export pallet.
+        </h2>
+        <div class="prose-spec mt-4 text-sm">
+          <p>
+            Hardware procurement breaks down when machining, anodizing, elastomer sealing and final leak testing are scattered across four uncoordinated vendors. Every handoff multiplies tolerance stack-up and blurs accountability when a bore arrives out of round.
+          </p>
+          <p>
+            At {site.name}, 5-axis roughing and finishing, ultrasonic deionized washing, kinematic fixture grinding, clean-bench seal assembly and helium mass-spectrometer leak testing operate on a single floor ledger—backed by our Rotterdam and coastal export dispatch desks.
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 grid gap-4 sm:grid-cols-2">
+        {
+          plantFacts.map((f) => (
+            <div class="spec-panel-heavy bg-surface p-5 flex flex-col justify-between">
+              <p class="spec-code text-gunmetal">{f.label}</p>
+              <p class="metric-value mt-3 text-3xl text-steel">{f.value}</p>
+              <p class="mt-2 border-t border-rule pt-2.5 font-mono text-xs text-gunmetal">{f.note}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Operating Principles -->
+  <section class="section-y datum-band bg-plate/50">
+    <div class="shell">
+      <div class="max-w-2xl mb-8">
+        <p class="spec-code text-cobalt">OPERATING DOCTRINE // FOUR RULES</p>
+        <h2 class="headline mt-2 text-display-m text-steel">
+          How we hold tolerances across 5,000-piece schedules.
+        </h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {
+          principles.map((p) => (
+            <article class="spec-panel-heavy bg-surface p-6">
+              <span class="cobalt-chip">{p.code}</span>
+              <h3 class="mt-3.5 font-display text-lg font-semibold text-steel">{p.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-gunmetal">{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Engineering & Operations Leadership -->
+  <section class="section-y datum-band">
+    <div class="shell">
+      <div class="max-w-2xl mb-8">
+        <p class="spec-code text-cobalt">ENGINEERING DESK // DEPARTMENT LEADS</p>
+        <h2 class="headline mt-2 text-display-m text-steel">
+          Senior leads signing off your DFM &amp; FAI dossiers.
+        </h2>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {
+          team.map((member) => {
+            const t = member.data;
+            return (
+              <article class="spec-panel-heavy bg-surface p-5 sm:p-6 flex gap-4 items-start">
+                <BadgeSvg name={t.name} badge={t.badge} />
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-gunmetal">
+                    <span class="font-semibold text-cobalt uppercase">{t.department}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{t.yearsExperience} yrs experience</span>
+                  </div>
+                  <h3 class="mt-1 font-display text-lg font-semibold text-steel">{t.name}</h3>
+                  <p class="font-mono text-xs text-gunmetal">{t.role}</p>
+                  <p class="mt-2.5 text-sm leading-relaxed text-gunmetal">{t.bio}</p>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <RfqCtaBand />
+</Base>

@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PatchDiagram from '../../components/PatchDiagram.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { breadcrumbSchema } from '../../lib/schema';
+import { readMinutes, shortDate } from '../../lib/util';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const authors = await getCollection('authors');
+const authorMap = new Map(authors.map((a) => [a.id, a.data]));
+---
+
+<Base
+  title="Engineering Blog"
+  description="Technical notes on 500-token agent skill budgets, zero-trust MCP server sandboxing, deterministic JSON tool schemas and prompt-injection boundaries."
+  schema={breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog/' },
+  ])}
+>
+  <section class="py-12 sm:py-16">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-4 border-b border-wire pb-8 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <p class="stencil text-patch">RESEARCH &amp; ARCHITECTURE // {posts.length} ESSAYS</p>
+          <h1 class="mt-2 font-display text-display-l font-semibold text-bone">
+            {site.name} Engineering Notes
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-pewter">
+            Field notes on context budgets, local tool sandboxes, and deterministic agent protocol contracts.
+          </p>
+        </div>
+        <a href="/blog/rss.xml" class="btn btn-socket self-start md:self-auto font-mono text-xs">
+          <span>Subscribe via RSS</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        {
+          posts.map((post) => {
+            const author = authorMap.get(post.data.author.id);
+            const mins = readMinutes(post.body);
+            return (
+              <article class="rack-module rack-module-interactive flex flex-col justify-between p-5 sm:p-6">
+                <div>
+                  <PatchDiagram variant={post.data.diagram} />
+
+                  <div class="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs text-pewter">
+                    <time datetime={post.data.date.toISOString()}>{shortDate(post.data.date)}</time>
+                    <span aria-hidden="true">·</span>
+                    <span>{mins} min read</span>
+                    {post.data.featured && <span class="badge badge-patch">Featured Essay</span>}
+                  </div>
+
+                  <h2 class="mt-2.5 font-display text-xl font-semibold leading-snug text-bone">
+                    <a href={`/blog/${post.id}/`} class="hover:text-patch">
+                      {post.data.title}
+                    </a>
+                  </h2>
+                  <p class="mt-2 text-sm leading-relaxed text-pewter">{post.data.description}</p>
+                </div>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-wire pt-4 text-xs">
+                  <span class="font-mono text-pewter">
+                    {author ? `${author.name} · ${author.role}` : site.name}
+                  </span>
+                  <a href={`/blog/${post.id}/`} class="font-mono text-patch hover:underline">
+                    Read essay →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <AdSlot name="article" />
+    </div>
+  </section>
+</Base>

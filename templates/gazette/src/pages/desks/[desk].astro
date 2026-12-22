@@ -1,0 +1,197 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site, type DeskMeta } from '../../site.config';
+import WireChartSvg from '../../components/WireChartSvg.astro';
+import WireSignupBand from '../../components/WireSignupBand.astro';
+
+export function getStaticPaths() {
+  return site.desks.map((desk) => ({
+    params: { desk: desk.id },
+    props: { desk },
+  }));
+}
+
+interface Props {
+  desk: DeskMeta;
+}
+
+const { desk } = Astro.props;
+const stories = (
+  await getCollection('stories', ({ data }) => !data.draft && data.desk === desk.id)
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const otherDesks = site.desks.filter((d) => d.id !== desk.id);
+---
+
+<BaseLayout
+  title={`${desk.label} Desk`}
+  description={`${desk.label} dispatches edited by ${desk.editor}: ${desk.description}`}
+>
+  <section class="border-b-2 border-press bg-column">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="font-mono text-xs uppercase tracking-wider text-slate">
+        <a href="/" class="hover:text-press">Front Page</a>
+        <span class="mx-1.5" aria-hidden="true">/</span>
+        <a href="/desks/" class="hover:text-press">Desks</a>
+        <span class="mx-1.5" aria-hidden="true">/</span>
+        <span class="font-bold text-wire">{desk.label}</span>
+      </nav>
+
+      <div class="mt-4 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <span class="inline-block bg-press px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white">
+            {desk.code} // {desk.filingSchedule}
+          </span>
+          <h1 class="mt-3 font-display text-3xl font-extrabold tracking-tight text-press sm:text-5xl">
+            {desk.label}{' '}
+            <span class="italic text-wire">Bureau</span>
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-slate">
+            {desk.description}
+          </p>
+
+          <dl class="mt-6 grid grid-cols-1 gap-3 border border-press bg-cell p-4 font-mono text-xs sm:grid-cols-2">
+            <div>
+              <dt class="text-[10px] uppercase tracking-wider text-slate">DESK EDITOR</dt>
+              <dd class="mt-0.5 font-bold text-press">{desk.editor}</dd>
+              <dd class="text-[11px] text-slate">{desk.editorRole}</dd>
+            </div>
+            <div class="border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
+              <dt class="text-[10px] uppercase tracking-wider text-slate">PRIMARY BENCHMARK</dt>
+              <dd class="mt-0.5 font-bold text-cobalt">{desk.leadBenchmark}</dd>
+              <dd class="text-[11px] text-slate">{stories.length} Filed Dispatches</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="lg:col-span-6">
+          <WireChartSvg
+            variant={desk.chartPlate}
+            caption={`Primary telemetry plate tracked daily by the ${desk.label} Desk prior to 06:00 UTC cutoff.`}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Desk Dispatches List -->
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-labelledby="desk-stories-heading">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-press pb-3">
+      <h2 id="desk-stories-heading" class="font-display text-2xl font-bold text-press">
+        Filed {desk.label} Dispatches
+      </h2>
+      <a
+        href="/stories/rss.xml"
+        class="font-mono text-xs font-bold uppercase tracking-wider text-cobalt hover:text-wire"
+      >
+        Desk RSS Wire →
+      </a>
+    </div>
+
+    <div class="mt-6 space-y-6">
+      {
+        stories.map((story) => {
+          const d = story.data;
+          const isUp = d.marketDelta.direction === 'up';
+          const isDown = d.marketDelta.direction === 'down';
+          return (
+            <article class="border border-press bg-cell p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3 font-mono text-xs tabular-nums">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-press">{d.dispatchCode}</span>
+                  <span class="text-rule" aria-hidden="true">·</span>
+                  <span class="text-slate">{d.dateline}</span>
+                  <span class="text-rule" aria-hidden="true">·</span>
+                  <span class="text-slate">
+                    {d.date.toISOString().slice(0, 10)} ({d.filedAt})
+                  </span>
+                </div>
+                <span
+                  class:list={[
+                    'border px-2 py-0.5 font-bold',
+                    isUp ? 'border-up text-up' : isDown ? 'border-wire text-wire' : 'border-rule text-slate',
+                  ]}
+                >
+                  {d.marketDelta.ticker} {d.marketDelta.value} {isUp ? '▲' : isDown ? '▼' : '•'} {d.marketDelta.change}
+                </span>
+              </div>
+
+              <h3 class="mt-3 font-display text-2xl font-bold leading-snug text-press sm:text-3xl">
+                <a href={`/stories/${story.id}/`} class="hover:text-wire hover:underline">
+                  {d.title}
+                </a>
+              </h3>
+              <p class="mt-2 font-display text-base italic text-slate sm:text-lg">
+                {d.deck}
+              </p>
+
+              <div class="mt-4 grid grid-cols-1 gap-4 border-t border-rule pt-4 lg:grid-cols-12">
+                <div class="lg:col-span-8">
+                  <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-wire">
+                    2-MIN TELEGRAPH SUMMARY
+                  </p>
+                  <ul class="mt-2 space-y-1.5 text-sm leading-relaxed text-press">
+                    {d.wireBullets.map((b, i) => (
+                      <li class="flex items-baseline gap-2">
+                        <span class="shrink-0 font-mono text-xs font-bold text-slate">0{i + 1}</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="flex flex-col justify-between border border-rule bg-broadsheet p-3.5 lg:col-span-4">
+                  <div>
+                    <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate">
+                      KEY METRIC // {d.keyMetric.label}
+                    </span>
+                    <p class="mt-1 font-mono text-lg font-bold text-press tabular-nums">
+                      {d.keyMetric.value}
+                    </p>
+                    <p class="mt-1 text-xs text-slate">{d.keyMetric.context}</p>
+                  </div>
+                  <a
+                    href={`/stories/${story.id}/`}
+                    class="mt-4 inline-block bg-press px-3 py-2 text-center font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-wire"
+                  >
+                    Read Full {d.readMinutes}-Min Dispatch →
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <!-- Sibling Sector Desks Navigation -->
+    <div class="mt-12 border-t-2 border-press pt-6">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-slate">
+        ADJACENT SECTOR BUREAUS
+      </p>
+      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {
+          otherDesks.map((od) => (
+            <a
+              href={`/desks/${od.id}/`}
+              class="border border-press bg-cell p-4 no-underline transition-colors hover:bg-column"
+            >
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-wire">
+                {od.code}
+              </span>
+              <span class="mt-1 block font-display text-lg font-bold text-press">
+                {od.label}
+              </span>
+              <span class="mt-1 block font-mono text-xs text-slate">
+                {od.leadBenchmark} →
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <WireSignupBand />
+</BaseLayout>

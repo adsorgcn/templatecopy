@@ -1,0 +1,19 @@
+{
+  "id": "enterprise-oem-seat",
+  "code": "LIC-OEM-03",
+  "name": "Rolling-Stock & Ferry Livery OEM License",
+  "price": 1450,
+  "unit": "per fleet fabrication program",
+  "summary": "Full railcar exterior striping vectors, high-speed catamaran marine hull templates, and retroreflective MT-Coat 06 safety film specs.",
+  "audience": "Railcar & Marine Vessel Manufacturers",
+  "deliverables": [
+    "Articulated railcar & twin-hull ferry exterior livery vector master",
+    "Retroreflective MT-Coat 06 & marine polyurethane MT-Coat 08 tolerances",
+    "Interior bulkhead route diagrams & emergency egress decals",
+    "On-plate pre-press color proof certification from Pier 14 Annex"
+  ],
+  "slaNote": "Includes dedicated Standards Officer sign-off for first-article inspection",
+  "cta": "License Fleet OEM Package",
+  "featured": false,
+  "order": 3
+}

@@ -1,0 +1,32 @@
+---
+/** @block counsel/disclosure/FaqList */
+/**
+ * Accessible native <details> / <summary> FAQ folio list.
+ * Avoids nesting headings inside <summary> so screen readers preserve button semantics.
+ */
+interface Item {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="folio-faq">
+  {
+    items.map((item, idx) => (
+      <details open={idx === 0}>
+        <summary>
+          <span>{item.question}</span>
+        </summary>
+        <div class="pb-5 pl-9 pr-2 text-sm leading-relaxed text-slate md:text-base">
+          <p>{item.answer}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>

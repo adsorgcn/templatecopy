@@ -1,0 +1,192 @@
+---
+/**
+ * 5-Stage Build Contract Schedule (/process/).
+ * Measured Survey -> Shop Drawings -> Bench Joinery -> Site Install -> 12-Month Snagging Inspection,
+ * plus Architect Collaboration protocol and native <details> FAQ.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, faqPage, webPage } from '../lib/schema';
+
+const stages = (await getCollection('stages')).sort((a, b) => a.data.stageNumber - b.data.stageNumber);
+const processFaqs = (await getCollection('faq'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .filter((f) => f.data.on.includes('process'));
+---
+
+<Base
+  title="Five-Stage Build Contract & Bench Process"
+  description={`How ${site.name} delivers fixed-schedule residential renovations: Measured Survey, 1:10 Shop Drawings, Bench Joinery Dry-Fit, Site Install and 12-Month Snagging Inspection.`}
+  schema={[
+    webPage('WebPage', 'Five-Stage Build Contract & Bench Process', '/process/'),
+    faqPage(processFaqs.map((f) => f.data)),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Process', href: '/process/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET J&S-05 // BUILD CONTRACT PROGRAMME"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Process' }]}
+    title="Five contractual stages,"
+    accent="zero open-ended dayworks."
+    lead="Residential renovations run late when design decisions happen after walls come down. We lock every millimetre on CAD, build and dry-fit your joinery at our bench first, and step onto site only when every stone slab and brass hinge is ready."
+    facts={[
+      { label: 'Contract Structure', value: '5 Signed Gates' },
+      { label: 'Retention Held', value: '5% Handover Gate' },
+      { label: 'Seasonal Return', value: 'Month 12 Visit' },
+      { label: 'Dust Control', value: 'H-Class Extraction' },
+    ]}
+  />
+
+  <!-- 5-Stage Detailed Contract Ledger -->
+  <section class="section-y">
+    <div class="shell">
+      <ol class="space-y-6">
+        {
+          stages.map((entry) => {
+            const s = entry.data;
+            return (
+              <li class="millwork-sheet-heavy bg-limestone">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-charcoal bg-oak px-4 py-3 sm:px-6">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <span class="moss-badge">{s.code}</span>
+                    <h2 class="font-display text-2xl font-semibold text-charcoal sm:text-3xl">
+                      {s.title}
+                    </h2>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+                    <span class="swatch-tag">{s.weeksWindow}</span>
+                    <span class="text-clay font-semibold">{s.paymentMilestone}</span>
+                  </div>
+                </div>
+
+                <div class="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
+                  <div class="min-w-0 lg:col-span-5">
+                    <p class="text-base leading-relaxed text-bark">{s.summary}</p>
+                    <div class="mt-4 border-t border-grain pt-3">
+                      <p class="dim-code text-[0.68rem] text-clay">CLIENT &amp; ARCHITECT SIGN-OFF GATE</p>
+                      <p class="mt-1 font-display text-lg font-semibold text-charcoal">{s.signOffGate}</p>
+                    </div>
+                  </div>
+
+                  <div class="min-w-0 border-t border-grain pt-4 lg:col-span-7 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
+                    <p class="dim-code text-[0.68rem] text-moss">VERIFIABLE STAGE DELIVERABLES</p>
+                    <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-charcoal">
+                      {s.deliverables.map((d) => (
+                        <li class="flex items-start gap-2.5">
+                          <span class="mt-0.5 font-mono font-bold text-moss" aria-hidden="true">▪</span>
+                          <span>{d}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Working With Your RIBA / Conservation Architect + Milestone Table -->
+  <section class="section-y timber-band bg-ash/70">
+    <div class="shell">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div class="min-w-0 lg:col-span-5">
+          <p class="dim-code text-clay">ARCHITECT &amp; CONTRACT ADMINISTRATION</p>
+          <h2 class="headline mt-2 text-display-s text-charcoal">
+            Built to RIBA Stage 4 packages{' '}
+            <span class="italic text-moss">or direct homeowner briefs.</span>
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-bark">
+            Roughly half of our commissions arrive as tender packages from independent architects; the other half come directly from homeowners who rely on our in-house CAD surveyors. Either way, you sign one transparent schedule with clear milestone valuations.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/estimator/#survey-package" class="btn btn-moss text-xs">
+              <span>Book £950 Measured Survey</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href={`mailto:${site.emails.architects || site.email}`} class="btn btn-limestone text-xs">
+              <span>Architect Tender Desk</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="min-w-0 lg:col-span-7">
+          <div
+            tabindex="0"
+            role="region"
+            aria-label="Contract payment milestones and homeowner protections"
+            class="millwork-table-wrap"
+          >
+            <table class="millwork-table">
+              <thead>
+                <tr>
+                  <th scope="col">Stage</th>
+                  <th scope="col">Valuation Milestone</th>
+                  <th scope="col">Physical Proof Required Before Invoice</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">01 · Survey</th>
+                  <td class="font-mono text-xs text-moss">£950 fixed</td>
+                  <td>Laser scan, moisture audit &amp; itemised BOQ delivered (credited on build)</td>
+                </tr>
+                <tr>
+                  <th scope="row">02 · Drawings</th>
+                  <td class="font-mono text-xs">25% deposit</td>
+                  <td>1:10 &amp; 1:2 shop drawings signed; numbered boules &amp; slabs reserved</td>
+                </tr>
+                <tr>
+                  <th scope="row">03 · Bench</th>
+                  <td class="font-mono text-xs">30% dry-fit</td>
+                  <td>Complete joinery assembled on our Stroudwater bench for client inspection</td>
+                </tr>
+                <tr>
+                  <th scope="row">04 · Site</th>
+                  <td class="font-mono text-xs">40% (20% + 20%)</td>
+                  <td>First-fix MEP completion &amp; scribed installation practical walk-through</td>
+                </tr>
+                <tr>
+                  <th scope="row">05 · Snagging</th>
+                  <td class="font-mono text-xs text-clay">5% + Month 12</td>
+                  <td>Handover certificate + free 12-month seasonal hinge, reveal &amp; oil tune-up</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Process & Contract FAQ -->
+      <div class="mt-16 grid gap-10 border-t-[1.5px] border-charcoal pt-12 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-4">
+          <p class="dim-code text-clay">CONTRACT &amp; SITE LOGISTICS FAQ</p>
+          <h2 id="process-faq-heading" class="headline mt-2 text-display-s text-charcoal">
+            Subcontractors, kitchen downtime{' '}
+            <span class="italic text-moss">and JCT protections.</span>
+          </h2>
+        </div>
+
+        <div class="joinery-faq min-w-0 lg:col-span-8" aria-labelledby="process-faq-heading">
+          {
+            processFaqs.map((item, idx) => (
+              <details open={idx === 0}>
+                <summary>{item.data.question}</summary>
+                <div class="pb-5 pl-9 pr-2 text-sm leading-relaxed text-bark">
+                  <p>{item.data.answer}</p>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

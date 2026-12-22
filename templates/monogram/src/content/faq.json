@@ -1,0 +1,38 @@
+[
+  {
+    "id": "faq-01",
+    "question": "How does a 1-day-per-week Fractional Principal engagement work in practice?",
+    "answer": "You get a dedicated, predictable architecture day every week (for example, every Tuesday). Synchronous overlap hours are reserved for live build critiques, state-model reviews, and pairing with your staff engineers; asynchronous blocks cover written specifications, token PRs, and hiring or design-engineering rubric calibration. I never sit as a blocker on routine daily tickets.",
+    "on": ["home", "advisory"]
+  },
+  {
+    "id": "faq-02",
+    "question": "We are in North America (UTC-8 / UTC-5) or East Asia (UTC+8 / UTC+9). Is there enough overlap with Stockholm (UTC+1)?",
+    "answer": "Yes—use the UTC Overlap Estimator on this page to inspect exact synchronous hours. East Coast teams (UTC-5) share 3–4 afternoon/morning hours daily; West Coast teams (UTC-8) share a dedicated late-afternoon CET / morning PST architecture block (16:00–18:00 CET / 07:00–09:00 PST); Tokyo & Seoul (UTC+9) share crisp morning CET / late-afternoon JST hours.",
+    "on": ["home", "advisory"]
+  },
+  {
+    "id": "faq-03",
+    "question": "What do we actually receive at the end of the 2-Week Design System Audit?",
+    "answer": "Four concrete engineering artifacts: (1) a written architectural diagnosis of token sprawl, contrast failures, and component API friction; (2) a refactored semantic token schema ready for multi-surface theming; (3) a reference pull request in your actual repository demonstrating the pruned architecture; and (4) a 90-day prioritized adoption sequence.",
+    "on": ["home", "advisory"]
+  },
+  {
+    "id": "faq-04",
+    "question": "Do you deliver static design mockups or production code?",
+    "answer": "Both, weighted toward durable production artifacts. Visual exploration happens wherever fastest, but final system deliverables ship as semantic CSS/TypeScript token packages, interactive SVG state schematics, and reference PRs that your engineers can merge directly.",
+    "on": ["advisory"]
+  },
+  {
+    "id": "faq-05",
+    "question": "Can we start with a 90-Minute Architecture Critique before committing to an audit or retainer?",
+    "answer": "Absolutely—more than half of my multi-quarter retainers begin with a single $420 critique session. If you upgrade to a 2-Week Design System Audit within 30 days, the critique fee is credited in full toward the audit invoice.",
+    "on": ["home", "advisory"]
+  },
+  {
+    "id": "faq-06",
+    "question": "How are intellectual property, confidentiality, and invoicing handled?",
+    "answer": "All engagements are contracted through Henrik Lind Advisory AB under mutual NDA. Upon invoice settlement, 100% of custom specifications, schematics, and code written for your product belong unconditionally to your company.",
+    "on": ["advisory"]
+  }
+]

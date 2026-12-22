@@ -1,0 +1,74 @@
+[
+  {
+    "id": "probe-mesh",
+    "name": "Synthetic Probe Mesh (24 POPs)",
+    "group": "Telemetry Plane",
+    "status": "operational",
+    "uptime90d": "99.996%",
+    "p50Ms": 19,
+    "p95Ms": 28,
+    "intervalSec": 10,
+    "quorumSpec": "3-of-5 ASN quorum",
+    "note": "Executes isolated HTTP/2, TCP, DNSSEC and TLS 1.3 synthetic handshakes from independent carrier ASNs."
+  },
+  {
+    "id": "quorum-router",
+    "name": "Quorum Verifier & Escalation Router",
+    "group": "Telemetry Plane",
+    "status": "operational",
+    "uptime90d": "99.992%",
+    "p50Ms": 12,
+    "p95Ms": 19,
+    "intervalSec": 10,
+    "quorumSpec": "Deterministic state machine",
+    "note": "Correlates regional probe failures within a 30-second sliding window to suppress single-POP transit noise."
+  },
+  {
+    "id": "status-edge",
+    "name": "Public Status Page Edge Delivery",
+    "group": "Communication Plane",
+    "status": "operational",
+    "uptime90d": "100.000%",
+    "p50Ms": 9,
+    "p95Ms": 14,
+    "intervalSec": 15,
+    "quorumSpec": "Out-of-band static anycast",
+    "note": "Served from an isolated domain and Autonomous System so status pages remain online even if primary compute fails."
+  },
+  {
+    "id": "tls-watchdog",
+    "name": "TLS, CAA & DNS Certificate Watchdog",
+    "group": "Security Plane",
+    "status": "operational",
+    "uptime90d": "99.984%",
+    "p50Ms": 27,
+    "p95Ms": 41,
+    "intervalSec": 60,
+    "quorumSpec": "Chain + OCSP + CAA diff",
+    "note": "Inspects leaf expiry, intermediate chain validity, OCSP staple freshness and split-horizon CAA records."
+  },
+  {
+    "id": "trust-evidence",
+    "name": "Continuous Trust Center & Evidence API",
+    "group": "Governance Plane",
+    "status": "operational",
+    "uptime90d": "99.988%",
+    "p50Ms": 23,
+    "p95Ms": 36,
+    "intervalSec": 60,
+    "quorumSpec": "SHA-256 signed snapshots",
+    "note": "Collects hourly cryptographic control attestations, sub-processor diffs and gated audit package watermarks."
+  },
+  {
+    "id": "webhook-dispatch",
+    "name": "Signed Webhook & On-Call Dispatch",
+    "group": "Communication Plane",
+    "status": "operational",
+    "uptime90d": "99.979%",
+    "p50Ms": 31,
+    "p95Ms": 47,
+    "intervalSec": 10,
+    "quorumSpec": "HMAC-SHA256 + retry queue",
+    "note": "Delivers idempotent incident payloads to on-call rotations, chat channels, RSS feeds and BGP automation hooks."
+  }
+]

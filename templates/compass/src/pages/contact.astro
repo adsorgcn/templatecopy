@@ -1,0 +1,238 @@
+---
+/**
+ * Basecamp Contact (/contact/) — Direct expedition, charter, press & legal desks
+ * (automatically hidden if left empty in site.config.ts) plus accessible dispatch form.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import TopoMapSvg from '../components/TopoMapSvg.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const desks = [
+  { label: 'Berths & Scheduled Departures', email: site.emails.expeditions },
+  { label: 'Private 8-Walker Ridge Charters', email: site.emails.charters },
+  { label: 'Editorial & Map Archive Press', email: site.emails.press },
+  { label: 'Contracts, Insurance & Legal', email: site.emails.legal },
+].filter((d) => d.email && d.email.trim());
+---
+
+<Base
+  title="Contact Basecamp Operations"
+  description="Reach Ridgeline’s Valserine and Skjold Harbour dispatch desks for route grade advice, private 8-walker charters, kit questions and railhead logistics."
+  schema={[
+    webPage('ContactPage', `Contact ${site.name}`, '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]),
+  ]}
+>
+  <PageHead
+    code="DISPATCH // BASECAMP DESKS"
+    coordinates={site.seasonLedger.datumCoords}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Write to our"
+    accent="basecamp dispatch desk."
+    lead="Questions on boot stiffness, rail connections, dietary rations or chartering a private crossing? You will hear back directly from a senior leader, not a call-centre script."
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      {/* Left 5 Columns: Desks, Basecamp Addresses & Compass Plate */}
+      <aside class="space-y-6 lg:col-span-5" aria-label="Basecamp desks and coordinates">
+        <div class="atlas-card-heavy p-6">
+          <p class="utm-label text-pine">Primary Operations Dispatch</p>
+          <p class="mt-2 font-display text-xl font-semibold text-obsidian">
+            <a href={`mailto:${site.email}`} class="text-link">{site.email}</a>
+          </p>
+          <p class="mt-1 font-mono text-xs text-lichen">Mon–Fri 08:00–17:30 CET · 24h field satellite watch during active crossings</p>
+
+          {desks.length > 0 && (
+            <dl class="mt-5 space-y-3 border-t border-rule pt-4 text-sm">
+              {desks.map((desk) => (
+                <div>
+                  <dt class="utm-label text-lichen">{desk.label}</dt>
+                  <dd class="mt-0.5 font-mono text-xs">
+                    <a href={`mailto:${desk.email}`} class="text-link font-medium text-obsidian">
+                      {desk.email}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          <div class="mt-5 border-t border-rule pt-4 text-xs text-lichen">
+            <p class="utm-label text-obsidian">Registered Field Offices</p>
+            <p class="mt-1 font-medium text-obsidian">{site.company.legalName}</p>
+            <p class="mt-0.5 leading-relaxed">{site.company.address}</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 border border-obsidian bg-contour/55 p-4">
+          <TopoMapSvg variant="compass" azimuthDeg={295} bearingLabel="295° WNW" class="shrink-0 p-2" />
+          <div class="text-xs leading-relaxed text-lichen">
+            <p class="utm-label text-obsidian">Ready to Hold a 2027 Berth?</p>
+            <p class="mt-1">
+              Use our dedicated <a href="/book/#questionnaire" class="text-link font-semibold text-obsidian">Walker Experience Questionnaire</a> on <code>/book/</code> to lock a 72-hour provisional berth hold.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      {/* Right 7 Columns: General & Charter Message Form */}
+      <div class="lg:col-span-7">
+        <form
+          id="contact-dispatch-form"
+          data-endpoint={site.formEndpoint}
+          data-mailto={site.email}
+          class="atlas-card-heavy p-6 sm:p-8"
+        >
+          <h2 class="font-display text-2xl font-semibold text-obsidian">
+            Send a field dispatch
+          </h2>
+          <p class="mt-1 text-sm text-lichen">
+            All required fields are marked with an asterisk (*).
+          </p>
+
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="cd-name" class="field-label">Your Name *</label>
+              <input
+                id="cd-name"
+                name="name"
+                type="text"
+                required
+                minlength="2"
+                autocomplete="name"
+                data-error="cd-name-err"
+                placeholder="Henrik Dalgaard"
+                class="field-input"
+              />
+              <p id="cd-name-err" class="field-error">Please enter your name.</p>
+            </div>
+
+            <div>
+              <label for="cd-email" class="field-label">Email Address *</label>
+              <input
+                id="cd-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                data-error="cd-email-err"
+                placeholder="henrik@domain.org"
+                class="field-input"
+              />
+              <p id="cd-email-err" class="field-error">Enter a valid email address (e.g. name@domain.com).</p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="cd-topic" class="field-label">Inquiry Desk *</label>
+              <select
+                id="cd-topic"
+                name="topic"
+                required
+                data-error="cd-topic-err"
+                class="field-input field-select"
+              >
+                <option value="Route Grade & Fitness Advice">Route Grade &amp; Pack-Weight Advice</option>
+                <option value="Private 4-8 Walker Charter">Private 4–8 Walker Ridge or Gravel Charter</option>
+                <option value="Railhead & Boat Rendezvous Logistics">Railhead &amp; Boat Rendezvous Logistics</option>
+                <option value="Press & Archive Partnership">Press &amp; Cartographic Archive Inquiry</option>
+              </select>
+              <p id="cd-topic-err" class="field-error">Select an inquiry topic.</p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="cd-message" class="field-label">Your Message *</label>
+              <span id="cd-msg-hint" class="field-hint">
+                Include target routes, approximate 2027 dates or group size if inquiring about a private charter.
+              </span>
+              <textarea
+                id="cd-message"
+                name="message"
+                rows="5"
+                required
+                minlength="15"
+                aria-describedby="cd-msg-hint"
+                data-error="cd-msg-err"
+                placeholder="We are six walkers looking at a late-September private crossing of Skjold Fjord or Cairngate..."
+                class="field-input"
+              ></textarea>
+              <p id="cd-msg-err" class="field-error">Please enter a message of at least 15 characters.</p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-5">
+            <p class="text-xs text-lichen">
+              Zero marketing lists. Handled under our <a href="/privacy/" class="text-link">Privacy Policy</a>.
+            </p>
+            <button type="submit" class="btn btn-pine cursor-pointer">
+              <span>Send Dispatch</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div
+            data-contact-status
+            hidden
+            role="status"
+            aria-live="polite"
+            class="mt-5 border border-pine bg-pine-wash p-4 font-mono text-xs text-obsidian"
+          ></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { bindAccessibleFormValidation } from '../lib/form-a11y';
+
+  const form = document.querySelector<HTMLFormElement>('#contact-dispatch-form');
+  if (form) {
+    bindAccessibleFormValidation(form);
+    const statusBox = form.querySelector<HTMLElement>('[data-contact-status]');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      const endpoint = (form.dataset.endpoint || '').trim();
+      const mailto = (form.dataset.mailto || 'dispatch@example.com').trim();
+
+      if (endpoint) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: data,
+          });
+          if (statusBox) {
+            statusBox.hidden = false;
+            statusBox.textContent = res.ok
+              ? 'DISPATCH LOGGED // Basecamp operations will reply within 1 business day.'
+              : 'TRANSMISSION ERROR // Please email us directly via the address on the left.';
+          }
+          if (res.ok) form.reset();
+          return;
+        } catch {
+          /* fall back to mailto */
+        }
+      }
+
+      const subject = encodeURIComponent(`[Ridgeline Inquiry] ${data.get('topic')} — ${data.get('name')}`);
+      const body = encodeURIComponent(
+        `Name: ${data.get('name')}\nEmail: ${data.get('email')}\nTopic: ${data.get('topic')}\n\n${data.get('message')}`,
+      );
+      if (statusBox) {
+        statusBox.hidden = false;
+        statusBox.textContent = `MAILTO DRAFT PREPARED // Opening your email client addressed to ${mailto}.`;
+      }
+      window.location.href = `mailto:${mailto}?subject=${subject}&body=${body}`;
+    });
+  }
+</script>

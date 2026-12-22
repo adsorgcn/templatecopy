@@ -1,0 +1,68 @@
+---
+/** @block nexus/interactive/HostConfigBlock */
+import { buildHostSnippets, HOST_PROFILES, type MorphableSkill } from '../lib/hosts';
+
+interface Props {
+  skill: MorphableSkill;
+  mode?: 'compact' | 'full';
+  idPrefix?: string;
+  class?: string;
+}
+
+const { skill, mode = 'full', idPrefix = 'cfg', class: cls = '' } = Astro.props;
+const snippets = buildHostSnippets(skill);
+const boxId = `${idPrefix}-${skill.slug}`;
+---
+
+<div class:list={['jack-bay overflow-hidden', cls]}>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-wire bg-module/80 px-3 py-2">
+    <div class="flex min-w-0 items-center gap-2">
+      <span class="rack-bolt" aria-hidden="true"></span>
+      <span
+        class="truncate font-mono text-xs text-pewter"
+        data-host-filename
+        data-file-cli={snippets.cli.filename}
+        data-file-json={snippets.json.filename}
+        data-file-toml={snippets.toml.filename}
+        data-file-md={snippets.md.filename}
+        data-file-http={snippets.http.filename}
+      >
+        {snippets.cli.filename}
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="copy-btn"
+        data-copy-btn
+        data-copy-target={boxId}
+        data-default-label="Copy"
+        aria-label={`Copy ${skill.title} host configuration`}
+      >
+        <svg class="icon-copy size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75" stroke="currentColor" stroke-width="1.4" />
+          <path d="M10.75 3.25H3.5A1.25 1.25 0 0 0 2.25 4.5v7.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <svg class="icon-check size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3.25 8.5 6.5 11.75 12.75 4.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span data-copy-label>Copy</span>
+      </button>
+      <span role="status" class="visually-hidden"></span>
+    </div>
+  </div>
+
+  <div id={boxId} class="min-w-0">
+    {
+      HOST_PROFILES.map((h) => (
+        <pre
+          data-host-panel={h.id}
+          class:list={[
+            'overflow-x-auto font-mono text-bone',
+            mode === 'compact' ? 'px-3 py-2.5 text-xs leading-relaxed' : 'p-3.5 text-xs leading-relaxed sm:text-[0.8rem]',
+          ]}
+        ><code>{mode === 'compact' ? snippets[h.id].compact : snippets[h.id].full}</code></pre>
+      ))
+    }
+  </div>
+</div>

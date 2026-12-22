@@ -1,0 +1,387 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import RailTag from '../components/RailTag.astro';
+import HeartbeatScrubber from '../components/HeartbeatScrubber.astro';
+import TelemetrySvg from '../components/TelemetrySvg.astro';
+import CheckCalculator from '../components/CheckCalculator.astro';
+import PlanCards from '../components/PlanCards.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import { organization, website, softwareApp, faqPage } from '../lib/schema';
+
+const logos = (await getCollection('logos')).map((l) => l.data).sort((a, b) => a.position - b.position);
+const features = (await getCollection('features')).map((f) => f.data).sort((a, b) => a.position - b.position);
+const services = (await getCollection('services')).map((s) => s.data).sort((a, b) => a.position - b.position);
+const controls = (await getCollection('controls'))
+  .map((c) => c.data)
+  .sort((a, b) => a.position - b.position)
+  .slice(0, 4);
+const plans = (await getCollection('plans')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const homeFaqs = (await getCollection('faq'))
+  .map((f) => f.data)
+  .sort((a, b) => a.position - b.position)
+  .filter((f) => f.on.includes('home'));
+---
+
+<Base schema={[organization(), website(), softwareApp(plans), faqPage(homeFaqs)]}>
+  <!-- HERO: 12-Col Navy Engineering Header + Interactive 90-Day Heartbeat Scrubber & Escalation Drill -->
+  <section class="border-b border-line/85 bg-panel/30 pt-10 pb-16 md:pt-14 md:pb-24">
+    <div class="shell">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <RailTag code="DOSSIER 01" label="QUORUM UPTIME · STATUS · CONTINUOUS TRUST" />
+          <h1 class="headline mt-5 text-display-xl text-navy">
+            Verify an outage across independent carriers <em class="ultra-em">before paging an engineer.</em>
+          </h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">
+            {site.name} combines ASN-diverse 3-of-5 synthetic probes, out-of-band public status pages and a live security compliance Trust Center in one calm workspace.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href={site.cta.primary.href} {...linkAttrs(site.cta.primary.href)} class="btn btn-ultra">
+              {site.cta.primary.label}
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="/status/" class="btn btn-paper">
+              Open live status specimen
+            </a>
+            <a href="/trust/" class="btn btn-paper">
+              Inspect Trust Center
+            </a>
+          </div>
+        </div>
+
+        <!-- Right 4-col live telemetry posture card -->
+        <aside class="dossier lg:col-span-4" aria-label="Current platform telemetry">
+          <div class="dossier-sheet p-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="readout text-slate">LIVE POSTURE</span>
+              <span class="pill-ok">
+                <span class="size-1.5 rounded-full bg-ok" aria-hidden="true"></span>
+                6/6 OPERATIONAL
+              </span>
+            </div>
+            <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 font-mono text-xs">
+              <div>
+                <dt class="text-slate">90-DAY QUORUM SLA</dt>
+                <dd class="mt-1 tabular text-lg font-bold text-navy">99.984%</dd>
+              </div>
+              <div>
+                <dt class="text-slate">MEDIAN TLS + HTTP</dt>
+                <dd class="mt-1 tabular text-lg font-bold text-navy">p95: 34 ms</dd>
+              </div>
+              <div>
+                <dt class="text-slate">CHECK CADENCE</dt>
+                <dd class="mt-1 font-semibold text-ultramarine">10s · 24 POPs</dd>
+              </div>
+              <div>
+                <dt class="text-slate">TRUST CONTROLS</dt>
+                <dd class="mt-1 font-semibold text-ok">8/8 verified</dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Signature Playable 90-Day Multi-Region Heartbeat Scrubber & Escalation Simulator -->
+      <div class="mt-10" data-reveal>
+        <HeartbeatScrubber instanceId="hero-heartbeat" defaultDay={31} />
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUSTED BY INFRASTRUCTURE & SECURITY TEAMS -->
+  <section class="border-b border-line/80 py-9" aria-label="Representative engineering teams">
+    <div class="shell">
+      <div class="grid items-center gap-6 lg:grid-cols-12">
+        <p class="readout text-slate lg:col-span-3">
+          TRUSTED BY 340+ INFRASTRUCTURE &amp; SECURITY TEAMS
+        </p>
+        <ul class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 lg:col-span-9">
+          {
+            logos.map((logo) => (
+              <li
+                class:list={[
+                  'truncate text-sm text-slate/90',
+                  logo.style === 'serif' && 'headline text-lg text-navy/85',
+                  logo.style === 'mono' && 'font-mono text-xs tracking-tight text-navy/80',
+                  logo.style === 'heavy' && 'font-bold tracking-tight text-navy/85',
+                  logo.style === 'spaced' && 'font-mono text-[0.72rem] font-semibold tracking-[0.16em] text-slate',
+                ]}
+              >
+                {logo.name}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12-COL SIDE-RAIL ENGINEERING CAPABILITIES -->
+  <section id="capabilities" class="section-y border-b border-line/85" aria-labelledby="cap-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-3">
+        <div class="lg:sticky lg:top-24">
+          <RailTag code="DOSSIER 02" label="PROBE ARCHITECTURE" />
+          <h2 id="cap-heading" class="headline mt-4 text-display-s text-navy">
+            Engineered against <span class="slate-tone">alert fatigue and shared-fate blind spots.</span>
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate">
+            Every primitive is built around deterministic multi-ASN verification, full cryptographic chain checks and zero shared fate.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 lg:col-span-9">
+        {
+          features.map((feat, idx) => (
+            <article
+              data-reveal
+              style={`--d:${idx}`}
+              class:list={['dossier flex flex-col', feat.size === 'wide' && 'md:col-span-2']}
+            >
+              <div
+                class:list={[
+                  'dossier-sheet grid flex-1 gap-6 p-6 sm:p-8',
+                  feat.size === 'wide' && 'lg:grid-cols-12 lg:items-center',
+                ]}
+              >
+                <div class:list={[feat.size === 'wide' ? 'lg:col-span-6' : '']}>
+                  <span class="readout text-ultramarine">{feat.code}</span>
+                  <h3 class="headline mt-2 text-2xl text-navy">{feat.title}</h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-slate">{feat.body}</p>
+
+                  <ul class="mt-5 divide-y divide-line/80 rounded-lg border border-line bg-panel/35 px-3.5 py-1 font-mono text-xs">
+                    {feat.telemetry.map((row) => (
+                      <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <span class="inline-flex items-center gap-2 text-navy">
+                          <span
+                            class:list={[
+                              'size-1.5 rounded-full',
+                              row.status === 'OK'
+                                ? 'bg-ok'
+                                : row.status === 'DEG'
+                                  ? 'bg-degraded'
+                                  : 'bg-ultramarine',
+                            ]}
+                            aria-hidden="true"
+                          />
+                          <span>{row.label}</span>
+                        </span>
+                        <span
+                          class:list={[
+                            'tabular font-semibold',
+                            row.status === 'OK'
+                              ? 'text-ok'
+                              : row.status === 'DEG'
+                                ? 'text-degraded'
+                                : 'text-ultramarine',
+                          ]}
+                        >
+                          {row.value}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class:list={[feat.size === 'wide' ? 'lg:col-span-6' : '']}>
+                  <TelemetrySvg
+                    variant={feat.diagram}
+                    seedKey={`feat-${feat.code}`}
+                    aspect={feat.size === 'wide' ? 'card' : 'card'}
+                  />
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- PUBLIC STATUS PAGE SHOWCASE -->
+  <section class="section-y border-b border-line/85 bg-panel/30" aria-labelledby="status-showcase-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-3">
+        <RailTag code="DOSSIER 03" label="PUBLIC STATUS EDGE" tone="ok" />
+        <h2 id="status-showcase-heading" class="headline mt-4 text-display-s text-navy">
+          A public status page <em class="ultra-em">that stays online when you don’t.</em>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate">
+          Hosted on an isolated registrar, authoritative DNS and static anycast ASN (`AS64599`) with signed 15-second HTML and JSON snapshots.
+        </p>
+        <div class="mt-6">
+          <a href="/status/" class="btn btn-paper w-full sm:w-auto">
+            Explore full `/status/` page <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="dossier lg:col-span-9" data-reveal>
+        <div class="dossier-sheet overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-panel/45 px-5 py-4 sm:px-7">
+            <div class="flex items-center gap-2.5">
+              <span class="size-2.5 rounded-full bg-ok" aria-hidden="true"></span>
+              <span class="font-semibold text-navy">{site.name} System Status Specimen</span>
+            </div>
+            <span class="font-mono text-xs text-slate">AS64599 OUT-OF-BAND SNAPSHOT · VERIFIED 18s AGO</span>
+          </div>
+
+          <ul class="divide-y divide-line/85 px-5 sm:px-7">
+            {
+              services.map((svc) => (
+                <li class="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <p class="font-semibold text-navy">{svc.name}</p>
+                      <span class="rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[0.65rem] text-slate">
+                        {svc.group}
+                      </span>
+                    </div>
+                    <p class="mt-0.5 text-xs text-slate">{svc.quorumSpec} · every {svc.intervalSec}s</p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+                    <span class="tabular text-slate">p95: {svc.p95Ms} ms</span>
+                    <span class="tabular font-semibold text-navy">{svc.uptime90d}</span>
+                    <span class="pill-ok">Operational</span>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECURITY & COMPLIANCE TRUST CENTER PREVIEW -->
+  <section class="section-y border-b border-line/85" aria-labelledby="trust-preview-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-3">
+        <RailTag code="DOSSIER 04" label="CONTINUOUS TRUST CENTER" />
+        <h2 id="trust-preview-heading" class="headline mt-4 text-display-s text-navy">
+          Calm compliance evidence, <span class="slate-tone">wired directly to live controls.</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate">
+          Answer enterprise security reviews before the first call with live cryptographic attestations, a versioned sub-processor register and watermarked audit dossiers.
+        </p>
+        <div class="mt-6 flex flex-col gap-2.5 sm:flex-row lg:flex-col">
+          <a href="/trust/" class="btn btn-ultra">
+            Open Trust Center <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/contact/?topic=security" class="btn btn-paper">
+            Request audit package
+          </a>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:col-span-9">
+        <div class="dossier" data-reveal>
+          <div class="dossier-sheet grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+            <div class="lg:col-span-5">
+              <p class="readout text-ultramarine">ENCRYPTION &amp; ZERO-RETENTION POSTURE</p>
+              <h3 class="headline mt-2 text-2xl text-navy">
+                Probe assertions run in memory—<em class="ultra-em">customer payloads never touch disk.</em>
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate">
+                Per-workspace secrets use AES-256-GCM envelope keys wrapped by dual-custody HSM roots, while HTTP response bodies are zeroed immediately after status assertion.
+              </p>
+            </div>
+            <div class="lg:col-span-7">
+              <TelemetrySvg variant="envelope-kms" seedKey="home-trust-kms" aspect="card" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          {
+            controls.map((ctl) => (
+              <div class="dossier" data-reveal>
+                <div class="dossier-sheet flex h-full flex-col justify-between p-5">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-semibold text-ultramarine">{ctl.id}</span>
+                      <span class="pill-ok">{ctl.cadence}</span>
+                    </div>
+                    <h3 class="mt-2.5 text-base font-semibold text-navy">{ctl.title}</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-slate">{ctl.specification}</p>
+                  </div>
+                  <p class="mt-4 border-t border-line pt-2.5 font-mono text-[0.7rem] text-slate">
+                    Artifact: <code class="text-navy">{ctl.evidenceArtifact}</code>
+                  </p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE CHECK FREQUENCY & SLA CALCULATOR -->
+  <section class="section-y border-b border-line/85 bg-panel/30" aria-labelledby="home-calc-heading">
+    <div class="shell">
+      <div class="mb-10 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-3">
+          <RailTag code="DOSSIER 05" label="SLA & CADENCE MODEL" />
+        </div>
+        <div class="lg:col-span-9">
+          <h2 id="home-calc-heading" class="headline text-display-m text-navy">
+            Size your synthetic cadence <em class="ultra-em">against your error budget.</em>
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm text-slate sm:text-base">
+            Model monthly check volume, mean time to quorum detection and exact monthly cost—with zero extra charges for automatic verification retries.
+          </p>
+        </div>
+      </div>
+
+      <CheckCalculator instanceId="home-calc" />
+    </div>
+  </section>
+
+  <!-- PRICING PREVIEW -->
+  <section class="section-y border-b border-line/85" aria-labelledby="home-pricing-heading">
+    <div class="shell">
+      <div class="mb-12 text-center">
+        <RailTag code="DOSSIER 06" label="PREDICTABLE TARIFF" />
+        <h2 id="home-pricing-heading" class="headline mt-4 text-display-m text-navy">
+          Priced by monitored endpoints, <em class="ultra-em">never per alert or subscriber spike.</em>
+        </h2>
+        <p class="mx-auto mt-3 max-w-2xl text-sm text-slate sm:text-base">
+          An outage is the worst moment to get metered for status page traffic or webhook dispatches. Compare every capability on our <a href="/pricing/" class="link">full pricing matrix</a>.
+        </p>
+      </div>
+
+      <PlanCards id="home-plans" headingLevel="h3" />
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section-y bg-panel/25" aria-labelledby="home-faq-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <RailTag code="DOSSIER 07" label="TECHNICAL FAQ" />
+        <h2 id="home-faq-heading" class="headline mt-4 text-display-s text-navy">
+          Questions from <em class="ultra-em">SRE &amp; security leads.</em>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate">
+          Need custom ASN probe placement or a mutual NDA? Reach our engineering desk at{' '}
+          <a href={`mailto:${site.emails.sales || site.email}`} class="link">
+            {site.emails.sales || site.email}
+          </a>.
+        </p>
+      </div>
+      <div class="lg:col-span-8">
+        <Faq items={homeFaqs} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

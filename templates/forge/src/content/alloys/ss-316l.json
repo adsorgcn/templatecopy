@@ -1,0 +1,11 @@
+{
+  "grade": "316L Marine Stainless",
+  "family": "Stainless Steel",
+  "temper": "Low-Carbon Austenitic Cold-Drawn",
+  "tensileMpa": "560 MPa",
+  "densityGcm3": "7.90 g/cm³",
+  "minTolerance": "±0.005 mm",
+  "finishes": "Citric Acid Passivation, Electropolishing (Ra 0.2 um), Laser Etch",
+  "typicalParts": "Subsea IP68 bulkhead glands, chemical valve bodies, hygienic couplings",
+  "order": 3
+}

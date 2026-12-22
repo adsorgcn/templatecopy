@@ -1,0 +1,49 @@
+---
+/** @block academy/commerce/BuyButton */
+import { site, type PaymentItemKey } from '../site.config';
+
+interface Props {
+  item: PaymentItemKey;
+  label: string;
+  price?: string;
+  variant?: 'primary' | 'secondary';
+  class?: string;
+}
+
+const {
+  item,
+  label,
+  price,
+  variant = 'primary',
+  class: className = '',
+} = Astro.props;
+
+const configuredUrl = site.payments.links[item]?.trim() ?? '';
+const isExternal = /^https?:\/\//i.test(configuredUrl);
+const href = isExternal ? configuredUrl : `/contact/?item=${encodeURIComponent(item)}`;
+
+const baseClasses =
+  'inline-flex items-center justify-between gap-3 px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.08em] transition-colors';
+const toneClasses =
+  variant === 'primary'
+    ? 'bg-burgundy text-white hover:bg-ink border border-burgundy hover:border-ink'
+    : 'bg-folio text-ink border border-ink hover:bg-stone';
+---
+
+<a
+  href={href}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener' : undefined}
+  class={`${baseClasses} ${toneClasses} ${className}`}
+>
+  <span>{label}</span>
+  {
+    price ? (
+      <span class="border-l border-current/30 pl-3 font-semibold tabular-nums">
+        {price} →
+      </span>
+    ) : (
+      <span aria-hidden="true">→</span>
+    )
+  }
+</a>

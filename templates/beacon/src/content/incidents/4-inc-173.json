@@ -1,0 +1,29 @@
+{
+  "order": 4,
+  "code": "INC-173",
+  "title": "Sub-Processor Webhook Retry Backpressure in SIN-01",
+  "dateLabel": "02 Oct 2026 · Day 09",
+  "duration": "4m 42s",
+  "severity": "minor",
+  "affectedServices": ["Signed Webhook & On-Call Dispatch"],
+  "quorumVote": "3/5 Regional Quorums (SIN-01, TYO-01, SYD-01)",
+  "rootCause": "A transient connection-pool exhaustion on the Singapore outbound webhook worker delayed secondary chat notifications by up to 48 seconds while primary on-call pages dispatched on time via TYO-01.",
+  "remediation": "Partitioned outbound webhook workers into isolated per-tenant ring buffers with independent circuit breakers per destination host.",
+  "timeline": [
+    {
+      "time": "19:41:08 UTC",
+      "actor": "Quorum Router",
+      "event": "Detected outbound webhook queue depth exceeding 250 messages in SIN-01."
+    },
+    {
+      "time": "19:42:19 UTC",
+      "actor": "Auto-Failover",
+      "event": "Shifted APAC secondary notification dispatch to TYO-01 standby pool."
+    },
+    {
+      "time": "19:45:50 UTC",
+      "actor": "Quorum Router",
+      "event": "Queue depth returned to 0 across all APAC workers; verified zero dropped webhook deliveries."
+    }
+  ]
+}

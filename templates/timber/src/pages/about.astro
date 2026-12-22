@@ -1,0 +1,176 @@
+---
+/**
+ * About the Workshop & Craftspeople (/about/).
+ * Introduces Millrace Timber Yard, four bench covenants, seasoning bay facilities and team roster.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CraftsmanCrest from '../components/CraftsmanCrest.astro';
+import JoineryElevationSvg from '../components/JoineryElevationSvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, organization, webPage } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+
+const covenants = [
+  {
+    code: 'COVENANT 01 // SINGLE-ROOF ACCOUNTABILITY',
+    title: 'One workshop draws, machines and installs',
+    body: 'Most residential friction happens in the gap between a cabinet showroom that refuses to touch damp plaster and a general builder who treats joinery tolerances as rough carpentry. Our eleven-person crew takes unified responsibility from laser survey to final coat of hardwax oil.',
+  },
+  {
+    code: 'COVENANT 02 // VAPOUR-OPEN HISTORIC RESPECT',
+    title: 'Lime and ventilated timber over cement and foam',
+    body: 'Pre-1919 rubble stone and solid brick walls must breathe. We line historic masonry in slaked hydraulic or chalk lime plaster and float cabinetry on 35 mm French cleats so moisture evaporates naturally.',
+  },
+  {
+    code: 'COVENANT 03 // DRY-FIT BEFORE STRIP-OUT',
+    title: 'Assembled on our Stroudwater bench first',
+    body: 'We never use a client’s living room as a cutting shop. Every kitchen, oak portal and wardrobe wall is conditioned to 8.5% MC, hand-fitted and erected in our workshop for inspection before your existing room is stripped out.',
+  },
+  {
+    code: 'COVENANT 04 // WRITTEN STAGE CERTAINTY',
+    title: 'Capped four-build quarterly capacity',
+    body: 'We run no more than four active residential commissions per season so a named master joiner and site contracts manager remain hands-on with your project through handover and your 12-month snagging inspection.',
+  },
+];
+---
+
+<Base
+  title="About the Workshop & Craftspeople"
+  description={`Meet the eleven-person cabinetmaking bench, CAD surveyors and dry-stone masons at ${site.name} (${site.company.legalName}), founded in ${site.company.founded}.`}
+  schema={[
+    webPage('AboutPage', 'About the Workshop & Craftspeople', '/about/'),
+    organization(),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET J&S-07 // WORKSHOP & PRINCIPALS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title="Eleven joiners, surveyors and masons"
+    accent="under one sawmill roof."
+    lead="Founded in 2017 inside a converted Stroudwater mill yard, Joinery & Stone combines bench-grade European hardwood cabinetmaking with structural oak framing, breathable lime plastering and dry-stone landscape masonry."
+    facts={[
+      { label: 'Founded', value: String(site.company.founded) },
+      { label: 'Employed Crew', value: `${site.company.benchJoiners} Craftspeople` },
+      { label: 'Active Cap', value: '4 Builds / Season' },
+      { label: 'Warranty', value: `${site.company.warrantyYears} Years` },
+    ]}
+  />
+
+  <!-- Workshop Narrative + Technical Plate -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="min-w-0 lg:col-span-6">
+        <p class="dim-code text-clay">MILLRACE TIMBER YARD // STROUDWATER</p>
+        <h2 class="headline mt-2 text-display-m text-charcoal">
+          Where architectural drawings meet{' '}
+          <span class="italic text-moss">numbered hardwood boules.</span>
+        </h2>
+        <div class="mt-4 space-y-4 text-base leading-relaxed text-bark">
+          <p>
+            Our <code class="font-mono text-sm text-charcoal">620 m²</code> workshop is divided into three connected bays: a dehumidified timber conditioning room holding <code class="font-mono text-sm text-charcoal">18 m³</code> of stickered European white oak, fumed walnut and Severn Vale ash; a heavy spindle-moulder and bench assembly hall wide enough to dry-erect an entire <code class="font-mono text-sm text-charcoal">44 m²</code> oak extension frame; and an oiled-sample library open by appointment to homeowners and collaborating architects.
+          </p>
+          <p>
+            Out on site, our vans carry H-class dust extractors, digital laser levels and traditional wooden lime floats—leaving inhabited family houses swept, protected and on programme every Friday afternoon.
+          </p>
+        </div>
+
+        <dl class="mt-6 grid grid-cols-1 gap-3 border-t border-charcoal pt-5 text-xs sm:grid-cols-3">
+          {
+            site.company.regions.map((region, idx) => (
+              <div class="millwork-sheet bg-ash/55 p-3">
+                <dt class="dim-code text-[0.65rem] text-clay">REGION 0{idx + 1}</dt>
+                <dd class="mt-1 font-display text-base font-semibold text-charcoal">{region}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div class="min-w-0 lg:col-span-6">
+        <div class="millwork-sheet-heavy bg-limestone p-3 sm:p-5">
+          <div class="mb-3 flex items-center justify-between border-b border-grain pb-2 font-mono text-xs">
+            <span class="font-semibold text-charcoal">BENCH STANDARD // MORTISE &amp; DOVETAIL</span>
+            <span class="text-moss">MC 8.5% ± 0.5%</span>
+          </div>
+          <JoineryElevationSvg variant="joinery-detail" mode="finished" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Workshop Covenants -->
+  <section class="section-y timber-band bg-ash/65">
+    <div class="shell">
+      <div class="mb-9 max-w-2xl">
+        <p class="dim-code text-clay">BENCH &amp; SITE COVENANTS</p>
+        <h2 class="headline mt-2 text-display-m text-charcoal">
+          Four rules we keep{' '}
+          <span class="italic text-moss">on every house we enter.</span>
+        </h2>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {
+          covenants.map((c) => (
+            <article class="millwork-sheet bg-limestone p-5 sm:p-6">
+              <p class="dim-code text-clay">{c.code}</p>
+              <h3 class="mt-2 font-display text-2xl font-medium text-charcoal">{c.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-bark">{c.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Senior Craftspeople & Foremen -->
+  <section class="section-y timber-band bg-limestone">
+    <div class="shell">
+      <div class="mb-9 max-w-2xl">
+        <p class="dim-code text-clay">SENIOR BENCH &amp; SITE ROSTER</p>
+        <h2 class="headline mt-2 text-display-m text-charcoal">
+          Named craftspeople{' '}
+          <span class="italic text-moss">accountable for your drawings.</span>
+        </h2>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          team.map((member) => {
+            const m = member.data;
+            return (
+              <article class="millwork-sheet flex flex-col justify-between bg-limestone p-5">
+                <div>
+                  <div class="flex items-start gap-4 border-b border-grain pb-4">
+                    <CraftsmanCrest name={m.name} crest={m.crest} size={58} />
+                    <div class="min-w-0">
+                      <span class="swatch-tag">{m.benchOrSite}</span>
+                      <h3 class="mt-2 font-display text-2xl font-semibold leading-tight text-charcoal">
+                        {m.name}
+                      </h3>
+                      <p class="mt-0.5 text-xs font-medium text-moss">{m.role}</p>
+                    </div>
+                  </div>
+
+                  <p class="mt-3.5 text-sm leading-relaxed text-bark">{m.bio}</p>
+                </div>
+
+                <div class="mt-4 flex items-center justify-between border-t border-grain pt-3 font-mono text-[0.7rem] text-bark">
+                  <span class="truncate pr-2">{m.specialty}</span>
+                  <span class="shrink-0 font-semibold text-charcoal">{m.yearsAtBench} yrs</span>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

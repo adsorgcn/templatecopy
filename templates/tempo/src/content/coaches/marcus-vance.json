@@ -1,0 +1,21 @@
+{
+  "code": "CCH-01",
+  "name": "Marcus Vance",
+  "role": "Head of Strength & Programming Director",
+  "credentials": [
+    "M.Sc. Applied Sports Biomechanics",
+    "Certified Strength & Barbell Specialist",
+    "12-Week Mesocycle Periodization Lead"
+  ],
+  "specialties": [
+    "Eccentric Barbell Strength",
+    "Force-Velocity Profiling",
+    "Lower-Limb Tendon Stiffness"
+  ],
+  "coachingRatio": "1:10",
+  "yearsCoaching": 11,
+  "emblem": "barbell",
+  "motto": "If you cannot pause one centimeter above the pins for two calm seconds, you do not own the weight yet.",
+  "bio": "Marcus oversees the 12-week strength mesocycles across Bay A. After seven seasons coaching collegiate track throwers and master-division powerlifters, he designed Iron & Cadence around strict eccentric tempo prescriptions so desk-bound adults build dense axial strength without joint flare-ups.",
+  "order": 1
+}

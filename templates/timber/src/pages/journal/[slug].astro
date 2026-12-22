@@ -1,0 +1,172 @@
+---
+/**
+ * Individual Workshop Notebook Essay (/journal/[slug]/).
+ * Includes JoineryElevationSvg technical plate, sticky table of contents,
+ * CraftsmanCrest author card and conditional AdSlot.astro placement.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import JoineryElevationSvg from '../../components/JoineryElevationSvg.astro';
+import CraftsmanCrest from '../../components/CraftsmanCrest.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const posts = (await getCollection('journal', (p) => !p.data.draft)).sort(
+    (a, b) => +b.data.date - +a.data.date,
+  );
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      related: posts.filter((p) => p.id !== post.id).slice(0, 2),
+    },
+  }));
+};
+
+const { post, related } = Astro.props;
+const author = await getEntry(post.data.author);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const path = `/journal/${post.id}/`;
+const mins = readMinutes(post.body);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated ?? post.data.date}
+  schema={[
+    article({
+      type: 'TechArticle',
+      title: post.data.title,
+      description: post.data.description,
+      path,
+      date: post.data.date,
+      updated: post.data.updated,
+      author: author?.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+      { label: post.data.drawingNo, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`NOTEBOOK ${post.data.drawingNo} // ${mins} MIN READ`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Journal', href: '/journal/' },
+      { label: post.data.drawingNo },
+    ]}
+    title={post.data.title}
+    lead={post.data.description}
+  />
+
+  <article class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Sticky Bench Metadata & Table of Contents Rail (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Notebook metadata and contents">
+        <div class="millwork-sheet bg-ash/65 p-5 lg:sticky lg:top-24">
+          {
+            author && (
+              <div class="flex items-start gap-3.5 border-b border-grain pb-4">
+                <CraftsmanCrest name={author.data.name} crest={author.data.crest} size={52} />
+                <div class="min-w-0">
+                  <p class="dim-code text-[0.65rem] text-clay">AUTHORED AT THE BENCH</p>
+                  <p class="font-display text-lg font-semibold text-charcoal">{author.data.name}</p>
+                  <p class="text-xs text-bark">{author.data.role}</p>
+                </div>
+              </div>
+            )
+          }
+
+          <dl class="mt-4 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <dt class="dim-code text-[0.65rem] text-bark">PUBLISHED</dt>
+              <dd class="mt-0.5 font-mono text-charcoal">
+                <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+              </dd>
+            </div>
+            <div>
+              <dt class="dim-code text-[0.65rem] text-bark">READING TIME</dt>
+              <dd class="mt-0.5 font-mono text-charcoal">{mins} minutes</dd>
+            </div>
+          </dl>
+
+          {
+            toc.length > 0 && (
+              <div class="mt-5 border-t border-grain pt-4">
+                <p class="dim-code text-[0.68rem] text-charcoal">Sections on This Sheet</p>
+                <ol class="mt-2.5 space-y-2 text-xs">
+                  {toc.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} class="text-bark hover:text-moss hover:underline">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          }
+
+          <div class="mt-6 border-t border-charcoal pt-4">
+            <a href="/estimator/" class="btn btn-moss w-full text-xs">
+              <span>Price Your Own Footprint</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Technical Plate, Essay Body & Conditional AdSlot (8 cols) -->
+      <div class="min-w-0 lg:col-span-8">
+        <figure class="millwork-sheet-heavy mb-9 bg-limestone p-3 sm:p-4">
+          <JoineryElevationSvg variant={post.data.drawingVariant} mode="finished" />
+          <figcaption class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-grain pt-2 font-mono text-[0.7rem] text-bark">
+            <span>FIG. {post.data.drawingNo} — WORKSHOP SPECIFICATION DIAGRAM</span>
+            <span>{post.data.tags.join(' · ')}</span>
+          </figcaption>
+        </figure>
+
+        <div class="prose-monograph">
+          <Content />
+        </div>
+
+        <AdSlot name="journal" />
+
+        {
+          related.length > 0 && (
+            <div class="mt-14 border-t-[1.5px] border-charcoal pt-8">
+              <p class="dim-code text-clay">COMPANION WORKSHOP NOTEBOOKS</p>
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                {related.map((r) => (
+                  <a
+                    href={`/journal/${r.id}/`}
+                    class="millwork-sheet bg-ash/50 p-4 transition-colors hover:bg-oak/60"
+                  >
+                    <span class="dim-code text-[0.68rem] text-clay">
+                      {r.data.drawingNo} · {shortDate(r.data.date)}
+                    </span>
+                    <span class="mt-1.5 block font-display text-xl font-medium leading-snug text-charcoal">
+                      {r.data.title}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </article>
+
+  <CtaBand />
+</Base>

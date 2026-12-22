@@ -1,0 +1,137 @@
+---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+
+import { site } from '../site.config';
+import BroadsheetHeader from '../components/BroadsheetHeader.astro';
+import BroadsheetFooter from '../components/BroadsheetFooter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  is404?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = site.description,
+  ogType = 'website',
+  publishedTime,
+  is404 = false,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
+const isDemoOrigin = site.url === 'https://example.com';
+const shouldNoindex = isDemoOrigin || noindex || is404;
+
+const rawPath = Astro.url.pathname.endsWith('/') || Astro.url.pathname.endsWith('.xml')
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonicalUrl = new URL(rawPath, site.url).toString();
+const ogImageUrl = new URL('/og.png', site.url).toString();
+
+const baseOrgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsMediaOrganization',
+  name: site.name,
+  legalName: site.company.legalName,
+  url: `${site.url}/`,
+  email: site.email,
+  foundingDate: String(site.company.founded),
+  description: site.description,
+};
+
+const schemas = Array.isArray(jsonLd)
+  ? [baseOrgSchema, ...jsonLd]
+  : jsonLd
+    ? [baseOrgSchema, jsonLd]
+    : [baseOrgSchema];
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {shouldNoindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} — 06:00 UTC Dispatch Feed`}
+      href="/stories/rss.xml"
+    />
+
+    {
+      !is404 && (
+        <>
+          <link rel="canonical" href={canonicalUrl} />
+          <meta property="og:site_name" content={site.name} />
+          <meta property="og:title" content={fullTitle} />
+          <meta property="og:description" content={description} />
+          <meta property="og:type" content={ogType} />
+          <meta property="og:url" content={canonicalUrl} />
+          <meta property="og:image" content={ogImageUrl} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={fullTitle} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={ogImageUrl} />
+        </>
+      )
+    }
+
+    {
+      site.ads.adsenseClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.ads.adsenseClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schemas)} />
+
+    <script is:inline>
+      // Pre-paint reading-budget sync so front-page & desk grids never flash wrong layout
+      try {
+        const saved = localStorage.getItem('gazette:edition-budget');
+        if (saved === 'wire' || saved === 'briefing' || saved === 'broadsheet') {
+          document.documentElement.dataset.savedBudget = saved;
+        }
+      } catch {}
+    </script>
+  </head>
+  <body class="flex min-h-dvh flex-col bg-broadsheet text-press">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-wire focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:uppercase focus:tracking-wider focus:text-white"
+    >
+      Skip to broadsheet dispatches
+    </a>
+
+    <BroadsheetHeader />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <BroadsheetFooter />
+  </body>
+</html>

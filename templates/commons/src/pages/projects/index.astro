@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const symbol = site.payments.symbol;
+const totalTarget = projects.reduce((sum, p) => sum + p.data.targetUsd, 0);
+const totalFunded = projects.reduce((sum, p) => sum + p.data.fundedUsd, 0);
+const totalSensors = projects.reduce((sum, p) => sum + p.data.sensorsDeployed, 0);
+const overallPct = Math.round((totalFunded / totalTarget) * 100);
+const basins = ['All Catchments', ...site.organization.basins];
+---
+
+<BaseLayout
+  title="Active Basin Grants & Field Projects"
+  description="Inspect funded vs target budgets, linear riverbank metres planted, oak boardwalk planks, and live CC0 water sensors across all six active Watershed Trust grants."
+>
+  <section class="border-b-2 border-slate bg-ledger/55 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+        Catchment Capital &amp; Field Portfolio
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-bold text-slate sm:text-5xl">
+        Active Riverbank &amp;{' '}<span class="italic text-emerald">Open-Water</span>{' '}Projects
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+        Every grant below publishes its exact dollar target, funded balance, milestone log, and paired
+        CC0 water-quality station IDs across {site.organization.basins.join(', ')}.
+      </p>
+
+      <dl class="mt-8 grid grid-cols-1 border border-slate bg-card sm:grid-cols-3">
+        <div class="p-5">
+          <dt class="font-mono text-xs uppercase tracking-wider text-muted">Portfolio Funded vs Target</dt>
+          <dd class="mt-1 font-serif text-2xl font-bold text-slate tabular-nums sm:text-3xl">
+            {symbol}{totalFunded.toLocaleString('en-US')}{' '}
+            <span class="font-mono text-sm font-normal text-muted">
+              / {symbol}{totalTarget.toLocaleString('en-US')} ({overallPct}%)
+            </span>
+          </dd>
+        </div>
+        <div class="border-t border-rule p-5 sm:border-t-0 sm:border-l">
+          <dt class="font-mono text-xs uppercase tracking-wider text-muted">Active Grants</dt>
+          <dd class="mt-1 font-serif text-2xl font-bold text-emerald tabular-nums sm:text-3xl">
+            {projects.length} Reach Projects
+          </dd>
+        </div>
+        <div class="border-t border-rule p-5 sm:border-t-0 sm:border-l">
+          <dt class="font-mono text-xs uppercase tracking-wider text-muted">Paired CC0 Buoys &amp; Sondes</dt>
+          <dd class="mt-1 font-serif text-2xl font-bold text-slate tabular-nums sm:text-3xl">
+            {totalSensors} Stations Streaming
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div
+        role="group"
+        aria-label="Filter projects by river catchment"
+        class="mb-8 flex flex-wrap gap-2"
+      >
+        {basins.map((basin, idx) => (
+          <button
+            type="button"
+            data-basin-filter={basin}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'border px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer',
+              idx === 0
+                ? 'border-slate bg-slate text-white'
+                : 'border-slate bg-card text-slate hover:bg-ledger',
+            ]}
+          >
+            {basin}
+          </button>
+        ))}
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => (
+          <div data-project-basin={project.data.basin} class="flex">
+            <ProjectCard
+              slug={project.id}
+              code={project.data.code}
+              title={project.data.title}
+              summary={project.data.summary}
+              basin={project.data.basin}
+              category={project.data.category}
+              status={project.data.status}
+              targetUsd={project.data.targetUsd}
+              fundedUsd={project.data.fundedUsd}
+              metricLabel={project.data.metricLabel}
+              metricValue={project.data.metricValue}
+              sensorsDeployed={project.data.sensorsDeployed}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<script>
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-basin-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-project-basin]');
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.basinFilter || 'All Catchments';
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('bg-slate', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-card', !active);
+        b.classList.toggle('text-slate', !active);
+      });
+      cards.forEach((card) => {
+        const match = target === 'All Catchments' || card.dataset.projectBasin === target;
+        card.hidden = !match;
+      });
+    });
+  });
+</script>

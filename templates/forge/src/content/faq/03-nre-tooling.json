@@ -1,0 +1,6 @@
+{
+  "question": "How are custom workholding fixtures and die-cast tooling NRE amortized?",
+  "answer": "Dedicated 5-axis pneumatic tombstones and leak-test manifolds carry a one-time NRE shown transparently on your quote. Ordering 2,500+ annual units under a blanket purchase agreement waives standard CNC fixture NRE completely, and all custom tooling remains customer-titled property.",
+  "on": ["home", "rfq"],
+  "order": 3
+}

@@ -1,0 +1,686 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource-variable/archivo/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* -------------------------------------------------------------------------
+   Design Tokens — Clipped Workshop Job-Card Ledger (Safety Yellow & Cobalt)
+   Dieter-Rams / Swiss service-manual clarity: perforated job-card borders,
+   stamped bay numbers (BAY 01–07), torque-wrench Nm callouts, high-trust
+   itemized flat-rate labour + OE parts transparency.
+   ------------------------------------------------------------------------- */
+@theme {
+  --color-card: #f7f7f4;
+  --color-bay: #ebebe6;
+  --color-panel: #ffffff;
+  --color-graphite: #16181b;
+  --color-steel: #4c525c;
+  --color-rule: #cfcfd4;
+  --color-cobalt: #1d3b8b;
+  --color-cobalt-wash: #e7ecf7;
+  --color-safety: #f5c518;
+  --color-safety-wash: #fdf6d8;
+
+  --font-display: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-display-s: clamp(1.45rem, 1.2rem + 1.1vw, 2.05rem);
+  --text-display-s--line-height: 1.12;
+  --text-display-m: clamp(1.9rem, 1.5rem + 2.1vw, 3.2rem);
+  --text-display-m--line-height: 1.05;
+  --text-display-l: clamp(2.2rem, 1.55rem + 3.4vw, 4.35rem);
+  --text-display-l--line-height: 1.0;
+
+  --ease-mech: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 3.5vw, 2.75rem);
+    --section: clamp(3.5rem, 6.5vw, 6.5rem);
+    --max: 90rem; /* 1440px technical ledger grid */
+    accent-color: var(--color-cobalt);
+  }
+
+  html {
+    background-color: var(--color-card);
+    color: var(--color-graphite);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+    interpolate-size: allow-keywords;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.62;
+    background-color: var(--color-card);
+    color: var(--color-graphite);
+    overflow-x: clip;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  ::selection {
+    background: var(--color-safety);
+    color: var(--color-graphite);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+    border-radius: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Layout & Typographic Utilities
+   ------------------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+@utility spec-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility metric-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   Workshop Job-Card & Service-Manual Primitives
+   ------------------------------------------------------------------------- */
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.65rem 1rem;
+    background: var(--color-safety);
+    color: var(--color-graphite);
+    border: 2px solid var(--color-graphite);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: top 150ms var(--ease-mech);
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* 2px structural graphite divider */
+  .ledger-band {
+    border-top: 2px solid var(--color-graphite);
+  }
+
+  /* Crisp rectangular workshop job-card containers (zero border-radius, zero drop-shadow) */
+  .job-box {
+    position: relative;
+    background: var(--color-panel);
+    border: 1.5px solid var(--color-graphite);
+    border-radius: 0;
+  }
+
+  .job-box-heavy {
+    position: relative;
+    background: var(--color-panel);
+    border: 2px solid var(--color-graphite);
+    border-radius: 0;
+  }
+
+  /* Perforated tear-off job-card rule */
+  .perf-top {
+    border-top: 2px dashed var(--color-graphite);
+  }
+
+  .perf-bottom {
+    border-bottom: 2px dashed var(--color-graphite);
+  }
+
+  /* Clipboard binder punch holes on stamped job cards */
+  .punch-hole {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    background: var(--color-bay);
+    border: 1.5px solid var(--color-graphite);
+    flex-shrink: 0;
+  }
+
+  /* Safety Yellow Stamp — ALWAYS pairs #F5C518 fill with #16181B dark graphite text (>11.8:1) */
+  .stamp-safety {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.22rem 0.6rem;
+    background: var(--color-safety);
+    color: var(--color-graphite);
+    border: 1.5px solid var(--color-graphite);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Wrench Cobalt Stamp — pairs #1D3B8B fill with #FFFFFF text (>10.4:1) */
+  .stamp-cobalt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.22rem 0.6rem;
+    background: var(--color-cobalt);
+    color: var(--color-panel);
+    border: 1.5px solid var(--color-cobalt);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Bay Concrete Stamp — pairs #EBEBE6 fill with #16181B text */
+  .stamp-bay {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-bay);
+    color: var(--color-graphite);
+    border: 1px solid var(--color-graphite);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Torque & Tolerance Leader Rule: |------ 140 Nm ±1% ------| */
+  .torque-leader {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--color-steel);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .torque-leader::before,
+  .torque-leader::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--color-rule);
+  }
+
+  /* Industrial Square-Cornered Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.875rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-mech),
+      color 150ms var(--ease-mech),
+      border-color 150ms var(--ease-mech);
+  }
+
+  .btn-cobalt {
+    background: var(--color-cobalt);
+    color: var(--color-panel);
+    border: 2px solid var(--color-cobalt);
+  }
+  .btn-cobalt:hover {
+    background: var(--color-graphite);
+    border-color: var(--color-graphite);
+    color: var(--color-panel);
+  }
+
+  .btn-graphite {
+    background: var(--color-graphite);
+    color: var(--color-panel);
+    border: 2px solid var(--color-graphite);
+  }
+  .btn-graphite:hover {
+    background: var(--color-cobalt);
+    border-color: var(--color-cobalt);
+    color: var(--color-panel);
+  }
+
+  .btn-safety {
+    background: var(--color-safety);
+    color: var(--color-graphite);
+    border: 2px solid var(--color-graphite);
+    font-weight: 700;
+  }
+  .btn-safety:hover {
+    background: var(--color-graphite);
+    border-color: var(--color-graphite);
+    color: var(--color-safety);
+  }
+
+  .btn-card {
+    background: var(--color-panel);
+    color: var(--color-graphite);
+    border: 1.5px solid var(--color-graphite);
+  }
+  .btn-card:hover {
+    background: var(--color-bay);
+    border-color: var(--color-cobalt);
+    color: var(--color-cobalt);
+  }
+
+  .btn .arrow {
+    transition: transform 150ms var(--ease-mech);
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* Inline editorial / service-manual link */
+  .text-link {
+    color: var(--color-graphite);
+    text-decoration: underline;
+    text-decoration-color: var(--color-cobalt);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    transition: color 140ms var(--ease-mech);
+  }
+  .text-link:hover {
+    color: var(--color-cobalt);
+  }
+
+  /* Ruled Workshop Form Controls */
+  .field-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+  }
+
+  .field-hint {
+    display: block;
+    margin-top: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-steel);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 2.95rem;
+    padding: 0.65rem 0.875rem;
+    background: var(--color-panel);
+    border: 1.5px solid var(--color-graphite);
+    border-radius: 0;
+    color: var(--color-graphite);
+    font: inherit;
+    font-size: max(1rem, 1em);
+    transition:
+      border-color 140ms var(--ease-mech),
+      background-color 140ms var(--ease-mech);
+  }
+  .field-input::placeholder {
+    color: var(--color-steel);
+    opacity: 0.75;
+  }
+  .field-input:focus {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: -2px;
+    border-color: var(--color-cobalt);
+    background: #fcfcfd;
+  }
+  .field-input:not([type='range']):user-invalid {
+    border-color: #b42318;
+    background: #fef3f2;
+  }
+
+  .field-select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2316181B' stroke-width='1.75' stroke-linecap='square'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 12px 8px;
+  }
+
+  /* Responsive Data & SLA Comparison Table Wrapper (safe down to 320px phones) */
+  .ledger-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border: 2px solid var(--color-graphite);
+    background: var(--color-panel);
+  }
+  .ledger-table {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger-table th,
+  .ledger-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-right: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .ledger-table th:last-child,
+  .ledger-table td:last-child {
+    border-right: 0;
+  }
+  .ledger-table thead th {
+    background: var(--color-bay);
+    border-bottom: 2px solid var(--color-graphite);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-graphite);
+  }
+  .ledger-table tbody th {
+    font-weight: 600;
+    background: var(--color-card);
+    color: var(--color-graphite);
+  }
+
+  /* Native <details> FAQ Accordion (marker placed directly before label per modern-web-guidance) */
+  .workshop-faq details {
+    border-bottom: 1px solid var(--color-graphite);
+    background: var(--color-panel);
+  }
+  .workshop-faq details:first-of-type {
+    border-top: 2px solid var(--color-graphite);
+  }
+  .workshop-faq summary {
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 1.15rem 1.1rem;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--color-graphite);
+  }
+  .workshop-faq summary:hover {
+    background: var(--color-card);
+  }
+  .workshop-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .workshop-faq summary::before {
+    content: '+';
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border: 1.5px solid var(--color-graphite);
+    background: var(--color-bay);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-graphite);
+  }
+  .workshop-faq details[open] > summary::before {
+    content: '−';
+    background: var(--color-cobalt);
+    border-color: var(--color-cobalt);
+    color: var(--color-panel);
+  }
+  .workshop-faq details::details-content {
+    overflow: clip;
+    contain: layout;
+  }
+  .workshop-faq details:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .workshop-faq details::details-content {
+      transition:
+        block-size 220ms var(--ease-mech),
+        content-visibility 220ms var(--ease-mech);
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  /* Technical Service-Manual & Legal Long-Form Prose */
+  .prose-ledger {
+    max-width: 68ch;
+    color: var(--color-graphite);
+    font-size: 1.0625rem;
+    line-height: 1.74;
+  }
+  .prose-ledger > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-ledger h2 {
+    margin-top: 2.25em;
+    padding-top: 0.85em;
+    border-top: 1.5px solid var(--color-graphite);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 1.18rem + 0.95vw, 1.85rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--color-graphite);
+  }
+  .prose-ledger h3 {
+    margin-top: 1.75em;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 650;
+    color: var(--color-graphite);
+  }
+  .prose-ledger h2 + *,
+  .prose-ledger h3 + * {
+    margin-top: 0.65em;
+  }
+  .prose-ledger a {
+    color: var(--color-graphite);
+    text-decoration: underline;
+    text-decoration-color: var(--color-cobalt);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+  .prose-ledger a:hover {
+    color: var(--color-cobalt);
+  }
+  .prose-ledger strong {
+    font-weight: 650;
+    color: var(--color-graphite);
+  }
+  .prose-ledger ul {
+    list-style: none;
+    padding-left: 1.4em;
+  }
+  .prose-ledger ul > li {
+    position: relative;
+  }
+  .prose-ledger ul > li::before {
+    content: '▪';
+    position: absolute;
+    left: -1.35em;
+    top: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--color-cobalt);
+  }
+  .prose-ledger ol {
+    list-style: decimal;
+    padding-left: 1.65em;
+  }
+  .prose-ledger ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--color-cobalt);
+  }
+  .prose-ledger li + li {
+    margin-top: 0.45em;
+  }
+  .prose-ledger blockquote {
+    margin-block: 1.8em;
+    padding: 1rem 1.25rem;
+    background: var(--color-bay);
+    border-left: 4px solid var(--color-cobalt);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.52;
+    color: var(--color-graphite);
+  }
+  .prose-ledger code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.14em 0.38em;
+    background: var(--color-bay);
+    border: 1px solid var(--color-rule);
+    color: var(--color-graphite);
+  }
+  .prose-ledger pre {
+    padding: 1.1rem 1.25rem;
+    background: var(--color-bay);
+    border: 1.5px solid var(--color-graphite);
+    border-radius: 0;
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .prose-ledger pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .prose-ledger hr {
+    margin-block: 2.4em;
+    border: 0;
+    height: 1.5px;
+    background: var(--color-graphite);
+  }
+  .prose-ledger table {
+    display: block;
+    overflow-x: auto;
+    max-inline-size: 100%;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .prose-ledger th,
+  .prose-ledger td {
+    padding: 0.65em 0.85em;
+    border: 1px solid var(--color-rule);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-ledger th {
+    background: var(--color-bay);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

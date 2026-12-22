@@ -1,0 +1,124 @@
+---
+/**
+ * Expeditions index (/expeditions/) — Filterable catalog of all 6 guided routes
+ * plus the interactive Day 01–08 Elevation Profile Scrubber & Season/Pack-Weight Calibrator.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ElevationRouteScrubber from '../../components/ElevationRouteScrubber.astro';
+import ExpeditionCard from '../../components/ExpeditionCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { routeDisciplines } from '../../content.config';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const [rawExpeditions, rawLeaders] = await Promise.all([
+  getCollection('expeditions'),
+  getCollection('leaders'),
+]);
+
+const expeditions = rawExpeditions.sort((a, b) => a.data.order - b.data.order);
+const leaderMap = new Map(rawLeaders.map((l) => [l.id, l.data.name]));
+---
+
+<Base
+  title="Guided Expeditions & Traverses"
+  description="Six small-group alpine ridge traverses, fjord sea-to-crest crossings, gravel pass tours and sub-arctic plateau expeditions—capped strictly at eight walkers."
+  schema={[
+    webPage('CollectionPage', 'Guided Expeditions & Traverses', '/expeditions/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Expeditions', href: '/expeditions/' }]),
+  ]}
+>
+  <PageHead
+    code="ATLAS // 06 SURVEYED LINES"
+    coordinates="45°52'N – 64°42'N"
+    grade="MAX 8 WALKERS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Expeditions' }]}
+    title="Guided ridge traverses"
+    accent="&amp; coastal crossings."
+    lead="Six roadless hut-to-hut itineraries across limestone cols, tidal fjords, pink-granite tors and volcanic snow caps. Filter by terrain discipline or scrub any day’s elevation profile below."
+  />
+
+  {/* Discipline Filter Bar & 6 Expedition Dossier Cards */}
+  <section class="section-y" data-expedition-catalog>
+    <div class="shell">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-obsidian pb-4">
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter expeditions by discipline">
+          <button
+            type="button"
+            data-filter-btn="all"
+            aria-pressed="true"
+            class="cursor-pointer border border-pine bg-pine px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-white"
+          >
+            All Routes ({expeditions.length})
+          </button>
+          {routeDisciplines.map((disc) => {
+            const count = expeditions.filter((e) => e.data.discipline === disc).length;
+            return (
+              <button
+                type="button"
+                data-filter-btn={disc}
+                aria-pressed="false"
+                class="cursor-pointer border border-obsidian bg-vellum px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-obsidian hover:bg-contour"
+              >
+                {disc} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        <p class="font-mono text-xs text-lichen" aria-live="polite" data-filter-count>
+          Showing all {expeditions.length} surveyed routes
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        {expeditions.map((entry) => (
+          <ExpeditionCard entry={entry} leaderName={leaderMap.get(entry.data.leader.id)} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Interactive Day 01–08 Elevation Scrubber & Seasonal Pack-Weight Calibrator */}
+  <ElevationRouteScrubber id="route-calibrator" />
+
+  <CtaBand />
+</Base>
+
+<script>
+  const catalog = document.querySelector<HTMLElement>('[data-expedition-catalog]');
+  if (catalog) {
+    const buttons = catalog.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
+    const cards = catalog.querySelectorAll<HTMLElement>('[data-discipline]');
+    const countEl = catalog.querySelector<HTMLElement>('[data-filter-count]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.filterBtn ?? 'all';
+        let shown = 0;
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'cursor-pointer border border-pine bg-pine px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-white'
+            : 'cursor-pointer border border-obsidian bg-vellum px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-obsidian hover:bg-contour';
+        });
+
+        cards.forEach((card) => {
+          const match = target === 'all' || card.dataset.discipline === target;
+          card.hidden = !match;
+          if (match) shown++;
+        });
+
+        if (countEl) {
+          countEl.textContent =
+            target === 'all'
+              ? `Showing all ${shown} surveyed routes`
+              : `Showing ${shown} route${shown === 1 ? '' : 's'} in ${target}`;
+        }
+      });
+    });
+  }
+</script>

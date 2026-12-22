@@ -1,0 +1,18 @@
+{
+  "code": "KIT-03",
+  "title": "Tailwind v4 @theme Exhibition Stylesheet",
+  "category": "Frontend CSS",
+  "formats": ["CSS", "Tailwind v4"],
+  "sizeLabel": "1.4 KB CSS",
+  "checksum": "SHA256 · 71AC-94D2",
+  "summary": "Drop-in Tailwind CSS v4 @theme custom properties configured with dark-ink Saffron notes and Fraunces / Inter / JetBrains Mono font stacks.",
+  "contents": [
+    "Zero-runtime CSS custom properties (--color-canvas through --color-pass)",
+    "Inline MT-Coat cross-reference comments for engineering handoff",
+    "Ready for Astro, Vite, and station passenger portal builds"
+  ],
+  "downloadHref": "/kits/northstar-tailwind-v4.css",
+  "downloadFilename": "northstar-tailwind-v4.css",
+  "usageRight": "MIT Open Token Specification",
+  "order": 3
+}

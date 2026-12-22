@@ -1,0 +1,257 @@
+---
+/**
+ * Renovation Budget & Build-Timeline Estimator (/estimator/).
+ * Features RenovationEstimator.astro, paid On-Site Measured Survey & Feasibility Packages
+ * wired to site.payments.links via BuyButton.astro, BeforeAfterElevation.astro and FAQs.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RenovationEstimator from '../components/RenovationEstimator.astro';
+import BeforeAfterElevation from '../components/BeforeAfterElevation.astro';
+import BuyButton from '../components/BuyButton.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+import { breadcrumbs, faqPage, serviceCatalog, webPage } from '../lib/schema';
+
+const packages = (await getCollection('packages')).sort((a, b) => a.data.order - b.data.order);
+const tiers = (await getCollection('tiers')).sort((a, b) => a.data.position - b.data.position);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const extensionProject = projects.find((p) => p.id === 'cotswold-glazed-oak-extension') ?? projects[0]!;
+
+const estimatorFaqs = (await getCollection('faq'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .filter((f) => f.data.on.includes('estimator'));
+---
+
+<Base
+  title="Renovation Scope, Budget & Timeline Estimator"
+  description={`Calculate itemised millwork, quarry stone, site MEP costs and build weeks across 8–120 m², or book a fixed-price £950 On-Site Measured Survey with ${site.name}.`}
+  schema={[
+    webPage('WebPage', 'Renovation Scope, Budget & Timeline Estimator', '/estimator/'),
+    serviceCatalog(packages.map((p) => p.data)),
+    faqPage(estimatorFaqs.map((f) => f.data)),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Estimator', href: '/estimator/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET J&S-04 // COST & PROGRAMME ESTIMATOR"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Estimator' }]}
+    title="Scope your footprint, timber tier"
+    accent="and build calendar."
+    lead="Test live 2027 bench-joinery, stone-slab and site-trade rates across 8–120 m², then commission a fixed-fee On-Site Measured Survey credited 100% toward your build contract."
+    facts={[
+      { label: 'Area Range', value: '8 – 120 m²' },
+      { label: 'Material Tiers', value: '3 Swatch Grades' },
+      { label: 'Survey Fee', value: '£950 (100% Credit)' },
+      { label: 'Schedule', value: site.availability.season },
+    ]}
+  />
+
+  <!-- 1. Interactive Renovation Estimator -->
+  <section class="section-y">
+    <div class="shell">
+      <RenovationEstimator uid="page" />
+    </div>
+  </section>
+
+  <!-- 2. Paid On-Site Measured Survey & Feasibility Packages (BuyButton.astro) -->
+  <section id="survey-package" class="section-y timber-band bg-oak/55">
+    <div class="shell">
+      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="dim-code text-clay">PRE-CONTRACT PACKAGES // FIXED FEE · 100% CREDITED</p>
+          <h2 class="headline mt-2 text-display-m text-charcoal">
+            Move from guide estimate{' '}
+            <span class="italic text-moss">to laser-measured certainty.</span>
+          </h2>
+          <p class="mt-3 text-base text-bark">
+            We never guess behind damp plasterboard or quote fixed sums off estate-agent floorplans. Start with a couriered physical swatch chest, a tender drawing review or our half-day On-Site Measured Survey.
+          </p>
+        </div>
+        <span class="moss-badge">90-DAY 100% CONTRACT CREDIT</span>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          packages.map((entry) => {
+            const pkg = entry.data;
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between bg-limestone p-5 sm:p-6',
+                  pkg.featured ? 'millwork-sheet-heavy' : 'millwork-sheet',
+                ]}
+              >
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grain pb-3">
+                    <span class="font-mono text-xs font-semibold text-clay">{pkg.code}</span>
+                    {pkg.featured ? (
+                      <span class="moss-badge">RECOMMENDED FIRST STEP</span>
+                    ) : (
+                      <span class="font-mono text-[0.7rem] text-bark">{pkg.turnaround}</span>
+                    )}
+                  </div>
+
+                  <h3 class="mt-4 font-display text-2xl font-medium leading-snug text-charcoal">
+                    {pkg.name}
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-bark">{pkg.summary}</p>
+
+                  <div class="mt-4 flex flex-wrap items-baseline justify-between gap-2 border-y border-charcoal bg-ash/60 px-3.5 py-3">
+                    <div>
+                      <span class="metric-figure text-3xl text-charcoal">{formatMoney(pkg.price)}</span>
+                      <span class="font-mono text-xs text-bark"> fixed fee</span>
+                    </div>
+                    <span class="font-mono text-[0.7rem] text-moss">{pkg.turnaround}</span>
+                  </div>
+
+                  <ul class="mt-4 space-y-2 text-xs leading-relaxed text-charcoal">
+                    {pkg.deliverables.map((d) => (
+                      <li class="flex items-start gap-2">
+                        <span class="font-mono font-bold text-moss" aria-hidden="true">▪</span>
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-6 border-t border-grain pt-4">
+                  <p class="mb-3 font-mono text-[0.7rem] text-bark">{pkg.creditNote}</p>
+                  <BuyButton
+                    linkKey={pkg.id}
+                    label={`${pkg.ctaLabel} — ${formatMoney(pkg.price)}`}
+                    fallbackHref={`/contact/?package=${encodeURIComponent(pkg.id)}`}
+                    fallbackLabel={`${pkg.ctaLabel} (${formatMoney(pkg.price)})`}
+                    variant={pkg.featured ? 'moss' : 'charcoal'}
+                    class="w-full text-xs"
+                  />
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Material Tier Specification Matrix + Extension Section Scrubber -->
+  <section class="section-y timber-band bg-limestone">
+    <div class="shell">
+      <div class="mb-8 max-w-2xl">
+        <p class="dim-code text-clay">TIER SPECIFICATION MATRIX // BENCH &amp; QUARRY GRADES</p>
+        <h2 id="tier-matrix-heading" class="headline mt-2 text-display-s text-charcoal">
+          What changes between Tier 01, Tier 02 and Tier 03?
+        </h2>
+        <p class="mt-2.5 text-sm leading-relaxed text-bark">
+          Structural carcass rigidity, H-class dust-extracted site installation and our 10-year joinery warranty remain identical across every tier. Only timber species, stone selection and ironmongery complexity shift.
+        </p>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="tier-matrix-heading"
+        class="millwork-table-wrap"
+      >
+        <table class="millwork-table">
+          <thead>
+            <tr>
+              <th scope="col">Specification Element</th>
+              {
+                tiers.map((t) => (
+                  <th scope="col">
+                    {t.data.code} · {t.data.shortLabel} (×{t.data.multiplier.toFixed(2)})
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Primary Timber &amp; Carcass</th>
+              {tiers.map((t) => <td>{t.data.timberSpec}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">Worktop / Paving Stone</th>
+              {tiers.map((t) => <td>{t.data.surfaceSpec}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">Architectural Ironmongery</th>
+              {tiers.map((t) => <td>{t.data.hardwareSpec}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">Kiln Conditioning Lead Delta</th>
+              {
+                tiers.map((t) => (
+                  <td class="font-mono text-xs text-moss">
+                    {t.data.leadWeeksDelta === 0
+                      ? 'Standard bench slot (+0 wks)'
+                      : `+${t.data.leadWeeksDelta} wk${t.data.leadWeeksDelta > 1 ? 's' : ''} boule conditioning`}
+                  </td>
+                ))
+              }
+            </tr>
+            <tr>
+              <th scope="row">Drawer Construction &amp; Warranty</th>
+              <td class="font-mono text-xs">Dovetailed birch · 10-yr warranty</td>
+              <td class="font-mono text-xs">Houndstooth oak + cedar · 10-yr warranty</td>
+              <td class="font-mono text-xs">Fumed walnut + sycamore · 10-yr warranty</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Second Interactive Scrubber Showcase: Glazed Oak Extension Cross-Section -->
+      <div class="mt-16">
+        <div class="mb-6 max-w-2xl">
+          <p class="dim-code text-clay">STRUCTURAL SECTION SCRUBBER // EXTENSION CASE STUDY</p>
+          <h2 class="headline mt-1.5 text-display-s text-charcoal">
+            Inspect how strip-out prep translates into{' '}
+            <span class="italic text-moss">a pegged oak &amp; limecrete extension.</span>
+          </h2>
+        </div>
+
+        <BeforeAfterElevation
+          uid="estimator-extension"
+          drawingNo={extensionProject.data.drawingNo}
+          property={extensionProject.data.property}
+          slug={extensionProject.id}
+          areaSqm={extensionProject.data.areaSqm}
+          buildWeeks={extensionProject.data.buildWeeks}
+          variant={extensionProject.data.drawingVariant}
+          scrubber={extensionProject.data.scrubber}
+          metrics={extensionProject.data.metrics}
+          initialSplit={62}
+        />
+      </div>
+
+      <!-- Estimator FAQs -->
+      <div class="mt-16 grid gap-10 border-t-[1.5px] border-charcoal pt-12 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-4">
+          <p class="dim-code text-clay">ESTIMATOR &amp; SURVEY FAQ</p>
+          <h2 id="est-faq-heading" class="headline mt-2 text-display-s text-charcoal">
+            Pricing clarity, VAT, credits{' '}
+            <span class="italic text-moss">and contract sums.</span>
+          </h2>
+        </div>
+
+        <div class="joinery-faq min-w-0 lg:col-span-8" aria-labelledby="est-faq-heading">
+          {
+            estimatorFaqs.map((item, idx) => (
+              <details open={idx === 0}>
+                <summary>{item.data.question}</summary>
+                <div class="pb-5 pl-9 pr-2 text-sm leading-relaxed text-bark">
+                  <p>{item.data.answer}</p>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

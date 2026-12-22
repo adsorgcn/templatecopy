@@ -1,0 +1,94 @@
+[
+  {
+    "id": "kitchen",
+    "code": "SCP-01",
+    "label": "Bespoke Kitchen & Pantry",
+    "summary": "Full-height mortise-and-tenon cabinetry, walk-in cold larder, stone worktops, scullery sink run and first/second-fix MEP.",
+    "defaultArea": 24,
+    "minRecommendedArea": 12,
+    "maxRecommendedArea": 48,
+    "millworkPerSqm": 1180,
+    "labourMepPerSqm": 640,
+    "baseSetupFee": 8500,
+    "baseWeeks": 6,
+    "sqmPerWeek": 11,
+    "benchSharePct": 62,
+    "surveyFee": 950,
+    "drawingVariant": "kitchen-elevation",
+    "inclusions": [
+      "3D laser point-cloud survey & 1:10 CAD shop elevations",
+      "Solid-framed hardwood carcasses, dovetail drawers & pocket larder",
+      "Templated 30 mm stone worktops, splashbacks & undermount sink cutout",
+      "Strip-out, first/second-fix plumbing, electrical & lime-plaster making good"
+    ]
+  },
+  {
+    "id": "extension",
+    "code": "SCP-02",
+    "label": "Timber-Frame Rear Extension",
+    "summary": "Structural glulam oak post-and-beam extension, insulated limecrete slab, triple-glazed clerestory joinery and zinc/lead flashings.",
+    "defaultArea": 32,
+    "minRecommendedArea": 16,
+    "maxRecommendedArea": 75,
+    "millworkPerSqm": 1460,
+    "labourMepPerSqm": 1390,
+    "baseSetupFee": 14000,
+    "baseWeeks": 9,
+    "sqmPerWeek": 8.5,
+    "benchSharePct": 44,
+    "surveyFee": 950,
+    "drawingVariant": "timber-extension",
+    "inclusions": [
+      "Excavation, insulated breathable limecrete floor slab & hydronic UFH loops",
+      "Workshop-machined European oak post-and-beam frame with drawbore pegs",
+      "Triple-glazed hardwood casements, roof lantern & charred larch rainscreen",
+      "Structural steel Knock-through lintel, rainwater goods & Building Control sign-off"
+    ]
+  },
+  {
+    "id": "refit",
+    "code": "SCP-03",
+    "label": "Whole-Floor Joinery Refit",
+    "summary": "Architectural library walls, secret jib doors, bedroom dressing suites, bootroom storage and acoustic hardwood panelling.",
+    "defaultArea": 54,
+    "minRecommendedArea": 22,
+    "maxRecommendedArea": 120,
+    "millworkPerSqm": 820,
+    "labourMepPerSqm": 490,
+    "baseSetupFee": 7200,
+    "baseWeeks": 6,
+    "sqmPerWeek": 14,
+    "benchSharePct": 68,
+    "surveyFee": 950,
+    "drawingVariant": "wardrobe-wall",
+    "inclusions": [
+      "Floor-to-ceiling scribed bookcases, window seats & concealed radiator grilles",
+      "Full-height fitted wardrobes with cedar drawer boxes & solid brass hanging rails",
+      "Shadow-gap architraves, flush oak internal doors & acoustic battened linings",
+      "Subfloor levelling, concealed lighting circuits & dust-extracted site fitting"
+    ]
+  },
+  {
+    "id": "courtyard",
+    "code": "SCP-04",
+    "label": "Limestone & Cedar Courtyard",
+    "summary": "Dry-stone boundary walling, free-draining sawn limestone flags, mortised cedar pergola, rainwater rill and low-glare bronze lighting.",
+    "defaultArea": 42,
+    "minRecommendedArea": 14,
+    "maxRecommendedArea": 110,
+    "millworkPerSqm": 580,
+    "labourMepPerSqm": 510,
+    "baseSetupFee": 5800,
+    "baseWeeks": 5,
+    "sqmPerWeek": 15,
+    "benchSharePct": 36,
+    "surveyFee": 950,
+    "drawingVariant": "courtyard-plan",
+    "inclusions": [
+      "Topographical levels survey, 1:60 drainage fall design & Type-3 permeable sub-base",
+      "40 mm sawn or riven quarry stone flags with flush threshold linear slot drains",
+      "Mortised Western Red Cedar pergola, charred larch privacy screens & benching",
+      "Dry-stone raised planting pockets, irrigation conduit & IP67 low-voltage circuits"
+    ]
+  }
+]

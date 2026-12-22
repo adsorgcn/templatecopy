@@ -1,0 +1,255 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditionCards from '../components/EditionCards.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const collectorArtifacts = [
+  {
+    code: 'ITEM 01',
+    title: 'Numbered Navy Linen Clamshell (0001–1500)',
+    detail: 'Rigid 2.5mm bookboard wrapped in salt-resistant navy bookcloth with brass-foil escapement stamping.',
+  },
+  {
+    code: 'ITEM 02',
+    title: '64-Page Sewn Lockkeeper Operations Manual',
+    detail: 'Smyth-sewn field manual on 120gsm cream stock containing astronomical tide tables, gear ratios, and margin space.',
+  },
+  {
+    code: 'ITEM 03',
+    title: 'Cotton-Rag Estuary Sounding Chart (A2)',
+    detail: '420mm × 594mm folded hydrographic chart of Station No. 4 with depth soundings and wax-stamped band.',
+  },
+  {
+    code: 'ITEM 04',
+    title: '2mm Solid-Brass Pocket Tide Vernier',
+    detail: 'Chemically etched brushed-brass rule and bookmark calibrated to the in-game marigram scale.',
+  },
+];
+
+const editionCompare = [
+  { feature: 'DRM-Free Offline Installers (Win / macOS / Linux)', std: 'Included', ost: 'Included', box: 'Included' },
+  { feature: 'Handheld Linux Deck Verified 60 FPS Profile', std: 'Included', ost: 'Included', box: 'Included' },
+  { feature: 'Printable PDF Tide Datum & Alibi Worksheet', std: 'Included', ost: 'Included', box: 'Included' },
+  { feature: '26-Track Original Score (24-Bit FLAC & 320k MP3)', std: '—', ost: 'Included', box: 'Included' },
+  { feature: '84-Page Digital Architectural Monograph (PDF)', std: '—', ost: 'Included', box: 'Included' },
+  { feature: 'Hydrophone Foley Stems & 4K Desktop Plates', std: '—', ost: 'Included', box: 'Included' },
+  { feature: 'Numbered Foil-Stamped Navy Linen Box (0001–1500)', std: '—', ost: '—', box: 'Included' },
+  { feature: '64-Page Physical Sewn Manual + A2 Cotton Chart', std: '—', ost: '—', box: 'Included' },
+  { feature: 'Solid-Brass Etched Pocket Tide Vernier', std: '—', ost: '—', box: 'Included' },
+];
+
+const sysReqs = [
+  {
+    platform: 'Desktop Windows (x64)',
+    os: 'Windows 10 / 11 (64-bit)',
+    cpu: 'Dual-Core 2.4 GHz x64 or faster',
+    memory: '4 GB RAM',
+    graphics: 'Vulkan 1.2 or OpenGL 4.3 (1 GB VRAM)',
+    storage: '2.4 GB available SSD/HDD',
+  },
+  {
+    platform: 'Desktop macOS (Universal)',
+    os: 'macOS 13.0 or newer',
+    cpu: 'Native ARM64 or x64 Universal Binary',
+    memory: '4 GB RAM',
+    graphics: 'Metal 2.2 capable integrated/discrete GPU',
+    storage: '2.4 GB available storage',
+  },
+  {
+    platform: 'Desktop Linux (x64)',
+    os: 'Ubuntu 22.04+ / Fedora 39+ / Arch (glibc 2.35+)',
+    cpu: 'Dual-Core 2.4 GHz x64',
+    memory: '4 GB RAM',
+    graphics: 'Vulkan 1.2 Mesa / proprietary driver',
+    storage: '2.4 GB available storage',
+  },
+  {
+    platform: 'Handheld Linux Deck',
+    os: 'Native Linux x64 Handheld OS (no translation layer)',
+    cpu: '4-Core Custom APU (<6.2W power draw)',
+    memory: '4 GB RAM',
+    graphics: '1280×800 / 1920×1080 locked 60 FPS, UI scale 145%',
+    storage: '2.4 GB internal or microSD',
+  },
+];
+---
+
+<BaseLayout
+  title="Editions, Collector Box & System Requirements"
+  description="Compare Clockwork Harbor editions: Standard Digital Edition ($19), Harbor + Original Soundtrack ($27), and numbered Clothbound Lockkeeper Collector Box ($68), plus Desktop and Handheld Linux Deck specifications."
+>
+  <section class="chart-grid border-b border-rule py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+        QUARTERMASTER STORE // 100% DRM-FREE ARCHIVES &amp; PHYSICAL PRESSING
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold text-parchment sm:text-5xl">
+        Editions &amp;{' '}
+        <span class="text-lantern">Lockkeeper</span>{' '}
+        Collector Box
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-fog sm:text-lg">
+        Every tier delivers permanent DRM-free installers across Windows, macOS, Linux, and Handheld Linux Deck with zero online activation and our 14-day compatibility refund guarantee.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3 Edition Cards -->
+  <section class="border-b border-rule py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <EditionCards />
+    </div>
+  </section>
+
+  <!-- Physical Collector Box Contents Breakdown -->
+  <section class="border-b border-rule bg-hull/50 py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+          FIRST PRESSING // 1,500 INDIVIDUALLY NUMBERED UNITS
+        </p>
+        <h2 class="mt-1.5 font-display text-2xl font-bold text-parchment sm:text-3xl">
+          Inside the{' '}
+          <span class="text-lantern">Clothbound</span>{' '}
+          Collector Box ($68)
+        </h2>
+        <p class="mt-2.5 text-sm leading-relaxed text-fog sm:text-base">
+          Crafted as tactile investigative props you can hold beside your keyboard while cross-checking marigrams—plus an immediate launch-day digital download key so you never wait on parcel transit.
+        </p>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          collectorArtifacts.map((item) => (
+            <article class="brass-panel p-5">
+              <p class="font-mono text-xs font-semibold text-tide">{item.code}</p>
+              <h3 class="mt-2 font-display text-lg font-bold text-parchment">
+                {item.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-fog">
+                {item.detail}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 320px-Safe Edition Comparison Matrix -->
+  <section class="border-b border-rule py-14 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+          MANIFEST COMPARISON
+        </p>
+        <h2 id="edition-matrix-heading" class="mt-1 font-display text-2xl font-bold text-parchment sm:text-3xl">
+          What Ships in Each Edition
+        </h2>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="edition-matrix-heading"
+        class="table-wrapper"
+      >
+        <table>
+          <thead>
+            <tr class="border-b border-rule text-left font-mono text-xs uppercase tracking-wider text-parchment">
+              <th scope="col" class="border-b border-rule px-4 py-3.5">Included Item</th>
+              <th scope="col" class="border-b border-rule px-4 py-3.5">Standard ($19)</th>
+              <th scope="col" class="border-b border-rule px-4 py-3.5 text-lantern">Soundtrack ($27)</th>
+              <th scope="col" class="border-b border-rule px-4 py-3.5 text-tide">Collector Box ($68)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule text-sm">
+            {
+              editionCompare.map((row) => (
+                <tr>
+                  <th scope="row" class="border-b border-rule/60 px-4 py-3 text-left font-medium text-parchment">
+                    {row.feature}
+                  </th>
+                  <td class="border-b border-rule/60 px-4 py-3 font-mono text-xs text-fog">
+                    {row.std}
+                  </td>
+                  <td class="border-b border-rule/60 px-4 py-3 font-mono text-xs font-semibold text-lantern">
+                    {row.ost}
+                  </td>
+                  <td class="border-b border-rule/60 px-4 py-3 font-mono text-xs font-semibold text-tide">
+                    {row.box}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 320px-Safe System Requirements Matrix -->
+  <section id="system-requirements" class="border-b border-rule bg-hull/30 py-14 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-6 max-w-2xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+          HARDWARE TELEMETRY // DESKTOP &amp; HANDHELD LINUX DECK
+        </p>
+        <h2 id="sysreq-heading" class="mt-1 font-display text-2xl font-bold text-parchment sm:text-3xl">
+          System Requirements Matrix
+        </h2>
+        <p class="mt-2 text-sm text-fog">
+          Engineered in native C++20 with signed-distance vector ink shaders for crisp 60 FPS playback from compact handheld APUs up to 4K desktop displays.
+        </p>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="sysreq-heading"
+        class="table-wrapper"
+      >
+        <table>
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-wider text-parchment">
+              <th scope="col" class="border-b border-rule px-4 py-3.5">Target Platform</th>
+              <th scope="col" class="border-b border-rule px-4 py-3.5">OS Baseline</th>
+              <th scope="col" class="border-b border-rule px-4 py-3.5">Processor</th>
+              <th scope="col" class="border-b border-rule px-4 py-3.5">Memory</th>
+              <th scope="col" class="border-b border-rule px-4 py-3.5">Graphics &amp; Display</th>
+              <th scope="col" class="border-b border-rule px-4 py-3.5">Storage</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule text-sm">
+            {
+              sysReqs.map((spec) => (
+                <tr>
+                  <th scope="row" class="border-b border-rule/60 px-4 py-3.5 text-left font-display font-bold text-parchment">
+                    {spec.platform}
+                  </th>
+                  <td class="border-b border-rule/60 px-4 py-3.5 text-xs text-fog">{spec.os}</td>
+                  <td class="border-b border-rule/60 px-4 py-3.5 text-xs text-parchment">{spec.cpu}</td>
+                  <td class="border-b border-rule/60 px-4 py-3.5 font-mono text-xs text-lantern">{spec.memory}</td>
+                  <td class="border-b border-rule/60 px-4 py-3.5 text-xs text-parchment">{spec.graphics}</td>
+                  <td class="border-b border-rule/60 px-4 py-3.5 font-mono text-xs text-tide">{spec.storage}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <FaqAccordion
+        filterOn="editions"
+        title="Ordering, DRM-Free & Collector Shipping FAQ"
+      />
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

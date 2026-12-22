@@ -1,0 +1,213 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AcademicPlateSvg from '../../components/AcademicPlateSvg.astro';
+import CitationBox from '../../components/CitationBox.astro';
+import ProseContent from '../../components/ProseContent.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('research', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+  return entries.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      nextEntry: entries[(idx + 1) % entries.length],
+    },
+  }));
+}
+
+const { entry, nextEntry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const pubDate = d.date.toISOString().slice(0, 10);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: d.title,
+  description: d.abstract,
+  author: d.authors.map((name) => ({ '@type': 'Person', name })),
+  datePublished: pubDate,
+  identifier: d.doi,
+  isAccessibleForFree: true,
+  license: d.license,
+  publisher: {
+    '@type': 'CollegeOrUniversity',
+    name: site.company.legalName,
+  },
+};
+---
+
+<BaseLayout title={`${d.title} (${d.monographNo})`} description={d.abstract} ogType="article">
+  <article class="py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-6 font-mono text-xs uppercase tracking-[0.1em] text-slate">
+        <a href="/" class="hover:text-burgundy">Home</a>
+        <span class="mx-2">/</span>
+        <a href="/research/" class="hover:text-burgundy">Research Press</a>
+        <span class="mx-2">/</span>
+        <span class="text-ink">{d.monographNo}</span>
+      </nav>
+
+      <!-- Monograph Folio Header -->
+      <header class="border-b-2 border-ink pb-8">
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+          <span class="bg-ink px-2.5 py-1 font-semibold text-white">{d.monographNo}</span>
+          <span class="border border-burgundy bg-burgundy/10 px-2.5 py-1 font-semibold text-burgundy">
+            DOI: {d.doi}
+          </span>
+          <span class="text-slate">
+            {d.journal} · {d.volume}
+          </span>
+        </div>
+
+        <h1 class="mt-4 max-w-4xl font-serif text-3xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl">
+          {d.title}
+        </h1>
+        <p class="mt-3 max-w-3xl font-serif text-xl italic text-slate sm:text-2xl">
+          {d.subtitle}
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-ink">
+          <span>
+            <strong class="text-slate">AUTHORS:</strong> {d.authors.join(', ')}
+          </span>
+          <span>
+            <strong class="text-slate">LABORATORY:</strong> {d.lab}
+          </span>
+          <span>
+            <strong class="text-slate">PUBLISHED:</strong> {pubDate} ({d.pages} pp.)
+          </span>
+        </div>
+      </header>
+
+      <div class="mt-10 grid items-start gap-10 lg:grid-cols-12">
+        <!-- Main Monograph Column (8 cols) -->
+        <div class="space-y-8 lg:col-span-8">
+          <!-- Abstract Folio Box -->
+          <section aria-labelledby="abstract-heading" class="border border-ink bg-folio p-6">
+            <h2
+              id="abstract-heading"
+              class="border-b border-rule pb-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-burgundy"
+            >
+              ABSTRACT // OPEN TECHNICAL MONOGRAPH
+            </h2>
+            <p class="mt-3 font-serif text-lg leading-relaxed text-ink">
+              {d.abstract}
+            </p>
+            <div class="mt-4 flex flex-wrap gap-1.5 border-t border-rule pt-3">
+              {
+                d.keywords.map((kw) => (
+                  <span class="border border-rule bg-ivory px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-slate">
+                    {kw}
+                  </span>
+                ))
+              }
+            </div>
+          </section>
+
+          <!-- Signature 1-Click BibTeX / APA Citation Switcher -->
+          <CitationBox
+            monographNo={d.monographNo}
+            doi={d.doi}
+            bibtex={d.bibtex}
+            apa={d.apa}
+            license={d.license}
+          />
+
+          <!-- Monograph Body Content -->
+          <ProseContent>
+            <Content />
+          </ProseContent>
+
+          <!-- Optional Publisher AdSlot (renders nothing when site.ads.adsenseClient is blank) -->
+          <AdSlot slot="monograph" />
+
+          <!-- Next Monograph Link -->
+          {
+            nextEntry && nextEntry.id !== entry.id && (
+              <div class="border-t-2 border-ink pt-6">
+                <p class="font-mono text-xs uppercase tracking-[0.12em] text-slate">
+                  NEXT IN FOLIO ARCHIVE // {nextEntry.data.monographNo}
+                </p>
+                <a
+                  href={`/research/${nextEntry.id}/`}
+                  class="mt-1 inline-block font-serif text-2xl font-bold text-ink hover:text-burgundy"
+                >
+                  {nextEntry.data.title} →
+                </a>
+              </div>
+            )
+          }
+        </div>
+
+        <!-- Right Monograph Colophon & Schematic Plate (4 cols) -->
+        <aside class="space-y-6 lg:col-span-4">
+          <AcademicPlateSvg
+            variant={d.plate}
+            plateCode={`FIG. // ${d.monographNo}`}
+            caption={`Vector schematic plate accompanying ${d.monographNo} (${d.lab}).`}
+          />
+
+          <div class="border border-ink bg-folio p-5">
+            <p class="border-b border-rule pb-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+              ARCHIVAL COLOPHON
+            </p>
+            <dl class="mt-3 space-y-2.5 font-mono text-xs">
+              <div>
+                <dt class="text-slate">PERSISTENT DOI</dt>
+                <dd class="mt-0.5 font-semibold text-burgundy">{d.doi}</dd>
+              </div>
+              <div>
+                <dt class="text-slate">SERIES &amp; VOLUME</dt>
+                <dd class="mt-0.5 text-ink">
+                  {d.journal} ({d.volume})
+                </dd>
+              </div>
+              <div>
+                <dt class="text-slate">OPEN LICENSE</dt>
+                <dd class="mt-0.5 text-ink">{d.license}</dd>
+              </div>
+            </dl>
+
+            {
+              d.artifactUrl && (
+                <a
+                  href={d.artifactUrl}
+                  target="_blank"
+                  rel="noopener"
+                  class="mt-5 flex w-full items-center justify-between border border-ink bg-ink px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:border-burgundy hover:bg-burgundy"
+                >
+                  <span>Reproducibility Container</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )
+            }
+
+            <a
+              href="/research/rss.xml"
+              class="mt-2.5 flex w-full items-center justify-between border border-ink bg-ivory px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:bg-stone"
+            >
+              <span>Monograph Series RSS</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(articleSchema)}
+    />
+  </article>
+
+  <CtaBand />
+</BaseLayout>

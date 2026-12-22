@@ -1,0 +1,601 @@
+---
+/** @block nexus/interactive/PatchbayConsole */
+import type { CollectionEntry } from 'astro:content';
+import { buildHostSnippets, HOST_PROFILES } from '../lib/hosts';
+import HostSwitcher from './HostSwitcher.astro';
+import PatchGraph from './PatchGraph.astro';
+
+interface Props {
+  skills: CollectionEntry<'skills'>[];
+}
+
+const { skills } = Astro.props;
+const heroList = skills.slice(0, 4);
+
+const serialized = heroList.map((entry) => {
+  const d = entry.data;
+  const snippets = buildHostSnippets({
+    slug: entry.id,
+    title: d.title,
+    kind: d.kind,
+    version: d.version,
+    tokens: d.tokens,
+    sha256: d.sha256,
+    toolName: d.toolName,
+    capabilities: d.capabilities,
+    sampleArgs: d.sampleArgs,
+  });
+  return {
+    slug: entry.id,
+    title: d.title,
+    kind: d.kind,
+    version: d.version,
+    tokens: d.tokens,
+    sha256: d.sha256,
+    toolName: d.toolName,
+    capabilities: d.capabilities,
+    trace: d.trace,
+    snippets,
+  };
+});
+
+const initial = serialized[0];
+const graphNodes = heroList.map((e) => ({
+  slug: e.id,
+  shortTitle: e.id.slice(0, 14),
+  isOffline: e.data.capabilities.network === 'none',
+}));
+---
+
+<section
+  class="rack-module overflow-hidden"
+  aria-label="Interactive Agent Host Config Morph and Skill Dry-Run Patchbay"
+  data-patchbay-console
+  data-skills={JSON.stringify(serialized)}
+>
+  <!-- Top Rack Rail: 5-Host Config Morph Switcher -->
+  <div class="border-b border-wire bg-rack/60 px-4 py-3.5 sm:px-6">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="rack-bolt" aria-hidden="true"></span>
+        <span class="stencil text-pewter">01 // SELECT AGENT HOST FORMAT</span>
+        <span class="badge badge-patch">Morphs page-wide</span>
+      </div>
+      <HostSwitcher label="Select agent host format for all snippets on this page" />
+    </div>
+  </div>
+
+  <!-- Main Console Grid -->
+  <div class="grid divide-y divide-wire lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+    <!-- Left Column (5 cols): Skill Patch Sockets + SVG PatchGraph + Live Host Snippet -->
+    <div class="space-y-4 p-4 sm:p-6 lg:col-span-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="stencil text-pewter">02 // PATCH FEATURED MODULE</span>
+        <button
+          type="button"
+          id="hero-run-trace-btn"
+          class="btn btn-patch min-h-9 px-3.5 py-1.5 font-mono text-xs font-semibold"
+          data-run-trace
+        >
+          <span aria-hidden="true">▶</span>
+          <span data-run-label>Run trace</span>
+        </button>
+      </div>
+
+      <!-- 4 Featured Skill Sockets -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1" role="group" aria-label="Featured skills to inspect">
+        {
+          serialized.map((s, idx) => {
+            const offline = s.capabilities.network === 'none';
+            return (
+              <button
+                type="button"
+                data-skill-socket={s.slug}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class="skill-socket group flex w-full items-center justify-between gap-2.5 rounded-lg border border-wire bg-rack/70 px-3.5 py-2.5 text-left transition-colors hover:border-patch/50 aria-pressed:border-patch aria-pressed:bg-socket"
+              >
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="jack-port text-pewter group-aria-pressed:border-patch group-aria-pressed:text-patch"
+                      aria-hidden="true"
+                    />
+                    <span class="truncate font-display text-sm font-semibold text-bone">
+                      {s.title}
+                    </span>
+                  </div>
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5 pl-5 font-mono text-[0.68rem] text-pewter">
+                    <span>{s.kind}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>~{s.tokens} tok</span>
+                  </div>
+                </div>
+                <span class:list={['badge shrink-0', offline ? 'badge-safe' : 'badge-net']}>
+                  {offline ? 'Offline-Safe' : 'Net-Pinned'}
+                </span>
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <!-- Dynamic Patch-Cable Schematic -->
+      <PatchGraph skills={graphNodes} />
+
+      <!-- Morphing Host Config Output for Selected Hero Skill -->
+      <div class="jack-bay overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-wire bg-module/80 px-3 py-2">
+          <span
+            class="truncate font-mono text-xs text-pewter"
+            data-hero-filename
+            data-host-filename
+            data-file-cli={initial.snippets.cli.filename}
+            data-file-json={initial.snippets.json.filename}
+            data-file-toml={initial.snippets.toml.filename}
+            data-file-md={initial.snippets.md.filename}
+            data-file-http={initial.snippets.http.filename}
+          >
+            {initial.snippets.cli.filename}
+          </span>
+          <div class="flex items-center gap-2">
+            <a
+              href={`/skills/${initial.slug}/`}
+              data-hero-detail-link
+              class="font-mono text-[0.7rem] text-patch hover:underline"
+            >
+              Manifest ↗
+            </a>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy-btn
+              data-copy-target="hero-morph-code"
+              data-default-label="Copy"
+              aria-label="Copy selected skill host configuration"
+            >
+              <svg class="icon-copy size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75" stroke="currentColor" stroke-width="1.4" />
+                <path d="M10.75 3.25H3.5A1.25 1.25 0 0 0 2.25 4.5v7.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <svg class="icon-check size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.25 8.5 6.5 11.75 12.75 4.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-copy-label>Copy</span>
+            </button>
+            <span role="status" class="visually-hidden"></span>
+          </div>
+        </div>
+        <div id="hero-morph-code" class="min-w-0">
+          {
+            HOST_PROFILES.map((h) => (
+              <pre
+                data-host-panel={h.id}
+                data-hero-code={h.id}
+                class="max-h-48 overflow-auto p-3 font-mono text-[0.74rem] leading-relaxed text-bone"
+              ><code>{initial.snippets[h.id].full}</code></pre>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column (7 cols): Zero-Trust Capability Matrix + Deterministic 3-Step Trace -->
+    <div class="flex flex-col justify-between gap-5 p-4 sm:p-6 lg:col-span-7">
+      <!-- Zero-Trust Capability Matrix -->
+      <div>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="stencil text-pewter">03 // ZERO-TRUST CAPABILITY MATRIX</span>
+          <span class="font-mono text-xs text-pewter" data-cap-digest>
+            sha256:{initial.sha256.slice(0, 12)}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div class="jack-bay flex items-center justify-between gap-2 px-3.5 py-2.5" data-cap-card="fs">
+            <div class="min-w-0">
+              <p class="font-mono text-[0.68rem] uppercase tracking-wider text-pewter">Filesystem</p>
+              <p class="truncate font-mono text-xs font-semibold text-bone" data-cap-fs>
+                {initial.capabilities.filesystem}
+              </p>
+            </div>
+            <span class="inline-block size-2.5 shrink-0 rounded-full bg-safe shadow-[0_0_8px_rgba(62,224,143,0.7)]" data-led-fs aria-hidden="true"></span>
+          </div>
+
+          <div class="jack-bay flex items-center justify-between gap-2 px-3.5 py-2.5" data-cap-card="net">
+            <div class="min-w-0">
+              <p class="font-mono text-[0.68rem] uppercase tracking-wider text-pewter">Network Egress</p>
+              <p class="truncate font-mono text-xs font-semibold text-bone" data-cap-net>
+                {initial.capabilities.network === 'none'
+                  ? 'none (air-gapped)'
+                  : `allowlist: ${initial.capabilities.networkHosts.join(', ')}`}
+              </p>
+            </div>
+            <span
+              class:list={[
+                'inline-block size-2.5 shrink-0 rounded-full',
+                initial.capabilities.network === 'none'
+                  ? 'bg-safe shadow-[0_0_8px_rgba(62,224,143,0.7)]'
+                  : 'bg-net shadow-[0_0_8px_rgba(245,158,66,0.7)]',
+              ]}
+              data-led-net
+              aria-hidden="true"
+            />
+          </div>
+
+          <div class="jack-bay flex items-center justify-between gap-2 px-3.5 py-2.5" data-cap-card="sec">
+            <div class="min-w-0">
+              <p class="font-mono text-[0.68rem] uppercase tracking-wider text-pewter">Secrets Scope</p>
+              <p class="truncate font-mono text-xs font-semibold text-bone" data-cap-secrets>
+                {initial.capabilities.secrets.length === 0
+                  ? 'zero ambient secrets'
+                  : initial.capabilities.secrets.join(', ')}
+              </p>
+            </div>
+            <span
+              class:list={[
+                'inline-block size-2.5 shrink-0 rounded-full',
+                initial.capabilities.secrets.length === 0
+                  ? 'bg-safe shadow-[0_0_8px_rgba(62,224,143,0.7)]'
+                  : 'bg-net shadow-[0_0_8px_rgba(245,158,66,0.7)]',
+              ]}
+              data-led-secrets
+              aria-hidden="true"
+            />
+          </div>
+
+          <div class="jack-bay px-3.5 py-2.5" data-cap-card="tok">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-mono text-[0.68rem] uppercase tracking-wider text-pewter">Context Footprint</p>
+              <p class="font-mono text-xs font-semibold text-patch" data-cap-tokens>
+                {initial.tokens} / 500 tokens
+              </p>
+            </div>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-socket">
+              <div
+                class="h-full rounded-full bg-patch transition-[width] duration-300"
+                data-cap-token-bar
+                style={`width: ${Math.min(100, Math.round((initial.tokens / 500) * 100))}%`}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deterministic 3-Step Protocol Trace -->
+      <div class="flex-1">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="stencil text-pewter">04 // DETERMINISTIC DRY-RUN TRACE</span>
+          <span class="badge badge-safe font-mono" data-trace-status>
+            READY · 3 STEPS
+          </span>
+        </div>
+
+        <ol class="space-y-2.5" aria-label="Dry-run protocol trace steps">
+          <!-- Step 1: Trigger -->
+          <li class="trace-step jack-bay p-3.5 transition-colors" data-trace-step="1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <span class="font-semibold text-patch">STEP 01 · TRIGGER</span>
+              <span class="text-pewter" data-step1-latency>{initial.trace.trigger.latencyMs} ms</span>
+            </div>
+            <p class="mt-1.5 font-mono text-xs text-bone" data-step1-prompt>
+              "{initial.trace.trigger.prompt}"
+            </p>
+            <p class="mt-1 font-mono text-[0.7rem] text-pewter" data-step1-rule>
+              rule → {initial.trace.trigger.matchedRule}
+            </p>
+          </li>
+
+          <!-- Step 2: Tool Call -->
+          <li class="trace-step jack-bay p-3.5 transition-colors" data-trace-step="2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <span class="font-semibold text-patch">STEP 02 · TOOL_CALL</span>
+              <span class="text-pewter" data-step2-meta>
+                {initial.trace.toolCall.callId} · {initial.trace.toolCall.latencyMs} ms
+              </span>
+            </div>
+            <pre
+              class="mt-2 overflow-x-auto rounded bg-module/90 p-2.5 font-mono text-[0.72rem] leading-relaxed text-bone"
+            ><code data-step2-json>{JSON.stringify(initial.trace.toolCall.payload, null, 2)}</code></pre>
+          </li>
+
+          <!-- Step 3: Structured Verdict -->
+          <li class="trace-step jack-bay p-3.5 transition-colors" data-trace-step="3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <span class="font-semibold text-safe">STEP 03 · STRUCTURED_VERDICT</span>
+              <div class="flex items-center gap-2">
+                <span class="badge badge-safe" data-step3-badge>{initial.trace.verdict.status}</span>
+                <span class="text-pewter" data-step3-latency>{initial.trace.verdict.latencyMs} ms</span>
+              </div>
+            </div>
+            <pre
+              class="mt-2 overflow-x-auto rounded bg-module/90 p-2.5 font-mono text-[0.72rem] leading-relaxed text-bone"
+            ><code data-step3-json>{JSON.stringify(initial.trace.verdict.output, null, 2)}</code></pre>
+          </li>
+        </ol>
+
+        <p role="status" class="visually-hidden" data-trace-announcer></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trace-step.is-active {
+    border-color: var(--color-patch);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-patch) 35%, transparent);
+  }
+  .trace-step.is-done {
+    border-color: color-mix(in oklab, var(--color-safe) 45%, var(--color-wire));
+  }
+  [data-cap-card].is-pulsing {
+    border-color: var(--color-patch);
+  }
+</style>
+
+<script>
+  const consoleEl = document.querySelector<HTMLElement>('[data-patchbay-console]');
+  if (consoleEl) {
+    interface SkillRecord {
+      slug: string;
+      title: string;
+      kind: string;
+      version: string;
+      tokens: number;
+      sha256: string;
+      toolName: string;
+      capabilities: {
+        filesystem: string;
+        network: 'none' | 'allowlist';
+        networkHosts: string[];
+        secrets: string[];
+      };
+      trace: {
+        trigger: { prompt: string; matchedRule: string; latencyMs: number };
+        toolCall: { callId: string; latencyMs: number; payload: Record<string, unknown> };
+        verdict: { status: string; latencyMs: number; output: Record<string, unknown> };
+      };
+      snippets: Record<string, { compact: string; full: string; filename: string }>;
+    }
+
+    const skills: SkillRecord[] = JSON.parse(consoleEl.dataset.skills || '[]');
+    const hostY: Record<string, number> = { cli: 26, json: 52, toml: 78, md: 104, http: 130 };
+    const capY: Record<string, number> = { fs: 32, net: 63, sec: 94, tok: 125 };
+
+    let currentSlug = skills[0]?.slug || '';
+    let traceTimers: number[] = [];
+
+    const clearTraceTimers = () => {
+      traceTimers.forEach((t) => window.clearTimeout(t));
+      traceTimers = [];
+    };
+
+    const updateGraph = (host: string, skill: SkillRecord) => {
+      const graph = consoleEl.querySelector<HTMLElement>('[data-patch-graph]');
+      if (!graph) return;
+      const hY = hostY[host] ?? 26;
+      const skillIdx = Math.max(0, skills.findIndex((s) => s.slug === skill.slug));
+      const sY = 32 + skillIdx * 31;
+      const isOffline = skill.capabilities.network === 'none';
+
+      const routeLabel = graph.querySelector<HTMLElement>('[data-patch-route-label]');
+      if (routeLabel) routeLabel.textContent = `${host.toUpperCase()} → ${skill.slug}`;
+
+      const hostCable = graph.querySelector<SVGPathElement>('[data-cable-host-skill]');
+      if (hostCable) {
+        hostCable.setAttribute('d', `M 92 ${hY} C 148 ${hY}, 152 ${sY}, 208 ${sY}`);
+      }
+
+      Object.entries(capY).forEach(([id, cY]) => {
+        const capCable = graph.querySelector<SVGPathElement>(`[data-cable-skill-cap="${id}"]`);
+        if (capCable) {
+          capCable.setAttribute('d', `M 332 ${sY} C 382 ${sY}, 386 ${cY}, 436 ${cY}`);
+          const stroke =
+            id === 'tok'
+              ? '#F2BE4B'
+              : id === 'net' && !isOffline
+                ? '#F59E42'
+                : id === 'sec' && skill.capabilities.secrets.length > 0
+                  ? '#F59E42'
+                  : '#3EE08F';
+          capCable.setAttribute('stroke', stroke);
+        }
+      });
+
+      graph.querySelectorAll<SVGGElement>('[data-graph-host]').forEach((g) => {
+        const active = g.dataset.graphHost === host;
+        g.querySelector('rect')?.setAttribute('stroke', active ? '#F2BE4B' : '#2B3340');
+        g.querySelector('rect')?.setAttribute('fill', active ? '#1F252E' : '#161A20');
+        g.querySelector('text')?.setAttribute('fill', active ? '#F2BE4B' : '#9AA3B2');
+        g.querySelector('circle')?.setAttribute('stroke', active ? '#F2BE4B' : '#2B3340');
+      });
+
+      graph.querySelectorAll<SVGGElement>('[data-graph-skill]').forEach((g) => {
+        const active = g.dataset.graphSkill === skill.slug;
+        const circles = g.querySelectorAll('circle');
+        g.querySelector('rect')?.setAttribute('stroke', active ? '#F2BE4B' : '#2B3340');
+        g.querySelector('rect')?.setAttribute('fill', active ? '#1F252E' : '#161A20');
+        g.querySelector('text')?.setAttribute('fill', active ? '#F2F3F5' : '#9AA3B2');
+        circles[0]?.setAttribute('stroke', active ? '#F2BE4B' : '#2B3340');
+        circles[1]?.setAttribute('stroke', active ? (isOffline ? '#3EE08F' : '#F59E42') : '#2B3340');
+      });
+    };
+
+    const renderSkill = (skill: SkillRecord) => {
+      currentSlug = skill.slug;
+      consoleEl.querySelectorAll<HTMLButtonElement>('[data-skill-socket]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.skillSocket === skill.slug));
+      });
+
+      // Update morphing host snippets & filenames
+      const fileEl = consoleEl.querySelector<HTMLElement>('[data-hero-filename]');
+      const activeHost = document.documentElement.getAttribute('data-host') || 'cli';
+      ['cli', 'json', 'toml', 'md', 'http'].forEach((h) => {
+        const codePre = consoleEl.querySelector<HTMLElement>(`[data-hero-code="${h}"] code`);
+        if (codePre && skill.snippets[h]) codePre.textContent = skill.snippets[h].full;
+        if (fileEl && skill.snippets[h]) fileEl.setAttribute(`data-file-${h}`, skill.snippets[h].filename);
+      });
+      if (fileEl && skill.snippets[activeHost]) fileEl.textContent = skill.snippets[activeHost].filename;
+
+      const detailLink = consoleEl.querySelector<HTMLAnchorElement>('[data-hero-detail-link]');
+      if (detailLink) detailLink.href = `/skills/${skill.slug}/`;
+
+      // Update Zero-Trust Capability Matrix
+      const setTxt = (sel: string, val: string) => {
+        const el = consoleEl.querySelector<HTMLElement>(sel);
+        if (el) el.textContent = val;
+      };
+
+      setTxt('[data-cap-digest]', `sha256:${skill.sha256.slice(0, 12)}`);
+      setTxt('[data-cap-fs]', skill.capabilities.filesystem);
+      const isOffline = skill.capabilities.network === 'none';
+      setTxt(
+        '[data-cap-net]',
+        isOffline ? 'none (air-gapped)' : `allowlist: ${skill.capabilities.networkHosts.join(', ')}`,
+      );
+      const hasSecrets = skill.capabilities.secrets.length > 0;
+      setTxt(
+        '[data-cap-secrets]',
+        hasSecrets ? skill.capabilities.secrets.join(', ') : 'zero ambient secrets',
+      );
+      setTxt('[data-cap-tokens]', `${skill.tokens} / 500 tokens`);
+
+      const ledNet = consoleEl.querySelector<HTMLElement>('[data-led-net]');
+      if (ledNet) {
+        ledNet.className = `inline-block size-2.5 shrink-0 rounded-full ${
+          isOffline
+            ? 'bg-safe shadow-[0_0_8px_rgba(62,224,143,0.7)]'
+            : 'bg-net shadow-[0_0_8px_rgba(245,158,66,0.7)]'
+        }`;
+      }
+      const ledSec = consoleEl.querySelector<HTMLElement>('[data-led-secrets]');
+      if (ledSec) {
+        ledSec.className = `inline-block size-2.5 shrink-0 rounded-full ${
+          !hasSecrets
+            ? 'bg-safe shadow-[0_0_8px_rgba(62,224,143,0.7)]'
+            : 'bg-net shadow-[0_0_8px_rgba(245,158,66,0.7)]'
+        }`;
+      }
+
+      const bar = consoleEl.querySelector<HTMLElement>('[data-cap-token-bar]');
+      if (bar) bar.style.width = `${Math.min(100, Math.round((skill.tokens / 500) * 100))}%`;
+
+      // Update Trace Step payloads
+      setTxt('[data-step1-latency]', `${skill.trace.trigger.latencyMs} ms`);
+      setTxt('[data-step1-prompt]', `"${skill.trace.trigger.prompt}"`);
+      setTxt('[data-step1-rule]', `rule → ${skill.trace.trigger.matchedRule}`);
+      setTxt(
+        '[data-step2-meta]',
+        `${skill.trace.toolCall.callId} · ${skill.trace.toolCall.latencyMs} ms`,
+      );
+      setTxt('[data-step2-json]', JSON.stringify(skill.trace.toolCall.payload, null, 2));
+      setTxt('[data-step3-badge]', skill.trace.verdict.status);
+      setTxt('[data-step3-latency]', `${skill.trace.verdict.latencyMs} ms`);
+      setTxt('[data-step3-json]', JSON.stringify(skill.trace.verdict.output, null, 2));
+
+      const badge3 = consoleEl.querySelector<HTMLElement>('[data-step3-badge]');
+      if (badge3) {
+        badge3.className = `badge ${
+          skill.trace.verdict.status === 'WARN_GUARDED' ? 'badge-net' : 'badge-safe'
+        }`;
+      }
+
+      updateGraph(activeHost, skill);
+    };
+
+    const runTrace = (announce = true) => {
+      const skill = skills.find((s) => s.slug === currentSlug) || skills[0];
+      if (!skill) return;
+      clearTraceTimers();
+
+      const steps = Array.from(consoleEl.querySelectorAll<HTMLElement>('[data-trace-step]'));
+      const capCards = Array.from(consoleEl.querySelectorAll<HTMLElement>('[data-cap-card]'));
+      const statusBadge = consoleEl.querySelector<HTMLElement>('[data-trace-status]');
+      const runLabel = consoleEl.querySelector<HTMLElement>('[data-run-label]');
+      const announcer = consoleEl.querySelector<HTMLElement>('[data-trace-announcer]');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      steps.forEach((el) => el.classList.remove('is-active', 'is-done'));
+      capCards.forEach((el) => el.classList.remove('is-pulsing'));
+
+      const totalMs =
+        skill.trace.trigger.latencyMs +
+        skill.trace.toolCall.latencyMs +
+        skill.trace.verdict.latencyMs;
+
+      if (reducedMotion) {
+        steps.forEach((el) => el.classList.add('is-done'));
+        if (statusBadge) statusBadge.textContent = `VERIFIED · ${totalMs} MS`;
+        if (announce && announcer) {
+          announcer.textContent = `Dry-run trace complete for ${skill.title}: ${skill.trace.verdict.status} in ${totalMs} milliseconds.`;
+        }
+        return;
+      }
+
+      if (statusBadge) statusBadge.textContent = 'STREAMING TRACE...';
+      if (runLabel) runLabel.textContent = 'Tracing...';
+
+      steps[0]?.classList.add('is-active');
+      capCards[0]?.classList.add('is-pulsing');
+
+      traceTimers.push(
+        window.setTimeout(() => {
+          steps[0]?.classList.remove('is-active');
+          steps[0]?.classList.add('is-done');
+          steps[1]?.classList.add('is-active');
+          capCards[0]?.classList.remove('is-pulsing');
+          capCards[1]?.classList.add('is-pulsing');
+          capCards[2]?.classList.add('is-pulsing');
+        }, 240),
+      );
+
+      traceTimers.push(
+        window.setTimeout(() => {
+          steps[1]?.classList.remove('is-active');
+          steps[1]?.classList.add('is-done');
+          steps[2]?.classList.add('is-active');
+          capCards[1]?.classList.remove('is-pulsing');
+          capCards[2]?.classList.remove('is-pulsing');
+          capCards[3]?.classList.add('is-pulsing');
+        }, 520),
+      );
+
+      traceTimers.push(
+        window.setTimeout(() => {
+          steps[2]?.classList.remove('is-active');
+          steps[2]?.classList.add('is-done');
+          capCards[3]?.classList.remove('is-pulsing');
+          if (statusBadge) statusBadge.textContent = `VERIFIED · ${totalMs} MS`;
+          if (runLabel) runLabel.textContent = 'Run trace';
+          if (announce && announcer) {
+            announcer.textContent = `Dry-run trace complete for ${skill.title}: ${skill.trace.verdict.status} in ${totalMs} milliseconds.`;
+          }
+        }, 820),
+      );
+    };
+
+    consoleEl.querySelectorAll<HTMLButtonElement>('[data-skill-socket]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = skills.find((s) => s.slug === btn.dataset.skillSocket);
+        if (found) {
+          renderSkill(found);
+          runTrace(true);
+        }
+      });
+    });
+
+    consoleEl.querySelector<HTMLButtonElement>('[data-run-trace]')?.addEventListener('click', () => {
+      runTrace(true);
+    });
+
+    window.addEventListener('nexus:hostchange', ((e: CustomEvent<{ host: string }>) => {
+      const found = skills.find((s) => s.slug === currentSlug) || skills[0];
+      if (found) updateGraph(e.detail.host, found);
+    }) as EventListener);
+
+    // Ensure initial graph matches restored host
+    const bootSkill = skills[0];
+    if (bootSkill) {
+      updateGraph(document.documentElement.getAttribute('data-host') || 'cli', bootSkill);
+    }
+  }
+</script>

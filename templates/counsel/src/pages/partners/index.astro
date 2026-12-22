@@ -1,0 +1,109 @@
+---
+/**
+ * Chambers Partners Directory (/partners/).
+ * Displays all named partners across London and Toronto with engraved seals,
+ * jurisdictional admissions, languages and direct conflict-check links.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PartnerSeal from '../../components/PartnerSeal.astro';
+import ConsultBand from '../../components/ConsultBand.astro';
+import { site } from '../../site.config';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const partners = (await getCollection('partners')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Partners, Admissions & Chambers Roster"
+  description={`Meet the senior commercial corporate, treaty tax, technology IP, arbitration and chartered accounting partners of ${site.company.legalName} in London and Toronto.`}
+  schema={[
+    webPage('CollectionPage', 'Partners, Admissions & Chambers Roster', '/partners/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Partners', href: '/partners/' }]),
+  ]}
+>
+  <PageHead
+    citation="§ 04 — Chambers Partner Roster"
+    docket="BISHOPSGATE (LONDON) // BAY STREET (TORONTO)"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Partners' }]}
+    title="Senior counsel on every file."
+    accent="Zero associate hand-offs."
+    lead="At Alder & Vance, the named partner who scopes your Phase I memorandum personally drafts the critical covenants and chairs counterparty negotiations."
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-6 md:grid-cols-2">
+      {
+        partners.map((pt) => (
+          <article class="folio-memorandum flex flex-col justify-between bg-rag p-5 sm:p-7">
+            <div>
+              <div class="flex items-start gap-4 border-b border-rule pb-4">
+                <PartnerSeal name={pt.data.name} seal={pt.data.seal} size="lg" />
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="brass-tag">{pt.data.docketCode}</span>
+                    <span class="docket-label text-slate">
+                      {pt.data.chambers} · {pt.data.yearsPracticing} yrs practice
+                    </span>
+                  </div>
+                  <h2 class="folio-heading mt-2 text-2xl text-chambers sm:text-3xl">
+                    <a href={`/partners/${pt.id}/`} class="hover:text-brass">
+                      {pt.data.name}
+                    </a>
+                  </h2>
+                  <p class="mt-0.5 text-sm font-medium text-slate">{pt.data.role}</p>
+                </div>
+              </div>
+
+              <p class="mt-4 text-sm leading-relaxed text-slate">
+                {pt.data.summary}
+              </p>
+
+              <div class="mt-4 grid gap-4 border-t border-rule pt-4 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <p class="docket-label text-chambers">Admissions &amp; Credentials</p>
+                  <ul class="mt-2 space-y-1 text-xs text-slate">
+                    {pt.data.admissions.map((adm) => (
+                      <li class="flex items-start gap-1.5">
+                        <span class="font-serif italic text-brass" aria-hidden="true">§</span>
+                        <span>{adm}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="min-w-0">
+                  <p class="docket-label text-chambers">Mandate Focus</p>
+                  <ul class="mt-2 space-y-1 text-xs text-slate">
+                    {pt.data.focus.slice(0, 3).map((f) => (
+                      <li class="flex items-start gap-1.5">
+                        <span class="font-mono text-brass" aria-hidden="true">+</span>
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-chambers pt-4">
+              <span class="font-mono text-xs text-slate">
+                Languages: <strong class="text-chambers">{pt.data.languages.join(', ')}</strong>
+              </span>
+              <div class="flex flex-wrap gap-2">
+                <a href={`/partners/${pt.id}/`} class="btn btn-rag min-h-9 px-3 py-1.5 text-xs">
+                  <span>Full dossier →</span>
+                </a>
+                <a href={`/consult/?partner=${pt.id}`} class="btn btn-chambers min-h-9 px-3 py-1.5 text-xs">
+                  <span>Conflict check</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <ConsultBand />
+</Base>

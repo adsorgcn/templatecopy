@@ -1,0 +1,64 @@
+---
+/** @block garage/chrome/PageHead */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  code: string;
+  bayStamp?: string;
+  crumbs: Crumb[];
+  title: string;
+  accent?: string;
+  lead?: string;
+}
+
+const { code, bayStamp, crumbs, title, accent, lead } = Astro.props;
+---
+
+<header class="border-b-2 border-graphite bg-bay/70">
+  <div class="shell py-10 md:py-14">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+      <nav aria-label="Breadcrumb" class="min-w-0">
+        <ol class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-steel">
+          {
+            crumbs.map((c, idx) => (
+              <li class="inline-flex items-center gap-2">
+                {idx > 0 && <span aria-hidden="true" class="text-cobalt">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-cobalt hover:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="text-graphite font-semibold" aria-current="page">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <div class="flex flex-wrap items-center gap-2">
+        {bayStamp && <span class="stamp-safety">{bayStamp}</span>}
+        <p class="spec-label text-cobalt">{code}</p>
+      </div>
+    </div>
+
+    <div class="mt-7 grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="min-w-0 lg:col-span-8">
+        <h1 class="headline text-display-l text-graphite">
+          {title}{accent && <> <span class="text-cobalt">{accent}</span></>}
+        </h1>
+      </div>
+      {
+        lead && (
+          <div class="min-w-0 lg:col-span-4">
+            <p class="border-l-2 border-cobalt pl-4 text-base text-steel md:text-lg">{lead}</p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</header>

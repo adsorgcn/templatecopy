@@ -1,0 +1,440 @@
+---
+/**
+ * Conflict-Check & Consultation Booking Desk (/consult/).
+ * Hosts the live Interactive Matter Triage & Fixed-Fee Scope Dossier AND the ruled
+ * Conflict-Check & Consultation Intake Form, pre-populated from ?area=, ?scope=,
+ * ?urgency=, ?partner= and ?matter= URL parameters.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import MatterTriage from '../components/MatterTriage.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { bookingHref, linkAttrs } from '../lib/util';
+import { breadcrumbs, faqPage, webPage } from '../lib/schema';
+
+const partners = (await getCollection('partners')).sort((a, b) => a.data.order - b.data.order);
+const consultFaq = (await getCollection('faq'))
+  .filter((q) => q.data.on.includes('consult'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((q) => ({ question: q.data.question, answer: q.data.answer }));
+
+const endpoint = site.formEndpoint.trim();
+const directBookUrl = bookingHref('partner-consultation');
+const hasExternalBooking = Boolean(site.bookingUrl.trim() || (site.payments.links['partner-consultation'] ?? '').trim());
+---
+
+<Base
+  title="Conflict Check & Partner Consultation Desk"
+  description={`Run an interactive fixed-fee scope triage and submit non-confidential entity names for a 24-hour conflict check with ${site.company.legalName}.`}
+  schema={[
+    webPage('ContactPage', 'Conflict Check & Partner Consultation Desk', '/consult/'),
+    faqPage(consultFaq),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Conflict Check & Consult', href: '/consult/' }]),
+  ]}
+>
+  <PageHead
+    citation="§ 07 — Conflict-Check & Consultation Desk"
+    docket={`${site.docket.term.toUpperCase()} // 24-HOUR CONFLICT SCREEN`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Conflict Check & Consult' }]}
+    title="Configure your scope."
+    accent="Clear conflicts in 24 hours."
+    lead="Adjust the interactive matter triage dossier below or proceed straight to the conflict-screening ledger. Please withhold privileged adverse evidence until clearance is confirmed in writing."
+  />
+
+  <!-- Interactive Matter Triage Dossier -->
+  <section class="border-b border-rule bg-docket/35 py-10 md:py-14">
+    <div class="shell">
+      <MatterTriage mode="consult" instanceId="consult" />
+    </div>
+  </section>
+
+  <!-- Ruled Conflict-Check & Consultation Intake Form -->
+  <section id="intake-form" class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-8">
+        <div
+          hidden
+          data-consult-prefill-banner
+          class="mb-6 border-[1.5px] border-brass bg-brass-wash px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-chambers"
+          role="status"
+        >
+          § Preliminary Engagement Memorandum parameters imported below — review and add counterparty names for conflict screening.
+        </div>
+
+        <form
+          class="folio-memorandum bg-rag p-5 sm:p-8"
+          action={endpoint || `mailto:${site.emails.intake || site.email}`}
+          method={endpoint ? 'post' : 'get'}
+          aria-labelledby="conflict-form-heading"
+          data-consult-form
+          data-fallback-email={site.emails.intake || site.email}
+          data-has-endpoint={endpoint ? 'true' : 'false'}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-double border-chambers pb-4">
+            <div>
+              <p class="docket-label text-brass">FORM AV-01 // CONFLICT-CHECK &amp; MANDATE INTAKE</p>
+              <h2 id="conflict-form-heading" class="folio-heading mt-1 text-2xl text-chambers">
+                Conflict Screening &amp; Engagement Request
+              </h2>
+            </div>
+            <span class="seal-tag">Non-Confidential Only</span>
+          </div>
+
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-name">01 // Your Full Name &amp; Title *</label>
+              <input
+                class="field-input"
+                id="f-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                placeholder="Margaret Hollis, General Counsel"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="f-email">02 // Corporate Email *</label>
+              <input
+                class="field-input"
+                id="f-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                placeholder="mhollis@enterprise.example.org"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-entity">03 // Prospective Client Entity &amp; Jurisdiction *</label>
+              <input
+                class="field-input"
+                id="f-entity"
+                name="client_entity"
+                type="text"
+                autocomplete="organization"
+                required
+                placeholder="Northbridge Telemetry Holdings Ltd. (UK)"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="f-counterparties">
+                04 // Adverse or Counterparty Legal Names *
+              </label>
+              <input
+                class="field-input"
+                id="f-counterparties"
+                name="counterparties"
+                type="text"
+                required
+                aria-describedby="counterparty-hint"
+                placeholder="Full entity names (or 'Internal Tax Restructuring')"
+              />
+              <span id="counterparty-hint" class="mt-1 block text-[0.72rem] text-slate">
+                Required solely to check our London &amp; Toronto conflict registers.
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-3">
+            <div>
+              <label class="field-label" for="f-area">05 // Practice Group</label>
+              <select class="field-input field-select" id="f-area" name="practice_area" data-form-area>
+                <option value="corporate-ma">Corporate &amp; M&amp;A (§ P-01)</option>
+                <option value="tax-structuring" selected>Cross-Border Tax &amp; Structuring (§ P-02)</option>
+                <option value="tech-ip-licensing">Technology &amp; IP Licensing (§ P-03)</option>
+                <option value="commercial-disputes">Commercial Disputes &amp; Arbitration (§ P-04)</option>
+                <option value="executive-governance">Board Governance &amp; Executive Comp (§ P-05)</option>
+                <option value="regulatory-compliance">Statutory Accounting Compliance (§ P-06)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="f-scope">06 // Jurisdiction Scope</label>
+              <select class="field-input field-select" id="f-scope" name="jurisdiction_scope" data-form-scope>
+                <option value="single-domestic">Single Domestic (JUR-01)</option>
+                <option value="dual-jurisdiction">Dual Jurisdiction (JUR-02)</option>
+                <option value="multi-entity-group">Multi-Entity Group (JUR-03)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="f-urgency">07 // Board Timeline</label>
+              <select class="field-input field-select" id="f-urgency" name="urgency" data-form-urgency>
+                <option value="standard-filing">Standard Filing (URG-STD)</option>
+                <option value="board-deadline">Board Deadline &lt; 14 Days (URG-EXP)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-partner">08 // Preferred Reviewing Partner</label>
+              <select class="field-input field-select" id="f-partner" name="preferred_partner" data-form-partner>
+                <option value="auto">Assign Practice Chair Automatically</option>
+                {
+                  partners.map((p) => (
+                    <option value={p.id}>
+                      {p.data.name} ({p.data.chambers})
+                    </option>
+                  ))
+                }
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="f-package">09 // Requested Engagement Stage</label>
+              <select class="field-input field-select" id="f-package" name="engagement_stage" data-form-package>
+                <option value="phase-one-memo">Phase I Fixed-Fee Diagnostic Memorandum</option>
+                <option value="capped-execution">Phase I + Stage II Capped Execution</option>
+                <option value="counsel-retainer">Monthly Outside General / Tax Counsel Retainer</option>
+                <option value="partner-consultation">60-Min Partner Strategy Consultation ($650)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="field-label" for="f-summary">
+              10 // High-Level Non-Confidential Matter Summary &amp; Target Date *
+            </label>
+            <textarea
+              class="field-input min-h-36 resize-y"
+              id="f-summary"
+              name="matter_summary"
+              rows="5"
+              required
+              data-form-summary
+              placeholder="Outline the transaction type, treaty corridors or procedural posture and target signing/filing date. Do NOT include privileged admissions or trade secrets prior to conflict clearance."
+            ></textarea>
+          </div>
+
+          <!-- Explicit Ethical Non-Engagement Acknowledgement -->
+          <div class="mt-5 border border-chambers bg-docket/65 p-4">
+            <div class="flex items-start gap-3">
+              <input
+                type="checkbox"
+                id="f-ack"
+                name="non_engagement_acknowledged"
+                value="acknowledged"
+                required
+                class="mt-1 h-4 w-4 shrink-0 accent-chambers"
+              />
+              <label for="f-ack" class="text-xs leading-relaxed text-chambers">
+                <strong>Non-Engagement &amp; Confidentiality Acknowledgement *:</strong> I understand that submitting this conflict-check request does not create a solicitor-client, CPA-client or fiduciary relationship with {site.company.legalName}, and I have not included confidential adverse evidence prior to written conflict clearance. See our{' '}
+                <a href="/terms/" class="text-link">Terms &amp; Non-Reliance Notice</a>.
+              </label>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-4 border-t-[3px] border-double border-chambers pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed text-slate">
+              {endpoint
+                ? 'Transmitted over HTTPS to our London & Toronto Conflict Desk.'
+                : `Opens your email client pre-addressed to ${site.emails.intake || site.email} with your structured dossier.`}
+            </p>
+            <button type="submit" class="btn btn-chambers shrink-0">
+              <span>Transmit conflict check</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Sidebar: Direct Conflict Protocol & Calendar Booking Option (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Conflict protocol and direct booking">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="folio-memorandum bg-docket/60 p-6">
+            <p class="docket-label border-b border-chambers pb-2 text-chambers">
+              § Three-Step Intake Protocol
+            </p>
+            <ol class="mt-4 space-y-3.5 text-xs leading-relaxed text-slate">
+              <li>
+                <strong class="block font-mono text-chambers">01 // 24-HOUR CONFLICT SCREEN</strong>
+                We cross-check all named entities and counterparties across our London and Toronto matter registers within one business day.
+              </li>
+              <li>
+                <strong class="block font-mono text-chambers">02 // ENCRYPTED DATA ROOM</strong>
+                Upon clearance, our conflicts officer issues a private upload link for the four intake documents listed in your triage memorandum.
+              </li>
+              <li>
+                <strong class="block font-mono text-chambers">03 // COUNTERSIGNED FIXED LETTER</strong>
+                Lead counsel confirms your exact fixed Phase I fee or Stage II cap in writing before billing commences.
+              </li>
+            </ol>
+          </div>
+
+          <div class="folio-box bg-rag p-6">
+            <span class="brass-tag">DIRECT SCHEDULING</span>
+            <h3 class="folio-heading mt-2.5 text-xl text-chambers">
+              Paid 60-Minute Partner Strategy Consultation ({site.payments.symbol}650)
+            </h3>
+            <p class="mt-2 text-xs leading-relaxed text-slate">
+              {hasExternalBooking
+                ? 'Already cleared conflicts or seeking general structural orientation? Reserve a 60-minute partner slot directly.'
+                : 'Select “60-Min Partner Strategy Consultation ($650)” in Field 09 to receive a scheduling link immediately after conflict clearance.'}
+            </p>
+            {hasExternalBooking && (
+              <a href={directBookUrl} {...linkAttrs(directBookUrl)} class="btn btn-rag mt-4 w-full">
+                <span>Open partner calendar →</span>
+              </a>
+            )}
+            <p class="mt-4 border-t border-rule pt-3 font-mono text-[0.7rem] text-slate">
+              Conflict Desk:{' '}
+              <a href={`mailto:${site.emails.intake || site.email}`} class="text-link break-all">
+                {site.emails.intake || site.email}
+              </a>
+            </p>
+          </div>
+
+          <div>
+            <p class="docket-label mb-2.5 text-brass">INTAKE FAQ</p>
+            <FaqList items={consultFaq} />
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const banner = document.querySelector<HTMLElement>('[data-consult-prefill-banner]');
+  const areaSelect = document.querySelector<HTMLSelectElement>('[data-form-area]');
+  const scopeSelect = document.querySelector<HTMLSelectElement>('[data-form-scope]');
+  const urgSelect = document.querySelector<HTMLSelectElement>('[data-form-urgency]');
+  const partnerSelect = document.querySelector<HTMLSelectElement>('[data-form-partner]');
+  const pkgSelect = document.querySelector<HTMLSelectElement>('[data-form-package]');
+  const summaryArea = document.querySelector<HTMLTextAreaElement>('[data-form-summary]');
+  const form = document.querySelector<HTMLFormElement>('[data-consult-form]');
+  const applyBtn = document.querySelector<HTMLAnchorElement>('[data-memo-apply]');
+
+  const setSelectIfValid = (sel: HTMLSelectElement | null, val: string | null) => {
+    if (!sel || !val) return false;
+    if ([...sel.options].some((o) => o.value === val)) {
+      sel.value = val;
+      return true;
+    }
+    return false;
+  };
+
+  let imported = false;
+  const areaP = params.get('area');
+  const scopeP = params.get('scope');
+  const urgP = params.get('urgency');
+  const partnerP = params.get('partner');
+  const matterP = params.get('matter');
+
+  if (setSelectIfValid(areaSelect, areaP)) imported = true;
+  if (setSelectIfValid(scopeSelect, scopeP)) imported = true;
+  if (setSelectIfValid(urgSelect, urgP)) imported = true;
+  if (setSelectIfValid(partnerSelect, partnerP)) imported = true;
+
+  if (matterP) {
+    // matterP can be either a fee tier ID (phase-one-memo, capped-execution, counsel-retainer, partner-consultation)
+    // or a practice slug (executive-governance, regulatory-compliance, etc.)
+    if (setSelectIfValid(pkgSelect, matterP)) imported = true;
+    if (setSelectIfValid(areaSelect, matterP)) imported = true;
+  }
+
+  const writeDraftSummary = (detail?: {
+    areaLabel?: string;
+    scopeLabel?: string;
+    urgencyLabel?: string;
+    partnerName?: string;
+    summaryStr?: string;
+  }) => {
+    if (!summaryArea) return;
+    const aText = detail?.areaLabel ?? areaSelect?.selectedOptions[0]?.text ?? '';
+    const sText = detail?.scopeLabel ?? scopeSelect?.selectedOptions[0]?.text ?? '';
+    const uText = detail?.urgencyLabel ?? urgSelect?.selectedOptions[0]?.text ?? '';
+    const feeLine = detail?.summaryStr ? `Preliminary Triage Schedule: ${detail.summaryStr}\n` : '';
+    summaryArea.value =
+      `Practice / Mandate: ${aText}\n` +
+      `Jurisdiction Perimeter: ${sText} · ${uText}\n` +
+      feeLine +
+      `Target Signing / Filing Window: \n` +
+      `Non-Confidential Overview: `;
+  };
+
+  if (imported) {
+    if (banner) banner.hidden = false;
+    if (summaryArea && !summaryArea.value.trim()) {
+      writeDraftSummary();
+    }
+  }
+
+  // Keep form synchronized when user adjusts the MatterTriage controls above
+  let latestTriage: {
+    areaId: string;
+    areaLabel: string;
+    scopeId: string;
+    scopeLabel: string;
+    urgencyId: string;
+    urgencyLabel: string;
+    partnerSlug: string;
+    partnerName: string;
+    summaryStr: string;
+  } | null = null;
+
+  window.addEventListener('counsel:triage-change', (ev) => {
+    const detail = (ev as CustomEvent).detail;
+    latestTriage = detail;
+    setSelectIfValid(areaSelect, detail.areaId);
+    setSelectIfValid(scopeSelect, detail.scopeId);
+    setSelectIfValid(urgSelect, detail.urgencyId);
+    if (!partnerP) setSelectIfValid(partnerSelect, detail.partnerSlug);
+    if (banner) banner.hidden = false;
+  });
+
+  if (applyBtn) {
+    applyBtn.addEventListener('click', () => {
+      if (latestTriage) {
+        writeDraftSummary(latestTriage);
+      } else if (summaryArea && !summaryArea.value.trim()) {
+        writeDraftSummary();
+      }
+      if (banner) banner.hidden = false;
+    });
+  }
+
+  // Structured mailto fallback when site.formEndpoint is empty
+  if (form && form.dataset.hasEndpoint === 'false') {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const to = form.dataset.fallbackEmail || 'hello@example.com';
+      const entity = String(fd.get('client_entity') || '').trim();
+      const name = String(fd.get('name') || '').trim();
+      const area = String(fd.get('practice_area') || '').trim();
+      const subject = `Conflict Check Request — ${entity || name} (${area})`;
+      const body = [
+        `Prospective Contact: ${name}`,
+        `Corporate Email: ${fd.get('email') || ''}`,
+        `Client Entity & Jurisdiction: ${entity}`,
+        `Counterparties / Adverse Parties: ${fd.get('counterparties') || ''}`,
+        `Practice Group: ${area}`,
+        `Jurisdiction Scope: ${fd.get('jurisdiction_scope') || ''}`,
+        `Board Urgency: ${fd.get('urgency') || ''}`,
+        `Preferred Partner: ${fd.get('preferred_partner') || 'Auto'}`,
+        `Requested Stage: ${fd.get('engagement_stage') || ''}`,
+        `Non-Engagement Notice: Acknowledged`,
+        '',
+        'Non-Confidential Matter Summary:',
+        String(fd.get('matter_summary') || '').trim(),
+      ].join('\n');
+
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

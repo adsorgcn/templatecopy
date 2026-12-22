@@ -1,0 +1,103 @@
+---
+/**
+ * /products/ — OEM & ODM Reference Assemblies Catalog with accessible category filtering.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import RfqCtaBand from '../../components/RfqCtaBand.astro';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['All', 'Actuators & Motion', 'Sealed Enclosures', 'Thermal & Fluid', 'Metrology & Tooling'] as const;
+---
+
+<Base
+  title="OEM Machined Assemblies & Reference Parts"
+  description="Browse Kestrel Works 5-axis CNC actuator housings, IP68 sealed telemetry enclosures, skived liquid cold-plates, helical gearheads and CMM fixtures."
+  schema={[
+    webPage('CollectionPage', 'OEM Machined Assemblies & Reference Parts', '/products/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Products', href: '/products/' }]),
+  ]}
+>
+  <PageHead
+    code="CATALOG // OEM-06"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Products' }]}
+    title="Reference OEM assemblies & machined-to-print platforms."
+    lead="Each platform below can be customized to your bore diameters, connector cutouts and alloy specifications—or used as a tolerance and MOQ benchmark for your own proprietary CAD drawings."
+    metrics={[
+      { label: 'Prototype MOQ', value: '25 pcs' },
+      { label: 'Bore Tolerance', value: '±0.004 – 0.010 mm' },
+      { label: 'EXW Lead Window', value: '8 – 27 days' },
+      { label: 'Lot QA Dossier', value: 'CMM + XRF + Leak' },
+    ]}
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- Accessible Single-Row Filter Strip -->
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-4">
+        <div
+          class="flex gap-1.5 overflow-x-auto pb-1"
+          role="toolbar"
+          aria-label="Filter assemblies by product category"
+          data-product-filters
+        >
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                data-filter-btn={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class="shrink-0 border border-steel bg-surface px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-steel transition-colors hover:bg-plate aria-pressed:border-cobalt aria-pressed:bg-cobalt aria-pressed:text-white cursor-pointer"
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+        <p class="font-mono text-xs text-gunmetal" data-filter-count aria-live="polite">
+          Showing all {products.length} assemblies
+        </p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-product-grid>
+        {
+          products.map((entry) => (
+            <div data-product-item={entry.data.category}>
+              <ProductCard entry={entry} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <RfqCtaBand />
+</Base>
+
+<script>
+  const toolbar = document.querySelector('[data-product-filters]');
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-product-item]'));
+  const counter = document.querySelector('[data-filter-count]');
+  if (toolbar && items.length) {
+    const btns = Array.from(toolbar.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.filterBtn || 'All';
+        btns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        let shown = 0;
+        items.forEach((el) => {
+          const match = target === 'All' || el.dataset.productItem === target;
+          el.hidden = !match;
+          if (match) shown++;
+        });
+        if (counter) {
+          counter.textContent =
+            target === 'All' ? `Showing all ${shown} assemblies` : `Showing ${shown} in ${target}`;
+        }
+      });
+    });
+  }
+</script>

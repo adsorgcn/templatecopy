@@ -1,0 +1,17 @@
+---
+import { getEntry, render } from 'astro:content';
+import LegalDocument from '../components/LegalDocument.astro';
+
+const entry = await getEntry('legal', 'refund');
+if (!entry) throw new Error('Missing src/content/legal/refund.md');
+const { Content } = await render(entry);
+---
+
+<LegalDocument
+  code={entry.data.code}
+  title={entry.data.title}
+  description={entry.data.description}
+  updated={entry.data.updated}
+>
+  <Content />
+</LegalDocument>

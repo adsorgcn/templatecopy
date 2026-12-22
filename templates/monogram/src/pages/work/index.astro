@@ -1,0 +1,124 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SystemDiagramSvg from '../../components/SystemDiagramSvg.astro';
+
+const works = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Selected Work (2021–2026)"
+  description="Principal systems design dossiers across intercity rail ticketing, treasury ledgers, high-voltage grid telemetry, embedded camera firmware, and maritime EDI."
+>
+  <div class="index-shell py-12 sm:py-16">
+    <!-- Dossier Header -->
+    <header class="pb-10 border-b border-paper-rule grid grid-cols-1 lg:grid-cols-4 gap-6 items-end">
+      <div class="lg:col-span-3 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          INDEX // SELECTED ENGAGEMENTS (2021–2026)
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-paper-ink">
+          Production systems &amp;{' '}
+          <span class="font-serif italic font-normal">architectural case dossiers</span>
+        </h1>
+        <p class="text-base sm:text-lg text-paper-muted max-w-2xl leading-relaxed">
+          Five multi-quarter principal engagements where governed design tokens, explicit state
+          machines, and calm tabular density measurably improved operator speed and accuracy.
+        </p>
+      </div>
+      <div class="font-mono text-xs text-paper-muted lg:text-right space-y-1">
+        <p class="text-paper-ink font-semibold tnum">{works.length} DOCUMENTED SYSTEMS</p>
+        <p>ALL CLIENT DATA ANONYMIZED / DEMO</p>
+      </div>
+    </header>
+
+    <!-- Full 5-Engagement Architectural Dossiers -->
+    <div class="divide-y divide-paper-rule border-b border-paper-rule">
+      {
+        works.map((entry) => (
+          <article class="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+            <!-- Column 1: Tabular Metadata Rail -->
+            <div class="space-y-3 font-mono text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-paper-accent" aria-hidden="true" />
+                <span class="font-semibold text-paper-ink tnum">{entry.data.code}</span>
+              </div>
+              <dl class="space-y-2 pt-2 border-t border-paper-rule">
+                <div>
+                  <dt class="text-[10px] uppercase tracking-wider text-paper-muted">Years</dt>
+                  <dd class="text-paper-ink tnum">{entry.data.year}</dd>
+                </div>
+                <div>
+                  <dt class="text-[10px] uppercase tracking-wider text-paper-muted">Sector</dt>
+                  <dd class="text-paper-ink font-sans">{entry.data.sector}</dd>
+                </div>
+                <div>
+                  <dt class="text-[10px] uppercase tracking-wider text-paper-muted">Role &amp; Cadence</dt>
+                  <dd class="text-paper-ink font-sans">{entry.data.role}</dd>
+                  <dd class="text-paper-muted tnum">{entry.data.duration}</dd>
+                </div>
+                <div>
+                  <dt class="text-[10px] uppercase tracking-wider text-paper-muted">Primary Delta</dt>
+                  <dd class="inline-block mt-0.5 px-2 py-0.5 bg-paper-surface border border-paper-rule text-paper-ink font-semibold tnum">
+                    {entry.data.outcomeMetric}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Column 2: Narrative Summary & Deliverables -->
+            <div class="lg:col-span-1 space-y-4">
+              <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-paper-ink">
+                <a href={`/work/${entry.id}/`} class="hover:text-paper-accent">
+                  {entry.data.clientSystem}
+                </a>
+              </h2>
+              <p class="font-serif italic text-base text-paper-ink leading-snug">
+                {entry.data.title}
+              </p>
+              <p class="text-sm text-paper-muted leading-relaxed">{entry.data.summary}</p>
+              <p class="text-xs text-paper-ink bg-paper-surface p-3 border border-paper-rule leading-relaxed">
+                {entry.data.outcomeDetail}
+              </p>
+              <div class="pt-1">
+                <a
+                  href={`/work/${entry.id}/`}
+                  class="inline-flex items-center gap-2 px-3.5 py-2 bg-paper-ink text-paper-bg hover:bg-paper-accent hover:text-white font-mono text-xs uppercase tracking-wider font-semibold"
+                >
+                  <span>Read Full Dossier →</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Columns 3–4: Theme-Reactive Architectural SVG Plate -->
+            <div class="lg:col-span-2">
+              <SystemDiagramSvg
+                variant={entry.data.diagram}
+                plateCode={entry.data.code}
+                caption={`Key deliverables: ${entry.data.deliverables.slice(0, 2).join(' · ')}`}
+              />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- Bottom CTA Bar -->
+    <div class="mt-12 p-6 sm:p-8 border border-paper-rule bg-paper-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          NEXT ENGAGEMENT WINDOW
+        </p>
+        <p class="text-lg font-semibold text-paper-ink">
+          Facing token sprawl, complex operational tables, or multi-surface UI debt?
+        </p>
+      </div>
+      <a
+        href="/advisory/"
+        class="inline-flex items-center justify-center px-4 py-2.5 bg-paper-ink text-paper-bg hover:bg-paper-accent hover:text-white font-mono text-xs uppercase tracking-wider font-semibold shrink-0"
+      >
+        Inspect Advisory Formats →
+      </a>
+    </div>
+  </div>
+</BaseLayout>

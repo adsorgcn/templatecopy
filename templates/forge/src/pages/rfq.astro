@@ -1,0 +1,569 @@
+---
+/**
+ * /rfq/ — Interactive Multi-Part BOM Configurator, Custom Drawing RFQ Desk & Sample Kit Checkout.
+ * Automatically hydrates from URL params (?part=...&qty=...&finish=...&kit=...).
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ExplodedQuoter from '../components/ExplodedQuoter.astro';
+import SampleKitBand from '../components/SampleKitBand.astro';
+import FaqBand from '../components/FaqBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage, faqSchema } from '../lib/schema';
+
+const [rawProducts, rawKits, rawFaq] = await Promise.all([
+  getCollection('products'),
+  getCollection('kits'),
+  getCollection('faq', (f) => f.data.on.includes('rfq')),
+]);
+
+const products = rawProducts.sort((a, b) => a.data.order - b.data.order);
+const kitsMeta = rawKits
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((k) => ({
+    id: k.data.id,
+    name: k.data.name,
+    priceUsd: k.data.priceUsd,
+    checkoutUrl: (site.payments.links[k.data.id] ?? '').trim(),
+  }));
+
+const rfqEmail = site.emails.rfq || site.email;
+---
+
+<Base
+  title="BOM Quoter, Custom Print RFQ Desk & Sample Kits"
+  description="Configure batch quantities, alloy finishes and Incoterms for Kestrel Works reference assemblies, submit custom STEP/PDF prints for 24h DFM review, or order physical sample kits."
+  schema={[
+    webPage('WebPage', 'BOM Quoter, Custom Print RFQ Desk & Sample Kits', '/rfq/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Configure & RFQ', href: '/rfq/' }]),
+    faqSchema(rawFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <PageHead
+    code="RFQ DESK // BOM & DFM"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Configure & RFQ' }]}
+    title="Interactive BOM estimator & 24-hour print RFQ intake."
+    lead="Benchmark unit pricing, tooling NRE amortization and pallet weights on any reference assembly below—or enter your custom STEP/2D drawing specifications to receive a line-by-line DFM quotation within 24 business hours."
+    metrics={[
+      { label: 'DFM Quote SLA', value: '< 24 Hours' },
+      { label: 'NDA Turnaround', value: '4 Hours' },
+      { label: 'Prototype MOQ', value: '25 pcs' },
+      { label: 'Direct CAM Desk', value: rfqEmail },
+    ]}
+  />
+
+  <!-- Multi-Part Interactive Exploded Assembly Inspector & MOQ Quoter -->
+  <section class="py-10 sm:py-14">
+    <div class="shell">
+      <ExplodedQuoter
+        product={products[0]}
+        catalog={products}
+        kits={kitsMeta}
+        mode="rfq"
+        defaultQty={250}
+        defaultFinish="6061-t6-clear"
+      />
+    </div>
+  </section>
+
+  <!-- Structured Engineering BOM & Custom Drawing Inquiry Form -->
+  <section id="rfq-form" class="section-y datum-band bg-plate/45">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4 space-y-5">
+        <div>
+          <p class="spec-code text-cobalt">ENGINEERING INTAKE // STEP + PDF</p>
+          <h2 class="headline mt-2 text-display-s text-steel">
+            Transmit BOM &amp; drawing specification.
+          </h2>
+          <p class="mt-2.5 text-sm leading-relaxed text-gunmetal">
+            Fields pre-populate automatically from the interactive BOM estimator above or any product spec sheet link.
+          </p>
+        </div>
+
+        <div
+          hidden
+          data-rfq-hydrated-banner
+          class="border-[1.5px] border-cobalt bg-cobalt-wash/70 p-3.5 font-mono text-xs text-steel"
+        >
+          <p class="font-semibold text-cobalt uppercase">BOM Spec Loaded ✓</p>
+          <p class="mt-1" data-rfq-hydrated-text>Configuration synced into inquiry fields.</p>
+        </div>
+
+        <div class="spec-panel-heavy bg-surface p-5 space-y-4">
+          <p class="spec-code text-steel">What happens after you submit</p>
+          <ol class="space-y-3 text-xs text-gunmetal">
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-cobalt shrink-0">01</span>
+              <span><strong class="text-steel">Mutual NDA &amp; Upload Vault (0–4h):</strong> If requested, our legal desk countersigns your mutual NDA and issues a dedicated CAD upload link for heavy STEP assemblies.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-cobalt shrink-0">02</span>
+              <span><strong class="text-steel">CAM Cycle &amp; DFM Review (4–24h):</strong> Senior 5-axis engineers verify pocket aspect ratios, O-ring grooves and pre-plate thread allowances.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-cobalt shrink-0">03</span>
+              <span><strong class="text-steel">Formal Tiered BOM Quote:</strong> You receive itemized pricing at 25, 250, 1,000 and 5,000 pcs plus NRE fixture details and freight options.</span>
+            </li>
+          </ol>
+
+          <div class="border-t border-rule pt-3 font-mono text-xs">
+            <span class="text-gunmetal">Prefer direct email with attachments?</span>
+            <a href={`mailto:${rfqEmail}`} class="mt-1 block text-link font-semibold">
+              {rfqEmail}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8">
+        <form
+          class="spec-panel-heavy bg-surface p-5 sm:p-8 space-y-6"
+          data-rfq-intake
+          data-endpoint={site.formEndpoint}
+          data-fallback-email={rfqEmail}
+          data-site-name={site.name}
+          novalidate
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+            <span class="part-chip">FORM // RFQ-BOM-2027</span>
+            <span class="font-mono text-xs text-gunmetal">* Required engineering fields</span>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="rfq-name" class="field-label">Full Name *</label>
+              <input
+                type="text"
+                id="rfq-name"
+                name="name"
+                required
+                autocomplete="name"
+                placeholder="Dr. Lukas Lindholm"
+                data-error="rfq-name-err"
+                class="field-input"
+              />
+              <div id="rfq-name-err" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Please enter your name for the quotation header.
+              </div>
+            </div>
+
+            <div>
+              <label for="rfq-email" class="field-label">Corporate Email *</label>
+              <span id="rfq-email-hint" class="field-hint">Format: engineer@company.com</span>
+              <input
+                type="email"
+                id="rfq-email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="lindholm@company.org"
+                aria-describedby="rfq-email-hint"
+                data-error="rfq-email-err"
+                class="field-input"
+              />
+              <div id="rfq-email-err" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Enter a valid email address in the format you@company.com.
+              </div>
+            </div>
+
+            <div>
+              <label for="rfq-company" class="field-label">Company / OEM Entity *</label>
+              <input
+                type="text"
+                id="rfq-company"
+                name="company"
+                required
+                autocomplete="organization"
+                placeholder="Northwind Robotics GmbH"
+                data-error="rfq-company-err"
+                class="field-input"
+              />
+              <div id="rfq-company-err" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Please enter your company or institution name.
+              </div>
+            </div>
+
+            <div>
+              <label for="rfq-destination" class="field-label">Destination Country / Port *</label>
+              <input
+                type="text"
+                id="rfq-destination"
+                name="destination"
+                required
+                autocomplete="country-name"
+                placeholder="Hamburg, Germany / Seattle, USA"
+                data-error="rfq-dest-err"
+                class="field-input"
+              />
+              <div id="rfq-dest-err" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Enter destination city or port to calculate freight &amp; duties.
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-5 border-t border-rule pt-5 sm:grid-cols-3">
+            <div>
+              <label for="rfq-program" class="field-label">Inquiry Type / Reference</label>
+              <select id="rfq-program" name="program" class="field-input field-select text-sm">
+                <option value="custom-print">100% Custom CAD Print (STEP + PDF)</option>
+                {products.map((p) => (
+                  <option value={p.id}>
+                    {p.data.partNo} — {p.data.name}
+                  </option>
+                ))}
+                {rawKits.map((k) => (
+                  <option value={`kit:${k.data.id}`}>
+                    Sample Kit: {k.data.code} {k.data.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label for="rfq-alloy" class="field-label">Target Alloy &amp; Finish</label>
+              <select id="rfq-alloy" name="alloy" class="field-input field-select text-sm">
+                <option value="6061-t6-clear">6061-T6 · Type II Clear Anodize</option>
+                <option value="7075-t6-hardblack">7075-T6 · Type III Hard Black (45 µm)</option>
+                <option value="316l-passivated">316L Stainless · Citric Passivated</option>
+                <option value="17-4ph-ground">17-4PH H900 · Precision Ground</option>
+                <option value="adc12-diecast">ADC12 Vacuum Die-Cast + Post-CNC</option>
+                <option value="c11000-copper">C11000 Copper / Custom per Print</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="rfq-incoterm" class="field-label">Preferred Incoterm</label>
+              <select id="rfq-incoterm" name="incoterm" class="field-input field-select text-sm">
+                <option value="DDP">DDP — Delivered Duty Paid (Door)</option>
+                <option value="DAP">DAP — Delivered at Place</option>
+                <option value="FCA">FCA — Free Carrier (Forwarder)</option>
+                <option value="EXW">EXW — Ex-Works Plant Dock</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-3">
+            <div>
+              <label for="rfq-qty" class="field-label">First Batch Quantity (pcs) *</label>
+              <input
+                type="number"
+                id="rfq-qty"
+                name="batchQty"
+                min="1"
+                max="200000"
+                required
+                value="250"
+                data-error="rfq-qty-err"
+                class="field-input font-mono"
+              />
+              <div id="rfq-qty-err" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Enter a batch quantity (1 or more pieces).
+              </div>
+            </div>
+
+            <div>
+              <label for="rfq-annual" class="field-label">Annual Forecast (pcs/yr)</label>
+              <input
+                type="text"
+                id="rfq-annual"
+                name="annualQty"
+                placeholder="e.g. 2,500 pcs / yr"
+                class="field-input font-mono"
+              />
+            </div>
+
+            <div>
+              <label for="rfq-cad-format" class="field-label">CAD Package Ready</label>
+              <select id="rfq-cad-format" name="cadFormat" class="field-input field-select text-sm">
+                <option value="STEP + 2D PDF GD&T">STEP (AP214/242) + 2D PDF GD&amp;T</option>
+                <option value="Parasolid + 2D PDF">Parasolid (.x_t) + 2D PDF</option>
+                <option value="3D STEP Only">3D STEP Only (ISO 2768-mK)</option>
+                <option value="Sample Kit Order">Stocked Sample Kit Invoice</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- QA & NDA Checkboxes -->
+          <fieldset class="border-t border-rule pt-5">
+            <legend class="field-label mb-2.5">Required Quality Dossier &amp; Confidentiality</legend>
+            <div class="grid gap-2.5 sm:grid-cols-2 text-xs">
+              {
+                [
+                  { id: 'qa-cmm', val: 'Bridge CMM First-Article Report', checked: true },
+                  { id: 'qa-pmi', val: 'Mill Cert + XRF Alloy Scan', checked: true },
+                  { id: 'qa-leak', val: 'IP68 Helium / Pressure Decay Test', checked: false },
+                  { id: 'qa-nda', val: 'Execute Mutual NDA Before CAD Upload', checked: false },
+                ].map((opt) => (
+                  <label class="flex items-center gap-2.5 border border-rule bg-alloy px-3 py-2.5 cursor-pointer has-[:checked]:border-cobalt has-[:checked]:bg-cobalt-wash/55">
+                    <input
+                      type="checkbox"
+                      name="qaOptions"
+                      value={opt.val}
+                      checked={opt.checked}
+                      class="h-4 w-4 accent-cobalt"
+                    />
+                    <span class="font-medium text-steel">{opt.val}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <div>
+            <label for="rfq-notes" class="field-label">Critical Tolerances, Thread Masking &amp; BOM Notes *</label>
+            <span id="rfq-notes-hint" class="field-hint">
+              List drawing numbers, tightest bore/flatness tolerances, masking zones or link to your secure CAD vault.
+            </span>
+            <textarea
+              id="rfq-notes"
+              name="notes"
+              rows="4"
+              required
+              aria-describedby="rfq-notes-hint"
+              data-error="rfq-notes-err"
+              placeholder="Drawing No. / Part spec, H6 bearing seats, required delivery date..."
+              class="field-input font-mono text-xs leading-relaxed"
+            ></textarea>
+            <div id="rfq-notes-err" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Please include brief part specifications, tolerances or sample kit details.
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" class="btn btn-cobalt">
+              <span>Transmit RFQ Specification</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" data-copy-rfq class="btn btn-plate text-xs">
+              <span data-copy-rfq-label>Copy Formatted BOM Packet</span>
+            </button>
+          </div>
+
+          <div
+            hidden
+            data-rfq-status
+            role="status"
+            aria-live="polite"
+            class="border-[1.5px] border-steel bg-alloy p-4 font-mono text-xs text-steel"
+          ></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sample Kits Checkout & Export Logistics -->
+  <SampleKitBand kits={rawKits} id="sample-kits" />
+
+  <!-- Procurement FAQ -->
+  <FaqBand items={rawFaq} title="RFQ, NDA, tooling & export shipping answers." />
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-rfq-intake]');
+  if (form) {
+    const endpoint = (form.dataset.endpoint || '').trim();
+    const fallbackEmail = form.dataset.fallbackEmail || 'hello@example.com';
+    const siteName = form.dataset.siteName || 'Kestrel Works';
+
+    const selProgram = form.querySelector<HTMLSelectElement>('#rfq-program');
+    const selAlloy = form.querySelector<HTMLSelectElement>('#rfq-alloy');
+    const inpQty = form.querySelector<HTMLInputElement>('#rfq-qty');
+    const selCad = form.querySelector<HTMLSelectElement>('#rfq-cad-format');
+    const txtNotes = form.querySelector<HTMLTextAreaElement>('#rfq-notes');
+    const banner = document.querySelector<HTMLElement>('[data-rfq-hydrated-banner]');
+    const bannerText = document.querySelector<HTMLElement>('[data-rfq-hydrated-text]');
+    const statusBox = form.querySelector<HTMLElement>('[data-rfq-status]');
+
+    // Accessible post-interaction ARIA validation sync (Modern Web Guidance)
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+    let announceTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const linkError = (el: HTMLElement, shown: boolean) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const syncFieldAria = (el: EventTarget | null, announce = false) => {
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) {
+        return;
+      }
+      const invalid = el.matches(':user-invalid') || el.classList.contains('user-invalid-fallback');
+      el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      linkError(el, invalid);
+      if (invalid && announce && el.dataset.error) {
+        const errNode = document.getElementById(el.dataset.error);
+        if (errNode) {
+          clearTimeout(announceTimer);
+          announcer.textContent = '';
+          announceTimer = setTimeout(() => {
+            announcer.textContent = errNode.textContent?.trim() || '';
+          }, 400);
+        }
+      }
+    };
+
+    form.querySelectorAll('input, select, textarea').forEach((el) => {
+      el.setAttribute('aria-invalid', 'false');
+    });
+
+    form.addEventListener('blur', (e) => syncFieldAria(e.target, true), true);
+    form.addEventListener('input', (e) => syncFieldAria(e.target, false));
+    form.addEventListener('invalid', (e) => {
+      if (e.target instanceof HTMLElement) e.target.classList.add('user-invalid-fallback');
+      syncFieldAria(e.target, false);
+    }, true);
+
+    // Hydrate from URL params (?part=...&qty=...&finish=...&kit=...)
+    const params = new URLSearchParams(window.location.search);
+    const qPart = params.get('part');
+    const qQty = params.get('qty');
+    const qFinish = params.get('finish');
+    const qKit = params.get('kit');
+
+    if (qKit && selProgram) {
+      const optVal = `kit:${qKit}`;
+      if (Array.from(selProgram.options).some((o) => o.value === optVal)) {
+        selProgram.value = optVal;
+      }
+      if (inpQty && !qQty) inpQty.value = '1';
+      if (selCad) selCad.value = 'Sample Kit Order';
+      if (txtNotes && !txtNotes.value) {
+        txtNotes.value = `Requesting invoice / air-express dispatch for Sample Kit (${qKit})${qPart ? `, benchmarked against ${qPart}` : ''}.`;
+      }
+      if (banner && bannerText) {
+        banner.hidden = false;
+        bannerText.textContent = `Sample Kit (${qKit.toUpperCase()}) loaded into inquiry sheet.`;
+      }
+    } else if (qPart || qQty || qFinish) {
+      if (qPart && selProgram) {
+        const match = Array.from(selProgram.options).find(
+          (o) => o.value === qPart || o.text.toLowerCase().startsWith(qPart.toLowerCase()),
+        );
+        if (match) selProgram.value = match.value;
+      }
+      if (qQty && inpQty && Number(qQty) > 0) inpQty.value = String(Math.round(Number(qQty)));
+      if (qFinish && selAlloy && Array.from(selAlloy.options).some((o) => o.value === qFinish)) {
+        selAlloy.value = qFinish;
+      }
+      if (txtNotes && !txtNotes.value) {
+        txtNotes.value = `Configured BOM Reference: ${selProgram?.selectedOptions[0]?.text || qPart || 'Custom Assembly'}\nTarget Batch: ${inpQty?.value || '250'} pcs | Finish: ${selAlloy?.selectedOptions[0]?.text || qFinish || '6061-T6'}\nPlease quote volume tiers and confirm DFM / lead time.`;
+      }
+      if (banner && bannerText) {
+        banner.hidden = false;
+        bannerText.textContent = `Loaded ${selProgram?.selectedOptions[0]?.text.split('—')[0]?.trim() || 'BOM'} · ${inpQty?.value || '250'} pcs.`;
+      }
+    }
+
+    // Listen to live updates from ExplodedQuoter above
+    window.addEventListener('forge:bom-sync', ((ev: CustomEvent) => {
+      const d = ev.detail;
+      if (!d) return;
+      if (selProgram && Array.from(selProgram.options).some((o) => o.value === d.slug)) {
+        selProgram.value = d.slug;
+      }
+      if (selAlloy && Array.from(selAlloy.options).some((o) => o.value === d.finishId)) {
+        selAlloy.value = d.finishId;
+      }
+      if (inpQty) inpQty.value = String(d.qty);
+      if (txtNotes) {
+        txtNotes.value = `Reference Platform: ${d.partNo} — ${d.name}\nConfigured Batch: ${d.qty} pcs | Alloy/Finish: ${d.finishLabel}\nEstimator Benchmark: ${d.unitText}/pc (${d.leadText} EXW)\nCustomizations / CAD notes: `;
+      }
+      if (banner && bannerText) {
+        banner.hidden = false;
+        bannerText.textContent = `Synced ${d.partNo} · ${d.qty} pcs (${d.finishLabel}) · Est. ${d.unitText}/pc.`;
+      }
+      if (d.scroll) {
+        document.getElementById('rfq-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        txtNotes?.focus({ preventScroll: true });
+      }
+    }) as EventListener);
+
+    function buildPacket() {
+      const fd = new FormData(form!);
+      const qa = fd.getAll('qaOptions').join(', ') || 'Standard QC';
+      return [
+        `${siteName.toUpperCase()} — ENGINEERING RFQ PACKET`,
+        `Contact: ${fd.get('name') || ''} <${fd.get('email') || ''}>`,
+        `Company: ${fd.get('company') || ''}`,
+        `Destination: ${fd.get('destination') || ''} | Incoterm: ${fd.get('incoterm') || 'DDP'}`,
+        `Program / Reference: ${selProgram?.selectedOptions[0]?.text || fd.get('program')}`,
+        `Alloy & Finish: ${selAlloy?.selectedOptions[0]?.text || fd.get('alloy')}`,
+        `Batch Quantity: ${fd.get('batchQty') || ''} pcs | Annual Forecast: ${fd.get('annualQty') || 'TBD'}`,
+        `CAD Package: ${fd.get('cadFormat') || ''}`,
+        `QA & Confidentiality: ${qa}`,
+        '',
+        'NOTES & CRITICAL TOLERANCES:',
+        String(fd.get('notes') || ''),
+      ].join('\n');
+    }
+
+    const copyBtn = form.querySelector<HTMLButtonElement>('[data-copy-rfq]');
+    const copyLbl = form.querySelector<HTMLElement>('[data-copy-rfq-label]');
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(buildPacket());
+        if (copyLbl) copyLbl.textContent = 'Copied BOM Packet ✓';
+        setTimeout(() => {
+          if (copyLbl) copyLbl.textContent = 'Copy Formatted BOM Packet';
+        }, 2200);
+      } catch {
+        if (copyLbl) copyLbl.textContent = 'Select & Copy From Form';
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        const firstBad = form.querySelector<HTMLElement>(':invalid');
+        firstBad?.focus();
+        return;
+      }
+
+      const packet = buildPacket();
+      if (endpoint) {
+        if (statusBox) {
+          statusBox.hidden = false;
+          statusBox.textContent = 'Transmitting RFQ specification to CAM intake...';
+        }
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json' },
+          });
+          if (!res.ok) throw new Error('Endpoint returned non-2xx');
+          if (statusBox) {
+            statusBox.textContent =
+              'RFQ received ✓ Our CAM & metrology desk will reply within 24 business hours.';
+          }
+          form.reset();
+          return;
+        } catch {
+          if (statusBox) {
+            statusBox.textContent =
+              'Form webhook unreachable — opening structured email draft to our RFQ desk instead.';
+          }
+        }
+      }
+
+      const fd = new FormData(form);
+      const subj = `[RFQ] ${fd.get('company')} — ${selProgram?.selectedOptions[0]?.text.split('—')[0]?.trim()} (${fd.get('batchQty')} pcs)`;
+      const mailto = `mailto:${fallbackEmail}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(packet)}`;
+      if (statusBox) {
+        statusBox.hidden = false;
+        statusBox.textContent = `Prepared structured RFQ email for ${fallbackEmail}. Attach your STEP + 2D PDF files before sending.`;
+      }
+      window.location.href = mailto;
+    });
+  }
+</script>

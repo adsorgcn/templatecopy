@@ -1,0 +1,208 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ArtworkPlate from '../components/ArtworkPlate.astro';
+import BuyButton from '../components/BuyButton.astro';
+import { formatMoney } from '../lib/util';
+import { breadcrumbs, faqPage, webPage } from '../lib/schema';
+
+const [rawTiers, rawFaq] = await Promise.all([
+  getCollection('tiers'),
+  getCollection('faq', (f) => f.data.on.includes('membership')),
+]);
+
+const tiers = rawTiers.sort((a, b) => a.data.order - b.data.order);
+const faqs = rawFaq.sort((a, b) => a.data.position - b.data.position);
+
+const matrixRows = [
+  { label: 'Unlimited timed-free exhibition entry', friend: 'Cardholder + 1 guest', patron: '2 Cardholders + 2 guests', benefactor: '2 Cardholders + 4 guests' },
+  { label: 'Thursday seasonal vernissage previews', friend: 'Included', patron: 'Included + curator toast', benefactor: 'VIP early walkthrough' },
+  { label: 'Monograph & catalogue reduction', friend: '15% reduction', patron: 'All season monographs free', benefactor: 'Signed deluxe monographs free' },
+  { label: 'Annual signed rag print edition (42 × 30 cm)', friend: '—', patron: '1 unframed numbered sheet', benefactor: '1 sheet framed in raw oak' },
+  { label: '48-hour early Print Room acquisition window', friend: '—', patron: 'Included', benefactor: 'First-choice reserve' },
+  { label: 'Private Print Cabinet study appointments', friend: '1 per year', patron: '2 per year', benefactor: 'Unlimited + home framing consult' },
+  { label: 'Annual Room I artists & curators dinner', friend: '—', patron: '—', benefactor: '2 seats included' },
+];
+---
+
+<Base
+  title="Membership — Patron & Collector Circle"
+  description="Join the Northlight Patron & Collector Circle: Friend, Print Patron (including an annual signed rag print edition) and Benefactor tiers."
+  schema={[
+    webPage('WebPage', 'Patron & Collector Circle', '/membership/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Membership', href: '/membership/' }]),
+    faqPage(faqs.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <PageHead
+    code="PATRONAGE // NON-PROFIT TRUST"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Membership' }]}
+    title="Patron &"
+    italicSuffix="Collector Circle"
+    lead="Annual patronage sustains free under-18 admission, paper conservation fellowships and newly commissioned artist print matrices in Basel."
+    asideLabel="Annual Print Patron Sheet"
+    asideValue="Edition of 60 · 400 gsm Rag"
+    asideNote="Included with Print Patron & Benefactor tiers"
+  />
+
+  <!-- Three Patron Circle Tiers -->
+  <section class="border-b border-carbon bg-wall section-y">
+    <div class="shell">
+      <div class="grid gap-8 lg:grid-cols-3">
+        {
+          tiers.map((tier) => (
+            <article
+              class:list={[
+                'catalogue-box flex flex-col justify-between p-6 sm:p-8',
+                tier.data.featured ? 'border-2 bg-plinth/60' : 'bg-wall',
+              ]}
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class={tier.data.featured ? 'badge-vermilion' : 'badge-plinth'}>
+                    {tier.data.code}
+                  </span>
+                  {tier.data.featured && (
+                    <span class="plaque-meta text-vermilion">Includes Annual Edition</span>
+                  )}
+                </div>
+
+                <h2 class="exhibition-title mt-4 text-3xl text-carbon">{tier.data.name}</h2>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="figure-num text-4xl text-carbon">{formatMoney(tier.data.price)}</span>
+                  <span class="font-mono text-xs text-ash">/ {tier.data.cadence.replace(/^per\s+/i, '')}</span>
+                </div>
+                <p class="mt-1 font-mono text-[0.72rem] text-ash">{tier.data.taxDeductible}</p>
+
+                <p class="mt-4 text-sm leading-relaxed text-carbon">{tier.data.blurb}</p>
+
+                <ul class="mt-6 space-y-2.5 border-t border-rule pt-5 text-sm text-carbon">
+                  {tier.data.benefits.map((b) => (
+                    <li class="flex items-start gap-2.5">
+                      <span class="font-mono text-vermilion" aria-hidden="true">+</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-8 pt-2">
+                <BuyButton
+                  paymentKey={tier.data.paymentKey}
+                  label={tier.data.cta}
+                  fallbackQuery={{
+                    inquiry: 'membership',
+                    tier: tier.data.name,
+                    price: String(tier.data.price),
+                  }}
+                  variant={tier.data.featured ? 'vermilion' : 'carbon'}
+                  class="w-full"
+                />
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Annual Print Patron Commission Spotlight -->
+  <section class="border-b border-carbon bg-plinth/45 section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="mx-auto w-full max-w-xs lg:col-span-4">
+        <ArtworkPlate
+          variant="paper-relief"
+          frame="oak"
+          title="2026/27 Print Patron Study"
+          artist="Maren Solvik-Holm"
+          editionLabel="PATRON ED. / 60"
+        />
+      </div>
+      <div class="lg:col-span-8">
+        <p class="plaque-meta text-vermilion">2026/27 COMMISSIONED PATRON SHEET</p>
+        <h2 class="exhibition-title mt-2 text-display-m text-carbon">
+          An original <span class="italic text-vermilion">blind-embossed rag sheet</span> pulled exclusively for the Circle
+        </h2>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-ash">
+          Every autumn our Print Studio pulls a dedicated 60-sheet edition reserved strictly for Print Patrons and Benefactors—never released to commercial retail. This season’s sheet is a `42 × 30 cm` deep-plate blind relief on 400 gsm long-fibre cotton rag with an iron-oxide hand-stitched linen datum, signed and blind-stamped in Basel.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/collection/blind-datum-suture/" class="btn btn-wall">
+            <span>Inspect companion work in 1:1 scale</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/contact/?inquiry=membership&tier=Institutional+or+Gift+Folio" class="btn btn-carbon">
+            <span>Gift a membership folio</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Responsive Patron Circle Comparison Table (320px safe) -->
+  <section class="border-b border-carbon bg-wall section-y">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="plaque-meta text-vermilion">PRIVILEGES LEDGER</p>
+        <h2 id="patron-matrix-heading" class="exhibition-title mt-2 text-display-s text-carbon">
+          Tier comparison <span class="italic">at a glance</span>
+        </h2>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="patron-matrix-heading"
+        class="plaque-table-wrap mt-8"
+      >
+        <table class="plaque-table">
+          <caption class="sr-only">Comparison of annual privileges across Friend, Print Patron and Benefactor tiers</caption>
+          <thead>
+            <tr>
+              <th scope="col">Privilege</th>
+              <th scope="col">Friend ({formatMoney(140)}/yr)</th>
+              <th scope="col">Print Patron ({formatMoney(680)}/yr)</th>
+              <th scope="col">Benefactor ({formatMoney(2400)}/yr)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              matrixRows.map((row) => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  <td>{row.friend}</td>
+                  <td class="font-medium text-carbon">{row.patron}</td>
+                  <td>{row.benefactor}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Membership FAQ -->
+  <section class="bg-plinth/35 section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="plaque-meta text-vermilion">PATRON DESK // FAQ</p>
+        <h2 id="membership-faq-heading" class="exhibition-title mt-2 text-display-s text-carbon">
+          Receipts, editions &amp; <span class="italic">gifting</span>
+        </h2>
+      </div>
+
+      <div class="gallery-faq lg:col-span-8" aria-labelledby="membership-faq-heading">
+        {
+          faqs.map((item, idx) => (
+            <details open={idx === 0}>
+              <summary>{item.data.question}</summary>
+              <div class="pb-5 pl-9 text-sm leading-relaxed text-ash">{item.data.answer}</div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

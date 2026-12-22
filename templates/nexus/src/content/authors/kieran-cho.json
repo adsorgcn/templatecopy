@@ -1,0 +1,8 @@
+{
+  "name": "Kieran Cho",
+  "role": "Context Budget & Evaluation Lead",
+  "handle": "@kcho",
+  "bio": "Benchmarks token density, tool-call determinism and schema recovery across terminal and editor hosts.",
+  "focus": "500-Token Manifests & Evals",
+  "order": 2
+}

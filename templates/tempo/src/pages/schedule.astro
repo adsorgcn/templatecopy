@@ -1,0 +1,142 @@
+---
+/**
+ * 7-Day Coached Timetable Page (/schedule/).
+ * Features the full Interactive 7-Day Timetable Filter, Open-Bay Uncoached Platform Windows,
+ * Apparatus Bay Specifications, and 12-Hour Reservation / Waitlist Rules.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ScheduleAndPassCalc from '../components/ScheduleAndPassCalc.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, faqPage, webPage } from '../lib/schema';
+
+const rawFaq = await getCollection('faq');
+const scheduleFaq = rawFaq
+  .filter((f) => f.data.on.includes('schedule'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const openWindows = [
+  {
+    days: 'Monday – Friday',
+    morning: '10:00 – 11:30',
+    afternoon: '14:00 – 16:30',
+    bays: 'Bay A Platforms (4 racks) + Bay C Ergometer Deck',
+    access: 'Included in Unlimited Club · $14 bay drop-in for Cadence 8',
+  },
+  {
+    days: 'Saturday – Sunday',
+    morning: '09:45 – 11:15',
+    afternoon: '13:00 – 16:30',
+    bays: 'Bay A Platforms + 25m Carry Court + Bay C Ergs',
+    access: 'Included in Unlimited Club · Coach on floor duty',
+  },
+];
+---
+
+<Base
+  title="7-Day Class Schedule & Bay Timetable"
+  description={`Filter 18 weekly coached Barbell Strength, Reformer Mobility, Zone-2 Erg and Thermal Contrast sessions at ${site.name}. Live spot counts and tempo codes.`}
+  schema={[
+    webPage('CollectionPage', '7-Day Class Schedule & Bay Timetable', '/schedule/'),
+    faqPage(scheduleFaq.map((f) => f.data)),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Schedule', href: '/schedule/' }]),
+  ]}
+>
+  <PageHead
+    code="FLOOR 01 // 7-DAY TIMETABLE"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Schedule' }]}
+    title="18 coached blocks."
+    accent="Zero overcrowded floors."
+    lead="Filter by modality, day or time window to inspect live open spots, apparatus bay assignments and exact four-digit tempo prescriptions."
+  />
+
+  <!-- 01 // INTERACTIVE 7-DAY TIMETABLE + PASS CALCULATOR -->
+  <section class="section-y">
+    <div class="shell">
+      <ScheduleAndPassCalc showTimetable={true} showCalculator={true} defaultSessionsPerWeek={3} uid="schedule" />
+    </div>
+  </section>
+
+  <!-- 02 // OPEN-PLATFORM UNCOACHED TRAINING WINDOWS & FLOOR PROTOCOL -->
+  <section class="court-band section-y bg-concrete/55">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-7">
+        <p class="spec-label text-cadence">SUPPLEMENTAL ACCESS // UNCOACHED OPEN BAYS</p>
+        <h2 class="headline mt-2 text-display-s text-iron">
+          Daily open-platform &amp; ergometer hours
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate sm:text-base">
+          Unlimited Club members may log supplemental accessory lifts, ergometer Zone-2 volume or mobility drills outside coached group blocks during our supervised open-floor windows. (Bay B Reformer Carriages and Bay D Thermal Contrast remain coached-only for safety.)
+        </p>
+
+        <div class="mt-6 space-y-4">
+          {
+            openWindows.map((w) => (
+              <div class="court-box-heavy bg-chalk p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                  <h3 class="headline text-xl text-iron">{w.days}</h3>
+                  <span class="moss-tag">SUPERVISED FLOOR</span>
+                </div>
+                <dl class="mt-3 grid gap-3 sm:grid-cols-2 font-mono text-xs tabular">
+                  <div>
+                    <dt class="uppercase text-slate">Mid-Morning Window</dt>
+                    <dd class="mt-0.5 text-sm font-semibold text-iron">{w.morning}</dd>
+                  </div>
+                  <div>
+                    <dt class="uppercase text-slate">Afternoon Window</dt>
+                    <dd class="mt-0.5 text-sm font-semibold text-iron">{w.afternoon}</dd>
+                  </div>
+                </dl>
+                <p class="mt-3 border-t border-rule pt-2.5 text-xs text-slate">
+                  <strong class="text-iron">Open Apparatus:</strong> {w.bays} · {w.access}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="min-w-0 lg:col-span-5">
+        <div class="court-box-heavy bg-chalk p-6">
+          <p class="spec-label text-cadence">ROSTER ETIQUETTE // 8 &amp; 10 SPOT CAPS</p>
+          <h2 class="headline mt-2 text-2xl text-iron">Reservation &amp; arrival rules</h2>
+          <ul class="mt-4 space-y-3 text-sm leading-relaxed text-slate">
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-cadence" aria-hidden="true">+</span>
+              <span><strong class="text-iron">12-hour release window:</strong> Cancel or switch blocks up to 12 hours prior with instant credit return.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-cadence" aria-hidden="true">+</span>
+              <span><strong class="text-iron">Overnight waitlist promotion:</strong> Auto-promotes up to 2 hours before start; never charges if you decline an overnight bump.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-cadence" aria-hidden="true">+</span>
+              <span><strong class="text-iron">7-minute warm-up cutoff:</strong> Joint prep is mandatory; arrivals past +07:00 cannot enter loaded platforms or reformers.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-cadence" aria-hidden="true">+</span>
+              <span><strong class="text-iron">First-time $34 trial:</strong> Arrive 10 minutes early at Bay 04 reception for footwear check and rack pin/spring sizing.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="court-faq mt-8">
+          {
+            scheduleFaq.map((item) => (
+              <details>
+                <summary>{item.data.question}</summary>
+                <div class="pb-5 pl-9 pr-2 text-sm leading-relaxed text-slate">
+                  {item.data.answer}
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

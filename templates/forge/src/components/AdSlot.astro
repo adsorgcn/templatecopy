@@ -1,0 +1,33 @@
+---
+/**
+ * @block forge/monetization/AdSlot
+ * Optional AdSense placement for technical DFM application notes.
+ * Renders nothing unless site.ads.adsenseClient is configured in src/site.config.ts.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+const { name, class: cls = '' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slot = (site.ads.slots[name] ?? '').trim();
+---
+
+{
+  client && (
+    <aside class:list={['my-12 border border-steel bg-plate p-4', cls]} aria-label="Advertisement">
+      <p class="spec-code mb-3 text-gunmetal">Sponsored Notice // Technical Placement</p>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={client}
+        data-ad-slot={slot || undefined}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  )
+}

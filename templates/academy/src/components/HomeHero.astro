@@ -1,0 +1,119 @@
+---
+/** @block academy/hero/HomeHero */
+import { site } from '../site.config';
+import AcademicPlateSvg from './AcademicPlateSvg.astro';
+---
+
+<section class="border-b border-ink bg-ivory py-12 sm:py-18">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid items-start gap-10 lg:grid-cols-12">
+      <!-- Left Editorial Monograph Column -->
+      <div class="lg:col-span-7">
+        <div class="border-b border-rule pb-3 font-mono text-xs uppercase tracking-[0.14em] text-burgundy">
+          FOLIO I // EUROPEAN POLYTECHNIC DEPARTMENT &amp; OPEN PRESS · EST. {site.company.founded}
+        </div>
+
+        <h1 class="mt-5 font-serif text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]">
+          Undergraduate studios, doctoral labs and{' '}
+          <span class="text-burgundy">open technical monographs.</span>
+        </h1>
+
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">
+          {site.company.legalName} unites machine-checked formal verification, six-axis robotic
+          timber fabrication, and urban thermodynamic solvers inside two Winterthur-Nord
+          quadrangles—publishing every graduating dissertation under an open CC BY 4.0 DOI archive.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href={site.cta.primary.href}
+            class="inline-flex items-center gap-3 border border-burgundy bg-burgundy px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:border-ink hover:bg-ink"
+          >
+            <span>{site.cta.primary.label}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href={site.cta.secondary.href}
+            class="inline-flex items-center gap-3 border border-ink bg-folio px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:bg-stone"
+          >
+            <span>{site.cta.secondary.label}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="/research/"
+            class="inline-flex items-center gap-2 px-3 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-lab underline underline-offset-4 hover:text-burgundy"
+          >
+            <span>Browse Monograph Archive</span>
+          </a>
+        </div>
+
+        <!-- 4-Cell Tabular Polytechnic Metrics -->
+        <dl class="mt-10 grid grid-cols-2 border border-ink bg-folio sm:grid-cols-4">
+          <div class="border-b border-r border-rule p-4 sm:border-b-0">
+            <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate">
+              Studio Critique
+            </dt>
+            <dd class="mt-1 font-serif text-2xl font-bold tabular-nums text-ink sm:text-3xl">
+              {site.company.studioRatio}
+            </dd>
+            <p class="mt-0.5 font-mono text-[11px] text-slate">Faculty-to-cohort</p>
+          </div>
+
+          <div class="border-b border-rule p-4 sm:border-b-0 sm:border-r">
+            <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate">
+              ECTS Curricula
+            </dt>
+            <dd class="mt-1 font-serif text-2xl font-bold tabular-nums text-ink sm:text-3xl">
+              5 Tracks
+            </dd>
+            <p class="mt-0.5 font-mono text-[11px] text-slate">15 to 240 ECTS</p>
+          </div>
+
+          <div class="border-r border-rule p-4">
+            <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate">
+              Doctoral Tuition
+            </dt>
+            <dd class="mt-1 font-serif text-2xl font-bold tabular-nums text-burgundy sm:text-3xl">
+              {site.payments.symbol}0
+            </dd>
+            <p class="mt-0.5 font-mono text-[11px] text-slate">Salaried appointment</p>
+          </div>
+
+          <div class="p-4">
+            <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate">
+              Monograph Press
+            </dt>
+            <dd class="mt-1 font-serif text-2xl font-bold tabular-nums text-lab sm:text-3xl">
+              CC BY 4.0
+            </dd>
+            <p class="mt-0.5 font-mono text-[11px] text-slate">Zero author fees</p>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Right Campus Quadrangle Architectural Plate -->
+      <div class="lg:col-span-5">
+        <AcademicPlateSvg
+          variant="quadrangle"
+          plateCode="PLATE I.A // WINTERTHUR-NORD CAMPUS PLAN"
+          caption="Quadrangle A houses the 64-node formal verification cluster and lecture halls; Quadrangle B houses the 750 m² dual-gantry robotic timber hall and 250 kN structural frame; the north bridge houses the Open Monograph Press."
+        />
+
+        <div class="mt-3 grid grid-cols-3 gap-2 font-mono text-[11px]">
+          <div class="border border-rule bg-folio px-3 py-2">
+            <span class="block text-slate">FACULTY</span>
+            <span class="font-semibold text-ink">{site.company.facultyCount} Chairs &amp; Fellows</span>
+          </div>
+          <div class="border border-rule bg-folio px-3 py-2">
+            <span class="block text-slate">DOCTORAL</span>
+            <span class="font-semibold text-ink">{site.company.doctoralFellows} Salaried Researchers</span>
+          </div>
+          <div class="border border-rule bg-folio px-3 py-2">
+            <span class="block text-slate">FELLOWSHIPS</span>
+            <span class="font-semibold text-burgundy">Up to 75% Grant</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

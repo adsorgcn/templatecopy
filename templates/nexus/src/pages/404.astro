@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="404 · Unpatched Route"
+  description="The requested socket or package path is not patched in this registry. Return to the main Skillloom directory or open specification."
+  noindex={true}
+>
+  <section class="section-y">
+    <div class="shell max-w-2xl text-center">
+      <div class="rack-module p-8 sm:p-12">
+        <div class="mx-auto max-w-xs jack-bay p-4" aria-hidden="true">
+          <svg viewBox="0 0 240 84" class="block h-auto w-full">
+            <circle cx="44" cy="42" r="14" fill="#161A20" stroke="#F2BE4B" stroke-width="2" />
+            <circle cx="44" cy="42" r="5" fill="#0E1013" stroke="#F2BE4B" stroke-width="1.5" />
+            <circle cx="196" cy="42" r="14" fill="#161A20" stroke="#2B3340" stroke-width="2" />
+            <circle cx="196" cy="42" r="5" fill="#0E1013" stroke="#2B3340" stroke-width="1.5" />
+            <path
+              d="M 58 42 C 94 42, 102 66, 132 62"
+              fill="none"
+              stroke="#F2BE4B"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <circle cx="134" cy="62" r="3.5" fill="#F59E42" />
+          </svg>
+        </div>
+
+        <p class="stencil mt-6 text-patch">STATUS 404 // JACK UNPATCHED</p>
+        <h1 class="mt-2 font-display text-display-m font-semibold text-bone">
+          No signal routed to this path.
+        </h1>
+        <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-pewter sm:text-base">
+          The package slug or document route you requested has moved or does not exist in this registry build.
+        </p>
+
+        <div class="mt-7 flex flex-wrap justify-center gap-3">
+          <a href="/" class="btn btn-patch">Return to patchbay</a>
+          <a href="/skills/" class="btn btn-socket">Browse all skills</a>
+          <a href="/spec/" class="btn btn-socket">Read Spec v2.4</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,290 @@
+---
+/**
+ * Individual Expedition Survey Dossier (/expeditions/[slug]/)
+ * Renders custom TopoMapSvg contour plate & pass cross-section, day-by-day stage ledger,
+ * gram-by-gram pack breakdown, matching 2027 departures, leader card and Markdown route notes.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import TopoMapSvg from '../../components/TopoMapSvg.astro';
+import BuyButton from '../../components/BuyButton.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { formatMeters, formatMoney, shortDate } from '../../lib/util';
+import { breadcrumbs, touristTrip } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const routes = await getCollection('expeditions');
+  return routes.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+const [leaderEntry, allDepartures] = await Promise.all([
+  getEntry(d.leader),
+  getCollection('departures', (dep) => dep.data.expedition.id === entry.id),
+]);
+
+const routeDepartures = allDepartures.sort((a, b) => +a.data.startDate - +b.data.startDate);
+const path = `/expeditions/${entry.id}/`;
+---
+
+<Base
+  title={`${d.title} (${d.durationDays} Days · ${formatMeters(d.maxElevationM)})`}
+  description={d.summary}
+  schema={[
+    touristTrip({
+      name: d.title,
+      description: d.summary,
+      path,
+      tariff: d.tariff,
+      region: d.region,
+      stages: d.stages,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Expeditions', href: '/expeditions/' },
+      { label: d.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${d.code} // ${d.discipline}`}
+    coordinates={d.coordinates}
+    grade={d.grade}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Expeditions', href: '/expeditions/' },
+      { label: d.title },
+    ]}
+    title={d.title}
+    lead={d.subtitle}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      {/* Sticky 4-Column Field Telemetry & Booking Sidebar */}
+      <aside class="lg:col-span-4" aria-label="Route specification and berth booking">
+        <div class="atlas-card-heavy p-5 lg:sticky lg:top-22">
+          <div class="border-b border-rule pb-3">
+            <p class="utm-label text-lichen">{d.region}</p>
+            <p class="datum-num mt-1 text-3xl text-obsidian">
+              {formatMoney(d.tariff)}
+              <span class="font-mono text-xs font-normal text-lichen"> / walker</span>
+            </p>
+            <p class="mt-1 font-mono text-xs text-pine">
+              Hold berth with {formatMoney(d.deposit)} refundable 21-day deposit
+            </p>
+          </div>
+
+          <dl class="mt-4 grid grid-cols-2 gap-3 border-b border-rule pb-4 text-xs">
+            <div>
+              <dt class="utm-label text-lichen">Duration</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-obsidian">{d.durationDays} Days</dd>
+            </div>
+            <div>
+              <dt class="utm-label text-lichen">Total Distance</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-obsidian">{d.distanceKm} km</dd>
+            </div>
+            <div>
+              <dt class="utm-label text-lichen">High Pass Apex</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-waypoint">{formatMeters(d.maxElevationM)}</dd>
+            </div>
+            <div>
+              <dt class="utm-label text-lichen">Cumulative Gain</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-obsidian">+{formatMeters(d.totalAscentM)}</dd>
+            </div>
+            <div>
+              <dt class="utm-label text-lichen">Party Ceiling</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-pine">Max {d.groupCap} walkers</dd>
+            </div>
+            <div>
+              <dt class="utm-label text-lichen">Base Pack Target</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-obsidian">{d.baseWeightKg} kg</dd>
+            </div>
+          </dl>
+
+          {leaderEntry && (
+            <div class="mt-4 border-b border-rule pb-4">
+              <p class="utm-label text-lichen">Lead Expedition Principal</p>
+              <p class="mt-1 font-display text-base font-semibold text-obsidian">
+                <a href="/guides/" class="hover:text-pine hover:underline">
+                  {leaderEntry.data.name}
+                </a>
+              </p>
+              <p class="font-mono text-[11px] text-lichen">
+                {leaderEntry.data.role} · {leaderEntry.data.firstAidHours}h wilderness medical
+              </p>
+            </div>
+          )}
+
+          <div class="mt-4">
+            <p class="utm-label text-lichen">2027 Scheduled Windows</p>
+            <ul class="mt-2 space-y-1.5 font-mono text-xs text-obsidian">
+              {d.departureDates.map((win) => (
+                <li class="border border-rule bg-map px-2.5 py-1.5">{win}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-5 grid gap-2">
+            <BuyButton
+              plan="berthDeposit"
+              label={`Hold Berth (${formatMoney(d.deposit)} Deposit)`}
+              extraQuery={`route=${entry.id}`}
+              class="w-full text-xs"
+            />
+            <a
+              href={`/book/?route=${entry.id}&tier=bespokeCharter#questionnaire`}
+              class="btn btn-vellum w-full text-xs"
+            >
+              Charter Privately (4–8 Walkers)
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main 8-Column Cartographic Plates, Stage-by-Stage Itinerary, Kit & Prose */}
+      <div class="space-y-10 lg:col-span-8">
+        {/* Dual Topographic Contour Plate + Pass Elevation Cross-Section */}
+        <div class="grid gap-5">
+          <TopoMapSvg
+            variant="contour"
+            motif={d.motif}
+            coordinates={d.coordinates}
+            maxElevationM={d.maxElevationM}
+            label={`${d.code} · CONTOUR 1:25,000`}
+          />
+          <TopoMapSvg
+            variant="cross-section"
+            stages={d.stages}
+            maxElevationM={d.maxElevationM}
+            treelineM={d.maxElevationM > 1800 ? 1850 : 620}
+          />
+        </div>
+
+        {/* Day-by-Day Stage Itinerary */}
+        <section aria-labelledby="stages-heading">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b-[1.5px] border-obsidian pb-3">
+            <h2 id="stages-heading" class="font-display text-2xl font-semibold text-obsidian">
+              Day-by-day stage survey
+            </h2>
+            <span class="utm-label text-lichen">{d.stages.length} Stages · Hut to Hut</span>
+          </div>
+
+          <ol class="mt-5 space-y-4">
+            {d.stages.map((st) => (
+              <li class="atlas-card p-4 sm:p-5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2.5">
+                  <h3 class="font-display text-lg font-semibold text-obsidian">
+                    <span class="mr-2 font-mono text-xs font-semibold uppercase tracking-wider text-waypoint">
+                      {st.day}
+                    </span>
+                    {st.title}
+                  </h3>
+                  <span class="font-mono text-xs font-semibold text-pine">
+                    {st.refuge} · {formatMeters(st.altitudeM)}
+                  </span>
+                </div>
+                <div class="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-obsidian">
+                  <span>Distance: <strong>{st.distanceKm} km</strong></span>
+                  <span>Climb: <strong class="text-waypoint">+{st.ascentM}m</strong> / -{st.descentM}m</span>
+                  <span class="text-lichen">Surface: {st.terrain}</span>
+                </div>
+                <p class="mt-2.5 text-sm leading-relaxed text-lichen">{st.note}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Pack-Weight Gram Breakdown */}
+        <section aria-labelledby="kit-heading">
+          <h2 id="kit-heading" class="mb-4 font-display text-2xl font-semibold text-obsidian">
+            Rucksack gram budget &amp; tariff inclusions
+          </h2>
+          <TopoMapSvg variant="pack-bars" kitBreakdown={d.kitBreakdown} />
+
+          <div class="atlas-card mt-5 p-5">
+            <p class="utm-label text-pine">Included in Expedition Tariff</p>
+            <ul class="mt-3 space-y-2 text-sm text-obsidian">
+              {d.inclusions.map((inc) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 inline-block h-2 w-2 shrink-0 bg-pine" aria-hidden="true" />
+                  <span>{inc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Scheduled 2027 Departures for This Route */}
+        {routeDepartures.length > 0 && (
+          <section aria-labelledby="route-deps-heading">
+            <h2 id="route-deps-heading" class="mb-4 font-display text-2xl font-semibold text-obsidian">
+              2027 scheduled departures on this line
+            </h2>
+            <div class="survey-table-wrap" tabindex="0" role="region" aria-label={`2027 departures for ${d.title}`}>
+              <table class="survey-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Departure</th>
+                    <th scope="col">Dates</th>
+                    <th scope="col">Rendezvous</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Reserve</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {routeDepartures.map((dep) => (
+                    <tr>
+                      <td class="font-mono text-xs font-semibold text-obsidian">{dep.data.id}</td>
+                      <td class="font-mono text-xs">
+                        {shortDate(dep.data.startDate)} – {shortDate(dep.data.endDate)}
+                      </td>
+                      <td class="text-xs text-lichen">{dep.data.rendezvous}</td>
+                      <td>
+                        <span
+                          class={
+                            dep.data.status === 'Waitlist'
+                              ? 'contour-stamp'
+                              : dep.data.status === '2 Berths Left'
+                                ? 'grade-stamp'
+                                : 'pine-stamp'
+                          }
+                        >
+                          {dep.data.status} ({dep.data.openBerths}/{dep.data.groupCap})
+                        </span>
+                      </td>
+                      <td>
+                        <a
+                          href={`/book/?route=${entry.id}&departure=${dep.data.id}#questionnaire`}
+                          class="font-mono text-xs font-semibold uppercase text-pine underline underline-offset-4 hover:text-waypoint"
+                        >
+                          {dep.data.status === 'Waitlist' ? 'Join Waitlist →' : 'Hold Berth →'}
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* Long-Form Field Notes & Bail-Out Contours */}
+        <section aria-label="Field notes and route character" class="border-t border-obsidian pt-8">
+          <div class="prose-atlas">
+            <Content />
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,45 @@
+---
+/** @block canon/commerce/BuyButton */
+import { site } from '../site.config';
+
+export interface Props {
+  tierId: string;
+  label: string;
+  featured?: boolean;
+}
+
+const { tierId, label, featured = false } = Astro.props;
+const checkoutUrl = site.payments.links[tierId]?.trim() || '';
+const hasCheckout = /^https?:\/\//i.test(checkoutUrl);
+const fallbackHref = `/contact/?tier=${encodeURIComponent(tierId)}`;
+---
+
+{hasCheckout ? (
+  <a
+    href={checkoutUrl}
+    target="_blank"
+    rel="noopener"
+    class:list={[
+      'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-90',
+      featured
+        ? 'bg-saffron text-canvas'
+        : 'border border-saffron bg-tile text-chalk hover:bg-saffron hover:text-canvas',
+    ]}
+  >
+    <span>{label}</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+) : (
+  <a
+    href={fallbackHref}
+    class:list={[
+      'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors',
+      featured
+        ? 'bg-saffron text-canvas hover:opacity-90'
+        : 'border border-rule bg-tile text-chalk hover:border-saffron',
+    ]}
+  >
+    <span>Request License via Desk</span>
+    <span aria-hidden="true">→</span>
+  </a>
+)}

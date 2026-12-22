@@ -1,0 +1,10 @@
+{
+  "bay": "LAB-Q1 // METROLOGY",
+  "model": "KCM-810 Scanning Bridge CMM & Helium Rig",
+  "process": "Continuous Tactile Scanning & IP68 Leak QA",
+  "units": 2,
+  "envelope": "800 x 1,000 x 600 mm (20 ±0.5 °C Lab)",
+  "repeatability": "1.6 + L/350 um MPE",
+  "spindleOrSpec": "Active Ruby Scanning Head + 1x10⁻⁷ mbar·L/s Helium Mass Spec",
+  "order": 6
+}

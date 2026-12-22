@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ProofVerifier from '../components/ProofVerifier.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { breadcrumbs, faqSchema, webPage } from '../lib/schema';
+
+const title = 'Interactive WebCrypto Proof Verifier & Merkle Playground';
+const verifierFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('verifier'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((f) => f.data);
+
+const steps = [
+  {
+    step: '01',
+    title: 'Domain-separated leaf hashing',
+    body: 'Your edited payload string is UTF-8 encoded with an explicit circuit domain prefix (e.g. NP_ROLLUP_V1:L0:) and hashed via window.crypto.subtle.digest("SHA-256").',
+  },
+  {
+    step: '02',
+    title: 'Binary Merkle branch folding',
+    body: 'Leaf L0 folds with sibling L1 into branch H01 = SHA256(NODE:L0:L1), then combines with sibling branch H23 to derive the 256-bit state root.',
+  },
+  {
+    step: '03',
+    title: 'Single-byte avalanche detection',
+    body: 'Once sealed, flipping a single bit in L0 cascades through H01 and flips ~50% (≈128 of 256 bits) of the Merkle root, triggering immediate receipt rejection.',
+  },
+];
+---
+
+<Base
+  title={title}
+  description={`Run genuine browser WebCrypto SHA-256 state commitments, inspect 4-leaf Merkle inclusion branches, test single-byte tamper detection and simulate batch settlement economics on ${site.name}.`}
+  schema={[
+    webPage('WebPage', title, '/verifier/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Verifier', href: '/verifier/' },
+    ]),
+    faqSchema(verifierFaq),
+  ]}
+>
+  <PageHead
+    index="01 // CLIENT-SIDE CRYPTOGRAPHIC PLAYGROUND"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Verifier' }]}
+    title="Interactive state commitment prover,"
+    secondLine="Merkle tree & tamper detector."
+    lead="Every hash below is computed live inside your browser via native WebCrypto SHA-256—zero mock strings, zero server round-trips. Seal a proof receipt, mutate one byte of state, and watch the divergence propagate from Leaf L0 up to the Merkle root."
+    plate="merkle"
+    plateCaption="FIG.03 // BINARY MERKLE CONVERGENCE PYRAMID"
+  />
+
+  <section class="section-y border-b border-rule bg-void">
+    <div class="shell">
+      <ProofVerifier mode="full" instanceId="full-pv" />
+
+      <div class="mt-12 grid gap-px border border-rule bg-rule md:grid-cols-3">
+        {
+          steps.map((s) => (
+            <article class="bg-cell p-6">
+              <span class="font-mono text-xs font-semibold text-ice">{s.step} // VERIFICATION PIPELINE</span>
+              <h2 class="display-heading mt-3 text-lg text-white">{s.title}</h2>
+              <p class="mt-2 text-sm leading-relaxed text-ash">{s.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y bg-void" aria-labelledby="verifier-faq-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="readout text-ice">02 // VERIFIER NOTES</p>
+        <h2 id="verifier-faq-heading" class="display-heading mt-3 text-display-s">
+          <span class="block text-white">How browser verification</span>
+          <span class="block text-ash">maps to L1 settlement.</span>
+        </h2>
+      </div>
+      <div class="lg:col-span-7">
+        <FaqList items={verifierFaq} />
+      </div>
+    </div>
+  </section>
+</Base>

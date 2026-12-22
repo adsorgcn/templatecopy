@@ -1,0 +1,8 @@
+{
+  "id": "review-key-request",
+  "code": "PRESS // 04",
+  "title": "Review Key Request Template",
+  "usageHint": "Copy and email to our press desk for early DRM-free press builds",
+  "copyText": "Subject: Review Build Request — Clockwork Harbor [Outlet / Channel Name]\n\nHello Saltglass Interactive Press Desk,\n\nI cover narrative & investigative games for [Outlet / Publication / Channel] ([Link to Archive or Channel]) and would like to request a review build of Clockwork Harbor.\n\nPreferred Platform: [Windows x64 / macOS Universal / Linux x64 & Handheld Linux Deck]\nPlanned Coverage Window: [Preview / Launch Review / Video Essay]\nEmbargo Acknowledged: Yes\n\nThank you,\n[Your Name & Masthead Link]",
+  "order": 4
+}

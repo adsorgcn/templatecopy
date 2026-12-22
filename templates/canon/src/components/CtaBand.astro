@@ -1,0 +1,48 @@
+---
+/** @block canon/editorial/CtaBand */
+import { site } from '../site.config';
+
+export interface Props {
+  eyebrow?: string;
+  heading?: string;
+  body?: string;
+}
+
+const {
+  eyebrow = 'GOVERNANCE & PRE-PRESS SIGN-OFF',
+  heading = 'Fabricating station signage, rolling-stock livery, or a partner mobility interface?',
+  body = 'Download open W3C token manifests and master Compass-Arrow vectors immediately, or submit shop drawings to the Pier 14 Design Standards Office.',
+} = Astro.props;
+---
+
+<section class="border-t border-rule bg-panel">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+    <div class="panel-card grid items-center gap-8 rounded-lg border border-rule bg-canvas p-6 sm:p-10 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
+          {eyebrow}
+        </p>
+        <h2 class="mt-2 font-display text-2xl font-bold text-chalk sm:text-3xl">
+          {heading}
+        </h2>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ash sm:text-base">
+          {body}
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:justify-end">
+        <a
+          href={site.cta.primary.href}
+          class="inline-flex min-h-11 items-center justify-center rounded bg-saffron px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-canvas transition-opacity hover:opacity-90"
+        >
+          {site.cta.primary.label}
+        </a>
+        <a
+          href={site.cta.secondary.href}
+          class="inline-flex min-h-11 items-center justify-center rounded border border-rule bg-tile px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-chalk transition-colors hover:border-saffron"
+        >
+          {site.cta.secondary.label}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

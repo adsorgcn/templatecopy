@@ -1,0 +1,151 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+import { shortDate, readingMinutes } from '../../lib/format';
+import { articleSchema } from '../../lib/schema';
+import SpecimenArt from '../../components/SpecimenArt.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('journal', (p) => !p.data.draft)).sort(
+    (a, b) => +b.data.date - +a.data.date,
+  );
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[idx + 1] ?? null,
+      next: posts[idx - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const authorEntry = await getEntry(data.author);
+const author = authorEntry.data;
+const minutes = readingMinutes(post.body);
+
+const schema = articleSchema({
+  slug: post.id,
+  title: data.title,
+  description: data.description,
+  date: data.date,
+  updated: data.updated,
+  authorName: author.name,
+});
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  type="article"
+  published={data.date}
+  crumbs={[
+    { name: 'Journal', path: '/journal/' },
+    { name: data.title, path: `/journal/${post.id}/` },
+  ]}
+  schema={[schema]}
+>
+  <article class="py-10 sm:py-16">
+    <div class="shell">
+      <div class="mx-auto max-w-3xl">
+        <nav aria-label="Breadcrumb" class="mb-5 font-mono text-xs text-proof">
+          <ol class="flex flex-wrap items-center gap-2">
+            <li><a href="/" class="hover:text-punch">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/journal/" class="hover:text-punch">Journal</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-ink" aria-current="page">{data.codepoint}</li>
+          </ol>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="code-chip code-chip-punch">{data.codepoint}</span>
+          <span class="spec-mono text-proof">{data.readingNote}</span>
+        </div>
+
+        <h1 class="serif-display mt-3 text-broadsheet-m font-bold text-ink">
+          {data.title}
+        </h1>
+        <p class="mt-3 text-lg leading-relaxed text-proof">
+          {data.description}
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-metric py-3 font-mono text-xs text-proof">
+          <span>
+            By <strong class="text-ink">{author.name}</strong> ({author.role})
+          </span>
+          <span>
+            <time datetime={data.date.toISOString()}>{shortDate(data.date)}</time> · {minutes} min read
+          </span>
+        </div>
+
+        <div class="my-8">
+          <SpecimenArt variant={data.artVariant} />
+        </div>
+
+        <div class="prose-broadsheet">
+          <Content />
+        </div>
+
+        <!-- Optional AdSense slot: emits zero HTML & zero scripts when site.ads.adsenseClient is empty -->
+        <AdSlot name="journal" />
+
+        <!-- Author Colophon Card -->
+        <div class="mt-12 specimen-card p-5 sm:p-6">
+          <span class="spec-mono text-punch">{author.desk}</span>
+          <p class="serif-display mt-1 text-lg font-bold text-ink">
+            {author.name} — {author.role}
+          </p>
+          <p class="mt-1.5 text-sm leading-relaxed text-proof">{author.bio}</p>
+        </div>
+
+        <!-- Next / Previous Essay Navigation -->
+        <nav
+          aria-label="Adjacent journal essays"
+          class="mt-8 grid gap-4 border-t border-metric pt-6 sm:grid-cols-2"
+        >
+          {
+            prev ? (
+              <a
+                href={`/journal/${prev.id}/`}
+                class="specimen-sheet block p-4 transition-colors hover:border-ink"
+              >
+                <span class="spec-mono text-proof">&larr; Previous Monograph</span>
+                <span class="serif-display mt-1 block text-base font-bold text-ink">
+                  {prev.data.title}
+                </span>
+              </a>
+            ) : (
+              <a
+                href="/catalog/"
+                class="specimen-sheet block p-4 transition-colors hover:border-ink"
+              >
+                <span class="spec-mono text-proof">&larr; Foundry Catalog</span>
+                <span class="serif-display mt-1 block text-base font-bold text-ink">
+                  Explore all {site.name} digital releases
+                </span>
+              </a>
+            )
+          }
+          {
+            next && (
+              <a
+                href={`/journal/${next.id}/`}
+                class="specimen-sheet block p-4 text-right transition-colors hover:border-ink"
+              >
+                <span class="spec-mono text-proof">Next Monograph &rarr;</span>
+                <span class="serif-display mt-1 block text-base font-bold text-ink">
+                  {next.data.title}
+                </span>
+              </a>
+            )
+          }
+        </nav>
+      </div>
+    </div>
+  </article>
+</Base>

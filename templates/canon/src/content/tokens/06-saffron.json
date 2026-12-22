@@ -1,0 +1,16 @@
+{
+  "id": "saffron",
+  "name": "Transit Saffron",
+  "cssVar": "--color-saffron",
+  "tailwindKey": "saffron",
+  "hex": "#F4B942",
+  "rgb": "244, 185, 66",
+  "hsl": "40° 89% 61%",
+  "coatCode": "MT-Coat 06",
+  "finish": "Retroreflective Safety Enamel Amber",
+  "role": "Signature Meridian Transit beacon, R1 trunk line badge, primary action fills, and focus rings. ALWAYS pair with #101215 dark ink.",
+  "group": "Signal & Wayfinding",
+  "recommendedInk": "#101215",
+  "prohibitedOn": ["chalk", "ash"],
+  "order": 6
+}

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "berthDeposit",
+    "code": "TARIFF // 01",
+    "name": "Scheduled Open Berth Deposit",
+    "price": 650,
+    "unit": "per walker · credited to full tariff",
+    "summary": "Holds one of eight berths on any scheduled 2027 departure while our lead guide reviews your recent mountain or touring experience sheet.",
+    "termsNote": "100% refundable within 21 days of booking or if a leader recommends a gentler grade. Remaining balance invoiced 75 days before railhead rendezvous.",
+    "includes": [
+      "Confirmed berth hold on an 8-walker maximum 2027 crossing",
+      "All mountain refuge half-board bunk nights & trailhead boat transfers",
+      "1:25,000 waterproof survey map pack & seasonal gram-by-gram kit audit",
+      "Free date transfer to another open 2027 departure up to 60 days prior"
+    ],
+    "ctaLabel": "Pay $650 Berth Deposit",
+    "featured": true
+  },
+  {
+    "id": "bespokeCharter",
+    "code": "TARIFF // 02",
+    "name": "Private 8-Walker Ridge Charter",
+    "price": 1800,
+    "unit": "charter block retainer · 4 to 8 walkers",
+    "summary": "Reserve an entire hut-to-hut ridge traverse, coastal crossing or gravel pass circuit exclusively for your own party on custom 2027 dates.",
+    "termsNote": "Retainer secures dedicated leader assignment and private refuge dormitories; credited in full against final per-walker charter invoice.",
+    "includes": [
+      "Exclusive leader (1:8 three-season or 2:8 winter plateau ratio)",
+      "Custom daily stage pacing, rest-day hut adjustments & private refuge rooms where available",
+      "Bespoke railhead pickup timing and dietary ration coordination",
+      "Pre-departure private group video briefing & navigation clinic"
+    ],
+    "ctaLabel": "Reserve Private Charter",
+    "featured": false
+  },
+  {
+    "id": "routeConsult",
+    "code": "TARIFF // 03",
+    "name": "1-on-1 Route & Kit Readiness Review",
+    "price": 140,
+    "unit": "45-min leader session · 100% credited",
+    "summary": "Unsure between Grade B coastal slabs and Grade B+ alpine scree, or want a senior leader to trim 1.8 kg off your current rucksack before committing?",
+    "termsNote": "Credited dollar-for-dollar toward any scheduled berth deposit or private charter booked within 12 months.",
+    "includes": [
+      "45-minute video call with Sören, Maren, Alastair or Céline",
+      "Line-by-line rucksack weight & footwear audit for your target month",
+      " Personalized 10-week uphill conditioning & pack-carry progression",
+      "Written route grade recommendation & waitlist priority"
+    ],
+    "ctaLabel": "Book Readiness Review",
+    "featured": false
+  }
+]

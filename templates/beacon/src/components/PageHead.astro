@@ -1,0 +1,69 @@
+---
+/**
+ * @block beacon/core/PageHead
+ * Architectural 12-column page header with breadcrumb trail, side-rail dossier tag and two-tone serif H1.
+ */
+import RailTag from './RailTag.astro';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs: Crumb[];
+  code: string;
+  label: string;
+  title: string;
+  accent?: string;
+  lead?: string;
+  tone?: 'ultra' | 'ok' | 'degraded';
+  narrow?: boolean;
+}
+
+const { crumbs, code, label, title, accent, lead, tone = 'ultra', narrow = false } = Astro.props;
+---
+
+<section class="border-b border-line/85 bg-panel/35 pt-8 pb-12 md:pt-12 md:pb-16">
+  <div class="shell">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate">
+        {
+          crumbs.map((c, idx) => (
+            <li class="inline-flex items-center gap-2">
+              {idx > 0 && <span class="text-line" aria-hidden="true">/</span>}
+              {c.href ? (
+                <a href={c.href} class="hover:text-ultramarine hover:underline">
+                  {c.label}
+                </a>
+              ) : (
+                <span class="text-navy font-medium" aria-current="page">
+                  {c.label}
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-3">
+        <RailTag code={code} label={label} tone={tone} />
+      </div>
+      <div class:list={[narrow ? 'lg:col-span-7' : 'lg:col-span-9']}>
+        <h1 class="headline text-display-l text-navy">
+          {title}
+          {accent && (
+            <>
+              {' '}
+              <em class="ultra-em">{accent}</em>
+            </>
+          )}
+        </h1>
+        {lead && <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">{lead}</p>}
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>

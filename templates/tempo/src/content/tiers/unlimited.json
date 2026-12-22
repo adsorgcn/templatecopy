@@ -1,0 +1,21 @@
+{
+  "id": "unlimited",
+  "code": "MEM-UNL",
+  "name": "Unlimited Club",
+  "blurb": "Unrestricted coached training across all 18 weekly blocks, daily open-platform hours, and Sunday Thermal Contrast & Breath Lab included.",
+  "price": 248,
+  "unit": "per 4-week cycle · unlimited sessions",
+  "perClassNote": "$15.50 / class at 4×/wk · $12.40 at 5×/wk",
+  "sessionsIncluded": null,
+  "topUpRate": null,
+  "commitment": "4-week cycle · Freeze up to 8 wks/yr free",
+  "features": [
+    "Breaks even at 3 sessions/week ($20.67/class) and drops to $12.40 at 5×/wk",
+    "Unlimited Barbell, Reformer Carriage, Threshold Erg & Sunday Contrast Lab",
+    "Daily open-bay platform & ergometer access (10:00–11:30 & 14:00–16:30)",
+    "28-day earliest booking priority, 2 guest passes/quarter & cycle testing"
+  ],
+  "cta": "Join Unlimited Club",
+  "featured": true,
+  "order": 4
+}

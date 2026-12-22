@@ -1,0 +1,18 @@
+{
+  "code": "KIT-02",
+  "title": "W3C Design Tokens & MT-Coat Swatch Manifest",
+  "category": "Design Tokens",
+  "formats": ["W3C JSON", "Schema v1"],
+  "sizeLabel": "2.1 KB JSON",
+  "checksum": "SHA256 · 3D91-E7B0",
+  "summary": "Machine-readable W3C Design Tokens specification mapping all dark exhibition surfaces, Signal Chalk inks, and MT-Coat 01–09 finish codes.",
+  "contents": [
+    "8 core Meridian color tokens + rule & signal-pass tokens",
+    "MT-Coat physical enamel finish descriptions in $description",
+    "Display, sans, and tabular monospace font-family stacks"
+  ],
+  "downloadHref": "/kits/northstar-tokens.w3c.json",
+  "downloadFilename": "northstar-tokens.w3c.json",
+  "usageRight": "MIT Open Token Specification",
+  "order": 2
+}

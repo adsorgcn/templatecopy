@@ -1,0 +1,30 @@
+---
+/**
+ * @block compass/marketing/FaqList
+ * Accessible native `<details>` accordion without headings inside `<summary>`.
+ */
+interface Item {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: Item[];
+  headingId?: string;
+}
+
+const { items, headingId } = Astro.props;
+---
+
+<div class="atlas-faq" aria-labelledby={headingId}>
+  {
+    items.map((item, idx) => (
+      <details open={idx === 0}>
+        <summary>{item.question}</summary>
+        <div class="pb-5 pl-9 pr-2 text-base leading-relaxed text-lichen">
+          <p>{item.answer}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>

@@ -1,0 +1,318 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { grantHref, linkAttrs, planCheckoutHref } from '../lib/util';
+import { breadcrumbs, faqSchema, webPage } from '../lib/schema';
+
+const title = 'Prover Cluster Pricing, Open Prover & Dedicated Sequencers';
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const compareRows = (await getCollection('compare')).sort((a, b) => a.data.position - b.data.position);
+const pricingFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('pricing'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((f) => f.data);
+
+const groups = [...new Set(compareRows.map((r) => r.data.group))];
+---
+
+<Base
+  title={title}
+  description={`Compare ${site.name}'s Apache-2.0 / MIT Self-Hosted Open Prover, multi-GPU Hosted Prover Cluster and single-tenant Dedicated Sequencer infrastructure.`}
+  schema={[
+    webPage('WebPage', title, '/pricing/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Pricing', href: '/pricing/' },
+    ]),
+    faqSchema(pricingFaq),
+  ]}
+>
+  <PageHead
+    index="04 // PROVER INFRASTRUCTURE & SLA TIERS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Pricing' }]}
+    title="Open-source prover on your metal,"
+    secondLine="or isolated multi-GPU RPC pools."
+    lead="Every prover tier emits identical 11.8 kB receipts verified by the same open-source Rust and WASM verifiers—zero vendor lock-in, zero protocol tokens, predictable fiat billing."
+  >
+    <!-- Billing Cycle Switcher (Annual vs Monthly) -->
+    <div class="mt-7 inline-flex items-center gap-1 border border-rule bg-cell p-1" role="group" aria-label="Billing interval">
+      <button
+        type="button"
+        id="bill-annual"
+        data-billing-btn="annual"
+        aria-pressed="true"
+        class="billing-tab relative px-3.5 py-1.5 font-mono text-xs text-ash transition-colors hover:text-white aria-pressed:bg-slab aria-pressed:text-white"
+      >
+        Annual billing <span class="text-ice">(-19%)</span>
+      </button>
+      <button
+        type="button"
+        id="bill-monthly"
+        data-billing-btn="monthly"
+        aria-pressed="false"
+        class="billing-tab relative px-3.5 py-1.5 font-mono text-xs text-ash transition-colors hover:text-white aria-pressed:bg-slab aria-pressed:text-white"
+      >
+        Monthly billing
+      </button>
+    </div>
+  </PageHead>
+
+  <!-- 3 Prover Tier Cards -->
+  <section class="section-y border-b border-rule bg-void">
+    <div class="shell">
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          plans.map((plan) => {
+            const p = plan.data;
+            const annualHref = p.contactSales
+              ? '/contact/?plan=sequencer'
+              : planCheckoutHref(p.id, 'annual');
+            const monthlyHref = p.contactSales
+              ? '/contact/?plan=sequencer'
+              : planCheckoutHref(p.id, 'monthly');
+            return (
+              <article
+                class:list={[
+                  'proof-cell flex flex-col justify-between p-6 sm:p-8',
+                  p.featured ? 'proof-ticks border-ice/65' : '',
+                ]}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class:list={['tag', p.featured ? 'tag-ice' : '']}>{p.badge}</span>
+                    {p.featured && (
+                      <span class="font-mono text-[0.6875rem] uppercase text-ice">Recommended</span>
+                    )}
+                  </div>
+
+                  <h2 class="display-heading mt-4 text-2xl text-white">{p.name}</h2>
+                  <p class="mt-2 text-sm leading-relaxed text-ash">{p.blurb}</p>
+
+                  <div class="mt-6 border-y border-rule py-5 font-mono">
+                    {p.priceAnnual !== null && p.priceMonthly !== null ? (
+                      <div class="flex items-baseline gap-2">
+                        <span
+                          class="display-heading text-4xl text-white tabular"
+                          data-price-value
+                          data-annual={`${site.payments.symbol}${p.priceAnnual}`}
+                          data-monthly={`${site.payments.symbol}${p.priceMonthly}`}
+                        >
+                          {site.payments.symbol}
+                          {p.priceAnnual}
+                        </span>
+                        <span
+                          class="text-xs text-steel"
+                          data-price-unit
+                          data-unit-annual={p.priceAnnual === 0 ? p.unit : 'per month · billed annually'}
+                          data-unit-monthly={p.priceMonthly === 0 ? p.unit : 'per month · billed monthly'}
+                        >
+                          {p.priceAnnual === 0 ? p.unit : 'per month · billed annually'}
+                        </span>
+                      </div>
+                    ) : (
+                      <div>
+                        <span class="display-heading text-3xl text-white">Custom SLA</span>
+                        <span class="mt-1 block text-xs text-steel">{p.unit}</span>
+                      </div>
+                    )}
+                    {p.note && <p class="mt-2 text-xs text-ash">{p.note}</p>}
+                  </div>
+
+                  <ul class="mt-6 space-y-3 text-sm text-ash">
+                    {p.features.map((feat) => (
+                      <li class="flex items-start gap-2.5">
+                        <span class="mt-0.5 font-mono text-xs text-ice" aria-hidden="true">
+                          ▪
+                        </span>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-8">
+                  <a
+                    href={annualHref}
+                    {...linkAttrs(annualHref)}
+                    data-plan-cta
+                    data-href-annual={annualHref}
+                    data-href-monthly={monthlyHref}
+                    class:list={['btn w-full', p.featured ? 'btn-ice' : 'btn-slab']}
+                  >
+                    <span>{p.cta}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <!-- Ecosystem Grants & Custom Circuit Audits Banner -->
+      <div class="mt-8 grid gap-px border border-rule bg-rule md:grid-cols-2">
+        <div class="bg-cell p-6">
+          <p class="readout text-ice">PUBLIC-GOOD PROVING GRANTS</p>
+          <h3 class="display-heading mt-2 text-lg text-white">Academic &amp; open-source GPU credits</h3>
+          <p class="mt-1.5 text-sm text-ash">
+            {site.company.legalName} sponsors zero-cost proving quotas for open-source light clients,
+            privacy research benchmarks and non-commercial protocol tooling.
+          </p>
+          <a href={grantHref()} {...linkAttrs(grantHref())} class="mt-4 inline-block font-mono text-xs text-ice hover:underline">
+            Apply for Foundation Grant Credits →
+          </a>
+        </div>
+
+        <div class="bg-cell p-6">
+          <p class="readout text-white">CUSTOM CIRCUIT ENGINEERING &amp; AUDITS</p>
+          <h3 class="display-heading mt-2 text-lg text-white">Fixed-scope arithmetization &amp; soundness review</h3>
+          <p class="mt-1.5 text-sm text-ash">
+            Need a bespoke lookup table or formal constraint review before mainnet settlement? Work
+            directly with our core cryptographers on a fixed-milestone engagement.
+          </p>
+          <a href="/contact/?topic=audit" class="mt-4 inline-block font-mono text-xs text-white underline decoration-ice underline-offset-4 hover:text-ice">
+            Scope Custom Circuit Audit →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 320px-Safe Keyboard-Scrollable Comparison Matrix -->
+  <section id="compare" class="section-y border-b border-rule bg-void">
+    <div class="shell">
+      <div class="mb-8 max-w-2xl">
+        <p class="readout text-ice">05 // CAPABILITY &amp; ISOLATION MATRIX</p>
+        <h2 id="compare-heading" class="display-heading mt-3 text-display-s">
+          <span class="block text-white">Compare prover editions</span>
+          <span class="block text-ash">line by line.</span>
+        </h2>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="compare-heading" class="table-scroll">
+        <table class="w-full min-w-[40rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-rule bg-slab font-mono text-xs uppercase tracking-wider text-ash">
+              <th scope="col" class="px-4 py-3.5">Capability</th>
+              {plans.map((p) => (
+                <th scope="col" class:list={['px-4 py-3.5', p.data.featured ? 'text-ice' : 'text-white']}>
+                  {p.data.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule">
+            {
+              groups.map((group) => (
+                <>
+                  <tr class="bg-void">
+                    <th
+                      colspan={plans.length + 1}
+                      scope="colgroup"
+                      class="px-4 py-2.5 font-mono text-[0.6875rem] uppercase tracking-wider text-ice"
+                    >
+                      // {group}
+                    </th>
+                  </tr>
+                  {compareRows
+                    .filter((r) => r.data.group === group)
+                    .map((row) => (
+                      <tr class="bg-cell transition-colors hover:bg-slab/45">
+                        <th scope="row" class="px-4 py-3 font-normal text-white">
+                          {row.data.feature}
+                        </th>
+                        {plans.map((p) => {
+                          const val = row.data.values[p.data.id];
+                          return (
+                            <td class="px-4 py-3 font-mono text-xs tabular">
+                              {typeof val === 'boolean' ? (
+                                val ? (
+                                  <span class="text-ice" aria-label="Included">✓ Included</span>
+                                ) : (
+                                  <span class="text-steel" aria-label="Not included">—</span>
+                                )
+                              ) : (
+                                <span class="text-ash">{val}</span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                </>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing & SLA FAQ -->
+  <section class="section-y bg-void" aria-labelledby="pricing-faq-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="readout text-ice">06 // BILLING &amp; SLA FAQ</p>
+        <h2 id="pricing-faq-heading" class="display-heading mt-3 text-display-s">
+          <span class="block text-white">Quotas, witness privacy</span>
+          <span class="block text-ash">&amp; self-host portability.</span>
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-ash">
+          Review our 14-day refund guarantee and availability credit schedule in the{' '}
+          <a href="/refund/" class="link-ice">SLA &amp; Refund Policy</a>.
+        </p>
+      </div>
+      <div class="lg:col-span-7">
+        <FaqList items={pricingFaq} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .billing-tab[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.5rem;
+    bottom: 0;
+    border-block-end: 2px solid var(--color-ice);
+  }
+</style>
+
+<script>
+  const billingBtns = document.querySelectorAll<HTMLButtonElement>('[data-billing-btn]');
+  const priceEls = document.querySelectorAll<HTMLElement>('[data-price-value]');
+  const unitEls = document.querySelectorAll<HTMLElement>('[data-price-unit]');
+  const ctaEls = document.querySelectorAll<HTMLAnchorElement>('[data-plan-cta]');
+
+  billingBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.billingBtn === 'monthly' ? 'monthly' : 'annual';
+      billingBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+      priceEls.forEach((el) => {
+        el.textContent = (mode === 'monthly' ? el.dataset.monthly : el.dataset.annual) || el.textContent;
+      });
+      unitEls.forEach((el) => {
+        el.textContent =
+          (mode === 'monthly' ? el.dataset.unitMonthly : el.dataset.unitAnnual) || el.textContent;
+      });
+      ctaEls.forEach((a) => {
+        const nextHref = mode === 'monthly' ? a.dataset.hrefMonthly : a.dataset.hrefAnnual;
+        if (nextHref) {
+          a.href = nextHref;
+          if (/^https?:\/\//i.test(nextHref) && !nextHref.startsWith(location.origin)) {
+            a.target = '_blank';
+            a.rel = 'noopener';
+          } else {
+            a.removeAttribute('target');
+            a.removeAttribute('rel');
+          }
+        }
+      });
+    });
+  });
+</script>

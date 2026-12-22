@@ -1,0 +1,8 @@
+{
+  "name": "Nadia Vermeer",
+  "handle": "nvermeer",
+  "role": "Formal Verification Lead",
+  "bio": "Builds machine-checked theorem-prover soundness specifications for finite-field limb arithmetic, canonical serialization and Fiat-Shamir transcript binding.",
+  "focus": "Machine-Checked Soundness Proofs",
+  "order": 3
+}

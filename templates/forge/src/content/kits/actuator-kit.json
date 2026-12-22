@@ -1,0 +1,18 @@
+{
+  "id": "actuator-kit",
+  "code": "KIT-01",
+  "name": "KW-408 Sealed Actuator Evaluation Kit",
+  "summary": "Complete machined 7075-T6 rotary housing section, FKM dual-lip seal pack, ceramic seat ring and signed CMM report.",
+  "priceUsd": 190,
+  "creditNote": "100% credited toward first production PO >= 250 pcs",
+  "dispatch": "48h Air Express Dispatch (DDP)",
+  "weightKg": "1.85 kg",
+  "contents": [
+    "1x KW-408 7075-T6 Hard Black machined housing cutaway & mating flange",
+    "2x Shore 75A FKM dual-lip shaft seals + static face O-ring set",
+    "1x Ground H6 bearing seat coupon with Ra 0.4 um surface trace",
+    "Serialized Bridge CMM First-Article Report + XRF Alloy Certificate"
+  ],
+  "featured": true,
+  "order": 1
+}

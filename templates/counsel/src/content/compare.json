@@ -1,0 +1,83 @@
+[
+  {
+    "group": "Governance & Staffing",
+    "feature": "24-hour conflict check & written scope letter before billing",
+    "values": {
+      "phase-one-memo": true,
+      "capped-execution": true,
+      "counsel-retainer": true
+    }
+  },
+  {
+    "group": "Governance & Staffing",
+    "feature": "Work product drafted directly by named chambers partners",
+    "values": {
+      "phase-one-memo": "1 Lead Partner",
+      "capped-execution": "2 Partners (Legal + Tax/Acct)",
+      "counsel-retainer": "2 Named Desk Partners"
+    }
+  },
+  {
+    "group": "Governance & Staffing",
+    "feature": "Open-ended six-minute billable timekeepers or junior padding",
+    "values": {
+      "phase-one-memo": "Never",
+      "capped-execution": "Never",
+      "counsel-retainer": "Never"
+    }
+  },
+  {
+    "group": "Deliverables & Turnaround",
+    "feature": "Bound written legal/tax opinion or redlined issue matrix",
+    "values": {
+      "phase-one-memo": "5–10 business days",
+      "capped-execution": "Included",
+      "counsel-retainer": "Rolling 48h SLA"
+    }
+  },
+  {
+    "group": "Deliverables & Turnaround",
+    "feature": "Counterparty negotiation calls & iterative redline rounds",
+    "values": {
+      "phase-one-memo": "1 Board Walkthrough",
+      "capped-execution": "Included in Stage Cap",
+      "counsel-retainer": "Unlimited Routine Deals"
+    }
+  },
+  {
+    "group": "Deliverables & Turnaround",
+    "feature": "Accounting schedules, board resolutions & statutory elections",
+    "values": {
+      "phase-one-memo": "Diagnostic Roadmap",
+      "capped-execution": "Executed Closing Binder",
+      "counsel-retainer": "Quarterly Maintenance"
+    }
+  },
+  {
+    "group": "Commercial Terms",
+    "feature": "Phase I fee credit when proceeding to Stage II within 30 days",
+    "values": {
+      "phase-one-memo": "50% Credited to Stage II",
+      "capped-execution": "Applied Automatically",
+      "counsel-retainer": "N/A"
+    }
+  },
+  {
+    "group": "Commercial Terms",
+    "feature": "Statutory filing duties, court fees & third-party registries",
+    "values": {
+      "phase-one-memo": "At Exact Cost (Zero Markup)",
+      "capped-execution": "At Exact Cost (Zero Markup)",
+      "counsel-retainer": "At Exact Cost (Zero Markup)"
+    }
+  },
+  {
+    "group": "Commercial Terms",
+    "feature": "Trust account holding & stage-completion invoicing",
+    "values": {
+      "phase-one-memo": "100% Fixed on Retainer",
+      "capped-execution": "50% Retainer / 50% Milestone",
+      "counsel-retainer": "Monthly in Advance · 30d Notice"
+    }
+  }
+]

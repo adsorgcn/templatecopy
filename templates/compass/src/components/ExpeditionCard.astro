@@ -1,0 +1,86 @@
+---
+/**
+ * @block compass/cartography/ExpeditionCard
+ * Topographic dossier card for a guided multi-day expedition route.
+ */
+import type { CollectionEntry } from 'astro:content';
+import TopoMapSvg from './TopoMapSvg.astro';
+import { formatMeters, formatMoney } from '../lib/util';
+
+interface Props {
+  entry: CollectionEntry<'expeditions'>;
+  leaderName?: string;
+}
+
+const { entry, leaderName } = Astro.props;
+const d = entry.data;
+---
+
+<article
+  data-discipline={d.discipline}
+  class="atlas-card-heavy flex flex-col justify-between transition-colors hover:border-pine"
+>
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-contour/55 px-4 py-2.5">
+      <span class="font-mono text-xs font-semibold uppercase tracking-wider text-obsidian">
+        {d.code} // {d.discipline}
+      </span>
+      <span class="grade-stamp">{d.grade}</span>
+    </div>
+
+    <div class="p-4 pb-0">
+      <a href={`/expeditions/${entry.id}/`} class="block" tabindex="-1" aria-hidden="true">
+        <TopoMapSvg
+          variant="contour"
+          motif={d.motif}
+          coordinates={d.coordinates}
+          maxElevationM={d.maxElevationM}
+          label={`${d.durationDays} DAYS · ${d.distanceKm} KM`}
+        />
+      </a>
+    </div>
+
+    <div class="p-5">
+      <p class="utm-label text-lichen">{d.region}</p>
+      <h3 class="mt-1.5 font-display text-2xl font-semibold text-obsidian">
+        <a href={`/expeditions/${entry.id}/`} class="hover:text-pine hover:underline">
+          {d.title}
+        </a>
+      </h3>
+      <p class="mt-2 text-sm leading-relaxed text-lichen">
+        {d.summary}
+      </p>
+
+      <dl class="mt-4 grid grid-cols-2 gap-2 border-t border-rule pt-4 sm:grid-cols-4">
+        <div>
+          <dt class="utm-label text-lichen">Distance</dt>
+          <dd class="mt-0.5 font-mono text-xs font-semibold text-obsidian">{d.distanceKm} km</dd>
+        </div>
+        <div>
+          <dt class="utm-label text-lichen">Max Alt</dt>
+          <dd class="mt-0.5 font-mono text-xs font-semibold text-waypoint">{formatMeters(d.maxElevationM)}</dd>
+        </div>
+        <div>
+          <dt class="utm-label text-lichen">Group Cap</dt>
+          <dd class="mt-0.5 font-mono text-xs font-semibold text-pine">Max {d.groupCap}</dd>
+        </div>
+        <div>
+          <dt class="utm-label text-lichen">Base Pack</dt>
+          <dd class="mt-0.5 font-mono text-xs font-semibold text-obsidian">{d.baseWeightKg} kg</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-obsidian bg-map px-5 py-3.5">
+    <div>
+      <span class="font-mono text-sm font-semibold text-obsidian">{formatMoney(d.tariff)}</span>
+      <span class="font-mono text-xs text-lichen"> / walker</span>
+      {leaderName && <span class="block font-mono text-[11px] text-lichen">Led by {leaderName}</span>}
+    </div>
+    <a href={`/expeditions/${entry.id}/`} class="btn btn-pine min-h-9 px-3.5 py-1.5 text-xs">
+      <span>Inspect Sheet</span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+</article>

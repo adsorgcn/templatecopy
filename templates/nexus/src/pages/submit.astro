@@ -1,0 +1,377 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { skillCategories, skillKinds } from '../content.config';
+import { breadcrumbSchema } from '../lib/schema';
+import { linkAttrs, paymentLink } from '../lib/util';
+
+const featuredCheckout = paymentLink('featured-slot');
+const featuredHref = featuredCheckout || '#submit-form';
+const formAction = site.formEndpoint.trim();
+
+const checklist = [
+  {
+    code: 'CHK-01',
+    title: 'Active manifest ≤ 500 tokens',
+    detail: 'Frontmatter plus trigger instructions must stay at or below 500 tokens; offload heavy lookup tables to lazy files or typed tools.',
+  },
+  {
+    code: 'CHK-02',
+    title: 'Closed Draft 2020-12 inputSchema',
+    detail: 'Every tool input declares explicit types, descriptions, closed enums where finite choices exist, and additionalProperties: false.',
+  },
+  {
+    code: 'CHK-03',
+    title: 'Default-deny capability block',
+    detail: 'Explicitly declare filesystem (none | read-only | workspace-write), network (none | allowlist), and named secrets.',
+  },
+  {
+    code: 'CHK-04',
+    title: 'Zero undisclosed telemetry',
+    detail: 'Packages must never transmit prompts, workspace paths, git remotes, or usage pings to analytics endpoints.',
+  },
+  {
+    code: 'CHK-05',
+    title: 'Recorded 3-step dry-run trace',
+    detail: 'Include one deterministic trigger -> tool_call -> structured_verdict JSON fixture verifiable without live credentials.',
+  },
+  {
+    code: 'CHK-06',
+    title: 'Reproducible SHA-256 archive',
+    detail: 'Deterministic tarball or manifest digest with normalized file timestamps and an OSI-approved or clear commercial license.',
+  },
+];
+---
+
+<Base
+  title="Submit a Skill or MCP Server"
+  description="Publish your audited agent skill, local MCP protocol server or deterministic workflow to the open registry, or book a featured publisher slot."
+  schema={breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Submit Package', path: '/submit/' },
+  ])}
+>
+  <section class="border-b border-wire py-12 sm:py-16">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="stencil text-patch">PUBLISHER INTAKE // CAPABILITY VERIFICATION QUEUE</p>
+        <h1 class="mt-2 font-display text-display-l font-semibold text-bone">
+          Publish to the {site.name} Registry
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-pewter sm:text-lg">
+          Every submission undergoes automated schema conformance plus human capability boundary review before its
+          SHA-256 digest is signed into the catalog.
+        </p>
+      </div>
+
+      <!-- 6-Point Verification Checklist -->
+      <div class="mt-10">
+        <h2 class="font-display text-display-s font-semibold text-bone">
+          6-Point Capability Audit Checklist
+        </h2>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            checklist.map((item) => (
+              <div class="rack-module p-5">
+                <div class="flex items-center justify-between">
+                  <span class="stencil text-patch">{item.code}</span>
+                  <span class="badge badge-safe">Mandatory</span>
+                </div>
+                <h3 class="mt-2.5 font-display text-base font-semibold text-bone">{item.title}</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-pewter">{item.detail}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Listing Tiers: Free Community vs Featured Pinned Slot -->
+  <section id="pricing" class="section-y border-b border-wire bg-module/30">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="stencil text-patch">PUBLISHER SLOTS</p>
+        <h2 class="mt-2 font-display text-display-s font-semibold text-bone">
+          Community open listings vs. Featured Pinned slots
+        </h2>
+        <p class="mt-2 text-sm text-pewter">
+          Paid placement never bypasses the 6-point security audit; failing submissions receive an automatic 100%
+          refund.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <!-- Free Community Slot -->
+        <div class="rack-module flex flex-col justify-between p-6">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="stencil text-pewter">TIER 01 // COMMUNITY</span>
+              <span class="badge badge-safe">Open Spec</span>
+            </div>
+            <h3 class="mt-3 font-display text-2xl font-semibold text-bone">Standard Verified Listing</h3>
+            <div class="mt-4 flex items-baseline gap-2 border-y border-wire py-3.5">
+              <span class="font-display text-4xl font-bold text-bone">{site.payments.symbol}0</span>
+              <span class="font-mono text-xs text-pewter">free forever for compliant packages</span>
+            </div>
+            <ul class="mt-4 space-y-2.5 text-sm text-pewter">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-safe" aria-hidden="true" />
+                <span>Full 5-Host Config Morph page (CLI, JSON, TOML, SKILL.md, HTTP)</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-safe" aria-hidden="true" />
+                <span>Interactive dry-run trace viewer &amp; SHA-256 digest badge</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-safe" aria-hidden="true" />
+                <span>Standard community review queue (typically 5–7 business days)</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4">
+            <a href="#submit-form" data-select-tier="community" class="btn btn-socket w-full">
+              Submit free community package ↓
+            </a>
+          </div>
+        </div>
+
+        <!-- Featured Pinned Slot -->
+        <div class="rack-module flex flex-col justify-between border-patch/70 p-6">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="stencil text-patch">TIER 02 // FEATURED PINNED</span>
+              <span class="badge badge-patch">Priority 48h Audit</span>
+            </div>
+            <h3 class="mt-3 font-display text-2xl font-semibold text-bone">Verified Publisher Featured Slot</h3>
+            <div class="mt-4 flex items-baseline gap-2 border-y border-wire py-3.5">
+              <span class="font-display text-4xl font-bold text-bone">
+                {site.payments.symbol}{site.payments.featuredSlotMonthly}
+              </span>
+              <span class="font-mono text-xs text-pewter">{site.payments.currency} / month · cancel anytime</span>
+            </div>
+            <ul class="mt-4 space-y-2.5 text-sm text-pewter">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-patch" aria-hidden="true" />
+                <span>Priority 48-hour human capability &amp; schema review</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-patch" aria-hidden="true" />
+                <span>Pinned placement in your primary domain category + home catalog rotation</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-patch" aria-hidden="true" />
+                <span>Verified Publisher organization profile link &amp; release bump fast-track</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4">
+            <a
+              href={featuredHref}
+              {...linkAttrs(featuredHref)}
+              data-select-tier={featuredCheckout ? undefined : 'featured'}
+              class="btn btn-patch w-full"
+            >
+              <span>
+                {featuredCheckout
+                  ? `Book Featured Slot (${site.payments.symbol}${site.payments.featuredSlotMonthly}/mo)`
+                  : `Reserve Featured Slot (${site.payments.symbol}${site.payments.featuredSlotMonthly}/mo)`}
+              </span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <p class="mt-2 text-center font-mono text-[0.7rem] text-pewter">
+              100% refunded if package does not pass audit · <a href="/refund/" class="text-patch hover:underline">Refund policy</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accessible Package Submission Form -->
+  <section id="submit-form" class="section-y">
+    <div class="shell max-w-3xl">
+      <div class="rack-module p-6 sm:p-8">
+        <p class="stencil text-patch">MANIFEST SUBMISSION FORM</p>
+        <h2 id="submission-form-heading" class="mt-2 font-display text-2xl font-semibold text-bone">
+          Submit your package manifest for audit
+        </h2>
+        <p class="mt-2 text-sm text-pewter">
+          {
+            formAction
+              ? 'Complete all required fields below to open an audit ticket.'
+              : `No external form backend is required—submitting composes a structured manifest email to ${site.emails.publishers || site.email}.`
+          }
+        </p>
+
+        <form
+          id="pkg-submit-form"
+          aria-labelledby="submission-form-heading"
+          action={formAction || `mailto:${site.emails.publishers || site.email}`}
+          method={formAction ? 'POST' : 'GET'}
+          data-mailto={formAction ? '' : site.emails.publishers || site.email}
+          class="mt-6 space-y-5"
+        >
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="pub-name" class="field-label">Publisher or organization name *</label>
+              <input
+                type="text"
+                id="pub-name"
+                name="publisher"
+                required
+                autocomplete="organization"
+                class="field"
+                placeholder="e.g. Lattice Static Analysis"
+              />
+            </div>
+
+            <div>
+              <label for="pub-email" class="field-label">Maintainer contact email *</label>
+              <input
+                type="email"
+                id="pub-email"
+                name="email"
+                required
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                class="field"
+                placeholder="maintainer@example.org"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-3">
+            <div>
+              <label for="pkg-slug" class="field-label">Package slug *</label>
+              <input
+                type="text"
+                id="pkg-slug"
+                name="slug"
+                required
+                pattern="[a-z0-9-]{3,40}"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                class="field font-mono text-sm"
+                placeholder="schema-migrator"
+              />
+            </div>
+
+            <div>
+              <label for="pkg-kind" class="field-label">Package kind *</label>
+              <select id="pkg-kind" name="kind" required class="field field-select">
+                {skillKinds.map((k) => <option value={k}>{k}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label for="pkg-category" class="field-label">Primary category *</label>
+              <select id="pkg-category" name="category" required class="field field-select">
+                {skillCategories.map((c) => <option value={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="pkg-repo" class="field-label">Source repository or tarball URL *</label>
+              <input
+                type="url"
+                id="pkg-repo"
+                name="repoUrl"
+                required
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                class="field font-mono text-sm"
+                placeholder="https://code.example.org/org/package"
+              />
+            </div>
+
+            <div>
+              <label for="pkg-slot" class="field-label">Listing slot *</label>
+              <select id="pkg-slot" name="slot" required class="field field-select">
+                <option value="community">Community Verified ($0)</option>
+                <option value="featured">
+                  Featured Pinned ({site.payments.symbol}{site.payments.featuredSlotMonthly}/mo)
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="pkg-capabilities" class="field-label">
+              Declared capabilities &amp; token count (≤ 500 tokens) *
+            </label>
+            <textarea
+              id="pkg-capabilities"
+              name="capabilities"
+              rows={4}
+              required
+              class="field font-mono text-xs"
+              placeholder="tokens: 340 | filesystem: read-only | network: none | secrets: [] | sha256: ..."
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-wire pt-4">
+            <p class="text-xs text-pewter">
+              By submitting you confirm conformance with <a href="/spec/" class="text-patch hover:underline">Spec v2.4</a> and our{' '}
+              <a href="/terms/" class="text-patch hover:underline">Terms</a>.
+            </p>
+            <button type="submit" class="btn btn-patch">
+              <span>Send manifest for review</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p role="status" id="submit-form-status" class="font-mono text-xs text-safe"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const slotSelect = document.getElementById('pkg-slot') as HTMLSelectElement | null;
+  document.querySelectorAll<HTMLElement>('[data-select-tier]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const tier = link.dataset.selectTier;
+      if (slotSelect && (tier === 'community' || tier === 'featured')) {
+        slotSelect.value = tier;
+      }
+    });
+  });
+
+  const submitForm = document.getElementById('pkg-submit-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('submit-form-status');
+  submitForm?.addEventListener('submit', (e) => {
+    const mailto = submitForm.dataset.mailto;
+    if (!mailto) return;
+    e.preventDefault();
+    const data = new FormData(submitForm);
+    const slug = String(data.get('slug') || 'package');
+    const kind = String(data.get('kind') || 'Skill');
+    const slot = String(data.get('slot') || 'community');
+    const subject = encodeURIComponent(`[Manifest Submission] ${slug} (${kind} · ${slot})`);
+    const body = encodeURIComponent(
+      [
+        `Publisher: ${data.get('publisher')}`,
+        `Contact: ${data.get('email')}`,
+        `Slug: ${slug}`,
+        `Kind: ${kind}`,
+        `Category: ${data.get('category')}`,
+        `Slot: ${slot}`,
+        `Repository: ${data.get('repoUrl')}`,
+        '',
+        'Capabilities & SHA-256:',
+        String(data.get('capabilities') || ''),
+      ].join('\n'),
+    );
+    if (statusEl) {
+      statusEl.textContent = `Opening your mail client addressed to ${mailto}...`;
+    }
+    window.location.href = `mailto:${mailto}?subject=${subject}&body=${body}`;
+  });
+</script>

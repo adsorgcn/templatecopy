@@ -1,0 +1,22 @@
+{
+  "id": "starter",
+  "name": "Telemetry Seed",
+  "blurb": "For small engineering teams shipping their first quorum-backed status page and TLS watchdog.",
+  "monthly": 0,
+  "annual": 0,
+  "unit": "forever",
+  "rateNote": "15 endpoints · 60-second checks · 2-of-3 quorum",
+  "note": "No payment card required",
+  "features": [
+    "15 HTTP, TCP & TLS synthetic endpoints",
+    "60-second multi-region check cadence",
+    "2-of-3 regional quorum verification",
+    "1 custom-domain out-of-band status page",
+    "Public Trust Center posture overview",
+    "RSS & HMAC-signed incident webhooks"
+  ],
+  "cta": "Start free workspace",
+  "featured": false,
+  "contactSales": false,
+  "order": 1
+}

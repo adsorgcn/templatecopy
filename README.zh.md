@@ -8,7 +8,7 @@
 npx tplcopy radar my-site
 ```
 
-## 十八套模板
+## 三十六套模板
 
 | 模板 | 什么站 | 拿来赚什么钱 | 这套独有的交互 | 演示 |
 |---|---|---|---|---|
@@ -30,8 +30,26 @@ npx tplcopy radar my-site
 | [airwave](templates/airwave/) | 播客节目、独立电台与音频创作者站 | 单集口播赞助、听众付费会员、节目推荐联盟佣金、谷歌广告 | 内置 Web Audio 合成真发声调音台，拖动 48 轨波形或点任意章节与逐字稿时间戳即刻跳播并驱动双轨电平表 | [airwave.templatecopy.com](https://airwave.templatecopy.com/) |
 | [benchmark](templates/benchmark/) | 测评比价排行榜、参数对比与结构化数据站 | 高转化测评联盟佣金、商业置顶评测位、数据集订阅、谷歌广告 | 拖动四项权重滑块实时重算总分并重排榜单、绘制成本延迟帕累托前沿，勾选三家即可逐项对比胜负差值 | [benchmark.templatecopy.com](https://benchmark.templatecopy.com/) |
 | [launchpad](templates/launchpad/) | 开源项目、命令行工具、插件与软件激活码官网 | 卖 Pro 激活码与团队商业授权、开源赞助、企业技术支持 | 切换安装渠道全页命令同步变形，在首屏终端输入或点按命令即可运行并检视联动的毫秒级 SVG 构建火焰图 | [launchpad.templatecopy.com](https://launchpad.templatecopy.com/) |
+| [forge](templates/forge/) | 外贸工厂、精密制造、工业硬件与 OEM/ODM 出海站 | 外贸询盘（RFQ）接大单、定制开模定金、付费工程样品包 | 点选机械爆炸图编号检视公差与材质，拨动起订量（MOQ）与表面工艺当场算出阶梯单价、治具摊销与出厂交期 | [forge.templatecopy.com](https://forge.templatecopy.com/) |
+| [counsel](templates/counsel/) | 律师事务所、财税合规、知识产权与合伙人专业机构站 | 付费法律财税诊断咨询、企业常年顾问年单、专项委托 | 勾选业务领域、管辖范围与紧急度，案卷台当场拟出列明主办合伙人、利益冲突核查清单与分阶段封顶报价的初审备忘录 | [counsel.templatecopy.com](https://counsel.templatecopy.com/) |
+| [nexus](templates/nexus/) | AI 技能市场、MCP 协议仓库、提示词与自动化工作流平台 | 卖 Pro 技能工作流合集、付费收录置顶、赞助位、谷歌广告 | 切换五种 Agent 宿主格式全站配置同步重编译，把任意模块接入跳线台即可回放沙盒调用链并核验零信任权限与上下文预算 | [nexus.templatecopy.com](https://nexus.templatecopy.com/) |
+| [foundry](templates/foundry/) | 数字商品、字体图标、设计素材与模板独立小店 | 单品永久授权买断、团队多席位授权、全库通行证订阅 | 直接在千分字格样张上打字试排、开关字怀度量线与光学字重轴，拖动工位席位数实时对比单品买断与全库通行证差价 | [foundry.templatecopy.com](https://foundry.templatecopy.com/) |
+| [beacon](templates/beacon/) | 系统状态监控、SLA 可用性看板与企业安全合规信任中心 | 卖监控与状态页 SaaS 订阅、企业级安全合规席位 | 拖动 90 天多地域心跳与 p95 延迟条检视分钟级复盘时间线，或触发故障演练实测跨运营商仲裁如何拦截单点误报 | [beacon.templatecopy.com](https://beacon.templatecopy.com/) |
+| [cipher](templates/cipher/) | 零知识证明、可验证计算、密码学基础设施与协议官网 | 托管算力证明节点订阅、企业级私有集群与安全审计服务 | 在首屏证明器改动任意一字节实时重算真 SHA-256 默克尔承诺并标出篡改比特差，拖动批大小测算单笔链上验证摊薄成本 | [cipher.templatecopy.com](https://cipher.templatecopy.com/) |
+| [tempo](templates/tempo/) | 健身房、普拉提瑜伽馆、私教工作室与运动俱乐部站 | 体验课转化、10 次课包、月卡年卡会员与私教周期课 | 按训练器械与时段筛选七日排课并查看剩余工位，拖动每周训练频次当场算出单次、次卡与无限月卡的回本临界点 | [tempo.templatecopy.com](https://tempo.templatecopy.com/) |
+| [fleet](templates/fleet/) | 高端租车、游艇包船、房车自驾与特种设备租赁站 | 按天与按周包租定金、季节里程会员卡、机场码头交接增值包 | 切换车型或船型即时联动正交工程侧视图，拨动租期、里程包与交接增值项自动折算周租长租阶梯折扣与含押金总价 | [fleet.templatecopy.com](https://fleet.templatecopy.com/) |
+| [timber](templates/timber/) | 家装工装施工、全屋木作定制、建筑扩建与庭院营造站 | 付费上门勘测出图、定制施工合同、木石实体样板盒 | 拖动立面剖切尺对比毛坯拆改与完工木作细节，输入面积并点选木材石材样板档位当场算出主材人工分项预算与施工周次 | [timber.templatecopy.com](https://timber.templatecopy.com/) |
+| [garage](templates/garage/) | 汽车新能源维保、精洗贴膜与透明工单本地技术门店站 | 工位维保预约、二手车上架检测定金、本地企业车队维保年单 | 选定动力架构并勾选维保项目，实时打印列明标准工时、原厂配件、零隐形耗材加价与最近空闲工位时段的透明施工单 | [garage.templatecopy.com](https://garage.templatecopy.com/) |
+| [compass](templates/compass/) | 精品旅行社、徒步探险领队、小团定制游与户外路线站 | 小团席位定金、私家定制包团、户外领队向导预约 | 沿等高线海拔剖面拖动每日行程检视爬升、山屋海拔与路况，切换出发季节实时重算精确到克的基础背负装备清单与余位 | [compass.templatecopy.com](https://compass.templatecopy.com/) |
+| [gallery](templates/gallery/) | 美术馆、当代画廊、摄影展览馆与限量版画藏品站 | 限量版画与原作询价直购、分时展览门票、赞助人会员年费 | 在展厅视听室切换北向天光、暖卤素射灯与暗房投影三种色温，开关 1.75 米观众剪影直观比对作品真实尺幅与装裱框型 | [gallery.templatecopy.com](https://gallery.templatecopy.com/) |
+| [gazette](templates/gazette/) | 高密度行业资讯门户、财经科技早报与商业情报通讯站 | 专业情报付费订阅、企业多席位授权、早报冠名广告位、谷歌广告 | 按阅读时间预算在「2 分钟电报摘要」「10 分钟高管简报」与「完整大报版面」间一键变形全页排版，并按行业采编台即时过滤 | [gazette.templatecopy.com](https://gazette.templatecopy.com/) |
+| [academy](templates/academy/) | 高校院系、科研实验室、独立学院与开放学术专著出版站 | 学位与高管短期工作坊招生、科研合作委托、学术出版赞助 | 跨学位方向勾选专攻实验室实时核算 ECTS 学分与奖学金抵扣后的净学费，每篇开放专著均支持一键切换并复制 BibTeX / APA 引文 | [academy.templatecopy.com](https://academy.templatecopy.com/) |
+| [canon](templates/canon/) | 品牌视觉识别手册（VI）、企业设计系统与媒体资产中心 | 商业生态伙伴 UI 与导视组件授权包、品牌托管与设计系统交付 | 在 8×8 色彩矩阵实测任意品牌前背景配对的 WCAG 对比度与导视牌预览，开关 1.5 倍标志安全距卡尺，一键导出 Tailwind v4 与 W3C 令牌 | [canon.templatecopy.com](https://canon.templatecopy.com/) |
+| [arcade](templates/arcade/) | 独立游戏官网、互动世界观图鉴、典藏版直售与媒体资料包 | 免平台抽成的游戏激活码直售、原声带合集、实体典藏版礼盒 | 在高低潮昼夜两态间切换水闸站矢量剖面图，看水位涨落点亮铜灯并揭开水下暗道与证词变化，配媒体记者一键复制资料台 | [arcade.templatecopy.com](https://arcade.templatecopy.com/) |
+| [commons](templates/commons/) | 公益基金会、开源资助基金、环保信托与行业社区协会站 | 月捐守护人计划、单笔公益捐赠、企业公益冠名与专项资助 | 拨动月捐或单笔金额实时精确到分拆解至一线生态修复、开放传感网与独立审计三项账目，并折算成可感知的河岸修复米数 | [commons.templatecopy.com](https://commons.templatecopy.com/) |
+| [monogram](templates/monogram/) | 个人主页、独立顾问名片、高管在线简历（CV）与付费咨询预约站 | 付费架构诊断预约、双周专项审计、按周兼职首席顾问（Fractional） | 在浅白、暖棉纸与夜间三种阅读纸张间零闪烁切换全站质感，拨动访客时区直观显示每日同步工作重叠时段，配可直印 PDF 的履历页 | [monogram.templatecopy.com](https://monogram.templatecopy.com/) |
 
-十八套共同的地方：站点信息集中在 `src/site.config.ts` 一个文件，内容一条一个文件放在 `src/content/`；网址还是 `https://example.com` 时整站不让搜索引擎收录，换成你的域名后自动放开；广告位、收款按钮、联盟链接都读配置，不填就不显示；关于、联系、隐私、条款页都有，卖东西的另有退款和配送页；字体、图片、脚本全部本地；`npm run check:site` 逐页自检，`npm run deploy` 发到 Cloudflare Workers。示例内容是英文、虚构的。需要 Node 22.23.4 或更新（Astro 7 的要求）。
+三十六套共同的地方：站点信息集中在 `src/site.config.ts` 一个文件，内容一条一个文件放在 `src/content/`；网址还是 `https://example.com` 时整站不让搜索引擎收录，换成你的域名后自动放开；广告位、收款按钮、联盟链接都读配置，不填就不显示；关于、联系、隐私、条款页都有，卖东西的另有退款和配送页；字体、图片、脚本全部本地；`npm run check:site` 逐页自检，`npm run deploy` 发到 Cloudflare Workers。示例内容是英文、虚构的。需要 Node 22.23.4 或更新（Astro 7 的要求）。
 
 ## 怎么用
 
@@ -75,7 +93,7 @@ npx tplcopy radar my-site
 
 **Codex、Hermes、Gemini CLI 等。** 在 git clone 下来的本仓库目录里启动它：Codex、Hermes 读 `AGENTS.md`，Gemini CLI 读 `GEMINI.md`（它引入 `AGENTS.md`）。进到复制出来的模板目录后，由那套自己的 `AGENTS.md` 接手。
 
-**DeepSeek Harness。** 这个 npm 包本身就是 DSH 插件。在 DSH 侧栏打开「插件」，点「添加插件」，填 `tplcopy`，装好后说「建站：AI 工具导航站」或你要的任何站。插件注册一个技能 `templatecopy` 和一个取书工具 `templatecopy_book`，工具把随包带的工程书一段一段交给模型（先取 `part=toc`）。书和十八套模板都随包带着，挑模板、取模板都不联网，插件也不读你的任何钥匙。不装插件的话，把 `skills/templatecopy` 放进工作区的 `.dsh/skills/`，说同样的话。
+**DeepSeek Harness。** 这个 npm 包本身就是 DSH 插件。在 DSH 侧栏打开「插件」，点「添加插件」，填 `tplcopy`，装好后说「建站：AI 工具导航站」或你要的任何站。插件注册一个技能 `templatecopy` 和一个取书工具 `templatecopy_book`，工具把随包带的工程书一段一段交给模型（先取 `part=toc`）。书和三十六套模板都随包带着，挑模板、取模板都不联网，插件也不读你的任何钥匙。不装插件的话，把 `skills/templatecopy` 放进工作区的 `.dsh/skills/`，说同样的话。
 
 ## 怎么加新模板
 

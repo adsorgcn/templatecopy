@@ -1,0 +1,52 @@
+---
+/** @block monogram/commerce/BuyButton */
+import { site, type AdvisoryFormatId } from '../site.config';
+
+interface Props {
+  formatId: AdvisoryFormatId;
+  label?: string;
+  fallbackLabel?: string;
+  hideWhenEmpty?: boolean;
+  variant?: 'primary' | 'outline';
+  class?: string;
+}
+
+const {
+  formatId,
+  label = 'Book Direct Slot ↗',
+  fallbackLabel = 'Request Advisory Brief →',
+  hideWhenEmpty = false,
+  variant = 'primary',
+  class: className = '',
+} = Astro.props;
+
+const paymentUrl = (site.payments.links[formatId] || '').trim();
+const hasCheckout = paymentUrl.length > 0;
+const fallbackHref = `/contact/?format=${encodeURIComponent(formatId)}`;
+
+const baseClasses =
+  'inline-flex items-center justify-center gap-2 px-4 py-2.5 font-mono text-xs uppercase tracking-wider font-semibold cursor-pointer';
+const variantClasses =
+  variant === 'primary'
+    ? 'bg-paper-ink text-paper-bg hover:bg-paper-accent hover:text-white border border-paper-ink hover:border-paper-accent'
+    : 'bg-paper-card text-paper-ink hover:border-paper-ink hover:bg-paper-surface border border-paper-rule';
+---
+
+{
+  hasCheckout ? (
+    <a
+      href={paymentUrl}
+      target="_blank"
+      rel="noopener"
+      class:list={[baseClasses, variantClasses, className]}
+    >
+      <span>{label}</span>
+    </a>
+  ) : (
+    !hideWhenEmpty && (
+      <a href={fallbackHref} class:list={[baseClasses, variantClasses, className]}>
+        <span>{fallbackLabel}</span>
+      </a>
+    )
+  )
+}

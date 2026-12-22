@@ -1,0 +1,91 @@
+---
+/** @block monogram/chrome/Footer */
+import Mark from './Mark.astro';
+import { site } from '../site.config';
+
+const year = new Date().getFullYear();
+const isExternal = (href: string) => /^https?:\/\//i.test(href);
+---
+
+<footer class="no-print border-t border-paper-rule bg-paper-surface mt-20">
+  <div class="index-shell py-14">
+    <!-- Strict 4-Column Swiss Footer Index -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 lg:divide-x lg:divide-paper-rule">
+      <!-- Column 1: Principal Identity & Status -->
+      <div class="lg:pr-8 space-y-4">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <Mark size={28} />
+          <div>
+            <p class="font-semibold text-sm text-paper-ink">{site.name}</p>
+            <p class="font-mono text-[11px] text-paper-muted">{site.company.legalName}</p>
+          </div>
+        </a>
+        <p class="text-sm text-paper-muted leading-relaxed">
+          {site.footer.blurb}
+        </p>
+        <div class="pt-1 space-y-1 font-mono text-xs">
+          <p class="flex items-center gap-2 text-paper-ink">
+            <span class="w-2 h-2 rounded-full bg-paper-accent shrink-0" aria-hidden="true" />
+            <span>{site.availability.badge}</span>
+          </p>
+          <p class="text-paper-muted">{site.principal.location} · {site.principal.timezoneLabel}</p>
+          <p>
+            <a
+              href={`mailto:${site.email}`}
+              class="text-paper-ink underline decoration-paper-accent underline-offset-4 hover:text-paper-accent break-all"
+            >
+              {site.email}
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Columns 2–4: Index, Practice, Governance -->
+      {
+        site.footer.columns.map((col, i) => (
+          <div class:list={['space-y-3', i === 0 ? 'lg:px-8' : i === 1 ? 'lg:px-8' : 'lg:pl-8']}>
+            <p class="font-mono text-[11px] uppercase tracking-widest text-paper-muted">
+              0{i + 2} // {col.title}
+            </p>
+            <ul class="space-y-2 text-sm">
+              {col.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target={isExternal(link.href) ? '_blank' : undefined}
+                    rel={isExternal(link.href) ? 'noopener' : undefined}
+                    class="text-paper-ink hover:text-paper-accent inline-flex items-center gap-1"
+                  >
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Bottom Colophon Bar -->
+    <div class="mt-12 pt-6 border-t border-paper-rule flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono text-paper-muted">
+      <div class="space-y-1">
+        <p>© {year} {site.company.legalName}. All rights reserved.</p>
+        <p class="text-[11px]">{site.footer.colophon}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        {
+          site.social.map((item) => (
+            <a
+              href={item.href}
+              target="_blank"
+              rel="noopener"
+              class="text-paper-ink hover:text-paper-accent underline decoration-paper-rule underline-offset-4"
+            >
+              {item.label} ↗
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</footer>

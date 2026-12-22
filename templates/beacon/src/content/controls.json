@@ -1,0 +1,74 @@
+[
+  {
+    "id": "CTL-ENC-01",
+    "domain": "Cryptography",
+    "title": "TLS 1.3 Enforcement & Forward Secrecy",
+    "specification": "All customer control-plane, webhook and Trust Center endpoints enforce TLS 1.3 (or TLS 1.2 ECDHE-GCM minimum) with HSTS preload and automated 30-day leaf rotation.",
+    "evidenceArtifact": "cipher_suite_scan_sha256",
+    "cadence": "Every 15 min",
+    "status": "verified"
+  },
+  {
+    "id": "CTL-ENC-02",
+    "domain": "Cryptography",
+    "title": "Envelope AES-256-GCM Storage & HSM Root Keys",
+    "specification": "Probe authentication headers and webhook signing secrets are encrypted at rest with per-workspace data encryption keys wrapped by hardware-backed root keys rotated every 90 days.",
+    "evidenceArtifact": "kms_key_age_attestation",
+    "cadence": "Hourly",
+    "status": "verified"
+  },
+  {
+    "id": "CTL-ACC-01",
+    "domain": "Access & Identity",
+    "title": "Phishing-Resistant MFA & Short-Lived Bastion Grants",
+    "specification": "Production infrastructure access requires hardware WebAuthn passkeys and time-bounded (max 2-hour) peer-approved session certificates with full session transcript hashing.",
+    "evidenceArtifact": "iam_hardware_mfa_roster",
+    "cadence": "Hourly",
+    "status": "verified"
+  },
+  {
+    "id": "CTL-ACC-02",
+    "domain": "Access & Identity",
+    "title": "Scoped Read-Only Trust Center Tokens",
+    "specification": "Audit package downloads and continuous compliance webhooks use tenant-scoped tokens with mandatory expiry and per-recipient PDF watermarking.",
+    "evidenceArtifact": "token_ttl_policy_check",
+    "cadence": "Daily",
+    "status": "verified"
+  },
+  {
+    "id": "CTL-PRB-01",
+    "domain": "Probe Isolation",
+    "title": "Ephemeral Micro-Sandbox Per Synthetic Check",
+    "specification": "Each HTTP or TLS synthetic execution runs inside a disposable unprivileged namespace that is zeroed immediately after latency and status telemetry are emitted.",
+    "evidenceArtifact": "sandbox_teardown_audit",
+    "cadence": "Continuous",
+    "status": "verified"
+  },
+  {
+    "id": "CTL-PRB-02",
+    "domain": "Probe Isolation",
+    "title": "Zero Response-Body Retention Default",
+    "specification": "Watchpost discards HTTP response payloads in memory after evaluating assertions, storing only status codes, timing histograms and TLS certificate metadata unless diagnostic capture is explicitly enabled.",
+    "evidenceArtifact": "payload_retention_guard",
+    "cadence": "Continuous",
+    "status": "verified"
+  },
+  {
+    "id": "CTL-INC-01",
+    "domain": "Incident & Continuity",
+    "title": "Out-of-Band Status Domain & Multi-ASN Separation",
+    "specification": "Public status pages publish to static multi-region object storage on a separate registrar, DNS authority and ASN from the Watchpost control plane.",
+    "evidenceArtifact": "asn_independence_check",
+    "cadence": "Every 30 min",
+    "status": "verified"
+  },
+  {
+    "id": "CTL-INC-02",
+    "domain": "Incident & Continuity",
+    "title": "Quarterly Game-Day Failover & Backup Restore Drill",
+    "specification": "Engineering executes unannounced regional quorum loss and point-in-time telemetry database recovery drills every quarter against a 15-minute RTO target.",
+    "evidenceArtifact": "gameday_rto_dossier_q4",
+    "cadence": "Quarterly",
+    "status": "verified"
+  }
+]

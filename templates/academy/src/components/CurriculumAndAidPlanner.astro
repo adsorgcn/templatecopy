@@ -1,0 +1,650 @@
+---
+/** @block academy/interactive/CurriculumAndAidPlanner */
+import { site } from '../site.config';
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  heading?: string;
+}
+
+const {
+  id = 'planner',
+  eyebrow = 'INTERACTIVE WORKSHEET // ECTS CURRICULUM & FELLOWSHIP LEDGER',
+  heading = 'Degree Credit Planner & Net-Tuition Calculator',
+} = Astro.props;
+
+const tracks = [
+  {
+    id: 'bsc-computational-systems',
+    code: 'BSC-CS',
+    label: 'B.Sc. Computational Systems · 180 ECTS',
+    shortLabel: 'B.Sc. Computational Systems',
+    targetEcts: 180,
+    coreEcts: 156,
+    labEcts: 12,
+    semesters: 6,
+    durationNote: '6 Semesters (3 Academic Years) · 156 Core + 24 Elective Lab ECTS',
+    tuitionResident: 9600,
+    tuitionIntl: 12400,
+    benchFee: 240,
+    billingCycle: 'Annual Tuition (2 Semesters)',
+    installmentsPerYear: 2,
+  },
+  {
+    id: 'msc-spatial-robotics',
+    code: 'MSC-SR',
+    label: 'M.Sc. Spatial Robotics · 120 ECTS',
+    shortLabel: 'M.Sc. Spatial Robotics',
+    targetEcts: 120,
+    coreEcts: 96,
+    labEcts: 12,
+    semesters: 4,
+    durationNote: '4 Semesters (2 Academic Years) · 96 Core & Thesis + 24 Elective Lab ECTS',
+    tuitionResident: 12800,
+    tuitionIntl: 15600,
+    benchFee: 240,
+    billingCycle: 'Annual Tuition (2 Semesters)',
+    installmentsPerYear: 2,
+  },
+  {
+    id: 'summer-executive-studio',
+    code: 'EXEC-SS',
+    label: 'Summer Executive Studio · 15 ECTS',
+    shortLabel: 'Summer Executive Studio',
+    targetEcts: 15,
+    coreEcts: 9,
+    labEcts: 3,
+    semesters: 1,
+    durationNote: '4-Week July Residential Cohort · 9 Core Studio + 6 Specialization ECTS',
+    tuitionResident: 2400,
+    tuitionIntl: 2800,
+    benchFee: 0,
+    billingCycle: 'Complete 4-Week Cohort Fee',
+    installmentsPerYear: 1,
+  },
+];
+
+const labs = [
+  {
+    id: 'formal-verification',
+    code: 'LAB-FV',
+    title: 'Formal Verification Lab',
+    quadrangle: 'Quadrangle A · Cluster A-310',
+    desc: 'Machine-checked actuator safety proofs, synchronous kernels & temporal invariants.',
+    defaultChecked: true,
+  },
+  {
+    id: 'timber-robotics',
+    code: 'LAB-TR',
+    title: 'Timber Robotics Fabrication',
+    quadrangle: 'Quadrangle B · Dual-Gantry Hall',
+    desc: 'Six-axis non-planar hardwood joinery, force-torque toolpaths & 250 kN load testing.',
+    defaultChecked: true,
+  },
+  {
+    id: 'climate-grid',
+    code: 'LAB-CG',
+    title: 'Climate Grid Modeling',
+    quadrangle: 'Quadrangle A · Energy Mesh Lab',
+    desc: 'Multi-resolution urban canyon radiation solvers & seasonal borehole dispatch.',
+    defaultChecked: false,
+  },
+];
+
+const grants = [
+  { pct: 0, label: '0%', tier: 'Standard Tuition' },
+  { pct: 25, label: '25%', tier: 'Merit Grant' },
+  { pct: 50, label: '50%', tier: 'Polytechnic Scholar' },
+  { pct: 75, label: '75%', tier: 'Full-Need Fellowship' },
+];
+
+const symbol = site.payments.symbol;
+---
+
+<section
+  id={id}
+  data-aid-planner
+  data-symbol={symbol}
+  data-tracks={JSON.stringify(tracks)}
+  class="border-y border-ink bg-stone/60 py-14 sm:py-20"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-8 flex flex-col justify-between gap-4 border-b border-ink pb-6 lg:flex-row lg:items-end">
+      <div>
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-burgundy">
+          {eyebrow}
+        </p>
+        <h2 class="mt-2 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          {heading}
+        </h2>
+      </div>
+      <p class="max-w-md text-sm leading-relaxed text-slate">
+        Configure your degree track, specialization laboratories, residency classification, and
+        fellowship bracket to audit ECTS graduation readiness and annual net tuition.
+      </p>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-12">
+      <!-- Left Interactive Controls (7 columns) -->
+      <div class="space-y-6 lg:col-span-7">
+        <!-- 1. Degree Track Selector -->
+        <div class="border border-ink bg-folio p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-ink">
+              01 // Select Degree or Executive Track
+            </span>
+            <span data-track-code class="font-mono text-xs text-burgundy">
+              TRACK: BSC-CS
+            </span>
+          </div>
+
+          <div
+            class="mt-4 grid gap-2.5"
+            role="radiogroup"
+            aria-label="Degree track selection"
+          >
+            {
+              tracks.map((t, idx) => (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={idx === 0 ? 'true' : 'false'}
+                  data-track-btn={t.id}
+                  class={`flex w-full flex-col items-start justify-between gap-1 border p-3.5 text-left transition-colors sm:flex-row sm:items-center ${
+                    idx === 0
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-rule bg-ivory text-ink hover:border-ink'
+                  }`}
+                >
+                  <span class="font-serif text-lg font-semibold leading-snug">
+                    {t.label}
+                  </span>
+                  <span
+                    data-track-pill
+                    class={`font-mono text-[11px] uppercase tracking-[0.08em] ${
+                      idx === 0 ? 'text-stone' : 'text-slate'
+                    }`}
+                  >
+                    {t.semesters === 1 ? '4 Weeks' : `${t.semesters} Semesters`}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+
+          <p data-track-note class="mt-3 font-mono text-xs text-slate">
+            {tracks[0].durationNote}
+          </p>
+        </div>
+
+        <!-- 2. Elective Specialization Labs -->
+        <div class="border border-ink bg-folio p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-ink">
+              02 // Toggle Elective Specialization Labs
+            </span>
+            <span data-lab-unit-note class="font-mono text-xs text-lab">
+              +12 ECTS PER LAB (2 REQUIRED)
+            </span>
+          </div>
+
+          <div class="mt-4 space-y-3">
+            {
+              labs.map((lab) => (
+                <label
+                  class="flex cursor-pointer items-start gap-3.5 border border-rule bg-ivory p-3.5 transition-colors hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-folio"
+                >
+                  <input
+                    type="checkbox"
+                    value={lab.code}
+                    data-lab-checkbox
+                    data-lab-title={lab.title}
+                    checked={lab.defaultChecked}
+                    class="mt-1 h-4 w-4 shrink-0 accent-burgundy"
+                  />
+                  <span class="min-w-0 flex-1">
+                    <span class="flex flex-wrap items-baseline justify-between gap-2">
+                      <span class="font-serif text-lg font-semibold text-ink">
+                        {lab.title}
+                      </span>
+                      <span class="font-mono text-xs font-medium text-burgundy" data-lab-credit-tag>
+                        +12 ECTS · {lab.code}
+                      </span>
+                    </span>
+                    <span class="mt-0.5 block font-mono text-[11px] uppercase tracking-[0.06em] text-slate">
+                      {lab.quadrangle}
+                    </span>
+                    <span class="mt-1 block text-xs leading-relaxed text-slate">
+                      {lab.desc}
+                    </span>
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- 3. Residency & Fellowship Grant Bracket -->
+        <div class="border border-ink bg-folio p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-ink">
+              03 // Residency &amp; Fellowship Bracket
+            </span>
+            <span class="font-mono text-xs text-slate">
+              AUTOMATIC DOSSIER EVALUATION
+            </span>
+          </div>
+
+          <div class="mt-4">
+            <span class="block font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
+              Matriculation Residency Classification
+            </span>
+            <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Residency status">
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                data-residency-btn="resident"
+                class="border border-ink bg-ink px-3.5 py-2.5 text-left font-mono text-xs uppercase tracking-[0.06em] text-white transition-colors"
+              >
+                European / Concordat Resident
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-residency-btn="international"
+                class="border border-rule bg-ivory px-3.5 py-2.5 text-left font-mono text-xs uppercase tracking-[0.06em] text-ink transition-colors hover:border-ink"
+              >
+                International Visiting Matriculant
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <span class="block font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
+              Merit &amp; Need Fellowship Grant Bracket (0%–75%)
+            </span>
+            <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Fellowship grant percentage">
+              {
+                grants.map((g, idx) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={idx === 1 ? 'true' : 'false'}
+                    data-grant-btn={String(g.pct)}
+                    class={`border p-2.5 text-left transition-colors ${
+                      idx === 1
+                        ? 'border-burgundy bg-burgundy text-white'
+                        : 'border-rule bg-ivory text-ink hover:border-ink'
+                    }`}
+                  >
+                    <span class="block font-mono text-base font-semibold tabular-nums">
+                      {g.label} Grant
+                    </span>
+                    <span
+                      data-grant-sub
+                      class={`mt-0.5 block text-[11px] ${
+                        idx === 1 ? 'text-stone' : 'text-slate'
+                      }`}
+                    >
+                      {g.tier}
+                    </span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Live Ledger & Audit Output (5 columns) -->
+      <div class="lg:col-span-5">
+        <div class="sticky top-24 border-2 border-ink bg-folio">
+          <div class="border-b border-ink bg-ink px-5 py-3.5 text-white">
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em]">
+              <span>REGISTRAR AUDIT SHEET</span>
+              <span data-out-code class="text-stone">FOLIO // BSC-CS</span>
+            </div>
+            <p data-out-track-name class="mt-1 font-serif text-2xl font-bold">
+              B.Sc. Computational Systems
+            </p>
+          </div>
+
+          <div class="space-y-6 p-5 sm:p-6">
+            <!-- ECTS Balance & Capstone Readiness -->
+            <div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-mono text-xs uppercase tracking-[0.08em] text-slate">
+                  ECTS Credit Balance
+                </span>
+                <span data-out-ects class="font-mono text-lg font-semibold tabular-nums text-ink">
+                  180 / 180 ECTS
+                </span>
+              </div>
+
+              <div class="mt-2 h-2.5 w-full border border-ink bg-ivory p-0.5">
+                <div
+                  data-out-bar
+                  class="h-full bg-lab transition-all duration-200"
+                  style="width: 100%"
+                />
+              </div>
+
+              <div
+                data-out-readiness
+                aria-live="polite"
+                class="mt-3 border border-lab bg-lab px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white"
+              >
+                ✓ CAPSTONE &amp; MONOGRAPH DEFENSE READY
+              </div>
+
+              <dl class="mt-3 grid grid-cols-2 gap-2 border-t border-rule pt-3 font-mono text-xs">
+                <div>
+                  <dt class="text-slate">Mandatory Core</dt>
+                  <dd data-out-core class="mt-0.5 font-semibold tabular-nums text-ink">156 ECTS</dd>
+                </div>
+                <div>
+                  <dt class="text-slate">Selected Labs</dt>
+                  <dd data-out-labs class="mt-0.5 font-semibold tabular-nums text-burgundy">24 ECTS (LAB-FV, LAB-TR)</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Financial Tuition & Scholarship Ledger -->
+            <div class="border-t border-ink pt-5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink">
+                  Tuition &amp; Fellowship Ledger
+                </span>
+                <span data-out-cycle class="font-mono text-[11px] text-slate">
+                  Annual Tuition (2 Semesters)
+                </span>
+              </div>
+
+              <dl class="mt-3 space-y-2.5 text-sm">
+                <div class="flex items-baseline justify-between gap-4 border-b border-rule pb-2">
+                  <dt class="text-slate">Gross Schedule Tuition</dt>
+                  <dd data-out-gross class="font-mono font-medium tabular-nums text-ink">
+                    {symbol}9,600
+                  </dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 border-b border-rule pb-2">
+                  <dt data-out-grant-label class="text-burgundy">
+                    Fellowship Deduction (25% Grant)
+                  </dt>
+                  <dd data-out-grant-val class="font-mono font-semibold tabular-nums text-burgundy">
+                    −{symbol}2,400
+                  </dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 border-b border-rule pb-2">
+                  <dt class="text-slate">Bench &amp; Studio Materials</dt>
+                  <dd data-out-bench class="font-mono tabular-nums text-ink">
+                    {symbol}240
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="mt-4 border border-ink bg-stone p-4">
+                <div class="flex items-baseline justify-between gap-3">
+                  <span class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink">
+                    Net Out-of-Pocket
+                  </span>
+                  <span
+                    data-out-net
+                    class="font-serif text-3xl font-bold tabular-nums text-ink"
+                  >
+                    {symbol}7,440
+                  </span>
+                </div>
+                <p data-out-installment class="mt-1 text-right font-mono text-xs tabular-nums text-slate">
+                  {symbol}3,720 per semester × 2 installments
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <a
+                data-out-cta
+                href="/contact/?track=bsc-computational-systems&labs=LAB-FV%2CLAB-TR&residency=resident&grant=25"
+                class="flex w-full items-center justify-between border border-burgundy bg-burgundy px-4 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:border-ink hover:bg-ink"
+              >
+                <span>Forward Study Plan to Registrar</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <p class="text-[11px] leading-relaxed text-slate">
+                Note: Doctoral Fellowships (`Dr. sc. techn.`) carry €0 tuition and provide a full-time
+                salaried research appointment.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface TrackSpec {
+    id: string;
+    code: string;
+    label: string;
+    shortLabel: string;
+    targetEcts: number;
+    coreEcts: number;
+    labEcts: number;
+    semesters: number;
+    durationNote: string;
+    tuitionResident: number;
+    tuitionIntl: number;
+    benchFee: number;
+    billingCycle: string;
+    installmentsPerYear: number;
+  }
+
+  const fmtMoney = (symbol: string, n: number) =>
+    `${symbol}${Math.round(n).toLocaleString('en-US')}`;
+
+  document.querySelectorAll<HTMLElement>('[data-aid-planner]').forEach((root) => {
+    const symbol = root.dataset.symbol || '€';
+    const tracks: TrackSpec[] = JSON.parse(root.dataset.tracks || '[]');
+    if (!tracks.length) return;
+
+    let currentTrack = tracks[0];
+    let residency: 'resident' | 'international' = 'resident';
+    let grantPct = 25;
+
+    const trackBtns = root.querySelectorAll<HTMLButtonElement>('[data-track-btn]');
+    const labInputs = root.querySelectorAll<HTMLInputElement>('[data-lab-checkbox]');
+    const residencyBtns = root.querySelectorAll<HTMLButtonElement>('[data-residency-btn]');
+    const grantBtns = root.querySelectorAll<HTMLButtonElement>('[data-grant-btn]');
+
+    const elTrackCode = root.querySelector<HTMLElement>('[data-track-code]');
+    const elTrackNote = root.querySelector<HTMLElement>('[data-track-note]');
+    const elLabUnitNote = root.querySelector<HTMLElement>('[data-lab-unit-note]');
+    const elLabCreditTags = root.querySelectorAll<HTMLElement>('[data-lab-credit-tag]');
+
+    const outCode = root.querySelector<HTMLElement>('[data-out-code]');
+    const outTrackName = root.querySelector<HTMLElement>('[data-out-track-name]');
+    const outEcts = root.querySelector<HTMLElement>('[data-out-ects]');
+    const outBar = root.querySelector<HTMLElement>('[data-out-bar]');
+    const outReadiness = root.querySelector<HTMLElement>('[data-out-readiness]');
+    const outCore = root.querySelector<HTMLElement>('[data-out-core]');
+    const outLabs = root.querySelector<HTMLElement>('[data-out-labs]');
+    const outCycle = root.querySelector<HTMLElement>('[data-out-cycle]');
+    const outGross = root.querySelector<HTMLElement>('[data-out-gross]');
+    const outGrantLabel = root.querySelector<HTMLElement>('[data-out-grant-label]');
+    const outGrantVal = root.querySelector<HTMLElement>('[data-out-grant-val]');
+    const outBench = root.querySelector<HTMLElement>('[data-out-bench]');
+    const outNet = root.querySelector<HTMLElement>('[data-out-net]');
+    const outInstallment = root.querySelector<HTMLElement>('[data-out-installment]');
+    const outCta = root.querySelector<HTMLAnchorElement>('[data-out-cta]');
+
+    const render = () => {
+      // Update track buttons
+      trackBtns.forEach((btn) => {
+        const active = btn.dataset.trackBtn === currentTrack.id;
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        btn.className = `flex w-full flex-col items-start justify-between gap-1 border p-3.5 text-left transition-colors sm:flex-row sm:items-center ${
+          active
+            ? 'border-ink bg-ink text-white'
+            : 'border-rule bg-ivory text-ink hover:border-ink'
+        }`;
+        const pill = btn.querySelector<HTMLElement>('[data-track-pill]');
+        if (pill) {
+          pill.className = `font-mono text-[11px] uppercase tracking-[0.08em] ${
+            active ? 'text-stone' : 'text-slate'
+          }`;
+        }
+      });
+
+      // Update residency buttons
+      residencyBtns.forEach((btn) => {
+        const active = btn.dataset.residencyBtn === residency;
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        btn.className = `border px-3.5 py-2.5 text-left font-mono text-xs uppercase tracking-[0.06em] transition-colors ${
+          active
+            ? 'border-ink bg-ink text-white'
+            : 'border-rule bg-ivory text-ink hover:border-ink'
+        }`;
+      });
+
+      // Update grant buttons
+      grantBtns.forEach((btn) => {
+        const active = Number(btn.dataset.grantBtn) === grantPct;
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        btn.className = `border p-2.5 text-left transition-colors ${
+          active
+            ? 'border-burgundy bg-burgundy text-white'
+            : 'border-rule bg-ivory text-ink hover:border-ink'
+        }`;
+        const sub = btn.querySelector<HTMLElement>('[data-grant-sub]');
+        if (sub) {
+          sub.className = `mt-0.5 block text-[11px] ${active ? 'text-stone' : 'text-slate'}`;
+        }
+      });
+
+      // Update lab credit badges per track
+      const selectedCodes: string[] = [];
+      labInputs.forEach((inp, idx) => {
+        if (inp.checked) selectedCodes.push(inp.value);
+        const tag = elLabCreditTags[idx];
+        if (tag) {
+          tag.textContent = `+${currentTrack.labEcts} ECTS · ${inp.value}`;
+        }
+      });
+
+      if (elTrackCode) elTrackCode.textContent = `TRACK: ${currentTrack.code}`;
+      if (elTrackNote) elTrackNote.textContent = currentTrack.durationNote;
+      if (elLabUnitNote) {
+        elLabUnitNote.textContent = `+${currentTrack.labEcts} ECTS PER LAB (2 REQUIRED)`;
+      }
+
+      const labCredits = selectedCodes.length * currentTrack.labEcts;
+      const totalEcts = currentTrack.coreEcts + labCredits;
+      const pctBar = Math.min(100, Math.round((totalEcts / currentTrack.targetEcts) * 100));
+
+      if (outCode) outCode.textContent = `FOLIO // ${currentTrack.code}`;
+      if (outTrackName) outTrackName.textContent = currentTrack.shortLabel;
+      if (outEcts) outEcts.textContent = `${totalEcts} / ${currentTrack.targetEcts} ECTS`;
+      if (outBar) outBar.style.width = `${pctBar}%`;
+      if (outCore) outCore.textContent = `${currentTrack.coreEcts} ECTS`;
+      if (outLabs) {
+        outLabs.textContent = selectedCodes.length
+          ? `${labCredits} ECTS (${selectedCodes.join(', ')})`
+          : '0 ECTS (None selected)';
+      }
+
+      if (outReadiness) {
+        if (totalEcts === currentTrack.targetEcts) {
+          outReadiness.className =
+            'mt-3 border border-lab bg-lab px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white';
+          outReadiness.textContent = '✓ CAPSTONE & MONOGRAPH DEFENSE READY';
+        } else if (totalEcts > currentTrack.targetEcts) {
+          const extra = totalEcts - currentTrack.targetEcts;
+          outReadiness.className =
+            'mt-3 border border-burgundy bg-burgundy px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white';
+          outReadiness.textContent = `★ HONOURS DISTINCTION FOLIO (+${extra} ECTS OVERLOAD)`;
+        } else {
+          const deficit = currentTrack.targetEcts - totalEcts;
+          outReadiness.className =
+            'mt-3 border border-ink bg-stone px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink';
+          outReadiness.textContent = `! ADD ${deficit} MORE ELECTIVE ECTS FOR GRADUATION`;
+        }
+      }
+
+      // Financials
+      const gross =
+        residency === 'resident' ? currentTrack.tuitionResident : currentTrack.tuitionIntl;
+      const deduction = Math.round((gross * grantPct) / 100);
+      const net = Math.max(0, gross - deduction) + currentTrack.benchFee;
+
+      if (outCycle) outCycle.textContent = currentTrack.billingCycle;
+      if (outGross) outGross.textContent = fmtMoney(symbol, gross);
+      if (outGrantLabel) {
+        outGrantLabel.textContent = `Fellowship Deduction (${grantPct}% Grant)`;
+      }
+      if (outGrantVal) {
+        outGrantVal.textContent = deduction > 0 ? `−${fmtMoney(symbol, deduction)}` : `${symbol}0`;
+      }
+      if (outBench) {
+        outBench.textContent =
+          currentTrack.benchFee > 0
+            ? fmtMoney(symbol, currentTrack.benchFee)
+            : `Included (${symbol}0)`;
+      }
+      if (outNet) outNet.textContent = fmtMoney(symbol, net);
+      if (outInstallment) {
+        if (currentTrack.installmentsPerYear === 2) {
+          const perSem = Math.round(net / 2);
+          outInstallment.textContent = `${fmtMoney(symbol, perSem)} per semester × 2 installments`;
+        } else {
+          outInstallment.textContent = 'Single cohort fee · timber stock & spindle hours included';
+        }
+      }
+
+      if (outCta) {
+        const params = new URLSearchParams({
+          track: currentTrack.id,
+          labs: selectedCodes.join(','),
+          residency,
+          grant: String(grantPct),
+          ects: String(totalEcts),
+          net: String(net),
+        });
+        outCta.href = `/contact/?${params.toString()}`;
+      }
+    };
+
+    trackBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = tracks.find((t) => t.id === btn.dataset.trackBtn);
+        if (found) {
+          currentTrack = found;
+          render();
+        }
+      });
+    });
+
+    labInputs.forEach((inp) => {
+      inp.addEventListener('change', render);
+    });
+
+    residencyBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        residency = btn.dataset.residencyBtn === 'international' ? 'international' : 'resident';
+        render();
+      });
+    });
+
+    grantBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        grantPct = Number(btn.dataset.grantBtn || '0');
+        render();
+      });
+    });
+
+    render();
+  });
+</script>

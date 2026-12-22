@@ -1,0 +1,195 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ArtworkPlate from '../../components/ArtworkPlate.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const [rawExhibitions, rawCurators] = await Promise.all([
+  getCollection('exhibitions'),
+  getCollection('curators'),
+]);
+
+const exhibitions = rawExhibitions.sort((a, b) => a.data.order - b.data.order);
+const curatorById = new Map(rawCurators.map((c) => [c.id, c.data]));
+
+const counts = {
+  All: exhibitions.length,
+  Current: exhibitions.filter((e) => e.data.status === 'Current').length,
+  Upcoming: exhibitions.filter((e) => e.data.status === 'Upcoming').length,
+  Archive: exhibitions.filter((e) => e.data.status === 'Archive').length,
+};
+---
+
+<Base
+  title="Exhibitions Programme"
+  description="Current, upcoming and archived exhibitions across Northlight Rooms I–IV and the Print Cabinet in Basel."
+  schema={[
+    webPage('CollectionPage', 'Exhibitions Programme', '/exhibitions/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Exhibitions', href: '/exhibitions/' }]),
+  ]}
+>
+  <PageHead
+    code="PROGRAMME // ROOMS I–IV"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Exhibitions' }]}
+    title="Exhibitions &"
+    italicSuffix="spatial studies"
+    lead="Four architectural rooms calibrated around indirect 5500K sawtooth daylight, mineral printmaking matrices and a 45-lux dark projection chamber."
+    asideLabel="Gallery Admission"
+    asideValue="Thu–Sun · 11:00–18:30"
+    asideNote="Late Print Cabinet viewing Thursdays until 20:30"
+  />
+
+  <section class="section-y" data-exhibition-filter-root>
+    <div class="shell">
+      <!-- Accessible Status Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-carbon pb-5">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter exhibitions by programme status">
+          {
+            (['All', 'Current', 'Upcoming', 'Archive'] as const).map((status, idx) => (
+              <button
+                type="button"
+                data-exh-filter={status}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'cursor-pointer border px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors tabular-nums',
+                  idx === 0
+                    ? 'border-carbon bg-carbon text-wall'
+                    : 'border-rule bg-wall text-carbon hover:border-carbon',
+                ]}
+              >
+                {status === 'All' ? 'All Programmes' : status} ({counts[status]})
+              </button>
+            ))
+          }
+        </div>
+        <p class="plaque-meta text-ash" data-exh-count aria-live="polite">
+          Showing {exhibitions.length} exhibitions
+        </p>
+      </div>
+
+      <!-- Exhibition Catalogue Entries -->
+      <div class="mt-10 space-y-10">
+        {
+          exhibitions.map((ex) => {
+            const curator = curatorById.get(ex.data.curator.id);
+            const badgeClass =
+              ex.data.status === 'Current'
+                ? 'badge-vermilion'
+                : ex.data.status === 'Upcoming'
+                  ? 'badge-plinth'
+                  : 'badge-muted';
+            return (
+              <article
+                data-exh-card
+                data-status={ex.data.status}
+                class="catalogue-box grid bg-wall lg:grid-cols-12"
+              >
+                <div class="border-b border-carbon bg-plinth/65 p-5 sm:p-7 lg:col-span-5 lg:border-r lg:border-b-0">
+                  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <span class={badgeClass}>{ex.data.status}</span>
+                    <span class="plaque-meta text-ash">{ex.data.code} · {ex.data.room}</span>
+                  </div>
+                  <a href={`/exhibitions/${ex.id}/`} class="block" aria-label={`Inspect ${ex.data.title}`}>
+                    <ArtworkPlate
+                      variant={ex.data.plate}
+                      frame="aluminium"
+                      aspect="landscape"
+                      title={ex.data.title}
+                      editionLabel={ex.data.room}
+                    />
+                  </a>
+                </div>
+
+                <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+                  <div>
+                    <p class="plaque-meta text-vermilion">
+                      <time datetime={isoDate(ex.data.startDate)}>{shortDate(ex.data.startDate)}</time>
+                      {' – '}
+                      <time datetime={isoDate(ex.data.endDate)}>{shortDate(ex.data.endDate)}</time>
+                    </p>
+                    <h2 class="exhibition-title mt-2 text-3xl text-carbon sm:text-4xl">
+                      <a href={`/exhibitions/${ex.id}/`} class="hover:text-vermilion">
+                        {ex.data.title}
+                      </a>
+                    </h2>
+                    <p class="mt-1.5 font-serif text-xl italic text-ash">{ex.data.subtitle}</p>
+                    <p class="mt-4 max-w-2xl text-base leading-relaxed text-carbon">{ex.data.summary}</p>
+                  </div>
+
+                  <div class="mt-6 border-t border-rule pt-5">
+                    <dl class="grid gap-4 font-mono text-xs sm:grid-cols-2">
+                      <div>
+                        <dt class="uppercase tracking-wider text-ash">Exhibiting Artists</dt>
+                        <dd class="mt-1 text-carbon">{ex.data.artists.join(' · ')}</dd>
+                      </div>
+                      <div>
+                        <dt class="uppercase tracking-wider text-ash">Curatorial Lead &amp; Notes</dt>
+                        <dd class="mt-1 text-carbon">
+                          {curator ? curator.name : 'Curatorial Office'} — {ex.data.openingNote}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div class="mt-5 flex flex-wrap items-center gap-3">
+                      <a href={`/exhibitions/${ex.id}/`} class="btn btn-carbon">
+                        <span>Curatorial text &amp; checklist</span>
+                        <span class="arrow" aria-hidden="true">→</span>
+                      </a>
+                      {ex.data.status !== 'Archive' && (
+                        <a href="/visit/#tickets" class="btn btn-wall">
+                          <span>Timed entry</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-exhibition-filter-root]');
+  if (root) {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-exh-filter]');
+    const cards = root.querySelectorAll<HTMLElement>('[data-exh-card]');
+    const countEl = root.querySelector<HTMLElement>('[data-exh-count]');
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.exhFilter || 'All';
+        let visible = 0;
+
+        for (const b of buttons) {
+          const on = b === btn;
+          b.setAttribute('aria-pressed', String(on));
+          b.classList.toggle('border-carbon', on);
+          b.classList.toggle('bg-carbon', on);
+          b.classList.toggle('text-wall', on);
+          b.classList.toggle('border-rule', !on);
+          b.classList.toggle('bg-wall', !on);
+          b.classList.toggle('text-carbon', !on);
+        }
+
+        for (const card of cards) {
+          const show = target === 'All' || card.dataset.status === target;
+          card.hidden = !show;
+          if (show) visible++;
+        }
+
+        if (countEl) {
+          countEl.textContent = `Showing ${visible} ${visible === 1 ? 'exhibition' : 'exhibitions'}${target === 'All' ? '' : ` (${target})`}`;
+        }
+      });
+    }
+  }
+</script>

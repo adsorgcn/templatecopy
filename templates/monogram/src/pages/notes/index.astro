@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatIsoDate, formatDisplayDate } from '../../utils/format';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<BaseLayout
+  title="Essay Notebook"
+  description="Long-form technical essays on interface longevity, design-token restraint, fractional principal advisory, and calm operational tooling."
+>
+  <div class="index-shell py-12 sm:py-16">
+    <header class="pb-10 border-b border-paper-rule grid grid-cols-1 lg:grid-cols-4 gap-6 items-end">
+      <div class="lg:col-span-3 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          INDEX // ESSAY NOTEBOOK
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-paper-ink">
+          Field notes on{' '}
+          <span class="font-serif italic font-normal">interface longevity &amp; calm tools</span>
+        </h1>
+        <p class="text-base sm:text-lg text-paper-muted max-w-2xl leading-relaxed">
+          Unrushed essays written between client sprints. Switch between Light, Warm archival rag,
+          and Dark reading paper in the masthead for extended reading comfort.
+        </p>
+      </div>
+      <div class="lg:text-right font-mono text-xs space-y-1.5">
+        <p class="text-paper-ink font-semibold tnum">{notes.length} PUBLISHED ESSAYS</p>
+        <p>
+          <a
+            href="/notes/rss.xml"
+            class="text-paper-accent hover:underline uppercase tracking-wider"
+          >
+            Subscribe via RSS 2.0 →
+          </a>
+        </p>
+      </div>
+    </header>
+
+    <div class="divide-y divide-paper-rule border-b border-paper-rule">
+      {
+        notes.map((note) => (
+          <article class="py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-8 items-baseline group">
+            <div class="font-mono text-xs text-paper-muted tnum space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-paper-accent" aria-hidden="true" />
+                <span class="text-paper-ink font-semibold">{note.data.code}</span>
+              </div>
+              <time datetime={formatIsoDate(note.data.date)} class="block">
+                {formatDisplayDate(note.data.date)}
+              </time>
+              <span class="block text-[11px]">{note.data.readingMin} min reading time</span>
+            </div>
+
+            <div class="lg:col-span-2 space-y-2">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-paper-accent">
+                {note.data.category}
+              </p>
+              <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-paper-ink">
+                <a href={`/notes/${note.id}/`} class="hover:text-paper-accent">
+                  {note.data.title}
+                </a>
+              </h2>
+              <p class="font-serif italic text-base sm:text-lg text-paper-ink/90 leading-snug">
+                {note.data.subtitle}
+              </p>
+              <p class="text-sm text-paper-muted leading-relaxed pt-1">{note.data.description}</p>
+            </div>
+
+            <div class="flex flex-col sm:items-start lg:items-end justify-between gap-3">
+              <div class="flex flex-wrap lg:justify-end gap-1.5">
+                {note.data.tags.map((tag) => (
+                  <span class="px-2 py-0.5 border border-paper-rule bg-paper-surface font-mono text-[11px] text-paper-muted">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <a
+                href={`/notes/${note.id}/`}
+                class="font-mono text-xs uppercase tracking-wider text-paper-ink group-hover:text-paper-accent font-semibold"
+              >
+                Read Note →
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

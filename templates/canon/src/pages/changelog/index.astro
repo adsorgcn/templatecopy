@@ -1,0 +1,94 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChapterHeader from '../../components/ChapterHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+
+const releases = (await getCollection('changelog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<BaseLayout
+  title="Design-System Changelog"
+  description="Versioned specification releases, breaking logo clear-space updates, WCAG contrast baselines, and W3C token diffs for Northstar Manual."
+>
+  <ChapterHeader
+    chapter="GOVERNANCE LEDGER // SYSTEM CHANGELOG"
+    title="Specification Releases &"
+    accentWord="Token Diffs"
+    summary="Every change to MT-Coat chromaticity, logomark exclusion geometry, or concourse typography is versioned using semantic release numbers so architectural fabricators and software vendors stay synchronized."
+    meta={[
+      { label: 'LATEST RELEASE', value: releases[0]?.data.version || 'v2.4.0' },
+      { label: 'TOTAL RELEASES', value: `${releases.length} Published` },
+      { label: 'BREAKING POLICY', value: 'Major/Minor Flagged' },
+      { label: 'SYNDICATION', value: '/changelog/rss.xml' },
+    ]}
+  />
+
+  <section class="bg-canvas py-12 sm:py-16" aria-labelledby="changelog-list-heading">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="changelog-list-heading" class="font-display text-2xl font-bold text-chalk">
+          Chronological Release Ledger
+        </h2>
+        <a
+          href="/changelog/rss.xml"
+          class="inline-flex min-h-9 items-center gap-2 rounded border border-rule bg-panel px-3.5 py-1.5 font-mono text-xs font-semibold text-saffron hover:border-saffron"
+        >
+          <span>Subscribe via RSS</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="space-y-5">
+        {releases.map((entry) => (
+          <article class="panel-card rounded-lg border border-rule bg-panel p-6 transition-colors hover:border-saffron/70">
+            <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded bg-saffron px-2.5 py-0.5 font-bold text-canvas">
+                  {entry.data.version}
+                </span>
+                <span class="rounded bg-tile px-2.5 py-0.5 text-chalk">
+                  {entry.data.category}
+                </span>
+                {entry.data.breaking && (
+                  <span class="rounded bg-vermilion/20 px-2.5 py-0.5 font-bold text-vermilion ring-1 ring-vermilion/50">
+                    BREAKING CHANGE
+                  </span>
+                )}
+              </div>
+              <time datetime={entry.data.date.toISOString()} class="text-ash">
+                {entry.data.date.toISOString().slice(0, 10)}
+              </time>
+            </div>
+
+            <h3 class="mt-4 font-display text-2xl font-bold text-chalk">
+              <a href={`/changelog/${entry.id}/`} class="hover:text-saffron">
+                {entry.data.title}
+              </a>
+            </h3>
+
+            <p class="mt-2 text-sm leading-relaxed text-ash sm:text-base">
+              {entry.data.description}
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4 font-mono text-xs">
+              <div class="flex flex-wrap items-center gap-1.5 text-ash">
+                <span>Affected:</span>
+                {entry.data.affectedChapters.map((ch) => (
+                  <span class="rounded border border-rule bg-canvas px-2 py-0.5 text-chalk">{ch}</span>
+                ))}
+              </div>
+              <a href={`/changelog/${entry.id}/`} class="font-semibold text-saffron hover:underline">
+                Read specification diff →
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

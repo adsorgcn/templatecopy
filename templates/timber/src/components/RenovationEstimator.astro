@@ -1,0 +1,547 @@
+---
+/** @block timber/interactive/RenovationEstimator */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { formatMoney, sqmToSqft } from '../lib/util';
+import MaterialSwatchSvg from './MaterialSwatchSvg.astro';
+
+interface Props {
+  uid?: string;
+}
+const { uid = 'main' } = Astro.props;
+
+const scopes = (await getCollection('scopes')).sort((a, b) => a.data.position - b.data.position);
+const tiers = (await getCollection('tiers')).sort((a, b) => a.data.position - b.data.position);
+
+const initialScope = scopes[0]!.data;
+const initialTier = tiers.find((t) => t.data.defaultSelected)?.data ?? tiers[1]!.data;
+const initialArea = initialScope.defaultArea;
+
+const roundHundred = (n: number) => Math.round(n / 100) * 100;
+const initMillwork = roundHundred(
+  (initialScope.baseSetupFee * 0.55 + initialArea * initialScope.millworkPerSqm) * initialTier.multiplier,
+);
+const initLabour = roundHundred(
+  (initialScope.baseSetupFee * 0.45 + initialArea * initialScope.labourMepPerSqm) *
+    (0.9 + initialTier.multiplier * 0.1),
+);
+const initTotal = initMillwork + initLabour;
+const initLow = roundHundred(initTotal * 0.94);
+const initHigh = roundHundred(initTotal * 1.08);
+
+const rawWks = Math.max(
+  5,
+  Math.round(initialScope.baseWeeks + initialArea / initialScope.sqmPerWeek + initialTier.leadWeeksDelta),
+);
+const initBenchWks = Math.max(2, Math.round(rawWks * (initialScope.benchSharePct / 100)));
+const initSiteWks = Math.max(2, rawWks - initBenchWks);
+const initMillworkPct = Math.round((initMillwork / Math.max(initTotal, 1)) * 100);
+
+const areaInputId = `estimator-area-${uid}`;
+---
+
+<div
+  class="millwork-sheet-heavy bg-limestone"
+  data-renovation-estimator
+  data-currency-symbol={site.payments.symbol}
+  data-scopes={JSON.stringify(scopes.map((s) => s.data))}
+  data-tiers={JSON.stringify(tiers.map((t) => t.data))}
+>
+  <!-- Top Joiner's Schedule Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-charcoal bg-oak px-4 py-3 sm:px-6">
+    <div>
+      <p class="dim-code text-clay">INSTRUMENT J&S-EST // LIVE RENOVATION &amp; MILLWORK SCHEDULE</p>
+      <p class="mt-0.5 text-xs text-bark">
+        Select commission scope, scrub floor footprint (<code class="font-mono">8–120 m²</code>) and compare workshop hardwood &amp; stone tiers.
+      </p>
+    </div>
+    <span class="moss-badge">2027 BENCH &amp; SITE RATES</span>
+  </div>
+
+  <div class="grid lg:grid-cols-12">
+    <!-- Left Configuration Sheet (7 columns) -->
+    <div class="min-w-0 border-b border-charcoal p-4 sm:p-6 lg:col-span-7 lg:border-r lg:border-b-0">
+      <!-- 01. Project Type Selector -->
+      <fieldset>
+        <legend class="field-label text-charcoal">01 // Select Project Scope</legend>
+        <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
+          {
+            scopes.map((entry, idx) => {
+              const s = entry.data;
+              const checked = idx === 0;
+              return (
+                <label class="flex cursor-pointer items-start gap-2.5 border border-charcoal bg-ash/50 p-3.5 transition-colors hover:bg-oak/55 has-[:checked]:border-2 has-[:checked]:border-moss has-[:checked]:bg-oak">
+                  <input
+                    type="radio"
+                    name={`est-scope-${uid}`}
+                    value={s.id}
+                    checked={checked}
+                    data-est-scope
+                    class="mt-1 h-4 w-4 shrink-0 accent-moss"
+                  />
+                  <span class="min-w-0">
+                    <span class="flex flex-wrap items-center justify-between gap-1">
+                      <span class="font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-clay">
+                        {s.code}
+                      </span>
+                      <span class="font-mono text-[0.68rem] text-bark">
+                        Typical {s.minRecommendedArea}–{s.maxRecommendedArea} m²
+                      </span>
+                    </span>
+                    <span class="mt-0.5 block font-display text-lg font-semibold leading-snug text-charcoal">
+                      {s.label}
+                    </span>
+                    <span class="mt-1 block text-xs leading-relaxed text-bark">{s.summary}</span>
+                  </span>
+                </label>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+
+      <!-- 02. Floor Area Range Slider (8-120 m²) -->
+      <div class="mt-7 border-t border-grain pt-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <label for={areaInputId} class="field-label mb-0 text-charcoal">
+            02 // Floor or Courtyard Footprint (8 – 120 m²)
+          </label>
+          <div class="flex items-baseline gap-2">
+            <output
+              for={areaInputId}
+              class="metric-figure text-2xl text-moss sm:text-3xl"
+              data-est-area-readout
+            >
+              {initialArea} m²
+            </output>
+            <span class="font-mono text-xs text-bark" data-est-sqft-readout>
+              ({sqmToSqft(initialArea)} sq ft)
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-3 flex items-center gap-2.5">
+          <button
+            type="button"
+            data-est-step="-2"
+            aria-label="Decrease area by 2 square metres"
+            class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-charcoal bg-oak font-mono text-base font-semibold text-charcoal hover:bg-moss hover:text-moss-ink"
+          >
+            −
+          </button>
+
+          <input
+            id={areaInputId}
+            type="range"
+            min="8"
+            max="120"
+            step="1"
+            value={initialArea}
+            aria-valuetext={`${initialArea} square metres (${sqmToSqft(initialArea)} square feet)`}
+            class="timber-range"
+            data-est-area-input
+            style={`--attr-min: 8; --attr-max: 120; --control-value: ${initialArea};`}
+          />
+
+          <button
+            type="button"
+            data-est-step="2"
+            aria-label="Increase area by 2 square metres"
+            class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-charcoal bg-oak font-mono text-base font-semibold text-charcoal hover:bg-moss hover:text-moss-ink"
+          >
+            +
+          </button>
+        </div>
+
+        <!-- Quick Footprint Presets -->
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick floor area presets">
+            {
+              [16, 24, 36, 54, 80].map((preset) => (
+                <button
+                  type="button"
+                  data-est-area-preset={preset}
+                  class="cursor-pointer border border-grain bg-ash px-2 py-1 font-mono text-[0.7rem] text-charcoal hover:border-charcoal hover:bg-oak"
+                >
+                  {preset} m²
+                </button>
+              ))
+            }
+          </div>
+          <span class="font-mono text-[0.7rem] text-bark" data-est-range-note>
+            Recommended footprint for {initialScope.label}: {initialScope.minRecommendedArea}–{initialScope.maxRecommendedArea} m²
+          </span>
+        </div>
+      </div>
+
+      <!-- 03. Tactile Material Tier Swatches -->
+      <fieldset class="mt-7 border-t border-grain pt-6">
+        <legend class="field-label text-charcoal">03 // Click Tactile Material &amp; Stone Swatch Tier</legend>
+        <div class="mt-2.5 grid gap-3 sm:grid-cols-3">
+          {
+            tiers.map((entry) => {
+              const t = entry.data;
+              return (
+                <label class="flex cursor-pointer flex-col justify-between border border-charcoal bg-limestone p-3 transition-colors hover:bg-ash has-[:checked]:border-2 has-[:checked]:border-moss has-[:checked]:bg-oak">
+                  <div>
+                    <div class="flex items-center justify-between gap-1.5 mb-2">
+                      <span class="font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-clay">
+                        {t.code}
+                      </span>
+                      <input
+                        type="radio"
+                        name={`est-tier-${uid}`}
+                        value={t.id}
+                        checked={t.defaultSelected}
+                        data-est-tier
+                        class="h-4 w-4 accent-moss"
+                      />
+                    </div>
+                    <MaterialSwatchSvg pattern={t.pattern} class="mb-2.5" />
+                    <span class="block font-display text-base font-semibold leading-tight text-charcoal">
+                      {t.label}
+                    </span>
+                    <span class="mt-1.5 block text-[0.73rem] leading-snug text-bark">
+                      {t.timberSpec}
+                    </span>
+                  </div>
+                  <span class="mt-2.5 block border-t border-grain pt-2 font-mono text-[0.68rem] text-charcoal">
+                    Index ×{t.multiplier.toFixed(2)} {t.leadWeeksDelta > 0 ? `· +${t.leadWeeksDelta} wk boule prep` : '· Stocked ply'}
+                  </span>
+                </label>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Right Itemized Millwork & Build Schedule Output (5 columns) -->
+    <div class="flex min-w-0 flex-col justify-between bg-ash/65 p-4 sm:p-6 lg:col-span-5">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal pb-3">
+          <span class="dim-code text-charcoal" data-est-summary-code>
+            {initialScope.code} · {initialArea} M² · {initialTier.code}
+          </span>
+          <span class="swatch-tag" data-est-weeks-pill>
+            {rawWks}–{rawWks + 2} WKS BUILD
+          </span>
+        </div>
+
+        <!-- Primary Guide Budget Band -->
+        <div class="mt-5">
+          <p class="dim-code text-bark">Estimated Guide Contract Band (Excl. VAT)</p>
+          <p class="metric-figure mt-1 text-3xl text-charcoal sm:text-4xl" data-est-band>
+            {formatMoney(initLow)} – {formatMoney(initHigh)}
+          </p>
+          <p class="mt-1 font-mono text-xs text-moss" data-est-midpoint>
+            Midpoint target: {formatMoney(initTotal)} · Fixed-schedule contract after survey
+          </p>
+        </div>
+
+        <!-- Proportional Cost Split Bar -->
+        <div class="mt-5">
+          <div class="flex justify-between font-mono text-[0.7rem] uppercase tracking-wider text-bark">
+            <span>Millwork &amp; Stone (<span data-est-millwork-pct>{initMillworkPct}</span>%)</span>
+            <span>Site &amp; MEP (<span data-est-labour-pct>{100 - initMillworkPct}</span>%)</span>
+          </div>
+          <div class="mt-1.5 flex h-3 w-full overflow-hidden border border-charcoal bg-limestone" aria-hidden="true">
+            <div
+              class="bg-moss transition-all duration-150"
+              data-est-bar-millwork
+              style={`width: ${initMillworkPct}%;`}
+            ></div>
+            <div
+              class="bg-clay transition-all duration-150"
+              data-est-bar-labour
+              style={`width: ${100 - initMillworkPct}%;`}
+            ></div>
+          </div>
+        </div>
+
+        <!-- Itemized Line Ledger -->
+        <dl class="mt-5 divide-y divide-grain border-y border-charcoal text-sm">
+          <div class="flex items-baseline justify-between gap-3 py-2.5">
+            <dt class="min-w-0">
+              <span class="block font-medium text-charcoal">Millwork &amp; Materials</span>
+              <span class="block text-xs text-bark" data-est-tier-surface>{initialTier.surfaceSpec}</span>
+            </dt>
+            <dd class="shrink-0 font-mono font-semibold text-charcoal" data-est-millwork>
+              {formatMoney(initMillwork)}
+            </dd>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-3 py-2.5">
+            <dt class="min-w-0">
+              <span class="block font-medium text-charcoal">Site Labour &amp; MEP</span>
+              <span class="block text-xs text-bark">Strip-out, 1st/2nd fix, lime &amp; scribing</span>
+            </dt>
+            <dd class="shrink-0 font-mono font-semibold text-charcoal" data-est-labour>
+              {formatMoney(initLabour)}
+            </dd>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-3 py-2.5">
+            <dt class="min-w-0">
+              <span class="block font-medium text-charcoal">Estimated Build Weeks</span>
+              <span class="block text-xs text-bark" data-est-weeks-split>
+                {initBenchWks} wks bench joinery + {initSiteWks} wks on site
+              </span>
+            </dt>
+            <dd class="shrink-0 font-mono font-semibold text-moss" data-est-weeks>
+              {rawWks}–{rawWks + 2} wks
+            </dd>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-3 py-2.5">
+            <dt class="min-w-0">
+              <span class="block font-medium text-charcoal">On-Site Measured Survey Fee</span>
+              <span class="block text-xs text-bark">Laser scan &amp; BOQ · 100% credited on build</span>
+            </dt>
+            <dd class="shrink-0 font-mono font-semibold text-clay" data-est-survey>
+              {formatMoney(initialScope.surveyFee)} fixed
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Active Scope Inclusions -->
+        <div class="mt-5">
+          <p class="dim-code text-[0.68rem] text-bark">Included in Selected Scope</p>
+          <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-charcoal" data-est-inclusions>
+            {
+              initialScope.inclusions.map((inc) => (
+                <li class="flex items-start gap-2">
+                  <span class="font-mono font-bold text-moss" aria-hidden="true">▪</span>
+                  <span>{inc}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <!-- Actions passing parameters cleanly to /contact/ -->
+      <div class="mt-6 space-y-2.5 border-t border-charcoal pt-4">
+        <a
+          href={`/contact/?type=${initialScope.id}&area=${initialArea}&tier=${initialTier.id}`}
+          data-est-cta
+          class="btn btn-moss w-full"
+        >
+          <span>Carry Estimate into Survey Brief</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="/estimator/#survey-package" class="btn btn-limestone w-full text-xs">
+          <span>Inspect £{initialScope.surveyFee} Measured Survey Pack</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-est-live></p>
+</div>
+
+<script>
+  interface ScopeItem {
+    id: string;
+    code: string;
+    label: string;
+    defaultArea: number;
+    minRecommendedArea: number;
+    maxRecommendedArea: number;
+    millworkPerSqm: number;
+    labourMepPerSqm: number;
+    baseSetupFee: number;
+    baseWeeks: number;
+    sqmPerWeek: number;
+    benchSharePct: number;
+    surveyFee: number;
+    inclusions: string[];
+  }
+
+  interface TierItem {
+    id: string;
+    code: string;
+    label: string;
+    shortLabel: string;
+    multiplier: number;
+    leadWeeksDelta: number;
+    timberSpec: string;
+    surfaceSpec: string;
+    hardwareSpec: string;
+  }
+
+  function initEstimators() {
+    document.querySelectorAll<HTMLElement>('[data-renovation-estimator]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const sym = root.dataset.currencySymbol || '£';
+      const scopes: ScopeItem[] = JSON.parse(root.dataset.scopes || '[]');
+      const tiers: TierItem[] = JSON.parse(root.dataset.tiers || '[]');
+
+      const areaInput = root.querySelector<HTMLInputElement>('[data-est-area-input]');
+      const areaOut = root.querySelector<HTMLElement>('[data-est-area-readout]');
+      const sqftOut = root.querySelector<HTMLElement>('[data-est-sqft-readout]');
+      const rangeNote = root.querySelector<HTMLElement>('[data-est-range-note]');
+      const summaryCode = root.querySelector<HTMLElement>('[data-est-summary-code]');
+      const weeksPill = root.querySelector<HTMLElement>('[data-est-weeks-pill]');
+      const bandEl = root.querySelector<HTMLElement>('[data-est-band]');
+      const midEl = root.querySelector<HTMLElement>('[data-est-midpoint]');
+      const millEl = root.querySelector<HTMLElement>('[data-est-millwork]');
+      const labEl = root.querySelector<HTMLElement>('[data-est-labour]');
+      const millPctEl = root.querySelector<HTMLElement>('[data-est-millwork-pct]');
+      const labPctEl = root.querySelector<HTMLElement>('[data-est-labour-pct]');
+      const barMill = root.querySelector<HTMLElement>('[data-est-bar-millwork]');
+      const barLab = root.querySelector<HTMLElement>('[data-est-bar-labour]');
+      const tierSurface = root.querySelector<HTMLElement>('[data-est-tier-surface]');
+      const weeksEl = root.querySelector<HTMLElement>('[data-est-weeks]');
+      const weeksSplitEl = root.querySelector<HTMLElement>('[data-est-weeks-split]');
+      const surveyEl = root.querySelector<HTMLElement>('[data-est-survey]');
+      const incList = root.querySelector<HTMLElement>('[data-est-inclusions]');
+      const ctaLink = root.querySelector<HTMLAnchorElement>('[data-est-cta]');
+      const liveEl = root.querySelector<HTMLElement>('[data-est-live]');
+
+      if (!areaInput || !scopes.length || !tiers.length) return;
+
+      const money = (n: number) => `${sym}${Math.round(n).toLocaleString('en-GB')}`;
+      const round100 = (n: number) => Math.round(n / 100) * 100;
+
+      const getScope = () => {
+        const checked = root.querySelector<HTMLInputElement>('[data-est-scope]:checked');
+        return scopes.find((s) => s.id === checked?.value) || scopes[0]!;
+      };
+
+      const getTier = () => {
+        const checked = root.querySelector<HTMLInputElement>('[data-est-tier]:checked');
+        return tiers.find((t) => t.id === checked?.value) || tiers[0]!;
+      };
+
+      const compute = (announce = false) => {
+        const scope = getScope();
+        const tier = getTier();
+        const area = Math.max(8, Math.min(120, Math.round(Number(areaInput.value) || scope.defaultArea)));
+        const sqft = Math.round(area * 10.7639);
+
+        areaInput.value = String(area);
+        areaInput.style.setProperty('--attr-min', areaInput.min || '8');
+        areaInput.style.setProperty('--attr-max', areaInput.max || '120');
+        areaInput.style.setProperty('--control-value', String(area));
+        areaInput.setAttribute('aria-valuetext', `${area} square metres (${sqft} square feet)`);
+
+        if (areaOut) areaOut.textContent = `${area} m²`;
+        if (sqftOut) sqftOut.textContent = `(${sqft} sq ft)`;
+
+        if (rangeNote) {
+          if (area < scope.minRecommendedArea) {
+            rangeNote.textContent = `Compact footprint (typical ${scope.label}: ${scope.minRecommendedArea}–${scope.maxRecommendedArea} m²)`;
+          } else if (area > scope.maxRecommendedArea) {
+            rangeNote.textContent = `Large estate commission (typical: ${scope.minRecommendedArea}–${scope.maxRecommendedArea} m²)`;
+          } else {
+            rangeNote.textContent = `Recommended footprint for ${scope.label}: ${scope.minRecommendedArea}–${scope.maxRecommendedArea} m²`;
+          }
+        }
+
+        const millwork = round100(
+          (scope.baseSetupFee * 0.55 + area * scope.millworkPerSqm) * tier.multiplier,
+        );
+        const labour = round100(
+          (scope.baseSetupFee * 0.45 + area * scope.labourMepPerSqm) * (0.9 + tier.multiplier * 0.1),
+        );
+        const total = millwork + labour;
+        const low = round100(total * 0.94);
+        const high = round100(total * 1.08);
+
+        const rawWeeks = Math.max(
+          5,
+          Math.round(scope.baseWeeks + area / scope.sqmPerWeek + tier.leadWeeksDelta),
+        );
+        const benchWeeks = Math.max(2, Math.round(rawWeeks * (scope.benchSharePct / 100)));
+        const siteWeeks = Math.max(2, rawWeeks - benchWeeks);
+
+        const millPct = Math.round((millwork / Math.max(total, 1)) * 100);
+        const labPct = 100 - millPct;
+
+        if (summaryCode) summaryCode.textContent = `${scope.code} · ${area} M² · ${tier.code}`;
+        if (weeksPill) weeksPill.textContent = `${rawWeeks}–${rawWeeks + 2} WKS BUILD`;
+        if (bandEl) bandEl.textContent = `${money(low)} – ${money(high)}`;
+        if (midEl) midEl.textContent = `Midpoint target: ${money(total)} · Fixed-schedule contract after survey`;
+        if (millEl) millEl.textContent = money(millwork);
+        if (labEl) labEl.textContent = money(labour);
+        if (millPctEl) millPctEl.textContent = String(millPct);
+        if (labPctEl) labPctEl.textContent = String(labPct);
+        if (barMill) barMill.style.width = `${millPct}%`;
+        if (barLab) barLab.style.width = `${labPct}%`;
+        if (tierSurface) tierSurface.textContent = tier.surfaceSpec;
+        if (weeksEl) weeksEl.textContent = `${rawWeeks}–${rawWeeks + 2} wks`;
+        if (weeksSplitEl) weeksSplitEl.textContent = `${benchWeeks} wks bench joinery + ${siteWeeks} wks on site`;
+        if (surveyEl) surveyEl.textContent = `${money(scope.surveyFee)} fixed`;
+
+        if (incList) {
+          incList.replaceChildren(
+            ...scope.inclusions.map((item) => {
+              const li = document.createElement('li');
+              li.className = 'flex items-start gap-2';
+              const bullet = document.createElement('span');
+              bullet.className = 'font-mono font-bold text-moss';
+              bullet.setAttribute('aria-hidden', 'true');
+              bullet.textContent = '▪';
+              const txt = document.createElement('span');
+              txt.textContent = item;
+              li.append(bullet, txt);
+              return li;
+            }),
+          );
+        }
+
+        if (ctaLink) {
+          const params = new URLSearchParams({
+            type: scope.id,
+            area: String(area),
+            tier: tier.id,
+            budget: `${money(low)}-${money(high)}`,
+            weeks: `${rawWeeks}-${rawWeeks + 2}`,
+          });
+          ctaLink.href = `/contact/?${params.toString()}`;
+        }
+
+        if (announce && liveEl) {
+          liveEl.textContent = `${scope.label}, ${area} square metres in ${tier.label}: estimated guide band ${money(low)} to ${money(high)}, build programme ${rawWeeks} to ${rawWeeks + 2} weeks.`;
+        }
+      };
+
+      root.querySelectorAll<HTMLInputElement>('[data-est-scope]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          const s = getScope();
+          areaInput.value = String(s.defaultArea);
+          compute(true);
+        });
+      });
+
+      root.querySelectorAll<HTMLInputElement>('[data-est-tier]').forEach((radio) => {
+        radio.addEventListener('change', () => compute(true));
+      });
+
+      areaInput.addEventListener('input', () => compute(false));
+      areaInput.addEventListener('change', () => compute(true));
+
+      root.querySelectorAll<HTMLButtonElement>('[data-est-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.estStep || 0);
+          areaInput.value = String(Math.max(8, Math.min(120, Number(areaInput.value) + delta)));
+          compute(true);
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-est-area-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          areaInput.value = String(btn.dataset.estAreaPreset || 24);
+          compute(true);
+        });
+      });
+
+      compute(false);
+    });
+  }
+
+  initEstimators();
+</script>

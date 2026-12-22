@@ -1,0 +1,43 @@
+---
+/** @block gazette/chrome/IndexTape */
+import { site } from '../site.config';
+---
+
+<div
+  class="border-b border-press bg-column"
+  role="region"
+  aria-label="Overnight physical market benchmark tape"
+>
+  <div class="mx-auto flex max-w-7xl items-center gap-3 overflow-x-auto px-4 py-1.5 sm:px-6 lg:px-8">
+    <span class="inline-flex shrink-0 items-center gap-1.5 bg-press px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white">
+      <span class="inline-block h-1.5 w-1.5 rounded-full bg-wire" aria-hidden="true"></span>
+      06:00 TAPE
+    </span>
+
+    <ul class="flex items-center divide-x divide-rule whitespace-nowrap font-mono text-xs tabular-nums">
+      {
+        site.indices.map((idx) => {
+          const isUp = idx.direction === 'up';
+          const isDown = idx.direction === 'down';
+          return (
+            <li class="flex items-center gap-2 px-3 first:pl-1 last:pr-1">
+              <span class="font-bold text-press" title={idx.label}>
+                {idx.ticker}
+              </span>
+              <span class="text-slate">{idx.value}</span>
+              <span
+                class:list={[
+                  'inline-flex items-center gap-0.5 font-semibold',
+                  isUp ? 'text-up' : isDown ? 'text-wire' : 'text-slate',
+                ]}
+              >
+                <span aria-hidden="true">{isUp ? '▲' : isDown ? '▼' : '•'}</span>
+                {idx.change}
+              </span>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+{
+  "id": "chalk",
+  "name": "Signal Chalk",
+  "cssVar": "--color-chalk",
+  "tailwindKey": "chalk",
+  "hex": "#F3F4F6",
+  "rgb": "243, 244, 246",
+  "hsl": "220° 14% 96%",
+  "coatCode": "MT-Coat 04",
+  "finish": "High-Reflectance Vitreous Enamel White",
+  "role": "Primary display headlines, station blade legends, and long-form body copy on dark substrates (>15:1 on Night Canvas).",
+  "group": "Typography & Ink",
+  "recommendedInk": "#101215",
+  "prohibitedOn": ["saffron", "ash"],
+  "order": 4
+}

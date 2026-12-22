@@ -1,0 +1,432 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import BayerDither from '../components/BayerDither.astro';
+import ProofVerifier from '../components/ProofVerifier.astro';
+import CircuitCard from '../components/CircuitCard.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { grantHref, linkAttrs, planCheckoutHref, shortDate } from '../lib/util';
+import { faqSchema, organizationSchema, softwareSchema, webPage } from '../lib/schema';
+
+const circuits = (await getCollection('circuits'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+const audits = (await getCollection('audits')).sort((a, b) => a.data.order - b.data.order);
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const homeFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((f) => f.data);
+
+const pillars = [
+  {
+    num: '01',
+    white: 'Succinct 11.8 kB state receipts,',
+    ash: 'constant across batch sizes.',
+    body: 'Parallel GPU leaves fold up to 4,096 account transitions, balance checks or consensus headers into a single O(1) polynomial receipt verified in 1.9 milliseconds.',
+    metric: '11.8 KB CALLDATA · O(1) VERIFY',
+  },
+  {
+    num: '02',
+    white: 'Transparent setup by math,',
+    ash: 'zero multi-party ceremonies.',
+    body: 'Deterministic Plonkish + 16-bit LogUp lookup tables compile straight to collision-resistant hash commitments. Ship or upgrade circuits without ceremony toxic waste.',
+    metric: '0 CEREMONIES · SHA-256 / FRI',
+  },
+  {
+    num: '03',
+    white: 'Zero-retention witness enclaves,',
+    ash: 'or air-gapped on your metal.',
+    body: 'Run the Apache-2.0 / MIT prover locally, or burst onto multi-GPU RPC pools that pin private witnesses in mlock RAM and zeroize host + device buffers on Drop.',
+    metric: '0 DISK BYTES · APACHE-2.0 / MIT',
+  },
+];
+
+const metrics = [
+  { label: 'Receipt Footprint', value: site.proofSize, detail: 'Constant O(1) envelope' },
+  { label: 'Light Verifier', value: site.verifyTime, detail: 'Zero-alloc Rust & WASM' },
+  { label: 'Batch Cost Floor', value: '$0.0007', detail: 'Per op at 1,024 rollup ops' },
+  { label: 'Audit Record', value: '0 / 0', detail: 'Critical / High across 4 audits' },
+];
+---
+
+<Base
+  schema={[
+    organizationSchema(),
+    softwareSchema(),
+    webPage('WebPage', `${site.name} — ${site.tagline}`, '/'),
+    faqSchema(homeFaq),
+  ]}
+>
+  <!-- 00 // HERO: TWO-TONE BUIO HEADING + 1-BIT BAYER DITHER PLATE + LIVE WEBCRYPTO VERIFIER -->
+  <section class="border-b border-rule bg-void pt-10 pb-16 sm:pt-14 sm:pb-20">
+    <div class="shell">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <p class="readout text-ice">00 // ZERO-KNOWLEDGE STATE PROOF NETWORK &amp; PROVER SDK</p>
+        <p class="font-mono text-xs text-steel tabular">
+          SPEC v{site.protocolVersion} · {site.coreLicense}
+        </p>
+      </div>
+
+      <div class="mt-8 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div class="lg:col-span-7">
+          <h1 class="display-heading text-display-l">
+            <span class="block text-white">Verifiable state proofs in twelve kilobytes,</span>{' '}
+            <span class="block text-ash">settled without middlemen.</span>
+          </h1>
+
+          <p class="mt-5 max-w-[60ch] text-base leading-relaxed text-ash sm:text-lg">
+            {site.name} compiles high-throughput rollups, private solvency attestations, light-client
+            headers and INT8 inference traces into constant-size <strong class="font-medium text-white">{site.proofSize}</strong> cryptographic
+            receipts—verified in <strong class="font-medium text-white">{site.verifyTime}</strong> anywhere Rust or WebAssembly runs.
+          </p>
+
+          <!-- SDK Quick-Copy Install Bar -->
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border border-rule bg-cell px-3.5 py-2.5 sm:max-w-xl">
+            <div class="flex min-w-0 items-center gap-2.5 font-mono text-xs sm:text-[0.8125rem]">
+              <span class="select-none text-ice" aria-hidden="true">$</span>
+              <code id="hero-install-cmd" class="truncate text-white">{site.install.ts}</code>
+            </div>
+            <div class="copy-cluster">
+              <button
+                type="button"
+                id="hero-copy-sdk"
+                class="copy-btn"
+                {...({ command: '--copy', commandfor: 'hero-install-cmd' } as any)}
+              >
+                <span class="icon-copy">Copy</span>
+                <span class="icon-check">Copied</span>
+              </button>
+              <span role="status" aria-live="polite" class="copy-status"></span>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href={site.cta.primary.href} class="btn btn-ice">
+              <span>{site.cta.primary.label}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/circuits/" class="btn btn-slab">Browse 6 Standard Circuits</a>
+            <a
+              href={site.specUrl}
+              {...linkAttrs(site.specUrl)}
+              class="px-2 py-2 font-mono text-xs text-ash underline decoration-rule-bright underline-offset-4 transition-colors hover:text-white"
+            >
+              Formal Spec v{site.protocolVersion} ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <BayerDither
+            variant="sphere"
+            caption="FIG.01 // WITNESS COMMITMENT SPHERE & AXIAL PROOF RING"
+          />
+        </div>
+      </div>
+
+      <!-- 4-Column Stark Hairline Telemetry Strip -->
+      <dl class="mt-10 grid grid-cols-2 gap-px border border-rule bg-rule sm:grid-cols-4">
+        {
+          metrics.map((m) => (
+            <div class="bg-cell p-4 sm:p-5">
+              <dt class="readout text-steel">{m.label}</dt>
+              <dd class="display-heading mt-2 text-2xl text-white tabular sm:text-3xl">{m.value}</dd>
+              <p class="mt-1 font-mono text-xs text-ash">{m.detail}</p>
+            </div>
+          ))
+        }
+      </dl>
+
+      <!-- Signature Live Browser WebCrypto Commitment Prover & Batch Cost Simulator -->
+      <div class="mt-10" id="live-prover">
+        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <p class="readout text-white">
+            INTERACTIVE COMMITMENT PROVER, TAMPER DETECTOR &amp; BATCH COST SIMULATOR
+          </p>
+          <p class="font-mono text-xs text-ash">
+            Seal a 12 kB receipt, then edit 1 character to test SHA-256 root divergence
+          </p>
+        </div>
+        <ProofVerifier mode="hero" instanceId="home-pv" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 // TWO-TONE ARCHITECTURE PILLARS -->
+  <section class="section-y border-b border-rule bg-void" data-reveal>
+    <div class="shell">
+      <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
+        <p class="readout text-ice">01 // PROTOCOL ARCHITECTURE</p>
+        <p class="font-mono text-xs text-steel">DETERMINISTIC ARITHMETIZATION · ZERO CEREMONY</p>
+      </div>
+
+      <div class="mt-8 max-w-3xl">
+        <h2 class="display-heading text-display-m">
+          <span class="block text-white">Cryptographic finality engineered as</span>
+          <span class="block text-ash">plain, auditable arithmetic.</span>
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-px border border-rule bg-rule lg:grid-cols-3">
+        {
+          pillars.map((p) => (
+            <article class="flex flex-col justify-between bg-cell p-6 sm:p-8">
+              <div>
+                <span class="font-mono text-sm font-semibold text-ice tabular">{p.num}</span>
+                <h3 class="display-heading mt-4 text-xl leading-snug">
+                  <span class="block text-white">{p.white}</span>
+                  <span class="block text-ash">{p.ash}</span>
+                </h3>
+                <p class="mt-4 text-sm leading-relaxed text-ash">{p.body}</p>
+              </div>
+              <p class="mt-8 border-t border-rule pt-3 font-mono text-[0.6875rem] uppercase tracking-wider text-steel">
+                {p.metric}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 // STANDARD CIRCUITS & BENCHMARKS -->
+  <section class="section-y border-b border-rule bg-void" data-reveal>
+    <div class="shell">
+      <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
+        <p class="readout text-ice">02 // AUDITED CIRCUIT LIBRARY</p>
+        <a href="/circuits/" class="font-mono text-xs text-white hover:text-ice">
+          View all 6 circuits →
+        </a>
+      </div>
+
+      <div class="mt-8 grid items-end gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <h2 class="display-heading text-display-m">
+            <span class="block text-white">Six production-ready circuits,</span>
+            <span class="block text-ash">benchmarked to the single gate.</span>
+          </h2>
+        </div>
+        <p class="text-sm leading-relaxed text-ash lg:col-span-4">
+          Measured on an 8× GPU Hosted Prover Cluster worker node with deterministic verification
+          keys compiled under Rust 1.84+.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-5 md:grid-cols-2">
+        {
+          circuits.map((c) => (
+            <CircuitCard
+              slug={c.id}
+              name={c.data.name}
+              code={c.data.code}
+              category={c.data.category}
+              arithmetization={c.data.arithmetization}
+              constraints={c.data.constraints}
+              proofSizeKb={c.data.proofSizeKb}
+              proveTimeSec={c.data.proveTimeSec}
+              verifyTimeMs={c.data.verifyTimeMs}
+              auditStatus={c.data.auditStatus}
+              summary={c.data.summary}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 // INDEPENDENT SECURITY AUDITS PREVIEW -->
+  <section class="section-y border-b border-rule bg-void" data-reveal>
+    <div class="shell">
+      <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
+        <p class="readout text-ice">03 // CRYPTOGRAPHIC ASSURANCE</p>
+        <a href="/audits/" class="font-mono text-xs text-white hover:text-ice">
+          Full audit dossiers &amp; commit hashes →
+        </a>
+      </div>
+
+      <div class="mt-8 grid items-start gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <h2 class="display-heading text-display-m">
+            <span class="block text-white">Verified by independent labs,</span>
+            <span class="block text-ash">pinned to immutable git commits.</span>
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-ash">
+            Every core limb reduction, recursive folding pin and witness zeroizer is reviewed by
+            external formal-verification teams before tagging a stable protocol release.
+          </p>
+          <div class="mt-6">
+            <BayerDither
+              variant="hypercube"
+              caption="FIG.02 // 4D CONSTRAINT LATTICE SOUNDNESS PLATE"
+              compact
+            />
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="divide-y divide-rule border border-rule bg-cell">
+            {
+              audits.map((a, idx) => (
+                <article class="p-5 sm:p-6">
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                    <span class="text-ice">
+                      0{idx + 1} // {a.data.firm}
+                    </span>
+                    <span class="text-steel tabular">
+                      {shortDate(a.data.date)} · commit {a.data.commitHash.slice(0, 8)}
+                    </span>
+                  </div>
+                  <h3 class="display-heading mt-2 text-lg text-white">
+                    <a href={`/audits/#${a.id}`} class="hover:text-ice">
+                      {a.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-1.5 text-sm text-ash">{a.data.summary}</p>
+                  <div class="mt-3.5 flex flex-wrap items-center gap-2 font-mono text-[0.6875rem]">
+                    <span class="tag tag-ice">Critical: {a.data.counts.critical}</span>
+                    <span class="tag tag-ice">High: {a.data.counts.high}</span>
+                    <span class="tag">Medium: {a.data.counts.medium} (Resolved)</span>
+                    <span class="tag">Low: {a.data.counts.low} (Resolved)</span>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 // PROVER CLUSTER PRICING PREVIEW & ECOSYSTEM GRANTS -->
+  <section class="section-y border-b border-rule bg-void" data-reveal>
+    <div class="shell">
+      <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
+        <p class="readout text-ice">04 // PROVER INFRASTRUCTURE &amp; LICENSING</p>
+        <a href="/pricing/" class="font-mono text-xs text-white hover:text-ice">
+          Full comparison matrix &amp; SLA →
+        </a>
+      </div>
+
+      <div class="mt-8 max-w-3xl">
+        <h2 class="display-heading text-display-m">
+          <span class="block text-white">Self-host the open prover free,</span>
+          <span class="block text-ash">or burst onto dedicated GPU racks.</span>
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-5 lg:grid-cols-3">
+        {
+          plans.map((plan) => {
+            const href = plan.data.contactSales
+              ? '/contact/?plan=sequencer'
+              : planCheckoutHref(plan.data.id, 'annual');
+            return (
+              <article
+                class:list={[
+                  'proof-cell flex flex-col justify-between p-6 sm:p-7',
+                  plan.data.featured ? 'proof-ticks border-ice/65' : '',
+                ]}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class:list={['tag', plan.data.featured ? 'tag-ice' : '']}>
+                      {plan.data.badge}
+                    </span>
+                    {plan.data.featured && (
+                      <span class="font-mono text-[0.6875rem] uppercase text-ice">Most deployed</span>
+                    )}
+                  </div>
+
+                  <h3 class="display-heading mt-4 text-xl text-white">{plan.data.name}</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-ash">{plan.data.blurb}</p>
+
+                  <div class="mt-5 border-y border-rule py-4 font-mono">
+                    {plan.data.priceAnnual !== null ? (
+                      <div class="flex items-baseline gap-2">
+                        <span class="display-heading text-3xl text-white tabular">
+                          {site.payments.symbol}
+                          {plan.data.priceAnnual}
+                        </span>
+                        <span class="text-xs text-steel">
+                          / {plan.data.priceAnnual === 0 ? 'forever' : 'mo (annual)'}
+                        </span>
+                      </div>
+                    ) : (
+                      <div class="display-heading text-2xl text-white">Custom SLA</div>
+                    )}
+                    {plan.data.note && <p class="mt-1 text-xs text-ash">{plan.data.note}</p>}
+                  </div>
+
+                  <ul class="mt-5 space-y-2.5 text-sm text-ash">
+                    {plan.data.features.map((feat) => (
+                      <li class="flex items-start gap-2.5">
+                        <span class="mt-0.5 font-mono text-xs text-ice" aria-hidden="true">
+                          ▪
+                        </span>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-7">
+                  <a
+                    href={href}
+                    {...linkAttrs(href)}
+                    class:list={['btn w-full', plan.data.featured ? 'btn-ice' : 'btn-slab']}
+                  >
+                    <span>{plan.data.cta}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <!-- Ecosystem Grants & Custom Circuit Audit Bar -->
+      <div class="mt-6 flex flex-col justify-between gap-4 border border-rule bg-cell p-5 sm:flex-row sm:items-center sm:p-6">
+        <div>
+          <p class="readout text-ice">ECOSYSTEM PROVING GRANTS &amp; CIRCUIT AUDITS</p>
+          <p class="mt-1 text-sm text-ash">
+            Building open-source privacy tooling or academic zero-knowledge benchmarks? Apply for
+            quarterly GPU proving credits or commission a formal circuit soundness review.
+          </p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2.5">
+          <a href={grantHref()} {...linkAttrs(grantHref())} class="btn btn-slab text-xs font-mono">
+            Apply for Grant Credits
+          </a>
+          <a href="/contact/?topic=audit" class="btn btn-white text-xs font-mono">
+            Request Circuit Audit
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 // PROTOCOL & VERIFIER FAQ -->
+  <section class="section-y bg-void" data-reveal aria-labelledby="home-faq-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="readout text-ice">05 // FREQUENTLY ASKED QUESTIONS</p>
+        <h2 id="home-faq-heading" class="display-heading mt-4 text-display-s">
+          <span class="block text-white">Technical &amp; operational</span>
+          <span class="block text-ash">protocol specifications.</span>
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-ash">
+          Have a deeper question on finite-field limb bounds, witness enclave isolation or dedicated
+          sequencer peering? Write directly to our cryptography engineers on{' '}
+          <a href="/contact/" class="link-ice">/contact/</a>.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7">
+        <FaqList items={homeFaq} />
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,227 @@
+---
+/**
+ * Fixed-Fee Schedules & Retainer Tiers (/fees/).
+ * Reads checkout URLs from site.payments.links (falling back gracefully to /consult/?matter=<id>)
+ * and bookingUrl (falling back to /consult/?matter=partner-consultation).
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import FaqList from '../components/FaqList.astro';
+import ConsultBand from '../components/ConsultBand.astro';
+import { site } from '../site.config';
+import { feeActionHref, bookingHref, linkAttrs } from '../lib/util';
+import { breadcrumbs, feeScheduleCatalog, faqPage, webPage } from '../lib/schema';
+
+const fees = (await getCollection('fees')).sort((a, b) => a.data.order - b.data.order);
+const compareRows = (await getCollection('compare')).sort((a, b) => a.data.position - b.data.position);
+const feesFaq = (await getCollection('faq'))
+  .filter((q) => q.data.on.includes('fees'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((q) => ({ question: q.data.question, answer: q.data.answer }));
+
+const consultBookUrl = bookingHref('partner-consultation');
+---
+
+<Base
+  title="Fixed-Fee Schedules, Stage Caps & Advisory Retainers"
+  description={`Transparent Phase I diagnostic fixed fees, Stage II capped execution schedules and monthly outside general/tax counsel retainers at ${site.company.legalName}.`}
+  schema={[
+    webPage('WebPage', 'Fixed-Fee Schedules, Stage Caps & Advisory Retainers', '/fees/'),
+    feeScheduleCatalog(fees.map((f) => ({ name: f.data.name, price: f.data.price, blurb: f.data.blurb }))),
+    faqPage(feesFaq),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Fees', href: '/fees/' }]),
+  ]}
+>
+  <PageHead
+    citation="§ 05 — Chambers Fee & Retainer Schedules"
+    docket={`CURRENCY: ${site.payments.currency} // WRITTEN CEILINGS BEFORE COMMENCEMENT`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Fees' }]}
+    title="Written ceilings."
+    accent="Zero six-minute surprises."
+    lead="Every mandate opens with a fixed-fee diagnostic memorandum or a countersigned stage cap. Statutory filing duties and registry fees pass through at exact cost."
+  />
+
+  <!-- Three Core Engagement Tiers -->
+  <section class="section-y">
+    <div class="shell">
+      <div class="grid gap-6 lg:grid-cols-3">
+        {
+          fees.map((tier) => {
+            const href = feeActionHref(tier.data.id);
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between p-6 sm:p-7',
+                  tier.data.featured
+                    ? 'folio-memorandum bg-docket/65 ring-1 ring-chambers'
+                    : 'folio-box bg-rag',
+                ]}
+              >
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-chambers pb-3">
+                    <span class="docket-label text-brass">{tier.data.code}</span>
+                    {tier.data.featured ? (
+                      <span class="chambers-tag">Most Instructed</span>
+                    ) : (
+                      <span class="docket-label text-slate">{tier.data.turnaround}</span>
+                    )}
+                  </div>
+
+                  <h2 class="folio-heading mt-4 text-2xl text-chambers sm:text-3xl">
+                    {tier.data.name}
+                  </h2>
+                  <p class="mt-2 text-sm leading-relaxed text-slate">
+                    {tier.data.blurb}
+                  </p>
+
+                  <div class="mt-5 border-y border-rule bg-rag px-4 py-3.5">
+                    <p class="figure-num text-3xl text-chambers sm:text-4xl">
+                      {tier.data.priceDisplay}
+                    </p>
+                    <p class="mt-0.5 font-mono text-xs uppercase tracking-wider text-brass">
+                      {tier.data.unit} · {tier.data.turnaround}
+                    </p>
+                  </div>
+
+                  <ul class="mt-5 space-y-2.5 text-sm text-chambers">
+                    {tier.data.deliverables.map((d) => (
+                      <li class="flex items-start gap-2">
+                        <span class="font-serif italic text-brass" aria-hidden="true">§</span>
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-7 border-t border-rule pt-4">
+                  <a
+                    href={href}
+                    {...linkAttrs(href)}
+                    class:list={[
+                      'btn w-full',
+                      tier.data.featured ? 'btn-chambers' : 'btn-rag',
+                    ]}
+                  >
+                    <span>{tier.data.cta}</span>
+                    <span class="arrow" aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <!-- Standalone Paid Partner Strategy Consultation Box -->
+      <div class="folio-sheet mt-8 bg-folio p-5 sm:p-7">
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div class="min-w-0 lg:col-span-8">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="brass-tag">SCHEDULE § F-00 // INITIAL STRATEGY DESK</span>
+              <span class="docket-label text-slate">100% CREDITED TO PHASE I WITHIN 14 DAYS</span>
+            </div>
+            <h2 class="folio-heading mt-2 text-2xl text-chambers">
+              60-Minute Named Partner Strategy Consultation — {site.payments.symbol}650 fixed
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate">
+              Need an immediate senior sounding board on a draft LOI, treaty dividend question or pre-action dispute letter before commissioning a full written memorandum? Following complimentary 24-hour conflict clearance, meet directly with the relevant practice chair for 60 minutes.
+            </p>
+          </div>
+          <div class="flex min-w-0 flex-col gap-2.5 sm:flex-row lg:col-span-4 lg:justify-end">
+            <a href={consultBookUrl} {...linkAttrs(consultBookUrl)} class="btn btn-chambers">
+              <span>Reserve 60-min consult</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="/#triage" class="btn btn-rag">
+              <span>Run fee triage</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Responsive Accessible Engagement Comparison Ledger -->
+  <section class="folio-band bg-docket/50 section-y">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="cite-mark text-lg">§ Schedule Comparison</p>
+        <h2 id="fee-matrix-caption" class="folio-heading mt-1 text-display-m text-chambers">
+          Side-by-side engagement governance.
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-slate">
+          Every stage defines partner staffing, counterparty redline coverage and trust-account milestone rules upfront.
+        </p>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="fee-matrix-caption"
+        class="folio-table-wrap mt-8"
+      >
+        <table class="folio-table">
+          <caption class="visually-hidden">
+            Comparison of Phase I Diagnostic Memorandum, Capped Stage Execution and Outside General &amp; Tax Counsel Retainer
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Governance Dimension</th>
+              {fees.map((f) => <th scope="col">{f.data.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              compareRows.map((row) => (
+                <tr>
+                  <th scope="row">
+                    <span class="block font-mono text-[0.6875rem] uppercase tracking-wider text-brass">
+                      {row.data.group}
+                    </span>
+                    <span class="mt-0.5 block text-sm font-medium text-chambers">{row.data.feature}</span>
+                  </th>
+                  {fees.map((f) => {
+                    const val = row.data.values[f.data.id];
+                    return (
+                      <td class="font-mono text-xs text-chambers">
+                        {val === true ? (
+                          <span class="brass-tag">Included</span>
+                        ) : val === false ? (
+                          <span class="text-slate">—</span>
+                        ) : (
+                          <span>{val}</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Billing Governance FAQ -->
+  <section class="folio-band section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
+        <p class="cite-mark text-lg">§ Fee &amp; Trust Account Rules</p>
+        <h2 class="folio-heading mt-1 text-display-s text-chambers">
+          Questions general counsel and CFOs ask before retaining chambers.
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate">
+          Full cancellation and segregated client-trust refund terms are published in our{' '}
+          <a href="/refund/" class="text-link">Retainer Trust &amp; Refund Policy</a>.
+        </p>
+      </div>
+      <div class="min-w-0 lg:col-span-8">
+        <FaqList items={feesFaq} />
+      </div>
+    </div>
+  </section>
+
+  <ConsultBand />
+</Base>

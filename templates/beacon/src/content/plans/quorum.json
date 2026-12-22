@@ -1,0 +1,22 @@
+{
+  "id": "quorum",
+  "name": "Quorum Pro",
+  "blurb": "For production SaaS and API teams eliminating false-positive pages and security spreadsheet toil.",
+  "monthly": 149,
+  "annual": 119,
+  "unit": "/ month",
+  "rateNote": "100 endpoints · 10-second checks · 3-of-5 ASN quorum",
+  "note": "14-day free trial · 30-day base-fee refund guarantee",
+  "features": [
+    "100 synthetic endpoints at 10-second intervals",
+    "3-of-5 multi-ASN quorum across 24 POPs",
+    "Full TLS chain, CAA drift & OCSP staple checks",
+    "5 isolated status pages + 5,000 subscribers",
+    "Live Trust Center controls API & sub-processor RSS",
+    "On-call routing, maintenance windows & SLA exports"
+  ],
+  "cta": "Start 14-day trial",
+  "featured": true,
+  "contactSales": false,
+  "order": 2
+}

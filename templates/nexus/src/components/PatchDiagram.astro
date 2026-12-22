@@ -1,0 +1,134 @@
+---
+/** @block nexus/visual/PatchDiagram */
+import type { diagramVariants } from '../content.config';
+
+interface Props {
+  variant: (typeof diagramVariants)[number];
+  class?: string;
+}
+
+const { variant, class: cls = '' } = Astro.props;
+---
+
+<div class:list={['jack-bay overflow-hidden p-4', cls]}>
+  {
+    variant === 'budget' && (
+      <svg viewBox="0 0 480 180" class="block h-auto w-full" aria-hidden="true">
+        <rect x="16" y="22" width="448" height="38" rx="6" fill="#161A20" stroke="#2B3340" />
+        <rect x="20" y="26" width="168" height="30" rx="4" fill="#F2BE4B" fill-opacity="0.22" stroke="#F2BE4B" />
+        <text x="30" y="45" fill="#F2BE4B" font-family="Fira Code Variable, monospace" font-size="11">
+          SKILL MANIFEST: 320 TOK
+        </text>
+        <text x="210" y="45" fill="#3EE08F" font-family="Fira Code Variable, monospace" font-size="11">
+          REPO DIFF HEADROOM: 98.4% PRECISION
+        </text>
+
+        <rect x="16" y="80" width="448" height="38" rx="6" fill="#161A20" stroke="#2B3340" />
+        <rect x="20" y="84" width="388" height="30" rx="4" fill="#F59E42" fill-opacity="0.16" stroke="#F59E42" />
+        <text x="30" y="103" fill="#F59E42" font-family="Fira Code Variable, monospace" font-size="11">
+          MEGA-PROMPT BLOAT: 3,900 TOK (INSTRUCTION DILUTION)
+        </text>
+
+        <line x1="196" y1="14" x2="196" y2="152" stroke="#F2BE4B" stroke-dasharray="4 4" stroke-width="1.5" />
+        <text x="204" y="148" fill="#9AA3B2" font-family="Fira Code Variable, monospace" font-size="10">
+          500-TOKEN HARD CEILING (SPEC v2.4)
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'sandbox' && (
+      <svg viewBox="0 0 480 180" class="block h-auto w-full" aria-hidden="true">
+        <rect x="24" y="24" width="144" height="132" rx="10" fill="#161A20" stroke="#2B3340" />
+        <text x="42" y="54" fill="#F2F3F5" font-family="Fira Code Variable, monospace" font-size="11">LOCAL SERVER</text>
+        <text x="42" y="82" fill="#9AA3B2" font-family="Fira Code Variable, monospace" font-size="10">mcp-stdio-proc</text>
+        <circle cx="150" cy="90" r="5" fill="#0E1013" stroke="#F2BE4B" stroke-width="2" />
+
+        <rect x="220" y="24" width="236" height="36" rx="6" fill="#161A20" stroke="#3EE08F" />
+        <circle cx="236" cy="42" r="4" fill="#3EE08F" />
+        <text x="250" y="46" fill="#3EE08F" font-family="Fira Code Variable, monospace" font-size="10.5">
+          FS: WORKSPACE READ-ONLY
+        </text>
+
+        <rect x="220" y="72" width="236" height="36" rx="6" fill="#161A20" stroke="#3EE08F" />
+        <circle cx="236" cy="90" r="4" fill="#3EE08F" />
+        <text x="250" y="94" fill="#3EE08F" font-family="Fira Code Variable, monospace" font-size="10.5">
+          NET: NONE (AIR-GAPPED)
+        </text>
+
+        <rect x="220" y="120" width="236" height="36" rx="6" fill="#161A20" stroke="#F2BE4B" />
+        <circle cx="236" cy="138" r="4" fill="#F2BE4B" />
+        <text x="250" y="142" fill="#F2BE4B" font-family="Fira Code Variable, monospace" font-size="10.5">
+          ENV SECRETS: STRIPPED ([])
+        </text>
+
+        <path d="M155 90 C188 90, 186 42, 220 42" fill="none" stroke="#F2BE4B" stroke-width="2" />
+        <path d="M155 90 L220 90" fill="none" stroke="#3EE08F" stroke-width="2" />
+        <path d="M155 90 C188 90, 186 138, 220 138" fill="none" stroke="#F2BE4B" stroke-width="2" stroke-dasharray="4 3" />
+      </svg>
+    )
+  }
+
+  {
+    variant === 'schema' && (
+      <svg viewBox="0 0 480 180" class="block h-auto w-full" aria-hidden="true">
+        <rect x="20" y="38" width="128" height="104" rx="8" fill="#161A20" stroke="#2B3340" />
+        <text x="34" y="68" fill="#9AA3B2" font-family="Fira Code Variable, monospace" font-size="10">01 // INPUT</text>
+        <text x="34" y="92" fill="#F2BE4B" font-family="Fira Code Variable, monospace" font-size="10.5">enum: [pg17]</text>
+        <text x="34" y="114" fill="#3EE08F" font-family="Fira Code Variable, monospace" font-size="10">strict: true</text>
+
+        <rect x="180" y="38" width="120" height="104" rx="8" fill="#1F252E" stroke="#F2BE4B" />
+        <text x="194" y="68" fill="#F2BE4B" font-family="Fira Code Variable, monospace" font-size="10">02 // VALIDATE</text>
+        <text x="194" y="94" fill="#F2F3F5" font-family="Fira Code Variable, monospace" font-size="10.5">0 retries</text>
+        <text x="194" y="116" fill="#9AA3B2" font-family="Fira Code Variable, monospace" font-size="10">34 ms AST</text>
+
+        <rect x="332" y="38" width="128" height="104" rx="8" fill="#161A20" stroke="#3EE08F" />
+        <text x="346" y="68" fill="#3EE08F" font-family="Fira Code Variable, monospace" font-size="10">03 // VERDICT</text>
+        <text x="346" y="94" fill="#F2F3F5" font-family="Fira Code Variable, monospace" font-size="10.5">PATCH_READY</text>
+        <text x="346" y="116" fill="#9AA3B2" font-family="Fira Code Variable, monospace" font-size="10">typed diff</text>
+
+        <path d="M148 90 L180 90" stroke="#F2BE4B" stroke-width="2.4" />
+        <path d="M300 90 L332 90" stroke="#3EE08F" stroke-width="2.4" />
+      </svg>
+    )
+  }
+
+  {
+    variant === 'boundary' && (
+      <svg viewBox="0 0 480 180" class="block h-auto w-full" aria-hidden="true">
+        <rect x="20" y="30" width="176" height="120" rx="8" fill="#161A20" stroke="#F59E42" />
+        <text x="36" y="58" fill="#F59E42" font-family="Fira Code Variable, monospace" font-size="10.5">
+          UNTRUSTED REPO DATA
+        </text>
+        <text x="36" y="84" fill="#9AA3B2" font-family="Fira Code Variable, monospace" font-size="10">
+          • PR comments
+        </text>
+        <text x="36" y="104" fill="#9AA3B2" font-family="Fira Code Variable, monospace" font-size="10">
+          • 3P lockfile strings
+        </text>
+        <text x="36" y="124" fill="#9AA3B2" font-family="Fira Code Variable, monospace" font-size="10">
+          • HTML fixtures
+        </text>
+
+        <line x1="238" y1="18" x2="238" y2="162" stroke="#F2BE4B" stroke-width="2.5" stroke-dasharray="6 4" />
+        <rect x="210" y="76" width="56" height="28" rx="5" fill="#0E1013" stroke="#F2BE4B" />
+        <text x="220" y="94" fill="#F2BE4B" font-family="Fira Code Variable, monospace" font-size="10">DIODE</text>
+
+        <rect x="284" y="30" width="176" height="120" rx="8" fill="#161A20" stroke="#3EE08F" />
+        <text x="300" y="58" fill="#3EE08F" font-family="Fira Code Variable, monospace" font-size="10.5">
+          ISOLATED EXECUTION
+        </text>
+        <text x="300" y="84" fill="#F2F3F5" font-family="Fira Code Variable, monospace" font-size="10">
+          ✓ network: none
+        </text>
+        <text x="300" y="104" fill="#F2F3F5" font-family="Fira Code Variable, monospace" font-size="10">
+          ✓ secrets: []
+        </text>
+        <text x="300" y="124" fill="#F2F3F5" font-family="Fira Code Variable, monospace" font-size="10">
+          ✓ typed JSON out
+        </text>
+      </svg>
+    )
+  }
+</div>

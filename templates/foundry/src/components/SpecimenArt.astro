@@ -1,0 +1,345 @@
+---
+/** @block foundry/media/SpecimenArt */
+import type { artVariants } from '../content.config';
+
+type ArtVariant = (typeof artVariants)[number];
+
+interface Props {
+  variant: ArtVariant;
+  class?: string;
+}
+
+const { variant, class: cls = '' } = Astro.props;
+---
+
+<div
+  class:list={[
+    'relative overflow-hidden rounded-xs border border-metric bg-card select-none',
+    cls,
+  ]}
+>
+  {
+    variant === 'bezier-a' && (
+      <svg viewBox="0 0 420 240" class="block h-auto w-full" aria-hidden="true">
+        <rect width="420" height="240" fill="#ECE5D7" />
+        <!-- Metric lines -->
+        <line x1="0" y1="44" x2="420" y2="44" stroke="#1D4ED8" stroke-width="1" stroke-dasharray="4 3" opacity="0.65" />
+        <line x1="0" y1="98" x2="420" y2="98" stroke="#1D4ED8" stroke-width="1" stroke-dasharray="4 3" opacity="0.65" />
+        <line x1="0" y1="194" x2="420" y2="194" stroke="#B82E18" stroke-width="1.4" />
+        <text x="14" y="38" fill="#1D4ED8" font-family="monospace" font-size="9.5">CAP 740</text>
+        <text x="14" y="92" fill="#1D4ED8" font-family="monospace" font-size="9.5">X-HT 520</text>
+        <text x="14" y="188" fill="#B82E18" font-family="monospace" font-size="9.5">BASE 0</text>
+
+        <!-- High-contrast bracketed serif A + italic a outline -->
+        <path
+          d="M96 194 L112 194 C120 194 123 190 126 181 L135 152 L191 152 L200 181 C203 190 206 194 214 194 L232 194 L232 188 C224 187 220 183 216 171 L171 44 L157 44 L112 171 C108 183 103 187 96 188 Z M139 140 L163 69 L187 140 Z"
+          fill="#141413"
+        />
+        <!-- Magnified bracket & bowl curve study on right -->
+        <circle cx="318" cy="122" r="56" fill="#FAF7F0" stroke="#D4CBBA" stroke-width="1.2" />
+        <path
+          d="M282 146 C282 108 310 92 344 98 C356 100 360 116 346 126 C330 138 302 134 298 156"
+          fill="none"
+          stroke="#141413"
+          stroke-width="6.5"
+          stroke-linecap="round"
+        />
+        <!-- Bezier tangent handles & anchor nodes -->
+        <line x1="130" y1="44" x2="198" y2="44" stroke="#1D4ED8" stroke-width="1.3" />
+        <circle cx="130" cy="44" r="3.4" fill="#B82E18" />
+        <circle cx="198" cy="44" r="3.4" fill="#B82E18" />
+        <rect x="160" y="40" width="8" height="8" fill="#FAF7F0" stroke="#1D4ED8" stroke-width="1.6" />
+
+        <line x1="282" y1="108" x2="282" y2="146" stroke="#1D4ED8" stroke-width="1.2" />
+        <circle cx="282" cy="108" r="3.4" fill="#B82E18" />
+        <rect x="278" y="142" width="8" height="8" fill="#FAF7F0" stroke="#1D4ED8" stroke-width="1.6" />
+
+        <line x1="318" y1="84" x2="366" y2="108" stroke="#1D4ED8" stroke-width="1.2" />
+        <circle cx="318" cy="84" r="3.4" fill="#B82E18" />
+        <circle cx="366" cy="108" r="3.4" fill="#B82E18" />
+        <rect x="340" y="94" width="8" height="8" fill="#FAF7F0" stroke="#1D4ED8" stroke-width="1.6" />
+
+        <text x="274" y="214" fill="#57524A" font-family="monospace" font-size="9.5">OPSZ 9..144 · R=18U</text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'gantry-g' && (
+      <svg viewBox="0 0 420 240" class="block h-auto w-full" aria-hidden="true">
+        <rect width="420" height="240" fill="#ECE5D7" />
+        <line x1="0" y1="46" x2="420" y2="46" stroke="#1D4ED8" stroke-width="1" stroke-dasharray="4 3" opacity="0.6" />
+        <line x1="0" y1="194" x2="420" y2="194" stroke="#B82E18" stroke-width="1.4" />
+        <!-- Geometric G with compass construction circle -->
+        <circle cx="136" cy="120" r="74" fill="none" stroke="#1D4ED8" stroke-width="1" stroke-dasharray="3 3" />
+        <path
+          d="M196 94 L173 94 C168 77 154 67 136 67 C108 67 88 89 88 120 C88 151 108 173 137 173 C161 173 177 159 179 136 L138 136 L138 117 L202 117 L202 194 L184 194 L181 174 C170 188 154 195 134 195 C93 195 63 164 63 120 C63 76 93 45 136 45 C168 45 191 64 196 94 Z"
+          fill="#141413"
+        />
+        <!-- 24-degree ink-trap zoom callout -->
+        <rect x="242" y="46" width="150" height="148" rx="4" fill="#FAF7F0" stroke="#D4CBBA" stroke-width="1.2" />
+        <path d="M266 174 L266 74 L292 74 L330 144 L334 144 L334 74 L358 74 L358 174 L331 174 L294 104 L290 104 L290 174 Z" fill="#141413" />
+        <!-- Highlighted ink trap wedges -->
+        <circle cx="292" cy="104" r="14" fill="none" stroke="#B82E18" stroke-width="1.5" />
+        <circle cx="332" cy="144" r="14" fill="none" stroke="#B82E18" stroke-width="1.5" />
+        <rect x="132" y="41" width="8" height="8" fill="#FAF7F0" stroke="#1D4ED8" stroke-width="1.6" />
+        <rect x="198" y="113" width="8" height="8" fill="#FAF7F0" stroke="#1D4ED8" stroke-width="1.6" />
+        <text x="252" y="64" fill="#B82E18" font-family="monospace" font-size="9.5">24° INK TRAP</text>
+        <text x="252" y="214" fill="#57524A" font-family="monospace" font-size="9.5">TNUM 620U · WGHT 300–700</text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'mono-cell' && (
+      <svg viewBox="0 0 420 240" class="block h-auto w-full" aria-hidden="true">
+        <rect width="420" height="240" fill="#ECE5D7" />
+        <!-- 4 fixed 600-UPM monospace advance cells -->
+        {
+          [38, 126, 214, 302].map((x, idx) => (
+            <g>
+              <rect
+                x={x}
+                y="42"
+                width="80"
+                height="152"
+                rx="3"
+                fill="#FAF7F0"
+                stroke="#1D4ED8"
+                stroke-width="1.1"
+                stroke-dasharray="4 3"
+              />
+              <line x1={x} y1="168" x2={x + 80} y2="168" stroke="#B82E18" stroke-width="1.3" />
+              <text x={x + 8} y="56" fill="#57524A" font-family="monospace" font-size="8.5">
+                {['U+0030', 'U+007B', 'U+2192', 'U+253C'][idx]}
+              </text>
+            </g>
+          ))
+        }
+        <!-- Cell 1: Dotted Zero -->
+        <rect x="58" y="76" width="40" height="84" rx="18" fill="none" stroke="#141413" stroke-width="9" />
+        <circle cx="78" cy="118" r="5.5" fill="#B82E18" />
+        <!-- Cell 2: Open Curly Brace -->
+        <path
+          d="M175 74 L167 74 C159 74 156 78 156 86 L156 108 C156 115 151 118 144 118 C151 118 156 121 156 128 L156 150 C156 158 159 162 167 162 L175 162"
+          fill="none"
+          stroke="#141413"
+          stroke-width="8"
+          stroke-linecap="square"
+        />
+        <!-- Cell 3: Technical Arrow -->
+        <path
+          d="M232 118 H276 M260 100 L278 118 L260 136"
+          fill="none"
+          stroke="#141413"
+          stroke-width="8"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+        />
+        <!-- Cell 4: Box-drawing Cross -->
+        <line x1="342" y1="42" x2="342" y2="194" stroke="#141413" stroke-width="7" />
+        <line x1="302" y1="118" x2="382" y2="118" stroke="#141413" stroke-width="7" />
+        <rect x="338" y="114" width="8" height="8" fill="#FAF7F0" stroke="#1D4ED8" stroke-width="1.6" />
+
+        <text x="38" y="216" fill="#57524A" font-family="monospace" font-size="9.5">
+          FIXED 600U CELL · ZERO AMBIGUITY · U+2500 BOX BLOCK
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'keyline-24' && (
+      <svg viewBox="0 0 420 240" class="block h-auto w-full" aria-hidden="true">
+        <rect width="420" height="240" fill="#ECE5D7" />
+        <!-- Large 24x24 keyline construction master on left -->
+        <g transform="translate(42, 32)">
+          <rect width="176" height="176" rx="4" fill="#FAF7F0" stroke="#D4CBBA" stroke-width="1.2" />
+          <!-- 8x grid subdivisions -->
+          <line x1="0" y1="88" x2="176" y2="88" stroke="#1D4ED8" stroke-width="0.8" opacity="0.35" />
+          <line x1="88" y1="0" x2="88" y2="176" stroke="#1D4ED8" stroke-width="0.8" opacity="0.35" />
+          <line x1="0" y1="0" x2="176" y2="176" stroke="#1D4ED8" stroke-width="0.8" opacity="0.25" />
+          <line x1="176" y1="0" x2="0" y2="176" stroke="#1D4ED8" stroke-width="0.8" opacity="0.25" />
+          <!-- Ø20 circle + 18x18 square keylines -->
+          <circle cx="88" cy="88" r="73.3" fill="none" stroke="#1D4ED8" stroke-width="1.1" stroke-dasharray="4 3" />
+          <rect x="22" y="22" width="132" height="132" rx="8" fill="none" stroke="#B82E18" stroke-width="1" stroke-dasharray="4 3" />
+          <!-- Pen nib Bezier icon on 24px grid -->
+          <path
+            d="M88 30 L134 112 L108 146 H68 L42 112 Z M88 30 V96"
+            fill="none"
+            stroke="#141413"
+            stroke-width="6.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="88" cy="103" r="10" fill="#FAF7F0" stroke="#141413" stroke-width="6" />
+          <rect x="84" y="26" width="8" height="8" fill="#FAF7F0" stroke="#1D4ED8" stroke-width="1.6" />
+        </g>
+
+        <!-- Right 2x3 mini keyline icon tiles -->
+        <g transform="translate(244, 34)" stroke="#141413" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="0" y="0" width="62" height="52" rx="4" fill="#FAF7F0" stroke="#D4CBBA" stroke-width="1.2" />
+          <g transform="translate(19, 14)">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" />
+          </g>
+
+          <rect x="74" y="0" width="62" height="52" rx="4" fill="#FAF7F0" stroke="#D4CBBA" stroke-width="1.2" />
+          <g transform="translate(93, 14)">
+            <rect x="3" y="3" width="18" height="18" rx="2.5" />
+            <path d="M8 9l3 3-3 3M13 15h4" />
+          </g>
+
+          <rect x="0" y="62" width="62" height="52" rx="4" fill="#FAF7F0" stroke="#D4CBBA" stroke-width="1.2" />
+          <g transform="translate(19, 76)">
+            <path d="M4 7V4h16v3M9 20h6M12 4v16" />
+          </g>
+
+          <rect x="74" y="62" width="62" height="52" rx="4" fill="#FAF7F0" stroke="#D4CBBA" stroke-width="1.2" />
+          <g transform="translate(93, 76)">
+            <path d="M12 3l9 5v8l-9 5-9-5V8z" />
+            <path d="M12 12l9-4M12 12v9M12 12L3 8" />
+          </g>
+
+          <rect x="0" y="124" width="136" height="48" rx="4" fill="#141413" stroke="none" />
+          <text x="14" y="145" fill="#FAF7F0" stroke="none" font-family="monospace" font-size="9.5">
+            480 ICONS · 240B AVG
+          </text>
+          <text x="14" y="160" fill="#93C5FD" stroke="none" font-family="monospace" font-size="9">
+            Ø20 · 18×18 KEYLINE
+          </text>
+        </g>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'wayfinder' && (
+      <svg viewBox="0 0 420 240" class="block h-auto w-full" aria-hidden="true">
+        <rect width="420" height="240" fill="#ECE5D7" />
+        <g transform="translate(36, 36)">
+          <rect width="106" height="106" rx="5" fill="#141413" />
+          <!-- Tapered N-E Transit Arrow -->
+          <path d="M32 74 L72 34 M42 32 H74 V64" fill="none" stroke="#FAF7F0" stroke-width="10" stroke-linecap="square" />
+          <circle cx="32" cy="74" r="4" fill="#B82E18" />
+
+          <rect x="120" y="0" width="106" height="106" rx="5" fill="#FAF7F0" stroke="#141413" stroke-width="2" />
+          <!-- Editorial Pilcrow / Section Seal -->
+          <path d="M184 26 V82 M170 26 V82 M188 26 H162 C150 26 144 34 144 44 C144 54 150 61 162 61 H170" fill="none" stroke="#141413" stroke-width="7.5" stroke-linecap="square" />
+
+          <rect x="240" y="0" width="108" height="106" rx="5" fill="#B82E18" />
+          <!-- Registration & Asterisk Star -->
+          <path d="M294 26 V80 M270 40 L318 66 M318 40 L270 66" stroke="#FAF7F0" stroke-width="7" stroke-linecap="round" />
+
+          <rect x="0" y="122" width="348" height="48" rx="4" fill="#FAF7F0" stroke="#D4CBBA" stroke-width="1.2" />
+          <text x="16" y="150" fill="#141413" font-family="monospace" font-size="10.5">
+            220 PICTOGRAMS · 6% OPTICAL THROAT RELIEF · PRINT CMYK + SVG
+          </text>
+        </g>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'folio-wire' && (
+      <svg viewBox="0 0 420 240" class="block h-auto w-full" aria-hidden="true">
+        <rect width="420" height="240" fill="#ECE5D7" />
+        <rect x="30" y="24" width="360" height="192" rx="4" fill="#FAF7F0" stroke="#948A78" stroke-width="1.2" />
+        <!-- 12-col vertical guides -->
+        <line x1="126" y1="24" x2="126" y2="216" stroke="#1D4ED8" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" />
+        <line x1="294" y1="24" x2="294" y2="216" stroke="#1D4ED8" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" />
+        <!-- Masthead & essay columns + right sidenote rail -->
+        <text x="46" y="46" fill="#B82E18" font-family="monospace" font-size="8.5">MONOGRAPH NO. 04 · ASTRO 7</text>
+        <rect x="46" y="58" width="218" height="13" rx="1.5" fill="#141413" />
+        <rect x="46" y="77" width="174" height="13" rx="1.5" fill="#141413" />
+        <!-- Drop cap + body lines -->
+        <rect x="46" y="106" width="28" height="28" rx="2" fill="#B82E18" />
+        <rect x="82" y="108" width="194" height="5" rx="1" fill="#57524A" opacity="0.6" />
+        <rect x="82" y="119" width="186" height="5" rx="1" fill="#57524A" opacity="0.6" />
+        <rect x="82" y="130" width="190" height="5" rx="1" fill="#57524A" opacity="0.6" />
+        <rect x="46" y="146" width="230" height="5" rx="1" fill="#57524A" opacity="0.6" />
+        <rect x="46" y="158" width="220" height="5" rx="1" fill="#57524A" opacity="0.6" />
+        <rect x="46" y="170" width="196" height="5" rx="1" fill="#57524A" opacity="0.6" />
+        <!-- Right margin sidenote callouts -->
+        <rect x="306" y="106" width="68" height="36" rx="2" fill="#ECE5D7" stroke="#D4CBBA" />
+        <text x="312" y="119" fill="#B82E18" font-family="monospace" font-size="8">§1 SIDENOTE</text>
+        <rect x="312" y="126" width="52" height="4" rx="1" fill="#57524A" opacity="0.65" />
+        <rect x="312" y="133" width="44" height="4" rx="1" fill="#57524A" opacity="0.65" />
+        <text x="46" y="202" fill="#1D4ED8" font-family="monospace" font-size="8.5">28 BLOCKS · 0 KB CLIENT FRAMEWORK</text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'ledger-wire' && (
+      <svg viewBox="0 0 420 240" class="block h-auto w-full" aria-hidden="true">
+        <rect width="420" height="240" fill="#ECE5D7" />
+        <rect x="28" y="24" width="364" height="192" rx="5" fill="#FAF7F0" stroke="#948A78" stroke-width="1.2" />
+        <!-- Sticky table header -->
+        <rect x="29" y="25" width="362" height="32" rx="4" fill="#ECE5D7" />
+        <line x1="28" y1="57" x2="392" y2="57" stroke="#948A78" stroke-width="1.1" />
+        <text x="44" y="45" fill="#141413" font-family="monospace" font-size="9">@CONTAINER MATRIX</text>
+        <text x="208" y="45" fill="#57524A" font-family="monospace" font-size="9">RANGE INPUT</text>
+        <text x="318" y="45" fill="#B82E18" font-family="monospace" font-size="9">WCAG AAA</text>
+
+        <!-- Data rows & native slider schematic -->
+        <rect x="44" y="74" width="128" height="8" rx="1.5" fill="#141413" />
+        <line x1="208" y1="78" x2="300" y2="78" stroke="#D4CBBA" stroke-width="5" stroke-linecap="round" />
+        <line x1="208" y1="78" x2="268" y2="78" stroke="#B82E18" stroke-width="5" stroke-linecap="round" />
+        <rect x="263" y="71" width="12" height="14" rx="2" fill="#141413" stroke="#FAF7F0" stroke-width="1.5" />
+        <text x="322" y="82" fill="#141413" font-family="monospace" font-size="9.5">68.4%</text>
+
+        <line x1="44" y1="100" x2="376" y2="100" stroke="#D4CBBA" stroke-width="1" />
+
+        <rect x="44" y="116" width="108" height="8" rx="1.5" fill="#141413" />
+        <line x1="208" y1="120" x2="300" y2="120" stroke="#D4CBBA" stroke-width="5" stroke-linecap="round" />
+        <line x1="208" y1="120" x2="244" y2="120" stroke="#1D4ED8" stroke-width="5" stroke-linecap="round" />
+        <rect x="239" y="113" width="12" height="14" rx="2" fill="#141413" stroke="#FAF7F0" stroke-width="1.5" />
+        <text x="322" y="124" fill="#141413" font-family="monospace" font-size="9.5">42.0%</text>
+
+        <line x1="44" y1="142" x2="376" y2="142" stroke="#D4CBBA" stroke-width="1" />
+
+        <rect x="44" y="160" width="96" height="28" rx="3" fill="#141413" />
+        <text x="56" y="178" fill="#FAF7F0" font-family="monospace" font-size="9">&lt;dialog&gt; ESC</text>
+        <rect x="150" y="160" width="118" height="28" rx="3" fill="#ECE5D7" stroke="#1D4ED8" stroke-width="1.2" />
+        <text x="162" y="178" fill="#1D4ED8" font-family="monospace" font-size="9">FOCUS RING 3:1</text>
+        <text x="282" y="178" fill="#57524A" font-family="monospace" font-size="9">36 BLOCKS</text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'poster-sheet' && (
+      <svg viewBox="0 0 420 240" class="block h-auto w-full" aria-hidden="true">
+        <rect width="420" height="240" fill="#ECE5D7" />
+        <!-- Crop marks -->
+        <path d="M52 20 V32 M40 32 H52 M368 20 V32 M368 32 H380 M52 220 V208 M40 208 H52 M368 220 V208 M368 208 H380" stroke="#141413" stroke-width="1.2" />
+        <rect x="56" y="34" width="308" height="172" fill="#FAF7F0" stroke="#141413" stroke-width="1.3" />
+        <!-- DIN diagonal & 6x3 modular imposition cells -->
+        <line x1="56" y1="206" x2="364" y2="34" stroke="#B82E18" stroke-width="1.1" stroke-dasharray="4 3" />
+        {
+          [0, 1, 2, 3, 4, 5].map((col) => (
+            <rect
+              x={68 + col * 48}
+              y="46"
+              width="42"
+              height="148"
+              fill="none"
+              stroke="#1D4ED8"
+              stroke-width="0.8"
+              opacity="0.55"
+            />
+          ))
+        }
+        <line x1="68" y1="94" x2="350" y2="94" stroke="#1D4ED8" stroke-width="0.9" opacity="0.6" />
+        <line x1="68" y1="144" x2="350" y2="144" stroke="#1D4ED8" stroke-width="0.9" opacity="0.6" />
+        <circle cx="210" cy="120" r="10" fill="none" stroke="#B82E18" stroke-width="1.4" />
+        <line x1="196" y1="120" x2="224" y2="120" stroke="#B82E18" stroke-width="1.2" />
+        <line x1="210" y1="106" x2="210" y2="134" stroke="#B82E18" stroke-width="1.2" />
+        <text x="72" y="186" fill="#141413" font-family="monospace" font-size="9.5">
+          A2 · TABLOID · 1200×630 OG SVG ARMATURES
+        </text>
+      </svg>
+    )
+  }
+</div>

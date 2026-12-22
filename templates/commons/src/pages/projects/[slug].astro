@@ -1,0 +1,176 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WatershedMapSvg from '../../components/WatershedMapSvg.astro';
+import BuyButton from '../../components/BuyButton.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { renderEntryHtml } from '../../utils/markdown';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const html = renderEntryHtml(project);
+const d = project.data;
+const symbol = site.payments.symbol;
+const pct = Math.min(100, Math.round((d.fundedUsd / d.targetUsd) * 100));
+const remaining = Math.max(0, d.targetUsd - d.fundedUsd);
+
+const stateStyles = {
+  completed: 'border-emerald bg-emerald text-white',
+  active: 'border-ochre bg-ochre text-white',
+  scheduled: 'border-slate bg-ledger text-slate',
+};
+---
+
+<BaseLayout title={`${d.code}: ${d.title}`} description={d.summary}>
+  <article>
+    <header class="border-b-2 border-slate bg-ledger/55 py-10 lg:py-14">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <nav aria-label="Breadcrumb" class="mb-4 font-mono text-xs uppercase tracking-wider text-muted">
+          <a href="/projects/" class="text-emerald underline underline-offset-4 hover:text-ochre">
+            Projects
+          </a>
+          <span class="mx-2">/</span>
+          <span>{d.code}</span>
+        </nav>
+
+        <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-7">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
+              <span class="border border-slate bg-card px-2.5 py-0.5 font-semibold text-emerald">
+                {d.basin}
+              </span>
+              <span class="border border-rule bg-card px-2.5 py-0.5 text-ochre">
+                {d.category}
+              </span>
+              <span class="border border-rule bg-paper px-2.5 py-0.5 text-slate">
+                {d.reachTag}
+              </span>
+            </div>
+
+            <h1 class="mt-4 font-serif text-3xl font-bold leading-tight text-slate sm:text-4xl lg:text-5xl">
+              {d.title}
+            </h1>
+
+            <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+              {d.summary}
+            </p>
+          </div>
+
+          <aside class="border-2 border-slate bg-card p-5 sm:p-6 lg:col-span-5">
+            <div class="flex items-center justify-between border-b border-rule pb-3 font-mono text-xs uppercase tracking-wider">
+              <span class="font-semibold text-slate">Grant Ledger · {d.code}</span>
+              <span class="bg-ledger px-2 py-0.5 text-emerald font-semibold">{d.status}</span>
+            </div>
+
+            <div class="mt-4 flex items-baseline justify-between font-mono tabular-nums">
+              <span class="font-serif text-3xl font-bold text-slate">
+                {symbol}{d.fundedUsd.toLocaleString('en-US')}
+              </span>
+              <span class="text-xs text-muted">
+                of {symbol}{d.targetUsd.toLocaleString('en-US')} target ({pct}%)
+              </span>
+            </div>
+
+            <div
+              class="mt-2.5 h-3 w-full border border-slate bg-ledger"
+              role="progressbar"
+              aria-label="Grant funding completion"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div class="h-full bg-emerald" style={`width: ${pct}%`} />
+            </div>
+
+            <dl class="mt-4 grid grid-cols-2 gap-3 border-y border-rule py-3.5 font-mono text-xs tabular-nums">
+              <div>
+                <dt class="text-muted">{d.metricLabel}</dt>
+                <dd class="mt-0.5 font-semibold text-slate">{d.metricValue}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">CC0 Water Stations</dt>
+                <dd class="mt-0.5 font-semibold text-slate">{d.sensorsDeployed} active</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Grant Window</dt>
+                <dd class="mt-0.5 font-semibold text-slate">{d.grantCycle}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Remaining Balance</dt>
+                <dd class="mt-0.5 font-semibold text-ochre">
+                  {remaining > 0 ? `${symbol}${remaining.toLocaleString('en-US')}` : 'Fully Subscribed'}
+                </dd>
+              </div>
+            </dl>
+
+            <div class="mt-5 space-y-2.5">
+              <BuyButton
+                tierId="single-gift"
+                amount={remaining > 0 ? Math.min(250, remaining) : 75}
+                cadence={d.code}
+                label={
+                  remaining > 0
+                    ? `Contribute Toward ${d.code}`
+                    : 'Support Ongoing Buoy Calibration'
+                }
+                variant="primary"
+                class="w-full py-3"
+              />
+              <a
+                href="/transparency/"
+                class="block text-center font-mono text-[11px] uppercase tracking-wider text-muted underline underline-offset-4 hover:text-emerald"
+              >
+                Verify Disbursements in Open Financial Ledger →
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div class="space-y-10 lg:col-span-7">
+          <WatershedMapSvg
+            variant={d.plate}
+            caption={`Engineering & hydrological reference schematic for ${d.code} (${d.basin} · ${d.reachTag}).`}
+          />
+
+          <div class="prose-commons" set:html={html} />
+        </div>
+
+        <aside class="lg:col-span-5">
+          <div class="border border-slate bg-card p-5 sm:p-6">
+            <h2 class="border-b border-slate pb-3 font-serif text-xl font-bold text-slate">
+              Field Milestone &amp;{' '}<span class="italic text-emerald">Verification Log</span>
+            </h2>
+            <ol class="mt-5 space-y-5">
+              {d.milestones.map((m) => (
+                <li class="border-l-2 border-rule pl-4">
+                  <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider tabular-nums">
+                    <span class="font-semibold text-slate">{m.date}</span>
+                    <span class:list={['border px-1.5 py-0.5 text-[10px]', stateStyles[m.state]]}>
+                      {m.state}
+                    </span>
+                  </div>
+                  <p class="mt-1 font-serif text-base font-bold text-slate">{m.title}</p>
+                  <p class="mt-1 text-xs leading-relaxed text-muted">{m.note}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <CtaBand />
+</BaseLayout>

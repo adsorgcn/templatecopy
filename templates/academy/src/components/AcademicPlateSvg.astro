@@ -1,0 +1,285 @@
+---
+/** @block academy/media/AcademicPlateSvg */
+interface Props {
+  variant?: 'quadrangle' | 'mesh' | 'dag' | 'seal';
+  caption?: string;
+  plateCode?: string;
+  class?: string;
+}
+
+const {
+  variant = 'quadrangle',
+  caption,
+  plateCode = 'FIG. 01 // ARCHIVAL SCHEMATIC',
+  class: className = '',
+} = Astro.props;
+---
+
+<figure class={`border border-ink bg-folio ${className}`}>
+  <div class="flex items-center justify-between gap-2 border-b border-rule bg-stone px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-slate">
+    <span class="truncate">{plateCode}</span>
+    <span class="shrink-0 text-burgundy">1:200 · VEC</span>
+  </div>
+
+  <div class="p-3 sm:p-4">
+    {
+      variant === 'quadrangle' && (
+        <svg
+          viewBox="0 0 560 360"
+          class="h-auto w-full"
+          role="img"
+          aria-label="Architectural site plan of Helvetia Institute Quadrangle A, Courtyard Geothermal Array, Quadrangle B Dual-Gantry Hall, and Folio Press Wing"
+        >
+          <rect width="560" height="360" fill="#FCFBF8" />
+          <!-- Subtle drafting datum lines -->
+          <line x1="28" y1="54" x2="532" y2="54" stroke="#D2CFC4" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="28" y1="306" x2="532" y2="306" stroke="#D2CFC4" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="280" y1="24" x2="280" y2="336" stroke="#D2CFC4" stroke-width="1" stroke-dasharray="3 3" />
+
+          <!-- Quadrangle A: Formal Systems (West Wing) -->
+          <rect x="44" y="64" width="144" height="224" fill="#EAE8DF" stroke="#14171A" stroke-width="2" />
+          <line x1="44" y1="120" x2="188" y2="120" stroke="#14171A" stroke-width="1.25" />
+          <line x1="44" y1="176" x2="188" y2="176" stroke="#14171A" stroke-width="1.25" />
+          <line x1="44" y1="232" x2="188" y2="232" stroke="#14171A" stroke-width="1.25" />
+          <rect x="58" y="78" width="44" height="28" fill="#1E3F66" opacity="0.16" stroke="#1E3F66" stroke-width="1.2" />
+          <text x="58" y="46" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600">
+            QUADRANGLE A
+          </text>
+          <text x="58" y="146" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="9.5">
+            FORMAL VERIF.
+          </text>
+          <text x="58" y="160" fill="#4B525A" font-family="IBM Plex Mono, monospace" font-size="9">
+            CLUSTER 64-NODE
+          </text>
+          <text x="58" y="206" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="9.5">
+            STUDIOS A1-A6
+          </text>
+          <text x="58" y="262" fill="#4B525A" font-family="IBM Plex Mono, monospace" font-size="9">
+            AUDITORIUM MAX
+          </text>
+
+          <!-- Central Courtyard & 28-Borehole Geothermal Field -->
+          <rect x="198" y="108" width="154" height="136" fill="#F7F6F2" stroke="#8B1E2D" stroke-width="1.5" stroke-dasharray="5 3" />
+          <circle cx="230" cy="140" r="3.5" fill="#8B1E2D" />
+          <circle cx="260" cy="140" r="3.5" fill="#8B1E2D" />
+          <circle cx="290" cy="140" r="3.5" fill="#8B1E2D" />
+          <circle cx="320" cy="140" r="3.5" fill="#8B1E2D" />
+          <circle cx="230" cy="176" r="3.5" fill="#1E3F66" />
+          <circle cx="260" cy="176" r="3.5" fill="#1E3F66" />
+          <circle cx="290" cy="176" r="3.5" fill="#1E3F66" />
+          <circle cx="320" cy="176" r="3.5" fill="#1E3F66" />
+          <circle cx="230" cy="212" r="3.5" fill="#8B1E2D" />
+          <circle cx="260" cy="212" r="3.5" fill="#8B1E2D" />
+          <circle cx="290" cy="212" r="3.5" fill="#8B1E2D" />
+          <circle cx="320" cy="212" r="3.5" fill="#8B1E2D" />
+          <text x="212" y="96" fill="#8B1E2D" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+            COURTYARD ARRAY
+          </text>
+          <text x="212" y="262" fill="#4B525A" font-family="IBM Plex Mono, monospace" font-size="8.5">
+            28 BOREHOLES · 180M
+          </text>
+
+          <!-- Folio Wing (North Bridge) -->
+          <rect x="198" y="42" width="154" height="40" fill="#EAE8DF" stroke="#14171A" stroke-width="1.75" />
+          <text x="212" y="66" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+            FOLIO PRESS WING
+          </text>
+
+          <!-- Quadrangle B: Dual-Gantry Robotic Timber Hall (East Wing) -->
+          <rect x="362" y="64" width="154" height="224" fill="#EAE8DF" stroke="#14171A" stroke-width="2" />
+          <!-- Gantry crane rails -->
+          <line x1="382" y1="82" x2="382" y2="268" stroke="#8B1E2D" stroke-width="2" />
+          <line x1="496" y1="82" x2="496" y2="268" stroke="#8B1E2D" stroke-width="2" />
+          <line x1="382" y1="126" x2="496" y2="126" stroke="#14171A" stroke-width="3" />
+          <rect x="426" y="118" width="26" height="16" fill="#8B1E2D" />
+          <line x1="382" y1="210" x2="496" y2="210" stroke="#14171A" stroke-width="3" />
+          <rect x="444" y="202" width="26" height="16" fill="#1E3F66" />
+          <text x="362" y="46" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600">
+            QUADRANGLE B
+          </text>
+          <text x="392" y="164" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="9.5">
+            6-AXIS GANTRY
+          </text>
+          <text x="392" y="178" fill="#4B525A" font-family="IBM Plex Mono, monospace" font-size="9">
+            750 M² TIMBER HALL
+          </text>
+          <text x="392" y="252" fill="#8B1E2D" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">
+            250 KN LOAD FRAME
+          </text>
+
+          <!-- Architectural Scale Bar & North Indicator -->
+          <line x1="44" y1="328" x2="164" y2="328" stroke="#14171A" stroke-width="2" />
+          <line x1="44" y1="322" x2="44" y2="334" stroke="#14171A" stroke-width="2" />
+          <line x1="104" y1="324" x2="104" y2="332" stroke="#14171A" stroke-width="1.5" />
+          <line x1="164" y1="322" x2="164" y2="334" stroke="#14171A" stroke-width="2" />
+          <text x="174" y="332" fill="#4B525A" font-family="IBM Plex Mono, monospace" font-size="9.5">
+            0 — 12.5 — 25 M
+          </text>
+          <circle cx="504" cy="326" r="11" fill="none" stroke="#14171A" stroke-width="1.5" />
+          <path d="M504 315 L508 329 L504 326 L500 329 Z" fill="#8B1E2D" />
+          <text x="478" y="330" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+            N
+          </text>
+        </svg>
+      )
+    }
+
+    {
+      variant === 'mesh' && (
+        <svg
+          viewBox="0 0 560 340"
+          class="h-auto w-full"
+          role="img"
+          aria-label="Finite-element spatial gridshell triangulation diagram showing principal stress trajectories and boundary anchor supports"
+        >
+          <rect width="560" height="340" fill="#FCFBF8" />
+          <!-- Structural Gridshell Surface Mesh -->
+          <g stroke="#1E3F66" stroke-width="1.25" fill="none" opacity="0.78">
+            <path d="M56 262 Q 170 92, 284 114 T 504 246" stroke-width="2" />
+            <path d="M78 278 Q 188 128, 292 146 T 488 272" />
+            <path d="M98 232 Q 196 68, 298 86 T 474 214" />
+            <!-- Cross geodesic laths -->
+            <line x1="56" y1="262" x2="146" y2="142" />
+            <line x1="146" y1="142" x2="226" y2="108" />
+            <line x1="226" y1="108" x2="310" y2="122" />
+            <line x1="310" y1="122" x2="404" y2="176" />
+            <line x1="404" y1="176" x2="504" y2="246" />
+            <!-- Triangulation diagonals -->
+            <line x1="78" y1="278" x2="146" y2="142" />
+            <line x1="146" y1="142" x2="242" y2="144" />
+            <line x1="226" y1="108" x2="242" y2="144" />
+            <line x1="242" y1="144" x2="310" y2="122" />
+            <line x1="310" y1="122" x2="342" y2="168" />
+            <line x1="342" y1="168" x2="404" y2="176" />
+            <line x1="404" y1="176" x2="488" y2="272" />
+          </g>
+
+          <!-- Principal Thrust & Asymmetric Load Vectors in Crest Burgundy -->
+          <g stroke="#8B1E2D" stroke-width="2">
+            <line x1="196" y1="42" x2="196" y2="96" />
+            <polygon points="196,102 191,91 201,91" fill="#8B1E2D" stroke="none" />
+            <line x1="258" y1="34" x2="258" y2="98" />
+            <polygon points="258,104 253,93 263,93" fill="#8B1E2D" stroke="none" />
+            <line x1="320" y1="48" x2="320" y2="108" />
+            <polygon points="320,114 315,103 325,103" fill="#8B1E2D" stroke="none" />
+          </g>
+
+          <!-- Pinned Boundary Supports & Nodal Sensors -->
+          <polygon points="56,262 42,286 70,286" fill="#EAE8DF" stroke="#14171A" stroke-width="2" />
+          <polygon points="504,246 490,270 518,270" fill="#EAE8DF" stroke="#14171A" stroke-width="2" />
+          <circle cx="146" cy="142" r="4.5" fill="#14171A" />
+          <circle cx="226" cy="108" r="5" fill="#8B1E2D" />
+          <circle cx="242" cy="144" r="4.5" fill="#1E3F66" />
+          <circle cx="310" cy="122" r="5" fill="#8B1E2D" />
+          <circle cx="404" cy="176" r="4.5" fill="#14171A" />
+
+          <text x="42" y="34" fill="#8B1E2D" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">
+            q(x) = 1.80 kPa ASYMMETRIC DRIFT
+          </text>
+          <text x="42" y="316" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10">
+            SPAN L = 18.0 M · RMS CLEARANCE ≤ 0.18 MM · NODES N = 144
+          </text>
+        </svg>
+      )
+    }
+
+    {
+      variant === 'dag' && (
+        <svg
+          viewBox="0 0 560 340"
+          class="h-auto w-full"
+          role="img"
+          aria-label="Directed acyclic curriculum graph showing prerequisite flow from Semester I mathematical cores to Semester VI Monograph Defense"
+        >
+          <rect width="560" height="340" fill="#FCFBF8" />
+          <!-- Directed DAG Edges -->
+          <g stroke="#4B525A" stroke-width="1.6" fill="none">
+            <path d="M156 84 L214 84" />
+            <path d="M156 84 L214 166" />
+            <path d="M156 166 L214 166" />
+            <path d="M156 248 L214 166" />
+            <path d="M156 248 L214 248" />
+            <path d="M346 84 L404 132" stroke="#8B1E2D" stroke-width="2" />
+            <path d="M346 166 L404 132" stroke="#8B1E2D" stroke-width="2" />
+            <path d="M346 166 L404 218" stroke="#1E3F66" stroke-width="2" />
+            <path d="M346 248 L404 218" stroke="#1E3F66" stroke-width="2" />
+          </g>
+
+          <!-- Column 1: Foundation Cores -->
+          <rect x="32" y="58" width="124" height="52" fill="#EAE8DF" stroke="#14171A" stroke-width="1.75" />
+          <text x="44" y="80" fill="#8B1E2D" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">SEM I · 24 ECTS</text>
+          <text x="44" y="96" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10">DISCRETE MATH</text>
+
+          <rect x="32" y="140" width="124" height="52" fill="#EAE8DF" stroke="#14171A" stroke-width="1.75" />
+          <text x="44" y="162" fill="#1E3F66" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">SEM II · 24 ECTS</text>
+          <text x="44" y="178" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10">SYSTEMS KERNEL</text>
+
+          <rect x="32" y="222" width="124" height="52" fill="#EAE8DF" stroke="#14171A" stroke-width="1.75" />
+          <text x="44" y="244" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">SEM II · 12 ECTS</text>
+          <text x="44" y="260" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10">SPATIAL STUDIO I</text>
+
+          <!-- Column 2: Verification & Mechanics -->
+          <rect x="214" y="58" width="132" height="52" fill="#FCFBF8" stroke="#14171A" stroke-width="1.75" />
+          <text x="226" y="80" fill="#8B1E2D" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">SEM III · 24 ECTS</text>
+          <text x="226" y="96" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10">PDE &amp; FEM MESH</text>
+
+          <rect x="214" y="140" width="132" height="52" fill="#FCFBF8" stroke="#8B1E2D" stroke-width="2" />
+          <text x="226" y="162" fill="#8B1E2D" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">SEM IV · 24 ECTS</text>
+          <text x="226" y="178" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10">FORMAL PROOFS</text>
+
+          <rect x="214" y="222" width="132" height="52" fill="#FCFBF8" stroke="#1E3F66" stroke-width="2" />
+          <text x="226" y="244" fill="#1E3F66" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">SEM V · 24 ECTS</text>
+          <text x="226" y="260" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10">ELECTIVE LABS</text>
+
+          <!-- Column 3: Capstone & Open Monograph -->
+          <rect x="404" y="102" width="124" height="60" fill="#8B1E2D" stroke="#14171A" stroke-width="1.75" />
+          <text x="416" y="126" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">CAPSTONE</text>
+          <text x="416" y="144" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10">THESIS DEFENSE</text>
+
+          <rect x="404" y="188" width="124" height="60" fill="#1E3F66" stroke="#14171A" stroke-width="1.75" />
+          <text x="416" y="212" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">OPEN PRESS</text>
+          <text x="416" y="230" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10">DOI MONOGRAPH</text>
+
+          <text x="32" y="314" fill="#4B525A" font-family="IBM Plex Mono, monospace" font-size="9.5">
+            PREREQUISITE LATTICE // 30 ECTS PER SEMESTER · 1:6 CRITIQUE RATIO
+          </text>
+        </svg>
+      )
+    }
+
+    {
+      variant === 'seal' && (
+        <svg
+          viewBox="0 0 560 340"
+          class="h-auto w-full"
+          role="img"
+          aria-label="Geometric Polytechnic Seal of Helvetia Institute founded 1974"
+        >
+          <rect width="560" height="340" fill="#FCFBF8" />
+          <line x1="60" y1="170" x2="500" y2="170" stroke="#D2CFC4" stroke-width="1" />
+          <line x1="280" y1="26" x2="280" y2="314" stroke="#D2CFC4" stroke-width="1" />
+          <circle cx="280" cy="170" r="118" fill="#EAE8DF" stroke="#14171A" stroke-width="2.25" />
+          <circle cx="280" cy="170" r="98" fill="#FCFBF8" stroke="#8B1E2D" stroke-width="1.5" stroke-dasharray="4 3" />
+          <rect x="232" y="122" width="96" height="96" fill="none" stroke="#1E3F66" stroke-width="1.75" />
+          <rect x="254" y="138" width="12" height="64" fill="#14171A" />
+          <rect x="294" y="138" width="12" height="64" fill="#14171A" />
+          <rect x="266" y="164" width="28" height="12" fill="#8B1E2D" />
+          <text x="44" y="44" fill="#14171A" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">
+            SIGILLUM POLYTECHNICUM // EST. MCMLXXIV
+          </text>
+          <text x="44" y="314" fill="#4B525A" font-family="IBM Plex Mono, monospace" font-size="10">
+            OPEN ARCHIVAL MONOGRAPH SEAL · CC BY 4.0 · WINTERTHUR-NORD
+          </text>
+        </svg>
+      )
+    }
+  </div>
+
+  {
+    caption && (
+      <figcaption class="border-t border-rule bg-ivory px-3.5 py-2.5 text-xs leading-relaxed text-slate">
+        {caption}
+      </figcaption>
+    )
+  }
+</figure>

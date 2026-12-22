@@ -1,0 +1,243 @@
+---
+import { getCollection, getEntries, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ArtworkPlate from '../../components/ArtworkPlate.astro';
+import WallPlaque from '../../components/WallPlaque.astro';
+import CuratorMonogram from '../../components/CuratorMonogram.astro';
+import BuyButton from '../../components/BuyButton.astro';
+import { shortDate, isoDate } from '../../lib/util';
+import { breadcrumbs, exhibitionEvent } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('exhibitions')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: all[idx - 1] ?? null,
+      next: all[idx + 1] ?? null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const curator = await getEntry(entry.data.curator);
+const featuredWorks = entry.data.featuredWorks.length
+  ? await getEntries(entry.data.featuredWorks)
+  : [];
+
+const path = `/exhibitions/${entry.id}/`;
+const badgeClass =
+  entry.data.status === 'Current'
+    ? 'badge-vermilion'
+    : entry.data.status === 'Upcoming'
+      ? 'badge-plinth'
+      : 'badge-muted';
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.summary}
+  schema={[
+    exhibitionEvent({
+      name: entry.data.title,
+      description: entry.data.summary,
+      path,
+      startDate: entry.data.startDate,
+      endDate: entry.data.endDate,
+      room: entry.data.room,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Exhibitions', href: '/exhibitions/' },
+      { label: entry.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${entry.data.code} // ${entry.data.room}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Exhibitions', href: '/exhibitions/' },
+      { label: entry.data.title },
+    ]}
+    title={entry.data.title}
+    lead={entry.data.subtitle}
+    asideLabel={`${entry.data.status} Installation`}
+    asideValue={`${shortDate(entry.data.startDate)} – ${shortDate(entry.data.endDate)}`}
+    asideNote={entry.data.openingNote}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left 4 Cols: Sticky Museum Exhibition Didactic Plaque -->
+      <aside class="lg:col-span-4" aria-label="Exhibition specifications">
+        <div class="wall-plaque bg-plinth/55 p-6 lg:sticky lg:top-24">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class={badgeClass}>{entry.data.status}</span>
+            <span class="plaque-meta text-ash">{entry.data.code}</span>
+          </div>
+
+          <dl class="mt-5 space-y-4 border-t border-rule pt-4 font-mono text-xs">
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Gallery Coordinates</dt>
+              <dd class="mt-1 text-sm text-carbon">{entry.data.room}</dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Run of Show</dt>
+              <dd class="mt-1 text-carbon tabular-nums">
+                <time datetime={isoDate(entry.data.startDate)}>{shortDate(entry.data.startDate)}</time>
+                {' – '}
+                <time datetime={isoDate(entry.data.endDate)}>{shortDate(entry.data.endDate)}</time>
+              </dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Exhibiting Artists</dt>
+              <dd class="mt-1 space-y-1 font-sans text-sm font-medium text-carbon">
+                {entry.data.artists.map((artist) => <p>{artist}</p>)}
+              </dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Floor Note</dt>
+              <dd class="mt-1 font-sans text-xs leading-relaxed text-ash">{entry.data.openingNote}</dd>
+            </div>
+          </dl>
+
+          {
+            curator && (
+              <div class="mt-5 flex items-center gap-3 border-t border-rule pt-4">
+                <CuratorMonogram name={curator.data.name} geometry={curator.data.geometry} size="sm" />
+                <div>
+                  <p class="plaque-meta text-ash">Curated by</p>
+                  <p class="font-sans text-sm font-semibold text-carbon">{curator.data.name}</p>
+                  <p class="text-xs text-ash">{curator.data.role}</p>
+                </div>
+              </div>
+            )
+          }
+
+          <div class="mt-6 grid gap-2.5 border-t border-carbon pt-5">
+            {
+              entry.data.status !== 'Archive' ? (
+                <BuyButton
+                  paymentKey="ticketGeneral"
+                  label="Book timed entry"
+                  fallbackQuery={{ inquiry: 'ticket', exhibition: entry.id }}
+                  variant="vermilion"
+                />
+              ) : (
+                <a href="/collection/" class="btn btn-carbon">
+                  <span>Available room editions</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              )
+            }
+            <a href="/visit/" class="btn btn-wall">
+              <span>Inspect room on floor map</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right 8 Cols: Installation Plate, Curatorial Essay & Works Checklist -->
+      <div class="lg:col-span-8">
+        <div class="plinth-card p-5 sm:p-8">
+          <ArtworkPlate
+            variant={entry.data.plate}
+            frame="aluminium"
+            aspect="landscape"
+            title={entry.data.title}
+            editionLabel={`${entry.data.code} · ${entry.data.room}`}
+          />
+          <p class="mt-3 font-mono text-xs text-ash">
+            Installation study plate — {entry.data.title} ({entry.data.room})
+          </p>
+        </div>
+
+        <div class="prose-gallery mt-10">
+          <Content />
+        </div>
+
+        {
+          featuredWorks.length > 0 && (
+            <div class="mt-14 border-t-2 border-carbon pt-10">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <p class="plaque-meta text-vermilion">INSTALLATION CHECKLIST</p>
+                  <h2 class="exhibition-title mt-1 text-3xl text-carbon">
+                    Editioned works from <span class="italic">this exhibition</span>
+                  </h2>
+                </div>
+                <a href="/collection/#viewing-room" class="text-link font-mono text-xs uppercase tracking-wider">
+                  Compare scale in Viewing Room →
+                </a>
+              </div>
+
+              <div class="mt-6 grid gap-6 sm:grid-cols-2">
+                {featuredWorks.map((work) => (
+                  <article class="catalogue-box bg-wall p-5">
+                    <a
+                      href={`/collection/${work.id}/`}
+                      class="mx-auto block max-w-[13rem]"
+                      aria-label={`Inspect ${work.data.title}`}
+                    >
+                      <ArtworkPlate
+                        variant={work.data.plate}
+                        frame={work.data.defaultFrame}
+                        title={work.data.title}
+                        artist={work.data.artist}
+                        editionLabel={`Ed. ${work.data.editionTotal}`}
+                      />
+                    </a>
+                    <div class="mt-5">
+                      <WallPlaque
+                        artist={work.data.artist}
+                        title={work.data.title}
+                        year={work.data.year}
+                        medium={work.data.medium}
+                        dimensions={work.data.dimensions}
+                        accessionNo={work.data.accessionNo}
+                        editionAvailable={work.data.editionAvailable}
+                        editionTotal={work.data.editionTotal}
+                        price={work.data.price}
+                        href={`/collection/${work.id}/`}
+                        compact
+                      />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )
+        }
+
+        <!-- Previous / Next Exhibition Navigation -->
+        <nav
+          aria-label="Exhibition sequence"
+          class="mt-14 grid gap-4 border-t border-carbon pt-8 sm:grid-cols-2"
+        >
+          {
+            prev ? (
+              <a href={`/exhibitions/${prev.id}/`} class="wall-plaque block p-4 hover:border-carbon">
+                <span class="plaque-meta text-ash">← Previous Programme</span>
+                <span class="mt-1 block font-serif text-xl text-carbon">{prev.data.title}</span>
+              </a>
+            ) : (
+              <div></div>
+            )
+          }
+          {
+            next && (
+              <a href={`/exhibitions/${next.id}/`} class="wall-plaque block p-4 sm:text-right hover:border-carbon">
+                <span class="plaque-meta text-ash">Next Programme →</span>
+                <span class="mt-1 block font-serif text-xl text-carbon">{next.data.title}</span>
+              </a>
+            )
+          }
+        </nav>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+[
+  {
+    "question": "Why does Alder & Vance quote fixed Phase I fees and capped execution stages instead of hourly rates?",
+    "answer": "Hourly billing misaligns counsel and client: every extra week of counterparty friction or junior associate memo-writing increases the law firm's revenue. Because only experienced partners draft and negotiate at Alder & Vance, we know how long a cross-border share purchase, treaty opinion or arbitration phase takes—and we put a hard written ceiling on each stage before work begins.",
+    "on": ["home", "fees"]
+  },
+  {
+    "question": "What happens if a transaction expands in scope or an opposing party files an unexpected motion?",
+    "answer": "Routine negotiation rounds and redline turns are absorbed inside our stage cap. A stage cap changes only when the objective perimeter shifts—for example, adding a third jurisdiction to an acquisition, expanding an asset deal into a regulated merger filing, or responding to a separate counterclaim. Even then, we pause and issue a written fixed-cap addendum for client approval before incurring a dollar outside scope.",
+    "on": ["home", "fees"]
+  },
+  {
+    "question": "Should we send confidential documents or adverse evidence with our initial consultation request?",
+    "answer": "No. To protect all parties, please transmit only entity names, counterparty names and a high-level non-confidential summary of the matter type and jurisdiction first. Once our 24-hour conflict check clears across our London and Toronto registers, we open an encrypted document room and confirm when privileged materials may be transmitted.",
+    "on": ["home", "consult"]
+  },
+  {
+    "question": "How do your legal partners and chartered accounting / tax partners work together on one mandate?",
+    "answer": "Rather than handing off a legal memorandum to an outside accounting firm to decipher, our corporate/dispute solicitors and chartered tax/statutory accountants co-staff cross-border mandates under a single stage budget. Purchase agreements, working-capital pegs, intercompany agreements and statutory tax elections are drafted together so legal covenants and financial ledgers reconcile.",
+    "on": ["home", "fees"]
+  },
+  {
+    "question": "Is part of the Phase I Diagnostic Memorandum fee credited if we proceed to Stage II execution?",
+    "answer": "Yes. When a client instructs us on Stage II definitive execution within 30 calendar days of receiving a Phase I Diagnostic Memorandum on the same transaction or tax restructuring, 50% of the Phase I fixed fee is credited directly against the Stage II cap because foundational diligence and structural modelling are already complete.",
+    "on": ["fees", "consult"]
+  },
+  {
+    "question": "How are paid partner consultations and client trust retainers handled?",
+    "answer": "Standalone 60-minute partner strategy consultations (following conflict clearance) carry a $650 fixed fee, credited in full if you retain chambers on Phase I within 14 days. Unearned stage retainers sit in segregated client trust accounts and are drawn only against delivered written milestones in accordance with our Retainer Trust & Refund Policy.",
+    "on": ["fees", "consult"]
+  }
+]

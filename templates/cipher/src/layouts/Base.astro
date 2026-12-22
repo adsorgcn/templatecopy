@@ -1,0 +1,168 @@
+---
+/**
+ * Base layout shared across all routes in cipher.
+ * Preloads local Sora, Inter and Fira Code variable fonts, runs scroll-reveal observers,
+ * and wires the accessible Invoker Commands copy engine (`command="--copy"`).
+ */
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
+import sansFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import monoFont from '@fontsource-variable/fira-code/files/fira-code-latin-wght-normal.woff2?url';
+import { site } from '../site.config';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { ComponentProps } from 'astro/types';
+
+type SeoProps = ComponentProps<typeof Seo>;
+interface Props extends SeoProps {}
+
+const seo = Astro.props;
+const adClient = site.ads.adsenseClient.trim();
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08090b" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} cryptography research`}
+      href="/research/rss.xml"
+    />
+    <Seo {...seo} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      adClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class="bg-void text-white">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // 1. Progressive scroll reveal
+      const reveals = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window && reveals.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+        );
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-in'));
+      }
+
+      // 2. Accessible Copy Button handler (Invoker Commands + click fallback)
+      const timers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+      let lastAnnouncement = '';
+
+      function legacyCopy(text: string): boolean {
+        const prev = document.activeElement as HTMLElement | null;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          prev?.focus({ preventScroll: true });
+        }
+      }
+
+      function reportCopy(button: HTMLElement, ok: boolean) {
+        const tip = button.nextElementSibling as HTMLElement | null;
+        const existing = timers.get(button);
+        if (existing) clearTimeout(existing);
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let msg = ok ? 'Copied' : 'Copy failed';
+        if (msg === lastAnnouncement) msg += '\u00A0';
+        lastAnnouncement = msg;
+        if (tip && tip.getAttribute('role') === 'status') tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        if (tip && tip.getAttribute('role') === 'status') {
+          requestAnimationFrame(() => {
+            tip.textContent = msg;
+          });
+        }
+        timers.set(
+          button,
+          setTimeout(() => {
+            button.removeAttribute('data-copied');
+            button.removeAttribute('data-failed');
+            if (tip && tip.getAttribute('role') === 'status') tip.textContent = '';
+          }, 2000),
+        );
+      }
+
+      async function performCopy(button: HTMLElement, target: HTMLElement) {
+        const raw =
+          target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+            ? target.value
+            : target.innerText;
+        const text = raw.trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          reportCopy(button, true);
+        } catch {
+          const ok = legacyCopy(text);
+          reportCopy(button, ok);
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener(
+          'command',
+          (event: Event) => {
+            const ce = event as Event & { command?: string; source?: HTMLElement };
+            if (ce.command === '--copy' && ce.source && event.target instanceof HTMLElement) {
+              performCopy(ce.source, event.target);
+            }
+          },
+          true,
+        );
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = (event.target as HTMLElement).closest?.<HTMLButtonElement>('button[command="--copy"]');
+          if (!button) return;
+          const targetId = button.getAttribute('commandfor');
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (target) performCopy(button, target);
+        });
+      }
+    </script>
+  </body>
+</html>

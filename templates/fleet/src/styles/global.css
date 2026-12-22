@@ -1,0 +1,712 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* -------------------------------------------------------------------------
+   Design Tokens — Coachbuilder Specification Plinth & British Racing Green
+   Anodized silver-stone ground, machined showroom plinths, tabular telemetry.
+   ------------------------------------------------------------------------- */
+@theme {
+  --color-stone: #f2f3f5;
+  --color-plinth: #e6e8ed;
+  --color-panel: #fbfcfd;
+  --color-obsidian: #111417;
+  --color-pewter: #4a515c;
+  --color-rule: #cdd2dc;
+  --color-racing: #124e37;
+  --color-racing-wash: #e3efea;
+  --color-signal: #b45309;
+  --color-signal-wash: #fbf1e4;
+  --color-fault: #991b1b;
+  --color-fault-wash: #fee2e2;
+
+  --font-display: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-display-s: clamp(1.45rem, 1.2rem + 1.1vw, 2.1rem);
+  --text-display-s--line-height: 1.12;
+  --text-display-m: clamp(1.9rem, 1.5rem + 2.1vw, 3.15rem);
+  --text-display-m--line-height: 1.06;
+  --text-display-l: clamp(2.25rem, 1.6rem + 3.4vw, 4.45rem);
+  --text-display-l--line-height: 1.01;
+
+  --ease-chassis: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 3.5vw, 2.75rem);
+    --section: clamp(3.5rem, 6.5vw, 6.5rem);
+    --max: 90rem; /* 1440px 12-column technical grid */
+    accent-color: var(--color-racing);
+  }
+
+  html {
+    background-color: var(--color-stone);
+    color: var(--color-obsidian);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+    interpolate-size: allow-keywords;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.64;
+    background-color: var(--color-stone);
+    color: var(--color-obsidian);
+    overflow-x: clip;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  ::selection {
+    background: var(--color-racing);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-racing);
+    outline-offset: 2px;
+    border-radius: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Layout & Telemetry Utilities
+   ------------------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.032em;
+}
+
+@utility spec-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility telemetry-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   Coachbuilder Specification Plinth Components
+   ------------------------------------------------------------------------- */
+@layer components {
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.65rem 1rem;
+    background: var(--color-racing);
+    color: #ffffff;
+    border: 2px solid var(--color-obsidian);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: top 150ms var(--ease-chassis);
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Crisp 1.5px obsidian chassis band divider */
+  .plinth-band {
+    border-top: 1.5px solid var(--color-obsidian);
+  }
+
+  /* Coachwork specification cells & frames */
+  .spec-cell {
+    position: relative;
+    background: var(--color-panel);
+    border: 1px solid var(--color-rule);
+    border-radius: 0;
+  }
+
+  .spec-frame {
+    position: relative;
+    background: var(--color-panel);
+    border: 1.5px solid var(--color-obsidian);
+    border-radius: 0;
+  }
+
+  .plinth-frame {
+    position: relative;
+    background: var(--color-plinth);
+    border: 1.5px solid var(--color-obsidian);
+    border-radius: 0;
+  }
+
+  /* British Racing Green Coachbuilder Badge — ALWAYS #FFFFFF ink on #124E37 */
+  .racing-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.22rem 0.55rem;
+    background: var(--color-racing);
+    color: #ffffff;
+    border: 1px solid var(--color-obsidian);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Amber Telemetry Signal Badge — high-contrast obsidian ink with amber LED & rule */
+  .signal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.22rem 0.55rem;
+    background: var(--color-signal-wash);
+    color: var(--color-obsidian);
+    border: 1px solid var(--color-signal);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  .stone-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.22rem 0.55rem;
+    background: var(--color-plinth);
+    color: var(--color-obsidian);
+    border: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Precision machined square-cornered buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.875rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.25;
+    text-align: center;
+    transition:
+      background-color 150ms var(--ease-chassis),
+      color 150ms var(--ease-chassis),
+      border-color 150ms var(--ease-chassis);
+  }
+
+  .btn-racing {
+    background: var(--color-racing);
+    color: #ffffff;
+    border: 1.5px solid var(--color-racing);
+  }
+  .btn-racing:hover {
+    background: var(--color-obsidian);
+    border-color: var(--color-obsidian);
+    color: #ffffff;
+  }
+
+  .btn-obsidian {
+    background: var(--color-obsidian);
+    color: #ffffff;
+    border: 1.5px solid var(--color-obsidian);
+  }
+  .btn-obsidian:hover {
+    background: var(--color-racing);
+    border-color: var(--color-racing);
+    color: #ffffff;
+  }
+
+  .btn-panel {
+    background: var(--color-panel);
+    color: var(--color-obsidian);
+    border: 1.5px solid var(--color-obsidian);
+  }
+  .btn-panel:hover {
+    background: var(--color-racing-wash);
+    border-color: var(--color-racing);
+    color: var(--color-racing);
+  }
+
+  .btn .arrow {
+    transition: transform 150ms var(--ease-chassis);
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* Editorial inline link */
+  .text-link {
+    color: var(--color-obsidian);
+    text-decoration: underline;
+    text-decoration-color: var(--color-racing);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    transition: color 140ms var(--ease-chassis);
+  }
+  .text-link:hover {
+    color: var(--color-racing);
+  }
+
+  /* Machined Range Slider for Charter Duration (1–21 days) */
+  .tariff-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2.25rem;
+    background: transparent;
+    cursor: ew-resize;
+  }
+  .tariff-range::-webkit-slider-runnable-track {
+    height: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--color-racing) 0%,
+      var(--color-racing) var(--progress, 30%),
+      var(--color-plinth) var(--progress, 30%),
+      var(--color-plinth) 100%
+    );
+    border: 1px solid var(--color-obsidian);
+    border-radius: 0;
+  }
+  .tariff-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 26px;
+    margin-top: -11px;
+    background: var(--color-racing);
+    border: 2px solid var(--color-obsidian);
+    box-shadow: inset 0 0 0 2px #ffffff;
+    border-radius: 0;
+  }
+  .tariff-range::-moz-range-track {
+    height: 6px;
+    background: var(--color-plinth);
+    border: 1px solid var(--color-obsidian);
+    border-radius: 0;
+  }
+  .tariff-range::-moz-range-progress {
+    height: 6px;
+    background: var(--color-racing);
+  }
+  .tariff-range::-moz-range-thumb {
+    width: 22px;
+    height: 26px;
+    background: var(--color-racing);
+    border: 2px solid var(--color-obsidian);
+    box-shadow: inset 0 0 0 2px #ffffff;
+    border-radius: 0;
+  }
+
+  /* Technical Form Controls + Post-Interaction :user-invalid Validation */
+  .field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-obsidian);
+  }
+
+  .field-hint {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-pewter);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.65rem 0.875rem;
+    background: var(--color-panel);
+    border: 1.5px solid var(--color-obsidian);
+    border-radius: 0;
+    color: var(--color-obsidian);
+    font: inherit;
+    transition: border-color 140ms var(--ease-chassis), background-color 140ms var(--ease-chassis);
+  }
+  .field-input::placeholder {
+    color: var(--color-pewter);
+    opacity: 0.72;
+  }
+  .field-input:focus {
+    outline: 2px solid var(--color-racing);
+    outline-offset: -2px;
+    border-color: var(--color-racing);
+    background: #ffffff;
+  }
+  .field-input:not([type='range']):is(:user-invalid, .user-invalid-fallback) {
+    border-color: var(--color-fault);
+    background: var(--color-fault-wash);
+  }
+
+  .field-error {
+    display: none;
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-fault);
+  }
+  .field-input:not([type='range']):is(:user-invalid, .user-invalid-fallback) + .field-error {
+    display: block;
+  }
+
+  .field-select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23111417' stroke-width='1.75' stroke-linecap='square'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 12px 8px;
+  }
+
+  /* Responsive Telemetry & Comparison Table Wrapper (zero overflow down to 320px) */
+  .spec-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border: 1.5px solid var(--color-obsidian);
+    background: var(--color-panel);
+  }
+  .spec-table {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .spec-table-compact {
+    width: 100%;
+    min-width: 26rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .spec-table th,
+  .spec-table td,
+  .spec-table-compact th,
+  .spec-table-compact td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-right: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .spec-table th:last-child,
+  .spec-table td:last-child,
+  .spec-table-compact th:last-child,
+  .spec-table-compact td:last-child {
+    border-right: 0;
+  }
+  .spec-table thead th,
+  .spec-table-compact thead th {
+    background: var(--color-plinth);
+    border-bottom: 1.5px solid var(--color-obsidian);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-obsidian);
+  }
+  .spec-table tbody th,
+  .spec-table-compact tbody th {
+    font-weight: 600;
+    background: var(--color-panel);
+    color: var(--color-obsidian);
+  }
+
+  /* Native <details> Accordion (no headings inside <summary>) */
+  .spec-faq details {
+    border-bottom: 1px solid var(--color-obsidian);
+    background: var(--color-panel);
+  }
+  .spec-faq details:first-of-type {
+    border-top: 1.5px solid var(--color-obsidian);
+  }
+  .spec-faq summary {
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 1.15rem 1rem;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--color-obsidian);
+  }
+  .spec-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .spec-faq summary::before {
+    content: '+';
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border: 1px solid var(--color-obsidian);
+    background: var(--color-plinth);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-obsidian);
+  }
+  .spec-faq details[open] > summary::before {
+    content: '−';
+    background: var(--color-racing);
+    border-color: var(--color-obsidian);
+    color: #ffffff;
+  }
+  .spec-faq details::details-content {
+    overflow: clip;
+    contain: layout;
+  }
+  .spec-faq details:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .spec-faq details::details-content {
+      transition: block-size 220ms var(--ease-chassis), content-visibility 220ms var(--ease-chassis);
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  /* Editorial Dossier & Dispatch Prose */
+  .prose-spec {
+    max-width: 68ch;
+    color: var(--color-obsidian);
+    font-size: 1.0625rem;
+    line-height: 1.76;
+  }
+  .prose-spec > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-spec h2 {
+    margin-top: 2.25em;
+    padding-top: 0.85em;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    color: var(--color-obsidian);
+  }
+  .prose-spec h3 {
+    margin-top: 1.75em;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    color: var(--color-obsidian);
+  }
+  .prose-spec h2 + *,
+  .prose-spec h3 + * {
+    margin-top: 0.65em;
+  }
+  .prose-spec a {
+    color: var(--color-obsidian);
+    text-decoration: underline;
+    text-decoration-color: var(--color-racing);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+  .prose-spec a:hover {
+    color: var(--color-racing);
+  }
+  .prose-spec strong {
+    font-weight: 700;
+    color: var(--color-obsidian);
+  }
+  .prose-spec ul,
+  .prose-spec ol {
+    padding-left: 1.35em;
+  }
+  .prose-spec ul {
+    list-style: none;
+  }
+  .prose-spec ul > li {
+    position: relative;
+  }
+  .prose-spec ul > li::before {
+    content: '▪';
+    position: absolute;
+    left: -1.25em;
+    top: 0.05em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--color-racing);
+  }
+  .prose-spec ol {
+    list-style: decimal;
+    padding-left: 1.65em;
+  }
+  .prose-spec ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--color-racing);
+  }
+  .prose-spec li + li {
+    margin-top: 0.45em;
+  }
+  .prose-spec blockquote {
+    margin-block: 1.85em;
+    padding: 1rem 1.25rem;
+    background: var(--color-plinth);
+    border-left: 3px solid var(--color-racing);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--color-obsidian);
+  }
+  .prose-spec code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.14em 0.38em;
+    background: var(--color-plinth);
+    border: 1px solid var(--color-rule);
+    color: var(--color-obsidian);
+  }
+  .prose-spec pre {
+    padding: 1.15rem 1.25rem;
+    background: var(--color-plinth);
+    border: 1.5px solid var(--color-obsidian);
+    border-radius: 0;
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .prose-spec pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .prose-spec table {
+    display: block;
+    overflow-x: auto;
+    max-inline-size: 100%;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .prose-spec th,
+  .prose-spec td {
+    padding: 0.65em 0.85em;
+    border: 1px solid var(--color-rule);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-spec th {
+    background: var(--color-plinth);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,23 @@
+---
+/** @block garage/monetization/BuyButton */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+
+interface Props {
+  planKey: string;
+  label: string;
+  class?: string;
+}
+
+const { planKey, label, class: cls = '' } = Astro.props;
+const href = (site.payments.links[planKey] ?? '').trim();
+---
+
+{
+  href && (
+    <a href={href} {...linkAttrs(href)} class:list={['btn btn-cobalt', cls]}>
+      <span>{label}</span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+  )
+}

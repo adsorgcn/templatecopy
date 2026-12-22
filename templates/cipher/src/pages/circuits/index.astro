@@ -1,0 +1,159 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CircuitCard from '../../components/CircuitCard.astro';
+import { site } from '../../site.config';
+import { fmtInt } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const title = 'Standard Zero-Knowledge Circuits & Benchmarks';
+const circuits = (await getCollection('circuits')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['All', 'Rollup', 'Privacy', 'Consensus', 'Compute'] as const;
+---
+
+<Base
+  title={title}
+  description={`Explore ${site.name}'s six audited zero-knowledge circuits across Rollup, Privacy, Consensus and ML Compute with constraint counts, GPU proving times, RAM budgets and SDK snippets.`}
+  schema={[
+    webPage('CollectionPage', title, '/circuits/'),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Circuits', href: '/circuits/' },
+    ]),
+  ]}
+>
+  <PageHead
+    index="02 // AUDITED ARITHMETIC CIRCUIT CATALOG"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Circuits' }]}
+    title="Standard zero-knowledge circuits,"
+    secondLine="compiled for constant-time verification."
+    lead={`All six standard circuits ship under ${site.coreLicense} with deterministic verification keys, reproducible Rust builds and 11.2–12.4 kB constant-size settlement receipts.`}
+    plate="hypercube"
+    plateCaption="FIG.04 // PLONKISH CONSTRAINT HYPERCUBE"
+  />
+
+  <section class="section-y border-b border-rule bg-void">
+    <div class="shell">
+      <!-- Category Filter Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-4">
+        <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter circuits by category">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                id={`filter-${cat.toLowerCase()}`}
+                data-circuit-filter={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class="filter-tab relative shrink-0 border border-rule bg-cell px-3.5 py-2 font-mono text-xs text-ash transition-colors hover:border-rule-bright hover:text-white aria-pressed:border-ice aria-pressed:bg-slab aria-pressed:text-white"
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+        <p class="font-mono text-xs text-steel tabular" data-circuit-count>
+          Showing {circuits.length} of {circuits.length} circuits
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {
+          circuits.map((c) => (
+            <CircuitCard
+              slug={c.id}
+              name={c.data.name}
+              code={c.data.code}
+              category={c.data.category}
+              arithmetization={c.data.arithmetization}
+              constraints={c.data.constraints}
+              proofSizeKb={c.data.proofSizeKb}
+              proveTimeSec={c.data.proveTimeSec}
+              verifyTimeMs={c.data.verifyTimeMs}
+              auditStatus={c.data.auditStatus}
+              summary={c.data.summary}
+            />
+          ))
+        }
+      </div>
+
+      <!-- Summary Benchmark Matrix (320px-safe keyboard scrollable region) -->
+      <div class="mt-14">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="circuit-bench-heading" class="readout text-ice">
+            BENCHMARK SUMMARY (8× GPU CLUSTER WORKER · RUST 1.84)
+          </h2>
+          <span class="font-mono text-xs text-steel">Transparent polynomial commitment</span>
+        </div>
+
+        <div
+          tabindex="0"
+          role="region"
+          aria-labelledby="circuit-bench-heading"
+          class="table-scroll"
+        >
+          <table class="w-full min-w-[40rem] border-collapse text-left font-mono text-xs">
+            <thead>
+              <tr class="border-b border-rule bg-slab text-[0.6875rem] uppercase tracking-wider text-ash">
+                <th scope="col" class="px-4 py-3">Code / Circuit</th>
+                <th scope="col" class="px-4 py-3">Constraints</th>
+                <th scope="col" class="px-4 py-3">Receipt</th>
+                <th scope="col" class="px-4 py-3">8× GPU Prove</th>
+                <th scope="col" class="px-4 py-3">Peak RAM</th>
+                <th scope="col" class="px-4 py-3">Verify</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-rule">
+              {
+                circuits.map((c) => (
+                  <tr class="transition-colors hover:bg-slab/40">
+                    <th scope="row" class="px-4 py-3 font-medium text-white">
+                      <a href={`/circuits/${c.id}/`} class="hover:text-ice">
+                        <span class="text-ice">{c.data.code}</span> · {c.data.name}
+                      </a>
+                    </th>
+                    <td class="px-4 py-3 text-ash tabular">{fmtInt(c.data.constraints)}</td>
+                    <td class="px-4 py-3 text-white tabular">{c.data.proofSizeKb.toFixed(1)} kB</td>
+                    <td class="px-4 py-3 text-white tabular">{c.data.proveTimeSec.toFixed(2)} s</td>
+                    <td class="px-4 py-3 text-ash tabular">{c.data.peakRamGb.toFixed(1)} GB</td>
+                    <td class="px-4 py-3 text-ice tabular">{c.data.verifyTimeMs.toFixed(1)} ms</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .filter-tab[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    border-block-end: 2px solid var(--color-ice);
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-circuit-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-circuit-card]');
+  const counter = document.querySelector<HTMLElement>('[data-circuit-count]');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.circuitFilter || 'All';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let shown = 0;
+      cards.forEach((card) => {
+        const match = cat === 'All' || card.dataset.category === cat;
+        card.hidden = !match;
+        if (match) shown++;
+      });
+      if (counter) counter.textContent = `Showing ${shown} of ${cards.length} circuits`;
+    });
+  });
+</script>

@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { organizationSchema } from '../lib/schema';
+import SpecimenArt from '../components/SpecimenArt.astro';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const catalog = await getCollection('catalog');
+
+const principles = [
+  {
+    code: 'STANDARD 01 · 1000 UPM',
+    title: 'Drawn on clean extrema, hinted by hand',
+    body: 'Every curve is plotted with orthogonal cubic extrema and verified across optical sizes before TrueType delta instructions are tuned for low-DPI desktop screens.',
+  },
+  {
+    code: 'STANDARD 02 · SELF-HOSTED',
+    title: 'Zero third-party pings or tracking scripts',
+    body: 'Our .woff2, .svg and .astro archives run entirely from your own origin. Your readers never connect to an external license server just to load body copy.',
+  },
+  {
+    code: 'STANDARD 03 · SURFACE PARITY',
+    title: '24-pixel icons balanced by retinal area',
+    body: 'Every icon snaps to calibrated Ø20px circle and 18×18px square containers so mixed toolbars read at one calm visual density.',
+  },
+  {
+    code: 'STANDARD 04 · PERPETUAL EULA',
+    title: 'Pay once for the people using the source files',
+    body: 'No pageview meters, no annual renewal lock-outs and no surprise audits. Your order invoice is your lifetime commercial certificate.',
+  },
+];
+---
+
+<Base
+  title={`About ${site.name}`}
+  description={`How ${site.company.legalName} draws variable display typefaces, 24px vector icon grids and static editorial UI templates under perpetual licenses.`}
+  crumbs={[{ name: 'About', path: '/about/' }]}
+  schema={[organizationSchema()]}
+>
+  <section class="border-b border-metric py-10 sm:py-16">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-7">
+        <span class="spec-mono text-punch">Foundry Colophon · Est. {site.company.founded}</span>
+        <h1 class="serif-display mt-1 text-broadsheet-l font-bold text-ink">
+          Digital tools drawn to outlast the software that opened them.
+        </h1>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-proof sm:text-lg">
+          <strong class="text-ink">{site.name}</strong> ({site.company.legalName}) is a two-principal independent digital foundry releasing variable display and text typefaces, mathematically balanced 24-pixel icon grids and zero-framework Astro editorial kits.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/catalog/" class="btn btn-punch text-sm">
+            Inspect {catalog.length} Releases &rarr;
+          </a>
+          <a href="/licensing/" class="btn btn-outline text-sm">
+            Read 5-Rule Perpetual EULA
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <SpecimenArt variant="bezier-a" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Craft Standards -->
+  <section class="section-y border-b border-metric bg-card/55" aria-labelledby="standards-heading">
+    <div class="shell">
+      <div class="mb-8 max-w-2xl">
+        <span class="spec-mono text-punch">Foundry Practice</span>
+        <h2 id="standards-heading" class="serif-display mt-1 text-broadsheet-s font-bold text-ink">
+          Four rules on our drawing boards
+        </h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {
+          principles.map((p) => (
+            <article class="specimen-sheet p-5 sm:p-6">
+              <span class="code-chip">{p.code}</span>
+              <h3 class="serif-display mt-3 text-xl font-bold text-ink">{p.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-proof">{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Studio Principals -->
+  <section class="section-y" aria-labelledby="principals-heading">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-metric pb-5">
+        <div>
+          <span class="spec-mono text-punch">Who Draws the Curves</span>
+          <h2 id="principals-heading" class="serif-display mt-1 text-broadsheet-s font-bold text-ink">
+            Foundry principals
+          </h2>
+        </div>
+        {
+          site.company.address && (
+            <p class="font-mono text-xs text-proof">{site.company.address}</p>
+          )
+        }
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {
+          team.map((member) => (
+            <article class="specimen-sheet p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="code-chip code-chip-punch">{member.data.desk}</span>
+                <span class="spec-mono text-proof">{member.data.role}</span>
+              </div>
+              <h3 class="serif-display mt-3 text-2xl font-bold text-ink">{member.data.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-proof">{member.data.bio}</p>
+              <p class="mt-4 border-t border-metric pt-3 font-mono text-xs text-ink">
+                <span class="text-proof">FOCUS:</span> {member.data.specialty}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

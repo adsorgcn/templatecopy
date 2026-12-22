@@ -1,0 +1,20 @@
+{
+  "id": "syndicate",
+  "code": "PASS 03 // MULTI-DRIVER",
+  "name": "Grandtour Syndicate 45",
+  "seasonWindow": "12-Month Corporate & Family Ledger",
+  "blurb": "Forty-five multi-depot charter days shared among up to three named drivers or skippers — engineered for family offices, principals and alpine-coastal households.",
+  "price": 21500,
+  "unit": "per 12-month syndicate · up to 3 named drivers",
+  "allowanceSummary": "45 Charter Days · Unlimited Touring Log",
+  "perks": [
+    "Unlimited kilometer & coastal cruising log across all 4 European depots",
+    "Up to 3 pre-vetted named drivers/skippers under one consolidated invoice",
+    "Four cross-border one-way depot transfers + luggage vault courier included",
+    "Priority 24-hour guaranteed vehicle dispatch & complimentary marine skipper on 3 days",
+    "Zero-Deductible Waiver and flat €1,000 standing security hold clearance"
+  ],
+  "cta": "Commission Syndicate 45",
+  "featured": false,
+  "order": 3
+}

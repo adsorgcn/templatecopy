@@ -1,0 +1,822 @@
+---
+/** @block canon/interactive/BrandGovernanceLab */
+import { getCollection } from 'astro:content';
+
+export interface Props {
+  instanceId?: string;
+  initialFocus?: 'all' | 'contrast' | 'caliper';
+  defaultFg?: string;
+  defaultBg?: string;
+}
+
+const {
+  instanceId = 'gov-lab',
+  initialFocus = 'all',
+  defaultFg = 'canvas',
+  defaultBg = 'saffron',
+} = Astro.props;
+
+const tokenEntries = (await getCollection('tokens')).sort((a, b) => a.data.order - b.data.order);
+const palette = tokenEntries.map((t) => t.data);
+
+const exportCodeId = `${instanceId}-export-output`;
+const pairCssId = `${instanceId}-pair-css`;
+
+const tailwindSnippet = `@theme {
+${palette.map((t) => `  ${t.cssVar}: ${t.hex}; /* ${t.coatCode} · ${t.name} */`).join('\n')}
+  --color-rule: #2E343E; /* MT-Coat 00 · Structural Rule */
+  --color-pass: #34D399; /* MT-Coat 09 · Signal Pass */
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}`;
+
+const w3cTokensObj = {
+  $schema: 'https://specs.example.org/w3c-design-tokens/v1.json',
+  meridian: {
+    color: Object.fromEntries(
+      palette.map((t) => [
+        t.id,
+        {
+          $type: 'color',
+          $value: t.hex,
+          $description: `${t.coatCode} · ${t.finish}`,
+        },
+      ]),
+    ),
+  },
+};
+const w3cSnippet = JSON.stringify(w3cTokensObj, null, 2);
+---
+
+<div
+  class="brand-governance-lab grid gap-6"
+  data-governance-lab
+  data-palette={JSON.stringify(palette)}
+  data-tailwind={tailwindSnippet}
+  data-w3c={w3cSnippet}
+  data-default-fg={defaultFg}
+  data-default-bg={defaultBg}
+>
+  {/* Panel 1: Live Pairwise Swatch WCAG 2.1 Contrast Checker */}
+  {(initialFocus === 'all' || initialFocus === 'contrast') && (
+    <div class="panel-card overflow-hidden rounded-lg border border-rule bg-panel">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-tile px-4 py-3 sm:px-6">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-saffron">
+            LAB 01 // PAIRWISE WCAG 2.1 CONTRAST MATRIX
+          </span>
+          <p class="mt-0.5 text-xs text-ash">
+            Test any Foreground × Background Meridian token pair against relative luminance &amp; dark-ink governance rules.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-preset-fg="chalk"
+            data-preset-bg="canvas"
+            class="min-h-8 rounded border border-rule bg-canvas px-2.5 py-1 font-mono text-[11px] text-chalk transition-colors hover:border-saffron"
+          >
+            Chalk / Canvas
+          </button>
+          <button
+            type="button"
+            data-preset-fg="canvas"
+            data-preset-bg="saffron"
+            class="min-h-8 rounded border border-rule bg-canvas px-2.5 py-1 font-mono text-[11px] text-saffron transition-colors hover:border-saffron"
+          >
+            Dark Ink / Saffron
+          </button>
+          <button
+            type="button"
+            data-preset-fg="chalk"
+            data-preset-bg="saffron"
+            class="min-h-8 rounded border border-rule bg-canvas px-2.5 py-1 font-mono text-[11px] text-vermilion transition-colors hover:border-vermilion"
+          >
+            Chalk / Saffron (Fail)
+          </button>
+          <button
+            type="button"
+            data-swap-pair
+            class="min-h-8 rounded border border-saffron/60 bg-tile px-2.5 py-1 font-mono text-[11px] font-semibold text-chalk transition-colors hover:bg-saffron hover:text-canvas"
+          >
+            Swap FG ⇄ BG
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-6 p-4 sm:p-6 lg:grid-cols-12">
+        {/* Left Swatch Pickers */}
+        <div class="space-y-5 lg:col-span-7">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-chalk">
+                1. Foreground Ink Token
+              </span>
+              <span data-fg-readout class="font-mono text-xs text-saffron">
+                MT-Coat 01 · #101215
+              </span>
+            </div>
+            <div class="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Foreground ink token">
+              {palette.map((t) => (
+                <button
+                  type="button"
+                  data-pick-fg={t.id}
+                  aria-pressed={t.id === defaultFg ? 'true' : 'false'}
+                  class="flex min-h-12 items-center gap-2.5 rounded border border-rule bg-canvas p-2 text-left transition-all hover:border-ash aria-pressed:border-saffron aria-pressed:bg-tile"
+                >
+                  <span
+                    class="swatch-specimen h-7 w-7 shrink-0 rounded border border-rule"
+                    style={`background-color:${t.hex};`}
+                    aria-hidden="true"
+                  ></span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-mono text-[11px] font-bold text-chalk">{t.name}</span>
+                    <span class="block truncate font-mono text-[10px] text-ash">{t.coatCode}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-chalk">
+                2. Background Substrate Token
+              </span>
+              <span data-bg-readout class="font-mono text-xs text-saffron">
+                MT-Coat 06 · #F4B942
+              </span>
+            </div>
+            <div class="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Background substrate token">
+              {palette.map((t) => (
+                <button
+                  type="button"
+                  data-pick-bg={t.id}
+                  aria-pressed={t.id === defaultBg ? 'true' : 'false'}
+                  class="flex min-h-12 items-center gap-2.5 rounded border border-rule bg-canvas p-2 text-left transition-all hover:border-ash aria-pressed:border-saffron aria-pressed:bg-tile"
+                >
+                  <span
+                    class="swatch-specimen h-7 w-7 shrink-0 rounded border border-rule"
+                    style={`background-color:${t.hex};`}
+                    aria-hidden="true"
+                  ></span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-mono text-[11px] font-bold text-chalk">{t.name}</span>
+                    <span class="block truncate font-mono text-[10px] text-ash">{t.coatCode}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Live WCAG Telemetry & Wayfinding Blade Preview */}
+        <div class="flex flex-col justify-between gap-4 lg:col-span-5">
+          <div class="rounded-md border border-rule bg-canvas p-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <span class="block font-mono text-[11px] uppercase tracking-wider text-ash">
+                  WCAG 2.1 RELATIVE LUMINANCE
+                </span>
+                <span data-ratio-value class="mt-1 block font-mono text-3xl font-extrabold text-chalk sm:text-4xl">
+                  10.68 : 1
+                </span>
+              </div>
+              <span
+                data-status-badge
+                class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider bg-pass/15 text-pass ring-1 ring-pass/40"
+              >
+                <span data-status-icon aria-hidden="true">✓</span>
+                <span data-status-text>AAA PASS</span>
+              </span>
+            </div>
+            <p data-governance-note class="mt-3 border-t border-rule pt-2.5 font-mono text-xs leading-relaxed text-ash">
+              Approved primary beacon pair: Night Canvas (#101215) dark ink over Transit Saffron (#F4B942) exceeds WCAG AAA (7:1) for all station signage &amp; UI CTAs.
+            </p>
+          </div>
+
+          {/* Live Rendered Signage + Action Button Preview */}
+          <div
+            data-live-signage
+            class="swatch-specimen rounded-md border border-rule p-5 transition-colors"
+            style="background-color:#F4B942;color:#101215;"
+          >
+            <div class="flex items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider">
+              <span>R1 // NORTHHAVEN LINE</span>
+              <span>PLAT 01 · 02 MIN</span>
+            </div>
+            <p class="mt-2 font-display text-xl font-bold leading-snug">
+              Step-free level boarding at Coach 3 → Pier 14
+            </p>
+            <p class="mt-1.5 text-xs font-medium opacity-90">
+              Normal body legibility specimen (14px) and 2px boundary control check.
+            </p>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <span
+                data-live-pill
+                class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs font-bold uppercase"
+                style="border:2px solid #101215;"
+              >
+                <span>Board Doors A–D</span>
+                <span aria-hidden="true">→</span>
+              </span>
+              <span data-live-hex-pair class="font-mono text-[11px] font-bold">
+                FG #101215 / BG #F4B942
+              </span>
+            </div>
+          </div>
+
+          {/* Copyable CSS token pair line */}
+          <div class="flex items-center justify-between gap-2 rounded border border-rule bg-canvas px-3 py-2">
+            <code id={pairCssId} data-pair-css class="truncate font-mono text-xs text-ash">
+              color: var(--color-canvas); background-color: var(--color-saffron);
+            </code>
+            <span class="copy-wrap shrink-0">
+              <button
+                type="button"
+                class="copy-btn inline-flex min-h-7 items-center rounded border border-rule bg-tile px-2.5 py-1 font-mono text-[11px] font-semibold text-chalk hover:border-saffron"
+                {...({ command: '--copy', commandfor: pairCssId } as any)}
+                aria-label="Copy selected CSS color pair"
+              >
+                <span data-copy-label>Copy CSS</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {/* Panel 2: Logo Safe-Zone 1.5x Caliper Stress-Tester + 1-Click Token Exporter */}
+  {(initialFocus === 'all' || initialFocus === 'caliper') && (
+    <div class="panel-card overflow-hidden rounded-lg border border-rule bg-panel">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-tile px-4 py-3 sm:px-6">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-saffron">
+            LAB 02 // 1.5× SAFE-ZONE CALIPER &amp; 1-CLICK TOKEN EXPORTER
+          </span>
+          <p class="mt-0.5 text-xs text-ash">
+            Toggle 1.5× exclusion calipers, stress-test substrate backgrounds, and copy live Tailwind v4, W3C JSON, or SVG mark specs.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-toggle-calipers
+            aria-pressed="true"
+            class="inline-flex min-h-8 items-center gap-1.5 rounded border border-saffron bg-saffron px-3 py-1 font-mono text-xs font-bold text-canvas transition-colors"
+          >
+            <span aria-hidden="true">⊞</span>
+            <span data-caliper-btn-text>1.5× Calipers: ON</span>
+          </button>
+          <button
+            type="button"
+            data-toggle-micro
+            aria-pressed="false"
+            class="inline-flex min-h-8 items-center gap-1.5 rounded border border-rule bg-canvas px-3 py-1 font-mono text-xs font-semibold text-chalk transition-colors hover:border-saffron aria-pressed:border-saffron aria-pressed:bg-tile"
+          >
+            <span data-micro-btn-text>Scale: Master (≥24px)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-6 p-4 sm:p-6 lg:grid-cols-12">
+        {/* Left Interactive SVG Stress-Test Stage */}
+        <div class="space-y-4 lg:col-span-6">
+          <div
+            data-logo-stage
+            class="swatch-specimen relative flex min-h-64 items-center justify-center overflow-hidden rounded-md border border-rule p-6 transition-colors"
+            style="background-color:#101215;"
+          >
+            <svg
+              data-stage-svg
+              role="img"
+              viewBox="0 0 360 250"
+              class="h-auto w-full max-w-sm"
+              aria-label="Interactive Meridian Transit Compass-Arrow safe-zone and substrate stress tester"
+            >
+              <title>Interactive Compass-Arrow Safe-Zone Specimen</title>
+              {/* Optional glare grid pattern for stress-testing */}
+              <g data-glare-overlay style="display:none;" opacity="0.24">
+                <line x1="0" y1="30" x2="360" y2="30" stroke="#9DA4B0" stroke-width="1" />
+                <line x1="0" y1="75" x2="360" y2="75" stroke="#9DA4B0" stroke-width="1" />
+                <line x1="0" y1="125" x2="360" y2="125" stroke="#9DA4B0" stroke-width="1" />
+                <line x1="0" y1="175" x2="360" y2="175" stroke="#9DA4B0" stroke-width="1" />
+                <line x1="0" y1="220" x2="360" y2="220" stroke="#9DA4B0" stroke-width="1" />
+                <line x1="40" y1="0" x2="320" y2="250" stroke="#9DA4B0" stroke-width="1" />
+                <line x1="320" y1="0" x2="40" y2="250" stroke="#9DA4B0" stroke-width="1" />
+              </g>
+
+              {/* 1.5x Caliper Overlay Group */}
+              <g data-caliper-layer>
+                <rect
+                  data-caliper-outer
+                  x="64"
+                  y="18"
+                  width="232"
+                  height="214"
+                  fill="none"
+                  stroke="#F4B942"
+                  stroke-width="1.5"
+                  stroke-dasharray="6 4"
+                />
+                <rect
+                  data-caliper-inner
+                  x="112"
+                  y="56"
+                  width="136"
+                  height="138"
+                  fill="none"
+                  stroke="#9DA4B0"
+                  stroke-width="1"
+                  stroke-dasharray="3 3"
+                />
+                <circle
+                  data-caliper-circle
+                  cx="180"
+                  cy="125"
+                  r="66"
+                  fill="none"
+                  stroke="#3B82F6"
+                  stroke-width="1"
+                  stroke-dasharray="3 3"
+                />
+                <text data-caliper-label x="74" y="34" fill="#F4B942" font-family="monospace" font-size="10.5" font-weight="700">
+                  1.5× STEM SAFE ZONE
+                </text>
+                <text data-stem-label x="156" y="214" fill="#34D399" font-family="monospace" font-size="10.5" font-weight="700">
+                  ← S →
+                </text>
+              </g>
+
+              {/* Compass-Arrow Glyph */}
+              <path
+                data-mark-outer
+                d="M180 56 L242 128 L200 128 L200 194 L160 194 L160 128 L118 128 Z"
+                fill="#F4B942"
+              />
+              <path
+                data-mark-inner
+                d="M180 88 L210 124 L190 124 L190 174 L170 174 L170 124 L150 124 Z"
+                fill="#101215"
+              />
+              <circle data-mark-dot cx="180" cy="56" r="4" fill="#F3F4F6" />
+            </svg>
+          </div>
+
+          <div>
+            <span class="block font-mono text-xs font-semibold uppercase tracking-wider text-chalk">
+              Substrate Stress-Tester
+            </span>
+            <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Logo substrate background">
+              <button
+                type="button"
+                data-substrate="canvas"
+                aria-pressed="true"
+                class="min-h-9 rounded border border-rule bg-canvas px-2.5 py-1.5 font-mono text-xs text-chalk hover:border-saffron aria-pressed:border-saffron aria-pressed:bg-tile"
+              >
+                Night Canvas
+              </button>
+              <button
+                type="button"
+                data-substrate="panel"
+                aria-pressed="false"
+                class="min-h-9 rounded border border-rule bg-canvas px-2.5 py-1.5 font-mono text-xs text-chalk hover:border-saffron aria-pressed:border-saffron aria-pressed:bg-tile"
+              >
+                Concourse Panel
+              </button>
+              <button
+                type="button"
+                data-substrate="saffron"
+                aria-pressed="false"
+                class="min-h-9 rounded border border-rule bg-canvas px-2.5 py-1.5 font-mono text-xs text-saffron hover:border-saffron aria-pressed:border-saffron aria-pressed:bg-tile"
+              >
+                Saffron Fill
+              </button>
+              <button
+                type="button"
+                data-substrate="cobalt"
+                aria-pressed="false"
+                class="min-h-9 rounded border border-rule bg-canvas px-2.5 py-1.5 font-mono text-xs text-cobalt hover:border-saffron aria-pressed:border-saffron aria-pressed:bg-tile"
+              >
+                Harbor Cobalt
+              </button>
+              <button
+                type="button"
+                data-substrate="chalk"
+                aria-pressed="false"
+                class="min-h-9 rounded border border-rule bg-canvas px-2.5 py-1.5 font-mono text-xs text-chalk hover:border-saffron aria-pressed:border-saffron aria-pressed:bg-tile"
+              >
+                Print Chalk
+              </button>
+              <button
+                type="button"
+                data-substrate="glare"
+                aria-pressed="false"
+                class="min-h-9 rounded border border-rule bg-canvas px-2.5 py-1.5 font-mono text-xs text-ash hover:border-saffron aria-pressed:border-saffron aria-pressed:bg-tile"
+              >
+                Concourse Glare
+              </button>
+            </div>
+            <p data-substrate-rule class="mt-2 font-mono text-xs text-ash">
+              Active rule: Master Saffron mark (#F4B942) on Night Canvas (#101215) with 1.5× exclusion boundary.
+            </p>
+          </div>
+        </div>
+
+        {/* Right 1-Click Token & SVG Exporter */}
+        <div class="flex flex-col justify-between rounded-md border border-rule bg-canvas p-4 lg:col-span-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Token export format">
+                <button
+                  type="button"
+                  data-export-tab="tailwind"
+                  aria-pressed="true"
+                  class="min-h-8 rounded px-2.5 py-1 font-mono text-xs font-semibold text-ash transition-colors hover:text-chalk aria-pressed:bg-saffron aria-pressed:font-bold aria-pressed:text-canvas"
+                >
+                  Tailwind v4 CSS
+                </button>
+                <button
+                  type="button"
+                  data-export-tab="w3c"
+                  aria-pressed="false"
+                  class="min-h-8 rounded px-2.5 py-1 font-mono text-xs font-semibold text-ash transition-colors hover:text-chalk aria-pressed:bg-saffron aria-pressed:font-bold aria-pressed:text-canvas"
+                >
+                  W3C Tokens JSON
+                </button>
+                <button
+                  type="button"
+                  data-export-tab="svg"
+                  aria-pressed="false"
+                  class="min-h-8 rounded px-2.5 py-1 font-mono text-xs font-semibold text-ash transition-colors hover:text-chalk aria-pressed:bg-saffron aria-pressed:font-bold aria-pressed:text-canvas"
+                >
+                  Inline SVG Mark
+                </button>
+              </div>
+
+              <span class="copy-wrap">
+                <button
+                  type="button"
+                  class="copy-btn inline-flex min-h-8 items-center gap-1.5 rounded bg-saffron px-3 py-1 font-mono text-xs font-bold text-canvas transition-opacity hover:opacity-90"
+                  {...({ command: '--copy', commandfor: exportCodeId } as any)}
+                >
+                  <span data-copy-label>Copy Snippet</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+
+            <pre class="mt-3 max-h-72 overflow-auto rounded border border-rule/70 bg-panel p-3.5 text-xs leading-relaxed text-chalk"><code id={exportCodeId} data-export-code>{tailwindSnippet}</code></pre>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2.5 font-mono text-[11px] text-ash">
+            <span data-export-caption>Format: Tailwind CSS v4 @theme custom properties</span>
+            <a href="/downloads/" class="font-semibold text-saffron hover:underline">
+              Full Press &amp; Token Kits →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
+<script>
+  interface TokenItem {
+    id: string;
+    name: string;
+    cssVar: string;
+    hex: string;
+    coatCode: string;
+    prohibitedOn: string[];
+  }
+
+  function hexToLuminance(hex: string): number {
+    const clean = hex.replace('#', '');
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  }
+
+  function contrastRatio(hexA: string, hexB: string): number {
+    const l1 = hexToLuminance(hexA);
+    const l2 = hexToLuminance(hexB);
+    const hi = Math.max(l1, l2);
+    const lo = Math.min(l1, l2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-governance-lab]').forEach((root) => {
+    const palette: TokenItem[] = JSON.parse(root.dataset.palette || '[]');
+    const byId = new Map(palette.map((t) => [t.id, t]));
+
+    // --- LAB 01: Pairwise Contrast Checker ---
+    let fgId = root.dataset.defaultFg || 'canvas';
+    let bgId = root.dataset.defaultBg || 'saffron';
+
+    const fgReadout = root.querySelector<HTMLElement>('[data-fg-readout]');
+    const bgReadout = root.querySelector<HTMLElement>('[data-bg-readout]');
+    const ratioEl = root.querySelector<HTMLElement>('[data-ratio-value]');
+    const badgeEl = root.querySelector<HTMLElement>('[data-status-badge]');
+    const badgeIcon = root.querySelector<HTMLElement>('[data-status-icon]');
+    const badgeText = root.querySelector<HTMLElement>('[data-status-text]');
+    const noteEl = root.querySelector<HTMLElement>('[data-governance-note]');
+    const signageEl = root.querySelector<HTMLElement>('[data-live-signage]');
+    const pillEl = root.querySelector<HTMLElement>('[data-live-pill]');
+    const hexPairEl = root.querySelector<HTMLElement>('[data-live-hex-pair]');
+    const pairCssEl = root.querySelector<HTMLElement>('[data-pair-css]');
+
+    function renderContrast() {
+      const fg = byId.get(fgId);
+      const bg = byId.get(bgId);
+      if (!fg || !bg) return;
+
+      root.querySelectorAll<HTMLButtonElement>('[data-pick-fg]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.pickFg === fgId ? 'true' : 'false');
+      });
+      root.querySelectorAll<HTMLButtonElement>('[data-pick-bg]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.pickBg === bgId ? 'true' : 'false');
+      });
+
+      if (fgReadout) fgReadout.textContent = `${fg.coatCode} · ${fg.hex}`;
+      if (bgReadout) bgReadout.textContent = `${bg.coatCode} · ${bg.hex}`;
+
+      const ratio = contrastRatio(fg.hex, bg.hex);
+      if (ratioEl) ratioEl.textContent = `${ratio.toFixed(2)} : 1`;
+
+      const explicitlyProhibited = fg.prohibitedOn.includes(bg.id) || fg.id === bg.id;
+      let status: 'AAA' | 'AA' | 'LARGE' | 'FAIL' = 'FAIL';
+      if (!explicitlyProhibited && ratio >= 7.0) status = 'AAA';
+      else if (!explicitlyProhibited && ratio >= 4.5) status = 'AA';
+      else if (!explicitlyProhibited && ratio >= 3.0) status = 'LARGE';
+
+      if (badgeEl && badgeIcon && badgeText && noteEl) {
+        badgeEl.className =
+          'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider ring-1';
+        if (status === 'AAA') {
+          badgeEl.classList.add('bg-pass/15', 'text-pass', 'ring-pass/40');
+          badgeIcon.textContent = '✓';
+          badgeText.textContent = 'AAA PASS';
+          noteEl.textContent = `Approved AAA pair (${ratio.toFixed(2)}:1): ${fg.name} (${fg.coatCode}) over ${bg.name} (${bg.coatCode}) is certified for concourse signage, body copy, and interactive controls.`;
+        } else if (status === 'AA') {
+          badgeEl.classList.add('bg-cobalt/15', 'text-chalk', 'ring-cobalt/50');
+          badgeIcon.textContent = '✓';
+          badgeText.textContent = 'AA PASS';
+          noteEl.textContent = `Approved AA pair (${ratio.toFixed(2)}:1): Meets WCAG 1.4.3 normal text (≥4.5:1) for digital departure tables, route badges, and UI labels.`;
+        } else if (status === 'LARGE') {
+          badgeEl.classList.add('bg-saffron/15', 'text-saffron', 'ring-saffron/50');
+          badgeIcon.textContent = '△';
+          badgeText.textContent = 'LARGE ONLY';
+          noteEl.textContent = `Restricted to ≥24px display numerals, ≥18.66px bold headers, or non-text UI component boundaries (≥3.0:1). Do not use for 14–16px body prose.`;
+        } else {
+          badgeEl.classList.add('bg-vermilion/20', 'text-vermilion', 'ring-vermilion/60');
+          badgeIcon.textContent = '✕';
+          badgeText.textContent = 'PROHIBITED PAIR';
+          if (bg.id === 'saffron' && (fg.id === 'chalk' || fg.id === 'ash')) {
+            noteEl.textContent = `MANDATORY RULE BREACH: Never place ${fg.name} (${fg.hex}) on Transit Saffron (${ratio.toFixed(2)}:1). Switch foreground to Night Canvas (#101215) for 10.68:1 AAA contrast.`;
+          } else {
+            noteEl.textContent = `Fails Meridian Transit legibility floor (${ratio.toFixed(2)}:1). Select Night Canvas (#101215) on bright signals or Signal Chalk (#F3F4F6) on dark substrates.`;
+          }
+        }
+      }
+
+      if (signageEl) {
+        signageEl.style.backgroundColor = bg.hex;
+        signageEl.style.color = fg.hex;
+      }
+      if (pillEl) {
+        pillEl.style.borderColor = fg.hex;
+      }
+      if (hexPairEl) {
+        hexPairEl.textContent = `FG ${fg.hex} / BG ${bg.hex}`;
+      }
+      if (pairCssEl) {
+        const cssLine = `color: var(${fg.cssVar}); background-color: var(${bg.cssVar});`;
+        pairCssEl.textContent = cssLine;
+        pairCssEl.setAttribute('data-copy-value', cssLine);
+      }
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-pick-fg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.pickFg) {
+          fgId = btn.dataset.pickFg;
+          renderContrast();
+        }
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-pick-bg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.pickBg) {
+          bgId = btn.dataset.pickBg;
+          renderContrast();
+        }
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-preset-fg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fgId = btn.dataset.presetFg || fgId;
+        bgId = btn.dataset.presetBg || bgId;
+        renderContrast();
+      });
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-swap-pair]')?.addEventListener('click', () => {
+      const tmp = fgId;
+      fgId = bgId;
+      bgId = tmp;
+      renderContrast();
+    });
+
+    renderContrast();
+
+    // --- LAB 02: Caliper Toggle, Substrate Stress-Tester & Token Exporter ---
+    let calipersOn = true;
+    let microScale = false;
+    let substrate = 'canvas';
+    let exportTab: 'tailwind' | 'w3c' | 'svg' = 'tailwind';
+
+    const caliperBtn = root.querySelector<HTMLButtonElement>('[data-toggle-calipers]');
+    const caliperBtnText = root.querySelector<HTMLElement>('[data-caliper-btn-text]');
+    const microBtn = root.querySelector<HTMLButtonElement>('[data-toggle-micro]');
+    const microBtnText = root.querySelector<HTMLElement>('[data-micro-btn-text]');
+    const caliperLayer = root.querySelector<SVGGElement>('[data-caliper-layer]');
+    const caliperOuter = root.querySelector<SVGRectElement>('[data-caliper-outer]');
+    const caliperLabel = root.querySelector<SVGTextElement>('[data-caliper-label]');
+    const stemLabel = root.querySelector<SVGTextElement>('[data-stem-label]');
+    const glareOverlay = root.querySelector<SVGGElement>('[data-glare-overlay]');
+    const logoStage = root.querySelector<HTMLElement>('[data-logo-stage]');
+    const markOuter = root.querySelector<SVGPathElement>('[data-mark-outer]');
+    const markInner = root.querySelector<SVGPathElement>('[data-mark-inner]');
+    const markDot = root.querySelector<SVGCircleElement>('[data-mark-dot]');
+    const substrateRule = root.querySelector<HTMLElement>('[data-substrate-rule]');
+    const exportCode = root.querySelector<HTMLElement>('[data-export-code]');
+    const exportCaption = root.querySelector<HTMLElement>('[data-export-caption]');
+
+    const substrateConfigs: Record<
+      string,
+      { bg: string; fill: string; counter: string; dot: string; caliper: string; rule: string; glare?: boolean }
+    > = {
+      canvas: {
+        bg: '#101215',
+        fill: '#F4B942',
+        counter: '#101215',
+        dot: '#F3F4F6',
+        caliper: '#F4B942',
+        rule: 'Active rule: Master Saffron mark (#F4B942) on Night Canvas (#101215) with 1.5× exclusion boundary.',
+      },
+      panel: {
+        bg: '#181B20',
+        fill: '#F4B942',
+        counter: '#181B20',
+        dot: '#F3F4F6',
+        caliper: '#F4B942',
+        rule: 'Active rule: Master Saffron mark (#F4B942) on Concourse Panel (#181B20 / MT-Coat 02 housing).',
+      },
+      saffron: {
+        bg: '#F4B942',
+        fill: '#101215',
+        counter: '#F4B942',
+        dot: '#101215',
+        caliper: '#101215',
+        rule: 'Dark-Ink Mandate triggered: On Transit Saffron (#F4B942), mark automatically inverts to Night Canvas (#101215).',
+      },
+      cobalt: {
+        bg: '#3B82F6',
+        fill: '#101215',
+        counter: '#3B82F6',
+        dot: '#101215',
+        caliper: '#101215',
+        rule: 'Marine Livery rule: Harbor Cobalt (#3B82F6 / MT-Coat 08) pairs with Night Canvas (#101215) positive mark.',
+      },
+      chalk: {
+        bg: '#F3F4F6',
+        fill: '#101215',
+        counter: '#F3F4F6',
+        dot: '#101215',
+        caliper: '#101215',
+        rule: 'Monochrome Print rule: Uncoated paper & Signal Chalk (#F3F4F6) use solid Night Canvas (#101215) mark.',
+      },
+      glare: {
+        bg: '#181B20',
+        fill: '#F4B942',
+        counter: '#181B20',
+        dot: '#F3F4F6',
+        caliper: '#F4B942',
+        glare: true,
+        rule: 'Concourse Glare test: 1.5× clear-space buffer prevents structural mullions from merging with 45° wings.',
+      },
+    };
+
+    function buildInlineSvgSnippet(): string {
+      const cfg = substrateConfigs[substrate] || substrateConfigs.canvas;
+      const innerPath = microScale
+        ? 'M32 18 L42 30.5 L36 30.5 L36 46 L28 46 L28 30.5 L22 30.5 Z'
+        : 'M32 19 L40 30 L34.5 30 L34.5 46 L29.5 46 L29.5 30 L24 30 Z';
+      const dotLine = microScale ? '' : `\n  <circle cx="32" cy="10" r="2.3" fill="${cfg.dot}" />`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Meridian Transit">
+  <rect width="64" height="64" rx="10" fill="${cfg.bg}" />
+  <path d="M32 10 L50 32 L38.5 32 L38.5 52 L25.5 52 L25.5 32 L14 32 Z" fill="${cfg.fill}" />
+  <path d="${innerPath}" fill="${cfg.counter}" />${dotLine}
+</svg>`;
+    }
+
+    function renderExporter() {
+      if (!exportCode || !exportCaption) return;
+      let content = '';
+      if (exportTab === 'tailwind') {
+        content = root.dataset.tailwind || '';
+        exportCaption.textContent = 'Format: Tailwind CSS v4 @theme custom properties';
+      } else if (exportTab === 'w3c') {
+        content = root.dataset.w3c || '';
+        exportCaption.textContent = 'Format: W3C Design Tokens Community JSON v1';
+      } else {
+        content = buildInlineSvgSnippet();
+        exportCaption.textContent = `Format: Inline SVG (${microScale ? '16px Micro-Beacon' : 'Master Compass-Arrow'} · ${substrate} substrate)`;
+      }
+      exportCode.textContent = content;
+      exportCode.setAttribute('data-copy-value', content);
+    }
+
+    function renderLogoStage() {
+      const cfg = substrateConfigs[substrate] || substrateConfigs.canvas;
+      if (logoStage) logoStage.style.backgroundColor = cfg.bg;
+      if (markOuter) markOuter.setAttribute('fill', cfg.fill);
+      if (markInner) {
+        markInner.setAttribute('fill', cfg.counter);
+        markInner.setAttribute(
+          'd',
+          microScale
+            ? 'M180 84 L216 125 L193 125 L193 176 L167 176 L167 125 L144 125 Z'
+            : 'M180 88 L210 124 L190 124 L190 174 L170 174 L170 124 L150 124 Z',
+        );
+      }
+      if (markDot) {
+        markDot.setAttribute('fill', cfg.dot);
+        markDot.style.display = microScale ? 'none' : '';
+      }
+      if (caliperLayer) caliperLayer.style.display = calipersOn ? '' : 'none';
+      if (caliperOuter) caliperOuter.setAttribute('stroke', cfg.caliper);
+      if (caliperLabel) caliperLabel.setAttribute('fill', cfg.caliper);
+      if (stemLabel) stemLabel.setAttribute('fill', cfg.bg === '#101215' || cfg.bg === '#181B20' ? '#34D399' : '#101215');
+      if (glareOverlay) glareOverlay.style.display = cfg.glare ? '' : 'none';
+      if (substrateRule) substrateRule.textContent = cfg.rule;
+
+      root.querySelectorAll<HTMLButtonElement>('[data-substrate]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.substrate === substrate ? 'true' : 'false');
+      });
+
+      if (exportTab === 'svg') renderExporter();
+    }
+
+    caliperBtn?.addEventListener('click', () => {
+      calipersOn = !calipersOn;
+      caliperBtn.setAttribute('aria-pressed', calipersOn ? 'true' : 'false');
+      caliperBtn.className = calipersOn
+        ? 'inline-flex min-h-8 items-center gap-1.5 rounded border border-saffron bg-saffron px-3 py-1 font-mono text-xs font-bold text-canvas transition-colors'
+        : 'inline-flex min-h-8 items-center gap-1.5 rounded border border-rule bg-canvas px-3 py-1 font-mono text-xs font-semibold text-chalk transition-colors hover:border-saffron';
+      if (caliperBtnText) caliperBtnText.textContent = `1.5× Calipers: ${calipersOn ? 'ON' : 'OFF'}`;
+      renderLogoStage();
+    });
+
+    microBtn?.addEventListener('click', () => {
+      microScale = !microScale;
+      microBtn.setAttribute('aria-pressed', microScale ? 'true' : 'false');
+      if (microBtnText) {
+        microBtnText.textContent = microScale ? 'Scale: 16px Micro-Beacon' : 'Scale: Master (≥24px)';
+      }
+      renderLogoStage();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-substrate]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.substrate) {
+          substrate = btn.dataset.substrate;
+          renderLogoStage();
+        }
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-export-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.exportTab as 'tailwind' | 'w3c' | 'svg' | undefined;
+        if (!next) return;
+        exportTab = next;
+        root.querySelectorAll<HTMLButtonElement>('[data-export-tab]').forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.exportTab === exportTab ? 'true' : 'false');
+        });
+        renderExporter();
+      });
+    });
+
+    renderLogoStage();
+    renderExporter();
+  });
+</script>

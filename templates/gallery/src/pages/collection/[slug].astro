@@ -1,0 +1,240 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ViewingRoomConsole from '../../components/ViewingRoomConsole.astro';
+import ArtworkPlate from '../../components/ArtworkPlate.astro';
+import WallPlaque from '../../components/WallPlaque.astro';
+import BuyButton from '../../components/BuyButton.astro';
+import { formatMoney } from '../../lib/util';
+import { breadcrumbs, visualArtwork } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const allWorks = (await getCollection('works')).sort((a, b) => a.data.order - b.data.order);
+  const allExhibitions = await getCollection('exhibitions');
+
+  return allWorks.map((work) => {
+    const shownIn = allExhibitions.filter((ex) =>
+      ex.data.featuredWorks.some((ref) => ref.id === work.id),
+    );
+    const related = allWorks.filter((w) => w.id !== work.id).slice(0, 3);
+    return {
+      params: { slug: work.id },
+      props: { work, allWorks, shownIn, related },
+    };
+  });
+}
+
+const { work, allWorks, shownIn, related } = Astro.props;
+const { Content } = await render(work);
+const path = `/collection/${work.id}/`;
+---
+
+<Base
+  title={`${work.data.title} (${work.data.year}) — ${work.data.artist}`}
+  description={work.data.summary}
+  schema={[
+    visualArtwork({
+      title: work.data.title,
+      artist: work.data.artist,
+      year: work.data.year,
+      medium: work.data.medium,
+      widthCm: work.data.widthCm,
+      heightCm: work.data.heightCm,
+      editionTotal: work.data.editionTotal,
+      price: work.data.price,
+      available: work.data.editionAvailable > 0,
+      path,
+      description: work.data.summary,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Collection', href: '/collection/' },
+      { label: work.data.title, href: path },
+    ]),
+  ]}
+>
+  <!-- Didactic Museum Work Header (Exact 1 <h1>) -->
+  <section class="border-b border-carbon bg-plinth/55 py-10 md:py-14">
+    <div class="shell">
+      <nav aria-label="Breadcrumb" class="mb-5">
+        <ol class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-ash">
+          <li><a href="/" class="hover:text-vermilion hover:underline">Home</a></li>
+          <li aria-hidden="true" class="text-rule">/</li>
+          <li><a href="/collection/" class="hover:text-vermilion hover:underline">Collection</a></li>
+          <li aria-hidden="true" class="text-rule">/</li>
+          <li class="text-carbon" aria-current="page">{work.data.accessionNo}</li>
+        </ol>
+      </nav>
+
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="plaque-meta text-vermilion">
+            {work.data.accessionNo} // {work.data.category}
+          </p>
+          <h1 class="exhibition-title mt-2 text-display-m text-carbon">
+            <span class="italic">{work.data.title}</span>, <span class="tabular-nums">{work.data.year}</span>
+          </h1>
+          <p class="mt-2 font-sans text-base font-semibold text-carbon">
+            {work.data.artist}{' '}
+            <span class="font-normal text-ash">({work.data.artistOrigin})</span>
+          </p>
+          <p class="mt-3 max-w-2xl text-base leading-relaxed text-ash">{work.data.summary}</p>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="wall-plaque p-5">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="plaque-meta text-ash">Unframed Sheet</span>
+              <span class="figure-num text-3xl text-carbon">{formatMoney(work.data.price)}</span>
+            </div>
+            <p class="mt-1 font-mono text-xs text-ash tabular-nums">
+              Edition {work.data.editionAvailable} of {work.data.editionTotal} available · {work.data.artistProofs} AP
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Live Viewing Room for this Edition -->
+  <section class="border-b border-carbon bg-wall py-10 md:py-14">
+    <div class="shell">
+      <ViewingRoomConsole works={allWorks} initialSlug={work.id} lockedWork={true} />
+    </div>
+  </section>
+
+  <!-- Conservation Dossier & Wall Plaque Ledger -->
+  <section class="border-b border-carbon bg-wall section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <aside class="lg:col-span-4" aria-label="Edition registrar specifications">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <WallPlaque
+            artist={work.data.artist}
+            artistOrigin={work.data.artistOrigin}
+            title={work.data.title}
+            year={work.data.year}
+            medium={work.data.medium}
+            dimensions={work.data.dimensions}
+            accessionNo={work.data.accessionNo}
+            editionAvailable={work.data.editionAvailable}
+            editionTotal={work.data.editionTotal}
+            price={work.data.price}
+            room={work.data.room}
+          />
+
+          <div class="catalogue-box bg-plinth/55 p-5">
+            <p class="plaque-meta text-carbon">Registrar Provenance &amp; Stock</p>
+            <dl class="mt-3 space-y-3 font-mono text-xs">
+              <div>
+                <dt class="uppercase tracking-wider text-ash">Paper Substrate</dt>
+                <dd class="mt-0.5 font-sans text-xs leading-relaxed text-carbon">{work.data.paperSpec}</dd>
+              </div>
+              <div>
+                <dt class="uppercase tracking-wider text-ash">Edition &amp; Proofs</dt>
+                <dd class="mt-0.5 text-carbon tabular-nums">
+                  {work.data.editionTotal} numbered sheets + {work.data.artistProofs} Artist’s Proofs (AP)
+                </dd>
+              </div>
+              <div>
+                <dt class="uppercase tracking-wider text-ash">Provenance</dt>
+                <dd class="mt-0.5 font-sans text-xs leading-relaxed text-ash">{work.data.provenance}</dd>
+              </div>
+              {
+                shownIn.length > 0 && (
+                  <div>
+                    <dt class="uppercase tracking-wider text-ash">Exhibited In</dt>
+                    <dd class="mt-1 space-y-1 font-sans text-xs">
+                      {shownIn.map((ex) => (
+                        <a href={`/exhibitions/${ex.id}/`} class="text-link block font-medium">
+                          {ex.data.title} ({ex.data.room}) →
+                        </a>
+                      ))}
+                    </dd>
+                  </div>
+                )
+              }
+            </dl>
+
+            <div class="mt-5 grid gap-2 border-t border-rule pt-4">
+              <BuyButton
+                paymentKey={work.data.paymentKey}
+                label={`Acquire unframed (${formatMoney(work.data.price)})`}
+                fallbackQuery={{
+                  inquiry: 'acquisition',
+                  work: work.id,
+                  accession: work.data.accessionNo,
+                  frame: 'unframed',
+                  price: String(work.data.price),
+                }}
+                variant="carbon"
+              />
+              <a href="/collection/#viewing-room" class="btn btn-wall text-xs">
+                <span>Compare beside other works</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-8">
+        <div class="prose-gallery">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Companion Works in the Print Room -->
+  <section class="bg-plinth/35 section-y">
+    <div class="shell">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-carbon pb-5">
+        <div>
+          <p class="plaque-meta text-vermilion">COMPANION SHEETS</p>
+          <h2 class="exhibition-title mt-1 text-3xl text-carbon">
+            Further editions in the <span class="italic">Print Cabinet</span>
+          </h2>
+        </div>
+        <a href="/collection/" class="text-link font-mono text-xs uppercase tracking-wider">
+          Full Print Room index →
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {
+          related.map((item) => (
+            <article class="catalogue-box bg-wall p-5">
+              <a
+                href={`/collection/${item.id}/`}
+                class="mx-auto block max-w-[12rem]"
+                aria-label={`Inspect ${item.data.title}`}
+              >
+                <ArtworkPlate
+                  variant={item.data.plate}
+                  frame={item.data.defaultFrame}
+                  title={item.data.title}
+                  artist={item.data.artist}
+                  editionLabel={`Ed. ${item.data.editionTotal}`}
+                />
+              </a>
+              <div class="mt-4">
+                <WallPlaque
+                  artist={item.data.artist}
+                  title={item.data.title}
+                  year={item.data.year}
+                  medium={item.data.medium}
+                  dimensions={item.data.dimensions}
+                  accessionNo={item.data.accessionNo}
+                  editionAvailable={item.data.editionAvailable}
+                  editionTotal={item.data.editionTotal}
+                  price={item.data.price}
+                  href={`/collection/${item.id}/`}
+                  compact
+                />
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

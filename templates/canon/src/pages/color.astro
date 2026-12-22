@@ -1,0 +1,207 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ChapterHeader from '../components/ChapterHeader.astro';
+import BrandGovernanceLab from '../components/BrandGovernanceLab.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const tokens = (await getCollection('tokens')).sort((a, b) => a.data.order - b.data.order);
+
+const physicalFinishes = [
+  { coat: 'MT-Coat 00', token: '--color-rule', hex: '#2E343E', gloss: '12 GU Matte', substrate: 'Extruded aluminum divider mullions & table hairlines' },
+  { coat: 'MT-Coat 01', token: '--color-canvas', hex: '#101215', gloss: '08 GU Deep Matte', substrate: 'Anodized concourse monolith ground & dark ink on Saffron' },
+  { coat: 'MT-Coat 02', token: '--color-panel', hex: '#181B20', gloss: '18 GU Satin', substrate: 'Powder-coated steel departure board & kiosk housings' },
+  { coat: 'MT-Coat 03', token: '--color-tile', hex: '#21252C', gloss: '22 GU Honed', substrate: 'Tactile ceramic wall modules & interactive UI control wells' },
+  { coat: 'MT-Coat 04', token: '--color-chalk', hex: '#F3F4F6', gloss: '65 GU Vitreous', substrate: 'High-reflectance baked enamel primary station legends' },
+  { coat: 'MT-Coat 05', token: '--color-ash', hex: '#9DA4B0', gloss: '30 GU Brushed', substrate: 'Secondary district legends, directional distances & prose' },
+  { coat: 'MT-Coat 06', token: '--color-saffron', hex: '#F4B942', gloss: 'Retroreflective', substrate: 'Primary Meridian beacon, R1 rail band & safety CTAs (#101215 ink)' },
+  { coat: 'MT-Coat 07', token: '--color-vermilion', hex: '#E04F33', gloss: '55 GU Enamel', substrate: 'R4 Basin Express corridor badge & disruption callout borders' },
+  { coat: 'MT-Coat 08', token: '--color-cobalt', hex: '#3B82F6', gloss: '70 GU Marine PU', substrate: 'F1–F6 catamaran hull stripes & step-free boarding totems' },
+  { coat: 'MT-Coat 09', token: '--color-pass', hex: '#34D399', gloss: 'LED Emissive', substrate: 'Active boarding gate indicators & WCAG AAA pass telemetry' },
+];
+---
+
+<BaseLayout
+  title="02 · Color & MT-Coat Tokens"
+  description="Dark exhibition palette, MT-Coat 01–09 architectural enamel finishes, Saffron dark-ink governance, and interactive WCAG 2.1 pairwise contrast checker."
+>
+  <ChapterHeader
+    chapter="CHAPTER 02 // CHROMATICITY & COAT TOKENS"
+    title="Dark Monolith Palette &"
+    accentWord="MT-Coat Specs"
+    summary="Meridian Transit anchors both physical station monoliths and digital passenger portals on low-glare basalt substrates (MT-Coat 01–03) punctuated by three high-chroma wayfinding signals: Transit Saffron, Interchange Vermilion, and Harbor Cobalt."
+    meta={[
+      { label: 'PRIMARY INK RATIO', value: '17.21 : 1 (Chalk / Canvas)' },
+      { label: 'SAFFRON INK RULE', value: '#101215 Dark Ink Only' },
+      { label: 'COAT REGISTRY', value: 'MT-Coat 00–09 Proprietary' },
+      { label: 'TOKEN SCHEMA', value: 'W3C JSON + Tailwind v4' },
+    ]}
+  />
+
+  {/* Mandatory Dark-Ink Saffron Alert Banner */}
+  <section class="border-b border-rule bg-panel/60 py-8" aria-label="Saffron dark-ink mandate">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid items-center gap-6 rounded-lg border border-saffron/60 bg-canvas p-5 sm:p-6 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p class="font-mono text-xs font-bold uppercase tracking-widest text-saffron">
+            MANDATORY CONTRAST DIRECTIVE // STD V2.1
+          </p>
+          <h2 class="mt-1 font-display text-xl font-bold text-chalk sm:text-2xl">
+            Always set Night Canvas (#101215) dark ink on Transit Saffron (#F4B942) fills
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-ash">
+            Transit Saffron has a high relative luminance (<code class="font-mono text-chalk">Y = 0.548</code>). Pairing it with white or Signal Chalk yields <strong class="text-vermilion">1.61 : 1 (PROHIBITED)</strong>, washing out under station floodlights. Pairing it with Night Canvas dark ink yields <strong class="text-pass">10.68 : 1 (WCAG AAA)</strong>.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 lg:col-span-4">
+          <div
+            class="swatch-specimen rounded border border-rule p-3.5"
+            style="background-color:#F4B942;color:#101215;"
+          >
+            <span class="block font-mono text-[11px] font-extrabold">✓ APPROVED · 10.68:1</span>
+            <span class="mt-1 block font-display text-base font-bold">#101215 on #F4B942</span>
+          </div>
+          <div class="rounded border border-vermilion bg-panel p-3.5">
+            <span class="block font-mono text-[11px] font-bold text-vermilion">✕ PROHIBITED · 1.61:1</span>
+            <span class="mt-1 block font-display text-base font-bold text-chalk">Never Chalk on Saffron</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 8-Color Swatch Cards with 1-Click Copy */}
+  <section class="border-b border-rule bg-canvas py-12 sm:py-16" aria-labelledby="swatches-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 id="swatches-heading" class="font-display text-2xl font-bold text-chalk sm:text-3xl">
+        Canonical 8-Token Meridian Swatch Deck
+      </h2>
+      <p class="mt-2 max-w-2xl text-sm text-ash sm:text-base">
+        Click <strong class="text-chalk">Copy HEX</strong> on any specimen card to copy its calibrated sRGB hex value directly to your clipboard.
+      </p>
+
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {tokens.map((t) => {
+          const hexCodeId = `swatch-hex-${t.data.id}`;
+          return (
+            <article class="panel-card flex flex-col justify-between overflow-hidden rounded-lg border border-rule bg-panel">
+              <div>
+                <div
+                  class="swatch-specimen flex h-32 flex-col justify-between border-b border-rule p-4"
+                  style={`background-color:${t.data.hex};color:${t.data.recommendedInk};`}
+                >
+                  <div class="flex items-center justify-between font-mono text-xs font-bold">
+                    <span>{t.data.coatCode}</span>
+                    <span>{t.data.group}</span>
+                  </div>
+                  <div class="flex items-baseline justify-between">
+                    <span class="font-display text-lg font-bold">{t.data.name}</span>
+                    <span class="font-mono text-xs font-bold">INK {t.data.recommendedInk}</span>
+                  </div>
+                </div>
+
+                <div class="p-4">
+                  <p class="text-xs leading-relaxed text-ash">{t.data.role}</p>
+                  <dl class="mt-4 space-y-1.5 border-t border-rule pt-3 font-mono text-xs">
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-ash">HEX</dt>
+                      <dd id={hexCodeId} class="font-bold text-chalk">{t.data.hex}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-ash">RGB</dt>
+                      <dd class="text-chalk">{t.data.rgb}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-ash">HSL</dt>
+                      <dd class="text-chalk">{t.data.hsl}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-ash">CSS VAR</dt>
+                      <dd class="text-saffron">{t.data.cssVar}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-rule bg-tile/60 px-4 py-2.5">
+                <span class="truncate font-mono text-[11px] text-ash">{t.data.finish}</span>
+                <span class="copy-wrap shrink-0">
+                  <button
+                    type="button"
+                    class="copy-btn inline-flex min-h-7 items-center rounded border border-rule bg-canvas px-2.5 py-1 font-mono text-[11px] font-semibold text-chalk hover:border-saffron"
+                    {...({ command: '--copy', commandfor: hexCodeId } as any)}
+                    aria-label={`Copy ${t.data.name} hex ${t.data.hex}`}
+                  >
+                    <span data-copy-label>Copy HEX</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  {/* Live Pairwise Contrast Matrix Lab */}
+  <section class="border-b border-rule bg-panel/40 py-12 sm:py-16" aria-labelledby="color-lab-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-6 max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
+          WCAG 2.1 RELATIVE LUMINANCE VERIFIER
+        </p>
+        <h2 id="color-lab-heading" class="mt-1 font-display text-2xl font-bold text-chalk sm:text-3xl">
+          Live 8×8 Pairwise Swatch Contrast Lab
+        </h2>
+        <p class="mt-2 text-sm text-ash sm:text-base">
+          Select any foreground ink and background substrate below to inspect exact luminance contrast ratios and preview live station wayfinding typography.
+        </p>
+      </div>
+
+      <BrandGovernanceLab instanceId="color-lab" initialFocus="contrast" defaultFg="chalk" defaultBg="canvas" />
+    </div>
+  </section>
+
+  {/* Physical Finish & Gloss Tolerance Table */}
+  <section class="bg-canvas py-12 sm:py-16" aria-labelledby="finish-table-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 id="finish-table-heading" class="font-display text-2xl font-bold text-chalk sm:text-3xl">
+        Architectural MT-Coat Finish &amp; Gloss Schedule
+      </h2>
+      <p class="mt-2 mb-6 max-w-3xl text-sm text-ash">
+        All physical station fabrications reference proprietary Meridian Transit coat designations (<code class="font-mono text-chalk">MT-Coat 00</code> through <code class="font-mono text-chalk">MT-Coat 09</code>) measured at a 60° specular gloss angle.
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="finish-table-heading" class="table-wrapper">
+        <table>
+          <caption class="visually-hidden">
+            MT-Coat 00 through MT-Coat 09 specular gloss tolerances and architectural substrates
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Coat Code</th>
+              <th scope="col">CSS Token</th>
+              <th scope="col">sRGB Hex</th>
+              <th scope="col">60° Gloss Target</th>
+              <th scope="col">Approved Architectural &amp; Digital Substrate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {physicalFinishes.map((row) => (
+              <tr>
+                <th scope="row">{row.coat}</th>
+                <td class="font-mono text-saffron">{row.token}</td>
+                <td class="font-mono text-chalk">{row.hex}</td>
+                <td class="font-mono">{row.gloss}</td>
+                <td>{row.substrate}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

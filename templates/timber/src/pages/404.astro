@@ -1,0 +1,41 @@
+---
+/**
+ * 404 Page (/404.html) — Missing Drawing Sheet.
+ */
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+---
+
+<Base
+  title="404 — Drawing Sheet Not Found"
+  description={`The architectural drawing sheet or commission URL you requested could not be found in the ${site.name} archive.`}
+  noindex={true}
+>
+  <section class="section-y">
+    <div class="shell max-w-3xl">
+      <div class="millwork-sheet-heavy bg-limestone p-6 sm:p-10">
+        <p class="dim-code text-clay">ERROR 404 // SHEET NOT IN ARCHIVE</p>
+        <h1 class="headline mt-3 text-display-m text-charcoal">
+          This drawing sheet has moved{' '}
+          <span class="italic text-moss">or never left the bench.</span>
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-bark">
+          Check the address above, or return to our completed commission register, workshop swatch library or live renovation estimator below.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3 border-t border-grain pt-6">
+          <a href="/" class="btn btn-moss">
+            <span>Return to Workshop Home</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/projects/" class="btn btn-limestone">
+            <span>Completed Projects</span>
+          </a>
+          <a href="/estimator/" class="btn btn-limestone">
+            <span>Renovation Estimator</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

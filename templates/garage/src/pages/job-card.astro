@@ -1,0 +1,448 @@
+---
+/**
+ * Interactive Job-Card Estimator, Fixed-Fee Pre-Purchase / Diagnostic Deposits & Bay Drop-Off Form (/job-card/).
+ * - Renders full JobCardBuilder (mode="page")
+ * - Renders Fixed-Fee Pre-Purchase Inspection & Diagnostic Booking Deposit cards wired to site.payments.links via BuyButton.astro
+ * - Renders Bay Drop-Off & Job-Card Authorisation Form (#drop-off) live-synced with JobCardBuilder
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import JobCardBuilder from '../components/JobCardBuilder.astro';
+import BuyButton from '../components/BuyButton.astro';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+import { breadcrumbs, webPage, depositCatalog, faqPage } from '../lib/schema';
+
+const deposits = (await getCollection('deposits')).sort((a, b) => a.data.position - b.data.position);
+const drivetrains = (await getCollection('drivetrains')).sort((a, b) => a.data.position - b.data.position);
+const jcFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('job-card'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const endpoint = site.formEndpoint.trim();
+---
+
+<Base
+  title="Interactive Job-Card Estimator & Bay Drop-Off"
+  description={`Itemize flat-rate EV or mechanical labour hours and OE parts at ${site.name}, book a 96-point Pre-Purchase Inspection, or lock a morning bay drop-off slot.`}
+  schema={[
+    webPage('WebPage', 'Interactive Job-Card Estimator & Bay Drop-Off', '/job-card/'),
+    depositCatalog(
+      deposits.map((d) => ({ title: d.data.title, price: d.data.price, summary: d.data.summary })),
+      '/job-card/',
+    ),
+    faqPage(jcFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Job Card & Booking', href: '/job-card/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 02 // ITEMIZED JOB CARD & HOIST RESERVATION"
+    bayStamp="0% SHOP-SUPPLY MARKUP"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Job-Card Estimator' }]}
+    title="Build your job card."
+    accent="Lock an open bay."
+    lead="Configure your drivetrain and flat-rate operations below, reserve a fixed-fee diagnostic or pre-purchase inspection hoist slot, and transmit your drop-off authorisation."
+  />
+
+  <!-- STEP 1: Full Interactive Drivetrain & Itemized Job-Card Builder -->
+  <section id="builder" class="section-y bg-card" aria-label="Interactive job-card calculator">
+    <div class="shell">
+      <JobCardBuilder
+        uid="page"
+        mode="page"
+        heading="Configure drivetrain & multi-select operations — syncs automatically to the Drop-Off Sheet below."
+      />
+    </div>
+  </section>
+
+  <!-- STEP 2: Fixed-Fee Pre-Purchase Inspection & Diagnostic Booking Deposits (BuyButton.astro) -->
+  <section id="deposits" class="section-y ledger-band bg-bay" aria-labelledby="deposits-heading">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="spec-label text-cobalt">FIXED-FEE HOIST SLOTS // PRE-PURCHASE &amp; ROOT-CAUSE TELEMETRY</p>
+        <h2 id="deposits-heading" class="headline mt-2 text-display-m text-graphite">
+          Fixed-fee inspections &amp; <span class="text-cobalt">diagnostic bay slots.</span>
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-steel">
+          Buying a used electric vehicle or chasing an intermittent fault? Reserve dedicated hoist and oscilloscope time at a published flat fee. Fully refundable with 24 hours notice under our <a href="/refund/" class="text-link">Deposit Policy</a>.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-3">
+        {
+          deposits.map((dep) => (
+            <article class="job-box-heavy bg-panel flex flex-col justify-between p-6">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                  <span class="stamp-safety text-[0.68rem]">{dep.data.bay}</span>
+                  <span class="spec-label text-steel">{dep.data.code}</span>
+                </div>
+
+                <h3 class="mt-4 font-display text-xl font-bold tracking-tight text-graphite">
+                  {dep.data.title}
+                </h3>
+
+                <div class="mt-3 flex items-baseline gap-2.5">
+                  <span class="metric-num text-3xl text-cobalt">{formatMoney(dep.data.price)}</span>
+                  <span class="font-mono text-xs text-steel">flat · {dep.data.duration}</span>
+                </div>
+
+                <p class="mt-2 border border-graphite bg-safety/35 px-2.5 py-1.5 font-mono text-[0.7rem] font-semibold text-graphite">
+                  {dep.data.creditRule}
+                </p>
+
+                <p class="mt-3 text-sm leading-relaxed text-steel">{dep.data.summary}</p>
+
+                <ul class="mt-4 space-y-2 border-t border-rule pt-4 text-xs leading-relaxed text-graphite">
+                  {dep.data.deliverables.map((item) => (
+                    <li class="flex items-start gap-2">
+                      <span class="font-mono font-bold text-cobalt">+</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-6 perf-top pt-4 space-y-2.5">
+                <BuyButton planKey={dep.data.id} label={dep.data.ctaLabel} class="w-full" />
+                <a
+                  href={`#drop-off`}
+                  data-select-deposit={`${dep.data.title} (${formatMoney(dep.data.price)} fixed)`}
+                  class="btn btn-card w-full text-xs"
+                >
+                  <span>Reserve slot on Drop-Off Sheet ↓</span>
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: Bay Drop-Off & Job-Card Authorisation Form -->
+  <section id="drop-off" class="section-y ledger-band bg-card" aria-labelledby="dropoff-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-8">
+        <div
+          data-dropoff-sync-banner
+          class="mb-6 border-2 border-graphite bg-safety px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-graphite"
+          role="status"
+        >
+          + Live Job-Card Estimate synced below — review your vehicle details and preferred bay window.
+        </div>
+
+        <form
+          class="job-box-heavy bg-panel p-5 sm:p-8"
+          action={endpoint || `mailto:${site.email}`}
+          method={endpoint ? 'post' : 'get'}
+          aria-labelledby="dropoff-heading"
+          data-dropoff-form
+          data-fallback-email={site.email}
+          data-has-endpoint={endpoint ? 'true' : 'false'}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-graphite pb-4">
+            <div>
+              <p class="spec-label text-cobalt">FORM BS-02 // BAY DROP-OFF &amp; AUTHORISATION SHEET</p>
+              <h2 id="dropoff-heading" class="mt-1 font-display text-xl font-bold text-graphite sm:text-2xl">
+                Book your bay drop-off or 24/7 key-locker PIN
+              </h2>
+            </div>
+            <span class="stamp-bay" data-dropoff-total-badge>ESTIMATE SYNCED</span>
+          </div>
+
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="do-name">01 // Registered Owner or Driver Name *</label>
+              <input
+                class="field-input"
+                id="do-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                placeholder="Jordan Mercer"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="do-email">02 // Email for PDF Job Card &amp; Torque Packet *</label>
+              <input
+                class="field-input"
+                id="do-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                placeholder="jordan@owner.example.org"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="do-phone">03 // Mobile Phone (SMS Hoist Approval &amp; Locker PIN) *</label>
+              <input
+                class="field-input"
+                id="do-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                required
+                placeholder="+1 555 019 4820"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="do-vin">04 // Registration Plate or 17-Char VIN *</label>
+              <input
+                class="field-input font-mono uppercase"
+                id="do-vin"
+                name="plate_or_vin"
+                type="text"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                required
+                placeholder="EV7-402B · OR 17-CHAR VIN"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="do-drivetrain">05 // Vehicle Drivetrain Profile</label>
+              <select class="field-input field-select" id="do-drivetrain" name="drivetrain" data-do-drivetrain>
+                {
+                  drivetrains.map((d) => (
+                    <option value={d.data.id} selected={d.data.defaultSelected}>
+                      {d.data.label} (${d.data.labourRate}/hr)
+                    </option>
+                  ))
+                }
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="do-vehicle">06 // Year, Body Style &amp; Odometer (km) *</label>
+              <input
+                class="field-input"
+                id="do-vehicle"
+                name="vehicle_details"
+                type="text"
+                required
+                placeholder="2024 800V Fastback EV · 42,500 km"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="do-window">07 // Drop-Off Handover Method</label>
+              <select class="field-input field-select" id="do-window" name="dropoff_window">
+                <option value="07:30 Coded Key-Drop Locker (Bay 01)">06:00–07:30 Early Coded Key-Drop Locker (Bay 01)</option>
+                <option value="08:00 Service Advisor Walkaround" selected>08:00 Morning Advisor Walkaround (Same-Day Pickup)</option>
+                <option value="12:30 Midday Express Alignment / Flush">12:30 Midday Alignment / Fluid Express Slot</option>
+                <option value="Saturday 08:30 Diagnostics / Geometry">Saturday 08:30 Diagnostics &amp; Alignment Window</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="do-date">08 // Preferred Drop-Off Date</label>
+              <input class="field-input font-mono" id="do-date" name="preferred_date" type="date" data-do-date />
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <label class="field-label" for="do-summary">09 // Authorised Job-Card Scope &amp; Symptom Notes *</label>
+            <textarea
+              class="field-input min-h-38 resize-y font-mono text-xs leading-relaxed"
+              id="do-summary"
+              name="jobcard_summary"
+              rows="6"
+              required
+              data-do-summary
+              placeholder="Selected operations, fixed-fee inspection slot, or fault symptoms..."
+            ></textarea>
+            <span class="field-hint">
+              Auto-populated from the Job-Card Estimator above. Add any vibration speeds, warning messages or courtesy EV requests.
+            </span>
+          </div>
+
+          <fieldset class="mt-5 border-t border-rule pt-4">
+            <legend class="field-label">10 // Handover Preferences</legend>
+            <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
+              <label class="flex cursor-pointer items-center gap-2.5 border border-graphite bg-card p-3 text-xs font-medium text-graphite">
+                <input
+                  type="checkbox"
+                  name="retain_old_parts"
+                  value="yes"
+                  checked
+                  class="h-4 w-4 shrink-0 accent-cobalt"
+                />
+                <span>Bag &amp; retain replaced old parts in bay tote for my inspection</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2.5 border border-graphite bg-card p-3 text-xs font-medium text-graphite">
+                <input
+                  type="checkbox"
+                  name="after_hours_pickup"
+                  value="yes"
+                  class="h-4 w-4 shrink-0 accent-cobalt"
+                />
+                <span>Issue 24/7 coded Bay 01 locker PIN for after-hours pickup</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="mt-6 flex flex-col gap-4 border-t-2 border-graphite pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed text-steel">
+              {endpoint
+                ? 'Transmitted directly to our Bay 01 service desk over HTTPS.'
+                : 'Opens your email client pre-filled with your structured job card for our service desk.'}{' '}
+              Zero charges until in-bay check-in under our <a href="/terms/" class="text-link">Authorisation Policy</a>.
+            </p>
+            <button type="submit" class="btn btn-cobalt shrink-0">
+              <span>Transmit Job Card</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Sidebar: Drop-Off Protocol & FAQ -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Bay drop-off protocol">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="job-box-heavy bg-bay p-6">
+            <p class="spec-label border-b border-graphite pb-2 text-graphite">How Drop-Off Works</p>
+            <ol class="mt-4 space-y-3.5 text-xs leading-relaxed text-graphite">
+              <li class="flex items-start gap-2.5">
+                <span class="stamp-cobalt py-0.5 px-1.5 text-[0.68rem]">01</span>
+                <span><strong>Bay Confirmation &amp; Locker PIN:</strong> Within 2 business hours we confirm your hoist number and text your single-use Bay 01 key-drop PIN.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="stamp-cobalt py-0.5 px-1.5 text-[0.68rem]">02</span>
+                <span><strong>Baseline Scan &amp; Measure:</strong> Your car goes onto the hoist; any unexpected wear receives a macro photo and exact price line before work expands.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="stamp-cobalt py-0.5 px-1.5 text-[0.68rem]">03</span>
+                <span><strong>Torque Packet &amp; Old Parts:</strong> Receive your stamped PDF job card, alignment/boil printouts and ISO 6789 wheel lug torque certificate.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="workshop-faq">
+            {
+              jcFaq.map((item) => (
+                <details>
+                  <summary class="text-sm">{item.data.question}</summary>
+                  <div class="px-4 pb-4 pt-1 text-xs leading-relaxed text-steel">
+                    {item.data.answer}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const drvSelect = document.querySelector<HTMLSelectElement>('[data-do-drivetrain]');
+  const summaryArea = document.querySelector<HTMLTextAreaElement>('[data-do-summary]');
+  const totalBadge = document.querySelector<HTMLElement>('[data-dropoff-total-badge]');
+  const dateInput = document.querySelector<HTMLInputElement>('[data-do-date]');
+  const form = document.querySelector<HTMLFormElement>('[data-dropoff-form]');
+
+  // Default date input to next open weekday
+  if (dateInput && !dateInput.value) {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+    dateInput.value = d.toISOString().slice(0, 10);
+  }
+
+  let selectedDepositNote = '';
+
+  function updateSummaryFromDetail(detail: {
+    drivetrainId: string;
+    drivetrainLabel: string;
+    labourRate: number;
+    bayStamp: string;
+    ops: { code: string; label: string; hours: number }[];
+    totalHours: number;
+    grandTotalFormatted: string;
+    turnaround: string;
+  }) {
+    if (drvSelect) drvSelect.value = detail.drivetrainId;
+    if (totalBadge) totalBadge.textContent = `${detail.grandTotalFormatted} · ${detail.totalHours.toFixed(1)} HRS`;
+
+    if (summaryArea) {
+      const opLines = detail.ops.length
+        ? detail.ops.map((o) => `  - [${o.code}] ${o.label} (${o.hours.toFixed(1)} hrs)`).join('\n')
+        : '  - (No flat-rate package ticked — specify diagnostic / deposit below)';
+      const depBlock = selectedDepositNote ? `Fixed-Fee Slot Requested: ${selectedDepositNote}\n` : '';
+      summaryArea.value =
+        `${depBlock}Drivetrain: ${detail.drivetrainLabel} ($${detail.labourRate}/hr · ${detail.bayStamp})\n` +
+        `Selected Flat-Rate Operations:\n${opLines}\n` +
+        `Estimated Drive-Out Total: ${detail.grandTotalFormatted} (${detail.turnaround})\n\n` +
+        `Owner notes / symptoms: `;
+    }
+  }
+
+  window.addEventListener('garage:jobcard-change', (ev) => {
+    const custom = ev as CustomEvent;
+    if (custom.detail) updateSummaryFromDetail(custom.detail);
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-select-deposit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedDepositNote = btn.dataset.selectDeposit || '';
+      if (summaryArea) {
+        const current = summaryArea.value.replace(/^Fixed-Fee Slot Requested:.*\n/, '');
+        summaryArea.value = `Fixed-Fee Slot Requested: ${selectedDepositNote}\n${current}`;
+      }
+      if (totalBadge) totalBadge.textContent = selectedDepositNote.toUpperCase();
+    });
+  });
+
+  // Clean structured mailto fallback when site.formEndpoint is empty
+  if (form && form.dataset.hasEndpoint === 'false') {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const to = form.dataset.fallbackEmail || 'service@example.com';
+      const name = String(fd.get('name') || '').trim();
+      const plate = String(fd.get('plate_or_vin') || '').trim();
+      const vehicle = String(fd.get('vehicle_details') || '').trim();
+      const windowPref = String(fd.get('dropoff_window') || '').trim();
+      const datePref = String(fd.get('preferred_date') || '').trim();
+      const summary = String(fd.get('jobcard_summary') || '').trim();
+      const retain = fd.get('retain_old_parts') ? 'Yes (bag in bay tote)' : 'No';
+      const locker = fd.get('after_hours_pickup') ? 'Yes (send 24/7 locker PIN)' : 'Standard hours';
+
+      const subject = `Job-Card Drop-Off — ${plate} (${vehicle || name})`;
+      const body = [
+        `Owner / Driver: ${name}`,
+        `Email: ${fd.get('email') || ''}`,
+        `Mobile Phone: ${fd.get('phone') || ''}`,
+        `Plate / VIN: ${plate}`,
+        `Vehicle & Odometer: ${vehicle}`,
+        `Preferred Date & Window: ${datePref} · ${windowPref}`,
+        `Retain Old Parts: ${retain}`,
+        `After-Hours Locker Pickup: ${locker}`,
+        '',
+        'Job-Card Scope & Notes:',
+        summary,
+      ].join('\n');
+
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

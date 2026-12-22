@@ -1,0 +1,155 @@
+---
+/**
+ * Workshop Notebooks Index (/journal/).
+ * Technical notes on kiln moisture, lime mortar breathability, kitchen ergonomics and courtyard drainage.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import JoineryElevationSvg from '../../components/JoineryElevationSvg.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const rawPosts = (await getCollection('journal', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+
+const entries = await Promise.all(
+  rawPosts.map(async (post) => ({
+    post,
+    author: await getEntry(post.data.author),
+  })),
+);
+
+const lead = entries.find((e) => e.post.data.featured) ?? entries[0]!;
+const rest = entries.filter((e) => e.post.id !== lead.post.id);
+---
+
+<Base
+  title="Workshop Notebooks & Technical Essays"
+  description={`Bench notebooks from ${site.name} on kiln-drying white oak to 8.5% MC, NHL 2 lime breathability, kitchen clearances and 1:60 dry-stone courtyard drainage.`}
+  schema={[
+    webPage('CollectionPage', 'Workshop Notebooks & Technical Essays', '/journal/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Journal', href: '/journal/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET J&S-06 // WORKSHOP NOTEBOOKS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Journal' }]}
+    title="Notes from the bench,"
+    accent="the kiln and the lime trough."
+    lead="Practical specifications written by our master joiners, surveyors and stonemasons for homeowners and architects planning long-life residential work."
+    facts={[
+      { label: 'Published Notes', value: `${entries.length} Monographs` },
+      { label: 'Syndication', value: 'RSS 2.0 Feed' },
+    ]}
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- Featured Lead Notebook -->
+      <article class="millwork-sheet-heavy bg-limestone">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-charcoal bg-oak px-4 py-2.5 sm:px-6">
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span class="font-semibold text-clay">{lead.post.data.drawingNo}</span>
+            <span aria-hidden="true" class="text-bark">//</span>
+            <time datetime={isoDate(lead.post.data.date)}>{shortDate(lead.post.data.date)}</time>
+          </div>
+          <span class="moss-badge">FEATURED BENCH NOTE</span>
+        </div>
+
+        <div class="grid gap-8 p-5 sm:p-8 lg:grid-cols-12 lg:items-center">
+          <div class="min-w-0 lg:col-span-6">
+            <a href={`/journal/${lead.post.id}/`} class="block border border-charcoal bg-ash p-2.5 transition-opacity hover:opacity-90">
+              <JoineryElevationSvg variant={lead.post.data.drawingVariant} mode="finished" />
+            </a>
+          </div>
+
+          <div class="min-w-0 lg:col-span-6">
+            <div class="flex flex-wrap gap-1.5">
+              {lead.post.data.tags.map((tag) => <span class="swatch-tag">{tag}</span>)}
+            </div>
+            <h2 class="headline mt-4 text-display-s text-charcoal sm:text-display-m">
+              <a href={`/journal/${lead.post.id}/`} class="hover:text-moss hover:underline">
+                {lead.post.data.title}
+              </a>
+            </h2>
+            <p class="mt-3.5 text-base leading-relaxed text-bark">{lead.post.data.description}</p>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-grain pt-4">
+              <div class="font-mono text-xs text-bark">
+                <strong class="text-charcoal">{lead.author?.data.name}</strong> · {lead.author?.data.role} ·{' '}
+                {readMinutes(lead.post.body)} min read
+              </div>
+              <a href={`/journal/${lead.post.id}/`} class="btn btn-moss min-h-10 px-4 py-2 text-xs">
+                <span>Read Notebook</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Companion Notebooks Grid -->
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {
+          rest.map(({ post, author }) => (
+            <article class="millwork-sheet flex flex-col justify-between bg-limestone">
+              <div>
+                <div class="flex items-center justify-between gap-2 border-b border-charcoal bg-oak/60 px-4 py-2.5 font-mono text-xs">
+                  <span class="font-semibold text-clay">{post.data.drawingNo}</span>
+                  <time datetime={isoDate(post.data.date)} class="text-bark">
+                    {shortDate(post.data.date)}
+                  </time>
+                </div>
+
+                <a
+                  href={`/journal/${post.id}/`}
+                  class="block border-b border-charcoal bg-ash p-2.5 transition-opacity hover:opacity-90"
+                >
+                  <JoineryElevationSvg variant={post.data.drawingVariant} mode="finished" />
+                </a>
+
+                <div class="p-5">
+                  <div class="flex flex-wrap gap-1.5">
+                    {post.data.tags.map((t) => (
+                      <span class="border border-grain bg-ash px-2 py-0.5 font-mono text-[0.66rem] uppercase text-bark">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <h2 class="mt-3 font-display text-2xl font-medium leading-snug text-charcoal">
+                    <a href={`/journal/${post.id}/`} class="hover:text-moss hover:underline">
+                      {post.data.title}
+                    </a>
+                  </h2>
+                  <p class="mt-2.5 text-sm leading-relaxed text-bark">{post.data.description}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-grain bg-ash/50 px-5 py-3.5 font-mono text-xs text-bark">
+                <span>
+                  {author?.data.name} · {readMinutes(post.body)} min
+                </span>
+                <a href={`/journal/${post.id}/`} class="text-link font-semibold uppercase">
+                  Open →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-charcoal pt-5 font-mono text-xs text-bark">
+        <span>Subscribe in any feed reader for quarterly bench &amp; masonry specifications.</span>
+        <a href="/journal/rss.xml" class="text-link font-semibold uppercase">
+          RSS Feed (/journal/rss.xml) →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

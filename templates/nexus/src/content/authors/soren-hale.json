@@ -1,0 +1,8 @@
+{
+  "name": "Soren Hale",
+  "role": "Supply-Chain Security Auditor",
+  "handle": "@shale",
+  "bio": "Reviews reproducible tarball digests, egress host allowlists and prompt-injection isolation boundaries.",
+  "focus": "Zero-Trust Verification",
+  "order": 3
+}

@@ -1,0 +1,180 @@
+---
+/** @block arcade/hero/HomeHero */
+import { site } from '../site.config';
+import DioramaSvg from './DioramaSvg.astro';
+
+const heroSpecs = [
+  { label: 'TIDAL RANGE', value: '1.1m — 5.8m' },
+  { label: 'CHRONICLE LENGTH', value: '3 Acts · 6 Shifts' },
+  { label: 'HANDHELD TARGET', value: '60 FPS Linux Deck' },
+  { label: 'DISTRIBUTION', value: '100% DRM-Free' },
+];
+---
+
+<section class="chart-grid relative border-b border-rule">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Left Editorial & Instrument Column -->
+      <div class="lg:col-span-6">
+        <div class="inline-flex flex-wrap items-center gap-2 rounded-xs border border-rule bg-hull px-3 py-1.5 font-mono text-xs">
+          <span class="rounded-xs bg-lantern px-1.5 py-0.5 font-bold text-dusk">
+            {site.studio.releaseWindow.toUpperCase()}
+          </span>
+          <span class="text-fog">{site.studio.shortName}</span>
+          <span class="text-rule" aria-hidden="true">//</span>
+          <span class="text-tide">DRM-FREE + COLLECTOR BOX</span>
+        </div>
+
+        <h1 class="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-parchment sm:text-5xl lg:text-[3.35rem]">
+          A hand-drawn mystery aboard a{' '}
+          <span class="text-lantern">tidal lock station</span>.{' '}
+          <span class="block text-2xl font-semibold text-fog sm:mt-1.5 sm:text-3xl">
+            Out this autumn.
+          </span>
+        </h1>
+
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-fog sm:text-lg">
+          Forty thousand tons of estuary water rise and fall twice every lunar day—and last night, the chief hydrographer vanished between bell strokes. Inspect drained basalt sluices at{' '}
+          <strong class="font-semibold text-parchment">1.1m low tide</strong>, then return at{' '}
+          <strong class="font-semibold text-tide">5.8m spring-tide lantern night</strong>{' '}
+          when tampered alibi clocks turn.
+        </p>
+
+        <!-- Vendor-Neutral Platform Chips -->
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label="Supported platforms">
+          {
+            site.studio.platforms.map((platform) => (
+              <li class="rounded-xs border border-rule bg-hull px-2.5 py-1 font-mono text-xs text-parchment">
+                {platform}
+              </li>
+            ))
+          }
+        </ul>
+
+        <!-- Primary & Secondary Actions (Strict #0C141B dark ink on #F2B84B lantern gold) -->
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+          <a
+            href={site.cta.primary.href}
+            class="inline-flex items-center gap-2 rounded-xs bg-lantern px-6 py-3.5 font-display text-base font-bold text-dusk transition-transform hover:-translate-y-0.5 hover:bg-parchment"
+          >
+            <span>{site.cta.primary.label}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a
+            href={site.cta.secondary.href}
+            class="inline-flex items-center gap-2 rounded-xs border border-rule bg-hull px-5 py-3.5 font-display text-base font-semibold text-parchment transition-colors hover:border-lantern hover:text-lantern"
+          >
+            <span>{site.cta.secondary.label}</span>
+          </a>
+
+          <a
+            href="/press/"
+            class="px-2 py-2 font-mono text-xs font-semibold text-fog underline decoration-rule underline-offset-4 transition-colors hover:text-lantern"
+          >
+            Press Kit &amp; Fact Sheet &rarr;
+          </a>
+        </div>
+
+        <!-- 4-Cell Harbor Telemetry Readout -->
+        <dl class="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {
+            heroSpecs.map((spec) => (
+              <div class="border border-rule bg-hull p-3">
+                <dt class="font-mono text-[10px] uppercase tracking-wider text-fog">
+                  {spec.label}
+                </dt>
+                <dd class="mt-1 font-mono text-xs font-bold text-parchment tabular-nums sm:text-sm">
+                  {spec.value}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <!-- Right Column: Live Interactive Lock Station No. 4 Brass Diorama -->
+      <div class="lg:col-span-6">
+        <div
+          id="hero-diorama-box"
+          data-tide-stage="high"
+          class="brass-panel p-4 sm:p-5"
+        >
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-lantern">
+                CROSS-SECTION // LOCK GATE NO. 4
+              </p>
+              <p id="hero-tide-caption" class="font-mono text-xs text-tide tabular-nums">
+                5.8m SPRING-TIDE LANTERN NIGHT · WHEELHOUSE LIT
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1.5" role="group" aria-label="Preview tide shift in hero diorama">
+              <button
+                type="button"
+                data-hero-tide="low"
+                aria-pressed="false"
+                class="rounded-xs border border-rule bg-dusk px-2.5 py-1 font-mono text-xs text-parchment transition-colors hover:border-lantern"
+              >
+                1.1m Day
+              </button>
+              <button
+                type="button"
+                data-hero-tide="high"
+                aria-pressed="true"
+                class="rounded-xs border border-lantern bg-lantern px-2.5 py-1 font-mono text-xs font-bold text-dusk transition-colors"
+              >
+                5.8m Night
+              </button>
+            </div>
+          </div>
+
+          <DioramaSvg
+            kind="lock-station"
+            instanceId="hero-lock"
+            label="Tidal Lock Station No. 4 cross-section with dynamic water height and illuminated brass wheelhouse windows"
+          />
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 font-mono text-xs text-fog">
+            <span>CAISSON BAY 04 · PHOSPHOR-BRONZE ESCAPEMENT</span>
+            <a href="#field-guide" class="font-semibold text-lantern hover:text-tide">
+              Open 6-Entry Field Console &darr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const heroBox = document.getElementById('hero-diorama-box');
+  const caption = document.getElementById('hero-tide-caption');
+  if (heroBox) {
+    const btns = Array.from(heroBox.querySelectorAll<HTMLButtonElement>('[data-hero-tide]'));
+    for (const btn of btns) {
+      btn.addEventListener('click', () => {
+        const stage = btn.dataset.heroTide === 'low' ? 'low' : 'high';
+        heroBox.dataset.tideStage = stage;
+        if (caption) {
+          caption.textContent =
+            stage === 'low'
+              ? '1.1m LOW-TIDE DAY SHIFT · DRYDOCK SLUICE 4B EXPOSED'
+              : '5.8m SPRING-TIDE LANTERN NIGHT · WHEELHOUSE LIT';
+        }
+        for (const b of btns) {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('bg-lantern', active);
+          b.classList.toggle('text-dusk', active);
+          b.classList.toggle('border-lantern', active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('bg-dusk', !active);
+          b.classList.toggle('text-parchment', !active);
+          b.classList.toggle('border-rule', !active);
+        }
+      });
+    }
+  }
+</script>

@@ -1,0 +1,113 @@
+---
+/**
+ * /notes/ — DFM Engineering Design Guides & Shop-Floor Application Notes.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import AssemblySvg from '../../components/AssemblySvg.astro';
+import RfqCtaBand from '../../components/RfqCtaBand.astro';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const [rawNotes, rawTeam] = await Promise.all([
+  getCollection('notes', (n) => !n.data.draft),
+  getCollection('team'),
+]);
+
+const notes = rawNotes.sort((a, b) => +b.data.date - +a.data.date);
+const teamMap = new Map(rawTeam.map((t) => [t.id, t.data]));
+---
+
+<Base
+  title="DFM Engineering Design Guides & CNC Application Notes"
+  description="Shop-floor Design for Manufacturability (DFM) guides covering 5-axis aluminum wall thickness, IP68 O-ring gland geometry, Type III hardcoat thread allowances and export crating."
+  schema={[
+    webPage('CollectionPage', 'DFM Engineering Design Guides & CNC Application Notes', '/notes/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'DFM Notes', href: '/notes/' }]),
+  ]}
+>
+  <PageHead
+    code="LIBRARY // DFM NOTES"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'DFM Notes' }]}
+    title="Design for Manufacturability (DFM) application notes."
+    lead="Practical tolerance tables, groove equations and pre-plate offset schedules published by our 5-axis CAM, sealing and metrology leads to help hardware teams eliminate avoidable cost drivers before releasing prints."
+    metrics={[
+      { label: 'Published Guides', value: `${notes.length} Sheets` },
+      { label: 'Syndication', value: 'RSS 2.0 XML' },
+      { label: 'Unit System', value: 'Metric (mm / µm)' },
+      { label: 'Print Review', value: '24h Free DFM' },
+    ]}
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-8 border-b border-rule pb-4">
+        <p class="spec-code text-gunmetal">ALL APPLICATION NOTES // SORTED BY REVISION DATE</p>
+        <a href="/notes/rss.xml" class="font-mono text-xs text-link font-medium">
+          Subscribe via RSS (/notes/rss.xml) →
+        </a>
+      </div>
+
+      <div class="grid gap-8">
+        {
+          notes.map((entry) => {
+            const n = entry.data;
+            const author = teamMap.get(n.author.id);
+            const mins = readMinutes(entry.body);
+            return (
+              <article class="spec-panel-heavy bg-surface grid lg:grid-cols-12">
+                <a
+                  href={`/notes/${entry.id}/`}
+                  class="border-b border-steel bg-alloy/60 p-4 lg:col-span-5 lg:border-b-0 lg:border-r flex items-center"
+                  aria-label={`Read ${n.docNo} ${n.title}`}
+                >
+                  <AssemblySvg kind={n.drawing} uid={`note-idx-${entry.id}`} />
+                </a>
+
+                <div class="p-5 sm:p-7 lg:col-span-7 flex flex-col justify-between">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3 font-mono text-xs">
+                      <div class="flex items-center gap-2">
+                        <span class="cobalt-chip">{n.docNo}</span>
+                        <span class="text-steel font-medium uppercase">{n.topic}</span>
+                      </div>
+                      <span class="text-gunmetal">
+                        <time datetime={isoDate(n.date)}>{shortDate(n.date)}</time> · {mins} min read
+                      </span>
+                    </div>
+
+                    <h2 class="mt-4 font-display text-xl font-semibold leading-snug text-steel sm:text-2xl">
+                      <a href={`/notes/${entry.id}/`} class="hover:text-cobalt">
+                        {n.title}
+                      </a>
+                    </h2>
+                    <p class="mt-2.5 text-sm leading-relaxed text-gunmetal sm:text-base">
+                      {n.description}
+                    </p>
+
+                    <div class="mt-4 border-l-3 border-brass bg-brass-wash/55 px-3.5 py-2.5 font-mono text-xs text-steel">
+                      <strong class="text-brass uppercase">Shop-Floor Rule:</strong> {n.keyRule}
+                    </div>
+                  </div>
+
+                  <div class="mt-5 border-t border-rule pt-3.5 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+                    <span class="text-gunmetal">
+                      By <strong class="text-steel">{author?.name ?? 'Engineering Desk'}</strong>
+                      {author ? ` · ${author.role}` : ''}
+                    </span>
+                    <a href={`/notes/${entry.id}/`} class="text-link font-semibold">
+                      Open DFM Guide →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <RfqCtaBand />
+</Base>

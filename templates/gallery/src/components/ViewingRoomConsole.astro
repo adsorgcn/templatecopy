@@ -1,0 +1,813 @@
+---
+/** @block gallery/interactive/ViewingRoomConsole */
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
+import { formatMoney, bookingHref, linkAttrs } from '../lib/util';
+import ArtworkPlate from './ArtworkPlate.astro';
+
+interface Props {
+  works: CollectionEntry<'works'>[];
+  initialSlug?: string;
+  lockedWork?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const {
+  works,
+  initialSlug,
+  lockedWork = false,
+  headingLevel = 'h2',
+} = Astro.props;
+
+const sorted = [...works].sort((a, b) => a.data.order - b.data.order);
+const active = sorted.find((w) => w.id === initialSlug) ?? sorted[0];
+const initialFrame = active.data.defaultFrame ?? 'oak';
+const frameUpcharge = site.payments.framingUpcharge;
+
+const initialTotal = active.data.price + frameUpcharge[initialFrame];
+const workRecords = sorted.map((w) => ({
+  slug: w.id,
+  accessionNo: w.data.accessionNo,
+  title: w.data.title,
+  artist: w.data.artist,
+  year: w.data.year,
+  medium: w.data.medium,
+  dimensions: w.data.dimensions,
+  widthCm: w.data.widthCm,
+  heightCm: w.data.heightCm,
+  editionTotal: w.data.editionTotal,
+  editionAvailable: w.data.editionAvailable,
+  artistProofs: w.data.artistProofs,
+  price: w.data.price,
+  paymentKey: w.data.paymentKey,
+  paymentUrl: (site.payments.links[w.data.paymentKey] ?? '').trim(),
+  plate: w.data.plate,
+  room: w.data.room,
+  defaultFrame: w.data.defaultFrame,
+}));
+
+// Gallery wall height = 280 cm; museum centerline = 145 cm from floor; visitor = 175 cm (62.5%)
+const WALL_CM = 280;
+const initialHeightPct = Math.min(72, Math.max(15, Number(((active.data.heightCm / WALL_CM) * 100).toFixed(1))));
+const Heading = headingLevel;
+const privateViewingUrl = bookingHref({ work: active.id, accession: active.data.accessionNo });
+---
+
+<div
+  id="viewing-room"
+  class="viewing-console border border-carbon bg-wall"
+  data-viewing-console
+  data-works={JSON.stringify(workRecords)}
+  data-upcharges={JSON.stringify(frameUpcharge)}
+  data-currency-symbol={site.payments.symbol}
+  data-booking-base={site.bookingUrl.trim()}
+  data-active-slug={active.id}
+  data-active-light="skylight"
+  data-active-frame={initialFrame}
+  data-visitor-visible="true"
+>
+  <!-- Console Top Title Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-carbon bg-plinth px-4 py-3 sm:px-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="badge-vermilion">VIEWING ROOM // 1:1 SCALE</span>
+      <Heading class="font-mono text-xs font-medium uppercase tracking-wider text-carbon">
+        Ambient Illumination, 1.75m Visitor Scale &amp; Conservation Framing
+      </Heading>
+    </div>
+    <p class="plaque-meta text-ash" data-vr-light-readout>
+      5500K NORTH SKYLIGHT · CRI 98
+    </p>
+  </div>
+
+  {
+    !lockedWork && sorted.length > 1 && (
+      <div class="border-b border-rule bg-mat px-4 py-3 sm:px-6">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Select editioned artwork on the gallery wall">
+          <span class="plaque-meta mr-1 text-ash">Hang Sheet:</span>
+          {sorted.map((w) => {
+            const selected = w.id === active.id;
+            return (
+              <button
+                type="button"
+                data-vr-work-btn={w.id}
+                aria-pressed={selected ? 'true' : 'false'}
+                class:list={[
+                  'vr-chip cursor-pointer border px-2.5 py-1.5 font-mono text-[0.72rem] tracking-wide transition-colors tabular-nums',
+                  selected
+                    ? 'border-carbon bg-carbon text-wall'
+                    : 'border-rule bg-wall text-carbon hover:border-carbon',
+                ]}
+              >
+                <span class="italic font-serif text-sm">{w.data.title}</span>
+                <span class="ml-1.5 opacity-80">({w.data.dimensions})</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  <div class="grid lg:grid-cols-12">
+    <!-- Left 7 Cols: Live Gallery Wall Stage (280 cm ceiling scale) -->
+    <div
+      class="vr-stage relative flex min-h-[25rem] flex-col justify-between overflow-hidden border-b border-carbon p-4 sm:min-h-[31rem] sm:p-8 lg:col-span-7 lg:border-r lg:border-b-0"
+      data-vr-stage
+      data-light="skylight"
+    >
+      <!-- Ceiling Skylight / Spotlight Architectural Wash -->
+      <div class="vr-beam pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+      <!-- Top Wall Coordinate Strip -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem] uppercase tracking-wider">
+        <span class="vr-wall-note" data-vr-room>{active.data.room} · 280 cm Ceiling Datum</span>
+        <span class="vr-wall-note tabular-nums" data-vr-outer-dims>
+          Sheet {active.data.dimensions} · Centerline 145 cm
+        </span>
+      </div>
+
+      <!-- Proportional 280 cm Wall Elevation Canvas -->
+      <div class="relative z-10 my-4 flex h-[20rem] w-full items-end justify-center sm:h-[24rem]">
+        <!-- Left Vertical Metric Datum Tick Bar (0 — 145 — 175 — 280 cm) -->
+        <div
+          class="vr-ruler pointer-events-none absolute top-0 bottom-0 left-0 hidden flex-col justify-between border-l py-0.5 pl-2 font-mono text-[0.625rem] tabular-nums sm:flex"
+          aria-hidden="true"
+        >
+          <span>280 cm</span>
+          <span>175 cm</span>
+          <span>145 cm</span>
+          <span>0 cm</span>
+        </div>
+
+        <!-- 145 cm Eye-Level Hang Centerline Hairline -->
+        <div
+          class="vr-centerline pointer-events-none absolute inset-x-0 bottom-[51.8%] border-t border-dashed"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Hung Framed Artwork (centered at 51.8% = 145 cm / 280 cm eye level, height = heightCm / 280) -->
+        <div class="relative flex h-full w-full items-center justify-center">
+          <div
+            class="vr-hung-work relative transition-all duration-200"
+            data-vr-hung-box
+            style={`height: ${initialHeightPct}%; aspect-ratio: ${active.data.widthCm} / ${active.data.heightCm};`}
+          >
+            {
+              sorted.map((w) => (
+                <div
+                  data-vr-plate-item={w.id}
+                  class:list={['h-full w-full', w.id === active.id ? 'block' : 'hidden']}
+                >
+                  <ArtworkPlate
+                    variant={w.data.plate}
+                    frame={initialFrame}
+                    title={w.data.title}
+                    artist={w.data.artist}
+                    editionLabel={`Ed. ${w.data.editionTotal}`}
+                    class="h-full w-full"
+                  />
+                </div>
+              ))
+            }
+          </div>
+
+          <!-- 64mm Wall Didactic Micro-Plaque beside the work -->
+          <div
+            class="vr-mini-plaque ml-3 hidden max-w-[9.5rem] border px-2.5 py-2 font-mono text-[0.625rem] leading-snug md:block"
+          >
+            <p class="font-sans font-semibold" data-vr-plaque-artist>{active.data.artist}</p>
+            <p class="mt-0.5 font-serif text-xs italic" data-vr-plaque-title>
+              {active.data.title}, {active.data.year}
+            </p>
+            <p class="mt-1 opacity-80 tabular-nums" data-vr-plaque-dims>{active.data.dimensions}</p>
+            <p class="opacity-70 tabular-nums" data-vr-plaque-acc>{active.data.accessionNo}</p>
+          </div>
+        </div>
+
+        <!-- 1.75m Gallery Visitor Architectural Silhouette (175 / 280 = 62.5% of wall height) -->
+        <div
+          class="vr-visitor pointer-events-none absolute right-1 bottom-0 flex h-[62.5%] flex-col items-center justify-end transition-opacity duration-200 sm:right-5"
+          data-vr-visitor
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 68 175" class="h-full w-auto overflow-visible">
+            <!-- Architectural human figure in quiet contrapposto museum stance -->
+            <circle cx="34" cy="14" r="10.5" fill="currentColor" />
+            <path
+              d="M21 31 C21 26, 47 26, 47 31 L51 86 L43 86 L41 174 L35 174 L34 104 L33 174 L27 174 L25 86 L17 86 Z"
+              fill="currentColor"
+            />
+            <!-- 1.75m crown dimension tick -->
+            <line x1="54" y1="3" x2="66" y2="3" stroke="#C4291C" stroke-width="1.2" />
+            <line x1="60" y1="3" x2="60" y2="174" stroke="#C4291C" stroke-width="0.9" stroke-dasharray="3 2" />
+            <line x1="54" y1="174" x2="66" y2="174" stroke="#C4291C" stroke-width="1.2" />
+          </svg>
+          <span class="vr-visitor-tag mt-0.5 px-1 font-mono text-[0.6rem] tracking-wider uppercase tabular-nums">
+            1.75m Visitor
+          </span>
+        </div>
+      </div>
+
+      <!-- Gallery Travertine Floor Dado Line -->
+      <div class="vr-floor relative z-10 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 font-mono text-[0.6875rem] tabular-nums">
+        <span data-vr-scale-caption>
+          Physical sheet: {active.data.dimensions} ({Math.round((active.data.heightCm / 175) * 100)}% of 1.75m visitor height)
+        </span>
+        <a
+          href={`/collection/${active.id}/`}
+          data-vr-detail-link
+          class:list={['underline decoration-vermilion underline-offset-4', lockedWork && 'hidden']}
+        >
+          Open edition dossier →
+        </a>
+      </div>
+    </div>
+
+    <!-- Right 5 Cols: Lighting, Scale, Framing & Edition Acquisition Console -->
+    <div class="flex flex-col justify-between bg-wall p-5 sm:p-7 lg:col-span-5">
+      <div class="space-y-6">
+        <!-- Selected Artwork Summary -->
+        <div class="border-b border-rule pb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="plaque-meta text-vermilion" data-vr-accession>{active.data.accessionNo}</p>
+            <span class="badge-plinth" data-vr-edition-badge>
+              Edition {active.data.editionAvailable} of {active.data.editionTotal} available
+            </span>
+          </div>
+          <p class="mt-2 font-serif text-2xl text-carbon">
+            <span class="italic" data-vr-work-title>{active.data.title}</span>,{' '}
+            <span class="tabular-nums" data-vr-work-year>{active.data.year}</span>
+          </p>
+          <p class="mt-0.5 text-sm font-medium text-carbon" data-vr-work-artist>{active.data.artist}</p>
+          <p class="mt-1 text-xs leading-relaxed text-ash" data-vr-work-medium>{active.data.medium}</p>
+        </div>
+
+        <!-- 1. Ambient Wall Illumination & Human Scale Controls -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="plaque-meta text-carbon">1. Wall Illumination</span>
+            <button
+              type="button"
+              data-vr-visitor-toggle
+              aria-pressed="true"
+              class="cursor-pointer border border-carbon bg-plinth px-2.5 py-1 font-mono text-[0.6875rem] font-medium uppercase tracking-wider text-carbon transition-colors hover:border-vermilion"
+            >
+              <span data-vr-visitor-indicator>●</span> 1.75m Visitor Silhouette
+            </button>
+          </div>
+
+          <div class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label="Ambient gallery wall lighting">
+            <button
+              type="button"
+              data-vr-light-btn="skylight"
+              aria-pressed="true"
+              class="vr-opt-btn cursor-pointer border border-carbon bg-carbon p-2.5 text-left text-wall transition-colors"
+            >
+              <span class="flex items-center gap-2 font-mono text-[0.7rem] font-semibold uppercase tracking-wider">
+                <span class="inline-block h-3 w-3 border border-carbon bg-[#FAF8F4]" aria-hidden="true"></span>
+                5500K Skylight
+              </span>
+              <span class="mt-1 block font-mono text-[0.65rem] opacity-80">North daylight</span>
+            </button>
+
+            <button
+              type="button"
+              data-vr-light-btn="halogen"
+              aria-pressed="false"
+              class="vr-opt-btn cursor-pointer border border-rule bg-wall p-2.5 text-left text-carbon transition-colors hover:border-carbon"
+            >
+              <span class="flex items-center gap-2 font-mono text-[0.7rem] font-semibold uppercase tracking-wider">
+                <span class="inline-block h-3 w-3 border border-carbon bg-[#F2E8D8]" aria-hidden="true"></span>
+                3000K Halogen
+              </span>
+              <span class="mt-1 block font-mono text-[0.65rem] opacity-80">Warm track</span>
+            </button>
+
+            <button
+              type="button"
+              data-vr-light-btn="darkroom"
+              aria-pressed="false"
+              class="vr-opt-btn cursor-pointer border border-rule bg-wall p-2.5 text-left text-carbon transition-colors hover:border-carbon"
+            >
+              <span class="flex items-center gap-2 font-mono text-[0.7rem] font-semibold uppercase tracking-wider">
+                <span class="inline-block h-3 w-3 border border-rule bg-[#141413]" aria-hidden="true"></span>
+                Dark Room
+              </span>
+              <span class="mt-1 block font-mono text-[0.65rem] opacity-80">Projection spot</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Conservation Framing & Edition Selector -->
+        <div>
+          <p class="plaque-meta text-carbon">2. Archival Framing Specification</p>
+          <div class="mt-2.5 grid gap-2" role="group" aria-label="Edition framing specification">
+            <button
+              type="button"
+              data-vr-frame-btn="unframed"
+              aria-pressed={initialFrame === 'unframed' ? 'true' : 'false'}
+              class:list={[
+                'vr-frame-opt flex cursor-pointer items-center justify-between gap-3 border p-3 text-left transition-colors',
+                initialFrame === 'unframed'
+                  ? 'border-carbon bg-carbon text-wall'
+                  : 'border-rule bg-wall text-carbon hover:border-carbon',
+              ]}
+            >
+              <span>
+                <span class="block font-mono text-xs font-semibold uppercase tracking-wider">
+                  Unframed Archival Print
+                </span>
+                <span class="mt-0.5 block text-xs opacity-80">
+                  Deckle-edge sheet in acid-free archival solander sleeve
+                </span>
+              </span>
+              <span class="shrink-0 font-mono text-xs font-medium tabular-nums">Included</span>
+            </button>
+
+            <button
+              type="button"
+              data-vr-frame-btn="oak"
+              aria-pressed={initialFrame === 'oak' ? 'true' : 'false'}
+              class:list={[
+                'vr-frame-opt flex cursor-pointer items-center justify-between gap-3 border p-3 text-left transition-colors',
+                initialFrame === 'oak'
+                  ? 'border-carbon bg-carbon text-wall'
+                  : 'border-rule bg-wall text-carbon hover:border-carbon',
+              ]}
+            >
+              <span>
+                <span class="block font-mono text-xs font-semibold uppercase tracking-wider">
+                  Raw Oak Float Frame
+                </span>
+                <span class="mt-0.5 block text-xs opacity-80">
+                  Quarter-sawn European white oak, wheat-starch hinges, UV acrylic
+                </span>
+              </span>
+              <span class="shrink-0 font-mono text-xs font-medium tabular-nums">
+                +{formatMoney(frameUpcharge.oak)}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-vr-frame-btn="aluminium"
+              aria-pressed={initialFrame === 'aluminium' ? 'true' : 'false'}
+              class:list={[
+                'vr-frame-opt flex cursor-pointer items-center justify-between gap-3 border p-3 text-left transition-colors',
+                initialFrame === 'aluminium'
+                  ? 'border-carbon bg-carbon text-wall'
+                  : 'border-rule bg-wall text-carbon hover:border-carbon',
+              ]}
+            >
+              <span>
+                <span class="block font-mono text-xs font-semibold uppercase tracking-wider">
+                  Blackened Aluminium Museum Frame
+                </span>
+                <span class="mt-0.5 block text-xs opacity-80">
+                  Anodised brushed black profile, 8-ply museum rag window mat
+                </span>
+              </span>
+              <span class="shrink-0 font-mono text-xs font-medium tabular-nums">
+                +{formatMoney(frameUpcharge.aluminium)}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acquisition Ledger Footer -->
+      <div class="mt-6 border-t-2 border-carbon pt-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <p class="plaque-meta text-ash">Acquisition Total ({site.payments.currency})</p>
+            <p class="figure-num mt-0.5 text-3xl text-carbon" data-vr-total-price>
+              {formatMoney(initialTotal)}
+            </p>
+          </div>
+          <p class="font-mono text-xs text-ash tabular-nums" data-vr-frame-summary>
+            {initialFrame === 'oak'
+              ? 'Includes Raw Oak Float Frame (+$220)'
+              : initialFrame === 'aluminium'
+                ? 'Includes Blackened Aluminium Frame (+$290)'
+                : 'Unframed archival sheet'}
+          </p>
+        </div>
+
+        <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+          <a
+            href={
+              (site.payments.links[active.data.paymentKey] ?? '').trim() ||
+              `/contact/?inquiry=acquisition&work=${encodeURIComponent(active.id)}&accession=${encodeURIComponent(active.data.accessionNo)}&frame=${initialFrame}&price=${initialTotal}`
+            }
+            {...linkAttrs((site.payments.links[active.data.paymentKey] ?? '').trim())}
+            data-vr-acquire-cta
+            class="btn btn-vermilion w-full"
+          >
+            <span data-vr-acquire-label>
+              {(site.payments.links[active.data.paymentKey] ?? '').trim() ? 'Acquire edition' : 'Reserve edition'}
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a
+            href={privateViewingUrl}
+            {...linkAttrs(privateViewingUrl)}
+            data-vr-viewing-cta
+            class="btn btn-wall w-full"
+          >
+            <span>Viewing appointment</span>
+          </a>
+        </div>
+
+        <p class="sr-only" aria-live="polite" data-vr-live-region></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 5500K North Skylight (#FAF8F4) */
+  .vr-stage[data-light='skylight'] {
+    background-color: #faf8f4;
+    color: #131312;
+  }
+  .vr-stage[data-light='skylight'] .vr-beam {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(250, 248, 244, 0) 58%);
+  }
+  .vr-stage[data-light='skylight'] .vr-wall-note,
+  .vr-stage[data-light='skylight'] .vr-ruler {
+    color: #57544f;
+    border-color: #dad5ca;
+  }
+  .vr-stage[data-light='skylight'] .vr-centerline {
+    border-color: #dad5ca;
+  }
+  .vr-stage[data-light='skylight'] .vr-floor {
+    border-color: #131312;
+    color: #57544f;
+  }
+  .vr-stage[data-light='skylight'] .vr-mini-plaque {
+    background: #faf8f4;
+    border-color: #dad5ca;
+    border-left: 2px solid #131312;
+    color: #131312;
+  }
+  .vr-stage[data-light='skylight'] .vr-visitor {
+    color: rgba(19, 19, 18, 0.84);
+  }
+  .vr-stage[data-light='skylight'] .vr-visitor-tag {
+    background: #efece5;
+    color: #131312;
+    border: 1px solid #131312;
+  }
+
+  /* 3000K Warm Halogen Track (#F2E8D8) */
+  .vr-stage[data-light='halogen'] {
+    background-color: #f2e8d8;
+    color: #1d1914;
+  }
+  .vr-stage[data-light='halogen'] .vr-beam {
+    background: radial-gradient(circle at 50% 34%, rgba(255, 244, 222, 0.85) 0%, rgba(242, 232, 216, 0) 68%);
+  }
+  .vr-stage[data-light='halogen'] .vr-wall-note,
+  .vr-stage[data-light='halogen'] .vr-ruler {
+    color: #5b5043;
+    border-color: #d6c8b2;
+  }
+  .vr-stage[data-light='halogen'] .vr-centerline {
+    border-color: #d3c3aa;
+  }
+  .vr-stage[data-light='halogen'] .vr-floor {
+    border-color: #1d1914;
+    color: #5b5043;
+  }
+  .vr-stage[data-light='halogen'] .vr-mini-plaque {
+    background: #faf4ea;
+    border-color: #d6c8b2;
+    border-left: 2px solid #1d1914;
+    color: #1d1914;
+  }
+  .vr-stage[data-light='halogen'] .vr-visitor {
+    color: rgba(29, 25, 20, 0.84);
+  }
+  .vr-stage[data-light='halogen'] .vr-visitor-tag {
+    background: #faf4ea;
+    color: #1d1914;
+    border: 1px solid #1d1914;
+  }
+
+  /* Dark Projection Room (#141413) */
+  .vr-stage[data-light='darkroom'] {
+    background-color: #141413;
+    color: #faf8f4;
+  }
+  .vr-stage[data-light='darkroom'] .vr-beam {
+    background: radial-gradient(circle at 48% 46%, rgba(250, 248, 244, 0.14) 0%, rgba(20, 20, 19, 0) 64%);
+  }
+  .vr-stage[data-light='darkroom'] .vr-wall-note,
+  .vr-stage[data-light='darkroom'] .vr-ruler {
+    color: #c8c3b8;
+    border-color: #363430;
+  }
+  .vr-stage[data-light='darkroom'] .vr-centerline {
+    border-color: #33312d;
+  }
+  .vr-stage[data-light='darkroom'] .vr-floor {
+    border-color: #46433e;
+    color: #c8c3b8;
+  }
+  .vr-stage[data-light='darkroom'] .vr-mini-plaque {
+    background: #1f1f1d;
+    border-color: #46433e;
+    border-left: 2px solid #c4291c;
+    color: #faf8f4;
+  }
+  .vr-stage[data-light='darkroom'] .vr-visitor {
+    color: rgba(250, 248, 244, 0.78);
+  }
+  .vr-stage[data-light='darkroom'] .vr-visitor-tag {
+    background: #232220;
+    color: #faf8f4;
+    border: 1px solid #57544f;
+  }
+</style>
+
+<script>
+  type FrameKey = 'unframed' | 'oak' | 'aluminium';
+  type LightKey = 'skylight' | 'halogen' | 'darkroom';
+
+  interface WorkRecord {
+    slug: string;
+    accessionNo: string;
+    title: string;
+    artist: string;
+    year: number;
+    medium: string;
+    dimensions: string;
+    widthCm: number;
+    heightCm: number;
+    editionTotal: number;
+    editionAvailable: number;
+    artistProofs: number;
+    price: number;
+    paymentKey: string;
+    paymentUrl: string;
+    plate: string;
+    room: string;
+    defaultFrame: FrameKey;
+  }
+
+  const LIGHT_LABELS: Record<LightKey, string> = {
+    skylight: '5500K NORTH SKYLIGHT · CRI 98',
+    halogen: '3000K WARM HALOGEN TRACK · 180 LUX',
+    darkroom: 'DARK PROJECTION ROOM · 45 LUX SPOT',
+  };
+
+  const FRAME_NOTES: Record<FrameKey, (sym: string, delta: number) => string> = {
+    unframed: () => 'Unframed archival sheet',
+    oak: (sym, d) => `Includes Raw Oak Float Frame (+${sym}${d})`,
+    aluminium: (sym, d) => `Includes Blackened Aluminium Frame (+${sym}${d})`,
+  };
+
+  const FRAME_MARGIN_CM: Record<FrameKey, number> = {
+    unframed: 0,
+    oak: 8,
+    aluminium: 14,
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-viewing-console]')) {
+    const works: WorkRecord[] = JSON.parse(root.dataset.works || '[]');
+    const upcharges: Record<FrameKey, number> = JSON.parse(
+      root.dataset.upcharges || '{"unframed":0,"oak":220,"aluminium":290}',
+    );
+    const sym = root.dataset.currencySymbol || '$';
+    const bookingBase = root.dataset.bookingBase || '';
+
+    let currentSlug = root.dataset.activeSlug || works[0]?.slug || '';
+    let currentLight = (root.dataset.activeLight as LightKey) || 'skylight';
+    let currentFrame = (root.dataset.activeFrame as FrameKey) || 'oak';
+    let visitorVisible = root.dataset.visitorVisible !== 'false';
+
+    const stage = root.querySelector<HTMLElement>('[data-vr-stage]');
+    const lightReadout = root.querySelector<HTMLElement>('[data-vr-light-readout]');
+    const hungBox = root.querySelector<HTMLElement>('[data-vr-hung-box]');
+    const visitorEl = root.querySelector<HTMLElement>('[data-vr-visitor]');
+    const visitorToggle = root.querySelector<HTMLButtonElement>('[data-vr-visitor-toggle]');
+    const visitorIndicator = root.querySelector<HTMLElement>('[data-vr-visitor-indicator]');
+
+    const roomEl = root.querySelector<HTMLElement>('[data-vr-room]');
+    const outerDimsEl = root.querySelector<HTMLElement>('[data-vr-outer-dims]');
+    const scaleCaptionEl = root.querySelector<HTMLElement>('[data-vr-scale-caption]');
+    const detailLinkEl = root.querySelector<HTMLAnchorElement>('[data-vr-detail-link]');
+
+    const plaqueArtist = root.querySelector<HTMLElement>('[data-vr-plaque-artist]');
+    const plaqueTitle = root.querySelector<HTMLElement>('[data-vr-plaque-title]');
+    const plaqueDims = root.querySelector<HTMLElement>('[data-vr-plaque-dims]');
+    const plaqueAcc = root.querySelector<HTMLElement>('[data-vr-plaque-acc]');
+
+    const accEl = root.querySelector<HTMLElement>('[data-vr-accession]');
+    const editionBadge = root.querySelector<HTMLElement>('[data-vr-edition-badge]');
+    const titleEl = root.querySelector<HTMLElement>('[data-vr-work-title]');
+    const yearEl = root.querySelector<HTMLElement>('[data-vr-work-year]');
+    const artistEl = root.querySelector<HTMLElement>('[data-vr-work-artist]');
+    const mediumEl = root.querySelector<HTMLElement>('[data-vr-work-medium]');
+
+    const totalPriceEl = root.querySelector<HTMLElement>('[data-vr-total-price]');
+    const frameSummaryEl = root.querySelector<HTMLElement>('[data-vr-frame-summary]');
+    const acquireCta = root.querySelector<HTMLAnchorElement>('[data-vr-acquire-cta]');
+    const acquireLabel = root.querySelector<HTMLElement>('[data-vr-acquire-label]');
+    const viewingCta = root.querySelector<HTMLAnchorElement>('[data-vr-viewing-cta]');
+    const liveRegion = root.querySelector<HTMLElement>('[data-vr-live-region]');
+
+    const money = (n: number) => `${sym}${n.toLocaleString('en-US')}`;
+
+    const sync = (announce = false) => {
+      const w = works.find((item) => item.slug === currentSlug) || works[0];
+      if (!w) return;
+
+      // Stage lighting
+      if (stage) stage.dataset.light = currentLight;
+      if (lightReadout) lightReadout.textContent = LIGHT_LABELS[currentLight];
+
+      // Visitor silhouette visibility
+      if (visitorEl) {
+        visitorEl.style.opacity = visitorVisible ? '1' : '0';
+      }
+      if (visitorToggle) {
+        visitorToggle.setAttribute('aria-pressed', String(visitorVisible));
+      }
+      if (visitorIndicator) {
+        visitorIndicator.textContent = visitorVisible ? '●' : '○';
+      }
+
+      // Physical scale calculation against 280 cm wall height (including frame margin)
+      const margin = FRAME_MARGIN_CM[currentFrame];
+      const outerH = w.heightCm + margin;
+      const outerW = w.widthCm + margin;
+      const heightPct = Math.min(76, Math.max(15, Number(((outerH / 280) * 100).toFixed(1))));
+
+      if (hungBox) {
+        hungBox.style.height = `${heightPct}%`;
+        hungBox.style.aspectRatio = `${outerW} / ${outerH}`;
+      }
+
+      // Toggle active artwork SVG plate and update its frame molding attribute
+      for (const item of root.querySelectorAll<HTMLElement>('[data-vr-plate-item]')) {
+        const active = item.dataset.vrPlateItem === w.slug;
+        item.classList.toggle('hidden', !active);
+        item.classList.toggle('block', active);
+        const plateRoot = item.querySelector<HTMLElement>('[data-artwork-frame]');
+        if (plateRoot) plateRoot.dataset.artworkFrame = currentFrame;
+      }
+
+      // Wall coordinate readouts
+      if (roomEl) roomEl.textContent = `${w.room} · 280 cm Ceiling Datum`;
+      if (outerDimsEl) {
+        outerDimsEl.textContent =
+          margin > 0
+            ? `Framed ${outerH} × ${outerW} cm (Sheet ${w.dimensions})`
+            : `Unframed Sheet ${w.dimensions} · Centerline 145 cm`;
+      }
+      if (scaleCaptionEl) {
+        const ratio = Math.round((outerH / 175) * 100);
+        scaleCaptionEl.textContent = `Physical hang: ${outerH} × ${outerW} cm (${ratio}% of 1.75m visitor height)`;
+      }
+      if (detailLinkEl) detailLinkEl.href = `/collection/${w.slug}/`;
+
+      // Mini plaque & right-hand work summary
+      if (plaqueArtist) plaqueArtist.textContent = w.artist;
+      if (plaqueTitle) plaqueTitle.textContent = `${w.title}, ${w.year}`;
+      if (plaqueDims) plaqueDims.textContent = w.dimensions;
+      if (plaqueAcc) plaqueAcc.textContent = w.accessionNo;
+
+      if (accEl) accEl.textContent = w.accessionNo;
+      if (editionBadge) {
+        editionBadge.textContent =
+          w.editionAvailable > 0
+            ? `Edition ${w.editionAvailable} of ${w.editionTotal} available`
+            : `Edition of ${w.editionTotal} · Sold out`;
+      }
+      if (titleEl) titleEl.textContent = w.title;
+      if (yearEl) yearEl.textContent = String(w.year);
+      if (artistEl) artistEl.textContent = w.artist;
+      if (mediumEl) mediumEl.textContent = w.medium;
+
+      // Pricing & CTAs
+      const delta = upcharges[currentFrame] ?? 0;
+      const total = w.price + delta;
+      if (totalPriceEl) totalPriceEl.textContent = money(total);
+      if (frameSummaryEl) frameSummaryEl.textContent = FRAME_NOTES[currentFrame](sym, delta);
+
+      if (acquireCta) {
+        if (w.paymentUrl) {
+          acquireCta.href = w.paymentUrl;
+          acquireCta.target = '_blank';
+          acquireCta.rel = 'noopener';
+          if (acquireLabel) acquireLabel.textContent = 'Acquire edition';
+        } else {
+          const q = new URLSearchParams({
+            inquiry: 'acquisition',
+            work: w.slug,
+            accession: w.accessionNo,
+            frame: currentFrame,
+            lighting: currentLight,
+            price: String(total),
+          });
+          acquireCta.href = `/contact/?${q.toString()}`;
+          acquireCta.removeAttribute('target');
+          acquireCta.removeAttribute('rel');
+          if (acquireLabel) acquireLabel.textContent = 'Reserve edition';
+        }
+      }
+
+      if (viewingCta) {
+        if (bookingBase) {
+          viewingCta.href = bookingBase;
+          viewingCta.target = '_blank';
+          viewingCta.rel = 'noopener';
+        } else {
+          const vq = new URLSearchParams({
+            inquiry: 'viewing',
+            work: w.slug,
+            accession: w.accessionNo,
+          });
+          viewingCta.href = `/contact/?${vq.toString()}`;
+        }
+      }
+
+      // Button active state styles
+      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-vr-work-btn]')) {
+        const on = btn.dataset.vrWorkBtn === w.slug;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.classList.toggle('border-carbon', on);
+        btn.classList.toggle('bg-carbon', on);
+        btn.classList.toggle('text-wall', on);
+        btn.classList.toggle('border-rule', !on);
+        btn.classList.toggle('bg-wall', !on);
+        btn.classList.toggle('text-carbon', !on);
+      }
+
+      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-vr-light-btn]')) {
+        const on = btn.dataset.vrLightBtn === currentLight;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.classList.toggle('border-carbon', on);
+        btn.classList.toggle('bg-carbon', on);
+        btn.classList.toggle('text-wall', on);
+        btn.classList.toggle('border-rule', !on);
+        btn.classList.toggle('bg-wall', !on);
+        btn.classList.toggle('text-carbon', !on);
+      }
+
+      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-vr-frame-btn]')) {
+        const on = btn.dataset.vrFrameBtn === currentFrame;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.classList.toggle('border-carbon', on);
+        btn.classList.toggle('bg-carbon', on);
+        btn.classList.toggle('text-wall', on);
+        btn.classList.toggle('border-rule', !on);
+        btn.classList.toggle('bg-wall', !on);
+        btn.classList.toggle('text-carbon', !on);
+      }
+
+      if (announce && liveRegion) {
+        liveRegion.textContent = `${w.title} (${outerH} by ${outerW} cm) under ${LIGHT_LABELS[currentLight]}, ${FRAME_NOTES[currentFrame](sym, delta)}, total ${money(total)}.`;
+      }
+    };
+
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-vr-work-btn]')) {
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.vrWorkBtn;
+        if (!slug) return;
+        currentSlug = slug;
+        const found = works.find((w) => w.slug === slug);
+        if (found) currentFrame = found.defaultFrame;
+        sync(true);
+      });
+    }
+
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-vr-light-btn]')) {
+      btn.addEventListener('click', () => {
+        const l = btn.dataset.vrLightBtn as LightKey | undefined;
+        if (!l) return;
+        currentLight = l;
+        sync(true);
+      });
+    }
+
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-vr-frame-btn]')) {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.vrFrameBtn as FrameKey | undefined;
+        if (!f) return;
+        currentFrame = f;
+        sync(true);
+      });
+    }
+
+    if (visitorToggle) {
+      visitorToggle.addEventListener('click', () => {
+        visitorVisible = !visitorVisible;
+        sync(true);
+      });
+    }
+  }
+</script>

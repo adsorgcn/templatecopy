@@ -1,0 +1,464 @@
+---
+/** @block monogram/interactive/AdvisorySlotCalc */
+import { site } from '../site.config';
+
+interface Props {
+  sectionCode?: string;
+  compact?: boolean;
+}
+
+const { sectionCode = '03 // ENGAGEMENT & UTC OVERLAP ESTIMATOR', compact = false } = Astro.props;
+
+const formats = site.advisoryFormats;
+const defaultFormat = formats.find((f) => f.featured) ?? formats[0];
+
+const presets = [
+  { label: 'SF · UTC-8', offset: -8 },
+  { label: 'NY · UTC-5', offset: -5 },
+  { label: 'LON · UTC+0', offset: 0 },
+  { label: 'STO · UTC+1', offset: 1 },
+  { label: 'SGP · UTC+8', offset: 8 },
+  { label: 'TYO · UTC+9', offset: 9 },
+];
+
+const calcPayload = JSON.stringify({
+  principalOffset: site.principal.utcOffset,
+  localStart: site.principal.localWorkStart,
+  localEnd: site.principal.localWorkEnd,
+  principalCity: site.principal.location.split(',')[0],
+  formats: formats.map((f) => ({
+    ...f,
+    paymentLink: (site.payments.links[f.id] || '').trim(),
+  })),
+});
+---
+
+<section
+  class:list={['border-t border-paper-rule', compact ? 'py-12' : 'py-14']}
+  data-advisory-calc
+  data-calc-config={calcPayload}
+>
+  <div class="mb-8 grid grid-cols-1 lg:grid-cols-4 gap-4 items-end">
+    <div class="lg:col-span-3 space-y-2">
+      <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">{sectionCode}</p>
+      <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-paper-ink">
+        Scope an engagement &{' '}
+        <span class="font-serif italic font-normal">verify live UTC overlap</span>
+      </h2>
+    </div>
+    <p class="font-mono text-xs text-paper-muted lg:text-right">
+      STUDIO BASE // {site.principal.location.toUpperCase()} ({site.principal.timezoneLabel})
+    </p>
+  </div>
+
+  <div class="border border-paper-rule bg-paper-card">
+    <!-- Step 1: 3 Engagement Format Selectors -->
+    <div
+      class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-paper-rule border-b border-paper-rule"
+      role="tablist"
+      aria-label="Select advisory engagement format"
+    >
+      {
+        formats.map((fmt) => {
+          const isDefault = fmt.id === defaultFormat.id;
+          return (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isDefault ? 'true' : 'false'}
+              data-fmt-tab={fmt.id}
+              data-active={isDefault ? 'true' : 'false'}
+              class="p-4 sm:p-5 text-left cursor-pointer bg-paper-surface/60 hover:bg-paper-card data-[active=true]:bg-paper-card relative group"
+            >
+              <div class="flex items-center justify-between gap-2 font-mono text-[11px] mb-1.5">
+                <span class="text-paper-muted">{fmt.code}</span>
+                <span class="inline-flex items-center gap-1.5 text-paper-ink font-semibold tnum">
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-transparent group-data-[active=true]:bg-paper-accent"
+                    aria-hidden="true"
+                  />
+                  {fmt.priceLabel}
+                </span>
+              </div>
+              <p class="font-semibold text-sm sm:text-base text-paper-ink">{fmt.name}</p>
+              <p class="font-mono text-[11px] text-paper-muted mt-1">{fmt.cadence}</p>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- Step 2: Main 4-Column Interactive Calculator Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-paper-rule">
+      <!-- Left 2 Columns: Timezone Scrubber & 24-Hour Overlap Strip -->
+      <div class="lg:col-span-2 p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <label for="visitor-utc-slider" class="font-mono text-xs uppercase tracking-wider text-paper-muted">
+            Your Team Timezone
+          </label>
+          <output
+            id="visitor-utc-readout"
+            for="visitor-utc-slider"
+            data-tz-readout
+            class="font-mono text-sm font-semibold text-paper-ink tnum"
+          >
+            UTC-5 · New York / Toronto
+          </output>
+        </div>
+
+        <div>
+          <input
+            id="visitor-utc-slider"
+            type="range"
+            min="-8"
+            max="9"
+            step="1"
+            value="-5"
+            data-tz-slider
+            class="w-full accent-[var(--paper-accent)] cursor-pointer"
+            aria-label="Scrub visitor timezone from UTC-8 to UTC+9"
+          />
+          <div class="flex justify-between font-mono text-[10px] text-paper-muted tnum mt-1">
+            <span>UTC-8</span>
+            <span>UTC-4</span>
+            <span>UTC+0</span>
+            <span>UTC+4</span>
+            <span>UTC+9</span>
+          </div>
+        </div>
+
+        <!-- Quick City Presets -->
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Timezone presets">
+          {
+            presets.map((p) => (
+              <button
+                type="button"
+                data-tz-preset={p.offset}
+                data-active={p.offset === -5 ? 'true' : 'false'}
+                class="px-2 py-1 border border-paper-rule bg-paper-surface font-mono text-[11px] text-paper-muted hover:text-paper-ink data-[active=true]:border-paper-ink data-[active=true]:bg-paper-card data-[active=true]:text-paper-ink data-[active=true]:font-semibold cursor-pointer tnum"
+              >
+                {p.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- 24-Hour Synchronous Strip (Visitor Local Clock 00..23) -->
+        <div class="space-y-2 pt-2 border-t border-paper-rule">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+            <span class="text-paper-muted uppercase tracking-wider">24-Hour Local Overlap Strip</span>
+            <span data-overlap-badge class="font-semibold text-paper-accent tnum">
+              3h Daily Sync Overlap
+            </span>
+          </div>
+
+          <div
+            data-hour-strip
+            class="grid grid-cols-12 sm:grid-cols-24 gap-0.5 pt-1"
+            aria-label="24-hour synchronous overlap visualization"
+          >
+            {
+              Array.from({ length: 24 }, (_, hr) => (
+                <div
+                  data-hour-cell={hr}
+                  class="h-9 border border-paper-rule bg-paper-surface flex flex-col items-center justify-between py-1 font-mono text-[9px] tnum text-paper-muted"
+                >
+                  <span>{String(hr).padStart(2, '0')}</span>
+                  <span data-cell-dot class="w-1.5 h-1.5 rounded-full bg-transparent" />
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 font-mono text-[10px] text-paper-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 bg-paper-accent inline-block" />
+              <span>Synchronous Overlap</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 border border-paper-ink bg-paper-card inline-block" />
+              <span>Stockholm Active (09–18 CET)</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 border border-paper-rule bg-paper-surface inline-block" />
+              <span>Async Deep Work</span>
+            </span>
+          </div>
+
+          <p data-window-summary class="text-xs font-mono text-paper-ink bg-paper-surface px-3 py-2 border border-paper-rule tnum">
+            Sync Window: 09:00–12:00 Your Time // 15:00–18:00 Stockholm (UTC+1)
+          </p>
+        </div>
+      </div>
+
+      <!-- Right 2 Columns: Selected Engagement Specification, Next Open Slot & Deliverables -->
+      <div class="lg:col-span-2 p-4 sm:p-6 flex flex-col justify-between gap-6 bg-paper-bg/40">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-paper-rule">
+            <div>
+              <p data-fmt-code class="font-mono text-[11px] uppercase tracking-wider text-paper-accent">
+                {defaultFormat.code} // {defaultFormat.syncRequirement}
+              </p>
+              <h3 data-fmt-title class="text-lg sm:text-xl font-semibold text-paper-ink mt-0.5">
+                {defaultFormat.name}
+              </h3>
+            </div>
+            <div class="text-left sm:text-right">
+              <p data-fmt-price class="font-mono text-lg font-semibold text-paper-ink tnum">
+                {defaultFormat.priceLabel}
+              </p>
+              <p data-fmt-slot class="font-mono text-[11px] text-paper-muted tnum">
+                Next Open: {defaultFormat.nextSlot}
+              </p>
+            </div>
+          </div>
+
+          <p data-fmt-summary class="text-sm text-paper-muted leading-relaxed">
+            {defaultFormat.summary}
+          </p>
+
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-wider text-paper-muted mb-2">
+              Fixed Deliverables Included
+            </p>
+            <ul data-fmt-deliverables class="space-y-1.5 text-sm text-paper-ink">
+              {
+                defaultFormat.deliverables.map((d) => (
+                  <li class="flex items-start gap-2">
+                    <span class="font-mono text-xs text-paper-accent mt-0.5" aria-hidden="true">■</span>
+                    <span>{d}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-paper-rule flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="font-mono text-[11px] text-paper-muted">
+            <span data-fit-verdict class="text-paper-ink font-semibold block">
+              Optimal synchronous cadence
+            </span>
+            <span>Contracted via {site.company.legalName}</span>
+          </div>
+
+          <a
+            data-fmt-cta
+            href={
+              (site.payments.links[defaultFormat.id] || '').trim() ||
+              `/contact/?format=${defaultFormat.id}&tz=UTC-5`
+            }
+            target={(site.payments.links[defaultFormat.id] || '').trim() ? '_blank' : undefined}
+            rel={(site.payments.links[defaultFormat.id] || '').trim() ? 'noopener' : undefined}
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-paper-ink text-paper-bg hover:bg-paper-accent hover:text-white font-mono text-xs uppercase tracking-wider font-semibold shrink-0"
+          >
+            <span data-fmt-cta-label>
+              {(site.payments.links[defaultFormat.id] || '').trim()
+                ? `Book ${defaultFormat.priceLabel} Slot ↗`
+                : `Reserve ${defaultFormat.nextSlot} Window →`}
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const TZ_NAMES: Record<string, string> = {
+    '-8': 'San Francisco / Vancouver',
+    '-7': 'Denver / Calgary',
+    '-6': 'Chicago / Mexico City',
+    '-5': 'New York / Toronto',
+    '-4': 'Halifax / Santiago',
+    '-3': 'São Paulo / Buenos Aires',
+    '-2': 'Mid-Atlantic',
+    '-1': 'Azores',
+    '0': 'London / Lisbon / UTC',
+    '1': 'Stockholm / Berlin / Zurich',
+    '2': 'Helsinki / Tallinn',
+    '3': 'Istanbul / Nairobi',
+    '4': 'Dubai / Tbilisi',
+    '5': 'Tashkent / Karachi',
+    '6': 'Almaty / Dhaka',
+    '7': 'Bangkok / Jakarta',
+    '8': 'Singapore / Taipei / Perth',
+    '9': 'Tokyo / Seoul',
+  };
+
+  interface FormatCfg {
+    id: string;
+    code: string;
+    name: string;
+    priceLabel: string;
+    syncRequirement: string;
+    nextSlot: string;
+    summary: string;
+    deliverables: string[];
+    paymentLink: string;
+    featured?: boolean;
+  }
+
+  interface CalcConfig {
+    principalOffset: number;
+    localStart: number;
+    localEnd: number;
+    principalCity: string;
+    formats: FormatCfg[];
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-advisory-calc]').forEach((root) => {
+    const raw = root.dataset.calcConfig;
+    if (!raw) return;
+    const cfg: CalcConfig = JSON.parse(raw);
+
+    let activeFmt: FormatCfg = cfg.formats.find((f) => f.featured) || cfg.formats[0];
+    let visitorOffset = -5;
+
+    const slider = root.querySelector<HTMLInputElement>('[data-tz-slider]');
+    const tzReadout = root.querySelector<HTMLElement>('[data-tz-readout]');
+    const overlapBadge = root.querySelector<HTMLElement>('[data-overlap-badge]');
+    const windowSummary = root.querySelector<HTMLElement>('[data-window-summary]');
+    const fitVerdict = root.querySelector<HTMLElement>('[data-fit-verdict]');
+
+    const fmtCode = root.querySelector<HTMLElement>('[data-fmt-code]');
+    const fmtTitle = root.querySelector<HTMLElement>('[data-fmt-title]');
+    const fmtPrice = root.querySelector<HTMLElement>('[data-fmt-price]');
+    const fmtSlot = root.querySelector<HTMLElement>('[data-fmt-slot]');
+    const fmtSummary = root.querySelector<HTMLElement>('[data-fmt-summary]');
+    const fmtDeliverables = root.querySelector<HTMLElement>('[data-fmt-deliverables]');
+    const fmtCta = root.querySelector<HTMLAnchorElement>('[data-fmt-cta]');
+    const fmtCtaLabel = root.querySelector<HTMLElement>('[data-fmt-cta-label]');
+
+    const fmtTz = (n: number) => `UTC${n >= 0 ? `+${n}` : n}`;
+    const pad2 = (n: number) => String(((n % 24) + 24) % 24).padStart(2, '0') + ':00';
+
+    function render() {
+      const tzLabel = fmtTz(visitorOffset);
+      const cityHint = TZ_NAMES[String(visitorOffset)] || 'Local Workday';
+      if (tzReadout) tzReadout.textContent = `${tzLabel} · ${cityHint}`;
+      if (slider && Number(slider.value) !== visitorOffset) slider.value = String(visitorOffset);
+
+      root.querySelectorAll<HTMLButtonElement>('[data-tz-preset]').forEach((btn) => {
+        btn.dataset.active = Number(btn.dataset.tzPreset) === visitorOffset ? 'true' : 'false';
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-fmt-tab]').forEach((tab) => {
+        const match = tab.dataset.fmtTab === activeFmt.id;
+        tab.dataset.active = match ? 'true' : 'false';
+        tab.setAttribute('aria-selected', match ? 'true' : 'false');
+      });
+
+      // Compute hour-by-hour overlap in Visitor's 00..23 local day
+      // Visitor core hours: 08:00..18:00 (with 08:00 shoulder for West Coast / East Asia)
+      const overlapHours: number[] = [];
+      root.querySelectorAll<HTMLElement>('[data-hour-cell]').forEach((cell) => {
+        const vHr = Number(cell.dataset.hourCell);
+        const utcHr = (((vHr - visitorOffset) % 24) + 24) % 24;
+        const pHr = (((utcHr + cfg.principalOffset) % 24) + 24) % 24;
+
+        const principalActive = pHr >= cfg.localStart && pHr < cfg.localEnd;
+        const visitorActive = vHr >= 8 && vHr < 18;
+        const isOverlap = principalActive && visitorActive;
+
+        if (isOverlap) overlapHours.push(vHr);
+
+        cell.className =
+          'h-9 border flex flex-col items-center justify-between py-1 font-mono text-[9px] tnum';
+        const dot = cell.querySelector<HTMLElement>('[data-cell-dot]');
+
+        if (isOverlap) {
+          cell.classList.add('bg-paper-accent', 'border-paper-accent', 'text-white', 'font-semibold');
+          if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-white';
+        } else if (principalActive) {
+          cell.classList.add('bg-paper-card', 'border-paper-ink', 'text-paper-ink');
+          if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-paper-ink';
+        } else {
+          cell.classList.add('bg-paper-surface', 'border-paper-rule', 'text-paper-muted');
+          if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-transparent';
+        }
+      });
+
+      const count = overlapHours.length;
+      if (overlapBadge) {
+        overlapBadge.textContent = `${count}h Daily Sync Overlap`;
+      }
+
+      if (windowSummary) {
+        if (count > 0) {
+          const firstV = overlapHours[0];
+          const lastV = overlapHours[overlapHours.length - 1] + 1;
+          const diff = cfg.principalOffset - visitorOffset;
+          const firstP = firstV + diff;
+          const lastP = lastV + diff;
+          windowSummary.textContent = `Sync Window: ${pad2(firstV)}–${pad2(lastV)} Your Time (${tzLabel}) // ${pad2(firstP)}–${pad2(lastP)} ${cfg.principalCity} (${fmtTz(cfg.principalOffset)})`;
+        } else {
+          windowSummary.textContent = `Async-First Protocol: Recorded critique + written redline memo with scheduled early/late bridge call.`;
+        }
+      }
+
+      if (fitVerdict) {
+        if (count >= 4) {
+          fitVerdict.textContent = `High-bandwidth overlap (${count}h/day) — ideal for all 3 formats`;
+        } else if (count >= 2) {
+          fitVerdict.textContent = `Focused ${count}h sync block + async architecture memos`;
+        } else {
+          fitVerdict.textContent = `Dedicated morning/late-afternoon CET bridge slot (${count}h core)`;
+        }
+      }
+
+      if (fmtCode) fmtCode.textContent = `${activeFmt.code} // ${activeFmt.syncRequirement}`;
+      if (fmtTitle) fmtTitle.textContent = activeFmt.name;
+      if (fmtPrice) fmtPrice.textContent = activeFmt.priceLabel;
+      if (fmtSlot) fmtSlot.textContent = `Next Open: ${activeFmt.nextSlot}`;
+      if (fmtSummary) fmtSummary.textContent = activeFmt.summary;
+
+      if (fmtDeliverables) {
+        fmtDeliverables.innerHTML = activeFmt.deliverables
+          .map(
+            (item) =>
+              `<li class="flex items-start gap-2"><span class="font-mono text-xs text-paper-accent mt-0.5" aria-hidden="true">■</span><span>${item}</span></li>`,
+          )
+          .join('');
+      }
+
+      if (fmtCta && fmtCtaLabel) {
+        if (activeFmt.paymentLink) {
+          fmtCta.href = activeFmt.paymentLink;
+          fmtCta.target = '_blank';
+          fmtCta.rel = 'noopener';
+          fmtCtaLabel.textContent = `Book ${activeFmt.priceLabel} Slot ↗`;
+        } else {
+          fmtCta.href = `/contact/?format=${encodeURIComponent(activeFmt.id)}&tz=${encodeURIComponent(tzLabel)}`;
+          fmtCta.removeAttribute('target');
+          fmtCta.removeAttribute('rel');
+          fmtCtaLabel.textContent = `Reserve ${activeFmt.nextSlot} Window →`;
+        }
+      }
+    }
+
+    slider?.addEventListener('input', () => {
+      visitorOffset = Number(slider.value);
+      render();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-tz-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        visitorOffset = Number(btn.dataset.tzPreset);
+        render();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-fmt-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const found = cfg.formats.find((f) => f.id === tab.dataset.fmtTab);
+        if (found) {
+          activeFmt = found;
+          render();
+        }
+      });
+    });
+
+    render();
+  });
+</script>

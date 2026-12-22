@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+import WireSignupBand from '../components/WireSignupBand.astro';
+
+const standards = [
+  {
+    code: 'RULE 01 // PRIMARY LEDGERS ONLY',
+    title: 'Every Dispatch Must Cite a Primary Docket or Telemetry Log',
+    body: 'We do not rewrite secondary commentary or anonymous sentiment polls. Stories go to press only when anchored by a verifiable hydrographic notice, HVDC operator log, wafer allocation filing, or official customs gazette.',
+  },
+  {
+    code: 'RULE 02 // THREE-TIER RESPECT FOR TIME',
+    title: 'Filed Simultaneously for 2-Minute, 10-Minute, and Full Desk Readers',
+    body: 'An executive boarding a 06:15 train needs three verified facts and a market delta; a procurement lead pricing Q3 tenders needs the full chart ledger. Every article is structured from the ground up for all three budgets.',
+  },
+  {
+    code: 'RULE 03 // STRICT COMMERCIAL FIREWALL',
+    title: 'Zero Sponsored Articles, Zero Native Content, Zero Pixel Brokerage',
+    body: 'Morningwire is funded by Pro Desk and Team 10-Seat subscriptions alongside clearly demarcated plain-text underwriting lines. Reporters hold zero financial positions in contracts or commodities covered by their desk.',
+  },
+  {
+    code: 'RULE 04 // ON-THE-RECORD CORRECTIONS',
+    title: 'Timestamped Public Corrections Within Two Hours of Verification',
+    body: 'When a clearing figure, tariff HS code, or vessel specification is revised or misstated, we append a timestamped correction notice directly atop the dispatch and log it in the next 06:00 UTC Morning Briefing.',
+  },
+];
+---
+
+<BaseLayout
+  title="Editorial Charter & Masthead"
+  description="About Morningwire Dispatch Press Ltd.: our 06:00 UTC filing standard, four primary-source verification rules, sector bureau editors, and corrections policy."
+>
+  <section class="border-b-2 border-press bg-column">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+        MASTHEAD &amp; CHARTER // EST. {site.company.founded} · {site.company.issn}
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-press sm:text-5xl">
+        Built for Operators Who Move{' '}
+        <span class="italic text-wire">Atoms, Megawatts &amp; Silicon</span>
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-slate sm:text-lg">
+        <strong>{site.company.legalName}</strong> founded {site.name} on a simple premise: industrial supply chains clear overnight on technical filings—draft ceilings, converter polarity ramps, furnace yields, and customs annexes—that generalist financial media either misses or buries under commentary.
+      </p>
+    </div>
+  </section>
+
+  <!-- 4 Editorial Verification Rules -->
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-labelledby="charter-heading">
+    <div class="border-b-2 border-press pb-3">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+        NEWSROOM STANDARDS
+      </p>
+      <h2 id="charter-heading" class="mt-1 font-display text-2xl font-bold text-press sm:text-3xl">
+        The Four Rules of the 06:00 UTC Wire
+      </h2>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+      {
+        standards.map((rule) => (
+          <article class="border border-press bg-cell p-5 sm:p-6">
+            <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+              {rule.code}
+            </p>
+            <h3 class="mt-2 font-display text-xl font-bold text-press">
+              {rule.title}
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate">
+              {rule.body}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- Masthead Editors Roster -->
+    <div class="mt-14">
+      <div class="border-b-2 border-press pb-3">
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+          EDITORIAL MASTHEAD
+        </p>
+        <h2 id="masthead-roster-heading" class="mt-1 font-display text-2xl font-bold text-press sm:text-3xl">
+          Desk Editors &amp; Bureau Chiefs
+        </h2>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="masthead-roster-heading"
+        class="table-wrapper mt-5"
+      >
+        <table class="broadsheet-table stack-mobile">
+          <thead>
+            <tr>
+              <th scope="col">Editor</th>
+              <th scope="col">Masthead Title</th>
+              <th scope="col">Bureau Location</th>
+              <th scope="col">Primary Coverage Beat</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              site.editors.map((ed) => (
+                <tr>
+                  <th scope="row" class="font-display text-base font-bold">
+                    {ed.name}
+                  </th>
+                  <td data-col-label="Title" class="font-semibold text-press">{ed.role}</td>
+                  <td data-col-label="Bureau" class="font-mono text-xs text-cobalt">{ed.bureau}</td>
+                  <td data-col-label="Beat">{ed.beat}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Colophon & Registered Publisher Box -->
+    <div class="mt-12 grid grid-cols-1 gap-6 border-2 border-press bg-column p-6 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+          REGISTERED PUBLISHER &amp; CORRECTIONS
+        </p>
+        <h2 class="mt-1 font-display text-2xl font-bold text-press">
+          {site.company.legalName}
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate">
+          Registered newsroom and circulation office: {site.company.address}. To transmit primary dockets, request an on-the-record correction, or inquire regarding corporate seat licenses, visit our newsroom desk.
+        </p>
+      </div>
+      <div class="flex flex-col justify-center gap-3 lg:col-span-5 lg:items-end">
+        <a
+          href="/contact/"
+          class="inline-block w-full border border-press bg-press px-5 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-wire sm:w-auto"
+        >
+          Contact Newsroom &amp; Bureaus →
+        </a>
+        <a
+          href="/subscribe/"
+          class="inline-block w-full border border-press bg-cell px-5 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-wider text-press hover:bg-broadsheet sm:w-auto"
+        >
+          View Reader &amp; Team Licenses
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <WireSignupBand />
+</BaseLayout>

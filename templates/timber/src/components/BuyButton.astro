@@ -1,0 +1,47 @@
+---
+/** @block timber/monetization/BuyButton */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+
+interface Props {
+  /** Key inside site.payments.links (e.g. 'survey', 'drawingReview', 'sampleBox'). */
+  linkKey: string;
+  /** Primary button label when a live payment checkout URL is configured. */
+  label: string;
+  /** Optional fallback route when site.payments.links[linkKey] is empty. */
+  fallbackHref?: string;
+  /** Optional fallback label when routing to the workshop enquiry sheet. */
+  fallbackLabel?: string;
+  /** Set true to render nothing at all when site.payments.links[linkKey] is empty. */
+  hideWhenEmpty?: boolean;
+  variant?: 'moss' | 'charcoal' | 'limestone';
+  class?: string;
+}
+
+const {
+  linkKey,
+  label,
+  fallbackHref = `/contact/?package=${encodeURIComponent(linkKey)}`,
+  fallbackLabel,
+  hideWhenEmpty = false,
+  variant = 'moss',
+  class: cls = '',
+} = Astro.props;
+
+const configuredUrl = (site.payments.links[linkKey] ?? '').trim();
+const href = configuredUrl || fallbackHref;
+const text = configuredUrl ? label : (fallbackLabel ?? `${label} (Enquire)`);
+const shouldRender = Boolean(configuredUrl) || !hideWhenEmpty;
+
+const variantClass =
+  variant === 'moss' ? 'btn-moss' : variant === 'charcoal' ? 'btn-charcoal' : 'btn-limestone';
+---
+
+{
+  shouldRender && (
+    <a href={href} {...linkAttrs(href)} class:list={['btn', variantClass, cls]}>
+      <span>{text}</span>
+      <span class="arrow" aria-hidden="true">{configuredUrl ? '↗' : '→'}</span>
+    </a>
+  )
+}

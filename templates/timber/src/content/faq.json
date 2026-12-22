@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Do we need full architectural drawings before booking a Measured Survey?",
+    "answer": "Not always. For bespoke kitchens, whole-floor joinery refits and courtyards that fall under Permitted Development, our Stage 01 Measured Survey and Stage 02 Shop Drawings cover all technical setting-out. For structural rear extensions, listed-building alterations or party-wall works, we collaborate either with your appointed RIBA/ARB architect or introduce one of three independent local conservation architects prior to tender.",
+    "on": ["home", "process", "estimator"]
+  },
+  {
+    "question": "How close is the online Renovation Estimator to a binding build contract?",
+    "answer": "The online estimator calculates our live 2027 bench-joinery, stone-slab and site-trade rates per square metre across your chosen material tier, typically landing within ±8–12% of final contract sums on straightforward properties. Abnormal ground conditions, hidden asbestos, consumer-unit upgrades or crane access are identified during the £950 On-Site Measured Survey before you commit to a fixed-price contract.",
+    "on": ["home", "estimator"]
+  },
+  {
+    "question": "Is the £950 On-Site Measured Survey fee deducted if we proceed to build?",
+    "answer": "Yes, 100% of the £950 survey and feasibility fee is credited directly against your Stage 02 shop-drawing deposit if you instruct us within 90 calendar days of receiving your survey pack. Even if you pause your project, you retain the measured CAD floorplan, moisture report and itemised budget schedule.",
+    "on": ["estimator", "process"]
+  },
+  {
+    "question": "Do you subcontract site strip-out, plumbing, lime plastering or stone templating?",
+    "answer": "All bench joinery, site carpentry, dry-stone walling and three-coat lime plastering are performed by our eleven-person employed team. Gas-Safe heating alterations, NICEIC electrical certification and CNC quarry slab cutting are carried out by long-standing named trade partners under our single fixed-price contract and daily site foreman supervision.",
+    "on": ["home", "process"]
+  },
+  {
+    "question": "How long will our house be without a working kitchen during installation?",
+    "answer": "Because 100% of cabinetry is pre-built, dry-fitted and oiled in our Stroudwater workshop during Stage 03, on-site kitchen strip-out to working sink and hob typically takes just 2.5 to 3.5 weeks (including stone worktop laser templating and 5-day slab fabrication). Where space permits, we set up a temporary utility sink and induction station for your household.",
+    "on": ["home", "process"]
+  },
+  {
+    "question": "Why do you specify breathable lime plaster behind cabinetry on older properties?",
+    "answer": "Period stone and solid-brick houses regulate ground and rain moisture by evaporation. Gypsum skim and cement render trap damp behind base cabinets, leading to musty carcasses within two winters. We line solid masonry walls with NHL 2 or chalk lime plaster and hang cabinetry on ventilated 35 mm air-gap cleats so masonry stays dry year-round.",
+    "on": ["process", "estimator"]
+  },
+  {
+    "question": "What form of building contract and payment protection do you use?",
+    "answer": "Projects over £25,000 are governed by a plain-English JCT Home Repair & Maintenance or JCT Minor Works style milestone schedule. We never ask for large upfront lump sums: stage payments track verifiable physical milestones (shop-drawing sign-off, reserved timber/stone boules at our yard, dry-fit bench inspection and practical completion), with a 5% snagging retention.",
+    "on": ["process", "estimator"]
+  },
+  {
+    "question": "What does your 10-year joinery warranty and 12-month snagging visit cover?",
+    "answer": "Every frame joint, dovetail drawer box, carcass structure and exterior mortised oak connection carries a 10-year structural warranty against warping, delamination or joint failure under normal domestic humidity (38–65% RH). At Month 12, our joiners return at zero cost to re-tune hinges, adjust seasonal shadow gaps and re-oil primary timber workzones.",
+    "on": ["home", "process"]
+  }
+]

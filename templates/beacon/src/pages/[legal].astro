@@ -1,0 +1,92 @@
+---
+/**
+ * Legal policy routes (/privacy/, /terms/, /refund/) generated from src/content/legal/*.md.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { shortDate, isoDate } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+export const getStaticPaths = async () => {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({ params: { legal: page.id }, props: { page, all: pages } }));
+};
+
+const { page, all } = Astro.props;
+const { Content, headings } = await render(page);
+const path = `/${page.id}/`;
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base
+  title={page.data.title}
+  description={page.data.description}
+  schema={[
+    webPage('WebPage', page.data.title, path),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: page.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[{ label: 'Home', href: '/' }, { label: page.data.title }]}
+    code="POLICY // GOVERNANCE"
+    label={site.company.legalName}
+    title={page.data.title}
+    lead={page.data.description}
+    narrow
+  >
+    <p class="readout mt-6 text-slate">
+      Last updated <time datetime={isoDate(page.data.updated)}>{shortDate(page.data.updated)}</time>
+    </p>
+  </PageHead>
+
+  <div class="shell section-y grid gap-12 lg:grid-cols-12">
+    <aside class="lg:col-span-3" aria-label="On this page">
+      <nav class="lg:sticky lg:top-24">
+        <p class="readout text-slate">Sections</p>
+        <ol class="mt-4 space-y-2 border-l border-line">
+          {
+            toc.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  class="-ml-px block border-l border-transparent pl-4 text-sm text-slate transition-colors hover:border-ultramarine hover:text-navy"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+
+        <p class="readout mt-10 text-slate">Related policies</p>
+        <ul class="mt-3 space-y-2">
+          {
+            all
+              .filter((p) => p.id !== page.id)
+              .map((p) => (
+                <li>
+                  <a href={`/${p.id}/`} class="text-sm text-slate hover:text-ultramarine hover:underline">
+                    {p.data.title}
+                  </a>
+                </li>
+              ))
+          }
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="min-w-0 lg:col-span-8 lg:col-start-5">
+      <div class="prose-beacon">
+        <Content />
+      </div>
+      <p class="mt-14 border-t border-line pt-6 text-sm text-slate">
+        Questions regarding this document: <a href={`mailto:${site.email}`} class="link">{site.email}</a>
+      </p>
+    </div>
+  </div>
+</Base>

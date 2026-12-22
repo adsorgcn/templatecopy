@@ -1,0 +1,18 @@
+{
+  "id": "alloy-swatch",
+  "code": "KIT-03",
+  "name": "Alloy, Roughness & Anodize Swatch Case",
+  "summary": "Twelve precision-milled metal coupons across 6061-T6, 7075-T6, 316L, 17-4PH and C36000 showing Ra roughness grades and hardcoat thicknesses.",
+  "priceUsd": 85,
+  "creditNote": "100% credited toward any custom print RFQ",
+  "dispatch": "24h Air Express Dispatch (DDP)",
+  "weightKg": "0.95 kg",
+  "contents": [
+    "12x Laser-indexed alloy coupons (50 x 35 x 6 mm) in CNC foam case",
+    "Ra 3.2, Ra 1.6, Ra 0.8 and Ra 0.4 um tactile surface comparators",
+    "Type II Clear, Matte Bead-Blast, Type III Hardcoat (50 um) & Passivated 316L",
+    "Thread-fit gauge plugs showing pre-plate vs post-plate 6H fit"
+  ],
+  "featured": false,
+  "order": 3
+}

@@ -1,0 +1,826 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/eb-garamond/wght.css';
+@import '@fontsource-variable/eb-garamond/wght-italic.css';
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/dm-sans/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* -------------------------------------------------------------------------
+   Design Tokens — Tactile Limestone, Raw Oak & Forest Moss Joiner's Elevation
+   Edit colours or font stacks here; every elevation sheet, swatch & estimator updates.
+   ------------------------------------------------------------------------- */
+@theme {
+  --color-limestone: #f6f3ee;
+  --color-oak: #eae3d6;
+  --color-ash: #efeae1;
+  --color-charcoal: #1a1917;
+  --color-bark: #555049;
+  --color-grain: #d4cbb9;
+  --color-moss: #244a36;
+  --color-moss-ink: #faf8f4;
+  --color-moss-wash: #e2ebe5;
+  --color-clay: #9e4224;
+  --color-clay-wash: #f2e3dc;
+
+  --font-display: 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.45;
+  --text-display-s: clamp(1.55rem, 1.3rem + 1.15vw, 2.25rem);
+  --text-display-s--line-height: 1.12;
+  --text-display-m: clamp(2.05rem, 1.6rem + 2.25vw, 3.45rem);
+  --text-display-m--line-height: 1.06;
+  --text-display-l: clamp(2.45rem, 1.75rem + 3.6vw, 4.65rem);
+  --text-display-l--line-height: 1.02;
+
+  --ease-joinery: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 3.5vw, 2.75rem);
+    --section: clamp(3.75rem, 7vw, 6.75rem);
+    --max: 90rem; /* 1440px joiner's millwork sheet */
+    accent-color: var(--color-moss);
+  }
+
+  html {
+    background-color: var(--color-limestone);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+    interpolate-size: allow-keywords;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.64;
+    background-color: var(--color-limestone);
+    color: var(--color-charcoal);
+    overflow-x: clip;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  ::selection {
+    background: var(--color-moss);
+    color: var(--color-moss-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-moss);
+    outline-offset: 2px;
+    border-radius: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Layout & Typographic Utilities
+   ------------------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility headline {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+
+@utility dim-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.45;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility metric-figure {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   Joiner's Millwork Sheet & Mortise-and-Tenon Primitives
+   ------------------------------------------------------------------------- */
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4.5rem;
+    z-index: 100;
+    padding: 0.65rem 1rem;
+    background: var(--color-moss);
+    color: var(--color-moss-ink);
+    border: 2px solid var(--color-charcoal);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: top 150ms var(--ease-joinery);
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Crisp horizontal timber datum rule */
+  .timber-band {
+    border-top: 1.5px solid var(--color-charcoal);
+  }
+
+  /* Millwork sheet card with subtle mortise-and-tenon corner shoulders */
+  .millwork-sheet {
+    position: relative;
+    background: var(--color-limestone);
+    border: 1px solid var(--color-charcoal);
+    border-radius: 0;
+  }
+  .millwork-sheet::before,
+  .millwork-sheet::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--color-charcoal);
+    background: var(--color-oak);
+    pointer-events: none;
+  }
+  .millwork-sheet::before {
+    top: -1px;
+    left: -1px;
+  }
+  .millwork-sheet::after {
+    bottom: -1px;
+    right: -1px;
+  }
+
+  /* Heavy perimeter elevation frame with four-corner tenon pegs */
+  .millwork-sheet-heavy {
+    position: relative;
+    background: var(--color-limestone);
+    border: 2px solid var(--color-charcoal);
+    border-radius: 0;
+  }
+  .millwork-sheet-heavy::before,
+  .millwork-sheet-heavy::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--color-charcoal);
+    background: var(--color-moss);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .millwork-sheet-heavy::before {
+    top: -2px;
+    left: -2px;
+  }
+  .millwork-sheet-heavy::after {
+    bottom: -2px;
+    right: -2px;
+  }
+
+  /* Forest moss stamp (#244A36 background paired with #FAF8F4 ink > 9.1:1 contrast) */
+  .moss-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.22rem 0.6rem;
+    background: var(--color-moss);
+    color: var(--color-moss-ink);
+    border: 1px solid var(--color-charcoal);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Raw oak numbered swatch tag */
+  .swatch-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-oak);
+    color: var(--color-charcoal);
+    border: 1px solid var(--color-charcoal);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Terracotta limewash strip-out / structural badge */
+  .clay-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-clay-wash);
+    color: var(--color-clay);
+    border: 1px solid var(--color-clay);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Millimeter dimension leader line: |------ 2,840 MM ------| */
+  .mm-leader {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--color-bark);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .mm-leader::before,
+  .mm-leader::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--color-grain);
+  }
+
+  /* Architectural square-cornered workshop buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.875rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-joinery),
+      color 160ms var(--ease-joinery),
+      border-color 160ms var(--ease-joinery);
+  }
+
+  .btn-moss {
+    background: var(--color-moss);
+    color: var(--color-moss-ink);
+    border: 1.5px solid var(--color-moss);
+  }
+  .btn-moss:hover {
+    background: var(--color-charcoal);
+    border-color: var(--color-charcoal);
+    color: var(--color-moss-ink);
+  }
+
+  .btn-charcoal {
+    background: var(--color-charcoal);
+    color: var(--color-limestone);
+    border: 1.5px solid var(--color-charcoal);
+  }
+  .btn-charcoal:hover {
+    background: var(--color-moss);
+    border-color: var(--color-moss);
+    color: var(--color-moss-ink);
+  }
+
+  .btn-limestone {
+    background: var(--color-limestone);
+    color: var(--color-charcoal);
+    border: 1.5px solid var(--color-charcoal);
+  }
+  .btn-limestone:hover {
+    background: var(--color-oak);
+    border-color: var(--color-moss);
+    color: var(--color-moss);
+  }
+
+  .btn .arrow {
+    transition: transform 160ms var(--ease-joinery);
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* Inline editorial link */
+  .text-link {
+    color: var(--color-charcoal);
+    text-decoration: underline;
+    text-decoration-color: var(--color-moss);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    transition: color 140ms var(--ease-joinery), text-decoration-color 140ms var(--ease-joinery);
+  }
+  .text-link:hover {
+    color: var(--color-moss);
+    text-decoration-color: var(--color-clay);
+  }
+
+  /* -----------------------------------------------------------------------
+     Native Accessible Range Sliders (Modern Web Guidance slider pattern)
+     Separate WebKit and Firefox pseudo-element rules with synced progress
+     ----------------------------------------------------------------------- */
+  .timber-range {
+    --slider-track-size: 0.5rem;
+    --slider-thumb-size: 1.4rem;
+    --slider-track-color: var(--color-oak);
+    --slider-fill-color: var(--color-moss);
+    --slider-thumb-color: var(--color-moss);
+    --attr-min: 8;
+    --attr-max: 120;
+    --control-value: 28;
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%
+    );
+
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .timber-range::-webkit-slider-runnable-track {
+    block-size: var(--slider-track-size);
+    border: 1px solid var(--color-charcoal);
+    border-radius: 0;
+    background: linear-gradient(
+      to right,
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress)
+    );
+  }
+
+  .timber-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--slider-thumb-size);
+    block-size: 1.65rem;
+    margin-block-start: calc((var(--slider-track-size) - 1.65rem) / 2 - 1px);
+    border: 2px solid var(--color-charcoal);
+    border-radius: 0;
+    background: var(--slider-thumb-color);
+  }
+
+  .timber-range::-moz-range-track {
+    block-size: var(--slider-track-size);
+    border: 1px solid var(--color-charcoal);
+    border-radius: 0;
+    background: var(--slider-track-color);
+  }
+
+  .timber-range::-moz-range-progress {
+    block-size: var(--slider-track-size);
+    border-radius: 0;
+    background: var(--slider-fill-color);
+  }
+
+  .timber-range::-moz-range-thumb {
+    inline-size: var(--slider-thumb-size);
+    block-size: 1.65rem;
+    border: 2px solid var(--color-charcoal);
+    border-radius: 0;
+    background: var(--slider-thumb-color);
+  }
+
+  .timber-range:focus-visible {
+    outline: 2px solid var(--color-moss);
+    outline-offset: 4px;
+  }
+
+  /* Strip-Out vs Completed Joinery Scrubber Range (0-100%) */
+  .scrubber-range {
+    --split-pct: 66%;
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2.35rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: ew-resize;
+  }
+
+  .scrubber-range::-webkit-slider-runnable-track {
+    block-size: 0.45rem;
+    border: 1px solid var(--color-charcoal);
+    border-radius: 0;
+    background: linear-gradient(
+      to right,
+      var(--color-moss) 0%,
+      var(--color-moss) var(--split-pct),
+      var(--color-clay) var(--split-pct),
+      var(--color-clay) 100%
+    );
+  }
+
+  .scrubber-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: 1.35rem;
+    block-size: 1.7rem;
+    margin-block-start: -0.68rem;
+    background: var(--color-oak);
+    border: 2px solid var(--color-charcoal);
+    border-radius: 0;
+  }
+
+  .scrubber-range::-moz-range-track {
+    block-size: 0.45rem;
+    border: 1px solid var(--color-charcoal);
+    border-radius: 0;
+    background: var(--color-clay);
+  }
+
+  .scrubber-range::-moz-range-progress {
+    block-size: 0.45rem;
+    background: var(--color-moss);
+  }
+
+  .scrubber-range::-moz-range-thumb {
+    inline-size: 1.35rem;
+    block-size: 1.7rem;
+    background: var(--color-oak);
+    border: 2px solid var(--color-charcoal);
+    border-radius: 0;
+  }
+
+  .scrubber-range:focus-visible {
+    outline: 2px solid var(--color-moss);
+    outline-offset: 4px;
+  }
+
+  /* -----------------------------------------------------------------------
+     Ruled Architectural Form Controls
+     ----------------------------------------------------------------------- */
+  .field-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-bark);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.65rem 0.875rem;
+    background: var(--color-limestone);
+    border: 1.5px solid var(--color-charcoal);
+    border-radius: 0;
+    color: var(--color-charcoal);
+    font: inherit;
+    transition:
+      border-color 140ms var(--ease-joinery),
+      background-color 140ms var(--ease-joinery);
+  }
+  .field-input::placeholder {
+    color: var(--color-bark);
+    opacity: 0.72;
+  }
+  .field-input:focus {
+    outline: 2px solid var(--color-moss);
+    outline-offset: -2px;
+    border-color: var(--color-moss);
+    background: #faf8f4;
+  }
+  .field-input:not([type='range']):user-invalid {
+    border-color: var(--color-clay);
+    background: var(--color-clay-wash);
+  }
+
+  .field-select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%231A1917' stroke-width='1.75' stroke-linecap='square'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 12px 8px;
+  }
+
+  /* -----------------------------------------------------------------------
+     Responsive Millwork & Bill-of-Quantities Table Wrapper (320px safe)
+     ----------------------------------------------------------------------- */
+  .millwork-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border: 1.5px solid var(--color-charcoal);
+    background: var(--color-limestone);
+  }
+  .millwork-table {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .millwork-table th,
+  .millwork-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-grain);
+    border-right: 1px solid var(--color-grain);
+    text-align: left;
+    vertical-align: top;
+  }
+  .millwork-table th:last-child,
+  .millwork-table td:last-child {
+    border-right: 0;
+  }
+  .millwork-table thead th {
+    background: var(--color-oak);
+    border-bottom: 1.5px solid var(--color-charcoal);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-charcoal);
+  }
+  .millwork-table tbody th {
+    font-weight: 600;
+    background: var(--color-ash);
+    color: var(--color-charcoal);
+  }
+
+  /* -----------------------------------------------------------------------
+     Native <details> Accordion (Modern Web Guidance accordion pattern)
+     Marker positioned directly before label text; zero headings inside summary
+     ----------------------------------------------------------------------- */
+  .joinery-faq details {
+    border-bottom: 1px solid var(--color-charcoal);
+  }
+  .joinery-faq details:first-of-type {
+    border-top: 1.5px solid var(--color-charcoal);
+  }
+  .joinery-faq summary {
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 1.25rem 0.25rem;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-charcoal);
+  }
+  .joinery-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .joinery-faq summary::before {
+    content: '+';
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border: 1px solid var(--color-charcoal);
+    background: var(--color-oak);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-charcoal);
+  }
+  .joinery-faq details[open] > summary::before {
+    content: '−';
+    background: var(--color-moss);
+    border-color: var(--color-moss);
+    color: var(--color-moss-ink);
+  }
+  .joinery-faq details::details-content {
+    overflow: clip;
+    contain: layout;
+  }
+  .joinery-faq details:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .joinery-faq details::details-content {
+      transition:
+        block-size 220ms var(--ease-joinery),
+        content-visibility 220ms var(--ease-joinery);
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     Editorial Craft Monograph Prose (projects, workshop notebooks, policies)
+     ----------------------------------------------------------------------- */
+  .prose-monograph {
+    max-width: 68ch;
+    color: var(--color-charcoal);
+    font-size: 1.0625rem;
+    line-height: 1.78;
+  }
+  .prose-monograph > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-monograph h2 {
+    margin-top: 2.35em;
+    padding-top: 0.85em;
+    border-top: 1px solid var(--color-grain);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.55rem, 1.3rem + 1vw, 2.05rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--color-charcoal);
+  }
+  .prose-monograph h3 {
+    margin-top: 1.8em;
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    font-weight: 500;
+    color: var(--color-charcoal);
+  }
+  .prose-monograph h2 + *,
+  .prose-monograph h3 + * {
+    margin-top: 0.65em;
+  }
+  .prose-monograph a {
+    color: var(--color-charcoal);
+    text-decoration: underline;
+    text-decoration-color: var(--color-moss);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+  .prose-monograph a:hover {
+    color: var(--color-moss);
+  }
+  .prose-monograph strong {
+    font-weight: 600;
+    color: var(--color-charcoal);
+  }
+  .prose-monograph ul {
+    list-style: none;
+    padding-left: 1.4em;
+  }
+  .prose-monograph ul > li {
+    position: relative;
+  }
+  .prose-monograph ul > li::before {
+    content: '▪';
+    position: absolute;
+    left: -1.35em;
+    top: 0;
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    color: var(--color-moss);
+  }
+  .prose-monograph ol {
+    list-style: decimal;
+    padding-left: 1.65em;
+  }
+  .prose-monograph ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    font-weight: 600;
+    color: var(--color-moss);
+  }
+  .prose-monograph li + li {
+    margin-top: 0.45em;
+  }
+  .prose-monograph blockquote {
+    margin-block: 1.85em;
+    padding: 1.1rem 1.35rem;
+    background: var(--color-oak);
+    border-left: 3px solid var(--color-moss);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.48;
+    color: var(--color-charcoal);
+  }
+  .prose-monograph code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.14em 0.38em;
+    background: var(--color-ash);
+    border: 1px solid var(--color-grain);
+    color: var(--color-charcoal);
+  }
+  .prose-monograph pre {
+    padding: 1.15rem 1.25rem;
+    background: var(--color-ash);
+    border: 1.5px solid var(--color-charcoal);
+    border-radius: 0;
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .prose-monograph pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .prose-monograph hr {
+    margin-block: 2.5em;
+    border: 0;
+    height: 1px;
+    background: var(--color-charcoal);
+  }
+  .prose-monograph table {
+    display: block;
+    overflow-x: auto;
+    max-inline-size: 100%;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .prose-monograph th,
+  .prose-monograph td {
+    padding: 0.65em 0.85em;
+    border: 1px solid var(--color-grain);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-monograph th {
+    background: var(--color-oak);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

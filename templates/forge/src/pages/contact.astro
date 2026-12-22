@@ -1,0 +1,285 @@
+---
+/**
+ * /contact/ — Direct Plant & Export Desks, Shift Overlap Schedule & General Inquiry Form.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const desks = [
+  {
+    code: 'DESK-01',
+    label: 'RFQ & 5-Axis CAM Engineering',
+    email: site.emails.rfq || site.email,
+    note: 'STEP + 2D PDF quotations, DFM reviews, NRE tooling & mutual NDAs (< 24h response).',
+  },
+  site.emails.quality && {
+    code: 'DESK-02',
+    label: 'Quality Lab & CMM Metrology',
+    email: site.emails.quality,
+    note: 'First-article CMM reports, XRF raw-alloy certs, Gauge R&R correlation & RMA claims.',
+  },
+  site.emails.logistics && {
+    code: 'DESK-03',
+    label: 'Export Logistics & Customs',
+    email: site.emails.logistics,
+    note: 'EXW / FCA / DDP routing, HS tariff codes, commercial invoices & blanket split releases.',
+  },
+  site.emails.legal && {
+    code: 'DESK-04',
+    label: 'Contracts & Master Supply (MSA)',
+    email: site.emails.legal,
+    note: 'Mutual NDAs, tooling title certificates, Net-30 OEM credit applications & privacy requests.',
+  },
+].filter(Boolean) as { code: string; label: string; email: string; note: string }[];
+---
+
+<Base
+  title="Contact Engineering, Quality & Export Desks"
+  description={`Direct engineering RFQ, CMM metrology and export logistics contact desks for ${site.name} (${site.company.legalName}).`}
+  schema={[
+    webPage('ContactPage', `Contact ${site.name}`, '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]),
+  ]}
+>
+  <PageHead
+    code="CONTACT // DIRECT DESKS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Direct engineering & export desks—zero sales gatekeepers."
+    lead="Route BOM pricing and CAD prints to our RFQ configurator, or write directly to the plant department handling your active order, metrology correlation or freight booking."
+    metrics={[
+      { label: 'Primary Intake', value: site.email },
+      { label: 'Quote SLA', value: '< 24 Hours' },
+      { label: 'Shift Coverage', value: 'UTC+0 to UTC+8' },
+      { label: 'BOM Configurator', value: '/rfq/' },
+    ]}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Left Column: Direct Department Desks & Plant Coordinates -->
+      <div class="lg:col-span-5 space-y-6">
+        <div>
+          <p class="spec-code text-cobalt">DEPARTMENT DIRECTORY</p>
+          <h2 class="headline mt-1.5 text-display-s text-steel">Direct engineering desks</h2>
+        </div>
+
+        <div class="grid gap-3.5">
+          {
+            desks.map((d) => (
+              <div class="spec-panel-heavy bg-surface p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="part-chip">{d.code}</span>
+                  <a href={`mailto:${d.email}`} class="font-mono text-xs font-semibold text-link">
+                    {d.email}
+                  </a>
+                </div>
+                <h3 class="mt-2.5 font-display text-base font-semibold text-steel">{d.label}</h3>
+                <p class="mt-1 text-xs leading-relaxed text-gunmetal">{d.note}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="spec-panel-machined bg-surface p-5 space-y-3 text-xs">
+          <p class="spec-code text-steel">Plant &amp; Export Hub Address</p>
+          <p class="font-medium text-steel">{site.company.legalName}</p>
+          <p class="leading-relaxed text-gunmetal">{site.company.address}</p>
+          <div class="border-t border-rule pt-3">
+            <p class="spec-code text-gunmetal mb-1.5">Live Engineering Overlap Windows</p>
+            <ul class="space-y-1 font-mono text-steel">
+              <li>Europe (CET / UTC+1): 07:00 – 18:00</li>
+              <li>North America (EST / UTC−5): 08:00 – 13:30 &amp; 19:30 – 22:00</li>
+              <li>Asia-Pacific (UTC+8): 08:30 – 21:00</li>
+            </ul>
+          </div>
+          {
+            site.social.length > 0 && (
+              <div class="border-t border-rule pt-3 flex flex-wrap gap-3 font-mono uppercase">
+                {site.social.map((s) => (
+                  <a href={s.href} {...linkAttrs(s.href)} class="text-link">
+                    {s.label} ↗
+                  </a>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </div>
+
+      <!-- Right Column: Direct Message / Commercial Inquiry Form -->
+      <div class="lg:col-span-7">
+        <div class="mb-5 spec-panel bg-cobalt-wash/55 border-cobalt p-4 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-steel">
+            <strong>Pricing a specific part or MOQ?</strong> Use the interactive BOM configurator for instant unit price &amp; NRE calculations.
+          </p>
+          <a href="/rfq/" class="btn btn-cobalt py-2 px-3.5 min-h-9 text-xs">
+            Open BOM RFQ Desk →
+          </a>
+        </div>
+
+        <form
+          class="spec-panel-heavy bg-surface p-5 sm:p-8 space-y-5"
+          data-contact-form
+          data-endpoint={site.formEndpoint}
+          data-fallback-email={site.email}
+          data-site-name={site.name}
+          novalidate
+        >
+          <div class="flex items-center justify-between border-b border-rule pb-3">
+            <span class="part-chip">FORM // DIRECT DISPATCH</span>
+            <span class="font-mono text-xs text-gunmetal">Replies within 1 business day</span>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="c-name" class="field-label">Your Name *</label>
+              <input
+                type="text"
+                id="c-name"
+                name="name"
+                required
+                autocomplete="name"
+                placeholder="Maren Lindqvist"
+                class="field-input"
+              />
+              <div class="error-msg">
+                <span role="img" aria-label="Error">!</span> Please enter your name.
+              </div>
+            </div>
+
+            <div>
+              <label for="c-email" class="field-label">Work Email *</label>
+              <input
+                type="email"
+                id="c-email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="maren@company.org"
+                class="field-input"
+              />
+              <div class="error-msg">
+                <span role="img" aria-label="Error">!</span> Enter a valid email address (you@company.com).
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="c-company" class="field-label">Company &amp; Country</label>
+              <input
+                type="text"
+                id="c-company"
+                name="company"
+                autocomplete="organization"
+                placeholder="Vektor Automation · Germany"
+                class="field-input"
+              />
+            </div>
+
+            <div>
+              <label for="c-desk" class="field-label">Target Department</label>
+              <select id="c-desk" name="department" class="field-input field-select text-sm">
+                <option value="RFQ & CAM Engineering">RFQ &amp; CAM Engineering</option>
+                <option value="Sample Kit & Evaluation">Sample Kit &amp; Evaluation</option>
+                <option value="Quality & CMM Correlation">Quality &amp; CMM Correlation</option>
+                <option value="Logistics & Customs">Logistics &amp; Customs</option>
+                <option value="Supplier Onboarding / NDA">Supplier Onboarding / Mutual NDA</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="c-message" class="field-label">Message / Order or Drawing Reference *</label>
+            <textarea
+              id="c-message"
+              name="message"
+              rows="5"
+              required
+              placeholder="Share your supplier onboarding questions, NDA template request, or active PO reference..."
+              class="field-input text-sm"
+            ></textarea>
+            <div class="error-msg">
+              <span role="img" aria-label="Error">!</span> Please enter your message.
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-cobalt">
+            <span>Send Message to Desk</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+
+          <div
+            hidden
+            data-contact-status
+            role="status"
+            aria-live="polite"
+            class="border border-steel bg-alloy p-3.5 font-mono text-xs text-steel"
+          ></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const cForm = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (cForm) {
+    const endpoint = (cForm.dataset.endpoint || '').trim();
+    const fallbackEmail = cForm.dataset.fallbackEmail || 'hello@example.com';
+    const siteName = cForm.dataset.siteName || 'Kestrel Works';
+    const status = cForm.querySelector<HTMLElement>('[data-contact-status]');
+
+    cForm.addEventListener('invalid', (e) => {
+      if (e.target instanceof HTMLElement) e.target.classList.add('user-invalid-fallback');
+    }, true);
+
+    cForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!cForm.checkValidity()) {
+        cForm.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+
+      const fd = new FormData(cForm);
+      if (endpoint) {
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Sending message...';
+        }
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            body: fd,
+            headers: { Accept: 'application/json' },
+          });
+          if (!res.ok) throw new Error('Non-2xx');
+          if (status) status.textContent = 'Message delivered ✓ Relevant engineering desk will reply within 1 business day.';
+          cForm.reset();
+          return;
+        } catch {
+          if (status) status.textContent = 'Webhook unavailable — opening email draft instead.';
+        }
+      }
+
+      const subj = `[${siteName} — ${fd.get('department')}] ${fd.get('company') || fd.get('name')}`;
+      const body = [
+        `Name: ${fd.get('name')}`,
+        `Email: ${fd.get('email')}`,
+        `Company: ${fd.get('company') || '—'}`,
+        `Department: ${fd.get('department')}`,
+        '',
+        String(fd.get('message') || ''),
+      ].join('\n');
+
+      if (status) {
+        status.hidden = false;
+        status.textContent = `Opening email draft addressed to ${fallbackEmail}.`;
+      }
+      window.location.href = `mailto:${fallbackEmail}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

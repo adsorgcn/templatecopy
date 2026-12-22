@@ -1,0 +1,115 @@
+---
+import '../styles/global.css';
+import { site, isDemoOrigin } from '../site.config';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  is404?: boolean;
+}
+
+const {
+  title,
+  description = site.description,
+  ogType = 'website',
+  noindex = false,
+  is404 = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
+const shouldNoindex = isDemoOrigin || noindex || is404;
+const canonicalUrl = new URL(Astro.url.pathname, site.url).toString();
+const ogImageUrl = new URL('/og.png', site.url).toString();
+const adsenseClient = site.ads.adsenseClient.trim();
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollegeOrUniversity',
+  name: site.name,
+  legalName: site.company.legalName,
+  url: site.url,
+  description: site.description,
+  foundingDate: site.company.founded,
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.company.address,
+  },
+};
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={shouldNoindex ? 'noindex, nofollow' : 'index, follow'}
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} — Open Technical Monographs`}
+      href="/research/rss.xml"
+    />
+
+    {
+      !is404 && (
+        <>
+          <link rel="canonical" href={canonicalUrl} />
+          <meta property="og:site_name" content={site.name} />
+          <meta property="og:title" content={fullTitle} />
+          <meta property="og:description" content={description} />
+          <meta property="og:type" content={ogType} />
+          <meta property="og:url" content={canonicalUrl} />
+          <meta property="og:image" content={ogImageUrl} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={fullTitle} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={ogImageUrl} />
+        </>
+      )
+    }
+
+    {
+      adsenseClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseClient)}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(orgSchema)}
+    />
+  </head>
+  <body class="flex min-h-screen flex-col bg-ivory text-ink">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border focus:border-ink focus:bg-burgundy focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-white"
+    >
+      Skip to main content
+    </a>
+
+    <SiteHeader />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <SiteFooter />
+  </body>
+</html>

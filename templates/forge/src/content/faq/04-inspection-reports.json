@@ -1,0 +1,6 @@
+{
+  "question": "What inspection reports ship inside every production crate?",
+  "answer": "Every shipment includes a raw-stock mill certificate with XRF Positive Material Identification, a serialized Bridge CMM dimensional report for critical-to-quality (CTQ) features, an anodize or plating film-thickness log, and helium leak curves for IP68 sealed assemblies.",
+  "on": ["home", "rfq"],
+  "order": 4
+}

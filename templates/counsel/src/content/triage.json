@@ -1,0 +1,127 @@
+{
+  "disclaimer": "Preliminary fee guidance only. Selecting parameters or submitting an intake request does not create a solicitor-client, accountant-client or fiduciary relationship until a formal conflict check is cleared and a written engagement letter is countersigned by both parties.",
+  "areas": [
+    {
+      "id": "corporate-ma",
+      "label": "Corporate & M&A",
+      "citation": "§ P-01 · Corporate & Cross-Border M&A",
+      "practiceSlug": "corporate-ma",
+      "partnerSlug": "eleanor-vance",
+      "memorandumTitle": "Share Acquisition, Carve-Out or Joint Venture Term-Sheet & Definitive Execution",
+      "phase1Base": 3800,
+      "phase2MinBase": 9500,
+      "phase2MaxBase": 14500,
+      "retainerBase": 6400,
+      "standardDays": "7–10 business days (Phase I)",
+      "expeditedDays": "72-hour priority board redline",
+      "documents": [
+        "Exact legal names & jurisdictions of buyer, seller, target and 10%+ beneficial owners (conflict check)",
+        "Indicative Letter of Intent (LOI), Heads of Terms or draft share/asset purchase outline",
+        "Current capitalization ledger and group corporate structure chart",
+        "Target board signing date and any sector or foreign-investment filing thresholds"
+      ]
+    },
+    {
+      "id": "tax-structuring",
+      "label": "Cross-Border Tax & Structuring",
+      "citation": "§ P-02 · International Tax & Treaty Structuring",
+      "practiceSlug": "tax-structuring",
+      "partnerSlug": "julian-alder",
+      "memorandumTitle": "Treaty Withholding, Holding Substance & Intercompany Repatriation Opinion",
+      "phase1Base": 3200,
+      "phase2MinBase": 6800,
+      "phase2MaxBase": 9500,
+      "retainerBase": 5200,
+      "standardDays": "6–8 business days (Phase I)",
+      "expeditedDays": "48–72 hour pre-distribution opinion",
+      "documents": [
+        "Entity register of all domestic and foreign subsidiaries, branches and counterparties (conflict check)",
+        "Prior two fiscal years' corporate tax returns or statutory trial balances",
+        "Existing intercompany IP licensing, management service or treasury loan agreements",
+        "Proposed dividend distribution, repatriation or entity reorganization cash-flow schedule"
+      ]
+    },
+    {
+      "id": "tech-ip-licensing",
+      "label": "Technology & IP Licensing",
+      "citation": "§ P-03 · Technology, Data & IP Licensing",
+      "practiceSlug": "tech-ip-licensing",
+      "partnerSlug": "priya-sundaram",
+      "memorandumTitle": "Enterprise Master Software License, Data Residency & AI Indemnity Architecture",
+      "phase1Base": 2900,
+      "phase2MinBase": 6200,
+      "phase2MaxBase": 8800,
+      "retainerBase": 4800,
+      "standardDays": "5–7 business days (Phase I)",
+      "expeditedDays": "48-hour enterprise procurement desk",
+      "documents": [
+        "Full legal names of enterprise customer, licensor and key sub-processors (conflict check)",
+        "Counterparty Master Services Agreement (MSA), enterprise license draft or security rider",
+        "Data-flow inventory specifying personal data classes, hosting regions and model-training boundaries",
+        "Annual contract value (ACV) tier and proposed super-cap indemnity multiple"
+      ]
+    },
+    {
+      "id": "commercial-disputes",
+      "label": "Commercial Disputes",
+      "citation": "§ P-04 · Commercial Disputes & Arbitration",
+      "practiceSlug": "commercial-disputes",
+      "partnerSlug": "marcus-thorne",
+      "memorandumTitle": "Pre-Action Merits Assessment, Contractual Breach Notice & Interim Relief Strategy",
+      "phase1Base": 4200,
+      "phase2MinBase": 11000,
+      "phase2MaxBase": 16500,
+      "retainerBase": 7600,
+      "standardDays": "5–8 business days (Phase I)",
+      "expeditedDays": "24–48 hour urgent tribunal / injunction triage",
+      "documents": [
+        "Complete legal names of all adverse parties, parent entities and guarantors (mandatory conflict screen)",
+        "Executed governing contract, arbitration or forum-selection clause and written amendments",
+        "Chronological index of default notices, without-prejudice correspondence or disputed ledgers",
+        "Summary of contractual limitation dates, escrow balances or at-risk counterparty assets"
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "id": "single-domestic",
+      "label": "Single Domestic",
+      "code": "JUR-01",
+      "multiplier": 1,
+      "note": "Single governing law & domestic statutory perimeter",
+      "annexDoc": "Domestic corporate registry extract"
+    },
+    {
+      "id": "dual-jurisdiction",
+      "label": "Dual Jurisdiction",
+      "code": "JUR-02",
+      "multiplier": 1.35,
+      "note": "Bilateral treaty or dual-forum coordination (e.g., UK–Canada or US–UK)",
+      "annexDoc": "Bilateral tax residency certificates & dual governing-law schedule"
+    },
+    {
+      "id": "multi-entity-group",
+      "label": "Multi-Entity Group",
+      "code": "JUR-03",
+      "multiplier": 1.75,
+      "note": "3+ operating entities, holding companies & consolidated cross-border filings",
+      "annexDoc": "Consolidated multi-jurisdiction group ledger & intercompany matrix"
+    }
+  ],
+  "urgencies": [
+    {
+      "id": "standard-filing",
+      "label": "Standard Filing",
+      "code": "URG-STD",
+      "multiplier": 1,
+      "surchargeNote": "Standard chambers docket — zero expedite surcharge"
+    },
+    {
+      "id": "board-deadline",
+      "label": "Board Deadline < 14 Days",
+      "code": "URG-EXP",
+      "multiplier": 1.2,
+      "surchargeNote": "Dedicated two-partner priority desk (+20% fixed expedite allocation)"
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../site.config';
+import WireChartSvg from '../../components/WireChartSvg.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import WireSignupBand from '../../components/WireSignupBand.astro';
+import ProseBody from '../../components/ProseBody.astro';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('stories', ({ data }) => !data.draft);
+  return stories.map((story) => ({
+    params: { slug: story.id },
+    props: { story },
+  }));
+}
+
+interface Props {
+  story: CollectionEntry<'stories'>;
+}
+
+const { story } = Astro.props;
+const { Content } = await render(story);
+const d = story.data;
+
+const allStories = (await getCollection('stories', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const related = allStories
+  .filter((s) => s.id !== story.id)
+  .sort((a, b) => (a.data.desk === d.desk ? -1 : 1) - (b.data.desk === d.desk ? -1 : 1))
+  .slice(0, 3);
+
+const isUp = d.marketDelta.direction === 'up';
+const isDown = d.marketDelta.direction === 'down';
+const isoDate = d.date.toISOString();
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: d.title,
+  description: d.summary,
+  datePublished: isoDate,
+  dateModified: d.updated ? d.updated.toISOString() : isoDate,
+  articleSection: d.deskLabel,
+  author: {
+    '@type': 'Person',
+    name: d.author,
+    jobTitle: d.authorRole,
+  },
+  publisher: {
+    '@type': 'NewsMediaOrganization',
+    name: site.name,
+    url: `${site.url}/`,
+  },
+};
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.summary}
+  ogType="article"
+  publishedTime={isoDate}
+  jsonLd={articleSchema}
+>
+  <article class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Top Breadcrumb & Dispatch Code -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-press pb-3 font-mono text-xs">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 uppercase tracking-wider text-slate">
+        <a href="/" class="hover:text-press">Front Page</a>
+        <span aria-hidden="true">/</span>
+        <a href="/desks/" class="hover:text-press">Desks</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/desks/${d.desk}/`} class="font-bold text-wire hover:underline">
+          {d.deskLabel}
+        </a>
+      </nav>
+      <span class="font-bold text-press tabular-nums">
+        DISPATCH {d.dispatchCode} · FILED {d.date.toISOString().slice(0, 10)} {d.filedAt}
+      </span>
+    </div>
+
+    <!-- Article Header -->
+    <header class="mt-6 max-w-4xl">
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
+        <span class="bg-press px-2 py-0.5 font-bold uppercase text-white">
+          {d.dateline}
+        </span>
+        <span
+          class:list={[
+            'border px-2.5 py-0.5 font-bold',
+            isUp
+              ? 'border-up bg-cell text-up'
+              : isDown
+                ? 'border-wire bg-cell text-wire'
+                : 'border-rule bg-cell text-slate',
+          ]}
+        >
+          {d.marketDelta.ticker}: {d.marketDelta.value} ({isUp ? '▲' : isDown ? '▼' : '•'} {d.marketDelta.change})
+        </span>
+        <span class="text-slate">{d.readMinutes} min full read</span>
+      </div>
+
+      <h1 class="mt-4 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-press sm:text-5xl">
+        {d.title}
+      </h1>
+
+      <p class="mt-4 font-display text-lg italic leading-relaxed text-slate sm:text-2xl">
+        {d.deck}
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-rule py-3 font-mono text-xs text-slate">
+        <div>
+          By <strong class="font-bold text-press">{d.author}</strong> · <span>{d.authorRole}</span>
+        </div>
+        <div>
+          Primary Benchmark: <strong class="text-cobalt">{d.marketDelta.label}</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Broadsheet Two-Column Layout -->
+    <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <!-- Left 8 Cols: Telegraph Box, Data Plate & Full Reportage -->
+      <div class="lg:col-span-8">
+        <!-- 2-Min Telegraph Wire Verified Facts Box -->
+        <section
+          class="mb-8 border-2 border-press bg-column p-4 sm:p-5"
+          aria-labelledby="wire-facts-heading"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2">
+            <h2
+              id="wire-facts-heading"
+              class="font-mono text-xs font-bold uppercase tracking-wider text-wire"
+            >
+              2-Minute Telegraph Summary // 3 Verified Facts
+            </h2>
+            <span class="font-mono text-[11px] text-slate">{d.filedAt} CUTOFF</span>
+          </div>
+          <ul class="mt-3 space-y-2 text-sm leading-relaxed text-press sm:text-base">
+            {
+              d.wireBullets.map((bullet, idx) => (
+                <li class="flex items-baseline gap-2.5">
+                  <span class="shrink-0 bg-press px-1.5 py-0.5 font-mono text-[11px] font-bold text-white">
+                    0{idx + 1}
+                  </span>
+                  <span>{bullet}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <!-- Generative Editorial SVG Chart Plate -->
+        <div class="mb-8">
+          <WireChartSvg variant={d.chartPlate} caption={d.chartCaption} />
+        </div>
+
+        <!-- Editorial Markdown Body -->
+        <ProseBody>
+          <Content />
+        </ProseBody>
+
+        <!-- Conditional Story AdSlot (renders nothing when site.ads.adsenseClient is empty) -->
+        <AdSlot slot="story" label="Dispatch Commercial Underwriter" />
+
+        <!-- Editorial Non-Advisory Footnote -->
+        <div class="mt-10 border-t-2 border-press bg-column p-4 font-mono text-xs leading-relaxed text-slate">
+          <strong class="text-press">EDITORIAL FIREWALL &amp; NON-ADVISORY NOTICE:</strong> This dispatch was compiled from primary public and clearinghouse filings cited alongside this article. {site.name} reporters hold zero positions in physical freight, power, or wafer contracts covered on their beat. See{' '}
+          <a href="/terms/" class="text-press underline underline-offset-2">
+            Terms &amp; Non-Advisory Notice
+          </a>
+          .
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Key Metric Ledger, Primary Filings & Related Dispatches -->
+      <aside class="space-y-6 lg:col-span-4 lg:border-l lg:border-rule lg:pl-8">
+        <!-- Key Chart Metric Box -->
+        <div class="border border-press bg-cell p-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-wire">
+            KEY DISPATCH METRIC
+          </p>
+          <p class="mt-1 font-mono text-xs uppercase text-slate">
+            {d.keyMetric.label}
+          </p>
+          <p class="mt-1.5 font-mono text-2xl font-extrabold text-press tabular-nums">
+            {d.keyMetric.value}
+          </p>
+          <p class="mt-2 border-t border-rule pt-2 text-xs leading-relaxed text-slate">
+            {d.keyMetric.context}
+          </p>
+        </div>
+
+        <!-- Primary Filings & Sources Ledger -->
+        <div class="border border-press bg-broadsheet p-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-press">
+            PRIMARY FILINGS CITED
+          </p>
+          <ul class="mt-3 space-y-2 font-mono text-xs leading-relaxed text-slate">
+            {
+              d.sources.map((src, idx) => (
+                <li class="flex items-baseline gap-2">
+                  <span class="font-bold text-wire">[{idx + 1}]</span>
+                  <span>{src}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="mt-4 border-t border-rule pt-3">
+            <a
+              href="/contact/?inquiry=correction"
+              class="font-mono text-[11px] font-semibold uppercase tracking-wider text-cobalt hover:text-wire"
+            >
+              Submit Primary Filing or Correction →
+            </a>
+          </div>
+        </div>
+
+        <!-- Desk Subscription Card -->
+        <div class="border-2 border-press bg-column p-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-wire">
+            PRO DESK EDITION
+          </p>
+          <p class="mt-1.5 font-display text-xl font-bold text-press">
+            Need full benchmark CSV series &amp; 06:00 UTC alerts?
+          </p>
+          <p class="mt-2 text-xs leading-relaxed text-slate">
+            Unlock all four sector desks, 418+ archived morning briefings, and transferable corporate team seats.
+          </p>
+          <a
+            href="/subscribe/"
+            class="mt-4 block bg-wire px-4 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-press"
+          >
+            View Pro &amp; 10-Seat Plans →
+          </a>
+        </div>
+
+        <!-- Related Dispatches -->
+        <div class="border border-press bg-cell p-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-press">
+            RELATED WIRE DISPATCHES
+          </p>
+          <ul class="mt-3 divide-y divide-rule">
+            {
+              related.map((rel) => (
+                <li class="py-3 first:pt-1 last:pb-0">
+                  <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-cobalt">
+                    {rel.data.deskLabel} · {rel.data.filedAt}
+                  </span>
+                  <a
+                    href={`/stories/${rel.id}/`}
+                    class="mt-1 block font-display text-base font-bold leading-snug text-press hover:text-wire hover:underline"
+                  >
+                    {rel.data.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <WireSignupBand />
+</BaseLayout>

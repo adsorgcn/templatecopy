@@ -1,0 +1,179 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SystemDiagramSvg from '../../components/SystemDiagramSvg.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import PaperModeSwitch from '../../components/PaperModeSwitch.astro';
+import { site } from '../../site.config';
+import { formatIsoDate, formatDisplayDate, decorateExternalLinks } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  return notes.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      newer: notes[idx - 1] ?? null,
+      older: notes[idx + 1] ?? null,
+    },
+  }));
+}
+
+const { entry, newer, older } = Astro.props;
+const bodyHtml = decorateExternalLinks(entry.rendered?.html ?? '');
+const d = entry.data;
+const siteOrigin = site.url.replace(/\/$/, '');
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: d.title,
+  description: d.description,
+  datePublished: formatIsoDate(d.date),
+  dateModified: formatIsoDate(d.updated ?? d.date),
+  author: {
+    '@type': 'Person',
+    name: site.principal.name,
+  },
+  url: `${siteOrigin}/notes/${entry.id}/`,
+};
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.description}
+  ogType="article"
+  publishedTime={d.date.toISOString()}
+  jsonLd={articleLd}
+>
+  <div class="index-shell py-12 sm:py-16">
+    <!-- Top Breadcrumb Bar -->
+    <div class="pb-6 border-b border-paper-rule flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-paper-muted">
+      <a href="/notes/" class="hover:text-paper-ink">← Back to Essay Notebook</a>
+      <span class="tnum">{d.code} // {d.readingMin} MIN READ</span>
+    </div>
+
+    <!-- Article Masthead -->
+    <header class="py-8 sm:py-10 border-b border-paper-rule max-w-4xl space-y-4">
+      <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+        {d.category} // PUBLISHED <time datetime={formatIsoDate(d.date)}>{formatDisplayDate(d.date)}</time>
+      </p>
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-paper-ink">
+        {d.title}
+      </h1>
+      <p class="font-serif italic text-xl sm:text-2xl text-paper-muted leading-relaxed">
+        {d.subtitle}
+      </p>
+    </header>
+
+    <!-- 4-Column Reading Layout: Left Marginalia Rail + Right 3-Column Bookish Measure -->
+    <div class="pt-10 grid grid-cols-1 lg:grid-cols-4 gap-10 items-start">
+      <aside class="lg:col-span-1 space-y-6 font-mono text-xs lg:sticky lg:top-20">
+        <div class="space-y-2 pb-5 border-b border-paper-rule">
+          <p class="text-[10px] uppercase tracking-wider text-paper-muted">Author</p>
+          <p class="text-paper-ink font-sans text-sm font-medium">{site.principal.name}</p>
+          <p class="text-paper-muted font-sans text-xs">{site.principal.title}</p>
+        </div>
+
+        <div class="space-y-2 pb-5 border-b border-paper-rule">
+          <p class="text-[10px] uppercase tracking-wider text-paper-muted">Reading Surface</p>
+          <PaperModeSwitch />
+          <p class="font-sans text-[11px] text-paper-muted leading-relaxed pt-1">
+            Tip: Select <strong>Warm</strong> for low-glare archival rag contrast.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] uppercase tracking-wider text-paper-muted">Index Topics</p>
+          <div class="flex flex-wrap gap-1.5">
+            {
+              d.tags.map((tag) => (
+                <span class="px-2 py-0.5 border border-paper-rule bg-paper-surface text-[11px] text-paper-ink">
+                  {tag}
+                </span>
+              ))
+            }
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-3 max-w-2xl space-y-8">
+        <SystemDiagramSvg variant={d.diagram} plateCode={`FIG · ${d.code}`} compact={true} />
+
+        <article class="prose-dossier" set:html={bodyHtml} />
+
+        <!-- Conditional Google AdSense Slot (renders nothing when unconfigured) -->
+        <AdSlot slotKey="notes" />
+
+        <!-- Author Advisory Colophon -->
+        <div class="p-5 sm:p-6 border border-paper-rule bg-paper-card space-y-3">
+          <div class="flex items-center gap-2 font-mono text-xs text-paper-accent uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-paper-accent" aria-hidden="true" />
+            <span>ADVISORY PRACTICE // {site.company.legalName}</span>
+          </div>
+          <p class="text-sm text-paper-ink leading-relaxed">
+            Working through a design-token consolidation, operational table redesign, or interface
+            architecture audit? Inspect open windows on the{' '}
+            <a href="/advisory/" class="underline decoration-paper-accent underline-offset-4 font-medium">
+              advisory &amp; UTC overlap ledger
+            </a>{' '}
+            or subscribe via{' '}
+            <a href="/notes/rss.xml" class="underline decoration-paper-rule underline-offset-4 font-mono text-xs">
+              RSS
+            </a>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adjacent Essays Navigation -->
+    <nav
+      aria-label="Adjacent essays"
+      class="mt-16 pt-8 border-t border-paper-rule grid grid-cols-1 sm:grid-cols-2 gap-4"
+    >
+      {
+        newer ? (
+          <a
+            href={`/notes/${newer.id}/`}
+            class="p-4 border border-paper-rule bg-paper-card hover:border-paper-ink group"
+          >
+            <span class="font-mono text-[11px] text-paper-muted block">← NEWER NOTE ({newer.data.code})</span>
+            <span class="font-semibold text-base text-paper-ink group-hover:text-paper-accent mt-1 block">
+              {newer.data.title}
+            </span>
+          </a>
+        ) : (
+          <a href="/notes/" class="p-4 border border-paper-rule bg-paper-surface hover:border-paper-ink">
+            <span class="font-mono text-[11px] text-paper-muted block">← NOTEBOOK INDEX</span>
+            <span class="font-semibold text-base text-paper-ink mt-1 block">All Published Essays</span>
+          </a>
+        )
+      }
+      {
+        older ? (
+          <a
+            href={`/notes/${older.id}/`}
+            class="p-4 border border-paper-rule bg-paper-card hover:border-paper-ink sm:text-right group"
+          >
+            <span class="font-mono text-[11px] text-paper-muted block">OLDER NOTE ({older.data.code}) →</span>
+            <span class="font-semibold text-base text-paper-ink group-hover:text-paper-accent mt-1 block">
+              {older.data.title}
+            </span>
+          </a>
+        ) : (
+          <a
+            href="/work/"
+            class="p-4 border border-paper-rule bg-paper-surface hover:border-paper-ink sm:text-right"
+          >
+            <span class="font-mono text-[11px] text-paper-accent block">CASE DOSSIERS →</span>
+            <span class="font-semibold text-base text-paper-ink mt-1 block">
+              Selected Principal Work (2021–2026)
+            </span>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</BaseLayout>

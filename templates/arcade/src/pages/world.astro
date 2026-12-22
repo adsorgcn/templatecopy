@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorldFieldGuide from '../components/WorldFieldGuide.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const rawEntries = await getCollection('world');
+const entries = rawEntries.sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="World Field-Guide & Alibi Ledger"
+  description="Explore Tidal Lock Station No. 4 across 1.1m Low-Tide Day Shift and 5.8m Spring-Tide Lantern Night: Lock Gate No. 4, Chronograph Bell-Tower, cast suspects, and brass contraptions."
+>
+  <section class="chart-grid border-b border-rule py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+        HYDROGRAPHIC DOSSIER // ESTUARY LOCK STATION NO. 4
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold text-parchment sm:text-5xl">
+        World{' '}
+        <span class="text-lantern">Field-Guide</span>{' '}
+        &amp; Tidal Alibi Ledger
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-fog sm:text-lg">
+        Inspect all six primary locations, watch personnel, and mechanical contraptions aboard Station No. 4. Toggle between{' '}
+        <strong class="font-semibold text-parchment">Low-Tide Day Shift (1.1m)</strong>{' '}
+        and{' '}
+        <strong class="font-semibold text-tide">Spring-Tide Lantern Night (5.8m)</strong>{' '}
+        to compare physical access and suspect alibis.
+      </p>
+    </div>
+  </section>
+
+  <section class="border-b border-rule py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <WorldFieldGuide
+        headingLevel="h2"
+        showFullLore={true}
+        instancePrefix="world-page"
+      />
+    </div>
+  </section>
+
+  <!-- Complete Side-by-Side Shift Comparison Matrix -->
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 max-w-2xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+          COMPLETE STATION INDEX // DUAL-SHIFT COMPARISON
+        </p>
+        <h2 class="mt-1.5 font-display text-2xl font-bold text-parchment sm:text-3xl">
+          All Six Entries Across{' '}
+          <span class="text-tide">1.1m</span>{' '}
+          &amp;{' '}
+          <span class="text-lantern">5.8m</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {
+          entries.map(({ data }) => (
+            <article class="brass-panel p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="rounded-xs bg-lantern px-2 py-0.5 font-mono text-[11px] font-bold text-dusk">
+                  {data.code} · {data.category.toUpperCase()}
+                </span>
+                <span class="font-mono text-xs text-fog">{data.coordinates}</span>
+              </div>
+
+              <h3 class="mt-3 font-display text-2xl font-bold text-parchment">
+                {data.title}
+              </h3>
+              <p class="mt-1 font-mono text-xs text-tide">{data.roleOrDeck}</p>
+              <p class="mt-3 text-sm leading-relaxed text-fog">{data.summary}</p>
+
+              <div class="mt-5 grid grid-cols-1 gap-3 border-t border-rule pt-4 sm:grid-cols-2">
+                <div class="border border-rule bg-dusk p-3.5">
+                  <p class="font-mono text-[11px] font-semibold text-parchment">
+                    {data.lowTide.waterLevel}
+                  </p>
+                  <p class="mt-1 text-xs leading-relaxed text-fog">
+                    {data.lowTide.accessState}
+                  </p>
+                </div>
+                <div class="border border-rule bg-dusk p-3.5">
+                  <p class="font-mono text-[11px] font-semibold text-lantern">
+                    {data.highTide.waterLevel}
+                  </p>
+                  <p class="mt-1 text-xs leading-relaxed text-fog">
+                    {data.highTide.accessState}
+                  </p>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

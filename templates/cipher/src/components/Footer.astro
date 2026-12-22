@@ -1,0 +1,88 @@
+---
+/**
+ * @block cipher/chrome/Footer
+ * Protocol footer with succinct proof telemetry, 4-column index and non-financial software notice.
+ */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import Mark from './Mark.astro';
+
+const year = new Date().getFullYear();
+const legal = site.company.legalName.replace(/\.$/, '');
+---
+
+<footer class="relative overflow-hidden border-t border-rule bg-void">
+  <div class="shell grid gap-12 pt-16 pb-12 md:grid-cols-12 md:gap-8">
+    <div class="md:col-span-4">
+      <a href="/" class="inline-flex items-center gap-2.5" aria-label={`${site.name} home`}>
+        <Mark size={30} />
+        <span class="display-heading text-xl leading-none text-white">{site.name}</span>
+      </a>
+      <p class="mt-4 max-w-[36ch] text-sm leading-relaxed text-ash">{site.footer.blurb}</p>
+
+      <div class="mt-5 inline-flex flex-wrap items-center gap-2 border border-rule bg-cell px-3 py-1.5 font-mono text-xs text-ash">
+        <span class="size-2 bg-ice" aria-hidden="true"></span>
+        <span>v{site.protocolVersion}</span>
+        <span class="text-steel" aria-hidden="true">·</span>
+        <span>{site.proofSize} receipt</span>
+        <span class="text-steel" aria-hidden="true">·</span>
+        <span>{site.verifyTime} verify</span>
+      </div>
+
+      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Protocol external links">
+        {
+          site.social.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                {...linkAttrs(s.href)}
+                class="inline-flex border border-rule bg-cell px-3 py-1.5 font-mono text-xs text-ash transition-colors hover:border-ice hover:text-ice"
+              >
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <nav aria-label="Footer navigation" class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 md:col-span-8">
+      {
+        site.footer.columns.map((col) => (
+          <div>
+            <h2 class="readout text-steel">{col.title}</h2>
+            <ul class="mt-3.5 space-y-2.5">
+              {col.links.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    {...linkAttrs(l.href)}
+                    class="text-sm text-ash transition-colors hover:text-white"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+
+  <div class="shell border-t border-rule py-6">
+    <div class="flex flex-col gap-3 font-mono text-xs text-steel sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {legal}. Core circuits &amp; verifier under {site.coreLicense}.</p>
+      <p class="flex flex-wrap items-center gap-4">
+        <a href={`mailto:${site.email}`} class="hover:text-white">{site.email}</a>
+        <span aria-hidden="true">//</span>
+        <span>Zero-retention witness enclaves</span>
+      </p>
+    </div>
+    <p class="mt-3 max-w-[92ch] text-xs leading-relaxed text-steel">
+      Non-financial infrastructure notice: {site.name} develops cryptographic software and verifiable compute
+      prover clusters. Nothing on this site constitutes an offer, solicitation or sale of digital tokens,
+      securities or financial instruments.
+    </p>
+  </div>
+</footer>

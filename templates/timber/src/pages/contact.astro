@@ -1,0 +1,352 @@
+---
+/**
+ * Ruled Architectural Survey & Tender Intake Sheet (/contact/).
+ * Reads ?type=, ?area=, ?tier=, ?budget=, ?weeks=, ?package= and ?notes= URL parameters
+ * from RenovationEstimator.astro and BuyButton.astro to pre-populate the brief automatically.
+ * Submits to site.formEndpoint when configured, or falls back cleanly to mailto:${site.email}.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const scopes = (await getCollection('scopes')).sort((a, b) => a.data.position - b.data.position);
+const tiers = (await getCollection('tiers')).sort((a, b) => a.data.position - b.data.position);
+const packages = (await getCollection('packages')).sort((a, b) => a.data.order - b.data.order);
+const endpoint = site.formEndpoint.trim();
+
+const desks = [
+  {
+    label: 'Measured Surveys & Homeowner Briefs',
+    email: site.emails.enquiries || site.email,
+    note: '£950 On-Site Laser Surveys, Swatch Chests and homeowner renovations.',
+  },
+  {
+    label: 'Architect Tender & CAD Packages',
+    email: site.emails.architects,
+    note: 'RIBA Stage 3/4 drawings, DWG/PDF schedules and trade collaborations.',
+  },
+  {
+    label: 'Contracts & Warranty Records',
+    email: site.emails.legal,
+    note: 'JCT milestone schedules, insurance certificates and 12-month snagging bookings.',
+  },
+].filter((d) => d.email);
+---
+
+<Base
+  title="Book a Measured Survey or Send Drawings"
+  description={`Request a £950 On-Site Measured Laser Survey, order a physical timber & stone swatch chest or submit architectural drawings to ${site.name}.`}
+  schema={[
+    webPage('ContactPage', 'Book a Measured Survey or Send Drawings', '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET J&S-08 // SURVEY & TENDER INTAKE"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Send drawings or book"
+    accent="a measured site survey."
+    lead="Every enquiry is reviewed directly by our master joiner and head CAD surveyor in Stroudwater. Expect a clear, practical response within two working days."
+    facts={[
+      { label: 'Next Build Window', value: site.availability.season },
+      { label: 'Open Slots', value: `${site.availability.slotsOpen} Commissions` },
+    ]}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Ruled Architectural Survey Intake Form (8 cols) -->
+      <div class="min-w-0 lg:col-span-8">
+        <div
+          hidden
+          data-prefill-notice
+          role="status"
+          class="mb-6 border-2 border-charcoal bg-moss px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-moss-ink"
+        >
+          ▪ Estimator &amp; package selections imported into your survey sheet below — edit freely before sending.
+        </div>
+
+        <form
+          class="millwork-sheet-heavy bg-limestone p-5 sm:p-8"
+          action={endpoint || `mailto:${site.email}`}
+          method={endpoint ? 'post' : 'get'}
+          data-survey-form
+          data-fallback-email={site.email}
+          data-has-endpoint={endpoint ? 'true' : 'false'}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-charcoal pb-4">
+            <p class="dim-code text-clay">FORM J&amp;S-08 // ARCHITECTURAL INTAKE SPECIFICATION</p>
+            <span class="dim-code text-bark">{site.availability.season} · {site.availability.note}</span>
+          </div>
+
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-name">01 // Your Name *</label>
+              <input
+                class="field-input"
+                id="f-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                placeholder="Harriet Fenwick"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="f-email">02 // Email Address *</label>
+              <input
+                class="field-input"
+                id="f-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                placeholder="harriet@household.example.org"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-location">03 // Property Town or Postcode *</label>
+              <input
+                class="field-input"
+                id="f-location"
+                name="location"
+                type="text"
+                autocomplete="postal-code"
+                required
+                placeholder="Cirencester GL7 / Bath BA1"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="f-package">04 // Pre-Contract Engagement</label>
+              <select class="field-input field-select" id="f-package" name="package" data-form-package>
+                {
+                  packages.map((p) => (
+                    <option value={p.data.id}>
+                      {p.data.name} ({formatMoney(p.data.price)})
+                    </option>
+                  ))
+                }
+                <option value="tender">Full Architect Tender Submission (RIBA Stage 4)</option>
+                <option value="consultation">Initial 20-Min Workshop Telephone Review</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-3">
+            <div>
+              <label class="field-label" for="f-scope">05 // Primary Commission Type</label>
+              <select class="field-input field-select" id="f-scope" name="scope" data-form-scope>
+                {scopes.map((s) => <option value={s.data.id}>{s.data.label}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="f-area">06 // Approx. Area (m²)</label>
+              <input
+                class="field-input font-mono"
+                id="f-area"
+                name="areaSqm"
+                type="number"
+                min="6"
+                max="300"
+                value="28"
+                data-form-area
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="f-tier">07 // Preferred Swatch Tier</label>
+              <select class="field-input field-select" id="f-tier" name="tier" data-form-tier>
+                {tiers.map((t) => <option value={t.data.id} selected={t.data.defaultSelected}>{t.data.shortLabel}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-drawings">08 // Architectural Drawing Status</label>
+              <select class="field-input field-select" id="f-drawings" name="drawingStatus">
+                <option value="riba-stage-4">Architect drawings &amp; planning approved</option>
+                <option value="sketch-stage">Preliminary sketches / Permitted Development</option>
+                <option value="no-drawings">No drawings yet — require J&amp;S Measured Survey</option>
+                <option value="listed-consent">Listed Building Consent in progress</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="f-timing">09 // Target Site Window</label>
+              <select class="field-input field-select" id="f-timing" name="targetWindow">
+                <option value="autumn-2027">Autumn 2027 (Open slots)</option>
+                <option value="winter-2027">Winter 2027 / Early 2028</option>
+                <option value="spring-2028">Spring / Summer 2028</option>
+                <option value="flexible">Flexible — planning ahead</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="field-label" for="f-brief">
+              10 // Property Age, Wall Construction &amp; Project Notes *
+            </label>
+            <textarea
+              class="field-input min-h-36"
+              id="f-brief"
+              name="brief"
+              required
+              data-form-brief
+              placeholder="Tell us the approximate age of the house (e.g. 1840s coursed limestone cottage), ceiling height, whether you have an appointed architect, and any link to PDF drawings..."
+            ></textarea>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-grain pt-5">
+            <p class="max-w-md text-xs leading-relaxed text-bark">
+              {
+                endpoint
+                  ? 'Your specification submits directly to our workshop intake desk over HTTPS.'
+                  : `Submitting opens your email client pre-addressed to ${site.email} with your structured specification formatted automatically.`
+              }
+            </p>
+            <button type="submit" class="btn btn-moss">
+              <span>Send Survey Specification</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Workshop Yard Coordinates, Visiting Hours & Direct Desks (4 cols) -->
+      <aside class="min-w-0 space-y-6 lg:col-span-4">
+        <div class="millwork-sheet bg-oak/55 p-5 sm:p-6">
+          <p class="dim-code text-clay">WORKSHOP &amp; SAMPLE ROOM</p>
+          <h2 class="mt-2 font-display text-2xl font-semibold text-charcoal">{site.name}</h2>
+          <p class="mt-2 text-sm leading-relaxed text-bark">{site.company.address}</p>
+
+          <dl class="mt-4 space-y-2.5 border-t border-grain pt-4 text-xs">
+            <div>
+              <dt class="dim-code text-[0.65rem] text-bark">TELEPHONE</dt>
+              <dd class="mt-0.5 font-mono text-charcoal">
+                <a href={`tel:${site.phone.replace(/\s+/g, '')}`} class="text-link">{site.phone}</a>
+              </dd>
+            </div>
+            <div>
+              <dt class="dim-code text-[0.65rem] text-bark">BENCH &amp; SAMPLE HOURS</dt>
+              <dd class="mt-0.5 text-charcoal">Monday – Friday, 08:00 – 17:00 (Saturday sample table by appointment)</dd>
+            </div>
+            <div>
+              <dt class="dim-code text-[0.65rem] text-bark">SERVICE RADIUS</dt>
+              <dd class="mt-0.5 text-bark">{site.company.regions.join(' · ')}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="millwork-sheet bg-limestone p-5 sm:p-6">
+          <p class="dim-code text-clay">DIRECT WORKSHOP DESKS</p>
+          <ul class="mt-4 divide-y divide-grain">
+            {
+              desks.map((d) => (
+                <li class="py-3 first:pt-0 last:pb-0">
+                  <p class="font-display text-lg font-semibold text-charcoal">{d.label}</p>
+                  <a href={`mailto:${d.email}`} class="mt-0.5 inline-block break-all font-mono text-xs text-moss underline">
+                    {d.email}
+                  </a>
+                  <p class="mt-1 text-xs leading-relaxed text-bark">{d.note}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-survey-form]');
+  const banner = document.querySelector<HTMLElement>('[data-prefill-notice]');
+
+  if (form) {
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type');
+    const area = params.get('area');
+    const tier = params.get('tier');
+    const budget = params.get('budget');
+    const weeks = params.get('weeks');
+    const pkg = params.get('package');
+    const notes = params.get('notes');
+
+    const scopeSel = form.querySelector<HTMLSelectElement>('[data-form-scope]');
+    const areaIn = form.querySelector<HTMLInputElement>('[data-form-area]');
+    const tierSel = form.querySelector<HTMLSelectElement>('[data-form-tier]');
+    const pkgSel = form.querySelector<HTMLSelectElement>('[data-form-package]');
+    const briefArea = form.querySelector<HTMLTextAreaElement>('[data-form-brief]');
+
+    let imported = false;
+    const summaryLines: string[] = [];
+
+    if (pkg && pkgSel && [...pkgSel.options].some((o) => o.value === pkg)) {
+      pkgSel.value = pkg;
+      imported = true;
+    }
+    if (type && scopeSel && [...scopeSel.options].some((o) => o.value === type)) {
+      scopeSel.value = type;
+      summaryLines.push(`Selected scope: ${scopeSel.options[scopeSel.selectedIndex]?.text}`);
+      imported = true;
+    }
+    if (area && areaIn) {
+      areaIn.value = area;
+      summaryLines.push(`Estimated footprint: ${area} m²`);
+      imported = true;
+    }
+    if (tier && tierSel && [...tierSel.options].some((o) => o.value === tier)) {
+      tierSel.value = tier;
+      summaryLines.push(`Preferred swatch tier: ${tierSel.options[tierSel.selectedIndex]?.text}`);
+      imported = true;
+    }
+    if (budget) summaryLines.push(`Estimator guide band: ${budget} (excl. VAT)`);
+    if (weeks) summaryLines.push(`Estimated programme: ${weeks} weeks`);
+    if (notes) {
+      summaryLines.push(notes);
+      imported = true;
+    }
+
+    if (imported && briefArea && !briefArea.value.trim() && summaryLines.length) {
+      briefArea.value = `[Imported Workshop Specification]\n${summaryLines.map((l) => `• ${l}`).join('\n')}\n\nProperty details & architectural notes:\n`;
+    }
+    if (imported && banner) {
+      banner.hidden = false;
+    }
+
+    if (form.dataset.hasEndpoint !== 'true') {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const email = form.dataset.fallbackEmail || 'workshop@example.com';
+        const subject = `Survey / Commission Enquiry — ${fd.get('location') || ''} (${fd.get('scope') || 'Joinery'})`;
+        const body = [
+          `Name: ${fd.get('name') || ''}`,
+          `Email: ${fd.get('email') || ''}`,
+          `Property Location: ${fd.get('location') || ''}`,
+          `Engagement Package: ${fd.get('package') || ''}`,
+          `Commission Scope: ${fd.get('scope') || ''}`,
+          `Footprint: ${fd.get('areaSqm') || ''} m²`,
+          `Material Swatch Tier: ${fd.get('tier') || ''}`,
+          `Drawing Status: ${fd.get('drawingStatus') || ''}`,
+          `Target Window: ${fd.get('targetWindow') || ''}`,
+          '',
+          'Project Notes:',
+          String(fd.get('brief') || ''),
+        ].join('\n');
+
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      });
+    }
+  }
+</script>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#F6F6F4"/>
+  <rect x="4" y="4" width="56" height="56" stroke="#141514" stroke-width="3"/>
+  <!-- Calibrated barbell sleeve & court baseline -->
+  <line x1="12" y1="32" x2="52" y2="32" stroke="#141514" stroke-width="3.5"/>
+  <!-- Left & right calibrated plates -->
+  <rect x="16" y="16" width="6" height="32" fill="#141514"/>
+  <rect x="24" y="21" width="4" height="22" fill="#C43D12"/>
+  <rect x="36" y="21" width="4" height="22" fill="#C43D12"/>
+  <rect x="42" y="16" width="6" height="32" fill="#141514"/>
+  <!-- Court registration tick -->
+  <rect x="29" y="10" width="6" height="4" fill="#C43D12"/>
+  <rect x="29" y="50" width="6" height="4" fill="#141514"/>
+</svg>

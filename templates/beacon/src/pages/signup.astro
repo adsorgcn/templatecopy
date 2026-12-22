@@ -1,0 +1,148 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import AuthShell from '../components/AuthShell.astro';
+import { site } from '../site.config';
+
+const action = site.app.signupAction.trim();
+const plans = (await getCollection('plans'))
+  .map((p) => p.data)
+  .sort((a, b) => a.order - b.order)
+  .filter((p) => !p.contactSales);
+---
+
+<Base
+  title="Deploy your probes"
+  description={`Provision a ${site.name} workspace with 15 free synthetic endpoints or a 14-day Quorum Pro trial across 24 carrier-diverse POPs.`}
+  bare
+  noindex
+>
+  <AuthShell variant="tls-chain">
+    <p class="readout text-ultramarine">PROVISION WORKSPACE</p>
+    <h1 class="headline mt-2 text-display-s text-navy">
+      Deploy your <em class="ultra-em">quorum probes.</em>
+    </h1>
+    <p class="mt-2 text-sm text-slate">First 15 endpoints free forever, or test Quorum Pro for 14 days without a card.</p>
+
+    <form class="mt-8 grid gap-5" action={action || undefined} method="post" data-auth-form>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="label" for="su-name">Full name</label>
+          <input class="field" id="su-name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div>
+          <label class="label" for="su-company">Organization</label>
+          <input class="field" id="su-company" name="company" type="text" autocomplete="organization" />
+        </div>
+      </div>
+
+      <div>
+        <label class="label" for="su-email">Work email</label>
+        <input
+          class="field"
+          id="su-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        />
+      </div>
+
+      <div>
+        <div class="flex items-baseline justify-between gap-2">
+          <label class="label" for="su-password">Password</label>
+          <button
+            type="button"
+            class="font-mono text-xs text-ultramarine hover:underline"
+            aria-pressed="false"
+            data-pw-toggle
+          >
+            Show
+          </button>
+        </div>
+        <input
+          class="field"
+          id="su-password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          required
+          minlength="10"
+          aria-describedby="su-pw-hint"
+        />
+        <p id="su-pw-hint" class="mt-1.5 font-mono text-xs text-slate">Minimum 10 characters.</p>
+      </div>
+
+      <fieldset>
+        <legend class="label">Initial plan tier</legend>
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          {
+            plans.map((p, i) => (
+              <label class="plan-choice flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-panel/50 p-3.5">
+                <input
+                  type="radio"
+                  name="plan"
+                  value={p.id}
+                  checked={i === 0}
+                  class="mt-1 accent-[var(--color-ultramarine)]"
+                  data-plan-input
+                />
+                <span>
+                  <span class="block text-sm font-semibold text-navy">{p.name}</span>
+                  <span class="font-mono text-xs text-slate">
+                    {p.monthly === 0 ? 'Free (15 endpoints)' : `${site.payments.symbol}${p.annual}/mo · 14d trial`}
+                  </span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <input type="hidden" name="billing" value="annual" data-billing-input />
+
+      <button type="submit" class="btn btn-ultra mt-1 w-full">Create telemetry workspace</button>
+
+      <p class="text-xs leading-relaxed text-slate">
+        By creating a workspace you agree to the <a href="/terms/" class="link">Terms of Service</a> and{' '}
+        <a href="/privacy/" class="link">Privacy Policy</a>.
+      </p>
+
+      <p
+        class="hidden rounded-xl border border-ultramarine/35 bg-panel p-4 text-sm text-navy"
+        role="status"
+        data-auth-note
+      ></p>
+    </form>
+
+    <p class="mt-8 border-t border-line pt-6 text-sm text-slate">
+      Already operating a workspace? <a href="/signin/" class="link">Sign in</a>
+    </p>
+  </AuthShell>
+</Base>
+
+<style>
+  .plan-choice:has(input:checked) {
+    border-color: var(--color-ultramarine);
+    background: color-mix(in oklab, var(--color-ultramarine) 8%, var(--color-paper));
+  }
+</style>
+
+<script>
+  import { wireAuthForm } from '../lib/auth-form';
+  wireAuthForm();
+
+  const params = new URLSearchParams(location.search);
+  const plan = params.get('plan');
+  const billing = params.get('billing');
+  if (plan) {
+    document.querySelectorAll<HTMLInputElement>('[data-plan-input]').forEach((r) => {
+      if (r.value === plan) r.checked = true;
+    });
+  }
+  const b = document.querySelector<HTMLInputElement>('[data-billing-input]');
+  if (b && (billing === 'monthly' || billing === 'annual')) b.value = billing;
+</script>

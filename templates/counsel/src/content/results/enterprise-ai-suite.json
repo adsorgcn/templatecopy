@@ -1,0 +1,20 @@
+{
+  "docketNo": "MATTER § AV-2026-11",
+  "practice": "tech-ip-licensing",
+  "practiceLabel": "Technology & IP",
+  "leadPartner": "priya-sundaram",
+  "clientProfile": "Enterprise clinical-workflow SaaS & machine-learning vendor (310 employees)",
+  "jurisdictions": "United Kingdom · European Union · Canada",
+  "title": "Global Enterprise Licensing Overhaul & Bounded AI Indemnity Playbook",
+  "posture": "Quarter-end hospital and insurer contracts averaged 64 days in legal review due to uncapped data-breach demands and ambiguous customer-data model-training clauses.",
+  "outcome": "Replaced legacy 42-page MSA with a modular three-part contract architecture, sovereign data-residency addendum and tiered super-cap fallback matrix adopted across 100% of enterprise sales.",
+  "metrics": [
+    { "label": "Median Legal Cycle", "value": "64d → 19d" },
+    { "label": "Zero-Redline Closes", "value": "61% of Deals" },
+    { "label": "Liability Cap Clarity", "value": "2× ACV Super-Cap" }
+  ],
+  "feeStructure": "Phase I Audit ($2,900 fixed) + Modular Suite ($8,600 capped)",
+  "year": 2026,
+  "featured": false,
+  "order": 4
+}

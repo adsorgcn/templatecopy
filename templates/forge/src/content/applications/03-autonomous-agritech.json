@@ -1,0 +1,13 @@
+{
+  "code": "APP-03",
+  "sector": "Autonomous Orchard Traction",
+  "clientAlias": "Helios Field Robotics (Oregon)",
+  "partRef": "kw-512-telemetry-enclosure",
+  "alloyUsed": "ADC12 Vacuum Cast + Post-CNC",
+  "annualVolume": "6,500 pcs / yr",
+  "challenge": "Billet-milled GNSS radar housings exceeded BOM target once fleet production scaled past 1,500 autonomous sprayers.",
+  "outcome": "Bridged 250-pc billet pilot directly into 450T vacuum die-casting with finish-milled EMI chromate steps, cutting piece price by 39%.",
+  "metricLabel": "Unit BOM Reduction",
+  "metricValue": "−39.2%",
+  "order": 3
+}

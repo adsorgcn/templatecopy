@@ -1,0 +1,148 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+import WireSignupBand from '../components/WireSignupBand.astro';
+
+const editions = (await getCollection('editions')).sort(
+  (a, b) => b.data.issueNumber - a.data.issueNumber,
+);
+---
+
+<BaseLayout
+  title="06:00 UTC Morning Briefing Archive"
+  description="Inspect recent 06:00 UTC Morningwire briefing editions covering overnight container freight rates, HVDC interconnector settlements, 300mm wafer allocations, and tariff annexes."
+>
+  <section class="border-b-2 border-press bg-column">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
+        <span class="bg-wire px-2 py-0.5 font-bold text-white">
+          MORNING EDITION LEDGER
+        </span>
+        <span class="text-slate">{site.company.filingCutoff}</span>
+      </div>
+
+      <h1 class="mt-3 font-display text-3xl font-extrabold tracking-tight text-press sm:text-5xl">
+        06:00 UTC{' '}
+        <span class="italic text-wire">Morning Briefings</span>
+      </h1>
+
+      <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate">
+        Every Monday through Saturday at 06:00 UTC sharp, our central desk compiles overnight primary clearing filings into one single-screen edition. Inspect the six most recent editions below or enroll your desk inbox at no cost.
+      </p>
+    </div>
+  </section>
+
+  <!-- 6 Recent Editions Ledger -->
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-label="Recent Morning Briefing Editions">
+    <div class="space-y-8">
+      {
+        editions.map((ed, idx) => {
+          const d = ed.data;
+          return (
+            <article
+              id={d.id}
+              class:list={[
+                'border bg-cell p-5 sm:p-7',
+                idx === 0 ? 'border-2 border-press' : 'border-press',
+              ]}
+            >
+              <!-- Edition Masthead Row -->
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-press pb-3 font-mono text-xs tabular-nums">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span
+                    class:list={[
+                      'px-2 py-0.5 font-bold uppercase tracking-wider text-white',
+                      idx === 0 ? 'bg-wire' : 'bg-press',
+                    ]}
+                  >
+                    ISSUE NO. {d.issueNumber}
+                  </span>
+                  <span class="font-semibold text-press">{d.date}</span>
+                  <span class="text-rule" aria-hidden="true">·</span>
+                  <span class="text-slate">FILED {d.filedUtc}</span>
+                </div>
+
+                <div class="flex items-center gap-3 text-slate">
+                  <span>{d.dispatchCount} Dispatches</span>
+                  <span class="text-rule" aria-hidden="true">|</span>
+                  <span class="font-semibold text-press">{d.readMinutes} min edition</span>
+                </div>
+              </div>
+
+              <!-- Edition Headline & Editor Note -->
+              <h2 class="mt-4 font-display text-2xl font-bold leading-snug text-press sm:text-3xl">
+                {d.headline}
+              </h2>
+              <p class="mt-2 font-display text-base italic leading-relaxed text-slate sm:text-lg">
+                Editor’s Note: {d.editorNote}
+              </p>
+
+              <!-- 4 Overnight Indicators Strip -->
+              <div class="mt-5 grid grid-cols-1 gap-2 border border-rule bg-broadsheet p-3 sm:grid-cols-2 lg:grid-cols-4">
+                {d.topIndicators.map((ind) => {
+                  const up = ind.direction === 'up';
+                  const down = ind.direction === 'down';
+                  return (
+                    <div class="flex items-center justify-between border-b border-rule pb-1.5 font-mono text-xs tabular-nums last:border-b-0 sm:border-b-0 sm:px-2">
+                      <span class="font-bold text-press">{ind.ticker}</span>
+                      <span class="text-slate">{ind.value}</span>
+                      <span class:list={['font-bold', up ? 'text-up' : down ? 'text-wire' : 'text-slate']}>
+                        {up ? '▲' : down ? '▼' : '•'} {ind.change}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <!-- Highlighted Desk Items -->
+              <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+                {d.highlights.map((hl) => (
+                  <div class="flex flex-col justify-between border border-rule bg-broadsheet p-4">
+                    <div>
+                      <a
+                        href={`/desks/${hl.desk}/`}
+                        class="font-mono text-[10px] font-bold uppercase tracking-wider text-cobalt hover:text-wire"
+                      >
+                        {hl.deskLabel}
+                      </a>
+                      <h3 class="mt-1 font-display text-lg font-bold leading-snug text-press">
+                        <a
+                          href={`/stories/${hl.storySlug}/`}
+                          class="hover:text-wire hover:underline"
+                        >
+                          {hl.title}
+                        </a>
+                      </h3>
+                      <p class="mt-1.5 text-xs leading-relaxed text-slate sm:text-sm">
+                        {hl.summary}
+                      </p>
+                    </div>
+                    <div class="mt-3 pt-2">
+                      <a
+                        href={`/stories/${hl.storySlug}/`}
+                        class="font-mono text-[11px] font-bold uppercase tracking-wider text-wire hover:text-press"
+                      >
+                        Inspect Primary Filing →
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <!-- Underwriter Firewall Footnote -->
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 font-mono text-[11px] text-slate">
+                <span>{d.sponsorLine}</span>
+                <a href="/advertise/" class="font-semibold text-press underline underline-offset-2 hover:text-wire">
+                  06:00 Sponsor Specs
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <WireSignupBand />
+</BaseLayout>

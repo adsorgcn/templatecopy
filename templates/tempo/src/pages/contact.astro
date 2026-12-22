@@ -1,0 +1,337 @@
+---
+/**
+ * Trial Session & Membership Intake Booking Form (/contact/).
+ * Automatically reads ?session=, ?tier=, ?program= and ?sessionsPerWeek= URL parameters
+ * from the 7-Day Timetable, BuyButton fallback or Break-Even Calculator to pre-populate
+ * the booking form. Submits to site.formEndpoint or falls back cleanly to mailto:${site.email}.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const [rawSessions, rawTiers, rawPrograms] = await Promise.all([
+  getCollection('sessions'),
+  getCollection('tiers'),
+  getCollection('programs'),
+]);
+
+const sessions = rawSessions.sort(
+  (a, b) => a.data.dayOrder - b.data.dayOrder || a.data.time.localeCompare(b.data.time),
+);
+const tiers = rawTiers.sort((a, b) => a.data.order - b.data.order);
+const programs = rawPrograms.sort((a, b) => a.data.order - b.data.order);
+const endpoint = site.formEndpoint.trim();
+
+const desks = [
+  {
+    label: 'Front Desk & Trial Booking',
+    email: site.email,
+    note: '$34 first-session reservations, footwear questions and visiting lifter passes.',
+  },
+  {
+    label: 'Head of Coaching & Par-Q',
+    email: site.emails.coaching,
+    note: 'Post-rehab joint modifications, reformer pregnancy scaling and cycle logs.',
+  },
+  {
+    label: 'Memberships & Freezes',
+    email: site.emails.memberships,
+    note: '4-week cycle pauses, partner 10-pack sharing and corporate receipts.',
+  },
+  {
+    label: 'Waivers & Legal',
+    email: site.emails.legal,
+    note: 'Facility insurance certificates, waiver records and privacy inquiries.',
+  },
+].filter((d) => d.email);
+---
+
+<Base
+  title="Book a Trial Session & Contact"
+  description={`Reserve a $34 coached trial session, start a 4-week membership or speak with a coach at ${site.name} in Portland.`}
+  schema={[
+    webPage('ContactPage', 'Book a Trial Session & Contact', '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]),
+  ]}
+>
+  <PageHead
+    code="FLOOR 07 // TRIAL BOOKING & INTAKE"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Reserve a bay."
+    accent="Start on the floor."
+    lead="Pick an upcoming 55-minute block or membership pass below. Our front desk confirms your platform or reformer carriage assignment within two business hours."
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12 lg:items-start">
+      <!-- Left Ruled Trial & Membership Booking Sheet (8 cols) -->
+      <div class="min-w-0 lg:col-span-8">
+        <div
+          hidden
+          data-prefill-banner
+          class="mb-6 border-2 border-iron bg-cadence-wash px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-iron"
+          role="status"
+        >
+          + Selection imported from the timetable / calculator below — review or adjust before sending.
+        </div>
+
+        <form
+          class="court-box-heavy bg-chalk p-5 sm:p-8"
+          action={endpoint || `mailto:${site.email}`}
+          method={endpoint ? 'post' : 'get'}
+          data-booking-form
+          data-fallback-email={site.email}
+          data-has-endpoint={endpoint ? 'true' : 'false'}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-iron pb-4">
+            <p class="spec-label text-cadence">FORM IC-07 // ATHLETE ROSTER &amp; PAR-Q INTAKE</p>
+            <span class="spec-label text-slate">{site.floorStatus.cycle} · {site.floorStatus.note}</span>
+          </div>
+
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-name">01 // Full Name *</label>
+              <input
+                class="field-input"
+                id="f-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                placeholder="Jordan Mercer"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="f-email">02 // Email Address *</label>
+              <input
+                class="field-input"
+                id="f-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                placeholder="jordan@athlete.example.org"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-phone">03 // Mobile (SMS Waitlist Alerts)</label>
+              <input
+                class="field-input"
+                id="f-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                placeholder="+1 (503) 555-0148"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="f-tier">04 // Pass or Membership Selection</label>
+              <select class="field-input field-select" id="f-tier" name="tier" data-field-tier>
+                {
+                  tiers.map((t) => (
+                    <option value={t.data.id}>
+                      {t.data.name} — {formatMoney(t.data.price)} ({t.data.unit})
+                    </option>
+                  ))
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="f-session">05 // Preferred Weekly Timetable Block</label>
+              <select class="field-input field-select" id="f-session" name="session" data-field-session>
+                <option value="intro-trial">First available block (recommend based on track)</option>
+                {
+                  sessions.map((s) => (
+                    <option value={s.data.id}>
+                      {s.data.day} {s.data.time} · {s.data.title} ({s.data.bay} · {s.data.spotsLeft} open)
+                    </option>
+                  ))
+                }
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="f-program">06 // Primary Training Track Focus</label>
+              <select class="field-input field-select" id="f-program" name="program" data-field-program>
+                <option value="mixed">Balanced Mix (Barbell + Reformer + Zone 2)</option>
+                {
+                  programs.map((p) => (
+                    <option value={p.id}>
+                      {p.data.title} ({p.data.bay} · {p.data.ratio})
+                    </option>
+                  ))
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="field-label" for="f-notes">
+              07 // Training Background &amp; Orthopedic Notes (Optional Par-Q)
+            </label>
+            <textarea
+              class="field-input min-h-32"
+              id="f-notes"
+              name="notes"
+              rows="4"
+              data-field-notes
+              placeholder="Share current training frequency, prior barbell or reformer familiarity, or any shoulder/knee/lumbar history your coach should scale around..."
+            ></textarea>
+          </div>
+
+          <div class="mt-5 border border-rule bg-concrete/60 p-4 text-xs leading-relaxed text-slate">
+            <label class="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                name="waiverAck"
+                required
+                class="mt-0.5 h-4 w-4 shrink-0 accent-cadence"
+              />
+              <span>
+                I understand that first-time arrivals must check in 10 minutes prior to warm-up and sign the in-studio{' '}
+                <a href="/terms/" class="text-link font-medium text-iron">Assumption of Risk &amp; Studio Waiver</a>, and that reservations carry a 12-hour cancellation window.
+              </span>
+            </label>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t-2 border-iron pt-5">
+            <p class="font-mono text-xs text-slate">
+              {endpoint ? 'Direct HTTPS intake active' : `Opens pre-addressed request to ${site.email}`}
+            </p>
+            <button type="submit" class="btn btn-cadence">
+              <span>Submit bay reservation</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Studio Location, Hours, Arrival Checklist & Direct Desks (4 cols) -->
+      <aside class="min-w-0 space-y-6 lg:col-span-4">
+        <div class="court-box-heavy bg-concrete/65 p-6">
+          <p class="spec-label border-b border-iron pb-2 text-iron font-semibold">
+            FACILITY COORDINATES
+          </p>
+          <dl class="mt-4 space-y-3.5 text-sm">
+            <div>
+              <dt class="spec-label text-slate">Address</dt>
+              <dd class="mt-1 font-medium text-iron">{site.company.address}</dd>
+            </div>
+            <div>
+              <dt class="spec-label text-slate">Operating Hours</dt>
+              <dd class="mt-1 font-mono text-xs text-iron tabular">{site.company.hours}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-5 border-t border-iron pt-4">
+            <p class="spec-label text-cadence">DAY-ONE ARRIVAL CHECKLIST</p>
+            <ul class="mt-2.5 space-y-2 text-xs leading-relaxed text-slate">
+              <li class="flex gap-2">
+                <span class="font-mono font-bold text-cadence" aria-hidden="true">01</span>
+                <span><strong class="text-iron">Bay A Barbell:</strong> Flat court/lifting shoes or socks on oak platforms (chalk provided).</span>
+              </li>
+              <li class="flex gap-2">
+                <span class="font-mono font-bold text-cadence" aria-hidden="true">02</span>
+                <span><strong class="text-iron">Bay B Reformer:</strong> Clean grip socks required (available at desk for $12).</span>
+              </li>
+              <li class="flex gap-2">
+                <span class="font-mono font-bold text-cadence" aria-hidden="true">03</span>
+                <span><strong class="text-iron">Bay D Contrast:</strong> Swimwear required; shower towels &amp; salted electrolytes included.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="court-box bg-chalk p-6">
+          <p class="spec-label border-b border-rule pb-2 text-iron font-semibold">DIRECT CLUB DESKS</p>
+          <ul class="mt-4 divide-y divide-rule">
+            {
+              desks.map((desk) => (
+                <li class="py-3 first:pt-0 last:pb-0">
+                  <p class="font-mono text-xs font-semibold uppercase text-iron">{desk.label}</p>
+                  <a href={`mailto:${desk.email}`} class="text-link mt-0.5 inline-block font-mono text-xs">
+                    {desk.email}
+                  </a>
+                  <p class="mt-1 text-xs text-slate">{desk.note}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const banner = document.querySelector<HTMLElement>('[data-prefill-banner]');
+  const tierSel = document.querySelector<HTMLSelectElement>('[data-field-tier]');
+  const sessionSel = document.querySelector<HTMLSelectElement>('[data-field-session]');
+  const programSel = document.querySelector<HTMLSelectElement>('[data-field-program]');
+  const notesArea = document.querySelector<HTMLTextAreaElement>('[data-field-notes]');
+
+  let imported = false;
+  const qTier = params.get('tier');
+  const qSession = params.get('session');
+  const qProgram = params.get('program');
+  const qFreq = params.get('sessionsPerWeek');
+
+  if (qTier && tierSel && Array.from(tierSel.options).some((o) => o.value === qTier)) {
+    tierSel.value = qTier;
+    imported = true;
+  }
+  if (qSession && sessionSel && Array.from(sessionSel.options).some((o) => o.value === qSession)) {
+    sessionSel.value = qSession;
+    imported = true;
+  }
+  if (qProgram && programSel && Array.from(programSel.options).some((o) => o.value === qProgram)) {
+    programSel.value = qProgram;
+    imported = true;
+  }
+  if (qFreq && notesArea && !notesArea.value) {
+    notesArea.value = `Target weekly cadence from Break-Even Calculator: ${qFreq} sessions/week (${Number(qFreq) * 4} sessions per 4-week block).\n`;
+    imported = true;
+  }
+  if (imported && banner) banner.hidden = false;
+
+  // Clean mailto fallback when site.formEndpoint is empty
+  const form = document.querySelector<HTMLFormElement>('[data-booking-form]');
+  if (form && form.dataset.hasEndpoint === 'false') {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const emailTo = form.dataset.fallbackEmail || 'desk@example.com';
+      const tierText = tierSel?.selectedOptions[0]?.text ?? String(fd.get('tier') || '');
+      const sessionText = sessionSel?.selectedOptions[0]?.text ?? String(fd.get('session') || '');
+      const programText = programSel?.selectedOptions[0]?.text ?? String(fd.get('program') || '');
+
+      const subject = `Trial / Membership Reservation — ${fd.get('name')}`;
+      const lines = [
+        `Athlete Name: ${fd.get('name')}`,
+        `Email: ${fd.get('email')}`,
+        `Mobile: ${fd.get('phone') || 'Not provided'}`,
+        `Selected Pass / Tier: ${tierText}`,
+        `Preferred Timetable Block: ${sessionText}`,
+        `Primary Track Focus: ${programText}`,
+        '',
+        'Training Background & Par-Q Notes:',
+        String(fd.get('notes') || 'None noted.'),
+      ];
+      window.location.href = `mailto:${emailTo}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+        lines.join('\n'),
+      )}`;
+    });
+  }
+</script>

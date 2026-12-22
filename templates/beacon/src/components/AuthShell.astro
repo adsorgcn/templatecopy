@@ -1,0 +1,64 @@
+---
+/**
+ * @block beacon/core/AuthShell
+ * Two-column archival workspace frame for /signin/ and /signup/.
+ */
+import type { diagrams } from '../content.config';
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+import TelemetrySvg from './TelemetrySvg.astro';
+
+interface Props {
+  variant?: (typeof diagrams)[number];
+}
+const { variant = 'quorum-mesh' } = Astro.props;
+---
+
+<div class="min-h-dvh bg-panel/45 py-8 sm:py-14">
+  <div class="shell">
+    <div class="mb-8 flex items-center justify-between gap-4">
+      <a href="/" class="inline-flex items-center gap-2.5">
+        <Mark size={28} />
+        <span class="text-lg font-bold tracking-[-0.02em] text-navy">{site.name}</span>
+      </a>
+      <a href="/status/" class="pill-ok">
+        <span class="size-1.5 rounded-full bg-ok" aria-hidden="true"></span>
+        <span>All Systems Operational</span>
+      </a>
+    </div>
+
+    <div class="grid items-start gap-8 lg:grid-cols-12">
+      <div class="dossier lg:col-span-6">
+        <div class="dossier-sheet p-6 sm:p-10">
+          <slot />
+        </div>
+      </div>
+
+      <aside class="dossier hidden lg:col-span-6 lg:block" aria-label="Architecture summary">
+        <div class="dossier-sheet p-8">
+          <p class="readout text-ultramarine">QUORUM ASSURANCE // ARCHITECTURE</p>
+          <p class="headline mt-3 text-2xl text-navy">
+            3-of-5 ASN corroboration before any pager rings, <em class="ultra-em">zero response-body logging at rest.</em>
+          </p>
+          <div class="mt-6">
+            <TelemetrySvg variant={variant} seedKey={`auth-${variant}`} aspect="card" />
+          </div>
+          <dl class="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5 font-mono text-xs">
+            <div>
+              <dt class="text-slate">90D SLA</dt>
+              <dd class="mt-1 text-sm font-semibold text-ok">99.984%</dd>
+            </div>
+            <div>
+              <dt class="text-slate">MEDIAN p95</dt>
+              <dd class="mt-1 text-sm font-semibold text-navy">34 ms</dd>
+            </div>
+            <div>
+              <dt class="text-slate">PROBE MESH</dt>
+              <dd class="mt-1 text-sm font-semibold text-navy">24 POPs</dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>

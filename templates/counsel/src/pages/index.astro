@@ -1,0 +1,534 @@
+---
+/**
+ * Chambers Home Folio (/).
+ * Combines an editorial appellate-brief Hero, the live Interactive Matter Triage &
+ * Fixed-Fee Scope Dossier, all six Practice Groups, Representative Matter Results,
+ * Chambers Partners, Fixed-Fee Governance Philosophy + FAQ, recent Client Briefings,
+ * and a closing 24-Hour Conflict-Check band.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import MatterTriage from '../components/MatterTriage.astro';
+import BriefDiagram from '../components/BriefDiagram.astro';
+import PartnerSeal from '../components/PartnerSeal.astro';
+import FaqList from '../components/FaqList.astro';
+import ConsultBand from '../components/ConsultBand.astro';
+import { site } from '../site.config';
+import { shortDate, readMinutes } from '../lib/util';
+import { organization, website, faqPage } from '../lib/schema';
+
+const practices = (await getCollection('practices')).sort((a, b) => a.data.order - b.data.order);
+const partners = (await getCollection('partners')).sort((a, b) => a.data.order - b.data.order);
+const partnerById = Object.fromEntries(partners.map((p) => [p.id, p]));
+const results = (await getCollection('results'))
+  .filter((r) => r.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const briefings = (await getCollection('briefings', (b) => !b.data.draft))
+  .sort((a, b) => +b.data.date - +a.data.date)
+  .slice(0, 3);
+const homeFaq = (await getCollection('faq'))
+  .filter((q) => q.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position)
+  .map((q) => ({ question: q.data.question, answer: q.data.answer }));
+
+const chambersStats = [
+  {
+    code: '§ I.1',
+    figure: '14',
+    label: 'Named Chambers Partners',
+    note: 'Direct partner drafting across London & Toronto; zero junior associate leverage padding.',
+  },
+  {
+    code: '§ I.2',
+    figure: '$2.4B+',
+    label: 'Cross-Border Value Advised',
+    note: 'Cumulative M&A, bilateral treaty restructurings & institutional arbitration quantum since 2014.',
+  },
+  {
+    code: '§ I.3',
+    figure: '94%',
+    label: 'Fixed or Capped Mandates',
+    note: 'Written Phase I fixed fees and hard Phase II stage ceilings countersigned before work begins.',
+  },
+  {
+    code: '§ I.4',
+    figure: '24 hrs',
+    label: 'Conflict-Check Turnaround',
+    note: 'Screen across London & Toronto registers within one business day prior to encrypted intake.',
+  },
+];
+
+const billingContrast = [
+  {
+    aspect: 'Initial Risk Assessment',
+    legacy: 'Open-ended hourly discovery calls & unbudgeted 40-page associate research memos',
+    chambers: 'Fixed-fee Phase I Memorandum ($2,900–$4,200 base) delivered in 5–10 business days',
+  },
+  {
+    aspect: 'Transaction & Tax Alignment',
+    legacy: 'Separate corporate law firm and outside accounting firm billing twice to reconcile schedules',
+    chambers: 'Co-staffed solicitor + chartered tax/statutory accountant under one combined stage cap',
+  },
+  {
+    aspect: 'Negotiation Friction',
+    legacy: 'Prolonged redline loops increase billable hours and firm margin',
+    chambers: 'Iterative redline turns included inside the stage cap — incentives aligned to close cleanly',
+  },
+  {
+    aspect: 'Scope Governance',
+    legacy: 'Surprise end-of-month time-sheet write-ups and vague disbursement surcharges',
+    chambers: 'Cap moves only on written scope addendum; third-party registry fees billed at exact cost',
+  },
+];
+---
+
+<Base schema={[organization(), website(), faqPage(homeFaq)]}>
+  <!-- § 01 // Chambers Hero & Interactive Matter Triage Dossier -->
+  <section class="border-b-[3px] border-double border-chambers bg-docket/45 py-10 md:py-16">
+    <div class="shell">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3.5">
+        <p class="font-serif text-lg italic text-brass">
+          § 01 — Commercial Law, International Tax &amp; Dispute Chambers
+        </p>
+        <p class="docket-label text-slate">
+          LONDON (EC2N) · TORONTO (M5J) // EST. {site.company.founded}
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-8 xl:grid-cols-12 xl:items-end">
+        <div class="min-w-0 xl:col-span-7">
+          <h1 class="folio-heading text-display-l text-chambers">
+            Cross-border corporate, tax and
+            <span class="italic text-brass"> dispute counsel without theatre.</span>
+          </h1>
+        </div>
+        <div class="min-w-0 xl:col-span-5">
+          <p class="border-l-2 border-brass pl-4 text-base leading-relaxed text-slate md:text-lg">
+            {site.company.legalName} is a {site.company.partnersCount}-partner trans-Atlantic chambers advising operating boards, founders and general counsel under fixed-fee diagnostic memoranda and capped execution stages.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-2.5 pl-4">
+            <a href="/consult/" class="btn btn-chambers">
+              <span>Request 24h conflict check</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="/practices/" class="btn btn-rag">
+              <span>Inspect 6 practices</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signature Interactive Matter Triage & Fixed-Fee Scope Dossier -->
+      <div class="mt-10">
+        <MatterTriage mode="hero" instanceId="hero" />
+      </div>
+
+      <!-- 4-Cell Chambers Ledger Strip -->
+      <dl class="mt-8 grid gap-px border border-chambers bg-chambers sm:grid-cols-2 lg:grid-cols-4">
+        {
+          chambersStats.map((s) => (
+            <div class="min-w-0 bg-rag p-5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-serif italic text-brass">{s.code}</span>
+                <span class="docket-label text-slate">CHAMBERS FACT</span>
+              </div>
+              <dd class="figure-num mt-2 text-3xl text-chambers sm:text-4xl">{s.figure}</dd>
+              <dt class="mt-1 font-serif text-lg font-medium text-chambers">{s.label}</dt>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate">{s.note}</p>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- § 02 // Six Practice Groups -->
+  <section class="section-y">
+    <div class="shell">
+      <div class="section-rule">
+        <span class="cite-mark text-base">§ 02</span>
+        <span>Chambers Practice Groups // Integrated Legal, Tax &amp; Accounting</span>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="folio-heading text-display-m text-chambers">
+            Six coordinated practices. <span class="italic text-brass">One bound engagement ledger.</span>
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-slate">
+            Cross-border mandates fail in the seams between corporate drafters, treaty-tax specialists and transaction accountants. Every practice group below co-staffs named partners under transparent stage schedules.
+          </p>
+        </div>
+        <a href="/practices/" class="btn btn-rag self-start md:self-auto">
+          <span>All practice schedules</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          practices.map((pr) => {
+            const lead = partnerById[pr.data.leadPartner.id];
+            return (
+              <article class="folio-sheet flex flex-col justify-between bg-rag p-5 sm:p-6">
+                <div>
+                  <div class="flex items-center justify-between gap-2 border-b border-rule pb-3">
+                    <span class="font-serif text-lg italic text-brass">{pr.data.code}</span>
+                    <span class="docket-label text-slate">PHASE I · {pr.data.phaseOneFee}</span>
+                  </div>
+
+                  <div class="mt-4">
+                    <BriefDiagram kind={pr.data.diagram} />
+                  </div>
+
+                  <h3 class="folio-heading mt-5 text-2xl text-chambers">
+                    <a href={`/practices/${pr.id}/`} class="hover:text-brass">
+                      {pr.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-slate">
+                    {pr.data.summary}
+                  </p>
+                </div>
+
+                <div class="mt-6 border-t border-rule pt-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-mono text-slate">
+                      Lead:{' '}
+                      {lead && (
+                        <a href={`/partners/${lead.id}/`} class="text-link font-medium">
+                          {lead.data.name}
+                        </a>
+                      )}
+                    </span>
+                    <span class="font-mono text-brass">{pr.data.executionBand}</span>
+                  </div>
+                  <div class="mt-3.5 flex items-center justify-between border-t border-rule pt-3">
+                    <a
+                      href={`/practices/${pr.id}/`}
+                      class="font-mono text-xs font-medium uppercase tracking-wider text-chambers hover:text-brass"
+                    >
+                      Inspect folio →
+                    </a>
+                    <a
+                      href={`/consult/?area=${pr.data.triageArea}&matter=${pr.id}`}
+                      class="font-mono text-xs uppercase tracking-wider text-slate underline underline-offset-4 hover:text-brass"
+                    >
+                      Triage
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- § 03 // Representative Matter Results (Anonymized Dockets) -->
+  <section class="folio-band bg-docket/60 section-y">
+    <div class="shell">
+      <div class="section-rule">
+        <span class="cite-mark text-base">§ 03</span>
+        <span>Representative Dockets // Anonymized Outcomes &amp; Stage Budgets</span>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="folio-heading text-display-m text-chambers">
+            Measured resolutions, <span class="italic text-brass">reported with the fee structure attached.</span>
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-slate">
+            In accordance with client confidentiality covenants, counterparties are anonymized by sector and jurisdiction. Each entry records both the substantive commercial outcome and the capped fee structure under which it closed.
+          </p>
+        </div>
+        <a href="/results/" class="btn btn-chambers self-start md:self-auto">
+          <span>Inspect all 6 dockets</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {
+          results.map((res) => {
+            const lead = partnerById[res.data.leadPartner.id];
+            return (
+              <article class="folio-memorandum flex flex-col justify-between bg-rag p-5 sm:p-6">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                    <span class="docket-label text-brass">{res.data.docketNo}</span>
+                    <span class="brass-tag">{res.data.practiceLabel}</span>
+                  </div>
+
+                  <p class="mt-3 font-mono text-xs text-slate">{res.data.jurisdictions}</p>
+                  <h3 class="folio-heading mt-2 text-xl text-chambers sm:text-2xl">
+                    {res.data.title}
+                  </h3>
+                  <p class="mt-2 text-xs italic text-slate">
+                    Client profile: {res.data.clientProfile}
+                  </p>
+
+                  <div class="mt-4 space-y-2.5 border-t border-rule pt-3.5 text-sm leading-relaxed">
+                    <p class="text-slate">
+                      <strong class="font-mono text-xs uppercase text-chambers">Posture:</strong>{' '}
+                      {res.data.posture}
+                    </p>
+                    <p class="text-chambers">
+                      <strong class="font-mono text-xs uppercase text-brass">Outcome:</strong>{' '}
+                      {res.data.outcome}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-6">
+                  <dl class="grid grid-cols-3 gap-2 border-y border-chambers bg-folio py-3 px-2.5">
+                    {res.data.metrics.map((m) => (
+                      <div class="min-w-0">
+                        <dt class="font-mono text-[0.65rem] uppercase text-slate truncate" title={m.label}>
+                          {m.label}
+                        </dt>
+                        <dd class="figure-num mt-0.5 text-base font-semibold text-chambers sm:text-lg">
+                          {m.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[0.7rem] text-slate">
+                    <span>{res.data.feeStructure}</span>
+                    {lead && (
+                      <a href={`/partners/${lead.id}/`} class="text-link">
+                        {lead.data.name}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <p class="mt-6 border-l-2 border-seal bg-rag px-4 py-3 text-xs leading-relaxed text-slate">
+        <strong class="font-mono uppercase text-seal">§ Ethical Past-Results Disclaimer:</strong>{' '}
+        Representative matters illustrate the scope and billing structure of cross-border mandates handled by {site.company.legalName}. Prior results depended on specific factual, contractual and statutory records and do not guarantee or predict a similar outcome in any future matter.
+      </p>
+    </div>
+  </section>
+
+  <!-- § 04 // Chambers Partners Strip -->
+  <section class="folio-band section-y">
+    <div class="shell">
+      <div class="section-rule">
+        <span class="cite-mark text-base">§ 04</span>
+        <span>Named Counsel // Senior Partners on the Tools</span>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="folio-heading text-display-m text-chambers">
+            The partner you meet at intake <span class="italic text-brass">writes your brief and negotiates your deal.</span>
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-slate">
+            Meet six of our practice chairs across Bishopsgate (London) and Bay Street (Toronto)—spanning commercial M&amp;A, international revenue law, technology licensing, arbitration and chartered transaction accounting.
+          </p>
+        </div>
+        <a href="/partners/" class="btn btn-rag self-start md:self-auto">
+          <span>Full partner roster</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          partners.map((pt) => (
+            <article class="folio-box flex flex-col justify-between bg-rag p-5">
+              <div>
+                <div class="flex items-start gap-4">
+                  <PartnerSeal name={pt.data.name} seal={pt.data.seal} />
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="docket-label text-brass">{pt.data.docketCode}</span>
+                      <span class="font-mono text-xs text-slate">· {pt.data.chambers}</span>
+                    </div>
+                    <h3 class="folio-heading mt-1 text-2xl text-chambers">
+                      <a href={`/partners/${pt.id}/`} class="hover:text-brass">
+                        {pt.data.name}
+                      </a>
+                    </h3>
+                    <p class="mt-0.5 text-xs font-medium text-slate">{pt.data.role}</p>
+                  </div>
+                </div>
+
+                <blockquote class="mt-4 border-l-2 border-brass bg-docket/60 px-3.5 py-2.5 font-serif text-base italic leading-snug text-chambers">
+                  “{pt.data.quote}”
+                </blockquote>
+
+                <ul class="mt-4 space-y-1 text-xs text-slate">
+                  {pt.data.admissions.map((adm) => (
+                    <li class="flex items-start gap-1.5">
+                      <span class="font-serif italic text-brass" aria-hidden="true">§</span>
+                      <span>{adm}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3.5 font-mono text-xs">
+                <span class="text-slate">{pt.data.languages.join(' · ')}</span>
+                <a href={`/partners/${pt.id}/`} class="font-medium uppercase tracking-wider text-chambers hover:text-brass">
+                  Credentials →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- § 05 // Fixed-Fee Philosophy & Chambers FAQ -->
+  <section class="folio-band bg-docket/50 section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-5">
+        <div class="lg:sticky lg:top-24">
+          <p class="cite-mark text-lg">§ 05 — Chambers Billing Canon</p>
+          <h2 class="folio-heading mt-2 text-display-m text-chambers">
+            Why we abolished <span class="italic text-brass">the open-ended billable hour.</span>
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-slate">
+            Six-minute time sheets reward inefficiency and hide the true cost of a transaction or dispute until the invoice lands. When senior partners perform the drafting directly, scope becomes predictable enough to cap in writing.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/fees/" class="btn btn-chambers">
+              <span>Inspect fee schedules</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="/about/" class="btn btn-rag">
+              <span>Chambers governance</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-w-0 space-y-10 lg:col-span-7">
+        <!-- Billing Contrast Ledger -->
+        <div class="folio-memorandum bg-rag p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-chambers pb-3">
+            <span class="docket-label text-chambers">SCHEDULE § V // FEE ALIGNMENT LEDGER</span>
+            <span class="brass-tag">WRITTEN CEILINGS</span>
+          </div>
+          <div class="mt-4 divide-y divide-rule">
+            {
+              billingContrast.map((row) => (
+                <div class="py-4 first:pt-1 last:pb-1">
+                  <p class="font-serif text-lg font-medium text-chambers">{row.aspect}</p>
+                  <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                    <div class="border-l-2 border-seal bg-seal-wash/45 px-3 py-2 text-xs leading-relaxed text-slate">
+                      <span class="block font-mono text-[0.6875rem] font-semibold uppercase text-seal">
+                        Legacy Hourly Firm
+                      </span>
+                      {row.legacy}
+                    </div>
+                    <div class="border-l-2 border-chambers bg-folio px-3 py-2 text-xs leading-relaxed text-chambers">
+                      <span class="block font-mono text-[0.6875rem] font-semibold uppercase text-brass">
+                        {site.name} Folio Cap
+                      </span>
+                      {row.chambers}
+                    </div>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Home FAQ -->
+        <div>
+          <p class="docket-label mb-3 text-brass">COMMON INTAKE &amp; BILLING INQUIRIES</p>
+          <FaqList items={homeFaq} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 06 // Client Briefings & Legal / Tax Memoranda -->
+  <section class="folio-band section-y">
+    <div class="shell">
+      <div class="section-rule">
+        <span class="cite-mark text-base">§ 06</span>
+        <span>Client Briefings // Substantive Legal, Treaty-Tax &amp; Arbitration Notes</span>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="folio-heading text-display-m text-chambers">
+            Written for boards and general counsel, <span class="italic text-brass">not content calendars.</span>
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-slate">
+            Practical analysis on Pillar Two holding substance, SPA completion-account hierarchies, enterprise AI indemnities and cross-border interim freezing relief.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <a href="/briefings/" class="btn btn-rag">
+            <span>All briefings</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/briefings/rss.xml" class="btn btn-rag px-3" aria-label="Briefings RSS feed">
+            <span>RSS</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {
+          briefings.map((b) => {
+            const author = partnerById[b.data.author.id];
+            const mins = readMinutes(b.body);
+            return (
+              <article class="folio-sheet flex flex-col justify-between bg-rag p-5 sm:p-6">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5 font-mono text-xs">
+                    <span class="text-brass">{b.data.docketNo}</span>
+                    <span class="text-slate">{shortDate(b.data.date)} · {mins} min</span>
+                  </div>
+                  <p class="mt-3 font-mono text-[0.7rem] uppercase tracking-wider text-slate">
+                    {b.data.jurisdiction}
+                  </p>
+                  <h3 class="folio-heading mt-1.5 text-2xl leading-snug text-chambers">
+                    <a href={`/briefings/${b.id}/`} class="hover:text-brass">
+                      {b.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-3 text-sm leading-relaxed text-slate">
+                    {b.data.description}
+                  </p>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between gap-2 border-t border-rule pt-3.5 text-xs">
+                  {author ? (
+                    <a href={`/partners/${author.id}/`} class="text-link font-medium">
+                      {author.data.name}
+                    </a>
+                  ) : (
+                    <span>{site.name}</span>
+                  )}
+                  <a
+                    href={`/briefings/${b.id}/`}
+                    class="font-mono font-medium uppercase tracking-wider text-chambers hover:text-brass"
+                  >
+                    Read memo →
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- § 07 // Closing Consultation & Conflict-Check Band -->
+  <ConsultBand />
+</Base>

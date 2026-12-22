@@ -1,0 +1,39 @@
+---
+/** @block commons/monetization/AdSlot */
+import { site } from '../site.config';
+
+interface Props {
+  slot: keyof typeof site.ads.slots;
+  class?: string;
+}
+
+const { slot, class: className = '' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slotId = site.ads.slots[slot]?.trim() || '';
+const active = Boolean(client && slotId);
+---
+
+{active && (
+  <aside
+    aria-label="Sponsored Public Notice"
+    class:list={[
+      'my-8 border border-rule bg-ledger/60 p-4',
+      className,
+    ]}
+  >
+    <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted">
+      Field Dispatch Sponsor Slot
+    </p>
+    <ins
+      class="adsbygoogle block"
+      style="display:block"
+      data-ad-client={client}
+      data-ad-slot={slotId}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    />
+    <script is:inline>
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </aside>
+)}

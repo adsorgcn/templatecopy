@@ -1,0 +1,444 @@
+---
+/**
+ * Reserve a Berth & Private Charters (/book/)
+ * Combines 3 tariff cards wired to `site.payments.links` via `BuyButton.astro`,
+ * contextualized ElevationRouteScrubber, Walker Experience Questionnaire form
+ * (with `:user-invalid` accessible validation + mailto fallback), and `<details>` FAQ.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import BuyButton from '../components/BuyButton.astro';
+import ElevationRouteScrubber from '../components/ElevationRouteScrubber.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { formatMeters, formatMoney, shortDate } from '../lib/util';
+import { breadcrumbs, faqPage, tariffOffers, webPage } from '../lib/schema';
+
+const [rawTariffs, rawExpeditions, rawDepartures, rawFaq] = await Promise.all([
+  getCollection('tariffs'),
+  getCollection('expeditions'),
+  getCollection('departures'),
+  getCollection('faq', (f) => f.data.on.includes('book')),
+]);
+
+const tariffs = rawTariffs.sort((a, b) => a.data.position - b.data.position).map((t) => t.data);
+const expeditions = rawExpeditions.sort((a, b) => a.data.order - b.data.order);
+const departures = rawDepartures.sort((a, b) => +a.data.startDate - +b.data.startDate);
+const expMap = new Map(expeditions.map((e) => [e.id, e.data.title]));
+const bookFaq = rawFaq.sort((a, b) => a.data.position - b.data.position).map((f) => f.data);
+---
+
+<Base
+  title="Reserve a Berth & Private Ridge Charters"
+  description="Hold one of eight berths on a scheduled 2027 Ridgeline departure with a 21-day refundable deposit, charter a private crossing, or submit your walker readiness sheet."
+  schema={[
+    webPage('WebPage', 'Reserve a Berth & Private Ridge Charters', '/book/'),
+    tariffOffers(tariffs),
+    faqPage(bookFaq),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Reserve a Berth', href: '/book/' }]),
+  ]}
+>
+  <PageHead
+    code="BOOKING // BERTHS &amp; CHARTERS"
+    coordinates="21-DAY COOLING-OFF REFUND"
+    grade="MAX 8 WALKERS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Reserve a Berth' }]}
+    title="Reserve a 2027 berth"
+    accent="or private ridge charter."
+    lead="Place a refundable $650 berth hold via hosted checkout (when enabled) or submit your Walker Experience Questionnaire below so your assigned expedition leader can confirm grade readiness within 24 hours."
+  />
+
+  {/* Berth Deposit, Private Charter & Readiness Review Cards wired to site.payments.links */}
+  <section class="section-y">
+    <div class="shell">
+      <div class="grid gap-6 lg:grid-cols-3">
+        {tariffs.map((t) => (
+          <article
+            class:list={[
+              'flex flex-col justify-between p-6',
+              t.featured ? 'border-2 border-pine bg-vellum' : 'atlas-card-heavy',
+            ]}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 border-b border-rule pb-3">
+                <span class="utm-label text-lichen">{t.code}</span>
+                {t.featured && <span class="pine-stamp">MOST BOOKED</span>}
+              </div>
+
+              <h2 class="mt-3 font-display text-2xl font-semibold text-obsidian">{t.name}</h2>
+              <p class="datum-num mt-3 text-3xl text-obsidian">{formatMoney(t.price)}</p>
+              <p class="font-mono text-xs text-pine">{t.unit}</p>
+              <p class="mt-3 text-sm leading-relaxed text-lichen">{t.summary}</p>
+
+              <ul class="mt-5 space-y-2 border-t border-rule pt-4 text-xs text-obsidian">
+                {t.includes.map((inc) => (
+                  <li class="flex items-start gap-2">
+                    <span class="mt-1 inline-block h-1.5 w-1.5 shrink-0 bg-pine" aria-hidden="true" />
+                    <span>{inc}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="mt-6 border-t border-rule pt-4">
+              <p class="mb-3 text-[11px] leading-relaxed text-lichen">{t.termsNote}</p>
+              <BuyButton
+                plan={t.id}
+                label={t.ctaLabel}
+                variant={t.featured ? 'pine' : 'vellum'}
+                onBookPage={true}
+                class="w-full text-xs"
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Contextualized Elevation & Pack-Weight Calibrator */}
+      <div class="mt-12">
+        <ElevationRouteScrubber contextual={true} id="booking-calibrator" />
+      </div>
+    </div>
+  </section>
+
+  {/* Walker Experience Questionnaire Form */}
+  <section id="questionnaire" class="section-y survey-band bg-contour/40">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="utm-label text-waypoint">STEP 02 // WALKER QUESTIONNAIRE</p>
+        <h2 class="mt-2 font-display text-display-s font-semibold text-obsidian">
+          Walker experience <span class="italic font-normal text-pine">&amp; berth hold sheet</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-lichen">
+          Because eight walkers move as a single team above timberline, our lead guide reviews every walker’s recent mountain or touring days before locking your bunk allocation.
+        </p>
+
+        <div class="atlas-card mt-6 p-4 text-xs">
+          <p class="utm-label text-pine">Live Calibration Snapshot</p>
+          <p class="mt-1.5 font-mono text-obsidian" data-calibration-readout>
+            Select any route or season above to sync mandatory pack weight &amp; berth status here.
+          </p>
+        </div>
+
+        <dl class="mt-6 space-y-3 border-t border-rule pt-4 text-xs text-lichen">
+          <div>
+            <dt class="utm-label text-obsidian">Response SLA</dt>
+            <dd class="mt-0.5">Reviewed personally by Sören, Maren, Alastair or Céline within 1 business day.</dd>
+          </div>
+          <div>
+            <dt class="utm-label text-obsidian">Zero Solo Surcharge</dt>
+            <dd class="mt-0.5">Solo travellers pay the standard per-walker berth tariff across all scheduled departures.</dd>
+          </div>
+          <div>
+            <dt class="utm-label text-obsidian">Direct Berth Desk</dt>
+            <dd class="mt-0.5">
+              <a href={`mailto:${site.emails.expeditions || site.email}`} class="text-link font-mono text-obsidian">
+                {site.emails.expeditions || site.email}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="lg:col-span-8">
+        <form
+          id="walker-questionnaire"
+          data-endpoint={site.formEndpoint}
+          data-mailto={site.emails.expeditions || site.email}
+          class="atlas-card-heavy p-6 sm:p-8"
+        >
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="wq-name" class="field-label">Full Name *</label>
+              <span id="wq-name-hint" class="field-hint">As printed on travel &amp; hut registry ID</span>
+              <input
+                id="wq-name"
+                name="name"
+                type="text"
+                required
+                minlength="2"
+                autocomplete="name"
+                aria-describedby="wq-name-hint"
+                data-error="wq-name-err"
+                placeholder="Clara Lindholm"
+                class="field-input"
+              />
+              <p id="wq-name-err" class="field-error">Please enter your full name (at least 2 characters).</p>
+            </div>
+
+            <div>
+              <label for="wq-email" class="field-label">Email Address *</label>
+              <span id="wq-email-hint" class="field-hint">Format: walker@domain.com</span>
+              <input
+                id="wq-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                aria-describedby="wq-email-hint"
+                data-error="wq-email-err"
+                placeholder="clara@domain.org"
+                class="field-input"
+              />
+              <p id="wq-email-err" class="field-error">Enter a valid email address in the format name@domain.com.</p>
+            </div>
+
+            <div>
+              <label for="wq-tier" class="field-label">Reservation Type *</label>
+              <select
+                id="wq-tier"
+                name="tier"
+                required
+                data-error="wq-tier-err"
+                class="field-input field-select"
+              >
+                <option value="berthDeposit">Scheduled Open Berth Hold ($650 deposit)</option>
+                <option value="bespokeCharter">Private 8-Walker Ridge Charter ($1,800 retainer)</option>
+                <option value="routeConsult">1-on-1 Route &amp; Kit Readiness Review ($140)</option>
+              </select>
+              <p id="wq-tier-err" class="field-error">Select a reservation type.</p>
+            </div>
+
+            <div>
+              <label for="wq-party" class="field-label">Walkers / Riders in Party *</label>
+              <select
+                id="wq-party"
+                name="partySize"
+                required
+                data-error="wq-party-err"
+                class="field-input field-select"
+              >
+                <option value="1 solo walker (zero solo surcharge)">1 solo walker ($0 solo surcharge)</option>
+                <option value="2 walkers">2 walkers</option>
+                <option value="3 walkers">3 walkers</option>
+                <option value="4 walkers">4 walkers</option>
+                <option value="Private group (5 to 8 walkers)">Private group (5 to 8 walkers max)</option>
+              </select>
+              <p id="wq-party-err" class="field-error">Select your party size.</p>
+            </div>
+
+            <div>
+              <label for="wq-route" class="field-label">Preferred Expedition Route *</label>
+              <select
+                id="wq-route"
+                name="route"
+                required
+                data-error="wq-route-err"
+                class="field-input field-select"
+              >
+                {expeditions.map((exp) => (
+                  <option value={exp.id}>
+                    {exp.data.title} ({exp.data.durationDays}d · {formatMeters(exp.data.maxElevationM)} · {exp.data.grade})
+                  </option>
+                ))}
+              </select>
+              <p id="wq-route-err" class="field-error">Choose a preferred expedition route.</p>
+            </div>
+
+            <div>
+              <label for="wq-season" class="field-label">Season / 2027 Departure Window *</label>
+              <select
+                id="wq-season"
+                name="departure"
+                required
+                data-error="wq-season-err"
+                class="field-input field-select"
+              >
+                <option value="august-dry-ridge">August Dry Ridge (Jul – Aug 2027)</option>
+                <option value="june-snowline">June Snowline (May – Jun 2027)</option>
+                <option value="october-larch">October Larch (Sep – Oct 2027)</option>
+                {departures.map((dep) => (
+                  <option value={dep.data.id}>
+                    {dep.data.id} · {expMap.get(dep.data.expedition.id)} ({shortDate(dep.data.startDate)})
+                  </option>
+                ))}
+                <option value="custom-charter">Custom 2027 Private Charter Window</option>
+              </select>
+              <p id="wq-season-err" class="field-error">Select a preferred departure window.</p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="wq-experience" class="field-label">Recent Multi-Day Mountain or Pass-Cycling Experience *</label>
+              <span id="wq-exp-hint" class="field-hint">
+                Note recent multi-day routes walked/ridden, typical pack weight carried (6–9 kg), daily ascent comfort (600–1,100m) and footing on scree or exposed crests.
+              </span>
+              <textarea
+                id="wq-experience"
+                name="experience"
+                rows="4"
+                required
+                minlength="20"
+                aria-describedby="wq-exp-hint"
+                data-error="wq-exp-err"
+                placeholder="e.g. Completed a 5-day hut loop last September carrying a 7.5 kg pack with 900m daily climbs; steady on wet boulder fields and comfortable with early 06:30 starts."
+                class="field-input"
+              ></textarea>
+              <p id="wq-exp-err" class="field-error">
+                Please share at least a brief sentence (20+ characters) on your recent hill or touring experience.
+              </p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="wq-notes" class="field-label">Dietary, Refuge or Equipment Notes (Optional)</label>
+              <input
+                id="wq-notes"
+                name="notes"
+                type="text"
+                placeholder="Vegetarian hut meals, boot sizing question, rail arrival timing..."
+                class="field-input"
+              />
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-5">
+            <p class="max-w-md text-xs text-lichen">
+              Submitting holds your provisional berth for 72 hours at zero charge while your leader confirms grade fit. See{' '}
+              <a href="/terms/" class="text-link">Terms &amp; Rescue Insurance</a> and{' '}
+              <a href="/refund/" class="text-link">21-Day Refund Policy</a>.
+            </p>
+            <button type="submit" class="btn btn-pine cursor-pointer">
+              <span>Dispatch Questionnaire</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div
+            data-form-status
+            hidden
+            role="status"
+            aria-live="polite"
+            class="mt-5 border border-pine bg-pine-wash p-4 font-mono text-xs text-obsidian"
+          ></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  {/* Booking & Rescue Insurance FAQ */}
+  <section class="section-y survey-band">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="utm-label text-pine">STEP 03 // TARIFF &amp; POLICY FAQ</p>
+        <h2 id="book-faq-heading" class="mt-2 font-display text-display-s font-semibold text-obsidian">
+          Deposits, insurance <span class="italic font-normal text-pine">&amp; mountain weather</span>
+        </h2>
+      </div>
+      <div class="lg:col-span-8">
+        <FaqList items={bookFaq} headingId="book-faq-heading" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { bindAccessibleFormValidation } from '../lib/form-a11y';
+
+  const form = document.querySelector<HTMLFormElement>('#walker-questionnaire');
+  if (form) {
+    bindAccessibleFormValidation(form);
+
+    const tierSelect = form.querySelector<HTMLSelectElement>('#wq-tier');
+    const routeSelect = form.querySelector<HTMLSelectElement>('#wq-route');
+    const seasonSelect = form.querySelector<HTMLSelectElement>('#wq-season');
+    const statusBox = form.querySelector<HTMLElement>('[data-form-status]');
+    const readout = document.querySelector<HTMLElement>('[data-calibration-readout]');
+
+    // Pre-fill from URL query parameters (?route=...&season=...&departure=...&tier=...)
+    const params = new URLSearchParams(window.location.search);
+    const qTier = params.get('tier');
+    const qRoute = params.get('route');
+    const qDep = params.get('departure');
+    const qSeason = params.get('season');
+
+    if (qTier && tierSelect && [...tierSelect.options].some((o) => o.value === qTier)) {
+      tierSelect.value = qTier;
+    }
+    if (qRoute && routeSelect && [...routeSelect.options].some((o) => o.value === qRoute)) {
+      routeSelect.value = qRoute;
+    }
+    if (qDep && seasonSelect && [...seasonSelect.options].some((o) => o.value === qDep)) {
+      seasonSelect.value = qDep;
+    } else if (qSeason && seasonSelect && [...seasonSelect.options].some((o) => o.value === qSeason)) {
+      seasonSelect.value = qSeason;
+    }
+
+    // Wire tariff cards' fallback buttons on /book/ to select the clicked tier
+    document.querySelectorAll<HTMLAnchorElement>('[data-select-tier]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tier = btn.dataset.selectTier;
+        if (tier && tierSelect && [...tierSelect.options].some((o) => o.value === tier)) {
+          tierSelect.value = tier;
+        }
+      });
+    });
+
+    // Listen for live updates from the contextual ElevationRouteScrubber
+    window.addEventListener('compass:calibrate', ((e: CustomEvent) => {
+      const d = e.detail;
+      if (!d) return;
+      if (routeSelect && [...routeSelect.options].some((o) => o.value === d.expeditionSlug)) {
+        routeSelect.value = d.expeditionSlug;
+      }
+      if (!qDep && seasonSelect && [...seasonSelect.options].some((o) => o.value === d.seasonId)) {
+        seasonSelect.value = d.seasonId;
+      }
+      if (readout) {
+        readout.textContent = `${d.routeLabel} · ${d.seasonLabel} — ${Number(d.baseWeightKg).toFixed(1)} kg mandatory base weight (${d.openBerths} of 8 berths open).`;
+      }
+    }) as EventListener);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      const endpoint = (form.dataset.endpoint || '').trim();
+      const mailto = (form.dataset.mailto || 'dispatch@example.com').trim();
+
+      const summaryLines = [
+        `Walker: ${data.get('name')}`,
+        `Email: ${data.get('email')}`,
+        `Reservation Tier: ${data.get('tier')}`,
+        `Party Size: ${data.get('partySize')}`,
+        `Expedition Route: ${data.get('route')}`,
+        `Season / Departure: ${data.get('departure')}`,
+        `Experience: ${data.get('experience')}`,
+        `Notes: ${data.get('notes') || 'None'}`,
+      ];
+
+      if (endpoint) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: data,
+          });
+          if (statusBox) {
+            statusBox.hidden = false;
+            statusBox.textContent = res.ok
+              ? 'DISPATCH RECEIVED // Your walker experience sheet is queued for leader review within 24 hours.'
+              : 'TRANSMISSION ERROR // Please email your brief directly using the address on the left.';
+          }
+          if (res.ok) form.reset();
+          return;
+        } catch {
+          /* fall back to mailto below */
+        }
+      }
+
+      const subject = encodeURIComponent(`[Ridgeline 2027 Berth Inquiry] ${data.get('route')} — ${data.get('name')}`);
+      const body = encodeURIComponent(summaryLines.join('\n'));
+      if (statusBox) {
+        statusBox.hidden = false;
+        statusBox.textContent =
+          'MAILTO DRAFT PREPARED // Opening your mail client with your formatted walker sheet. If no mail client opens, send to ' +
+          mailto;
+      }
+      window.location.href = `mailto:${mailto}?subject=${subject}&body=${body}`;
+    });
+  }
+</script>

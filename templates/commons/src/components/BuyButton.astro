@@ -1,0 +1,56 @@
+---
+/** @block commons/monetization/BuyButton */
+import { site } from '../site.config';
+
+interface Props {
+  tierId: string;
+  label?: string;
+  amount?: number;
+  cadence?: string;
+  variant?: 'primary' | 'outline' | 'ochre';
+  class?: string;
+}
+
+const {
+  tierId,
+  label = 'Contribute Now',
+  amount,
+  cadence,
+  variant = 'primary',
+  class: className = '',
+} = Astro.props;
+
+const configuredUrl = site.payments.links[tierId]?.trim() || '';
+const isExternal = /^https?:\/\//i.test(configuredUrl);
+
+const params = new URLSearchParams();
+params.set('tier', tierId);
+if (amount !== undefined) params.set('amount', String(amount));
+if (cadence) params.set('cadence', cadence);
+
+const fallbackHref = `/contact/?${params.toString()}`;
+const href = configuredUrl || fallbackHref;
+
+const variantStyles = {
+  primary:
+    'bg-emerald text-white border-emerald hover:bg-slate hover:border-slate',
+  outline:
+    'bg-card text-slate border-slate hover:bg-ledger',
+  ochre:
+    'bg-ochre text-white border-ochre hover:bg-slate hover:border-slate',
+};
+---
+
+<a
+  href={href}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener' : undefined}
+  class:list={[
+    'inline-flex items-center justify-center gap-2 border px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-wider transition-colors',
+    variantStyles[variant],
+    className,
+  ]}
+>
+  <span>{label}</span>
+  <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
+</a>

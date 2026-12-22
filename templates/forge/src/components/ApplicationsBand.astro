@@ -1,0 +1,78 @@
+---
+/**
+ * @block forge/proof/ApplicationsBand
+ * Production OEM application deployments demonstrating tolerance & BOM outcomes.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  applications: CollectionEntry<'applications'>[];
+}
+const { applications } = Astro.props;
+const sorted = [...applications].sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="section-y datum-band">
+  <div class="shell">
+    <div class="max-w-2xl mb-8">
+      <p class="spec-code text-cobalt">SECTION 06 // FIELD DEPLOYMENT LEDGER</p>
+      <h2 class="headline mt-2 text-display-m text-steel">
+        Production programs machined and exported under NDA.
+      </h2>
+      <p class="mt-3 text-base text-gunmetal">
+        Representative hardware programs across subsea sensors, collaborative robotics, autonomous traction and rail power electronics.
+      </p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        sorted.map((entry) => {
+          const a = entry.data;
+          return (
+            <article class="spec-panel-heavy bg-surface p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="part-chip">{a.code}</span>
+                    <span class="font-mono text-xs font-semibold text-steel">{a.sector}</span>
+                  </div>
+                  <span class="tolerance-chip">{a.annualVolume}</span>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
+                  <div>
+                    <p class="spec-code text-gunmetal">Program Alias &amp; Alloy</p>
+                    <h3 class="mt-0.5 font-display text-lg font-semibold text-steel">{a.clientAlias}</h3>
+                    <p class="font-mono text-xs text-gunmetal mt-0.5">{a.alloyUsed}</p>
+                  </div>
+                  <div class="border border-cobalt bg-cobalt-wash/55 px-3 py-1.5 text-right">
+                    <p class="spec-code text-cobalt">{a.metricLabel}</p>
+                    <p class="metric-value text-xl text-steel">{a.metricValue}</p>
+                  </div>
+                </div>
+
+                <dl class="mt-4 space-y-2.5 border-t border-rule pt-3.5 text-sm">
+                  <div>
+                    <dt class="spec-code text-brass">Print Bottleneck</dt>
+                    <dd class="mt-0.5 text-gunmetal">{a.challenge}</dd>
+                  </div>
+                  <div>
+                    <dt class="spec-code text-cobalt">Shop-Floor Resolution</dt>
+                    <dd class="mt-0.5 text-steel">{a.outcome}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="mt-5 border-t border-rule pt-3 flex items-center justify-between font-mono text-xs">
+                <span class="text-gunmetal">Reference Platform</span>
+                <a href={`/products/${a.partRef.id}/`} class="text-link font-semibold">
+                  Inspect {a.partRef.id.split('-').slice(0, 2).join('-').toUpperCase()} Spec →
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

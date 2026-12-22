@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+
+const events = await getCollection('events');
+const volunteerUrl = site.volunteerUrl.trim();
+const isExternalVolunteer = /^https?:\/\//i.test(volunteerUrl);
+const kinds = [
+  'All Sessions',
+  'River Planting Saturday',
+  'Water-Sampling Walk',
+  'Footpath Timber Day',
+  'Annual Public Assembly',
+];
+---
+
+<BaseLayout
+  title="Volunteer River Workdays & Public Assembly"
+  description="Sign up for Saturday willow-staking crews, cleft-oak boardwalk carpentry days, citizen-hydrology DO calibration walks, and our Annual Public Ledger Assembly."
+>
+  <section class="border-b-2 border-slate bg-ledger/55 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+        Field Stewardship Calendar
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-bold text-slate sm:text-5xl">
+        Volunteer Workdays &amp;{' '}<span class="italic text-emerald">Public Assembly</span>
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+        No prior forestry or hydrology training required. Our reach leads supply chest waders, planting
+        bars, calibrated optical dissolved-oxygen handhelds, and hot midday broth on every riverbank session.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div
+        role="group"
+        aria-label="Filter events by session type"
+        class="mb-8 flex flex-wrap gap-2"
+      >
+        {kinds.map((k, idx) => (
+          <button
+            type="button"
+            data-event-filter={k}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'border px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer',
+              idx === 0
+                ? 'border-slate bg-slate text-white'
+                : 'border-slate bg-card text-slate hover:bg-ledger',
+            ]}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+
+      <div class="space-y-5">
+        {events.map((ev) => {
+          const d = ev.data;
+          const rsvpHref = isExternalVolunteer
+            ? volunteerUrl
+            : `/contact/?event=${encodeURIComponent(d.id)}`;
+          return (
+            <article
+              data-event-kind={d.kind}
+              class="border border-slate bg-card p-5 sm:p-7"
+            >
+              <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                <div class="lg:col-span-3">
+                  <span class="inline-block border border-slate bg-ledger px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate">
+                    {d.code} · {d.kind}
+                  </span>
+                  <p class="mt-3 font-serif text-xl font-bold text-slate">{d.dayLabel}</p>
+                  <p class="mt-1 font-mono text-xs text-emerald tabular-nums">{d.time}</p>
+                  <p class="mt-1 font-mono text-xs text-muted">{d.basin}</p>
+                </div>
+
+                <div class="lg:col-span-6">
+                  <h2 class="font-serif text-2xl font-bold leading-snug text-slate">
+                    {d.title}
+                  </h2>
+                  <p class="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
+                    {d.summary}
+                  </p>
+                  <dl class="mt-4 space-y-1.5 border-t border-rule pt-3 font-mono text-xs">
+                    <div class="flex flex-wrap gap-x-2">
+                      <dt class="font-semibold text-slate">Trailhead Muster:</dt>
+                      <dd class="text-muted">{d.meetingPoint}</dd>
+                    </div>
+                    <div class="flex flex-wrap gap-x-2">
+                      <dt class="font-semibold text-slate">Kit Supplied:</dt>
+                      <dd class="text-muted">{d.gearProvided}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="flex flex-col justify-between border-t border-rule pt-4 lg:col-span-3 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
+                  <div>
+                    <p class="font-mono text-xs uppercase tracking-wider text-muted">Crew Roster</p>
+                    <p class="mt-1 font-serif text-2xl font-bold text-slate tabular-nums">
+                      {d.spotsLeft}{' '}
+                      <span class="font-mono text-xs font-normal text-muted">
+                        / {d.capacity} spots open
+                      </span>
+                    </p>
+                  </div>
+
+                  <a
+                    href={rsvpHref}
+                    target={isExternalVolunteer ? '_blank' : undefined}
+                    rel={isExternalVolunteer ? 'noopener' : undefined}
+                    class="mt-4 inline-flex w-full items-center justify-center gap-2 border border-emerald bg-emerald px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-slate hover:bg-slate"
+                  >
+                    <span>Reserve Crew Spot</span>
+                    <span aria-hidden="true">{isExternalVolunteer ? '↗' : '→'}</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="mt-10 border border-slate bg-ledger/70 p-6">
+        <h2 class="font-serif text-xl font-bold text-slate">
+          River Safety &amp;{' '}<span class="italic text-emerald">Accessibility Notes</span>
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          Every fieldwork session starts with a 15-minute river-stage and tool briefing covered under
+          our volunteer public-liability mutual policy. If winter spate rainfall pushes river gauge discharge
+          above safe wading thresholds, we notify registered crew by 19:00 the evening prior and shift work
+          to upland oak stile assembly. Step-free citizen-hydrology stations are available at Kestrel Marsh Sluice #1.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-event-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-event-kind]');
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kind = btn.dataset.eventFilter || 'All Sessions';
+      btns.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('bg-slate', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-card', !active);
+        b.classList.toggle('text-slate', !active);
+      });
+      items.forEach((el) => {
+        el.hidden = kind !== 'All Sessions' && el.dataset.eventKind !== kind;
+      });
+    });
+  });
+</script>

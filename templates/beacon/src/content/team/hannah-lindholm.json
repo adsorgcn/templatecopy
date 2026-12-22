@@ -1,0 +1,6 @@
+{
+  "name": "Hannah Lindholm",
+  "role": "Staff Systems Engineer, TLS & PKI",
+  "bio": "Maintains the x509 chain inspector, OCSP staple verifier and split-horizon DNS CAA drift detector across 24 POPs.",
+  "order": 4
+}

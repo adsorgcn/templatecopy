@@ -1,0 +1,18 @@
+{
+  "id": "survey",
+  "code": "PKG-01",
+  "name": "On-Site Measured Survey & Feasibility Package",
+  "summary": "Half-day site attendance by a master joiner and surveyor with 3D laser point-cloud capture, substrate moisture probes and an itemised feasibility budget.",
+  "price": 950,
+  "turnaround": "7 working days from site visit",
+  "creditNote": "100% credited toward Stage 02 shop drawings within 90 days",
+  "deliverables": [
+    "As-built CAD floorplan & wall elevations accurate to ±1.5 mm",
+    "Masonry breathability, subfloor damp & consumer-unit MEP check",
+    "Two preliminary joinery/layout options with physical timber & stone swatches",
+    "Line-by-line fixed-schedule build budget & programme week chart"
+  ],
+  "ctaLabel": "Book Measured Survey",
+  "featured": true,
+  "order": 1
+}

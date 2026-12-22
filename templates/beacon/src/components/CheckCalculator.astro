@@ -1,0 +1,275 @@
+---
+/**
+ * @block beacon/telemetry/CheckCalculator
+ * Interactive Probe Check Interval, SLA Error-Budget & Plan Cost Calculator used on / and /pricing/.
+ */
+import { site } from '../site.config';
+import { checkoutLink } from '../lib/util';
+
+interface Props {
+  instanceId?: string;
+}
+const { instanceId = 'calc' } = Astro.props;
+const starterHref = checkoutLink('starter', 'annual');
+const quorumHref = checkoutLink('quorum', 'annual');
+const enterpriseHref = site.cta.sales.href;
+---
+
+<div
+  class="dossier"
+  data-calc-root
+  data-symbol={site.payments.symbol}
+  data-href-starter={starterHref}
+  data-href-quorum={quorumHref}
+  data-href-enterprise={enterpriseHref}
+  id={instanceId}
+>
+  <div class="dossier-sheet grid gap-8 p-6 sm:p-9 lg:grid-cols-12">
+    <!-- Left controls -->
+    <div class="space-y-6 lg:col-span-7">
+      <div>
+        <div class="flex items-baseline justify-between gap-2">
+          <label for={`${instanceId}-endpoints`} class="label mb-0">
+            Monitored HTTP / TLS endpoints
+          </label>
+          <output
+            for={`${instanceId}-endpoints`}
+            class="headline tabular text-2xl text-navy"
+            data-calc-endpoints-out
+          >
+            45 endpoints
+          </output>
+        </div>
+        <input
+          id={`${instanceId}-endpoints`}
+          type="range"
+          min="5"
+          max="250"
+          step="5"
+          value="45"
+          class="beacon-slider mt-2"
+          style="--attr-min:5; --attr-max:250; --control-value:45;"
+          aria-valuetext="45 monitored endpoints"
+          data-calc-endpoints
+        />
+        <div class="mt-1 flex justify-between font-mono text-[0.7rem] text-slate">
+          <span>5 endpoints</span>
+          <span>100 (Quorum Pro cap)</span>
+          <span>250+ enterprise</span>
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <fieldset>
+          <legend class="label">Synthetic check interval</legend>
+          <div class="grid grid-cols-2 gap-2">
+            {
+              [
+                { sec: 60, label: '60 sec' },
+                { sec: 30, label: '30 sec' },
+                { sec: 10, label: '10 sec' },
+                { sec: 5, label: '5 sec' },
+              ].map((opt) => (
+                <label class="calc-opt flex cursor-pointer items-center justify-center rounded-lg border border-line bg-paper px-3 py-2.5 font-mono text-xs font-semibold text-slate transition-colors">
+                  <input
+                    type="radio"
+                    name={`${instanceId}-interval`}
+                    value={String(opt.sec)}
+                    checked={opt.sec === 10}
+                    class="sr-only"
+                    data-calc-interval
+                  />
+                  <span>{opt.label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="label">Regional quorum size</legend>
+          <div class="grid grid-cols-3 gap-2">
+            {
+              [
+                { pops: 3, label: '2-of-3' },
+                { pops: 5, label: '3-of-5' },
+                { pops: 8, label: '5-of-8' },
+              ].map((opt) => (
+                <label class="calc-opt flex cursor-pointer items-center justify-center rounded-lg border border-line bg-paper px-2.5 py-2.5 font-mono text-xs font-semibold text-slate transition-colors">
+                  <input
+                    type="radio"
+                    name={`${instanceId}-quorum`}
+                    value={String(opt.pops)}
+                    checked={opt.pops === 5}
+                    class="sr-only"
+                    data-calc-quorum
+                  />
+                  <span>{opt.label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Monthly SLA Downtime Error Budget Table -->
+      <div class="rounded-xl border border-line bg-panel/45 p-4">
+        <p class="readout text-slate">MONTHLY SLA ERROR BUDGET &amp; DETECTION SHARE (30.44-DAY MONTH)</p>
+        <dl class="mt-3 grid grid-cols-3 gap-3 font-mono text-xs">
+          <div class="rounded-lg border border-line bg-paper p-3">
+            <dt class="text-slate">99.9% SLA</dt>
+            <dd class="mt-1 text-sm font-semibold text-navy">43m 50s</dd>
+            <dd class="mt-0.5 text-[0.68rem] text-ok" data-budget-999>Detects in 15s (0.6%)</dd>
+          </div>
+          <div class="rounded-lg border border-line bg-paper p-3">
+            <dt class="text-slate">99.95% SLA</dt>
+            <dd class="mt-1 text-sm font-semibold text-navy">21m 55s</dd>
+            <dd class="mt-0.5 text-[0.68rem] text-ok" data-budget-9995>Detects in 15s (1.1%)</dd>
+          </div>
+          <div class="rounded-lg border border-line bg-paper p-3">
+            <dt class="text-slate">99.99% SLA</dt>
+            <dd class="mt-1 text-sm font-semibold text-navy">4m 23s</dd>
+            <dd class="mt-0.5 text-[0.68rem] text-ultramarine" data-budget-9999>Detects in 15s (5.7%)</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Right output dossier -->
+    <div class="flex flex-col justify-between rounded-xl border border-line bg-panel/55 p-6 lg:col-span-5">
+      <div>
+        <span class="pill-ultra" data-calc-tier-pill>RECOMMENDED · QUORUM PRO</span>
+        <div class="mt-4 flex items-baseline gap-2">
+          <span class="headline tabular text-4xl text-navy sm:text-5xl" data-calc-price>
+            {site.payments.symbol}119
+          </span>
+          <span class="text-sm text-slate" data-calc-unit>/ month (billed annually)</span>
+        </div>
+        <p class="mt-2 text-sm leading-relaxed text-slate" data-calc-reason>
+          Covers up to 100 endpoints at 10-second intervals with 3-of-5 ASN quorum and zero overage charges for confirmation retries.
+        </p>
+
+        <dl class="mt-6 space-y-3 border-t border-line pt-5 font-mono text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-slate">Monthly synthetic checks</dt>
+            <dd class="tabular font-semibold text-navy" data-calc-volume>58,320,000 checks</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-slate">Mean quorum detection</dt>
+            <dd class="tabular font-semibold text-ok" data-calc-ttd>15 seconds</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-slate">Quorum retry surcharges</dt>
+            <dd class="font-semibold text-ok">{site.payments.symbol}0.00 (included)</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="mt-7">
+        <a href={quorumHref} class="btn btn-ultra w-full" data-calc-cta>
+          <span data-calc-cta-label>Start 14-day Quorum Pro trial</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .calc-opt:has(input:checked) {
+    border-color: var(--color-ultramarine);
+    background: color-mix(in oklab, var(--color-ultramarine) 10%, var(--color-paper));
+    color: var(--color-ultramarine);
+  }
+  .calc-opt:has(input:focus-visible) {
+    outline: 2px solid var(--color-ultramarine);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-calc-root]').forEach((root) => {
+    const symbol = root.dataset.symbol || '$';
+    const hrefStarter = root.dataset.hrefStarter || '/signup/?plan=starter&billing=annual';
+    const hrefQuorum = root.dataset.hrefQuorum || '/signup/?plan=quorum&billing=annual';
+    const hrefEnterprise = root.dataset.hrefEnterprise || '/contact/?topic=sales';
+
+    const epInput = root.querySelector<HTMLInputElement>('[data-calc-endpoints]');
+    const epOut = root.querySelector<HTMLElement>('[data-calc-endpoints-out]');
+    const intervalRadios = root.querySelectorAll<HTMLInputElement>('[data-calc-interval]');
+    const quorumRadios = root.querySelectorAll<HTMLInputElement>('[data-calc-quorum]');
+
+    const b999 = root.querySelector<HTMLElement>('[data-budget-999]');
+    const b9995 = root.querySelector<HTMLElement>('[data-budget-9995]');
+    const b9999 = root.querySelector<HTMLElement>('[data-budget-9999]');
+
+    const tierPill = root.querySelector<HTMLElement>('[data-calc-tier-pill]');
+    const priceEl = root.querySelector<HTMLElement>('[data-calc-price]');
+    const unitEl = root.querySelector<HTMLElement>('[data-calc-unit]');
+    const reasonEl = root.querySelector<HTMLElement>('[data-calc-reason]');
+    const volEl = root.querySelector<HTMLElement>('[data-calc-volume]');
+    const ttdEl = root.querySelector<HTMLElement>('[data-calc-ttd]');
+    const ctaEl = root.querySelector<HTMLAnchorElement>('[data-calc-cta]');
+    const ctaLabel = root.querySelector<HTMLElement>('[data-calc-cta-label]');
+
+    const update = () => {
+      const endpoints = Number(epInput?.value || '45');
+      const intervalSec = Number(
+        [...intervalRadios].find((r) => r.checked)?.value || '10',
+      );
+      const pops = Number([...quorumRadios].find((r) => r.checked)?.value || '5');
+
+      if (epInput) {
+        epInput.style.setProperty('--control-value', String(endpoints));
+        epInput.setAttribute('aria-valuetext', `${endpoints} monitored endpoints`);
+      }
+      if (epOut) epOut.textContent = `${endpoints} endpoints`;
+
+      const secondsPerMonth = 30 * 86400;
+      const checks = Math.round((secondsPerMonth / intervalSec) * endpoints * pops);
+      const ttd = intervalSec + 5; // primary interval + 5s out-of-cycle quorum fan-out
+
+      if (volEl) volEl.textContent = `${checks.toLocaleString('en-US')} checks`;
+      if (ttdEl) ttdEl.textContent = `${ttd} seconds`;
+
+      const pct = (budgetSec: number) => Math.min(100, (ttd / budgetSec) * 100).toFixed(1);
+      if (b999) b999.textContent = `Detects in ${ttd}s (${pct(2630)}%)`;
+      if (b9995) b9995.textContent = `Detects in ${ttd}s (${pct(1315)}%)`;
+      if (b9999) b9999.textContent = `Detects in ${ttd}s (${pct(263)}%)`;
+
+      if (endpoints <= 15 && intervalSec >= 60 && pops <= 3) {
+        if (tierPill) tierPill.textContent = 'RECOMMENDED · TELEMETRY SEED';
+        if (priceEl) priceEl.textContent = `${symbol}0`;
+        if (unitEl) unitEl.textContent = 'forever (no card required)';
+        if (reasonEl)
+          reasonEl.textContent =
+            'Fits completely inside our free Telemetry Seed tier: up to 15 endpoints at 60-second cadence with 2-of-3 regional quorum.';
+        if (ctaEl) ctaEl.href = hrefStarter;
+        if (ctaLabel) ctaLabel.textContent = 'Start free Telemetry Seed workspace';
+      } else if (endpoints <= 100 && intervalSec >= 10 && pops <= 5) {
+        if (tierPill) tierPill.textContent = 'RECOMMENDED · QUORUM PRO';
+        if (priceEl) priceEl.textContent = `${symbol}119`;
+        if (unitEl) unitEl.textContent = '/ month (billed annually)';
+        if (reasonEl)
+          reasonEl.textContent =
+            'Covers up to 100 endpoints down to 10-second intervals with 3-of-5 ASN quorum, 5 status pages and live Trust Center API.';
+        if (ctaEl) ctaEl.href = hrefQuorum;
+        if (ctaLabel) ctaLabel.textContent = 'Start 14-day Quorum Pro trial';
+      } else {
+        if (tierPill) tierPill.textContent = 'RECOMMENDED · ASSURANCE & ENTERPRISE';
+        if (priceEl) priceEl.textContent = 'Custom';
+        if (unitEl) unitEl.textContent = 'annual agreement';
+        if (reasonEl)
+          reasonEl.textContent =
+            'Built for >100 endpoints, 5-second synthetic cadence or 5-of-8 custom quorum topologies with NDA-gated Trust Center vaults.';
+        if (ctaEl) ctaEl.href = hrefEnterprise;
+        if (ctaLabel) ctaLabel.textContent = 'Request enterprise briefing';
+      }
+    };
+
+    epInput?.addEventListener('input', update);
+    intervalRadios.forEach((r) => r.addEventListener('change', update));
+    quorumRadios.forEach((r) => r.addEventListener('change', update));
+    update();
+  });
+</script>

@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const routes = [
+  { label: 'Return to /', href: '/', primary: true },
+  { label: 'Live Proof Verifier', href: '/verifier/', primary: false },
+  { label: 'Standard Circuits', href: '/circuits/', primary: false },
+  { label: 'Security Audits', href: '/audits/', primary: false },
+];
+---
+
+<Base
+  title="404 — Merkle path unbound"
+  description={`The requested route is absent from ${site.name}'s static commitment manifest. Jump back to the interactive verifier, circuits or security audits.`}
+  noindex
+>
+  <section class="section-y bg-void">
+    <div class="shell flex min-h-[65vh] items-center justify-center">
+      <div class="proof-cell proof-ticks w-full max-w-2xl overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-void px-4 py-2.5 font-mono text-xs">
+          <span class="text-fault">ERR_MERKLE_PATH_UNBOUND // HTTP 404</span>
+          <span class="text-steel">{site.cliBinary} verify --route</span>
+        </div>
+
+        <div class="p-6 sm:p-10">
+          <p class="font-mono text-xs text-ice">
+            $ {site.cliBinary} lookup --manifest $REQUEST_URI
+          </p>
+          <h1 class="display-heading mt-4 text-display-m">
+            <span class="block text-white">404: No inclusion witness</span>
+            <span class="block text-ash">for this route.</span>
+          </h1>
+          <p class="mt-4 max-w-[52ch] text-sm leading-relaxed text-ash sm:text-base">
+            The requested URI has no matching leaf in this deployment's static route tree. Choose a
+            verified protocol entrypoint below:
+          </p>
+
+          <div class="mt-6 border border-rule bg-void p-3.5 font-mono text-xs leading-relaxed text-steel">
+            <div>status: non-inclusion confirmed in 0.2 ms</div>
+            <div class="text-ice">hint: canonical directory routes end with a trailing slash (/)</div>
+          </div>
+
+          <ul class="mt-7 flex flex-wrap gap-3">
+            {
+              routes.map((r) => (
+                <li>
+                  <a href={r.href} class:list={['btn', r.primary ? 'btn-ice' : 'btn-slab']}>
+                    {r.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

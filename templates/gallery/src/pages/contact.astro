@@ -1,0 +1,302 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const works = (await getCollection('works')).sort((a, b) => a.data.order - b.data.order);
+
+const desks = [
+  { label: 'Print Room & Collector Acquisitions', email: site.emails.acquisitions },
+  { label: 'Curatorial & Institutional Loans', email: site.emails.curatorial },
+  { label: 'Press, Monographs & Photography', email: site.emails.press },
+  { label: 'Registrar, Provenance & Legal', email: site.emails.legal },
+].filter((d) => d.email && d.email.trim());
+---
+
+<Base
+  title="Collector, Viewing & Press Desk"
+  description={`Reserve a numbered print edition, book a private Print Cabinet viewing appointment or contact the curatorial and registrar desks at ${site.name}.`}
+  schema={[
+    webPage('ContactPage', `Contact ${site.name}`, '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]),
+  ]}
+>
+  <PageHead
+    code="REGISTRAR & COLLECTOR DESK"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Edition reservations,"
+    italicSuffix="private viewings & press"
+    lead="Inquire about a numbered work from the Print Room, request an unglazed solander table appointment in Basel, or coordinate institutional loans and press dossiers."
+    asideLabel="Response Cadence"
+    asideValue="Within 1 Business Day"
+    asideNote={site.email}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left 7 Cols: Structured Collector & Visitor Inquiry Form -->
+      <div class="lg:col-span-7">
+        <div class="catalogue-box bg-wall p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-carbon pb-4">
+            <span class="badge-plinth">REGISTRAR DISPATCH SHEET</span>
+            <span class="plaque-meta text-ash" data-prefill-badge hidden>
+              Viewing Room selection loaded
+            </span>
+          </div>
+
+          <form
+            id="collector-intake-form"
+            action={site.formEndpoint || undefined}
+            method={site.formEndpoint ? 'POST' : undefined}
+            data-form-endpoint={site.formEndpoint}
+            data-fallback-email={site.emails.acquisitions || site.email}
+            data-site-name={site.name}
+            class="mt-6 space-y-5"
+          >
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="visitor-name" class="field-label">Full Name *</label>
+                <input
+                  id="visitor-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  required
+                  placeholder="Dr. Elena Rostova"
+                  class="field-input"
+                />
+              </div>
+              <div>
+                <label for="visitor-email" class="field-label">Email Address *</label>
+                <input
+                  id="visitor-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  placeholder="collector@example.org"
+                  class="field-input"
+                />
+              </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="inquiry-type" class="field-label">Desk / Purpose *</label>
+                <select id="inquiry-type" name="inquiry" class="field-input field-select">
+                  <option value="acquisition">Edition Acquisition / Reserve Hold</option>
+                  <option value="viewing">Private Print Cabinet Viewing Appointment</option>
+                  <option value="membership">Patron &amp; Collector Circle</option>
+                  <option value="ticket">Timed Entry / Private Group Tour</option>
+                  <option value="press">Press, Institutional Loan &amp; Monographs</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="edition-select" class="field-label">Edition or Programme Reference</label>
+                <select id="edition-select" name="work" class="field-input field-select">
+                  <option value="">General Kunsthalle / Not edition-specific</option>
+                  {
+                    works.map((w) => (
+                      <option value={w.id}>
+                        {w.data.accessionNo} — {w.data.title} ({w.data.dimensions}, {formatMoney(w.data.price)})
+                      </option>
+                    ))
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="framing-select" class="field-label">Framing Preference</label>
+                <select id="framing-select" name="frame" class="field-input field-select">
+                  <option value="undecided">Advise based on my lighting / space</option>
+                  <option value="unframed">Unframed Archival Print (Solander flat-pack)</option>
+                  <option value="oak">Raw Oak Float Frame (+$220)</option>
+                  <option value="aluminium">Blackened Aluminium Museum Frame (+$290)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="destination-city" class="field-label">Shipping City / Country (Optional)</label>
+                <input
+                  id="destination-city"
+                  name="destination"
+                  type="text"
+                  autocomplete="country-name"
+                  placeholder="Zurich, Switzerland"
+                  class="field-input"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="inquiry-notes" class="field-label">Notes, Preferred Viewing Dates or Condition Questions *</label>
+              <textarea
+                id="inquiry-notes"
+                name="message"
+                rows="5"
+                required
+                placeholder="Let our Registrar know if you would like a 7-day collector reserve, condition photographs, or specific dates for a Print Cabinet study visit."
+                class="field-input"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
+              <p class="font-mono text-xs text-ash">
+                {
+                  site.formEndpoint
+                    ? 'Submits directly over HTTPS to our Registrar desk.'
+                    : `Opens a pre-addressed registrar dispatch to ${site.emails.acquisitions || site.email}.`
+                }
+              </p>
+              <button type="submit" id="submit-inquiry-btn" class="btn btn-vermilion cursor-pointer">
+                <span>Send to Registrar</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <p
+              data-form-status
+              aria-live="polite"
+              class="hidden border border-carbon bg-plinth p-3 font-mono text-xs text-carbon"
+            ></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right 5 Cols: Direct Curatorial Desks & Premises -->
+      <aside class="space-y-6 lg:col-span-5" aria-label="Direct curatorial desks and gallery premises">
+        <div class="wall-plaque bg-plinth/55 p-6">
+          <p class="plaque-meta text-vermilion">DIRECT CURATORIAL DESKS</p>
+          <dl class="mt-4 divide-y divide-rule">
+            <div class="py-3 first:pt-0">
+              <dt class="font-mono text-xs uppercase tracking-wider text-ash">General Reception</dt>
+              <dd class="mt-1 text-sm font-medium text-carbon">
+                <a href={`mailto:${site.email}`} class="text-link">{site.email}</a>
+              </dd>
+            </div>
+            {
+              desks.map((desk) => (
+                <div class="py-3 last:pb-0">
+                  <dt class="font-mono text-xs uppercase tracking-wider text-ash">{desk.label}</dt>
+                  <dd class="mt-1 text-sm font-medium text-carbon">
+                    <a href={`mailto:${desk.email}`} class="text-link">{desk.email}</a>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="catalogue-box bg-wall p-6">
+          <p class="plaque-meta text-carbon">Kunsthalle &amp; Print Cabinet Premises</p>
+          <p class="mt-2 font-serif text-xl text-carbon">{site.company.legalName}</p>
+          <p class="mt-1 text-sm text-ash">{site.company.address}</p>
+          <p class="mt-3 border-t border-rule pt-3 font-mono text-xs text-ash">{site.company.hours}</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a href="/visit/#floor-map" class="btn btn-wall min-h-10 px-3.5 py-2 text-xs">
+              <span>Floor map &amp; access</span>
+            </a>
+            <a href="/refund/" class="btn btn-wall min-h-10 px-3.5 py-2 text-xs">
+              <span>Shipping &amp; returns</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#collector-intake-form');
+  const badge = document.querySelector<HTMLElement>('[data-prefill-badge]');
+  const statusEl = document.querySelector<HTMLElement>('[data-form-status]');
+
+  if (form) {
+    const params = new URLSearchParams(window.location.search);
+    const inquirySelect = form.querySelector<HTMLSelectElement>('#inquiry-type');
+    const workSelect = form.querySelector<HTMLSelectElement>('#edition-select');
+    const frameSelect = form.querySelector<HTMLSelectElement>('#framing-select');
+    const notesArea = form.querySelector<HTMLTextAreaElement>('#inquiry-notes');
+
+    const inquiry = params.get('inquiry');
+    const work = params.get('work');
+    const accession = params.get('accession');
+    const frame = params.get('frame');
+    const lighting = params.get('lighting');
+    const price = params.get('price');
+    const tier = params.get('tier');
+    const ticket = params.get('ticket');
+    const item = params.get('item');
+
+    let touched = false;
+
+    if (inquiry && inquirySelect && [...inquirySelect.options].some((o) => o.value === inquiry)) {
+      inquirySelect.value = inquiry;
+      touched = true;
+    }
+    if (work && workSelect && [...workSelect.options].some((o) => o.value === work)) {
+      workSelect.value = work;
+      touched = true;
+    }
+    if (frame && frameSelect && [...frameSelect.options].some((o) => o.value === frame)) {
+      frameSelect.value = frame;
+      touched = true;
+    }
+
+    const lines: string[] = [];
+    if (accession || work) {
+      lines.push(`Edition reference: ${accession ? accession + ' ' : ''}(${work || 'Print Room'})`);
+    }
+    if (frame) lines.push(`Selected framing specification: ${frame}`);
+    if (lighting) lines.push(`Previewed in Viewing Room under: ${lighting} illumination`);
+    if (price) lines.push(`Quoted total: $${Number(price).toLocaleString('en-US')}`);
+    if (tier) lines.push(`Patron Circle tier: ${tier}`);
+    if (ticket) lines.push(`Timed ticket / tour request: ${ticket}`);
+    if (item && !work && !tier && !ticket) lines.push(`Catalogue item key: ${item}`);
+
+    if (lines.length && notesArea && !notesArea.value.trim()) {
+      notesArea.value = `${lines.join('\n')}\n\nPlease advise on current availability and next steps.`;
+      touched = true;
+    }
+
+    if (touched && badge) {
+      badge.hidden = false;
+    }
+
+    form.addEventListener('submit', (e) => {
+      const endpoint = (form.dataset.formEndpoint || '').trim();
+      if (endpoint) return; // Let native HTTPS POST proceed when configured
+
+      e.preventDefault();
+      const fd = new FormData(form);
+      const to = form.dataset.fallbackEmail || 'desk@example.com';
+      const siteName = form.dataset.siteName || 'Northlight';
+      const subjPurpose = String(fd.get('inquiry') || 'inquiry').toUpperCase();
+      const subjWork = String(fd.get('work') || '').trim();
+      const subject = `[${siteName} ${subjPurpose}]${subjWork ? ` ${subjWork}` : ''}`;
+
+      const body = [
+        `Name: ${fd.get('name') || ''}`,
+        `Email: ${fd.get('email') || ''}`,
+        `Desk: ${fd.get('inquiry') || ''}`,
+        `Edition: ${fd.get('work') || 'N/A'}`,
+        `Framing: ${fd.get('frame') || 'N/A'}`,
+        `Destination: ${fd.get('destination') || 'N/A'}`,
+        '',
+        String(fd.get('message') || ''),
+      ].join('\n');
+
+      if (statusEl) {
+        statusEl.textContent = `Prepared registrar email to ${to}. Opening your mail client…`;
+        statusEl.classList.remove('hidden');
+      }
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

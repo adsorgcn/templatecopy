@@ -1,0 +1,32 @@
+[
+  {
+    "question": "Why is every departure capped strictly at eight walkers or riders?",
+    "answer": "Mountain refuges, narrow ridge cables and quiet coastal boathouses break down above eight guests. At eight walkers per leader, we move at conversational pace without stringing out across 800 metres of scree, fit around a single timber table at supper, and leave fragile alpine turf intact.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "How do your stamped difficulty grades (Grade A+ through Grade C) translate to fitness?",
+    "answer": "Grade A+ suits regular walkers comfortable with 14–16 km days and 550m ascent on coastal tracks. Grade B and B+ require consecutive 6–8 hour mountain days with 800–1,150m of daily climb carrying a 6.5–8.0 kg pack across talus, wet granite slabs and occasional fixed-wire steps. Grade C adds winter névé, micro-crampons and sub-zero plateau wind.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "Is baggage shuttled by road van between huts?",
+    "answer": "On our five foot traverses, no—half the quiet of a high traverse comes from sleeping above roadless cols where vans cannot reach. You carry your own 6.4–8.6 kg base pack, and every evening hut provides blankets, hot two-course suppers and breakfast. On the Solberg Hut-to-Hut gravel pass ride, everything rides in weatherproof frame bags with emergency mechanical backup.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "What happens if severe mountain weather closes a high pass mid-traverse?",
+    "answer": "Every route survey sheet includes pre-mapped foul-weather valley contours and secondary refuge links. Your expedition leader holds absolute field authority to reroute below the storm line when lightning, gale gusts above 75 km/h or whiteout icing threaten ridge safety. Detailed rerouting rules live in our Terms of Expedition.",
+    "on": ["home", "book"]
+  },
+  {
+    "question": "What travel and mountain rescue insurance is required?",
+    "answer": "All participants must carry personal expedition insurance covering helicopter mountain search-and-rescue up to the route’s maximum elevation (up to 3,000m on Valserine, including off-road backcountry evacuation) plus medical repatriation. Policy numbers are verified 30 days prior to rendezvous.",
+    "on": ["book"]
+  },
+  {
+    "question": "Can solo walkers book a single berth without paying a single-supplement surcharge?",
+    "answer": "Yes. More than half of our walkers travel solo. Because high mountain huts use shared alpine bunkrooms and twin boathouse cabins, solo walkers pay the exact standard per-berth tariff with zero solo surcharge.",
+    "on": ["home", "book"]
+  }
+]

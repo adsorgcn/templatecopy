@@ -3,6 +3,50 @@
 Every release is published to npm as `tplcopy` and tagged `v<version>` on the same commit.
 每次发包都打 tag `v<版本>`，tag 和发包是同一个提交。
 
+## 1.2.0 (2026-12-22)
+
+Eighteen more original Astro templates, bringing the library from eighteen to thirty-six, plus a repository-side block indexer (`scripts/index-blocks.mjs`) that extracts every template's Design DNA (`@theme` tokens, self-hosted Fontsource stacks, collections and routes) and modular Astro building blocks (`src/components/*.astro`):
+
+- forge: B2B industrial manufacturer, CNC machining and OEM/ODM export site (orthographic assembly callout pins and live MOQ / alloy BOM quoter).
+- counsel: law firm, tax advisory and partner chambers site (matter-area and jurisdiction triage folio drafting a preliminary stage-capped fee memorandum).
+- nexus: AI agent skills, MCP servers and workflow registry (5-host universal config morph, dry-run JSON trace replay and zero-trust capability matrix).
+- foundry: digital goods, type foundry, icon sets and UI templates shop (live editable 1000-UPM proof sheet with metric guidelines and seat-multiplier license desk).
+- beacon: uptime monitoring, public status page and security Trust Center SaaS (90-day multi-region heartbeat scrubber, timestamped postmortems and carrier-quorum incident drill).
+- cipher: zero-knowledge cryptography, verifiable compute and protocol site (1-bit Bayer dither plates, real WebCrypto SHA-256 Merkle prover with single-byte tamper detection and batch cost curve).
+- tempo: strength gym, reformer Pilates studio and coached athletic club (7-day modality/time floor filter and weekly training cadence break-even calculator).
+- fleet: grand-tourer car rental, coastal yacht charter and campervan hire (orthographic side-elevation blueprints and multi-day / mileage / handover charter tariff calculator).
+- timber: renovation contractor, custom joinery workshop and courtyard builder (strip-out vs finished oak elevation scrubber and m² × timber/stone swatch build estimator).
+- garage: independent EV and mechanical workshop and local trade shop (drivetrain-aware flat-rate workshop job card builder with zero-hidden-markup parts & labour breakdown).
+- compass: boutique expedition outfitter, trekking tours and travel agency (Day 01–08 topographic SVG elevation ridgeline scrubber and gram-counted seasonal pack-weight calibrator).
+- gallery: contemporary art museum, exhibition gallery and edition print room (5500K / 3000K / darkroom viewing wall switch, 1.75m human scale silhouette and float-frame selector).
+- gazette: high-density industry news wire, financial broadsheet and morning briefing (2-Minute Telegraph Wire, 10-Minute Executive Briefing and Full Broadsheet reading-budget morph).
+- academy: university department, research institute, independent school and open press (semester ECTS credit & fellowship net-tuition planner plus 1-click BibTeX / APA monograph citations).
+- canon: living brand guidelines manual, design system portal and press asset hub (live 8×8 WCAG luminance contrast matrix, 1.5× logo clear-space calipers and Tailwind v4 / W3C token exporter).
+- arcade: indie game showcase, interactive world field guide, collector store and Press Kit (Low-Tide Day vs Spring-Tide Lantern Night SVG lock-station diorama switcher and 1-click journalist Press Kit).
+- commons: nonprofit foundation, conservation trust, open-source grant fund and civic org (penny-for-penny 84% / 11% / 5% donation impact splitter converting gifts into metres of riverbank restored).
+- monogram: personal website, principal consultant, fractional advisor and living CV (zero-flash Light / Warm Rag / Dark reading paper switch, UTC working-hour overlap strip and print-ready CV).
+
+再增十八套原创 Astro 模板，全库从十八套扩至三十六套；并在仓库侧新增积木块索引提取器（`scripts/index-blocks.mjs`），一键提取全部三十六套的视觉母体（`@theme` 令牌、本地字体栈、内容集合与路由）与四百余个模块化 Astro 积木组件：
+
+- forge：外贸工厂、精密制造、工业硬件与 OEM/ODM 出海站（正交爆炸图公差打点检视 + 起订量阶梯单价与交期实时测算台）。
+- counsel：律师事务所、财税合规与合伙人专业机构站（业务领域与跨法域分诊案卷台，当场拟出主办合伙人、冲突核查清单与封顶阶段报价）。
+- nexus：AI 技能市场、MCP 协议仓库与工作流平台（五种 Agent 宿主配置全页同步重编译 + 沙盒调用链回放与零信任权限审计盘）。
+- foundry：数字商品、字体图标、设计素材与模板独立小店（千分字格在线打字试排样张 + 工位席位永久买断与全库通行证比价台）。
+- beacon：系统状态监控、SLA 可用性看板与安全合规信任中心（90 天多地域心跳延迟滑块、分钟级事故复盘与跨运营商仲裁演练器）。
+- cipher：零知识证明、可验证计算与密码学协议官网（1-bit 有序抖动矢量插画 + 浏览器原生 SHA-256 默克尔承诺证明器与单字节篡改检测）。
+- tempo：健身房、普拉提瑜伽馆与运动俱乐部站（七日器械与时段排课筛选 + 每周训练频次回本临界点计算器）。
+- fleet：高端租车、游艇包船与房车自驾租赁站（正交工程侧视图联动 + 租期阶梯折扣、里程包与机场码头交接总价计算器）。
+- timber：家装工装施工、全屋木作定制与庭院营造站（毛坯拆改与完工木作立面剖切尺 + 面积与木石样板档位分项工期预算器）。
+- garage：汽车新能源维保、精洗贴膜与透明工单本地技术门店（按动力电压勾选项目即刻打印标准工时、原厂配件与零隐形加价施工单）。
+- compass：精品旅行社、徒步探险领队与小团定制路线站（八日等高线海拔剖面行程拖动尺 + 按出发季节重算到克的装备背负清单）。
+- gallery：美术馆、当代画廊、摄影展览与限量版画藏品站（天光/卤素灯/暗房三色温展墙切换 + 1.75 米观众比例尺剪影与装裱框型预览）。
+- gazette：高密度行业资讯门户、财经科技早报与商业通讯站（2 分钟电报摘要、10 分钟高管简报与完整大报版面三档阅读预算变形）。
+- academy：高校院系、科研实验室、独立学院与开放学术专著站（跨专攻实验室 ECTS 学分与奖学金净学费测算 + 论文一键复制 BibTeX / APA 引文）。
+- canon：品牌视觉识别手册（VI）、企业设计系统与媒体资产中心（8×8 品牌色 WCAG 对比度实测矩阵、1.5 倍安全距卡尺与 Tailwind v4 / W3C 令牌导出）。
+- arcade：独立游戏官网、互动世界观图鉴、典藏版直售与 Press Kit（高低潮昼夜两态水闸站矢量剖面切换 + 媒体记者一键复制资料包）。
+- commons：公益基金会、开源资助基金、环保信托与社区协会站（精确到分的 84% / 11% / 5% 善款去向拆解器，折算可感知的河岸修复米数）。
+- monogram：个人主页、独立顾问名片、在线简历与付费咨询预约站（浅白/暖棉纸/夜间三态零闪烁阅读纸张 + 跨时区同步工作时段条与直印 PDF 履历）。
+
 ## 1.1.0 (2026-12-22)
 
 Twelve new original Astro templates, bringing the library from six to eighteen. Every template ships as a standalone static site project with local Fontsource variable typography, generative SVG illustrations, one playable signature interaction, an I-Lang v5.0 `AGENTS.md` engineering book, `npm run check:site` and `npm run deploy` to Cloudflare Workers, verified at desktop and 320px phone widths:

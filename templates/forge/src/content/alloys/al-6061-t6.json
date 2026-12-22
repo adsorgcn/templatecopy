@@ -1,0 +1,11 @@
+{
+  "grade": "6061-T6 / T651",
+  "family": "Aluminum",
+  "temper": "Solution Heat-Treated & Stress-Relieved",
+  "tensileMpa": "310 MPa",
+  "densityGcm3": "2.70 g/cm³",
+  "minTolerance": "±0.008 mm",
+  "finishes": "Type II Clear/Black Anodize, Trivalent Chromate, Bead Blast",
+  "typicalParts": "RF enclosures, thermal cold-plates, sensor manifolds, mounting frames",
+  "order": 1
+}

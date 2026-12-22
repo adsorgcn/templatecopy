@@ -1,0 +1,208 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SystemDiagramSvg from '../../components/SystemDiagramSvg.astro';
+import { decorateExternalLinks } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const works = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return works.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: works[idx - 1] ?? null,
+      next: works[idx + 1] ?? null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const bodyHtml = decorateExternalLinks(entry.rendered?.html ?? '');
+const d = entry.data;
+---
+
+<BaseLayout
+  title={`${d.clientSystem} (${d.year})`}
+  description={d.summary}
+  ogType="article"
+>
+  <div class="index-shell py-12 sm:py-16">
+    <!-- Breadcrumb -->
+    <div class="pb-6 border-b border-paper-rule flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-paper-muted">
+      <a href="/work/" class="hover:text-paper-ink">← Back to Selected Work</a>
+      <span class="tnum">{d.code} // {d.year}</span>
+    </div>
+
+    <!-- Dossier Header -->
+    <header class="py-8 sm:py-10 border-b border-paper-rule grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div class="lg:col-span-3 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          {d.sector} // {d.clientSystem}
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-paper-ink">
+          {d.clientSystem}:{' '}
+          <span class="font-serif italic font-normal">{d.title}</span>
+        </h1>
+        <p class="text-base sm:text-lg text-paper-muted max-w-3xl leading-relaxed">
+          {d.summary}
+        </p>
+      </div>
+
+      <div class="p-4 border border-paper-rule bg-paper-card space-y-2 self-start">
+        <p class="font-mono text-[10px] uppercase tracking-widest text-paper-muted">
+          MEASURED OUTCOME
+        </p>
+        <p class="font-mono text-xl font-semibold text-paper-accent tnum">{d.outcomeMetric}</p>
+        <p class="text-xs text-paper-muted leading-relaxed">{d.outcomeDetail}</p>
+      </div>
+    </header>
+
+    <!-- 3-Metric Benchmark Strip -->
+    <section aria-label="Measured outcomes" class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-paper-rule border-b border-paper-rule bg-paper-card">
+      {
+        d.metrics.map((m, i) => (
+          <div class="p-5 space-y-1">
+            <p class="font-mono text-[10px] uppercase tracking-widest text-paper-muted tnum">
+              0{i + 1} // {m.label}
+            </p>
+            <p class="font-mono text-2xl sm:text-3xl font-semibold text-paper-ink tnum">{m.value}</p>
+            <p class="text-xs text-paper-muted leading-relaxed">{m.context}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- Primary Schematic Plate -->
+    <div class="py-8 border-b border-paper-rule">
+      <SystemDiagramSvg
+        variant={d.diagram}
+        plateCode={`ARCHITECTURE PLATE · ${d.code}`}
+        caption={`${d.clientSystem} — ${d.outcomeDetail}`}
+      />
+    </div>
+
+    <!-- 4-Column Body: Left Specification Rail + Right 3-Column Narrative -->
+    <div class="pt-10 grid grid-cols-1 lg:grid-cols-4 gap-10">
+      <aside class="lg:col-span-1 space-y-6 text-xs">
+        <div class="space-y-3 pb-6 border-b border-paper-rule font-mono">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-paper-muted">Principal Role</p>
+            <p class="text-paper-ink font-sans text-sm mt-0.5">{d.role}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-paper-muted">Duration &amp; Cadence</p>
+            <p class="text-paper-ink tnum mt-0.5">{d.duration}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-paper-muted">Engagement Years</p>
+            <p class="text-paper-ink tnum mt-0.5">{d.year}</p>
+          </div>
+        </div>
+
+        <div class="space-y-2 pb-6 border-b border-paper-rule">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-paper-muted">
+            Delivered Artifacts
+          </p>
+          <ul class="space-y-1.5 text-paper-ink text-xs leading-relaxed">
+            {
+              d.deliverables.map((item) => (
+                <li class="flex items-start gap-2">
+                  <span class="font-mono text-paper-accent" aria-hidden="true">■</span>
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-paper-muted">
+            Environment &amp; Primitives
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            {
+              d.stack.map((tech) => (
+                <span class="px-2 py-0.5 border border-paper-rule bg-paper-surface font-mono text-[11px] text-paper-ink">
+                  {tech}
+                </span>
+              ))
+            }
+          </div>
+        </div>
+
+        {
+          d.externalSpecUrl && (
+            <div class="pt-4 border-t border-paper-rule">
+              <a
+                href={d.externalSpecUrl}
+                target="_blank"
+                rel="noopener"
+                class="font-mono text-xs text-paper-ink hover:text-paper-accent underline decoration-paper-accent underline-offset-4"
+              >
+                External Spec Extract ↗
+              </a>
+            </div>
+          )
+        }
+      </aside>
+
+      <article class="lg:col-span-3 max-w-3xl">
+        <div class="prose-dossier" set:html={bodyHtml} />
+      </article>
+    </div>
+
+    <!-- Prev / Next Engagement Index Navigation -->
+    <nav
+      aria-label="Adjacent engagement dossiers"
+      class="mt-16 pt-8 border-t border-paper-rule grid grid-cols-1 sm:grid-cols-2 gap-4"
+    >
+      {
+        prev ? (
+          <a
+            href={`/work/${prev.id}/`}
+            class="p-4 border border-paper-rule bg-paper-card hover:border-paper-ink group"
+          >
+            <span class="font-mono text-[11px] text-paper-muted block">← PREVIOUS DOSSIER</span>
+            <span class="font-semibold text-base text-paper-ink group-hover:text-paper-accent mt-1 block">
+              {prev.data.clientSystem} ({prev.data.year})
+            </span>
+          </a>
+        ) : (
+          <a
+            href="/work/"
+            class="p-4 border border-paper-rule bg-paper-surface hover:border-paper-ink"
+          >
+            <span class="font-mono text-[11px] text-paper-muted block">← INDEX</span>
+            <span class="font-semibold text-base text-paper-ink mt-1 block">
+              All Selected Work (2021–2026)
+            </span>
+          </a>
+        )
+      }
+
+      {
+        next ? (
+          <a
+            href={`/work/${next.id}/`}
+            class="p-4 border border-paper-rule bg-paper-card hover:border-paper-ink sm:text-right group"
+          >
+            <span class="font-mono text-[11px] text-paper-muted block">NEXT DOSSIER →</span>
+            <span class="font-semibold text-base text-paper-ink group-hover:text-paper-accent mt-1 block">
+              {next.data.clientSystem} ({next.data.year})
+            </span>
+          </a>
+        ) : (
+          <a
+            href="/advisory/"
+            class="p-4 border border-paper-rule bg-paper-surface hover:border-paper-ink sm:text-right"
+          >
+            <span class="font-mono text-[11px] text-paper-accent block">ENGAGE →</span>
+            <span class="font-semibold text-base text-paper-ink mt-1 block">
+              Inspect Advisory Formats &amp; UTC Overlap
+            </span>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</BaseLayout>

@@ -1,0 +1,85 @@
+---
+/** @block academy/chrome/SiteFooter */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t-2 border-ink bg-folio text-ink">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid gap-10 border-b border-rule pb-12 lg:grid-cols-12">
+      <!-- Institute Colophon -->
+      <div class="space-y-4 lg:col-span-4">
+        <a href="/" aria-label={`${site.name} — Home`}>
+          <Mark />
+        </a>
+        <p class="text-sm leading-relaxed text-slate">
+          {site.footer.blurb}
+        </p>
+        <div class="border-t border-rule pt-3 font-mono text-xs leading-relaxed text-slate">
+          <p class="font-semibold text-ink">{site.company.legalName}</p>
+          <p>{site.company.address}</p>
+          <p class="mt-1">{site.company.hours}</p>
+          <p class="mt-1">
+            Registrar:{' '}
+            <a href={`mailto:${site.email}`} class="text-burgundy underline underline-offset-3">
+              {site.email}
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <!-- 4-Column Academic Directory -->
+      <div class="grid gap-8 sm:grid-cols-2 md:grid-cols-4 lg:col-span-8">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <h2 class="border-b border-ink pb-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                {col.title}
+              </h2>
+              <ul class="mt-3 space-y-2 text-sm">
+                {col.links.map((link) => {
+                  const external = /^https?:\/\//i.test(link.href);
+                  return (
+                    <li>
+                      <a
+                        href={link.href}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener' : undefined}
+                        class="text-slate transition-colors hover:text-burgundy"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Bottom Archival Colophon & External Repositories -->
+    <div class="mt-8 flex flex-col justify-between gap-4 font-mono text-xs text-slate md:flex-row md:items-center">
+      <p>
+        © {year} {site.company.legalName} · Founded {site.company.founded} · Open Monograph Edition
+      </p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {
+          site.social.map((s) => (
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener"
+              class="text-ink underline decoration-rule underline-offset-3 transition-colors hover:text-burgundy"
+            >
+              {s.label} ↗
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</footer>

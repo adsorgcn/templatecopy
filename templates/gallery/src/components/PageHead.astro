@@ -1,0 +1,83 @@
+---
+/** @block gallery/chrome/PageHead */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  code: string;
+  title: string;
+  italicSuffix?: string;
+  lead: string;
+  crumbs?: Crumb[];
+  asideLabel?: string;
+  asideValue?: string;
+  asideNote?: string;
+}
+
+const {
+  code,
+  title,
+  italicSuffix,
+  lead,
+  crumbs = [],
+  asideLabel,
+  asideValue,
+  asideNote,
+} = Astro.props;
+---
+
+<section class="border-b border-carbon bg-plinth/55 py-12 md:py-16 lg:py-20">
+  <div class="shell">
+    {
+      crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" class="mb-6">
+          <ol class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-ash">
+            {crumbs.map((c, idx) => (
+              <li class="inline-flex items-center gap-2">
+                {idx > 0 && <span aria-hidden="true" class="text-rule">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-vermilion hover:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="text-carbon" aria-current="page">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <p class="plaque-meta inline-flex items-center gap-2 text-vermilion">
+          <span class="inline-block h-px w-6 bg-vermilion" aria-hidden="true"></span>
+          <span>{code}</span>
+        </p>
+        <h1 class="exhibition-title mt-3 text-display-m text-carbon">
+          {title}{italicSuffix ? <> <span class="italic text-vermilion">{italicSuffix}</span></> : null}
+        </h1>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-ash md:text-lg">
+          {lead}
+        </p>
+      </div>
+
+      {
+        asideLabel && asideValue && (
+          <div class="lg:col-span-4">
+            <div class="wall-plaque p-5">
+              <p class="plaque-meta text-ash">{asideLabel}</p>
+              <p class="mt-1.5 font-serif text-2xl font-medium text-carbon">{asideValue}</p>
+              {asideNote && <p class="mt-1.5 font-mono text-xs text-ash">{asideNote}</p>}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,177 @@
+---
+/**
+ * Fleet Index (/fleet/) — Interactive category filter + complete tariff & hold ledger table.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import VehicleCard from '../../components/VehicleCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { fleetCategories } from '../../content.config';
+import { site } from '../../site.config';
+import { formatMoney, tariffTiers } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const vehicles = (await getCollection('vehicles')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Fleet Specification Ledger"
+  description={`Explore all six coachbuilt grand tourers, 800V electric alpine wagons, 4x4 overland campers and 42ft coastal day-cruisers available for charter at ${site.name}.`}
+  schema={[
+    webPage('CollectionPage', 'Fleet Specification Ledger', '/fleet/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Fleet', href: '/fleet/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 01 // FLEET SPECIFICATION PLINTH"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Fleet' }]}
+    title="Six commissioned units."
+    accent="Handed over full."
+    lead="Filter by touring discipline below. Every reservation locks a specific chassis or hull designation — never an unbadged rental substitution."
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- Category Filter Controls -->
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-5">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter fleet by category">
+          <button
+            type="button"
+            data-fleet-filter="all"
+            aria-pressed="true"
+            class="border-[1.5px] border-obsidian bg-racing px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors"
+          >
+            All Fleet ({vehicles.length})
+          </button>
+          {
+            fleetCategories.map((cat) => {
+              const count = vehicles.filter((v) => v.data.category === cat).length;
+              return (
+                <button
+                  type="button"
+                  data-fleet-filter={cat}
+                  aria-pressed="false"
+                  class="border border-obsidian bg-panel px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-obsidian transition-colors hover:bg-plinth"
+                >
+                  {cat} ({count})
+                </button>
+              );
+            })
+          }
+        </div>
+
+        <p class="font-mono text-xs text-pewter" data-filter-status aria-live="polite">
+          Showing all {vehicles.length} vehicles &amp; vessels
+        </p>
+      </div>
+
+      <!-- Showroom Cards Grid -->
+      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {vehicles.map((vehicle) => <VehicleCard vehicle={vehicle} />)}
+      </div>
+
+      <!-- Consolidated Daily Tariff & Security Hold Summary Table (320px-safe) -->
+      <div class="mt-16 border-t-[1.5px] border-obsidian pt-12">
+        <div class="mb-6 max-w-2xl">
+          <p class="spec-label text-racing">TARIFF SCHEDULE // ALL CLASSES ({site.payments.currency})</p>
+          <h2 id="fleet-tariff-table-heading" class="headline mt-2 text-display-s text-obsidian">
+            Published multi-day daily tariffs &amp; refundable holds.
+          </h2>
+          <p class="mt-2 font-mono text-xs text-pewter">
+            Scroll horizontally on narrow screens (← / →) to inspect 1–6 day, 7+ day (−12%) and 14+ day (−22%) tiers.
+          </p>
+        </div>
+
+        <div
+          tabindex="0"
+          role="region"
+          aria-labelledby="fleet-tariff-table-heading"
+          class="spec-table-wrap"
+        >
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Model &amp; Code</th>
+                <th scope="col">Category</th>
+                <th scope="col">1–6 Days</th>
+                <th scope="col">7–13 Days (−12%)</th>
+                <th scope="col">14+ Days (−22%)</th>
+                <th scope="col">Security Hold</th>
+                <th scope="col">Min Age / Licence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                vehicles.map((v) => {
+                  const t = tariffTiers(v.data.dailyRate);
+                  return (
+                    <tr>
+                      <th scope="row">
+                        <a href={`/fleet/${v.id}/`} class="text-link font-bold">
+                          {v.data.name}
+                        </a>
+                        <span class="ml-1.5 font-mono text-xs text-pewter">({v.data.code})</span>
+                      </th>
+                      <td class="font-mono text-xs text-pewter">{v.data.category}</td>
+                      <td class="font-mono text-xs font-semibold">{formatMoney(t.day1)}/d</td>
+                      <td class="font-mono text-xs font-semibold text-racing">{formatMoney(t.day7)}/d</td>
+                      <td class="font-mono text-xs font-bold text-racing">{formatMoney(t.day14)}/d</td>
+                      <td class="font-mono text-xs">{formatMoney(v.data.securityHold)}</td>
+                      <td class="font-mono text-xs text-pewter">
+                        {v.data.minDriverAge}+ · {v.data.isMarine ? 'ICC / Skippered' : 'Cat B'}
+                      </td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-fleet-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-vehicle-card]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  function applyFilter(category: string) {
+    let shown = 0;
+    cards.forEach((card) => {
+      const match = category === 'all' || card.dataset.category === category;
+      card.hidden = !match;
+      if (match) shown++;
+    });
+
+    buttons.forEach((btn) => {
+      const active = btn.dataset.fleetFilter === category;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.className = active
+        ? 'border-[1.5px] border-obsidian bg-racing px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors'
+        : 'border border-obsidian bg-panel px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-obsidian transition-colors hover:bg-plinth';
+    });
+
+    if (status) {
+      status.textContent =
+        category === 'all'
+          ? `Showing all ${shown} vehicles & vessels`
+          : `Showing ${shown} unit${shown === 1 ? '' : 's'} in ${category}`;
+    }
+  }
+
+  const initialCat = new URLSearchParams(window.location.search).get('category');
+  if (initialCat && [...buttons].some((b) => b.dataset.fleetFilter === initialCat)) {
+    applyFilter(initialCat);
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.fleetFilter || 'all');
+    });
+  });
+</script>

@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const faqItems = await getCollection('faq');
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.data.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.data.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="Frequently Asked Questions"
+  description="Answers on Clockwork Harbor DRM-free installers, Handheld Linux Deck 60 FPS performance, Clothbound Collector Box shipping, accessibility, and streaming permissions."
+  jsonLd={faqJsonLd}
+>
+  <section class="chart-grid border-b border-rule py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+        HARBOR DISPATCH DESK // COMPLETE KNOWLEDGE BASE
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold text-parchment sm:text-5xl">
+        Frequently Asked{' '}
+        <span class="text-lantern">Questions</span>
+      </h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-fog sm:text-lg">
+        Everything about our DRM-free desktop and Linux handheld builds, non-stressful tidal clock mechanics, visual hydrophone accessibility, and numbered Collector Box fulfillment.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <FaqAccordion
+        filterOn="faq"
+        title="All Station & Edition Inquiries"
+      />
+
+      <div class="brass-panel mt-10 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+        <div>
+          <p class="font-display text-lg font-bold text-parchment">
+            Need a custom answer or bulk classroom / festival license?
+          </p>
+          <p class="mt-1 text-sm text-fog">
+            Our four-person team reads every message directly at the Northport dispatch desk.
+          </p>
+        </div>
+        <a
+          href="/contact/"
+          class="inline-flex shrink-0 items-center justify-center rounded-xs bg-lantern px-5 py-2.5 font-display text-sm font-bold text-dusk hover:bg-parchment"
+        >
+          Contact Studio &rarr;
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

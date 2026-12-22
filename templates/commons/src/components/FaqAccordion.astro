@@ -1,0 +1,67 @@
+---
+/** @block commons/sections/FaqAccordion */
+interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  headingId?: string;
+  eyebrow?: string;
+  title?: string;
+  items: FaqItem[];
+}
+
+const {
+  headingId = 'commons-faq-heading',
+  eyebrow = 'Governance & Tax-Receipt Guidance',
+  title = 'Frequently Asked Steward Questions',
+  items,
+} = Astro.props;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+<section aria-labelledby={headingId} class="mx-auto max-w-4xl">
+  <div class="mb-6">
+    <p class="font-mono text-xs font-semibold uppercase tracking-widest text-ochre">
+      {eyebrow}
+    </p>
+    <h2 id={headingId} class="mt-1 font-serif text-2xl font-bold text-slate sm:text-3xl">
+      {title}
+    </h2>
+  </div>
+
+  <div class="divide-y divide-slate border-y-2 border-slate bg-card">
+    {items.map((item, idx) => (
+      <details open={idx === 0} class="group">
+        <summary class="flex cursor-pointer list-none items-start gap-3 px-4 py-4 font-serif text-base font-semibold text-slate transition-colors hover:bg-ledger/60 sm:px-6 sm:text-lg [&::-webkit-details-marker]:hidden">
+          <span
+            aria-hidden="true"
+            class="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center border border-slate bg-paper font-mono text-xs font-bold text-emerald transition-transform group-open:rotate-45"
+          >
+            +
+          </span>
+          <span>{item.question}</span>
+        </summary>
+        <div class="border-t border-rule bg-paper px-4 py-4 text-sm leading-relaxed text-muted sm:px-6 sm:pl-14 sm:text-base">
+          {item.answer}
+        </div>
+      </details>
+    ))}
+  </div>
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+</section>

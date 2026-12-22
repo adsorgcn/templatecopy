@@ -1,0 +1,20 @@
+{
+  "docketNo": "MATTER § AV-2026-05",
+  "practice": "regulatory-compliance",
+  "practiceLabel": "Statutory Accounting",
+  "leadPartner": "henrik-lindqvist",
+  "clientProfile": "Six-entity Nordic & North American grid-hardware manufacturer",
+  "jurisdictions": "Ontario · United Kingdom · Sweden",
+  "title": "Multi-GAAP to IFRS Statutory Conversion & Intercompany Ledger Reconciliation",
+  "posture": "Three years of unsubstantiated intercompany R&D recharges and divergent local revenue policies delayed a $45M institutional credit facility closing.",
+  "outcome": "Reconciled 36 months of intercompany loan and cost-plus schedules, delivered IFRS bridge workpapers and cleared lender financial diligence ahead of covenant deadline.",
+  "metrics": [
+    { "label": "Entities Reconciled", "value": "6 Subsidiaries" },
+    { "label": "Facility Unlocked", "value": "$45.0M Credit" },
+    { "label": "Turnaround", "value": "28 Business Days" }
+  ],
+  "feeStructure": "Phase I Diagnostic ($3,100) + Six-Entity Conversion ($10,200 capped)",
+  "year": 2026,
+  "featured": false,
+  "order": 6
+}

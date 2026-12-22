@@ -1,0 +1,320 @@
+---
+/**
+ * /products/[slug]/ — Detailed Engineering Spec Sheet with Interactive ExplodedQuoter,
+ * Dimensional & GD&T Table, MOQ Volume Break Table, and Copyable/Downloadable Spec Sheet.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ExplodedQuoter from '../../components/ExplodedQuoter.astro';
+import RfqCtaBand from '../../components/RfqCtaBand.astro';
+import { site } from '../../site.config';
+import { formatMoney } from '../../lib/util';
+import { breadcrumbs, productSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const [products, kits] = await Promise.all([getCollection('products'), getCollection('kits')]);
+  const sorted = products.sort((a, b) => a.data.order - b.data.order);
+  return sorted.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, allProducts: sorted, kits },
+  }));
+}
+
+const { entry, allProducts, kits } = Astro.props;
+const p = entry.data;
+const { Content } = await render(entry);
+const path = `/products/${entry.id}/`;
+
+const kitsMeta = kits
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((k) => ({
+    id: k.data.id,
+    name: k.data.name,
+    priceUsd: k.data.priceUsd,
+    checkoutUrl: (site.payments.links[k.data.id] ?? '').trim(),
+  }));
+
+const lowPrice = p.tiers[p.tiers.length - 1].unitUsd;
+const highPrice = p.tiers[0].unitUsd;
+const siblings = allProducts.filter((item) => item.id !== entry.id).slice(0, 3);
+
+const plainSpecLines = [
+  `${site.name.toUpperCase()} — TECHNICAL SPECIFICATION SHEET`,
+  `Part Number: ${p.partNo}`,
+  `Assembly: ${p.name}`,
+  `Category: ${p.category}`,
+  `Envelope: ${p.envelopeMm} | Base Mass (Al): ${p.unitMassKg} kg`,
+  `Primary Alloys: ${p.primaryAlloy}`,
+  `Headline Tolerance: ${p.headlineTolerance} | Surface Finish: ${p.surfaceRoughness}`,
+  `Protection / Rating: ${p.protectionRating} | HS Tariff Code: ${p.hsCode}`,
+  `Fixture NRE: $${p.nreUsd} (Waived >= 2,500 pcs annual blanket)`,
+  '',
+  'SUB-COMPONENT CALLOUTS:',
+  ...p.callouts.map(
+    (c) => `  [${c.pin}] ${c.subCode} ${c.title} — ${c.tolerance} | ${c.material} | QA: ${c.qcTest}`,
+  ),
+  '',
+  'CRITICAL-TO-QUALITY (CTQ) DIMENSIONS:',
+  ...p.dimensions.map(
+    (d) => `  ${d.code}: ${d.feature} | Nominal ${d.nominal} | Tol ${d.tolerance} | Gauge: ${d.gauge}`,
+  ),
+  '',
+  'MOQ VOLUME BREAK SCHEDULE (6061-T6 BASE):',
+  ...p.tiers.map(
+    (t) => `  MOQ ${t.qty} pcs (${t.label}): $${t.unitUsd.toFixed(2)}/pc | ${t.leadDays} business days EXW`,
+  ),
+  '',
+  `RFQ Intake: ${site.emails.rfq || site.email} | URL: ${site.url}${path}`,
+].join('\n');
+---
+
+<Base
+  title={`${p.partNo} ${p.name}`}
+  description={p.summary}
+  schema={[
+    productSchema({
+      slug: entry.id,
+      partNo: p.partNo,
+      name: p.name,
+      description: p.summary,
+      material: p.primaryAlloy,
+      lowPrice,
+      highPrice,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Products', href: '/products/' },
+      { label: p.partNo, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`PART NO // ${p.partNo}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Products', href: '/products/' },
+      { label: p.partNo },
+    ]}
+    title={`${p.partNo} — ${p.name}`}
+    lead={p.summary}
+    metrics={[
+      { label: 'Headline Tol.', value: p.headlineTolerance },
+      { label: 'Surface / Seal', value: `${p.surfaceRoughness} · ${p.protectionRating}` },
+      { label: 'Envelope', value: p.envelopeMm },
+      { label: 'HS Tariff Code', value: p.hsCode },
+    ]}
+  />
+
+  <!-- Interactive Exploded Inspector & MOQ Quoter for this specific assembly -->
+  <section class="py-10 sm:py-14">
+    <div class="shell">
+      <ExplodedQuoter
+        product={entry}
+        kits={kitsMeta}
+        mode="product"
+        defaultQty={250}
+        defaultFinish="6061-t6-clear"
+      />
+    </div>
+  </section>
+
+  <!-- Dimensional Inspection Table + MOQ Volume Schedule + Copy/Download Datasheet -->
+  <section class="section-y datum-band bg-plate/45">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="space-y-10 lg:col-span-8">
+        <div>
+          <p class="spec-code text-cobalt">SHEET 02 // GD&amp;T DIMENSIONAL INSPECTION SCHEDULE</p>
+          <h2 class="headline mt-1.5 text-display-s text-steel">
+            Critical-to-quality datums &amp; metrology gauges
+          </h2>
+          <div class="mt-4 spec-table-wrap" tabindex="0" role="region" aria-label={`${p.partNo} dimensional tolerances`}>
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th scope="col">Code</th>
+                  <th scope="col">Feature Description</th>
+                  <th scope="col">Nominal</th>
+                  <th scope="col">Tolerance Band</th>
+                  <th scope="col">Verification Method</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  p.dimensions.map((d) => (
+                    <tr>
+                      <th scope="row" class="font-mono text-xs font-semibold text-cobalt">
+                        {d.code}
+                      </th>
+                      <td class="font-medium text-steel">{d.feature}</td>
+                      <td class="font-mono text-xs text-steel">{d.nominal}</td>
+                      <td>
+                        <span class="tolerance-chip">{d.tolerance}</span>
+                      </td>
+                      <td class="font-mono text-xs text-gunmetal">{d.gauge}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <p class="spec-code text-cobalt">SHEET 03 // VOLUME BREAK &amp; DISPATCH SCHEDULE</p>
+          <h2 class="headline mt-1.5 text-display-s text-steel">
+            Standard MOQ pricing tiers (6061-T6 baseline)
+          </h2>
+          <div class="mt-4 spec-table-wrap" tabindex="0" role="region" aria-label={`${p.partNo} MOQ pricing tiers`}>
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th scope="col">Batch Tier</th>
+                  <th scope="col">MOQ Quantity</th>
+                  <th scope="col">Unit Price (6061-T6)</th>
+                  <th scope="col">NRE / Piece</th>
+                  <th scope="col">EXW Dispatch</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  p.tiers.map((t) => {
+                    const waived = t.qty >= 2500;
+                    return (
+                      <tr>
+                        <th scope="row" class="font-semibold text-steel">{t.label}</th>
+                        <td class="font-mono text-xs font-semibold text-steel">
+                          {t.qty.toLocaleString('en-US')} pcs
+                        </td>
+                        <td class="font-mono text-xs font-semibold text-cobalt">
+                          {formatMoney(t.unitUsd, 2)} / pc
+                        </td>
+                        <td class="font-mono text-xs text-gunmetal">
+                          {waived ? 'Waived ($0.00)' : `+${formatMoney(p.nreUsd / t.qty, 2)} / pc`}
+                        </td>
+                        <td class="font-mono text-xs text-steel">{t.leadDays} business days</td>
+                      </tr>
+                    );
+                  })
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="prose-spec border-t border-rule pt-6">
+          <Content />
+        </div>
+      </div>
+
+      <!-- Sticky Procurement & Spec-Sheet Export Rail -->
+      <aside class="lg:col-span-4" aria-label="Technical spec sheet export and related parts">
+        <div class="spec-panel-heavy bg-surface p-5 lg:sticky lg:top-24 space-y-5">
+          <div>
+            <p class="spec-code text-cobalt">PROCUREMENT DOSSIER</p>
+            <h2 class="mt-1 font-display text-lg font-semibold text-steel">
+              Copy or download plain-text spec sheet
+            </h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-gunmetal">
+              Attach directly to internal engineering BOM reviews, ERP item masters or vendor qualification tickets.
+            </p>
+          </div>
+
+          <dl class="grid grid-cols-2 gap-2.5 border-y border-rule py-3.5 font-mono text-xs">
+            <div>
+              <dt class="text-gunmetal">Base Al Mass</dt>
+              <dd class="mt-0.5 font-semibold text-steel">{p.unitMassKg} kg / pc</dd>
+            </div>
+            <div>
+              <dt class="text-gunmetal">Fixture NRE</dt>
+              <dd class="mt-0.5 font-semibold text-steel">{formatMoney(p.nreUsd)}</dd>
+            </div>
+            <div>
+              <dt class="text-gunmetal">HS Code</dt>
+              <dd class="mt-0.5 font-semibold text-steel">{p.hsCode}</dd>
+            </div>
+            <div>
+              <dt class="text-gunmetal">Incoterm Options</dt>
+              <dd class="mt-0.5 font-semibold text-steel">EXW / FCA / DDP</dd>
+            </div>
+          </dl>
+
+          <div class="grid gap-2" data-spec-exporter data-filename={`${p.partNo.toLowerCase()}-spec-sheet.txt`}>
+            <textarea hidden readonly data-spec-payload>{plainSpecLines}</textarea>
+            <button type="button" data-copy-spec class="btn btn-steel w-full text-xs">
+              <span data-copy-label>Copy Technical Spec Sheet</span>
+            </button>
+            <button type="button" data-download-spec class="btn btn-plate w-full text-xs">
+              <span>Download .TXT Datasheet ↓</span>
+            </button>
+            <a
+              href={`/rfq/?part=${encodeURIComponent(entry.id)}&qty=250`}
+              class="btn btn-cobalt w-full text-xs"
+            >
+              <span>Customize Print on RFQ Desk →</span>
+            </a>
+          </div>
+
+          {
+            siblings.length > 0 && (
+              <div class="border-t border-rule pt-4">
+                <p class="spec-code text-gunmetal mb-2.5">Companion Reference Parts</p>
+                <ul class="space-y-2 text-xs">
+                  {siblings.map((s) => (
+                    <li>
+                      <a
+                        href={`/products/${s.id}/`}
+                        class="flex items-center justify-between border border-rule bg-alloy px-3 py-2 font-mono text-steel hover:border-cobalt hover:text-cobalt"
+                      >
+                        <span class="truncate mr-2">
+                          <strong>{s.data.partNo}</strong> · {s.data.name}
+                        </span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <RfqCtaBand />
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-spec-exporter]').forEach((box) => {
+    const payload = box.querySelector<HTMLTextAreaElement>('[data-spec-payload]')?.value || '';
+    const filename = box.dataset.filename || 'spec-sheet.txt';
+    const copyBtn = box.querySelector<HTMLButtonElement>('[data-copy-spec]');
+    const copyLabel = box.querySelector<HTMLElement>('[data-copy-label]');
+    const dlBtn = box.querySelector<HTMLButtonElement>('[data-download-spec]');
+
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(payload);
+        if (copyLabel) copyLabel.textContent = 'Copied Spec Sheet ✓';
+        setTimeout(() => {
+          if (copyLabel) copyLabel.textContent = 'Copy Technical Spec Sheet';
+        }, 2200);
+      } catch {
+        if (copyLabel) copyLabel.textContent = 'Use Download .TXT Below';
+      }
+    });
+
+    dlBtn?.addEventListener('click', () => {
+      const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  });
+</script>

@@ -1,0 +1,642 @@
+---
+/**
+ * @block forge/media/AssemblySvg
+ * Orthographic technical assembly & cross-section drawings with 6 addressable
+ * sub-component groups (`data-subpart="01"`..`"06"`) and optional interactive callout pins.
+ */
+
+export type DrawingKind =
+  | 'rotary-actuator'
+  | 'milled-enclosure'
+  | 'oring-gland'
+  | 'heatsink-array'
+  | 'planetary-gearhead'
+  | 'cmm-probe';
+
+interface PinCoord {
+  pin: '01' | '02' | '03' | '04' | '05' | '06';
+  px: number;
+  py: number;
+  tx: number;
+  ty: number;
+}
+
+interface Props {
+  kind: DrawingKind;
+  interactive?: boolean;
+  activePin?: string;
+  uid?: string;
+  class?: string;
+}
+
+const {
+  kind,
+  interactive = false,
+  activePin = '01',
+  uid = kind,
+  class: cls = '',
+} = Astro.props;
+
+const hatchId = `hatch-${uid}`;
+
+const pinMap: Record<DrawingKind, PinCoord[]> = {
+  'rotary-actuator': [
+    { pin: '01', px: 246, py: 50, tx: 246, ty: 100 },
+    { pin: '02', px: 112, py: 66, tx: 124, ty: 132 },
+    { pin: '03', px: 360, py: 52, tx: 357, ty: 116 },
+    { pin: '04', px: 440, py: 326, tx: 440, ty: 242 },
+    { pin: '05', px: 534, py: 62, tx: 522, ty: 110 },
+    { pin: '06', px: 234, py: 330, tx: 250, ty: 254 },
+  ],
+  'milled-enclosure': [
+    { pin: '01', px: 104, py: 48, tx: 136, ty: 84 },
+    { pin: '02', px: 318, py: 44, tx: 318, ty: 158 },
+    { pin: '03', px: 536, py: 50, tx: 494, ty: 98 },
+    { pin: '04', px: 104, py: 332, tx: 134, ty: 290 },
+    { pin: '05', px: 320, py: 336, tx: 292, ty: 248 },
+    { pin: '06', px: 552, py: 322, tx: 532, ty: 252 },
+  ],
+  'oring-gland': [
+    { pin: '01', px: 168, py: 52, tx: 194, ty: 108 },
+    { pin: '02', px: 280, py: 48, tx: 280, ty: 118 },
+    { pin: '03', px: 108, py: 136, tx: 214, ty: 136 },
+    { pin: '04', px: 344, py: 328, tx: 344, ty: 250 },
+    { pin: '05', px: 422, py: 52, tx: 412, ty: 124 },
+    { pin: '06', px: 530, py: 316, tx: 472, ty: 210 },
+  ],
+  'heatsink-array': [
+    { pin: '01', px: 186, py: 44, tx: 212, ty: 82 },
+    { pin: '02', px: 320, py: 338, tx: 320, ty: 298 },
+    { pin: '03', px: 344, py: 44, tx: 344, ty: 198 },
+    { pin: '04', px: 542, py: 122, tx: 484, ty: 172 },
+    { pin: '05', px: 96, py: 316, tx: 128, ty: 246 },
+    { pin: '06', px: 526, py: 326, tx: 436, ty: 282 },
+  ],
+  'planetary-gearhead': [
+    { pin: '01', px: 122, py: 66, tx: 266, ty: 148 },
+    { pin: '02', px: 520, py: 66, tx: 424, ty: 126 },
+    { pin: '03', px: 320, py: 40, tx: 320, ty: 86 },
+    { pin: '04', px: 120, py: 314, tx: 258, ty: 226 },
+    { pin: '05', px: 532, py: 198, tx: 346, ty: 190 },
+    { pin: '06', px: 516, py: 324, tx: 422, ty: 288 },
+  ],
+  'cmm-probe': [
+    { pin: '01', px: 124, py: 336, tx: 182, ty: 292 },
+    { pin: '02', px: 112, py: 214, tx: 205, ty: 244 },
+    { pin: '03', px: 540, py: 132, tx: 494, ty: 188 },
+    { pin: '04', px: 144, py: 78, tx: 304, ty: 128 },
+    { pin: '05', px: 320, py: 342, tx: 232, ty: 314 },
+    { pin: '06', px: 536, py: 334, tx: 484, ty: 294 },
+  ],
+};
+
+const pins = pinMap[kind];
+const fins = Array.from({ length: 23 }, (_, i) => 152 + i * 15);
+const splineTicks = Array.from({ length: 36 }, (_, i) => {
+  const a = (i * 10 * Math.PI) / 180;
+  return {
+    x1: (320 + Math.cos(a) * 114).toFixed(1),
+    y1: (190 + Math.sin(a) * 114).toFixed(1),
+    x2: (320 + Math.cos(a) * 123).toFixed(1),
+    y2: (190 + Math.sin(a) * 123).toFixed(1),
+  };
+});
+---
+
+<div
+  class:list={['asm-viewport relative select-none bg-surface overflow-hidden', cls]}
+  data-asm-stage
+  data-active-pin={interactive ? activePin : undefined}
+>
+  <svg
+    viewBox="0 0 640 380"
+    class="block w-full h-auto"
+    fill="none"
+    role="img"
+    aria-label={`Orthographic engineering drawing: ${kind.replace(/-/g, ' ')}`}
+  >
+    <defs>
+      <pattern id={hatchId} width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#9EAAC0" stroke-width="1" />
+      </pattern>
+    </defs>
+
+    <!-- Technical Drawing Sheet Frame & Corner Registration Ticks -->
+    <rect x="12" y="12" width="616" height="356" stroke="#C2CBD8" stroke-width="1" />
+    <line x1="320" y1="12" x2="320" y2="20" stroke="#9EAAC0" stroke-width="1" />
+    <line x1="320" y1="360" x2="320" y2="368" stroke="#9EAAC0" stroke-width="1" />
+    <line x1="12" y1="190" x2="20" y2="190" stroke="#9EAAC0" stroke-width="1" />
+    <line x1="620" y1="190" x2="628" y2="190" stroke="#9EAAC0" stroke-width="1" />
+
+    {kind === 'rotary-actuator' && (
+      <>
+        <!-- Central Rotational Axis -->
+        <line x1="56" y1="190" x2="584" y2="190" stroke="#7F8C9F" stroke-width="1" stroke-dasharray="10 4 2 4" />
+
+        <!-- 02: FKM IP68 Dual-Lip Seal -->
+        <g class="asm-subpart" data-subpart="02">
+          <rect x="110" y="126" width="28" height="34" fill="#F4E6DC" stroke="#11161F" stroke-width="1.6" />
+          <rect x="110" y="220" width="28" height="34" fill="#F4E6DC" stroke="#11161F" stroke-width="1.6" />
+          <path d="M110 160 L124 168 L138 160 M110 220 L124 212 L138 220" stroke="#9A4A17" stroke-width="1.6" />
+          <line x1="116" y1="160" x2="116" y2="220" stroke="#9A4A17" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="132" y1="160" x2="132" y2="220" stroke="#9A4A17" stroke-width="1" stroke-dasharray="3 3" />
+        </g>
+
+        <!-- 01: 7075-T6 Billet Outer Shell -->
+        <g class="asm-subpart" data-subpart="01">
+          <path
+            d="M174 88 H212 V104 H316 V146 H284 V156 H198 V140 H174 Z"
+            fill={`url(#${hatchId})`}
+            stroke="#11161F"
+            stroke-width="1.8"
+          />
+          <path
+            d="M174 292 H212 V276 H316 V234 H284 V224 H198 V240 H174 Z"
+            fill={`url(#${hatchId})`}
+            stroke="#11161F"
+            stroke-width="1.8"
+          />
+          <rect x="198" y="156" width="86" height="68" fill="#E5E9F0" fill-opacity="0.45" stroke="#11161F" stroke-width="1.2" />
+          <line x1="174" y1="140" x2="174" y2="240" stroke="#11161F" stroke-width="1.4" />
+          <line x1="316" y1="146" x2="316" y2="234" stroke="#11161F" stroke-width="1.4" />
+          <circle cx="192" cy="96" r="3.2" fill="#FAFBFD" stroke="#11161F" stroke-width="1.2" />
+          <circle cx="192" cy="284" r="3.2" fill="#FAFBFD" stroke="#11161F" stroke-width="1.2" />
+        </g>
+
+        <!-- 06: Laser Serial Matrix Plate -->
+        <g class="asm-subpart" data-subpart="06">
+          <rect x="224" y="228" width="48" height="26" fill="#FAFBFD" stroke="#11161F" stroke-width="1.5" />
+          <rect x="230" y="233" width="6" height="6" fill="#11161F" />
+          <rect x="240" y="233" width="6" height="6" fill="#11161F" />
+          <rect x="250" y="239" width="6" height="6" fill="#11161F" />
+          <rect x="230" y="243" width="6" height="6" fill="#11161F" />
+          <rect x="260" y="233" width="6" height="16" fill="#1445C0" />
+        </g>
+
+        <!-- 03: Ceramic Bearing Seat (Cross-Roller Ring) -->
+        <g class="asm-subpart" data-subpart="03">
+          <rect x="340" y="114" width="36" height="34" fill="#E5E9F0" stroke="#11161F" stroke-width="1.7" />
+          <rect x="340" y="232" width="36" height="34" fill="#E5E9F0" stroke="#11161F" stroke-width="1.7" />
+          <line x1="344" y1="118" x2="372" y2="144" stroke="#1445C0" stroke-width="1.4" />
+          <line x1="372" y1="118" x2="344" y2="144" stroke="#1445C0" stroke-width="1.4" />
+          <line x1="344" y1="236" x2="372" y2="262" stroke="#1445C0" stroke-width="1.4" />
+          <line x1="372" y1="236" x2="344" y2="262" stroke="#1445C0" stroke-width="1.4" />
+          <line x1="340" y1="148" x2="340" y2="232" stroke="#7F8C9F" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="376" y1="148" x2="376" y2="232" stroke="#7F8C9F" stroke-width="1" stroke-dasharray="3 3" />
+        </g>
+
+        <!-- 04: Helical Pinion Journal -->
+        <g class="asm-subpart" data-subpart="04">
+          <rect x="400" y="140" width="78" height="100" fill="#E5E9F0" stroke="#11161F" stroke-width="1.7" />
+          <rect x="400" y="164" width="78" height="52" fill="#FAFBFD" stroke="#11161F" stroke-width="1.2" />
+          <line x1="410" y1="140" x2="424" y2="164" stroke="#11161F" stroke-width="1.3" />
+          <line x1="426" y1="140" x2="440" y2="164" stroke="#11161F" stroke-width="1.3" />
+          <line x1="442" y1="140" x2="456" y2="164" stroke="#11161F" stroke-width="1.3" />
+          <line x1="458" y1="140" x2="472" y2="164" stroke="#11161F" stroke-width="1.3" />
+          <line x1="410" y1="216" x2="424" y2="240" stroke="#11161F" stroke-width="1.3" />
+          <line x1="426" y1="216" x2="440" y2="240" stroke="#11161F" stroke-width="1.3" />
+          <line x1="442" y1="216" x2="456" y2="240" stroke="#11161F" stroke-width="1.3" />
+          <line x1="458" y1="216" x2="472" y2="240" stroke="#11161F" stroke-width="1.3" />
+        </g>
+
+        <!-- 05: Anodized Hardcoat Retention Flange -->
+        <g class="asm-subpart" data-subpart="05">
+          <path
+            d="M502 104 H544 V156 H516 V142 H502 Z"
+            fill="#D8DFE9"
+            stroke="#11161F"
+            stroke-width="1.7"
+          />
+          <path
+            d="M502 276 H544 V224 H516 V238 H502 Z"
+            fill="#D8DFE9"
+            stroke="#11161F"
+            stroke-width="1.7"
+          />
+          <line x1="502" y1="142" x2="502" y2="238" stroke="#11161F" stroke-width="1.3" />
+          <line x1="544" y1="156" x2="544" y2="224" stroke="#11161F" stroke-width="1.5" />
+          <circle cx="528" cy="120" r="3.5" fill="#FAFBFD" stroke="#11161F" stroke-width="1.2" />
+          <circle cx="528" cy="260" r="3.5" fill="#FAFBFD" stroke="#11161F" stroke-width="1.2" />
+        </g>
+
+        <!-- Dimension Callout Lines -->
+        <line x1="74" y1="88" x2="74" y2="292" stroke="#9A4A17" stroke-width="1.1" />
+        <line x1="68" y1="88" x2="82" y2="88" stroke="#9A4A17" stroke-width="1.1" />
+        <line x1="68" y1="292" x2="82" y2="292" stroke="#9A4A17" stroke-width="1.1" />
+        <text x="58" y="194" fill="#9A4A17" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle" transform="rotate(-90 58 194)">Ø118.0 H6</text>
+      </>
+    )}
+
+    {kind === 'milled-enclosure' && (
+      <>
+        <!-- 01: Monolithic Billet Tub -->
+        <g class="asm-subpart" data-subpart="01">
+          <rect x="118" y="76" width="404" height="228" fill="#E5E9F0" stroke="#11161F" stroke-width="2" />
+          <circle cx="132" cy="90" r="4.5" fill="#FAFBFD" stroke="#11161F" stroke-width="1.3" />
+          <circle cx="508" cy="90" r="4.5" fill="#FAFBFD" stroke="#11161F" stroke-width="1.3" />
+          <circle cx="132" cy="290" r="4.5" fill="#FAFBFD" stroke="#11161F" stroke-width="1.3" />
+          <circle cx="508" cy="290" r="4.5" fill="#FAFBFD" stroke="#11161F" stroke-width="1.3" />
+        </g>
+
+        <!-- 04: Dual-Groove O-Ring Track -->
+        <g class="asm-subpart" data-subpart="04">
+          <rect x="130" y="88" width="380" height="204" rx="8" stroke="#9A4A17" stroke-width="2.2" fill="none" />
+        </g>
+
+        <!-- 03: Conductive Gasket Land -->
+        <g class="asm-subpart" data-subpart="03">
+          <rect x="142" y="100" width="356" height="180" fill="#FAFBFD" stroke="#11161F" stroke-width="1.6" />
+          <rect x="152" y="110" width="336" height="160" fill="#F2F4F7" stroke="#1445C0" stroke-width="1.2" stroke-dasharray="5 3" />
+        </g>
+
+        <!-- 02: RF Isolation Cavity Ribs -->
+        <g class="asm-subpart" data-subpart="02">
+          <rect x="256" y="110" width="10" height="160" fill={`url(#${hatchId})`} stroke="#11161F" stroke-width="1.5" />
+          <rect x="374" y="110" width="10" height="160" fill={`url(#${hatchId})`} stroke="#11161F" stroke-width="1.5" />
+          <rect x="266" y="185" width="108" height="10" fill={`url(#${hatchId})`} stroke="#11161F" stroke-width="1.5" />
+        </g>
+
+        <!-- 05: Wire-Insert Standoff Bosses -->
+        <g class="asm-subpart" data-subpart="05">
+          {[
+            [184, 138],
+            [228, 138],
+            [184, 242],
+            [228, 242],
+            [292, 146],
+            [348, 146],
+            [292, 246],
+            [348, 246],
+            [416, 146],
+            [462, 236],
+          ].map(([cx, cy]) => (
+            <g>
+              <circle cx={cx} cy={cy} r="7.5" fill="#DCE5FA" stroke="#11161F" stroke-width="1.4" />
+              <circle cx={cx} cy={cy} r="3.2" fill="#FAFBFD" stroke="#1445C0" stroke-width="1.2" />
+            </g>
+          ))}
+        </g>
+
+        <!-- 06: Bulkhead Connector Ports -->
+        <g class="asm-subpart" data-subpart="06">
+          {[132, 190, 248].map((cy) => (
+            <rect x="522" y={cy - 14} width="22" height="28" fill="#D8DFE9" stroke="#11161F" stroke-width="1.6" />
+          ))}
+        </g>
+      </>
+    )}
+
+    {kind === 'oring-gland' && (
+      <>
+        <line x1="80" y1="190" x2="560" y2="190" stroke="#7F8C9F" stroke-width="1" stroke-dasharray="10 4 2 4" />
+
+        <!-- Mating Bulkhead Wall Reference -->
+        <rect x="210" y="64" width="24" height="92" fill="#E5E9F0" stroke="#7F8C9F" stroke-width="1.1" stroke-dasharray="4 2" />
+        <rect x="210" y="224" width="24" height="92" fill="#E5E9F0" stroke="#7F8C9F" stroke-width="1.1" stroke-dasharray="4 2" />
+
+        <!-- 01: 316L Hex Bulkhead Body -->
+        <g class="asm-subpart" data-subpart="01">
+          <path
+            d="M150 86 H210 V156 H472 V162 H150 Z"
+            fill={`url(#${hatchId})`}
+            stroke="#11161F"
+            stroke-width="1.8"
+          />
+          <path
+            d="M150 294 H210 V224 H472 V218 H150 Z"
+            fill={`url(#${hatchId})`}
+            stroke="#11161F"
+            stroke-width="1.8"
+          />
+          <line x1="150" y1="162" x2="150" y2="218" stroke="#11161F" stroke-width="1.5" />
+        </g>
+
+        <!-- 03: Backup Face Seal Groove -->
+        <g class="asm-subpart" data-subpart="03">
+          <rect x="200" y="122" width="16" height="22" fill="#FAFBFD" stroke="#11161F" stroke-width="1.5" />
+          <circle cx="208" cy="133" r="6.5" fill="#9A4A17" />
+          <rect x="200" y="236" width="16" height="22" fill="#FAFBFD" stroke="#11161F" stroke-width="1.5" />
+          <circle cx="208" cy="247" r="6.5" fill="#9A4A17" />
+        </g>
+
+        <!-- 02: Primary Radial Gland -->
+        <g class="asm-subpart" data-subpart="02">
+          <rect x="262" y="114" width="36" height="30" fill="#FAFBFD" stroke="#11161F" stroke-width="1.6" />
+          <ellipse cx="280" cy="128" rx="11" ry="12" fill="#1445C0" />
+          <rect x="262" y="236" width="36" height="30" fill="#FAFBFD" stroke="#11161F" stroke-width="1.6" />
+          <ellipse cx="280" cy="252" rx="11" ry="12" fill="#1445C0" />
+        </g>
+
+        <!-- 04: Anti-Rotation D-Flat -->
+        <g class="asm-subpart" data-subpart="04">
+          <rect x="318" y="126" width="52" height="30" fill="#DCE5FA" stroke="#11161F" stroke-width="1.5" />
+          <rect x="318" y="224" width="52" height="30" fill="#DCE5FA" stroke="#11161F" stroke-width="1.5" />
+        </g>
+
+        <!-- 05: Single-Point Metric Thread -->
+        <g class="asm-subpart" data-subpart="05">
+          <path
+            d="M376 132 L384 120 L392 132 L400 120 L408 132 L416 120 L424 132 L432 120 L440 132 L448 120 L454 132 V156 H376 Z"
+            fill="#D8DFE9"
+            stroke="#11161F"
+            stroke-width="1.5"
+          />
+          <path
+            d="M376 248 L384 260 L392 248 L400 260 L408 248 L416 260 L424 248 L432 260 L440 248 L448 260 L454 248 V224 H376 Z"
+            fill="#D8DFE9"
+            stroke="#11161F"
+            stroke-width="1.5"
+          />
+        </g>
+
+        <!-- 06: Potting Undercut Bore -->
+        <g class="asm-subpart" data-subpart="06">
+          <rect x="454" y="156" width="36" height="68" fill="#F4E6DC" stroke="#11161F" stroke-width="1.6" />
+          <line x1="464" y1="156" x2="464" y2="224" stroke="#9A4A17" stroke-width="1.3" stroke-dasharray="4 3" />
+          <line x1="478" y1="156" x2="478" y2="224" stroke="#9A4A17" stroke-width="1.3" stroke-dasharray="4 3" />
+        </g>
+      </>
+    )}
+
+    {kind === 'heatsink-array' && (
+      <>
+        <!-- 01: High-Density Skived Fins -->
+        <g class="asm-subpart" data-subpart="01">
+          <rect x="142" y="150" width="356" height="16" fill="#D8DFE9" stroke="#11161F" stroke-width="1.6" />
+          {fins.map((fx) => (
+            <rect x={fx} y="76" width="6" height="74" fill="#E5E9F0" stroke="#11161F" stroke-width="1.1" />
+          ))}
+        </g>
+
+        <!-- 04: Friction-Stir Weld Seam -->
+        <g class="asm-subpart" data-subpart="04">
+          <rect x="142" y="166" width="356" height="14" fill="#F4E6DC" stroke="#9A4A17" stroke-width="1.6" />
+          <line x1="148" y1="173" x2="492" y2="173" stroke="#9A4A17" stroke-width="1.2" stroke-dasharray="6 3" />
+        </g>
+
+        <!-- Main Liquid Cold-Plate Body -->
+        <rect x="142" y="180" width="356" height="104" fill={`url(#${hatchId})`} stroke="#11161F" stroke-width="1.8" />
+
+        <!-- 03: Serpentine Micro-Channel -->
+        <g class="asm-subpart" data-subpart="03">
+          <rect x="180" y="194" width="280" height="72" fill="#FAFBFD" stroke="#11161F" stroke-width="1.5" />
+          <path
+            d="M192 210 H442 V230 H198 V250 H448"
+            stroke="#1445C0"
+            stroke-width="7"
+            stroke-linecap="square"
+            fill="none"
+          />
+        </g>
+
+        <!-- 05: SAE Straight-Thread Ports -->
+        <g class="asm-subpart" data-subpart="05">
+          <rect x="116" y="196" width="26" height="24" fill="#DCE5FA" stroke="#11161F" stroke-width="1.6" />
+          <rect x="116" y="238" width="26" height="24" fill="#DCE5FA" stroke="#11161F" stroke-width="1.6" />
+        </g>
+
+        <!-- 02: Lapped Semiconductor Pad -->
+        <g class="asm-subpart" data-subpart="02">
+          <rect x="218" y="284" width="204" height="16" fill="#DCE5FA" stroke="#11161F" stroke-width="1.8" />
+        </g>
+
+        <!-- 06: Spring-Clip Dowel Holes -->
+        <g class="asm-subpart" data-subpart="06">
+          <rect x="196" y="274" width="12" height="26" fill="#FAFBFD" stroke="#11161F" stroke-width="1.5" />
+          <rect x="432" y="274" width="12" height="26" fill="#FAFBFD" stroke="#11161F" stroke-width="1.5" />
+        </g>
+      </>
+    )}
+
+    {kind === 'planetary-gearhead' && (
+      <>
+        <line x1="150" y1="190" x2="490" y2="190" stroke="#7F8C9F" stroke-width="1" stroke-dasharray="8 4 2 4" />
+        <line x1="320" y1="36" x2="320" y2="344" stroke="#7F8C9F" stroke-width="1" stroke-dasharray="8 4 2 4" />
+
+        <!-- 06: Output ISO Flange Face -->
+        <g class="asm-subpart" data-subpart="06">
+          <circle cx="320" cy="190" r="144" fill="#E5E9F0" stroke="#11161F" stroke-width="1.8" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+            const rad = (deg * Math.PI) / 180;
+            return (
+              <circle
+                cx={(320 + Math.cos(rad) * 133).toFixed(1)}
+                cy={(190 + Math.sin(rad) * 133).toFixed(1)}
+                r="4.5"
+                fill="#FAFBFD"
+                stroke="#11161F"
+                stroke-width="1.3"
+              />
+            );
+          })}
+        </g>
+
+        <!-- 02: Internal Ring Spline -->
+        <g class="asm-subpart" data-subpart="02">
+          <circle cx="320" cy="190" r="120" fill="#FAFBFD" stroke="#11161F" stroke-width="1.8" />
+          {splineTicks.map((t) => (
+            <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#11161F" stroke-width="1.5" />
+          ))}
+        </g>
+
+        <!-- 01: Monolithic Straddle Carrier -->
+        <g class="asm-subpart" data-subpart="01">
+          <polygon
+            points="320,100 402,238 238,238"
+            fill="#D8DFE9"
+            fill-opacity="0.55"
+            stroke="#11161F"
+            stroke-width="1.6"
+          />
+          <circle cx="320" cy="190" r="72" stroke="#9A4A17" stroke-width="1.2" stroke-dasharray="5 3" fill="none" />
+        </g>
+
+        <!-- 03: Crowned Helical Planets -->
+        <g class="asm-subpart" data-subpart="03">
+          {[
+            [320, 118],
+            [258, 226],
+            [382, 226],
+          ].map(([cx, cy]) => (
+            <circle cx={cx} cy={cy} r="36" fill="#E5E9F0" stroke="#11161F" stroke-width="1.8" />
+          ))}
+        </g>
+
+        <!-- 04: Needle Roller Journals -->
+        <g class="asm-subpart" data-subpart="04">
+          {[
+            [320, 118],
+            [258, 226],
+            [382, 226],
+          ].map(([cx, cy]) => (
+            <g>
+              <circle cx={cx} cy={cy} r="15" fill="#FAFBFD" stroke="#1445C0" stroke-width="1.6" />
+              <circle cx={cx} cy={cy} r="7.5" fill="#D8DFE9" stroke="#11161F" stroke-width="1.4" />
+            </g>
+          ))}
+        </g>
+
+        <!-- 05: Clamping Sun Input Hub -->
+        <g class="asm-subpart" data-subpart="05">
+          <circle cx="320" cy="190" r="30" fill="#DCE5FA" stroke="#11161F" stroke-width="1.9" />
+          <circle cx="320" cy="190" r="13" fill="#FAFBFD" stroke="#11161F" stroke-width="1.6" />
+        </g>
+      </>
+    )}
+
+    {kind === 'cmm-probe' && (
+      <>
+        <!-- 01: Ground Cast-Tooling Plate -->
+        <g class="asm-subpart" data-subpart="01">
+          <rect x="110" y="264" width="420" height="36" fill={`url(#${hatchId})`} stroke="#11161F" stroke-width="1.9" />
+        </g>
+
+        <!-- 05: Zero-Point Pull Studs -->
+        <g class="asm-subpart" data-subpart="05">
+          <path d="M206 300 H238 L232 322 H212 Z" fill="#D8DFE9" stroke="#11161F" stroke-width="1.6" />
+          <path d="M402 300 H434 L428 322 H408 Z" fill="#D8DFE9" stroke="#11161F" stroke-width="1.6" />
+        </g>
+
+        <!-- 02: Hardened RPS Datum Pins -->
+        <g class="asm-subpart" data-subpart="02">
+          <rect x="197" y="226" width="16" height="38" fill="#DCE5FA" stroke="#11161F" stroke-width="1.6" />
+          <rect x="427" y="226" width="16" height="38" fill="#DCE5FA" stroke="#11161F" stroke-width="1.6" />
+        </g>
+
+        <!-- Workpiece & 04: Probe Clearance Windows + Active Scanning CMM Stylus -->
+        <g class="asm-subpart" data-subpart="04">
+          <path
+            d="M226 176 H284 V236 H356 V176 H414 V264 H226 Z"
+            fill="#E5E9F0"
+            stroke="#11161F"
+            stroke-width="1.7"
+          />
+          <rect x="296" y="34" width="48" height="58" fill="#11161F" />
+          <rect x="308" y="92" width="24" height="28" fill="#D8DFE9" stroke="#11161F" stroke-width="1.5" />
+          <line x1="320" y1="120" x2="320" y2="196" stroke="#1445C0" stroke-width="3" />
+          <circle cx="320" cy="202" r="7.5" fill="#9A4A17" stroke="#11161F" stroke-width="1.4" />
+        </g>
+
+        <!-- 03: Ceramic Reference Sphere -->
+        <g class="asm-subpart" data-subpart="03">
+          <line x1="474" y1="264" x2="492" y2="206" stroke="#11161F" stroke-width="3.2" />
+          <circle cx="494" cy="196" r="15" fill="#FAFBFD" stroke="#11161F" stroke-width="1.8" />
+          <circle cx="489" cy="191" r="3.5" fill="#1445C0" />
+        </g>
+
+        <!-- 06: Laser Coordinate Legend -->
+        <g class="asm-subpart" data-subpart="06">
+          <rect x="448" y="270" width="72" height="24" fill="#FAFBFD" stroke="#11161F" stroke-width="1.5" />
+          <text x="484" y="286" fill="#11161F" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" text-anchor="middle">A | B | C</text>
+        </g>
+      </>
+    )}
+
+    <!-- Leader Lines for Interactive Callout Pins -->
+    {
+      interactive &&
+        pins.map((p) => (
+          <g class="asm-leader" data-leader={p.pin}>
+            <line
+              x1={p.px}
+              y1={p.py}
+              x2={p.tx}
+              y2={p.ty}
+              stroke="#4A5362"
+              stroke-width="1.35"
+            />
+            <circle cx={p.tx} cy={p.ty} r="3.5" fill="#9A4A17" stroke="#FAFBFD" stroke-width="1.2" />
+          </g>
+        ))
+    }
+  </svg>
+
+  {
+    interactive &&
+      pins.map((p) => (
+        <button
+          type="button"
+          class="asm-pin"
+          data-pin-btn={p.pin}
+          aria-label={`Inspect component callout ${p.pin}`}
+          aria-pressed={p.pin === activePin ? 'true' : 'false'}
+          style={`left:${((p.px / 640) * 100).toFixed(2)}%;top:${((p.py / 380) * 100).toFixed(2)}%;`}
+        >
+          {p.pin}
+        </button>
+      ))
+  }
+</div>
+
+<style>
+  .asm-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--color-surface);
+    color: var(--color-steel);
+    border: 1.5px solid var(--color-steel);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--ease-machined),
+      color 140ms var(--ease-machined),
+      border-color 140ms var(--ease-machined),
+      transform 140ms var(--ease-machined);
+  }
+
+  .asm-pin:hover {
+    background: var(--color-plate);
+    border-color: var(--color-cobalt);
+    color: var(--color-cobalt);
+  }
+
+  .asm-pin[aria-pressed='true'] {
+    background: var(--color-cobalt);
+    border-color: var(--color-steel);
+    color: #ffffff;
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-brass);
+    z-index: 10;
+  }
+
+  /* Highlight active sub-assembly when data-active-pin is set on container */
+  [data-asm-stage][data-active-pin] .asm-subpart {
+    opacity: 0.56;
+    transition: opacity 150ms var(--ease-machined);
+  }
+
+  [data-asm-stage][data-active-pin='01'] [data-subpart='01'],
+  [data-asm-stage][data-active-pin='02'] [data-subpart='02'],
+  [data-asm-stage][data-active-pin='03'] [data-subpart='03'],
+  [data-asm-stage][data-active-pin='04'] [data-subpart='04'],
+  [data-asm-stage][data-active-pin='05'] [data-subpart='05'],
+  [data-asm-stage][data-active-pin='06'] [data-subpart='06'] {
+    opacity: 1;
+  }
+
+  [data-asm-stage][data-active-pin='01'] [data-subpart='01'] :is(rect, path, circle, polygon),
+  [data-asm-stage][data-active-pin='02'] [data-subpart='02'] :is(rect, path, circle, polygon),
+  [data-asm-stage][data-active-pin='03'] [data-subpart='03'] :is(rect, path, circle, polygon),
+  [data-asm-stage][data-active-pin='04'] [data-subpart='04'] :is(rect, path, circle, polygon),
+  [data-asm-stage][data-active-pin='05'] [data-subpart='05'] :is(rect, path, circle, polygon),
+  [data-asm-stage][data-active-pin='06'] [data-subpart='06'] :is(rect, path, circle, polygon) {
+    stroke: var(--color-cobalt);
+  }
+
+  [data-asm-stage][data-active-pin='01'] [data-leader='01'] line,
+  [data-asm-stage][data-active-pin='02'] [data-leader='02'] line,
+  [data-asm-stage][data-active-pin='03'] [data-leader='03'] line,
+  [data-asm-stage][data-active-pin='04'] [data-leader='04'] line,
+  [data-asm-stage][data-active-pin='05'] [data-leader='05'] line,
+  [data-asm-stage][data-active-pin='06'] [data-leader='06'] line {
+    stroke: var(--color-brass);
+    stroke-width: 2.2;
+  }
+</style>

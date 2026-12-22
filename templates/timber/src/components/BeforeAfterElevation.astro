@@ -1,0 +1,356 @@
+---
+/** @block timber/interactive/BeforeAfterElevation */
+import type { elevationVariants } from '../content.config';
+import JoineryElevationSvg from './JoineryElevationSvg.astro';
+
+interface Metric {
+  label: string;
+  stripout: string;
+  completed: string;
+}
+
+interface ScrubberNotes {
+  stripoutTitle: string;
+  stripoutNotes: string[];
+  finishedTitle: string;
+  finishedNotes: string[];
+}
+
+interface Props {
+  uid?: string;
+  drawingNo: string;
+  property: string;
+  slug?: string;
+  areaSqm: number;
+  buildWeeks: number;
+  variant: (typeof elevationVariants)[number];
+  scrubber: ScrubberNotes;
+  metrics: Metric[];
+  showProjectLink?: boolean;
+  initialSplit?: number;
+}
+
+const {
+  uid = 'hero',
+  drawingNo,
+  property,
+  slug,
+  areaSqm,
+  buildWeeks,
+  variant,
+  scrubber,
+  metrics,
+  showProjectLink = true,
+  initialSplit = 66,
+} = Astro.props;
+
+const rangeId = `elevation-scrubber-${uid}`;
+---
+
+<div
+  class="millwork-sheet-heavy bg-limestone"
+  data-elevation-scrubber
+  data-metrics={JSON.stringify(metrics)}
+  style={`--split-pct: ${initialSplit}%;`}
+>
+  <!-- Top Joiner's Drawing Title Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-charcoal bg-oak px-3.5 py-2.5 sm:px-5">
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
+      <span class="font-mono text-xs font-semibold uppercase tracking-wider text-clay">
+        {drawingNo}
+      </span>
+      <span aria-hidden="true" class="text-bark">//</span>
+      <span class="truncate font-display text-base font-semibold text-charcoal">
+        {property}
+      </span>
+      <span class="hidden font-mono text-xs text-bark sm:inline-block">
+        · {areaSqm} m² · {buildWeeks} wks
+      </span>
+    </div>
+
+    <span class="moss-badge" data-scrubber-badge>
+      COMPLETED JOINERY ({initialSplit}%)
+    </span>
+  </div>
+
+  <!-- 3 Quick Elevation Presets -->
+  <div
+    class="grid grid-cols-1 border-b border-charcoal bg-limestone sm:grid-cols-3"
+    role="group"
+    aria-label="Elevation reveal presets"
+  >
+    <button
+      type="button"
+      data-scrubber-preset="0"
+      aria-pressed="false"
+      class="cursor-pointer border-b border-grain px-3.5 py-2 text-left font-mono text-xs uppercase tracking-wider text-bark transition-colors hover:bg-ash sm:border-b-0 sm:border-r sm:border-charcoal"
+    >
+      <span class="block text-[0.66rem] font-semibold text-clay">01 · 0% Reveal</span>
+      <span>Existing Strip-Out Shell</span>
+    </button>
+    <button
+      type="button"
+      data-scrubber-preset="50"
+      aria-pressed="false"
+      class="cursor-pointer border-b border-grain px-3.5 py-2 text-left font-mono text-xs uppercase tracking-wider text-bark transition-colors hover:bg-ash sm:border-b-0 sm:border-r sm:border-charcoal"
+    >
+      <span class="block text-[0.66rem] font-semibold text-bark">02 · 50% Split</span>
+      <span>Half-Section Overlay</span>
+    </button>
+    <button
+      type="button"
+      data-scrubber-preset="100"
+      aria-pressed="false"
+      class="cursor-pointer px-3.5 py-2 text-left font-mono text-xs uppercase tracking-wider text-charcoal transition-colors hover:bg-ash"
+    >
+      <span class="block text-[0.66rem] font-semibold text-moss">03 · 100% Built</span>
+      <span>Completed Oak &amp; Stone</span>
+    </button>
+  </div>
+
+  <!-- Registered Dual-Layer Elevation Stage -->
+  <div
+    class="relative overflow-hidden border-b-[1.5px] border-charcoal bg-ash select-none"
+    data-scrubber-stage
+  >
+    <!-- Bottom Layer: Existing Structural Strip-Out Shell -->
+    <div class="w-full">
+      <JoineryElevationSvg variant={variant} mode="stripout" />
+    </div>
+
+    <!-- Top Clipped Layer: Completed Oak Millwork & Stone Elevation -->
+    <div
+      class="pointer-events-none absolute inset-0"
+      data-scrubber-clip
+      style={`clip-path: inset(0 ${100 - initialSplit}% 0 0);`}
+    >
+      <JoineryElevationSvg variant={variant} mode="finished" />
+    </div>
+
+    <!-- Vertical Plumb Divider Line -->
+    <div
+      class="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-charcoal"
+      data-scrubber-line
+      style={`left: ${initialSplit}%;`}
+      aria-hidden="true"
+    >
+      <span
+        class="absolute top-2.5 -left-7 border border-charcoal bg-moss px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold text-moss-ink"
+        data-scrubber-flag
+      >
+        {initialSplit}%
+      </span>
+    </div>
+  </div>
+
+  <!-- Accessible Native Range Scrubber Bar -->
+  <div class="border-b border-charcoal bg-oak/55 px-3.5 py-3 sm:px-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <label for={rangeId} class="dim-code text-charcoal">
+        Scrub Elevation: <span class="text-clay">0% Strip-Out Shell</span> ↔{' '}
+        <span class="text-moss">100% Completed Joinery</span>
+      </label>
+      <output for={rangeId} class="font-mono text-xs font-semibold text-moss" data-scrubber-output>
+        {initialSplit}% Completed Millwork Visible
+      </output>
+    </div>
+    <input
+      id={rangeId}
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value={initialSplit}
+      aria-valuetext={`${initialSplit}% completed oak millwork elevation visible`}
+      class="scrubber-range mt-1.5"
+      data-scrubber-input
+      style={`--split-pct: ${initialSplit}%;`}
+    />
+  </div>
+
+  <!-- 3 Live Measured Tolerance & Moisture Readouts -->
+  <div class="grid grid-cols-1 divide-y divide-grain border-b border-charcoal bg-limestone sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    {
+      metrics.map((m, idx) => (
+        <div class="p-3.5 sm:p-4" data-metric-card={idx}>
+          <p class="dim-code text-[0.68rem] text-bark">{m.label}</p>
+          <p class="mt-1 font-display text-xl font-semibold text-moss" data-metric-primary>
+            {m.completed}
+          </p>
+          <p class="mt-0.5 font-mono text-[0.7rem] text-bark" data-metric-secondary>
+            Surveyed shell: {m.stripout}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Strip-Out vs Finished Joinery Notes + Optional Commission Sheet Link -->
+  <div class="grid gap-4 bg-ash/55 p-4 sm:grid-cols-2 sm:p-5">
+    <div class="min-w-0 border border-clay/40 bg-clay-wash/45 p-3.5">
+      <p class="dim-code text-[0.68rem] text-clay">01 // {scrubber.stripoutTitle}</p>
+      <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-charcoal">
+        {scrubber.stripoutNotes.map((n) => (
+          <li class="flex items-start gap-2">
+            <span class="font-mono font-bold text-clay" aria-hidden="true">×</span>
+            <span>{n}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="min-w-0 border border-moss/40 bg-moss-wash/55 p-3.5">
+      <p class="dim-code text-[0.68rem] text-moss">02 // {scrubber.finishedTitle}</p>
+      <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-charcoal">
+        {scrubber.finishedNotes.map((n) => (
+          <li class="flex items-start gap-2">
+            <span class="font-mono font-bold text-moss" aria-hidden="true">▪</span>
+            <span>{n}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  {
+    showProjectLink && slug && (
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-charcoal bg-oak/60 px-4 py-3 sm:px-5">
+        <span class="font-mono text-xs text-bark">
+          Commission sheet: {property} ({areaSqm} m² · {buildWeeks}-week build)
+        </span>
+        <a href={`/projects/${slug}/`} class="text-link font-mono text-xs font-semibold uppercase tracking-wider">
+          Inspect full drawing &amp; scope →
+        </a>
+      </div>
+    )
+  }
+
+  <p class="sr-only" aria-live="polite" data-scrubber-live></p>
+</div>
+
+<script>
+  interface ScrubberMetric {
+    label: string;
+    stripout: string;
+    completed: string;
+  }
+
+  function initScrubbers() {
+    document.querySelectorAll<HTMLElement>('[data-elevation-scrubber]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const input = root.querySelector<HTMLInputElement>('[data-scrubber-input]');
+      const clip = root.querySelector<HTMLElement>('[data-scrubber-clip]');
+      const line = root.querySelector<HTMLElement>('[data-scrubber-line]');
+      const flag = root.querySelector<HTMLElement>('[data-scrubber-flag]');
+      const badge = root.querySelector<HTMLElement>('[data-scrubber-badge]');
+      const output = root.querySelector<HTMLOutputElement>('[data-scrubber-output]');
+      const live = root.querySelector<HTMLElement>('[data-scrubber-live]');
+      const stage = root.querySelector<HTMLElement>('[data-scrubber-stage]');
+      const presets = root.querySelectorAll<HTMLButtonElement>('[data-scrubber-preset]');
+      const metrics: ScrubberMetric[] = JSON.parse(root.dataset.metrics || '[]');
+
+      if (!input || !clip || !line) return;
+
+      const apply = (raw: number, announce = false) => {
+        const pct = Math.max(0, Math.min(100, Math.round(raw)));
+        input.value = String(pct);
+        input.style.setProperty('--split-pct', `${pct}%`);
+        root.style.setProperty('--split-pct', `${pct}%`);
+        clip.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        line.style.left = `${pct}%`;
+        if (flag) flag.textContent = `${pct}%`;
+
+        const isShell = pct < 35;
+        const stateText =
+          pct === 0
+            ? 'STRIP-OUT SHELL (0%)'
+            : pct === 100
+              ? 'COMPLETED JOINERY (100%)'
+              : isShell
+                ? `SHELL SURVEY (${pct}%)`
+                : `COMPLETED JOINERY (${pct}%)`;
+
+        if (badge) {
+          badge.textContent = stateText;
+          badge.className = isShell ? 'clay-badge' : 'moss-badge';
+        }
+
+        const valueText = `${pct}% completed oak millwork elevation visible`;
+        input.setAttribute('aria-valuetext', valueText);
+        if (output) {
+          output.textContent = isShell
+            ? `${100 - pct}% Strip-Out Shell Emphasised (${pct}% Built)`
+            : `${pct}% Completed Millwork Visible`;
+        }
+
+        presets.forEach((btn) => {
+          const target = Number(btn.dataset.scrubberPreset);
+          const active = target === pct;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('bg-oak', active);
+        });
+
+        metrics.forEach((m, idx) => {
+          const card = root.querySelector<HTMLElement>(`[data-metric-card="${idx}"]`);
+          if (!card) return;
+          const pri = card.querySelector<HTMLElement>('[data-metric-primary]');
+          const sec = card.querySelector<HTMLElement>('[data-metric-secondary]');
+          if (!pri || !sec) return;
+          if (isShell) {
+            pri.textContent = m.stripout;
+            pri.className = 'mt-1 font-display text-xl font-semibold text-clay';
+            sec.textContent = `Completed target: ${m.completed}`;
+          } else {
+            pri.textContent = m.completed;
+            pri.className = 'mt-1 font-display text-xl font-semibold text-moss';
+            sec.textContent = `Surveyed shell: ${m.stripout}`;
+          }
+        });
+
+        if (announce && live) {
+          live.textContent = `${stateText}. ${valueText}.`;
+        }
+      };
+
+      input.addEventListener('input', () => apply(Number(input.value), false));
+      input.addEventListener('change', () => apply(Number(input.value), true));
+
+      presets.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          apply(Number(btn.dataset.scrubberPreset), true);
+        });
+      });
+
+      if (stage) {
+        let dragging = false;
+        const fromPointer = (clientX: number) => {
+          const rect = stage.getBoundingClientRect();
+          if (!rect.width) return;
+          const ratio = ((clientX - rect.left) / rect.width) * 100;
+          apply(ratio, false);
+        };
+
+        stage.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          stage.setPointerCapture(e.pointerId);
+          fromPointer(e.clientX);
+        });
+        stage.addEventListener('pointermove', (e) => {
+          if (dragging) fromPointer(e.clientX);
+        });
+        stage.addEventListener('pointerup', () => {
+          dragging = false;
+        });
+        stage.addEventListener('pointercancel', () => {
+          dragging = false;
+        });
+      }
+
+      apply(Number(input.value), false);
+    });
+  }
+
+  initScrubbers();
+</script>

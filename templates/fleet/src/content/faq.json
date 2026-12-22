@@ -1,0 +1,37 @@
+[
+  {
+    "question": "Do you guarantee the exact model I select, or 'or similar' rental substitutions?",
+    "answer": "Every reservation locks a specific chassis series — never an 'or similar' fleet category. When you book a Valkyr GT-4, Nordkapp E-Wagon, Alpenglow Camper L2 or Solstice 42 Daycruiser, that exact model and specification sheet are assigned to your manifest.",
+    "on": ["home", "reserve"]
+  },
+  {
+    "question": "How does the refundable security hold work, and when is it released?",
+    "answer": "Twenty-four hours prior to handover we place a temporary card pre-authorization (never a captured debit) matching the published hold for your vehicle — or 50% less when you select the Zero-Deductible Glass & Tyre Waiver. Once our technician signs off the 8-minute return walkaround, the pre-authorization is released immediately at the terminal.",
+    "on": ["home", "reserve"]
+  },
+  {
+    "question": "What does 'handed over full' cover across combustion cars, EVs, campers and coastal cruisers?",
+    "answer": "Combustion tourers leave at 100% RON 98 fuel with active highway toll transponders; 800V Electric Wagons depart at 96–98% SoC with a European high-power roaming charge fob; Overland Campers leave with full diesel, 100% 10.2 kWh house lithium, 110 L sanitized water and fresh linen; Coastal Cruisers cast off with full marine diesel bunkers, chilled provisions drawers and rigged mooring lines.",
+    "on": ["home"]
+  },
+  {
+    "question": "What driver age or boating licence is required for the Solstice 42 Daycruiser and GT coupes?",
+    "answer": "Electric Wagons and Overland Campers require minimum age 25 with 3 years of full Category B driving history; Land Touring coupes and roadsters require age 28 with 5 years held. Bareboat charter of the Solstice 42 requires age 26 plus an ICC Coastal Powerboat certificate (<24 m) and VHF SRC — or you can add a Grandtour Certified Captain (€380/day) with zero licence required on your part.",
+    "on": ["home", "club", "reserve"]
+  },
+  {
+    "question": "How do multi-day discounts (-12% at 7+ days, -22% at 14+ days) combine with mileage tiers?",
+    "answer": "Grand-touring duration discounts apply automatically to the base daily vehicle or vessel rate from Day 7 (-12%) and Day 14 (-22%). Optional daily kilometer packages (450 km/day or Unlimited Touring) and daily equipment waivers add transparently at their flat published rate with zero airport concession surcharges.",
+    "on": ["reserve"]
+  },
+  {
+    "question": "Can I split Seasonal Club Pass days across different depots and carry unused kilometers forward?",
+    "answer": "Yes. Club Pass days can be redeemed in single-day coastal charters, three-day weekend sprints or two-week continental crossings across Zurich, Geneva, Antibes and Bergen. Your distance pool is tracked cumulatively across the entire 12-month pass term, and up to 20% of unused days may be rolled into a renewal.",
+    "on": ["club"]
+  },
+  {
+    "question": "Are one-way cross-border itineraries (such as Geneva to Antibes) permitted?",
+    "answer": "Yes. All road vehicles carry green-card insurance clearance across Switzerland, EU/EEA member states (excluding unpaved off-park trails) and Norway. One-way returns between our four European depots can be selected during reservation inquiry, and two or four one-way drops are included free in Continent & Coast and Syndicate passes.",
+    "on": ["club", "reserve"]
+  }
+]

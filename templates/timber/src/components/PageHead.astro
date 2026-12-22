@@ -1,0 +1,80 @@
+---
+/** @block timber/chrome/PageHead */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Datum {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  code: string;
+  crumbs: Crumb[];
+  title: string;
+  accent?: string;
+  lead?: string;
+  facts?: Datum[];
+}
+
+const { code, crumbs, title, accent, lead, facts = [] } = Astro.props;
+---
+
+<section class="border-b-[1.5px] border-charcoal bg-ash/70 py-12 sm:py-16">
+  <div class="shell">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-grain pb-3.5">
+      <nav aria-label="Breadcrumb" class="min-w-0">
+        <ol class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-bark">
+          {
+            crumbs.map((c, idx) => (
+              <li class="flex items-center gap-2">
+                {idx > 0 && <span aria-hidden="true" class="text-grain">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-moss hover:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="font-semibold text-charcoal" aria-current="page">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <span class="dim-code text-clay">{code}</span>
+    </div>
+
+    <div class="mt-7 grid gap-8 lg:grid-cols-12 lg:items-end">
+      <div class:list={['min-w-0', facts.length ? 'lg:col-span-8' : 'lg:col-span-10']}>
+        <h1 class="headline text-display-l text-charcoal">
+          {title}{
+            accent && (
+              <>
+                {' '}
+                <span class="italic text-moss">{accent}</span>
+              </>
+            )
+          }
+        </h1>
+        {lead && <p class="mt-4 max-w-2xl text-base leading-relaxed text-bark sm:text-lg">{lead}</p>}
+      </div>
+
+      {
+        facts.length > 0 && (
+          <dl class="millwork-sheet grid grid-cols-2 gap-px bg-grain p-0 lg:col-span-4">
+            {facts.map((f) => (
+              <div class="bg-limestone p-3.5">
+                <dt class="dim-code text-[0.68rem] text-bark">{f.label}</dt>
+                <dd class="mt-1 font-display text-lg font-semibold text-charcoal">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+    </div>
+  </div>
+</section>

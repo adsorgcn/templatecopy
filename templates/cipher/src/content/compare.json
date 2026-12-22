@@ -1,0 +1,122 @@
+[
+  {
+    "id": "cmp-license",
+    "group": "Core Prover & Circuits",
+    "feature": "Circuit & verifier license",
+    "values": {
+      "open": "Apache-2.0 / MIT",
+      "cluster": "Apache-2.0 / MIT + RPC SLA",
+      "sequencer": "Custom Enterprise SLA"
+    }
+  },
+  {
+    "id": "cmp-circuits",
+    "group": "Core Prover & Circuits",
+    "feature": "Standard audited circuit library (6 circuits)",
+    "values": {
+      "open": true,
+      "cluster": true,
+      "sequencer": true
+    }
+  },
+  {
+    "id": "cmp-custom-circuits",
+    "group": "Core Prover & Circuits",
+    "feature": "Custom circuit upload & private VK registry",
+    "values": {
+      "open": "Self-managed",
+      "cluster": "Up to 12 circuits",
+      "sequencer": "Unlimited + formal review"
+    }
+  },
+  {
+    "id": "cmp-recursion",
+    "group": "Core Prover & Circuits",
+    "feature": "Recursive batch aggregation (O(1) 11.8 kB receipt)",
+    "values": {
+      "open": "Single node",
+      "cluster": "Distributed tree",
+      "sequencer": "Dedicated pipeline"
+    }
+  },
+  {
+    "id": "cmp-gpus",
+    "group": "Cluster Performance & Isolation",
+    "feature": "GPU proving concurrency",
+    "values": {
+      "open": "Your hardware",
+      "cluster": "8× shared burst pool",
+      "sequencer": "16×–128× dedicated GPUs"
+    }
+  },
+  {
+    "id": "cmp-latency",
+    "group": "Cluster Performance & Isolation",
+    "feature": "Median 1M-constraint proving latency",
+    "values": {
+      "open": "~6.8 s (1× workstation GPU)",
+      "cluster": "1.15 s",
+      "sequencer": "< 0.65 s"
+    }
+  },
+  {
+    "id": "cmp-witness",
+    "group": "Cluster Performance & Isolation",
+    "feature": "Zero-retention RAM-only witness isolation",
+    "values": {
+      "open": "Local memory",
+      "cluster": true,
+      "sequencer": "Single-tenant bare-metal"
+    }
+  },
+  {
+    "id": "cmp-mtls",
+    "group": "Cluster Performance & Isolation",
+    "feature": "Private VPC peering & mTLS client certificates",
+    "values": {
+      "open": false,
+      "cluster": false,
+      "sequencer": true
+    }
+  },
+  {
+    "id": "cmp-included",
+    "group": "Settlement & Support SLA",
+    "feature": "Included monthly batch receipts",
+    "values": {
+      "open": "Unlimited local",
+      "cluster": "250,000 / mo",
+      "sequencer": "Custom committed volume"
+    }
+  },
+  {
+    "id": "cmp-uptime",
+    "group": "Settlement & Support SLA",
+    "feature": "Guaranteed RPC uptime SLA",
+    "values": {
+      "open": "—",
+      "cluster": "99.95%",
+      "sequencer": "99.99%"
+    }
+  },
+  {
+    "id": "cmp-audit-assist",
+    "group": "Settlement & Support SLA",
+    "feature": "Cryptographer circuit review & constraint profiling",
+    "values": {
+      "open": "Public forum",
+      "cluster": "1 business day",
+      "sequencer": "Named cryptographer (<2 hr)"
+    }
+  },
+  {
+    "id": "cmp-billing",
+    "group": "Settlement & Support SLA",
+    "feature": "Purchase-order wire invoicing & custom MSA",
+    "values": {
+      "open": false,
+      "cluster": "Annual plans",
+      "sequencer": true
+    }
+  }
+]

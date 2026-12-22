@@ -1,0 +1,158 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+import { fmtInt } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const circuits = await getCollection('circuits');
+  return circuits.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const snippetId = `sdk-${entry.id}`;
+---
+
+<Base
+  title={`${d.code}: ${d.name}`}
+  description={d.summary}
+  schema={[
+    webPage('TechArticle', `${d.code}: ${d.name}`, `/circuits/${entry.id}/`, d.summary),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Circuits', href: '/circuits/' },
+      { label: d.name, href: `/circuits/${entry.id}/` },
+    ]),
+  ]}
+>
+  <section class="border-b border-rule bg-void pt-12 pb-12 sm:pt-16">
+    <div class="shell">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <p class="readout text-ice">
+          {d.code} // {d.category.toUpperCase()} CIRCUIT SPECIFICATION
+        </p>
+        <nav aria-label="Breadcrumb" class="font-mono text-xs text-steel">
+          <ol class="flex flex-wrap items-center gap-2">
+            <li><a href="/" class="text-ash hover:text-white">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/circuits/" class="text-ash hover:text-white">Circuits</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-white" aria-current="page">{d.code}</li>
+          </ol>
+        </nav>
+      </div>
+
+      <div class="mt-8 max-w-4xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="tag tag-ice">{d.auditStatus}</span>
+          <span class="tag">{d.arithmetization}</span>
+          <a href={`/audits/#${d.auditId}`} class="font-mono text-xs text-ash underline decoration-rule-bright underline-offset-4 hover:text-ice">
+            Audit dossier →
+          </a>
+        </div>
+
+        <h1 class="display-heading mt-4 text-display-m text-white">{d.name}</h1>
+        <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-ash sm:text-lg">{d.summary}</p>
+      </div>
+
+      <!-- 5-Metric Hardware & Proof Readout Strip -->
+      <dl class="mt-8 grid grid-cols-2 gap-px border border-rule bg-rule font-mono sm:grid-cols-5">
+        <div class="bg-cell p-4">
+          <dt class="text-[0.6875rem] uppercase text-steel">Constraints</dt>
+          <dd class="mt-1 text-lg font-semibold text-white tabular">{fmtInt(d.constraints)}</dd>
+        </div>
+        <div class="bg-cell p-4">
+          <dt class="text-[0.6875rem] uppercase text-steel">Receipt Size</dt>
+          <dd class="mt-1 text-lg font-semibold text-ice tabular">{d.proofSizeKb.toFixed(1)} kB</dd>
+        </div>
+        <div class="bg-cell p-4">
+          <dt class="text-[0.6875rem] uppercase text-steel">8× GPU Prove</dt>
+          <dd class="mt-1 text-lg font-semibold text-white tabular">{d.proveTimeSec.toFixed(2)} s</dd>
+        </div>
+        <div class="bg-cell p-4">
+          <dt class="text-[0.6875rem] uppercase text-steel">Peak Prover RAM</dt>
+          <dd class="mt-1 text-lg font-semibold text-white tabular">{d.peakRamGb.toFixed(1)} GB</dd>
+        </div>
+        <div class="col-span-2 bg-cell p-4 sm:col-span-1">
+          <dt class="text-[0.6875rem] uppercase text-steel">Light Verify</dt>
+          <dd class="mt-1 text-lg font-semibold text-ice tabular">{d.verifyTimeMs.toFixed(1)} ms</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section-y bg-void">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left: Circuit Prose & SDK Snippet -->
+      <div class="min-w-0 lg:col-span-7">
+        <div class="border border-rule bg-cell">
+          <div class="flex items-center justify-between border-b border-rule px-4 py-2.5 font-mono text-xs text-steel">
+            <span>SDK Integration — {site.sdkPackage}</span>
+            <div class="copy-cluster">
+              <button
+                type="button"
+                class="copy-btn"
+                {...({ command: '--copy', commandfor: snippetId } as any)}
+              >
+                <span class="icon-copy">Copy</span>
+                <span class="icon-check">Copied</span>
+              </button>
+              <span role="status" aria-live="polite" class="copy-status"></span>
+            </div>
+          </div>
+          <pre
+            id={snippetId}
+            class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-white sm:text-[0.8125rem]"
+          >{d.sdkSnippet.trim()}</pre>
+        </div>
+
+        <div class="prose-cipher mt-10">
+          <Content />
+        </div>
+      </div>
+
+      <!-- Right: Public Inputs & Private Witness Sidebar -->
+      <aside class="space-y-6 lg:col-span-5">
+        <div class="proof-cell p-5 sm:p-6">
+          <h2 class="readout text-ice">PUBLIC INPUTS (ON-CHAIN / VERIFIER)</h2>
+          <ul class="mt-4 space-y-3 font-mono text-xs leading-relaxed text-white">
+            {
+              d.publicInputs.map((inp) => (
+                <li class="border-l-2 border-ice pl-3">{inp}</li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="proof-cell p-5 sm:p-6">
+          <h2 class="readout text-ash">PRIVATE WITNESS (ZERO-RETENTION RAM)</h2>
+          <ul class="mt-4 space-y-3 font-mono text-xs leading-relaxed text-ash">
+            {
+              d.privateWitness.map((w) => (
+                <li class="border-l-2 border-rule-bright pl-3">{w}</li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="proof-cell p-5 sm:p-6">
+          <h2 class="readout text-steel">TEST IN BROWSER OR PROVISION GPU POOL</h2>
+          <p class="mt-2 text-sm leading-relaxed text-ash">
+            Simulate state root hashing in the interactive browser verifier or run this circuit on an
+            8× GPU Hosted Prover Cluster endpoint.
+          </p>
+          <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+            <a href="/verifier/" class="btn btn-slab text-xs font-mono">Open Verifier</a>
+            <a href="/pricing/" class="btn btn-ice text-xs font-mono">Prover Pricing →</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>

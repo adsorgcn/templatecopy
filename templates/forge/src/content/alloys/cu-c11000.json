@@ -1,0 +1,11 @@
+{
+  "grade": "C11000 / C36000",
+  "family": "Copper & Brass",
+  "temper": "ETP Oxygen-Free Copper & Free-Machining Brass",
+  "tensileMpa": "340–400 MPa",
+  "densityGcm3": "8.50–8.94 g/cm³",
+  "minTolerance": "±0.006 mm",
+  "finishes": "Electroless Nickel (8–15 um), Silver Flash, Anti-Tarnish Passivation",
+  "typicalParts": "Skived liquid cold-plates, high-current busbars, RF coaxial cavities",
+  "order": 5
+}

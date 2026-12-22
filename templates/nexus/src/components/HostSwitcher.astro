@@ -1,0 +1,38 @@
+---
+/** @block nexus/interactive/HostSwitcher */
+import { HOST_PROFILES } from '../lib/hosts';
+
+interface Props {
+  label?: string;
+  compact?: boolean;
+  class?: string;
+}
+
+const { label = 'Agent host configuration format', compact = false, class: cls = '' } = Astro.props;
+---
+
+<div
+  class:list={['host-tablist', cls]}
+  role="tablist"
+  aria-label={label}
+  data-host-switcher
+>
+  {
+    HOST_PROFILES.map((h, idx) => (
+      <button
+        type="button"
+        role="tab"
+        data-host-id={h.id}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        tabindex={idx === 0 ? 0 : -1}
+        class="host-tab"
+      >
+        <span
+          class="inline-block size-1.5 rounded-full bg-current opacity-80"
+          aria-hidden="true"
+        />
+        <span>{compact ? h.shortLabel : h.label}</span>
+      </button>
+    ))
+  }
+</div>

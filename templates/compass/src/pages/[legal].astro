@@ -1,0 +1,92 @@
+---
+/**
+ * Legal & Expedition Policy Pages (/privacy/, /terms/, /refund/) generated from src/content/legal/*.md.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { isoDate, shortDate } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+export const getStaticPaths = async () => {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({ params: { legal: page.id }, props: { page, all: pages } }));
+};
+
+const { page, all } = Astro.props;
+const { Content, headings } = await render(page);
+const path = `/${page.id}/`;
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base
+  title={page.data.title}
+  description={page.data.description}
+  schema={[
+    webPage('WebPage', page.data.title, path),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: page.data.title, href: path }]),
+  ]}
+>
+  <PageHead
+    code={`POLICY // ${page.data.code}`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: page.data.title }]}
+    title={page.data.title}
+    lead={page.data.description}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <aside class="lg:col-span-4" aria-label="Policy navigation">
+        <div class="atlas-card bg-contour/45 p-5 lg:sticky lg:top-22">
+          <p class="utm-label text-lichen">
+            Last updated:{' '}
+            <time datetime={isoDate(page.data.updated)} class="text-obsidian">
+              {shortDate(page.data.updated)}
+            </time>
+          </p>
+
+          {toc.length > 0 && (
+            <>
+              <p class="utm-label mt-5 border-t border-rule pt-4 text-obsidian">Sections on This Sheet</p>
+              <ol class="mt-2.5 space-y-2 text-sm">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="text-lichen hover:text-waypoint hover:underline">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+
+          <p class="utm-label mt-5 border-t border-rule pt-4 text-obsidian">Companion Policies</p>
+          <ul class="mt-2.5 space-y-2 text-sm">
+            {all
+              .filter((p) => p.id !== page.id)
+              .map((p) => (
+                <li>
+                  <a href={`/${p.id}/`} class="text-link">
+                    {p.data.title} →
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-8">
+        <div class="prose-atlas">
+          <Content />
+        </div>
+        <div class="mt-10 border-t-[1.5px] border-obsidian pt-5 font-mono text-xs text-lichen">
+          Legal, insurance &amp; contract desk:{' '}
+          <a href={`mailto:${site.emails.legal || site.email}`} class="text-link font-semibold text-obsidian">
+            {site.emails.legal || site.email}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

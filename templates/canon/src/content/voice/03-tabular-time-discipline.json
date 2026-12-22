@@ -1,0 +1,11 @@
+{
+  "code": "VOC-03",
+  "title": "Tabular 24-Hour Time & Corridor Prefixes",
+  "channel": "Timetables, Tickets & Kiosks",
+  "principle": "Format all schedules in 24-hour colon-separated numerals (06:42, 18:15) paired with two-character corridor prefixes (R1–R4, F1–F6).",
+  "rationale": "24-hour tabular figures align vertically on dark LED departure boards without AM/PM suffix noise and prevent overnight ferry confusion.",
+  "approvedExample": "18:05 · R4 Basin Express · Platform 03 · Carriages 1–6",
+  "prohibitedExample": "6:05 p.m. — Basin Express Train (Track Three, six cars)",
+  "annotation": "Always zero-pad single-digit hours and platform numbers in monospace telemetry contexts.",
+  "order": 3
+}

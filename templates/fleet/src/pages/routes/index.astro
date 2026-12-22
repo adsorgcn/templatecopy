@@ -1,0 +1,217 @@
+---
+/**
+ * Curated Multi-Day Touring & Coastal Cruising Routes (/routes/).
+ * Each route pairs a chassis or 42ft vessel with day-by-day waypoint distances,
+ * elevation/depth profiles, RON 98 / 320 kW DC / eco-buoy mooring stops and direct tariff links.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import VehicleProfileSvg from '../../components/VehicleProfileSvg.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { formatMoney } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const [rawRoutes, rawVehicles] = await Promise.all([
+  getCollection('routes'),
+  getCollection('vehicles'),
+]);
+
+const routes = rawRoutes.sort((a, b) => a.data.order - b.data.order);
+const vehicleMap = new Map(rawVehicles.map((v) => [v.id, v]));
+
+const renderedRoutes = await Promise.all(
+  routes.map(async (route) => {
+    const { Content } = await render(route);
+    const veh = vehicleMap.get(route.data.recommendedVehicle.id) ?? rawVehicles[0];
+    return { route, Content, veh };
+  }),
+);
+---
+
+<Base
+  title="Curated Touring & Coastal Routes"
+  description={`Multi-day alpine pass circuits, 800V fast-charge corridors, Norwegian fjord overland loops and Mediterranean coastal sea-lanes curated by ${site.name}.`}
+  schema={[
+    webPage('CollectionPage', 'Curated Touring & Coastal Routes', '/routes/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Routes', href: '/routes/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 02 // MULTI-DAY ROUTE & SEA-LANE LOGBOOKS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Routes' }]}
+    title="Four vetted corridors."
+    accent="Every stop pre-logged."
+    lead="Pre-loaded into each vehicle’s navigation memory or dual helm chartplotters with verified RON 98 bowsers, 320 kW CCS2 hubs, sub-6m ferry slips and Posidonia-safe anchorages."
+  />
+
+  <!-- Route Index Jump Strip -->
+  <section class="border-b border-obsidian bg-panel">
+    <div class="shell py-4">
+      <nav aria-label="Jump to route logbook" class="flex flex-wrap items-center gap-2">
+        <span class="spec-label mr-2 text-pewter">LOGBOOK INDEX:</span>
+        {
+          renderedRoutes.map(({ route }) => (
+            <a
+              href={`#${route.id}`}
+              class="border border-rule bg-stone px-3 py-1.5 font-mono text-xs uppercase text-obsidian transition-colors hover:border-obsidian hover:bg-racing-wash hover:text-racing"
+            >
+              {route.data.code} · {route.data.region} ({route.data.days}d)
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </section>
+
+  <!-- Detailed Route Dossiers -->
+  <div class="divide-y-[1.5px] divide-obsidian">
+    {
+      renderedRoutes.map(({ route, Content, veh }, idx) => {
+        const { data, id } = route;
+        const factor = data.days >= 14 ? 0.78 : data.days >= 7 ? 0.88 : 1;
+        const estDaily = Math.round(veh.data.dailyRate * factor);
+        const estTotal = estDaily * data.days;
+        const tableHeadingId = `waypoints-heading-${id}`;
+
+        return (
+          <section id={id} class:list={['section-y', idx % 2 === 1 ? 'bg-plinth/40' : 'bg-stone']}>
+            <div class="shell">
+              <div class="grid gap-8 lg:grid-cols-12">
+                <!-- Left Rail: Route Telemetry & Paired Vehicle Blueprint (5 cols) -->
+                <div class="min-w-0 space-y-5 lg:col-span-5">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="racing-tag">{data.code}</span>
+                      <span class="stone-tag">{data.medium}</span>
+                    </div>
+                    <h2 class="headline mt-3 text-display-s text-obsidian">{data.title}</h2>
+                    <p class="mt-2.5 text-sm leading-relaxed text-pewter">{data.summary}</p>
+                  </div>
+
+                  <dl class="grid grid-cols-2 gap-2.5 border-y border-rule py-4 font-mono text-xs">
+                    <div>
+                      <dt class="text-[0.6875rem] uppercase text-pewter">Duration &amp; Log</dt>
+                      <dd class="mt-0.5 font-semibold text-obsidian">
+                        {data.days} Days · {data.totalDistance}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt class="text-[0.6875rem] uppercase text-pewter">Crest / Depth</dt>
+                      <dd class="mt-0.5 font-semibold text-racing">{data.peakElevationOrDepth}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-[0.6875rem] uppercase text-pewter">Handover Loop</dt>
+                      <dd class="mt-0.5 font-semibold text-obsidian">
+                        {data.startDepot} → {data.finishDepot}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt class="text-[0.6875rem] uppercase text-pewter">Operating Window</dt>
+                      <dd class="mt-0.5 font-semibold text-obsidian">{data.bestSeason}</dd>
+                    </div>
+                  </dl>
+
+                  <div class="spec-frame bg-panel p-4">
+                    <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                      <span class="spec-label text-obsidian">
+                        PAIRED UNIT //{' '}
+                        <a href={`/fleet/${veh.id}/`} class="text-link">
+                          {veh.data.name}
+                        </a>
+                      </span>
+                      <span class="font-mono text-xs font-semibold text-racing">
+                        {data.days}d Est. {formatMoney(estTotal)}
+                      </span>
+                    </div>
+
+                    <VehicleProfileSvg
+                      profile={veh.data.profile}
+                      code={veh.data.code}
+                      label={`${veh.data.name.toUpperCase()} // ${data.code} SPEC`}
+                      dimensions={veh.data.dimensions}
+                      compact={true}
+                    />
+
+                    <div class="mt-3 flex flex-wrap gap-2">
+                      <a
+                        href={`/reserve/?vehicle=${encodeURIComponent(veh.id)}&days=${data.days}&allowance=450#calculator`}
+                        class="btn btn-racing flex-1 text-xs"
+                      >
+                        <span>Load route in tariff desk</span>
+                        <span class="arrow" aria-hidden="true">→</span>
+                      </a>
+                      <a href={`/fleet/${veh.id}/`} class="btn btn-panel text-xs">
+                        <span>Unit specs</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column: Waypoint Distances & Charging / Mooring Table + Notes (7 cols) -->
+                <div class="min-w-0 space-y-6 lg:col-span-7">
+                  <div>
+                    <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 id={tableHeadingId} class="spec-label text-obsidian">
+                        WAYPOINT TELEMETRY, DISTANCES &amp; CHARGING / MOORING STOPS
+                      </h3>
+                      <span class="font-mono text-[0.7rem] text-pewter">
+                        {data.waypoints.length} Staged Legs
+                      </span>
+                    </div>
+
+                    <div
+                      tabindex="0"
+                      role="region"
+                      aria-labelledby={tableHeadingId}
+                      class="spec-table-wrap"
+                    >
+                      <table class="spec-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Stage</th>
+                            <th scope="col">Corridor / Waypoints</th>
+                            <th scope="col">Distance</th>
+                            <th scope="col">Energy / Mooring Stop</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data.waypoints.map((wp) => (
+                            <tr>
+                              <th scope="row" class="whitespace-nowrap font-mono text-xs text-racing">
+                                {wp.leg}
+                              </th>
+                              <td>
+                                <p class="font-display text-sm font-bold text-obsidian">{wp.fromTo}</p>
+                                <p class="mt-1 text-xs leading-relaxed text-pewter">{wp.notes}</p>
+                              </td>
+                              <td class="whitespace-nowrap font-mono text-xs">
+                                <strong class="block text-obsidian">{wp.distance}</strong>
+                                <span class="text-pewter">{wp.elevationOrSea}</span>
+                              </td>
+                              <td class="font-mono text-xs text-obsidian">{wp.stopType}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="spec-cell bg-panel p-5">
+                    <p class="spec-label mb-2 text-racing">DISPATCH CAPTAIN’S NOTE</p>
+                    <div class="prose-spec text-sm">
+                      <Content />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
+
+  <CtaBand />
+</Base>

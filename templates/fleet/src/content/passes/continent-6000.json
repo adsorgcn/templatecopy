@@ -1,0 +1,20 @@
+{
+  "id": "continent6000",
+  "code": "PASS 02 // LAND + SEA",
+  "name": "Continent & Coast 6,000",
+  "seasonWindow": "12-Month Rolling · All 4 Classes",
+  "blurb": "Twenty-two charter days unlocking every coupe, 800V wagon, overland camper AND bareboat or skippered days aboard our Solstice 42 Daycruiser.",
+  "price": 10800,
+  "unit": "per 12-month pass · Zero-Deductible Waiver included",
+  "allowanceSummary": "22 Charter Days · 6,000 km + 180 nm Log",
+  "perks": [
+    "Full fleet access including Solstice 42 Daycruiser (1 sea day = 2 pass credits)",
+    "6,000 km land log + 180 nautical miles coastal fuel-trimmed log pooled",
+    "Zero-Deductible Glass, Tyre & Prop-Fouling Waiver included on every trip",
+    "Two complimentary cross-depot one-way drops (e.g. Geneva → Antibes Quai)",
+    "Complimentary Roof Ski Box or Stern Sea-Tender loadout on request"
+  ],
+  "cta": "Acquire Continent & Coast Pass",
+  "featured": true,
+  "order": 2
+}

@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@import "@fontsource-variable/lora";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --color-paper: #F7F6F1;
+  --color-ledger: #EAE7DD;
+  --color-card: #FCFBF8;
+  --color-slate: #151D21;
+  --color-muted: #4A555B;
+  --color-rule: #CFCBC0;
+  --color-emerald: #135D47;
+  --color-ochre: #A65214;
+
+  --font-serif: "Lora Variable", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    color: var(--color-slate);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-emerald);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-emerald);
+    color: #FFFFFF;
+  }
+}
+
+/* Ledger hairline pattern & civic report typography */
+.ledger-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(207, 203, 192, 0.36) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(207, 203, 192, 0.36) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial prose styling for field dispatches, project logs, and legal charter */
+.prose-commons {
+  color: var(--color-slate);
+  font-size: 1.03125rem;
+  line-height: 1.75;
+}
+
+.prose-commons > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose-commons h2 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.28;
+  margin-top: 2.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-slate);
+}
+
+.prose-commons h3 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1.75rem;
+  color: var(--color-slate);
+}
+
+.prose-commons p {
+  color: var(--color-slate);
+}
+
+.prose-commons ul,
+.prose-commons ol {
+  padding-left: 1.35rem;
+}
+
+.prose-commons ul {
+  list-style-type: disc;
+}
+
+.prose-commons ol {
+  list-style-type: decimal;
+}
+
+.prose-commons li + li {
+  margin-top: 0.45rem;
+}
+
+.prose-commons strong {
+  font-weight: 650;
+  color: var(--color-slate);
+}
+
+.prose-commons a {
+  color: var(--color-emerald);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.prose-commons a:hover {
+  color: var(--color-ochre);
+}
+
+.prose-commons blockquote {
+  border-left: 3px solid var(--color-emerald);
+  background-color: var(--color-ledger);
+  padding: 0.9rem 1.15rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-slate);
+}
+
+.prose-commons code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: var(--color-ledger);
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--color-rule);
+}
+
+.prose-commons table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-commons th,
+.prose-commons td {
+  border: 1px solid var(--color-rule);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+
+.prose-commons th {
+  background-color: var(--color-ledger);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Custom range slider for ImpactSplitter */
+input[type="range"].commons-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  background: var(--color-ledger);
+  border: 1px solid var(--color-slate);
+  cursor: pointer;
+}
+
+input[type="range"].commons-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: var(--color-emerald);
+  border: 2px solid var(--color-slate);
+  cursor: grab;
+}
+
+input[type="range"].commons-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background: var(--color-emerald);
+  border: 2px solid var(--color-slate);
+  border-radius: 0;
+  cursor: grab;
+}

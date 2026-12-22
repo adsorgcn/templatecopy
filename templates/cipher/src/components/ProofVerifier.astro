@@ -1,0 +1,819 @@
+---
+/**
+ * @block cipher/verifier/ProofVerifier
+ * Signature Interactive Browser Commitment Prover, Tamper Detector & Batch Cost Simulator.
+ *
+ * Uses the browser's genuine Web Crypto API (`crypto.subtle.digest('SHA-256')`) to compute
+ * real 64-hex SHA-256 Merkle leaves, intermediate branch commitments, state roots and witness seals.
+ * Mutating even 1 character after sealing triggers `PROOF MISMATCH · ROOT DIVERGED` with exact
+ * 256-bit Hamming avalanche distance until re-sealed or reverted.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+
+interface Props {
+  mode?: 'hero' | 'full';
+  instanceId?: string;
+}
+
+const { mode = 'hero', instanceId = 'pv' } = Astro.props;
+const workloads = (await getCollection('workloads')).sort((a, b) => a.data.position - b.data.position);
+const initial = workloads[0]?.data;
+const payloadJson = JSON.stringify(workloads.map((w) => w.data)).replace(/</g, '\\u003c');
+const isFull = mode === 'full';
+---
+
+<div
+  class="proof-cell proof-ticks overflow-hidden"
+  data-proof-verifier
+  data-mode={mode}
+  data-instance={instanceId}
+>
+  <script is:inline type="application/json" data-workloads-json set:html={payloadJson} />
+
+  <!-- Top Cryptographic Telemetry Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-void px-4 py-3 sm:px-6">
+    <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+      <span class="inline-block size-2 bg-ice" data-led aria-hidden="true"></span>
+      <span class="font-semibold text-white">WEBCRYPTO SHA-256 PROVER</span>
+      <span class="text-steel" aria-hidden="true">//</span>
+      <span class="text-ash" data-engine-label>crypto.subtle.digest('SHA-256')</span>
+    </div>
+
+    <div
+      class="tag tag-ice font-semibold"
+      role="status"
+      aria-live="polite"
+      data-status-badge
+    >
+      <span data-status-glyph aria-hidden="true">✓</span>
+      <span data-status-text>PROOF VERIFIED · {initial?.proofSizeKb ?? 11.8} KB RECEIPT SEALED</span>
+    </div>
+  </div>
+
+  <!-- Circuit Workload Selector Strip -->
+  <div class="border-b border-rule bg-cell px-4 py-3 sm:px-6">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <span class="readout text-steel">01 // CIRCUIT WORKLOAD</span>
+      <span class="font-mono text-xs text-ash" data-domain-readout>
+        DOMAIN: {initial?.domainTag}
+      </span>
+    </div>
+    <div
+      class="mt-2.5 flex gap-2 overflow-x-auto pb-1"
+      role="group"
+      aria-label="Select circuit workload"
+    >
+      {
+        workloads.map((w, idx) => (
+          <button
+            type="button"
+            id={`${instanceId}-wk-${w.data.id}`}
+            data-workload-btn={w.data.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class="workload-tab relative shrink-0 border border-rule bg-void px-3 py-2 font-mono text-xs text-ash transition-colors hover:border-rule-bright hover:text-white aria-pressed:border-ice aria-pressed:bg-slab aria-pressed:text-white"
+          >
+            {w.data.name}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Main Two-Column Interactive Prover & Batch Economics Bay -->
+  <div class="grid divide-y divide-rule lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+    <!-- Left Column: Live State Payload, Seal Controls & Tamper Detector -->
+    <div class="p-4 sm:p-6 lg:col-span-7">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label for={`${instanceId}-payload`} class="readout text-ash">
+          02 // LIVE STATE PAYLOAD (EDIT ANY CHARACTER TO TEST TAMPER DETECTION)
+        </label>
+        <span class="font-mono text-xs text-steel tabular" data-byte-len>
+          {initial ? `${initial.defaultPayload.length} bytes` : '0 bytes'}
+        </span>
+      </div>
+
+      <textarea
+        id={`${instanceId}-payload`}
+        rows={3}
+        spellcheck="false"
+        data-payload-input
+        class="mt-2.5 w-full resize-y border border-rule bg-void p-3 font-mono text-xs leading-relaxed text-white transition-colors focus:border-ice focus:outline-none sm:text-[0.8125rem]"
+      >{initial?.defaultPayload}</textarea>
+
+      <!-- Action Buttons: Seal Proof, Mutate 1 Byte, Revert -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          id={`${instanceId}-seal-btn`}
+          data-seal-btn
+          class="btn btn-ice min-h-10 px-4 py-2 text-xs font-semibold uppercase tracking-wider font-mono"
+        >
+          <span>Seal Proof</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button
+          type="button"
+          id={`${instanceId}-mutate-btn`}
+          data-mutate-btn
+          class="btn btn-slab min-h-10 px-3.5 py-2 text-xs font-mono"
+        >
+          Mutate 1 byte
+        </button>
+
+        <button
+          type="button"
+          id={`${instanceId}-revert-btn`}
+          data-revert-btn
+          hidden
+          class="btn btn-slab min-h-10 border-fault/60 px-3.5 py-2 text-xs font-mono text-fault hover:border-fault hover:text-white"
+        >
+          Revert to sealed
+        </button>
+
+        {
+          !isFull && (
+            <a
+              href="/verifier/"
+              class="ml-auto font-mono text-xs text-ash underline decoration-rule-bright underline-offset-4 transition-colors hover:text-ice hover:decoration-ice"
+            >
+              Full Merkle visualizer →
+            </a>
+          )
+        }
+      </div>
+
+      <!-- Commitment Digest Comparison Panel -->
+      <div class="mt-5 space-y-2.5 border border-rule bg-void p-3.5 sm:p-4" data-digest-box>
+        <div>
+          <div class="flex items-center justify-between gap-2 font-mono text-[0.6875rem] uppercase text-steel">
+            <span>Sealed Receipt Root (Expected on L1)</span>
+            <div class="copy-cluster">
+              <button
+                type="button"
+                class="copy-btn min-h-6 px-2 py-0.5 text-[0.6875rem]"
+                {...({ command: '--copy', commandfor: `${instanceId}-sealed-root` } as any)}
+              >
+                <span class="icon-copy">Copy hex</span>
+                <span class="icon-check">Copied</span>
+              </button>
+              <span role="status" aria-live="polite" class="copy-status"></span>
+            </div>
+          </div>
+          <code
+            id={`${instanceId}-sealed-root`}
+            data-sealed-root
+            class="mt-1 block break-all font-mono text-xs text-ice tabular"
+          >
+            0xComputing...
+          </code>
+        </div>
+
+        <div class="border-t border-rule pt-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem] uppercase">
+            <span class="text-steel">Live Computed State Root (SHA-256)</span>
+            <span class="text-ash tabular" data-hamming-readout>0 / 256 bits diverged</span>
+          </div>
+          <code
+            id={`${instanceId}-live-root`}
+            data-live-root
+            class="mt-1 block break-all font-mono text-xs text-white tabular"
+          >
+            0xComputing...
+          </code>
+        </div>
+
+        <div class="border-t border-rule pt-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem] uppercase text-steel">
+            <span>Witness Commitment Seal</span>
+            <span data-seal-meta>v{site.protocolVersion} · O(1) RECEIPT</span>
+          </div>
+          <code
+            data-witness-seal
+            class="mt-1 block break-all font-mono text-[0.72rem] text-ash tabular"
+          >
+            0xComputing...
+          </code>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Batch Size Slider (64 to 4,096 ops) & Amortized Cost Simulator -->
+    <div class="flex flex-col justify-between bg-void/55 p-4 sm:p-6 lg:col-span-5">
+      <div>
+        <div class="flex items-baseline justify-between gap-2">
+          <label for={`${instanceId}-batch-slider`} class="readout text-ash">
+            03 // BATCH SIZE SIMULATOR
+          </label>
+          <output
+            for={`${instanceId}-batch-slider`}
+            data-batch-output
+            class="font-mono text-base font-semibold text-white tabular"
+          >
+            {(initial?.defaultBatch ?? 1024).toLocaleString('en-US')} ops
+          </output>
+        </div>
+
+        <div class="mt-2">
+          <input
+            type="range"
+            id={`${instanceId}-batch-slider`}
+            class="cipher-slider"
+            min="64"
+            max="4096"
+            step="64"
+            value={initial?.defaultBatch ?? 1024}
+            aria-valuetext={`${(initial?.defaultBatch ?? 1024).toLocaleString('en-US')} operations per proof batch`}
+            data-batch-slider
+          />
+          <div class="mt-1 flex items-center justify-between font-mono text-[0.6875rem] text-steel tabular">
+            <span>64 ops</span>
+            <span>1,024</span>
+            <span>2,048</span>
+            <span>4,096 ops</span>
+          </div>
+        </div>
+
+        <!-- Quick batch step presets -->
+        <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Batch size presets">
+          {
+            [64, 256, 1024, 4096].map((preset) => (
+              <button
+                type="button"
+                data-batch-preset={preset}
+                class="border border-rule bg-cell px-2.5 py-1 font-mono text-[0.72rem] text-ash transition-colors hover:border-ice hover:text-white tabular"
+              >
+                {preset.toLocaleString('en-US')}
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- Amortized Verification Cost Readout Card -->
+        <div class="mt-5 border border-rule bg-cell p-4">
+          <p class="readout text-steel">AMORTIZED VERIFICATION COST / OP</p>
+          <div class="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-mono tabular">
+            <span class="text-sm text-steel line-through" data-direct-cost>$0.0420</span>
+            <span class="text-steel" aria-hidden="true">→</span>
+            <span class="text-2xl font-semibold text-ice sm:text-[1.65rem]" data-amortized-cost>
+              $0.0007
+            </span>
+            <span class="text-xs text-ash">/ op</span>
+          </div>
+          <p class="mt-1.5 font-mono text-xs text-white tabular" data-savings-pill>
+            98.3% L1 settlement reduction
+          </p>
+
+          <!-- Comparative bar visualization -->
+          <div class="mt-4 space-y-2 font-mono text-[0.6875rem]">
+            <div>
+              <div class="flex justify-between text-steel">
+                <span>Direct L1 execution</span>
+                <span data-batch-direct-total class="tabular">$43.01 batch</span>
+              </div>
+              <div class="mt-1 h-1.5 w-full bg-slab">
+                <div class="h-full w-full bg-steel/70"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-ice">
+                <span>{site.name} 11.8 kB receipt</span>
+                <span data-batch-zk-total class="tabular">$0.70 batch</span>
+              </div>
+              <div class="mt-1 h-1.5 w-full bg-slab">
+                <div class="h-full bg-ice transition-all duration-150" style="width: 4%" data-cost-bar></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 4-cell Prover Metrics Grid -->
+      <dl class="mt-4 grid grid-cols-2 gap-px border border-rule bg-rule font-mono text-xs">
+        <div class="bg-void p-2.5">
+          <dt class="text-[0.6875rem] uppercase text-steel">Receipt Size</dt>
+          <dd class="mt-0.5 font-medium text-white tabular" data-proof-size>11.8 kB (O(1))</dd>
+        </div>
+        <div class="bg-void p-2.5">
+          <dt class="text-[0.6875rem] uppercase text-steel">Prover Latency</dt>
+          <dd class="mt-0.5 font-medium text-white tabular" data-prove-latency>1.42 s</dd>
+        </div>
+        <div class="bg-void p-2.5">
+          <dt class="text-[0.6875rem] uppercase text-steel">Throughput</dt>
+          <dd class="mt-0.5 font-medium text-ice tabular" data-throughput>721 ops/s</dd>
+        </div>
+        <div class="bg-void p-2.5">
+          <dt class="text-[0.6875rem] uppercase text-steel">Constraints</dt>
+          <dd class="mt-0.5 font-medium text-white tabular" data-total-constraints>1.05M gates</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  {
+    isFull && (
+      <div class="border-t border-rule bg-void p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="readout text-ice">04 // LIVE SHA-256 MERKLE INCLUSION TREE &amp; VERIFIER RECEIPT</h2>
+          <span class="font-mono text-xs text-steel" data-tree-caption>
+            Path L0 → H01 → ROOT verified
+          </span>
+        </div>
+
+        <!-- 3-Layer Merkle Inclusion Tree Grid (Root -> 2 Branches -> 4 Leaves) -->
+        <div class="mt-4 space-y-3 font-mono text-xs">
+          <!-- Level 0: Merkle Root -->
+          <div class="border border-ice/60 bg-cell p-3 transition-colors" data-node-root-box>
+            <div class="flex items-center justify-between text-[0.6875rem] uppercase">
+              <span class="font-semibold text-ice" data-node-root-tag>MERKLE_ROOT = SHA256(H01 ∥ H23)</span>
+              <span class="text-steel">DEPTH 0</span>
+            </div>
+            <code class="mt-1 block break-all text-white tabular" data-tree-root>0x...</code>
+          </div>
+
+          <!-- Level 1: Intermediate Branches H01 & H23 -->
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="border border-ice/45 bg-cell p-3 transition-colors" data-node-h01-box>
+              <div class="flex items-center justify-between text-[0.6875rem] uppercase">
+                <span class="text-ice" data-node-h01-tag>BRANCH H01 = SHA256(L0 ∥ L1) [ACTIVE PATH]</span>
+                <span class="text-steel">DEPTH 1</span>
+              </div>
+              <code class="mt-1 block truncate text-white tabular" data-tree-h01>0x...</code>
+            </div>
+            <div class="border border-rule bg-cell p-3">
+              <div class="flex items-center justify-between text-[0.6875rem] uppercase">
+                <span class="text-ash">BRANCH H23 = SHA256(L2 ∥ L3) [SIBLING WITNESS]</span>
+                <span class="text-steel">DEPTH 1</span>
+              </div>
+              <code class="mt-1 block truncate text-ash tabular" data-tree-h23>0x...</code>
+            </div>
+          </div>
+
+          <!-- Level 2: 4 Leaves L0..L3 -->
+          <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="border border-ice/50 bg-slab p-2.5 transition-colors" data-node-l0-box>
+              <div class="flex items-center justify-between text-[0.6875rem] uppercase">
+                <span class="font-semibold text-ice" data-node-l0-tag>LEAF L0 (LIVE PAYLOAD)</span>
+                <span class="text-steel">IDX 0</span>
+              </div>
+              <code class="mt-1 block truncate text-white tabular" data-tree-l0>0x...</code>
+            </div>
+            <div class="border border-rule bg-cell p-2.5">
+              <div class="flex items-center justify-between text-[0.6875rem] uppercase">
+                <span class="text-ash">LEAF L1 (SIBLING)</span>
+                <span class="text-steel">IDX 1</span>
+              </div>
+              <code class="mt-1 block truncate text-ash tabular" data-tree-l1>0x...</code>
+            </div>
+            <div class="border border-rule bg-cell p-2.5">
+              <div class="flex items-center justify-between text-[0.6875rem] uppercase">
+                <span class="text-ash">LEAF L2 (BATCH)</span>
+                <span class="text-steel">IDX 2</span>
+              </div>
+              <code class="mt-1 block truncate text-ash tabular" data-tree-l2>0x...</code>
+            </div>
+            <div class="border border-rule bg-cell p-2.5">
+              <div class="flex items-center justify-between text-[0.6875rem] uppercase">
+                <span class="text-ash">LEAF L3 (BATCH)</span>
+                <span class="text-steel">IDX 3</span>
+              </div>
+              <code class="mt-1 block truncate text-ash tabular" data-tree-l3>0x...</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live SDK Verifier Code Snippet synced with the sealed root -->
+        <div class="mt-5 border border-rule bg-cell">
+          <div class="flex items-center justify-between border-b border-rule px-4 py-2 font-mono text-xs text-steel">
+            <span>verify-receipt.ts — {site.sdkPackage}</span>
+            <div class="copy-cluster">
+              <button
+                type="button"
+                class="copy-btn min-h-7 px-2.5 py-1 text-xs"
+                {...({ command: '--copy', commandfor: `${instanceId}-sdk-code` } as any)}
+              >
+                <span class="icon-copy">Copy snippet</span>
+                <span class="icon-check">Copied</span>
+              </button>
+              <span role="status" aria-live="polite" class="copy-status"></span>
+            </div>
+          </div>
+          <pre
+            id={`${instanceId}-sdk-code`}
+            data-sdk-snippet
+            class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-white"
+          >import &#123; verifyStateReceipt &#125; from '{site.sdkPackage}';
+
+const ok = await verifyStateReceipt(&#123;
+  circuit: '{initial?.circuitSlug ?? 'state-rollup-batch'}',
+  batchOps: {initial?.defaultBatch ?? 1024},
+  expectedRoot: '0x...',
+&#125;);</pre>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .workload-tab[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    border-block-end: 2px solid var(--color-ice);
+  }
+</style>
+
+<script>
+  type Workload = {
+    id: string;
+    name: string;
+    shortLabel: string;
+    domainTag: string;
+    circuitSlug: string;
+    defaultBatch: number;
+    proofSizeKb: number;
+    constraintsPerOp: number;
+    directL1CostUsd: number;
+    fixedSettlementUsd: number;
+    proverPerOpUsd: number;
+    baseProveMs: number;
+    perOpProveMs: number;
+    verifyMs: number;
+    defaultPayload: string;
+    leaves: string[];
+    summary: string;
+  };
+
+  const encoder = new TextEncoder();
+
+  // Pure FIPS 180-4 SHA-256 fallback only used if insecure origin omits crypto.subtle
+  const K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ]);
+
+  function fallbackSha256Hex(msg: Uint8Array): string {
+    const bitLen = msg.length * 8;
+    const padLen = ((msg.length + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(padLen);
+    buf.set(msg);
+    buf[msg.length] = 0x80;
+    const view = new DataView(buf.buffer);
+    view.setUint32(padLen - 4, bitLen >>> 0, false);
+    view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+    const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < padLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map((v) => v.toString(16).padStart(8, '0')).join('');
+  }
+
+  async function sha256Hex(input: string): Promise<string> {
+    const bytes = encoder.encode(input);
+    if (globalThis.crypto?.subtle) {
+      const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    return fallbackSha256Hex(bytes);
+  }
+
+  const NIBBLE_POP = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4];
+  function hammingBits(hexA: string, hexB: string): number {
+    const a = hexA.replace(/^0x/, '');
+    const b = hexB.replace(/^0x/, '');
+    const len = Math.min(a.length, b.length);
+    let diff = 0;
+    for (let i = 0; i < len; i++) {
+      const xor = (parseInt(a[i], 16) ^ parseInt(b[i], 16)) & 0xf;
+      diff += NIBBLE_POP[xor];
+    }
+    return diff;
+  }
+
+  function formatGates(n: number): string {
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M gates`;
+    return `${(n / 1_000).toFixed(0)}K gates`;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-proof-verifier]').forEach((root) => {
+    const jsonEl = root.querySelector<HTMLScriptElement>('[data-workloads-json]');
+    const workloads: Workload[] = jsonEl ? JSON.parse(jsonEl.textContent || '[]') : [];
+    if (!workloads.length) return;
+
+    const payloadInput = root.querySelector<HTMLTextAreaElement>('[data-payload-input]')!;
+    const batchSlider = root.querySelector<HTMLInputElement>('[data-batch-slider]')!;
+    const batchOutput = root.querySelector<HTMLOutputElement>('[data-batch-output]')!;
+    const sealBtn = root.querySelector<HTMLButtonElement>('[data-seal-btn]')!;
+    const mutateBtn = root.querySelector<HTMLButtonElement>('[data-mutate-btn]')!;
+    const revertBtn = root.querySelector<HTMLButtonElement>('[data-revert-btn]')!;
+
+    const led = root.querySelector<HTMLElement>('[data-led]')!;
+    const statusBadge = root.querySelector<HTMLElement>('[data-status-badge]')!;
+    const statusGlyph = root.querySelector<HTMLElement>('[data-status-glyph]')!;
+    const statusText = root.querySelector<HTMLElement>('[data-status-text]')!;
+    const domainReadout = root.querySelector<HTMLElement>('[data-domain-readout]')!;
+    const byteLen = root.querySelector<HTMLElement>('[data-byte-len]')!;
+
+    const sealedRootEl = root.querySelector<HTMLElement>('[data-sealed-root]')!;
+    const liveRootEl = root.querySelector<HTMLElement>('[data-live-root]')!;
+    const witnessSealEl = root.querySelector<HTMLElement>('[data-witness-seal]')!;
+    const hammingEl = root.querySelector<HTMLElement>('[data-hamming-readout]')!;
+    const digestBox = root.querySelector<HTMLElement>('[data-digest-box]')!;
+
+    const directCostEl = root.querySelector<HTMLElement>('[data-direct-cost]')!;
+    const amortizedCostEl = root.querySelector<HTMLElement>('[data-amortized-cost]')!;
+    const savingsPillEl = root.querySelector<HTMLElement>('[data-savings-pill]')!;
+    const batchDirectTotalEl = root.querySelector<HTMLElement>('[data-batch-direct-total]')!;
+    const batchZkTotalEl = root.querySelector<HTMLElement>('[data-batch-zk-total]')!;
+    const costBarEl = root.querySelector<HTMLElement>('[data-cost-bar]')!;
+    const proofSizeEl = root.querySelector<HTMLElement>('[data-proof-size]')!;
+    const proveLatencyEl = root.querySelector<HTMLElement>('[data-prove-latency]')!;
+    const throughputEl = root.querySelector<HTMLElement>('[data-throughput]')!;
+    const constraintsEl = root.querySelector<HTMLElement>('[data-total-constraints]')!;
+
+    // Optional full-mode Merkle visualizer nodes
+    const treeL0 = root.querySelector<HTMLElement>('[data-tree-l0]');
+    const treeL1 = root.querySelector<HTMLElement>('[data-tree-l1]');
+    const treeL2 = root.querySelector<HTMLElement>('[data-tree-l2]');
+    const treeL3 = root.querySelector<HTMLElement>('[data-tree-l3]');
+    const treeH01 = root.querySelector<HTMLElement>('[data-tree-h01]');
+    const treeH23 = root.querySelector<HTMLElement>('[data-tree-h23]');
+    const treeRoot = root.querySelector<HTMLElement>('[data-tree-root]');
+    const treeCaption = root.querySelector<HTMLElement>('[data-tree-caption]');
+    const boxL0 = root.querySelector<HTMLElement>('[data-node-l0-box]');
+    const boxH01 = root.querySelector<HTMLElement>('[data-node-h01-box]');
+    const boxRoot = root.querySelector<HTMLElement>('[data-node-root-box]');
+    const tagL0 = root.querySelector<HTMLElement>('[data-node-l0-tag]');
+    const tagH01 = root.querySelector<HTMLElement>('[data-node-h01-tag]');
+    const tagRoot = root.querySelector<HTMLElement>('[data-node-root-tag]');
+    const sdkSnippet = root.querySelector<HTMLElement>('[data-sdk-snippet]');
+
+    let activeWorkload: Workload = workloads[0];
+    let sealedPayload = activeWorkload.defaultPayload;
+    let sealedRootHex = '';
+    let liveRootHex = '';
+    let mutateCounter = 1;
+    let computeToken = 0;
+    let pendingReseal = false;
+
+    function syncSliderCss() {
+      batchSlider.style.setProperty('--attr-min', batchSlider.min || '64');
+      batchSlider.style.setProperty('--attr-max', batchSlider.max || '4096');
+      batchSlider.style.setProperty('--control-value', batchSlider.value);
+    }
+
+    function updateEconomics() {
+      const batch = Number(batchSlider.value) || activeWorkload.defaultBatch;
+      syncSliderCss();
+      batchOutput.textContent = `${batch.toLocaleString('en-US')} ops`;
+      batchSlider.setAttribute(
+        'aria-valuetext',
+        `${batch.toLocaleString('en-US')} operations per proof batch`,
+      );
+
+      const directPerOp = activeWorkload.directL1CostUsd;
+      const zkPerOp = activeWorkload.fixedSettlementUsd / batch + activeWorkload.proverPerOpUsd;
+      const reduction = Math.max(0, Math.min(99.9, (1 - zkPerOp / directPerOp) * 100));
+      const directTotal = directPerOp * batch;
+      const zkTotal = zkPerOp * batch;
+
+      directCostEl.textContent = `$${directPerOp.toFixed(4)}`;
+      amortizedCostEl.textContent = `$${zkPerOp.toFixed(4)}`;
+      savingsPillEl.textContent = `${reduction.toFixed(1)}% L1 settlement reduction`;
+      batchDirectTotalEl.textContent = `$${directTotal.toFixed(2)} batch`;
+      batchZkTotalEl.textContent = `$${zkTotal.toFixed(2)} batch`;
+
+      const barPct = Math.max(2.5, Math.min(100, (zkPerOp / directPerOp) * 100));
+      costBarEl.style.width = `${barPct.toFixed(1)}%`;
+
+      const proveSec = (activeWorkload.baseProveMs + activeWorkload.perOpProveMs * batch) / 1000;
+      const opsPerSec = Math.round(batch / proveSec);
+
+      proofSizeEl.textContent = `${activeWorkload.proofSizeKb.toFixed(1)} kB (O(1))`;
+      proveLatencyEl.textContent = `${proveSec.toFixed(2)} s`;
+      throughputEl.textContent = `${opsPerSec.toLocaleString('en-US')} ops/s`;
+      constraintsEl.textContent = formatGates(activeWorkload.constraintsPerOp * batch);
+
+      root.querySelectorAll<HTMLButtonElement>('[data-batch-preset]').forEach((btn) => {
+        const match = Number(btn.dataset.batchPreset) === batch;
+        btn.classList.toggle('border-ice', match);
+        btn.classList.toggle('text-white', match);
+      });
+    }
+
+    async function computeTree(payload: string) {
+      const l0 = await sha256Hex(`${activeWorkload.domainTag}:L0:${payload}`);
+      const l1 = await sha256Hex(`${activeWorkload.domainTag}:L1:${activeWorkload.leaves[0]}`);
+      const l2 = await sha256Hex(`${activeWorkload.domainTag}:L2:${activeWorkload.leaves[1]}`);
+      const l3 = await sha256Hex(`${activeWorkload.domainTag}:L3:${activeWorkload.leaves[2]}`);
+      const h01 = await sha256Hex(`NODE:${l0}:${l1}`);
+      const h23 = await sha256Hex(`NODE:${l2}:${l3}`);
+      const rootHash = await sha256Hex(`ROOT:${h01}:${h23}`);
+      return { l0, l1, l2, l3, h01, h23, rootHash };
+    }
+
+    async function refreshHashes(reseal = false) {
+      if (reseal) pendingReseal = true;
+      const myToken = ++computeToken;
+      const currentPayload = payloadInput.value;
+      const bytes = encoder.encode(currentPayload).length;
+      byteLen.textContent = `${bytes} bytes`;
+
+      const tree = await computeTree(currentPayload);
+      if (myToken !== computeToken) return;
+
+      liveRootHex = `0x${tree.rootHash}`;
+      if (pendingReseal || !sealedRootHex) {
+        sealedPayload = currentPayload;
+        sealedRootHex = liveRootHex;
+        pendingReseal = false;
+      }
+
+      const batch = Number(batchSlider.value) || activeWorkload.defaultBatch;
+      const witness = await sha256Hex(
+        `WITNESS:${activeWorkload.domainTag}:batch=${batch}:${sealedRootHex}`,
+      );
+      if (myToken !== computeToken) return;
+
+      sealedRootEl.textContent = sealedRootHex;
+      liveRootEl.textContent = liveRootHex;
+      witnessSealEl.textContent = `0x${witness}`;
+
+      const matched = liveRootHex === sealedRootHex;
+      const bits = matched ? 0 : hammingBits(sealedRootHex, liveRootHex);
+      const pct = ((bits / 256) * 100).toFixed(1);
+
+      if (matched) {
+        led.className = 'inline-block size-2 bg-ice';
+        statusBadge.className = 'tag tag-ice font-semibold';
+        statusGlyph.textContent = '✓';
+        statusText.textContent = `PROOF VERIFIED · ${activeWorkload.proofSizeKb.toFixed(1)} KB RECEIPT SEALED`;
+        liveRootEl.className = 'mt-1 block break-all font-mono text-xs text-white tabular';
+        hammingEl.className = 'text-ash tabular';
+        hammingEl.textContent = '0 / 256 bits diverged (match)';
+        digestBox.classList.remove('border-fault');
+        digestBox.classList.add('border-rule');
+        revertBtn.hidden = true;
+      } else {
+        led.className = 'inline-block size-2 bg-fault';
+        statusBadge.className = 'tag tag-fault font-semibold';
+        statusGlyph.textContent = '✕';
+        statusText.textContent = 'PROOF MISMATCH · ROOT DIVERGED';
+        liveRootEl.className = 'mt-1 block break-all font-mono text-xs text-fault tabular';
+        hammingEl.className = 'text-fault font-semibold tabular';
+        hammingEl.textContent = `${bits} / 256 bits flipped (${pct}% avalanche)`;
+        digestBox.classList.remove('border-rule');
+        digestBox.classList.add('border-fault');
+        revertBtn.hidden = false;
+      }
+
+      // Sync Full Merkle Visualizer if present
+      if (treeL0 && treeL1 && treeL2 && treeL3 && treeH01 && treeH23 && treeRoot) {
+        treeL0.textContent = `0x${tree.l0}`;
+        treeL1.textContent = `0x${tree.l1}`;
+        treeL2.textContent = `0x${tree.l2}`;
+        treeL3.textContent = `0x${tree.l3}`;
+        treeH01.textContent = `0x${tree.h01}`;
+        treeH23.textContent = `0x${tree.h23}`;
+        treeRoot.textContent = liveRootHex;
+
+        const faultBorder = !matched;
+        boxL0?.classList.toggle('border-fault', faultBorder);
+        boxL0?.classList.toggle('border-ice/50', !faultBorder);
+        boxH01?.classList.toggle('border-fault', faultBorder);
+        boxH01?.classList.toggle('border-ice/45', !faultBorder);
+        boxRoot?.classList.toggle('border-fault', faultBorder);
+        boxRoot?.classList.toggle('border-ice/60', !faultBorder);
+
+        if (tagL0) {
+          tagL0.textContent = faultBorder ? 'LEAF L0 [TAMPERED PAYLOAD]' : 'LEAF L0 (LIVE PAYLOAD)';
+          tagL0.className = faultBorder ? 'font-semibold text-fault' : 'font-semibold text-ice';
+        }
+        if (tagH01) {
+          tagH01.textContent = faultBorder
+            ? 'BRANCH H01 [HASH DIVERGED]'
+            : 'BRANCH H01 = SHA256(L0 ∥ L1) [ACTIVE PATH]';
+          tagH01.className = faultBorder ? 'text-fault font-semibold' : 'text-ice';
+        }
+        if (tagRoot) {
+          tagRoot.textContent = faultBorder
+            ? 'MERKLE_ROOT [INVALID AGAINST SEALED RECEIPT]'
+            : 'MERKLE_ROOT = SHA256(H01 ∥ H23)';
+          tagRoot.className = faultBorder ? 'font-semibold text-fault' : 'font-semibold text-ice';
+        }
+        if (treeCaption) {
+          treeCaption.textContent = faultBorder
+            ? 'TAMPER DETECTED: L0 → H01 → ROOT diverges from sealed receipt'
+            : 'Path L0 → H01 → ROOT verified against sealed receipt';
+          treeCaption.className = faultBorder ? 'font-mono text-xs text-fault' : 'font-mono text-xs text-ice';
+        }
+      }
+
+      if (sdkSnippet) {
+        sdkSnippet.textContent =
+          `import { verifyStateReceipt } from '@nullproof/sdk';\n\n` +
+          `const verified = await verifyStateReceipt({\n` +
+          `  circuit: '${activeWorkload.circuitSlug}',\n` +
+          `  domain: '${activeWorkload.domainTag}',\n` +
+          `  batchOps: ${batch},\n` +
+          `  expectedRoot: '${sealedRootHex}',\n` +
+          `  candidateRoot: '${liveRootHex}',\n` +
+          `}); // -> ${matched}`;
+      }
+    }
+
+    // Workload switch handler
+    root.querySelectorAll<HTMLButtonElement>('[data-workload-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = workloads.find((w) => w.id === btn.dataset.workloadBtn);
+        if (!next) return;
+        activeWorkload = next;
+        root.querySelectorAll<HTMLButtonElement>('[data-workload-btn]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.workloadBtn === next.id));
+        });
+        domainReadout.textContent = `DOMAIN: ${next.domainTag}`;
+        payloadInput.value = next.defaultPayload;
+        batchSlider.value = String(next.defaultBatch);
+        updateEconomics();
+        void refreshHashes(true);
+      });
+    });
+
+    // Live typing triggers tamper detection immediately
+    payloadInput.addEventListener('input', () => {
+      void refreshHashes(false);
+    });
+
+    // Seal Proof locks current payload & root
+    sealBtn.addEventListener('click', () => {
+      void refreshHashes(true);
+    });
+
+    // Mutate 1 byte deterministically alters payload to demonstrate tamper detection
+    mutateBtn.addEventListener('click', () => {
+      const cur = payloadInput.value;
+      const numMatch = cur.match(/(\d+)(?!.*\d)/);
+      if (numMatch && numMatch.index !== undefined) {
+        const bumped = String(Number(numMatch[1]) + 1);
+        payloadInput.value =
+          cur.slice(0, numMatch.index) + bumped + cur.slice(numMatch.index + numMatch[1].length);
+      } else {
+        payloadInput.value = `${cur}#${mutateCounter++}`;
+      }
+      void refreshHashes(false);
+    });
+
+    // Revert restores sealed payload
+    revertBtn.addEventListener('click', () => {
+      payloadInput.value = sealedPayload;
+      void refreshHashes(false);
+    });
+
+    // Slider & presets
+    batchSlider.addEventListener('input', () => {
+      updateEconomics();
+      void refreshHashes(false);
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-batch-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        batchSlider.value = String(btn.dataset.batchPreset || '1024');
+        updateEconomics();
+        void refreshHashes(false);
+      });
+    });
+
+    updateEconomics();
+    void refreshHashes(true);
+  });
+</script>

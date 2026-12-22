@@ -1,0 +1,32 @@
+---
+/** @block fleet/brand/Mark */
+import { site } from '../site.config';
+---
+
+<span class="inline-flex items-center gap-2.5 text-obsidian">
+  <svg
+    width="32"
+    height="32"
+    viewBox="0 0 36 36"
+    fill="none"
+    aria-hidden="true"
+    class="shrink-0"
+  >
+    <rect x="1" y="1" width="34" height="34" fill="#124E37" stroke="#111417" stroke-width="2" />
+    <rect x="4.5" y="4.5" width="27" height="27" stroke="#FBFCFD" stroke-opacity="0.32" stroke-width="1" />
+    <circle cx="18" cy="18" r="8.5" stroke="#FFFFFF" stroke-width="1.6" />
+    <line x1="18" y1="6.5" x2="18" y2="12.5" stroke="#FFFFFF" stroke-width="1.6" />
+    <line x1="9.5" y1="18" x2="26.5" y2="18" stroke="#FFFFFF" stroke-width="1.6" />
+    <line x1="18" y1="18" x2="18" y2="26.5" stroke="#FFFFFF" stroke-width="1.6" />
+    <circle cx="18" cy="18" r="2.2" fill="#F2F3F5" stroke="#124E37" stroke-width="1" />
+    <rect x="26.5" y="6" width="3.5" height="3.5" fill="#B45309" />
+  </svg>
+  <span class="flex flex-col leading-none">
+    <span class="font-display text-base font-extrabold uppercase tracking-[0.06em] text-obsidian">
+      {site.name}
+    </span>
+    <span class="mt-0.5 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-pewter">
+      COACHWORKS &amp; CHARTER
+    </span>
+  </span>
+</span>

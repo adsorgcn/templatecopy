@@ -1,0 +1,9 @@
+{
+  // Before running `npm run deploy`, change "name" to your brand portal slug (lowercase letters and hyphens).
+  "name": "canon",
+  "compatibility_date": "2026-04-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

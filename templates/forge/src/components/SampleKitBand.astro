@@ -1,0 +1,119 @@
+---
+/**
+ * @block forge/monetization/SampleKitBand
+ * Physical Engineering Sample Kits reading site.payments.links (with /rfq/?kit=... fallback)
+ * paired with global EXW / FCA / DAP / DDP export logistics specifications.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { formatMoney, kitActionHref, linkAttrs } from '../lib/util';
+
+interface Props {
+  kits: CollectionEntry<'kits'>[];
+  id?: string;
+}
+const { kits, id = 'sample-kits' } = Astro.props;
+const sorted = [...kits].sort((a, b) => a.data.order - b.data.order);
+---
+
+<section id={id} class="section-y datum-band bg-plate/60">
+  <div class="shell">
+    <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
+      <div class="max-w-2xl">
+        <p class="spec-code text-cobalt">SECTION 05 // PHYSICAL VALIDATION &amp; EXPORT DISPATCH</p>
+        <h2 class="headline mt-2 text-display-m text-steel">
+          Bench-test our machining before issuing a production PO.
+        </h2>
+        <p class="mt-3 text-base text-gunmetal">
+          Order a stocked Engineering Sample Kit by air express to measure our <code class="font-mono text-sm text-steel">H6</code> bore finishes, anodize film uniformity and CMM report packet on your own granite surface plate. Every kit fee credits 100% toward your first <code class="font-mono text-sm text-steel">250+ pc</code> run.
+        </p>
+      </div>
+      <span class="part-chip">100% PO CREDIT ON PRODUCTION</span>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      {
+        sorted.map((entry) => {
+          const k = entry.data;
+          const href = kitActionHref(k.id);
+          return (
+            <article
+              class:list={[
+                'flex flex-col justify-between bg-surface p-5 sm:p-6',
+                k.featured ? 'border-2 border-cobalt' : 'border-[1.5px] border-steel',
+              ]}
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                  <span class="part-chip">{k.code}</span>
+                  {k.featured ? (
+                    <span class="cobalt-chip">MOST ORDERED</span>
+                  ) : (
+                    <span class="font-mono text-xs text-gunmetal">{k.weightKg}</span>
+                  )}
+                </div>
+
+                <h3 class="mt-4 font-display text-xl font-semibold text-steel">{k.name}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-gunmetal">{k.summary}</p>
+
+                <div class="mt-4 flex items-baseline justify-between border-y border-rule py-3">
+                  <div>
+                    <span class="metric-value text-3xl text-steel">{formatMoney(k.priceUsd)}</span>
+                    <span class="font-mono text-xs text-gunmetal"> / kit (DDP Air)</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-medium text-brass">{k.dispatch}</span>
+                </div>
+
+                <ul class="mt-4 space-y-2 text-xs text-steel">
+                  {k.contents.map((item) => (
+                    <li class="flex items-start gap-2">
+                      <span class="font-mono font-bold text-cobalt shrink-0" aria-hidden="true">▪</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-rule">
+                <p class="mb-3 font-mono text-[11px] text-gunmetal">{k.creditNote}</p>
+                <a
+                  href={href}
+                  {...linkAttrs(href)}
+                  class:list={['btn w-full text-xs', k.featured ? 'btn-cobalt' : 'btn-steel']}
+                >
+                  <span>Order {k.code} Sample Kit</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <!-- Export Corridors & Crating Strip -->
+    <div class="mt-8 spec-panel-heavy bg-surface p-5 sm:p-6">
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <p class="spec-code text-cobalt">INCOTERMS 2020</p>
+          <p class="mt-1 font-display text-base font-semibold text-steel">EXW · FCA · DAP · DDP</p>
+          <p class="mt-1 text-xs text-gunmetal">Direct customs-cleared door delivery to EU, UK, US and Canadian assembly plants.</p>
+        </div>
+        <div>
+          <p class="spec-code text-cobalt">AIR EXPRESS PROTOTYPES</p>
+          <p class="mt-1 font-display text-base font-semibold text-steel">3 – 5 Calendar Days</p>
+          <p class="mt-1 text-xs text-gunmetal">Commercial invoice, HS classification and mill certificates pre-filed electronically.</p>
+        </div>
+        <div>
+          <p class="spec-code text-cobalt">OCEAN LCL / FCL BLANKET</p>
+          <p class="mt-1 font-display text-base font-semibold text-steel">ISPM-15 + VCI Barrier</p>
+          <p class="mt-1 text-xs text-gunmetal">CNC-routed closed-cell EPE foam trays sealed with 45-day desiccant protection.</p>
+        </div>
+        <div>
+          <p class="spec-code text-cobalt">SPLIT RELEASE SCHEDULING</p>
+          <p class="mt-1 font-display text-base font-semibold text-steel">Air Pilot + Sea Balance</p>
+          <p class="mt-1 text-xs text-gunmetal">Lock in 5,000-pc unit pricing while pulling monthly Kanban drops as needed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

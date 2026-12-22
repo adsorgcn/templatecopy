@@ -1,0 +1,49 @@
+---
+/** @block gazette/editorial/FaqAccordion */
+interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqItem[];
+  heading?: string;
+  kicker?: string;
+  headingId?: string;
+}
+
+const {
+  items,
+  heading = 'Reader & Desk Questions',
+  kicker = 'MASTHEAD & CIRCULATION LEDGER',
+  headingId = 'faq-section-heading',
+} = Astro.props;
+---
+
+<section aria-labelledby={headingId} class="py-10">
+  <div class="mb-5">
+    <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+      {kicker}
+    </p>
+    <h2
+      id={headingId}
+      class="mt-1 font-display text-2xl font-bold tracking-tight text-press sm:text-3xl"
+    >
+      {heading}
+    </h2>
+  </div>
+
+  <div class="gazette-accordion border-x border-press">
+    {
+      items.map((item, idx) => (
+        <details open={idx === 0}>
+          <summary>{item.question}</summary>
+          <div class="border-t border-rule bg-broadsheet px-4 py-3.5 text-sm leading-relaxed text-slate sm:px-6">
+            {item.answer}
+          </div>
+        </details>
+      ))
+    }
+  </div>
+</section>

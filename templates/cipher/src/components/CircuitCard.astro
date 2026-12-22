@@ -1,0 +1,86 @@
+---
+/**
+ * @block cipher/circuits/CircuitCard
+ * Standard circuit specification card with constraint metrics, receipt size and audit status.
+ */
+import { fmtInt } from '../lib/util';
+
+interface Props {
+  slug: string;
+  name: string;
+  code: string;
+  category: string;
+  arithmetization: string;
+  constraints: number;
+  proofSizeKb: number;
+  proveTimeSec: number;
+  verifyTimeMs: number;
+  auditStatus: string;
+  summary: string;
+}
+
+const {
+  slug,
+  name,
+  code,
+  category,
+  arithmetization,
+  constraints,
+  proofSizeKb,
+  proveTimeSec,
+  verifyTimeMs,
+  auditStatus,
+  summary,
+} = Astro.props;
+---
+
+<article
+  class="proof-cell flex flex-col justify-between p-5 sm:p-6"
+  data-circuit-card
+  data-category={category}
+>
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+      <span class="font-mono text-xs text-ice">{code}</span>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="tag">{category}</span>
+        <span class="tag tag-ice">{auditStatus}</span>
+      </div>
+    </div>
+
+    <h3 class="display-heading mt-4 text-xl text-white">
+      <a href={`/circuits/${slug}/`} class="transition-colors hover:text-ice">
+        {name}
+      </a>
+    </h3>
+    <p class="mt-2 text-sm leading-relaxed text-ash">{summary}</p>
+  </div>
+
+  <div class="mt-6">
+    <dl class="grid grid-cols-2 gap-px border border-rule bg-rule font-mono text-xs">
+      <div class="bg-void p-2.5">
+        <dt class="text-[0.6875rem] uppercase text-steel">Constraints</dt>
+        <dd class="mt-0.5 font-medium text-white tabular">{fmtInt(constraints)}</dd>
+      </div>
+      <div class="bg-void p-2.5">
+        <dt class="text-[0.6875rem] uppercase text-steel">Receipt Size</dt>
+        <dd class="mt-0.5 font-medium text-ice tabular">{proofSizeKb.toFixed(1)} kB</dd>
+      </div>
+      <div class="bg-void p-2.5">
+        <dt class="text-[0.6875rem] uppercase text-steel">GPU Prove</dt>
+        <dd class="mt-0.5 font-medium text-white tabular">{proveTimeSec.toFixed(2)} s</dd>
+      </div>
+      <div class="bg-void p-2.5">
+        <dt class="text-[0.6875rem] uppercase text-steel">Verify</dt>
+        <dd class="mt-0.5 font-medium text-white tabular">{verifyTimeMs.toFixed(1)} ms</dd>
+      </div>
+    </dl>
+
+    <div class="mt-4 flex items-center justify-between gap-2 pt-1 font-mono text-xs">
+      <span class="truncate text-steel">{arithmetization}</span>
+      <a href={`/circuits/${slug}/`} class="shrink-0 text-white transition-colors hover:text-ice">
+        Inspect circuit →
+      </a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,561 @@
+---
+/** @block counsel/interactive/MatterTriage */
+/**
+ * Signature Interactive Matter Triage & Fixed-Fee Scope Dossier.
+ * Embedded in the / Hero AND on /consult/, reading all schedules from src/content/triage.json
+ * and lead partner credentials from src/content/partners/*.md.
+ *
+ * Fully keyboard-accessible via native <fieldset> + <legend> + <input type="radio"> controls,
+ * updating the right-hand Preliminary Engagement Memorandum live and pre-filling
+ * /consult/?area=...&scope=...&urgency=...
+ */
+import { getCollection, getEntry } from 'astro:content';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+
+interface Props {
+  mode?: 'hero' | 'consult';
+  instanceId?: string;
+}
+
+const { mode = 'hero', instanceId = mode } = Astro.props;
+
+const triageEntry = await getEntry('triage', 'config');
+if (!triageEntry) {
+  throw new Error('Missing src/content/triage.json configuration');
+}
+const { areas, scopes, urgencies, disclaimer } = triageEntry.data;
+const partners = await getCollection('partners');
+const partnerMap = Object.fromEntries(
+  partners.map((p) => [
+    p.id,
+    {
+      slug: p.id,
+      name: p.data.name,
+      role: p.data.role,
+      chambers: p.data.chambers,
+      admission: p.data.admissions[0],
+      docketCode: p.data.docketCode,
+    },
+  ]),
+);
+
+// Default initial state: Cross-Border Tax & Structuring · Single Domestic · Standard Filing
+// so the live memorandum opens immediately on "$3,200 fixed · $6,800–$9,500 capped"
+const defaultArea = areas[1] ?? areas[0];
+const defaultScope = scopes[0];
+const defaultUrgency = urgencies[0];
+const defaultPartner = partnerMap[defaultArea.partnerSlug.id];
+
+const round100 = (n: number) => Math.round(n / 100) * 100;
+const mult = defaultScope.multiplier * defaultUrgency.multiplier;
+const initPhase1 = round100(defaultArea.phase1Base * mult);
+const initPhase2Min = round100(defaultArea.phase2MinBase * mult);
+const initPhase2Max = round100(defaultArea.phase2MaxBase * mult);
+const initRetainer = round100(defaultArea.retainerBase * defaultScope.multiplier);
+const initConsultHref = `/consult/?area=${defaultArea.id}&scope=${defaultScope.id}&urgency=${defaultUrgency.id}`;
+
+const payload = JSON.stringify({
+  symbol: site.payments.symbol,
+  currency: site.payments.currency,
+  areas: areas.map((a) => ({
+    ...a,
+    partnerSlug: a.partnerSlug.id,
+    partner: partnerMap[a.partnerSlug.id],
+  })),
+  scopes,
+  urgencies,
+});
+---
+
+<div
+  id="triage"
+  class="folio-memorandum bg-rag"
+  data-matter-triage
+  data-triage-mode={mode}
+>
+  <script type="application/json" data-triage-payload set:html={payload} />
+
+  <!-- Folio Top Title Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-chambers bg-docket px-4 py-3 sm:px-6">
+    <div class="flex flex-wrap items-center gap-2 min-w-0">
+      <span class="chambers-tag">INSTRUMENT § 01</span>
+      <span class="docket-label text-chambers">Interactive Matter Triage &amp; Fixed-Fee Dossier</span>
+    </div>
+    <span class="docket-label text-brass" data-memo-ref>
+      REF // {defaultArea.id.toUpperCase()} · {defaultScope.code} · {defaultUrgency.code}
+    </span>
+  </div>
+
+  <div class="grid lg:grid-cols-12">
+    <!-- Left Column: Playable Matter Parameters (5 cols on lg) -->
+    <div class="min-w-0 border-b border-chambers p-4 sm:p-6 lg:col-span-5 lg:border-b-0 lg:border-r">
+      <p class="text-xs leading-relaxed text-slate">
+        Select your practice area, jurisdictional perimeter and board timeline to generate a preliminary fixed-fee schedule and required conflict-check document list.
+      </p>
+
+      <!-- 1. Practice Area -->
+      <fieldset class="mt-4">
+        <legend class="field-label text-chambers">01 // Practice Area</legend>
+        <div class="grid gap-2">
+          {
+            areas.map((area) => {
+              const inputId = `triage-${instanceId}-area-${area.id}`;
+              const checked = area.id === defaultArea.id;
+              return (
+                <label for={inputId} class="triage-option">
+                  <input
+                    id={inputId}
+                    type="radio"
+                    name={`triage-area-${instanceId}`}
+                    value={area.id}
+                    checked={checked}
+                    class="visually-hidden"
+                    data-triage-area
+                  />
+                  <span class="triage-dot" aria-hidden="true" />
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-serif text-base font-medium leading-snug">
+                      {area.label}
+                    </span>
+                    <span class="mt-0.5 block font-mono text-[0.6875rem] opacity-80">
+                      {area.citation}
+                    </span>
+                  </span>
+                </label>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+
+      <!-- 2. Jurisdiction Scope -->
+      <fieldset class="mt-5">
+        <legend class="field-label text-chambers">02 // Jurisdiction Scope</legend>
+        <div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+          {
+            scopes.map((sc) => {
+              const inputId = `triage-${instanceId}-scope-${sc.id}`;
+              const checked = sc.id === defaultScope.id;
+              return (
+                <label for={inputId} class="triage-option">
+                  <input
+                    id={inputId}
+                    type="radio"
+                    name={`triage-scope-${instanceId}`}
+                    value={sc.id}
+                    checked={checked}
+                    class="visually-hidden"
+                    data-triage-scope
+                  />
+                  <span class="triage-dot" aria-hidden="true" />
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-mono text-xs font-semibold leading-tight">
+                      {sc.label}
+                    </span>
+                    <span class="mt-0.5 block font-mono text-[0.65rem] opacity-75">
+                      {sc.code}
+                    </span>
+                  </span>
+                </label>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+
+      <!-- 3. Urgency -->
+      <fieldset class="mt-5">
+        <legend class="field-label text-chambers">03 // Filing &amp; Board Urgency</legend>
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          {
+            urgencies.map((urg) => {
+              const inputId = `triage-${instanceId}-urg-${urg.id}`;
+              const checked = urg.id === defaultUrgency.id;
+              return (
+                <label for={inputId} class="triage-option">
+                  <input
+                    id={inputId}
+                    type="radio"
+                    name={`triage-urgency-${instanceId}`}
+                    value={urg.id}
+                    checked={checked}
+                    class="visually-hidden"
+                    data-triage-urgency
+                  />
+                  <span class="triage-dot" aria-hidden="true" />
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-mono text-xs font-semibold leading-tight">
+                      {urg.label}
+                    </span>
+                    <span class="mt-0.5 block font-mono text-[0.65rem] opacity-75">
+                      {urg.code}
+                    </span>
+                  </span>
+                </label>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Right Column: Live Preliminary Engagement Memorandum (7 cols on lg) -->
+    <div class="min-w-0 bg-folio/60 p-4 sm:p-6 md:p-7 lg:col-span-7 flex flex-col justify-between">
+      <div>
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b-[3px] border-double border-chambers pb-3.5">
+          <div class="min-w-0">
+            <p class="docket-label text-brass">Preliminary Engagement Memorandum</p>
+            <h2 class="folio-heading mt-1 text-xl text-chambers sm:text-2xl" data-memo-title>
+              {defaultArea.memorandumTitle}
+            </h2>
+          </div>
+          <span class="brass-tag shrink-0" data-memo-urgency-badge>
+            {defaultUrgency.label}
+          </span>
+        </div>
+
+        <!-- 1) Practice Citation & Named Lead Partner -->
+        <div class="mt-4 grid gap-3 border-b border-rule pb-4 sm:grid-cols-2">
+          <div class="min-w-0">
+            <p class="docket-label text-slate">Assigned Practice Group</p>
+            <a
+              href={`/practices/${defaultArea.practiceSlug}/`}
+              class="text-link mt-1 inline-block font-serif text-lg font-medium"
+              data-memo-practice-link
+            >
+              {defaultArea.citation}
+            </a>
+            <p class="mt-0.5 text-xs text-slate" data-memo-scope-note>
+              {defaultScope.note}
+            </p>
+          </div>
+
+          <div class="min-w-0 border-t border-rule pt-3 sm:border-t-0 sm:border-l sm:pl-4 sm:pt-0">
+            <p class="docket-label text-slate">Lead Reviewing Partner</p>
+            <a
+              href={`/partners/${defaultPartner.slug}/`}
+              class="text-link mt-1 inline-block font-serif text-lg font-medium"
+              data-memo-partner-link
+            >
+              {defaultPartner.name} ({defaultPartner.chambers})
+            </a>
+            <p class="mt-0.5 text-xs text-slate" data-memo-partner-credential>
+              {defaultPartner.admission}
+            </p>
+          </div>
+        </div>
+
+        <!-- 2) Transparent Fixed-Fee Stage Schedule & Monthly Retainer Cap -->
+        <div class="mt-4 border border-chambers bg-rag p-3.5 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2">
+            <span class="docket-label text-chambers">Transparent Stage Fee Schedule ({site.payments.currency})</span>
+            <span class="font-mono text-xs text-brass" data-memo-turnaround>
+              {defaultArea.standardDays}
+            </span>
+          </div>
+
+          <p class="mt-2.5 font-mono text-xs font-semibold text-chambers sm:text-[0.8125rem]" data-memo-summary-line>
+            Phase I Memorandum: {formatMoney(initPhase1)} fixed · Phase II Execution: {formatMoney(initPhase2Min)}–{formatMoney(initPhase2Max)} capped
+          </p>
+
+          <dl class="mt-3 grid gap-2.5 border-t border-rule pt-3 sm:grid-cols-3">
+            <div class="min-w-0">
+              <dt class="font-mono text-[0.6875rem] uppercase text-slate">Phase I Memorandum</dt>
+              <dd class="figure-num mt-0.5 text-2xl text-chambers" data-memo-phase1>
+                {formatMoney(initPhase1)}
+              </dd>
+              <dd class="font-mono text-[0.6875rem] text-brass">Fixed written opinion</dd>
+            </div>
+            <div class="min-w-0 border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pl-3 sm:pt-0">
+              <dt class="font-mono text-[0.6875rem] uppercase text-slate">Phase II Execution</dt>
+              <dd class="figure-num mt-0.5 text-2xl text-chambers" data-memo-phase2>
+                {formatMoney(initPhase2Min)}–{formatMoney(initPhase2Max)}
+              </dd>
+              <dd class="font-mono text-[0.6875rem] text-slate">Hard written stage cap</dd>
+            </div>
+            <div class="min-w-0 border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pl-3 sm:pt-0">
+              <dt class="font-mono text-[0.6875rem] uppercase text-slate">Advisory Retainer Cap</dt>
+              <dd class="figure-num mt-0.5 text-2xl text-chambers" data-memo-retainer>
+                {formatMoney(initRetainer)}<span class="text-sm font-normal text-slate">/mo</span>
+              </dd>
+              <dd class="font-mono text-[0.6875rem] text-slate">Optional ongoing desk</dd>
+            </div>
+          </dl>
+
+          <p class="mt-2.5 border-t border-rule pt-2 font-mono text-[0.6875rem] text-slate" data-memo-surcharge>
+            {defaultUrgency.surchargeNote}
+          </p>
+        </div>
+
+        <!-- 3) 4 Documents Required for Conflict & Intake Review -->
+        <div class="mt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="docket-label text-chambers">4 Documents Required for Conflict &amp; Intake Review</p>
+            <span class="font-mono text-[0.6875rem] text-slate" data-memo-annex>
+              + {defaultScope.annexDoc}
+            </span>
+          </div>
+          <ol class="mt-2.5 space-y-1.5 text-xs leading-relaxed text-chambers sm:text-[0.8125rem]" data-memo-docs>
+            {
+              defaultArea.documents.map((doc, idx) => (
+                <li class="flex items-start gap-2">
+                  <span class="shrink-0 font-mono text-xs font-semibold text-brass">
+                    0{idx + 1}.
+                  </span>
+                  <span>{doc}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+
+      <!-- Screen-reader live region (polite, concise) -->
+      <p class="visually-hidden" aria-live="polite" data-memo-live></p>
+
+      <!-- Explicit Non-Engagement Disclaimer & Pre-filled Consultation CTA -->
+      <div class="mt-5 border-t-[3px] border-double border-chambers pt-4">
+        <p class="text-[0.72rem] leading-relaxed text-slate">
+          <strong class="font-mono uppercase text-seal">§ Non-Engagement Notice:</strong>{' '}
+          {disclaimer}
+        </p>
+
+        <div class="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          {
+            mode === 'hero' ? (
+              <a
+                href={initConsultHref}
+                class="btn btn-chambers w-full sm:w-auto"
+                data-memo-cta
+              >
+                <span>Proceed to conflict check</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            ) : (
+              <a
+                href="#intake-form"
+                class="btn btn-chambers w-full sm:w-auto"
+                data-memo-apply
+              >
+                <span>Apply dossier to conflict form below</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+            )
+          }
+          <a href="/fees/" class="btn btn-rag w-full sm:w-auto">
+            <span>Compare fee tiers</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface PartnerInfo {
+    slug: string;
+    name: string;
+    role: string;
+    chambers: string;
+    admission: string;
+    docketCode: string;
+  }
+  interface AreaItem {
+    id: string;
+    label: string;
+    citation: string;
+    practiceSlug: string;
+    partnerSlug: string;
+    partner: PartnerInfo;
+    memorandumTitle: string;
+    phase1Base: number;
+    phase2MinBase: number;
+    phase2MaxBase: number;
+    retainerBase: number;
+    standardDays: string;
+    expeditedDays: string;
+    documents: string[];
+  }
+  interface ScopeItem {
+    id: string;
+    label: string;
+    code: string;
+    multiplier: number;
+    note: string;
+    annexDoc: string;
+  }
+  interface UrgencyItem {
+    id: string;
+    label: string;
+    code: string;
+    multiplier: number;
+    surchargeNote: string;
+  }
+  interface Payload {
+    symbol: string;
+    currency: string;
+    areas: AreaItem[];
+    scopes: ScopeItem[];
+    urgencies: UrgencyItem[];
+  }
+
+  const round100 = (n: number) => Math.round(n / 100) * 100;
+  const fmt = (sym: string, n: number) => `${sym}${n.toLocaleString('en-US')}`;
+
+  document.querySelectorAll<HTMLElement>('[data-matter-triage]').forEach((root) => {
+    const scriptEl = root.querySelector<HTMLScriptElement>('[data-triage-payload]');
+    if (!scriptEl?.textContent) return;
+    const data = JSON.parse(scriptEl.textContent) as Payload;
+
+    const areaInputs = root.querySelectorAll<HTMLInputElement>('[data-triage-area]');
+    const scopeInputs = root.querySelectorAll<HTMLInputElement>('[data-triage-scope]');
+    const urgInputs = root.querySelectorAll<HTMLInputElement>('[data-triage-urgency]');
+
+    const refEl = root.querySelector<HTMLElement>('[data-memo-ref]');
+    const titleEl = root.querySelector<HTMLElement>('[data-memo-title]');
+    const urgBadgeEl = root.querySelector<HTMLElement>('[data-memo-urgency-badge]');
+    const practiceLinkEl = root.querySelector<HTMLAnchorElement>('[data-memo-practice-link]');
+    const scopeNoteEl = root.querySelector<HTMLElement>('[data-memo-scope-note]');
+    const partnerLinkEl = root.querySelector<HTMLAnchorElement>('[data-memo-partner-link]');
+    const partnerCredEl = root.querySelector<HTMLElement>('[data-memo-partner-credential]');
+    const turnaroundEl = root.querySelector<HTMLElement>('[data-memo-turnaround]');
+    const summaryLineEl = root.querySelector<HTMLElement>('[data-memo-summary-line]');
+    const phase1El = root.querySelector<HTMLElement>('[data-memo-phase1]');
+    const phase2El = root.querySelector<HTMLElement>('[data-memo-phase2]');
+    const retainerEl = root.querySelector<HTMLElement>('[data-memo-retainer]');
+    const surchargeEl = root.querySelector<HTMLElement>('[data-memo-surcharge]');
+    const annexEl = root.querySelector<HTMLElement>('[data-memo-annex]');
+    const docsEl = root.querySelector<HTMLElement>('[data-memo-docs]');
+    const liveEl = root.querySelector<HTMLElement>('[data-memo-live]');
+    const ctaEl = root.querySelector<HTMLAnchorElement>('[data-memo-cta]');
+
+    // Hydrate from URL query params when present (especially on /consult/)
+    const params = new URLSearchParams(window.location.search);
+    const pArea = params.get('area');
+    const pScope = params.get('scope');
+    const pUrg = params.get('urgency');
+
+    if (pArea) {
+      areaInputs.forEach((i) => {
+        if (i.value === pArea) i.checked = true;
+      });
+    }
+    if (pScope) {
+      scopeInputs.forEach((i) => {
+        if (i.value === pScope) i.checked = true;
+      });
+    }
+    if (pUrg) {
+      urgInputs.forEach((i) => {
+        if (i.value === pUrg) i.checked = true;
+      });
+    }
+
+    const update = (announce = false) => {
+      const selAreaId = [...areaInputs].find((i) => i.checked)?.value ?? data.areas[0].id;
+      const selScopeId = [...scopeInputs].find((i) => i.checked)?.value ?? data.scopes[0].id;
+      const selUrgId = [...urgInputs].find((i) => i.checked)?.value ?? data.urgencies[0].id;
+
+      const area = data.areas.find((a) => a.id === selAreaId) ?? data.areas[0];
+      const scope = data.scopes.find((s) => s.id === selScopeId) ?? data.scopes[0];
+      const urg = data.urgencies.find((u) => u.id === selUrgId) ?? data.urgencies[0];
+
+      const mult = scope.multiplier * urg.multiplier;
+      const p1 = round100(area.phase1Base * mult);
+      const p2Min = round100(area.phase2MinBase * mult);
+      const p2Max = round100(area.phase2MaxBase * mult);
+      const ret = round100(area.retainerBase * scope.multiplier);
+      const turnaround = urg.id === 'board-deadline' ? area.expeditedDays : area.standardDays;
+
+      if (refEl) refEl.textContent = `REF // ${area.id.toUpperCase()} · ${scope.code} · ${urg.code}`;
+      if (titleEl) titleEl.textContent = area.memorandumTitle;
+      if (urgBadgeEl) {
+        urgBadgeEl.textContent = urg.label;
+        urgBadgeEl.className = urg.id === 'board-deadline' ? 'seal-tag shrink-0' : 'brass-tag shrink-0';
+      }
+      if (practiceLinkEl) {
+        practiceLinkEl.textContent = area.citation;
+        practiceLinkEl.href = `/practices/${area.practiceSlug}/`;
+      }
+      if (scopeNoteEl) scopeNoteEl.textContent = scope.note;
+      if (partnerLinkEl && area.partner) {
+        partnerLinkEl.textContent = `${area.partner.name} (${area.partner.chambers})`;
+        partnerLinkEl.href = `/partners/${area.partner.slug}/`;
+      }
+      if (partnerCredEl && area.partner) {
+        partnerCredEl.textContent = area.partner.admission;
+      }
+      if (turnaroundEl) turnaroundEl.textContent = turnaround;
+
+      const summaryStr = `Phase I Memorandum: ${fmt(data.symbol, p1)} fixed · Phase II Execution: ${fmt(data.symbol, p2Min)}–${fmt(data.symbol, p2Max)} capped`;
+      if (summaryLineEl) summaryLineEl.textContent = summaryStr;
+      if (phase1El) phase1El.textContent = fmt(data.symbol, p1);
+      if (phase2El) phase2El.textContent = `${fmt(data.symbol, p2Min)}–${fmt(data.symbol, p2Max)}`;
+      if (retainerEl) {
+        retainerEl.textContent = '';
+        const numNode = document.createTextNode(fmt(data.symbol, ret));
+        const unitSpan = document.createElement('span');
+        unitSpan.className = 'text-sm font-normal text-slate';
+        unitSpan.textContent = '/mo';
+        retainerEl.append(numNode, unitSpan);
+      }
+      if (surchargeEl) surchargeEl.textContent = urg.surchargeNote;
+      if (annexEl) annexEl.textContent = `+ ${scope.annexDoc}`;
+
+      if (docsEl) {
+        docsEl.textContent = '';
+        area.documents.forEach((doc, idx) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2';
+          const num = document.createElement('span');
+          num.className = 'shrink-0 font-mono text-xs font-semibold text-brass';
+          num.textContent = `0${idx + 1}.`;
+          const txt = document.createElement('span');
+          txt.textContent = doc;
+          li.append(num, txt);
+          docsEl.appendChild(li);
+        });
+      }
+
+      if (ctaEl) {
+        const q = new URLSearchParams({
+          area: area.id,
+          scope: scope.id,
+          urgency: urg.id,
+        });
+        ctaEl.href = `/consult/?${q.toString()}`;
+      }
+
+      if (announce && liveEl) {
+        liveEl.textContent = `${area.label}, ${scope.label}, ${urg.label}. Lead Partner ${area.partner?.name ?? ''}. ${summaryStr}.`;
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('counsel:triage-change', {
+          detail: {
+            areaId: area.id,
+            areaLabel: area.label,
+            scopeId: scope.id,
+            scopeLabel: scope.label,
+            urgencyId: urg.id,
+            urgencyLabel: urg.label,
+            partnerSlug: area.partner?.slug ?? '',
+            partnerName: area.partner?.name ?? '',
+            summaryStr,
+            turnaround,
+            documents: area.documents,
+          },
+        }),
+      );
+    };
+
+    [...areaInputs, ...scopeInputs, ...urgInputs].forEach((input) => {
+      input.addEventListener('change', () => update(true));
+    });
+
+    if (pArea || pScope || pUrg) {
+      update(false);
+    }
+  });
+</script>

@@ -1,0 +1,86 @@
+---
+/**
+ * @block forge/catalog/ProductCard
+ * Technical brochure product tile with orthographic SVG assembly drawing,
+ * tolerance callout, volume break price range and direct spec-sheet link.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { formatMoney } from '../lib/util';
+import AssemblySvg from './AssemblySvg.astro';
+
+interface Props {
+  entry: CollectionEntry<'products'>;
+}
+const { entry } = Astro.props;
+const p = entry.data;
+const lowUsd = p.tiers[p.tiers.length - 1].unitUsd;
+const highUsd = p.tiers[0].unitUsd;
+---
+
+<article
+  class="spec-panel-heavy flex flex-col justify-between bg-surface transition-colors hover:border-cobalt"
+  data-category={p.category}
+>
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-plate px-4 py-2.5">
+      <div class="flex items-center gap-2">
+        <span class="cobalt-chip">{p.partNo}</span>
+        <span class="font-mono text-[11px] uppercase tracking-wider text-gunmetal">{p.category}</span>
+      </div>
+      <span class="tolerance-chip">{p.headlineTolerance}</span>
+    </div>
+
+    <a href={`/products/${entry.id}/`} class="block border-b border-rule bg-surface p-3 group" aria-label={`Inspect ${p.partNo} ${p.name}`}>
+      <AssemblySvg kind={p.drawing} uid={`card-${entry.id}`} />
+    </a>
+
+    <div class="p-4 sm:p-5">
+      <h3 class="font-display text-lg font-semibold leading-snug text-steel">
+        <a href={`/products/${entry.id}/`} class="hover:text-cobalt">
+          {p.name}
+        </a>
+      </h3>
+      <p class="mt-2 text-sm leading-relaxed text-gunmetal">
+        {p.summary}
+      </p>
+
+      <dl class="mt-4 grid grid-cols-2 gap-2.5 border-t border-rule pt-3.5 text-xs">
+        <div>
+          <dt class="spec-code text-gunmetal">Alloys</dt>
+          <dd class="mt-0.5 font-mono font-medium text-steel">{p.primaryAlloy}</dd>
+        </div>
+        <div>
+          <dt class="spec-code text-gunmetal">Envelope</dt>
+          <dd class="mt-0.5 font-mono font-medium text-steel">{p.envelopeMm}</dd>
+        </div>
+        <div>
+          <dt class="spec-code text-gunmetal">Finish / Seal</dt>
+          <dd class="mt-0.5 font-mono font-medium text-steel">{p.surfaceRoughness} · {p.protectionRating}</dd>
+        </div>
+        <div>
+          <dt class="spec-code text-gunmetal">Volume Band</dt>
+          <dd class="mt-0.5 font-mono font-semibold text-cobalt">
+            {formatMoney(lowUsd, 2)} – {formatMoney(highUsd, 2)} / pc
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 border-t border-steel bg-alloy">
+    <a
+      href={`/products/${entry.id}/`}
+      class="flex items-center justify-center gap-1.5 border-r border-steel px-3 py-3 font-mono text-xs font-medium uppercase tracking-wider text-steel transition-colors hover:bg-plate hover:text-cobalt"
+    >
+      <span>Spec Sheet</span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a
+      href={`/rfq/?part=${encodeURIComponent(entry.id)}&qty=250`}
+      class="flex items-center justify-center gap-1.5 px-3 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-cobalt transition-colors hover:bg-cobalt hover:text-white"
+    >
+      <span>Quote BOM</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</article>

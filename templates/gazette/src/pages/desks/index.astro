@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../site.config';
+import EditionBudgetSwitch from '../../components/EditionBudgetSwitch.astro';
+
+const allStories = (await getCollection('stories', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+
+<BaseLayout
+  title="Sector Desks & Full Wire Archive"
+  description="Explore Morningwire’s four specialized physical-economy news desks—Maritime & Freight, Grid & Energy, Silicon & Foundry, and Trade Policy—with live reading-budget controls."
+>
+  <section class="border-b-2 border-press bg-column">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+        BUREAU DIRECTORY // 4 SPECIALIZED DESKS
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-press sm:text-5xl">
+        Sector Desks &amp;{' '}
+        <span class="italic text-wire">Dispatch Ledger</span>
+      </h1>
+      <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate">
+        Each desk tracks one physical bottleneck layer of global trade—from deep-water box channels and subsea HVDC interconnectors to 300mm cleanrooms and carbon border annexes. Enter a dedicated desk or filter all dispatches live below.
+      </p>
+
+      <!-- 4 Bureau Cards -->
+      <div class="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {
+          site.desks.map((desk) => {
+            const count = allStories.filter((s) => s.data.desk === desk.id).length;
+            return (
+              <article class="flex flex-col justify-between border border-press bg-cell p-5">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5 font-mono text-xs">
+                    <span class="bg-press px-2 py-0.5 font-bold uppercase text-white">
+                      {desk.code}
+                    </span>
+                    <span class="text-slate tabular-nums">{count} Active Dispatches</span>
+                  </div>
+                  <h2 class="mt-3 font-display text-2xl font-bold text-press">
+                    <a href={`/desks/${desk.id}/`} class="hover:text-wire hover:underline">
+                      {desk.label}
+                    </a>
+                  </h2>
+                  <p class="mt-2 text-sm leading-relaxed text-slate">
+                    {desk.description}
+                  </p>
+                </div>
+
+                <div class="mt-4 border-t border-rule pt-3 font-mono text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-slate">
+                    <span>
+                      Lead Editor: <strong class="text-press">{desk.editor}</strong>
+                    </span>
+                    <span>{desk.leadBenchmark}</span>
+                  </div>
+                  <div class="mt-2.5">
+                    <a
+                      href={`/desks/${desk.id}/`}
+                      class="inline-flex items-center font-bold uppercase tracking-wider text-wire hover:text-press"
+                    >
+                      Open {desk.shortLabel} Desk →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <EditionBudgetSwitch
+      stories={allStories}
+      sectionTitle="Cross-Desk Dispatch Archive"
+    />
+  </div>
+</BaseLayout>

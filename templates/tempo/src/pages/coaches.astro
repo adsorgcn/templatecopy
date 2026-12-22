@@ -1,0 +1,144 @@
+---
+/**
+ * Coaching Roster Page (/coaches/).
+ * Displays all 5 career coaches with credentials, specialties, max coaching ratios,
+ * CoachEmblem schematics and the exact weekly blocks each coach leads.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CoachEmblem from '../components/CoachEmblem.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { sessionBookingHref, linkAttrs } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const [rawCoaches, rawSessions] = await Promise.all([
+  getCollection('coaches'),
+  getCollection('sessions'),
+]);
+
+const coaches = rawCoaches.sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Coaching Staff & Credentials"
+  description={`Meet the five career strength, reformer mobility, physiology and thermal recovery coaches leading small-group blocks at ${site.name}.`}
+  schema={[
+    webPage('CollectionPage', 'Coaching Staff & Credentials', '/coaches/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Coaches', href: '/coaches/' }]),
+  ]}
+>
+  <PageHead
+    code="FLOOR 03 // COACHING ROSTER"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Coaches' }]}
+    title="Five career coaches."
+    accent="Zero microphone cheerleaders."
+    lead="Our coaches do not shout motivational slogans over a headset while demonstrating their own workout. They walk the floor with a logbook, cue joint angles and adjust your tempo."
+  />
+
+  <section class="section-y">
+    <div class="shell space-y-8">
+      {
+        coaches.map((coach) => {
+          const d = coach.data;
+          const coachSessions = rawSessions
+            .filter((s) => {
+              const cid = typeof s.data.coach === 'string' ? s.data.coach : s.data.coach.id;
+              return cid === coach.id;
+            })
+            .sort((a, b) => a.data.dayOrder - b.data.dayOrder || a.data.time.localeCompare(b.data.time));
+
+          return (
+            <article id={coach.id} class="court-box-heavy scroll-mt-24 bg-chalk p-6 sm:p-8">
+              <div class="grid gap-8 lg:grid-cols-12">
+                <!-- Coach Profile & Credentials (7 cols) -->
+                <div class="min-w-0 lg:col-span-7">
+                  <div class="flex flex-wrap items-start gap-5">
+                    <CoachEmblem name={d.name} code={d.code} emblem={d.emblem} size="lg" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="cadence-tag">{d.code}</span>
+                        <span class="bay-tag">MAX RATIO {d.coachingRatio}</span>
+                        <span class="wash-tag">{d.yearsCoaching} YRS FLOOR EXP</span>
+                      </div>
+                      <h2 class="headline mt-2.5 text-3xl text-iron">{d.name}</h2>
+                      <p class="font-medium text-slate">{d.role}</p>
+                    </div>
+                  </div>
+
+                  <blockquote class="mt-5 border-l-3 border-cadence bg-concrete/60 px-4 py-3 text-sm font-medium italic text-iron sm:text-base">
+                    “{d.motto}”
+                  </blockquote>
+
+                  <p class="mt-4 text-base leading-relaxed text-slate">{d.bio}</p>
+
+                  <div class="mt-6 grid gap-5 border-t border-rule pt-4 sm:grid-cols-2">
+                    <div>
+                      <p class="spec-label text-iron font-semibold">Credentials &amp; Education</p>
+                      <ul class="mt-2 space-y-1.5 text-xs text-slate sm:text-sm">
+                        {d.credentials.map((cred) => (
+                          <li class="flex gap-2">
+                            <span class="font-mono font-bold text-cadence" aria-hidden="true">+</span>
+                            <span>{cred}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <p class="spec-label text-iron font-semibold">Technical Specialties</p>
+                      <ul class="mt-2 space-y-1.5 text-xs text-slate sm:text-sm">
+                        {d.specialties.map((spec) => (
+                          <li class="flex gap-2">
+                            <span class="font-mono font-bold text-moss" aria-hidden="true">+</span>
+                            <span>{spec}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Coach's Weekly Floor Blocks (5 cols) -->
+                <div class="min-w-0 border-t border-rule pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                  <p class="spec-label text-cadence">
+                    ACTIVE TIMETABLE // {coachSessions.length} WEEKLY BLOCKS
+                  </p>
+                  <h3 class="headline mt-1 text-xl text-iron">Train with {d.name.split(' ')[0]}</h3>
+
+                  <ul class="mt-4 space-y-2.5">
+                    {coachSessions.map((s) => {
+                      const bookHref = sessionBookingHref(s.data.id);
+                      return (
+                        <li class="border border-iron bg-concrete/45 p-3">
+                          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular">
+                            <span class="font-semibold text-iron">
+                              {s.data.day} · {s.data.time}–{s.data.endTime}
+                            </span>
+                            <span class="text-slate">{s.data.bay} · {s.data.tempo}</span>
+                          </div>
+                          <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-sm font-semibold text-iron">{s.data.title}</span>
+                            <a
+                              href={bookHref}
+                              {...linkAttrs(bookHref)}
+                              class="font-mono text-xs font-semibold uppercase text-cadence underline underline-offset-4 hover:text-iron"
+                            >
+                              Reserve ({s.data.spotsLeft} left) →
+                            </a>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

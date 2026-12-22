@@ -1,0 +1,237 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeHero from '../components/HomeHero.astro';
+import WorldFieldGuide from '../components/WorldFieldGuide.astro';
+import EditionCards from '../components/EditionCards.astro';
+import DioramaSvg from '../components/DioramaSvg.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+
+const rawPosts = await getCollection('devlog', ({ data }) => !data.draft);
+const latestPosts = rawPosts
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const mechanics = [
+  {
+    code: 'PILLAR // 01',
+    title: 'Command a 4.7m Tidal Range',
+    body: 'Traverse drained basalt culverts at 1.1m low water to collect tool marks, then return at 5.8m spring-tide lantern night when floating pontoons unlock upper wheelhouses.',
+  },
+  {
+    code: 'PILLAR // 02',
+    title: 'Triangulate on Brass Hydrophones',
+    body: 'Sweep submerged mica listening horns across outer estuary bearings, pull Helmholtz notch slides, and match propeller rhythms on visual ink marigrams.',
+  },
+  {
+    code: 'PILLAR // 03',
+    title: 'Audit Tampered Alibi Clocks',
+    body: 'Discover physical shim offsets inside the Chronograph Bell-Tower escapement and apply mechanical time corrections directly onto every suspect watch statement.',
+  },
+];
+
+const gameJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: site.name,
+  description: site.description,
+  genre: ['Mystery', 'Adventure', 'Interactive Fiction'],
+  gamePlatform: site.studio.platforms,
+  author: {
+    '@type': 'Organization',
+    name: site.studio.legalName,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: site.studio.legalName,
+  },
+  offers: [
+    {
+      '@type': 'Offer',
+      name: 'Standard Digital Edition',
+      price: '19.00',
+      priceCurrency: site.payments.currency,
+      availability: 'https://schema.org/PreOrder',
+    },
+    {
+      '@type': 'Offer',
+      name: 'Harbor + Original Soundtrack',
+      price: '27.00',
+      priceCurrency: site.payments.currency,
+      availability: 'https://schema.org/PreOrder',
+    },
+    {
+      '@type': 'Offer',
+      name: 'Clothbound Lockkeeper Collector Box',
+      price: '68.00',
+      priceCurrency: site.payments.currency,
+      availability: 'https://schema.org/PreOrder',
+    },
+  ],
+};
+---
+
+<BaseLayout jsonLd={gameJsonLd}>
+  <HomeHero />
+
+  <!-- Three Core Investigation Mechanics -->
+  <section class="border-b border-rule bg-hull/60">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+          MECHANICAL DEDUCTION // ZERO PIXEL-HUNTING
+        </p>
+        <h2 class="mt-1.5 font-display text-2xl font-bold text-parchment sm:text-3xl">
+          Every room is an{' '}
+          <span class="text-lantern">instrument</span>{' '}
+          and an alibi
+        </h2>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {
+          mechanics.map((m) => (
+            <article class="brass-panel p-6">
+              <p class="font-mono text-xs font-semibold text-tide">{m.code}</p>
+              <h3 class="mt-2.5 font-display text-xl font-bold text-parchment">
+                {m.title}
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-fog">
+                {m.body}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Signature Playable World Field-Guide & Low/High Tide Diorama Switcher -->
+  <section id="field-guide" class="border-b border-rule py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <WorldFieldGuide instancePrefix="home-wfg" />
+    </div>
+  </section>
+
+  <!-- Editions & Collector Box Showcase -->
+  <section class="border-b border-rule bg-hull/40 py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+            DIRECT ARCHIVE &amp; PHYSICAL COLLECTOR PRESSING
+          </p>
+          <h2 class="mt-1.5 font-display text-2xl font-bold text-parchment sm:text-3xl">
+            Choose your{' '}
+            <span class="text-lantern">Lockkeeper</span>{' '}
+            Edition
+          </h2>
+        </div>
+        <a
+          href="/editions/#system-requirements"
+          class="font-mono text-xs font-semibold text-lantern underline decoration-lantern/60 underline-offset-4 hover:text-tide"
+        >
+          Inspect Desktop &amp; Linux Deck Specs &rarr;
+        </a>
+      </div>
+
+      <EditionCards />
+    </div>
+  </section>
+
+  <!-- Latest Engineering Devlog Dispatches -->
+  <section class="border-b border-rule py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-lantern">
+            STUDIO LOGBOOK // SALTGLASS ENGINEERING &amp; ART
+          </p>
+          <h2 class="mt-1.5 font-display text-2xl font-bold text-parchment sm:text-3xl">
+            Development{' '}
+            <span class="text-lantern">Dispatches</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-4 font-mono text-xs">
+          <a
+            href="/devlog/rss.xml"
+            class="text-fog underline decoration-rule underline-offset-4 hover:text-parchment"
+          >
+            RSS Feed
+          </a>
+          <a
+            href="/devlog/"
+            class="font-semibold text-lantern underline decoration-lantern/60 underline-offset-4 hover:text-tide"
+          >
+            All 4 Dispatches &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {
+          latestPosts.map((post, idx) => (
+            <article class="brass-panel flex flex-col justify-between overflow-hidden">
+              <div>
+                <div class="border-b border-rule" data-tide-stage={idx % 2 === 0 ? 'high' : 'low'}>
+                  <DioramaSvg
+                    kind={post.data.diorama}
+                    instanceId={`home-devlog-${post.id}`}
+                  />
+                </div>
+                <div class="p-6">
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-fog">
+                    <span class="text-lantern">{post.data.dispatchCode}</span>
+                    <time datetime={post.data.date.toISOString()}>
+                      {post.data.date.toISOString().slice(0, 10)}
+                    </time>
+                  </div>
+                  <h3 class="mt-3 font-display text-xl font-bold leading-snug text-parchment">
+                    <a href={`/devlog/${post.id}/`} class="hover:text-lantern">
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-fog">
+                    {post.data.description}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-rule px-6 py-3.5 font-mono text-xs">
+                <span class="text-fog">{post.data.readingTime}</span>
+                <a
+                  href={`/devlog/${post.id}/`}
+                  class="font-semibold text-lantern hover:text-tide"
+                >
+                  Read Dispatch &rarr;
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Frequently Asked Questions Preview -->
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <FaqAccordion
+        filterOn="home"
+        title="Key Questions Before Boarding"
+      />
+      <p class="mt-6 text-right font-mono text-xs">
+        <a
+          href="/faq/"
+          class="font-semibold text-lantern underline decoration-lantern/60 underline-offset-4 hover:text-tide"
+        >
+          Read All 8 Station FAQs &rarr;
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

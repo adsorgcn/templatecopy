@@ -1,0 +1,40 @@
+---
+/** @block gazette/monetization/AdSlot */
+import { site } from '../site.config';
+
+interface Props {
+  slot: keyof typeof site.ads.slots;
+  label?: string;
+}
+
+const { slot, label = 'Commercial Underwriting Notice' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slotId = site.ads.slots[slot]?.trim() || '';
+const enabled = Boolean(client && slotId);
+---
+
+{
+  enabled && (
+    <aside
+      class="my-8 border border-rule bg-column p-4"
+      aria-label={label}
+    >
+      <div class="mb-2 flex items-center justify-between border-b border-rule pb-1.5 font-mono text-[10px] uppercase tracking-widest text-slate">
+        <span>{label}</span>
+        <span>Editorial Firewall Active</span>
+      </div>
+      <ins
+        class="adsbygoogle block min-h-[90px] w-full"
+        data-ad-client={client}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch {}
+      </script>
+    </aside>
+  )
+}

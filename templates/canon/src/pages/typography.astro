@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ChapterHeader from '../components/ChapterHeader.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const scaleRamp = [
+  { token: 'Display Concourse', family: 'font-display', sizeClass: 'text-3xl sm:text-5xl font-bold', rem: '3.00rem / 48px', line: '1.08', specimen: 'Pier 14 Multimodal Concourse' },
+  { token: 'Chapter Title', family: 'font-display', sizeClass: 'text-2xl sm:text-3xl font-bold', rem: '1.875rem / 30px', line: '1.20', specimen: 'Northhaven Central via Quarry Ridge' },
+  { token: 'Blade Destination', family: 'font-sans', sizeClass: 'text-xl font-semibold', rem: '1.25rem / 20px', line: '1.35', specimen: 'F2 Harbor Catamaran → Slip 4 · Doors A–C' },
+  { token: 'Editorial Body', family: 'font-sans', sizeClass: 'text-base text-ash', rem: '1.00rem / 16px', line: '1.70', specimen: 'Step-free level boarding operates across all 82 stations and 14 marine piers without advance reservation.' },
+  { token: 'Telemetry Readout', family: 'font-mono', sizeClass: 'text-sm font-semibold text-saffron', rem: '0.875rem / 14px', line: '1.50', specimen: '18:05 UTC · R4 BASIN EXPRESS · PLAT 03 · 02 MIN' },
+];
+
+const sightlines = [
+  { zone: 'Handheld & Fare Kiosk', distance: '0.5 m – 1.2 m', capHeight: '16 px (4.2 mm)', family: 'Inter Variable + JetBrains Mono', tracking: '0.00em / +0.02em' },
+  { zone: ' Fare-Gate Overhead Array', distance: '4 m – 8 m', capHeight: '28 mm', family: 'Inter SemiBold (MT-Coat 04)', tracking: '+0.015em' },
+  { zone: 'Concourse Directional Blade', distance: '12 m – 25 m', capHeight: '75 mm', family: 'Inter Bold + Tabular Numerals', tracking: '+0.02em' },
+  { zone: 'Mezzanine Corridor Banner', distance: '25 m – 40 m', capHeight: '120 mm', family: 'Fraunces Display / Inter Bold', tracking: '+0.025em' },
+  { zone: 'Harbor Pier Slip Gantry', distance: '40 m – 65 m', capHeight: '200 mm', family: 'Inter ExtraBold (Retroreflective)', tracking: '+0.03em' },
+];
+---
+
+<BaseLayout
+  title="03 · Wayfinding Typography"
+  description="Self-hosted typographic triad for Meridian Transit: Fraunces Variable optical display headers, Inter disambiguated station blades, and JetBrains Mono tabular telemetry."
+>
+  <ChapterHeader
+    chapter="CHAPTER 03 // WAYFINDING & EDITORIAL TYPE"
+    title="Optical Display Serif, Concourse Sans &"
+    accentWord="Tabular Telemetry"
+    summary="Northstar Manual pairs three self-hosted variable typefaces—each assigned an unambiguous functional domain so civic authority, rapid 600ms concourse scanning, and vertical timetable alignment never compete."
+    meta={[
+      { label: 'DISPLAY SERIF', value: 'Fraunces (SOFT 20, WONK 0)' },
+      { label: 'WAYFINDING SANS', value: 'Inter (cv02/03/04/11)' },
+      { label: 'TELEMETRY MONO', value: 'JetBrains Mono Tabular' },
+      { label: 'THIRD-PARTY CDN', value: '0 Requests (Self-Hosted)' },
+    ]}
+  />
+
+  {/* Three Typeface Specimen Cards */}
+  <section class="border-b border-rule bg-canvas py-12 sm:py-16" aria-labelledby="triad-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 id="triad-heading" class="font-display text-2xl font-bold text-chalk sm:text-3xl">
+        The Meridian Typographic Triad
+      </h2>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-3">
+        <article class="panel-card flex flex-col justify-between rounded-lg border border-rule bg-panel p-6">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-saffron">
+              01 // CIVIC EXHIBITION SERIF
+            </span>
+            <h3 class="mt-2 font-display text-3xl font-bold text-chalk">Fraunces Variable</h3>
+            <p class="mt-3 font-display text-4xl italic text-chalk">Aa Bb Gg Rr 14</p>
+            <p class="mt-4 text-sm leading-relaxed text-ash">
+              Reserved for manual chapter titles, architectural station dedications, and annual network reports. Variation axes are locked to <code class="font-mono text-chalk">"SOFT" 20, "WONK" 0</code> for chiseled lintel authority.
+            </p>
+          </div>
+          <p class="mt-6 border-t border-rule pt-3 font-mono text-xs text-ash">
+            Token: <span class="text-saffron">--font-display</span> · Weights 600–700
+          </p>
+        </article>
+
+        <article class="panel-card flex flex-col justify-between rounded-lg border border-rule bg-panel p-6">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-cobalt">
+              02 // CONCOURSE WAYFINDING SANS
+            </span>
+            <h3 class="mt-2 font-sans text-3xl font-bold text-chalk">Inter Variable</h3>
+            <p class="mt-3 font-sans text-4xl font-semibold text-chalk">Il1 0O R1→F6</p>
+            <p class="mt-4 text-sm leading-relaxed text-ash">
+              Used for every directional station blade, bilingual pier subtitle, and UI control. OpenType features <code class="font-mono text-chalk">cv02, cv03, cv04, cv11</code> disambiguate capital <strong class="text-chalk">I</strong>, lowercase <strong class="text-chalk">l</strong>, and numeral <strong class="text-chalk">1</strong> at oblique angles.
+            </p>
+          </div>
+          <p class="mt-6 border-t border-rule pt-3 font-mono text-xs text-ash">
+            Token: <span class="text-saffron">--font-sans</span> · Weights 400–700
+          </p>
+        </article>
+
+        <article class="panel-card flex flex-col justify-between rounded-lg border border-rule bg-panel p-6">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-pass">
+              03 // TABULAR TELEMETRY MONO
+            </span>
+            <h3 class="mt-2 font-mono text-2xl font-bold text-chalk">JetBrains Mono</h3>
+            <p class="mt-3 font-mono text-3xl font-bold text-saffron">06:42 · 18:05</p>
+            <p class="mt-4 text-sm leading-relaxed text-ash">
+              Mandatory for 24-hour departure times, minute countdowns, platform numbers, <code class="font-mono text-chalk">MT-Coat</code> codes, and WCAG luminance ratios so digit updates never cause horizontal layout jitter.
+            </p>
+          </div>
+          <p class="mt-6 border-t border-rule pt-3 font-mono text-xs text-ash">
+            Token: <span class="text-saffron">--font-mono</span> · tabular-nums
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {/* Type Scale Ramp */}
+  <section class="border-b border-rule bg-panel/40 py-12 sm:py-16" aria-labelledby="ramp-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 id="ramp-heading" class="font-display text-2xl font-bold text-chalk sm:text-3xl">
+        Digital &amp; Kiosk Scale Ramp
+      </h2>
+      <div class="mt-8 space-y-4">
+        {scaleRamp.map((row) => (
+          <div class="panel-card grid items-center gap-4 rounded-lg border border-rule bg-panel p-5 lg:grid-cols-12">
+            <div class="font-mono text-xs lg:col-span-3">
+              <span class="block font-bold text-chalk">{row.token}</span>
+              <span class="mt-1 block text-ash">{row.rem} · LH {row.line}</span>
+            </div>
+            <div class:list={['lg:col-span-9', row.family, row.sizeClass]}>
+              {row.specimen}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Sightline & Cap-Height Formula Table */}
+  <section class="bg-canvas py-12 sm:py-16" aria-labelledby="sightline-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 id="sightline-heading" class="font-display text-2xl font-bold text-chalk sm:text-3xl">
+        Architectural Viewing-Distance &amp; Cap-Height Formula
+      </h2>
+      <p class="mt-2 mb-6 max-w-3xl text-sm text-ash">
+        Physical signage obeys the <strong class="text-chalk">1 : 300 minimum cap-height rule</strong> (3.3 mm of cap height per meter of maximum passenger viewing distance, rounded up for humid marine piers).
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="sightline-heading" class="table-wrapper">
+        <table>
+          <caption class="visually-hidden">
+            Minimum physical cap height and tracking by station viewing distance
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Environment Zone</th>
+              <th scope="col">Sightline Distance</th>
+              <th scope="col">Minimum Cap Height</th>
+              <th scope="col">Typeface Specification</th>
+              <th scope="col">Letter Spacing</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sightlines.map((s) => (
+              <tr>
+                <th scope="row">{s.zone}</th>
+                <td class="font-mono text-chalk">{s.distance}</td>
+                <td class="font-mono text-saffron">{s.capHeight}</td>
+                <td>{s.family}</td>
+                <td class="font-mono">{s.tracking}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

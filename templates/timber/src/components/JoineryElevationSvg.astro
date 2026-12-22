@@ -1,0 +1,457 @@
+---
+/** @block timber/illustration/JoineryElevationSvg */
+import type { elevationVariants } from '../content.config';
+
+interface Props {
+  variant: (typeof elevationVariants)[number];
+  /** 'finished' renders completed oak & stone work; 'stripout' renders existing masonry shell & first-fix prep. */
+  mode?: 'finished' | 'stripout';
+  class?: string;
+}
+
+const { variant, mode = 'finished', class: cls = '' } = Astro.props;
+const isStrip = mode === 'stripout';
+
+const labels: Record<(typeof elevationVariants)[number], string> = {
+  'kitchen-elevation': 'Kitchen island, fluted extraction canopy and walk-in cold larder elevation',
+  'timber-extension': 'Glazed glulam oak post-and-beam rear extension cross-section on limecrete slab',
+  'joinery-detail': 'Wedged through-mortise and houndstooth dovetail cabinetmaking detail section',
+  'courtyard-plan': 'Dry-stone limestone courtyard drainage plan with 1:60 fall and cedar pergola',
+  'wardrobe-wall': 'Full-height fumed walnut library bookcase, secret jib door and window bench elevation',
+  'utility-bootroom': 'Olive-heart ash bootroom bench, louvred airing cupboard and Belfast scullery elevation',
+};
+---
+
+<svg
+  viewBox="0 0 680 390"
+  class:list={['block w-full h-auto select-none', cls]}
+  role="img"
+  aria-label={`${labels[variant]} (${isStrip ? 'existing strip-out shell' : 'completed joinery elevation'})`}
+>
+  {/* Drafting Paper Background & Subtle 34px Millwork Grid */}
+  <rect width="680" height="390" fill={isStrip ? '#F4ECE6' : '#F6F3EE'} />
+  <g stroke={isStrip ? '#E5D5CA' : '#E5DEC9'} stroke-width="0.75">
+    <line x1="0" y1="65" x2="680" y2="65" />
+    <line x1="0" y1="130" x2="680" y2="130" />
+    <line x1="0" y1="195" x2="680" y2="195" />
+    <line x1="0" y1="260" x2="680" y2="260" />
+    <line x1="0" y1="325" x2="680" y2="325" />
+    <line x1="110" y1="0" x2="110" y2="390" />
+    <line x1="220" y1="0" x2="220" y2="390" />
+    <line x1="340" y1="0" x2="340" y2="390" />
+    <line x1="460" y1="0" x2="460" y2="390" />
+    <line x1="570" y1="0" x2="570" y2="390" />
+  </g>
+
+  {/* Registration Border & Corner Tenon Notches */}
+  <rect
+    x="14"
+    y="14"
+    width="652"
+    height="362"
+    fill="none"
+    stroke={isStrip ? '#9E4224' : '#1A1917'}
+    stroke-width="1.5"
+  />
+  <rect x="14" y="14" width="10" height="10" fill={isStrip ? '#9E4224' : '#244A36'} />
+  <rect x="656" y="14" width="10" height="10" fill={isStrip ? '#9E4224' : '#244A36'} />
+  <rect x="14" y="366" width="10" height="10" fill={isStrip ? '#9E4224' : '#244A36'} />
+  <rect x="656" y="366" width="10" height="10" fill={isStrip ? '#9E4224' : '#244A36'} />
+
+  {/* =====================================================================
+      1. KITCHEN ISLAND & WALK-IN COLD LARDER ELEVATION
+      ===================================================================== */}
+  {
+    variant === 'kitchen-elevation' &&
+      (isStrip ? (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#9E4224">
+          {/* Out-of-level existing flagstone datum */}
+          <line x1="42" y1="322" x2="638" y2="334" stroke="#9E4224" stroke-width="2" stroke-dasharray="6 4" />
+          <line x1="42" y1="326" x2="638" y2="326" stroke="#555049" stroke-width="1" />
+          <text x="52" y="352" fill="#9E4224">EXISTING FLOOR FALL: 38 mm OVER 4,820 mm SPAN</text>
+
+          {/* Exposed damp rubble masonry courses */}
+          <rect x="58" y="64" width="564" height="258" fill="none" stroke="#9E4224" stroke-width="1.5" stroke-dasharray="5 3" />
+          <path
+            d="M74 110 h90 v24 h-90 Z M178 106 h110 v28 h-110 Z M304 112 h96 v22 h-96 Z M416 108 h118 v26 h-118 Z M96 254 h120 v32 h-120 Z M234 250 h135 v36 h-135 Z M386 256 h114 v30 h-114 Z"
+            fill="#F2E3DC"
+            stroke="#9E4224"
+            stroke-width="1"
+          />
+
+          {/* Temporary Acrow props & steel lintel pocket */}
+          <rect x="330" y="68" width="210" height="16" fill="#F2E3DC" stroke="#9E4224" stroke-width="1.5" />
+          <text x="342" y="80" font-weight="600">203x133 UB STEEL LINTEL INSERT</text>
+          <line x1="355" y1="84" x2="355" y2="326" stroke="#9E4224" stroke-width="2" stroke-dasharray="4 3" />
+          <line x1="515" y1="84" x2="515" y2="326" stroke="#9E4224" stroke-width="2" stroke-dasharray="4 3" />
+          <text x="366" y="182">TEMP ACROW PROPS</text>
+
+          {/* Capped first-fix MEP tails & damp zone */}
+          <rect x="74" y="218" width="164" height="96" fill="#F2E3DC" fill-opacity="0.7" stroke="#9E4224" stroke-dasharray="3 3" />
+          <text x="84" y="242" font-weight="600">TRAPPED DAMP: 22.4% MC</text>
+          <text x="84" y="258" fill="#555049">Strip foil gypsum &amp; cement;</text>
+          <text x="84" y="272" fill="#555049">apply 2-coat NHL 2 lime</text>
+
+          <circle cx="436" cy="242" r="7" fill="none" stroke="#9E4224" stroke-width="1.5" />
+          <circle cx="460" cy="242" r="7" fill="none" stroke="#9E4224" stroke-width="1.5" />
+          <text x="412" y="226">1st-FIX CAPPED TAILS</text>
+          <text x="52" y="42" font-weight="600">STAGE 01 STRIP-OUT // MASONRY &amp; FIRST-FIX SURVEY</text>
+        </g>
+      ) : (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#1A1917">
+          {/* Laser-level FFL datum */}
+          <line x1="42" y1="326" x2="638" y2="326" stroke="#1A1917" stroke-width="2" />
+          <text x="52" y="352" fill="#244A36" font-weight="600">
+            FFL ±0.00 SCRIBED OAK PLINTH · 35 mm VENTILATED LIME CAVITY
+          </text>
+
+          {/* Walk-In Cold Larder & Pocket Breakfast Pantry (Left) */}
+          <rect x="58" y="68" width="184" height="258" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.75" />
+          <rect x="66" y="76" width="80" height="236" fill="#DFD4C0" stroke="#1A1917" stroke-width="1.2" />
+          <rect x="154" y="76" width="80" height="236" fill="#DFD4C0" stroke="#1A1917" stroke-width="1.2" />
+          {/* Inset vertical grain & brass pulls */}
+          <line x1="136" y1="184" x2="136" y2="206" stroke="#9E4224" stroke-width="2.5" />
+          <line x1="164" y1="184" x2="164" y2="206" stroke="#9E4224" stroke-width="2.5" />
+          <rect x="64" y="314" width="172" height="12" fill="#1A1917" />
+
+          {/* Range / Prep Run & Fluted Oak Extraction Canopy (Right) */}
+          <rect x="336" y="68" width="204" height="72" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.6" />
+          <g stroke="#555049" stroke-width="1">
+            <line x1="362" y1="68" x2="362" y2="140" />
+            <line x1="388" y1="68" x2="388" y2="140" />
+            <line x1="414" y1="68" x2="414" y2="140" />
+            <line x1="440" y1="68" x2="440" y2="140" />
+            <line x1="466" y1="68" x2="466" y2="140" />
+            <line x1="492" y1="68" x2="492" y2="140" />
+            <line x1="518" y1="68" x2="518" y2="140" />
+          </g>
+          <text x="366" y="156" fill="#555049">FLUTED WHITE OAK CANOPY</text>
+
+          {/* Foreground 2,840 mm Preparation Island with 30 mm Honed Limestone Slab */}
+          <rect x="268" y="206" width="354" height="12" fill="#EFEBE2" stroke="#1A1917" stroke-width="1.6" />
+          <rect x="276" y="218" width="338" height="98" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.6" />
+          <rect x="280" y="316" width="330" height="10" fill="#244A36" />
+
+          {/* Three Dovetail Drawer Banks (12 fronts from Boule #14) */}
+          <line x1="388" y1="218" x2="388" y2="316" stroke="#1A1917" stroke-width="1.3" />
+          <line x1="502" y1="218" x2="502" y2="316" stroke="#1A1917" stroke-width="1.3" />
+          <line x1="276" y1="248" x2="614" y2="248" stroke="#1A1917" stroke-width="1.1" />
+          <line x1="276" y1="282" x2="614" y2="282" stroke="#1A1917" stroke-width="1.1" />
+
+          {/* Sand-cast brass drawer pulls */}
+          <g stroke="#9E4224" stroke-width="2.2" stroke-linecap="round">
+            <line x1="324" y1="233" x2="342" y2="233" />
+            <line x1="436" y1="233" x2="454" y2="233" />
+            <line x1="548" y1="233" x2="566" y2="233" />
+            <line x1="324" y1="265" x2="342" y2="265" />
+            <line x1="436" y1="265" x2="454" y2="265" />
+            <line x1="548" y1="265" x2="566" y2="265" />
+            <line x1="324" y1="299" x2="342" y2="299" />
+            <line x1="436" y1="299" x2="454" y2="299" />
+            <line x1="548" y1="299" x2="566" y2="299" />
+          </g>
+
+          {/* Dimension Callout Leaders */}
+          <line x1="268" y1="188" x2="622" y2="188" stroke="#9E4224" stroke-width="1.2" />
+          <line x1="268" y1="183" x2="268" y2="193" stroke="#9E4224" stroke-width="1.2" />
+          <line x1="622" y1="183" x2="622" y2="193" stroke="#9E4224" stroke-width="1.2" />
+          <rect x="386" y="179" width="118" height="17" fill="#F6F3EE" />
+          <text x="445" y="191" text-anchor="middle" fill="#9E4224" font-weight="600">2,840 mm ISLAND</text>
+
+          <rect x="52" y="30" width="246" height="22" fill="#244A36" />
+          <text x="62" y="45" fill="#FAF8F4" font-weight="600">ELEVATION 1:20 // OAK &amp; 30 mm LIMESTONE</text>
+        </g>
+      ))
+  }
+
+  {/* =====================================================================
+      2. GLAZED GLULAM OAK REAR EXTENSION CROSS-SECTION
+      ===================================================================== */}
+  {
+    variant === 'timber-extension' &&
+      (isStrip ? (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#9E4224">
+          <text x="52" y="42" font-weight="600">STRIP-OUT SECTION // 1970s LEAN-TO &amp; BRIDGED DPC</text>
+          {/* Existing Gable Wall */}
+          <rect x="58" y="64" width="68" height="260" fill="#F2E3DC" stroke="#9E4224" stroke-width="1.5" />
+          <text x="70" y="130" transform="rotate(-90 70 130)">EXISTING RUBBLE WALL</text>
+          {/* Old Polycarbonate Lean-to Roof */}
+          <polygon
+            points="126,142 462,216 462,324 126,324"
+            fill="none"
+            stroke="#9E4224"
+            stroke-width="1.6"
+            stroke-dasharray="6 4"
+          />
+          <text x="202" y="172" font-weight="600">FAILING POLYCARB ROOF (U ≈ 2.9 W/m2K)</text>
+          {/* Uninsulated Concrete Pad Bridging DPC */}
+          <rect x="126" y="314" width="356" height="24" fill="#F2E3DC" stroke="#9E4224" stroke-width="1.5" />
+          <text x="142" y="356">COLD CONCRETE PAD BRIDGING DAMP COURSE (+65 mm)</text>
+          <circle cx="126" cy="314" r="10" fill="none" stroke="#9E4224" stroke-width="1.8" />
+          <text x="144" y="294">CRAMPED 1,500 mm OPENING</text>
+        </g>
+      ) : (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#1A1917">
+          <rect x="52" y="30" width="276" height="22" fill="#244A36" />
+          <text x="62" y="45" fill="#FAF8F4" font-weight="600">SECTION A-A // GLULAM OAK &amp; LIMECRETE SLAB</text>
+
+          {/* Existing Masonry Wall + Twin 254 UB Knock-Through */}
+          <rect x="58" y="64" width="62" height="104" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.6" />
+          <rect x="58" y="168" width="62" height="18" fill="#1A1917" />
+          <text x="128" y="180" fill="#9E4224" font-weight="600">TWIN 254 UB PORTAL</text>
+
+          {/* Insulated Wood-Fibre Warm Roof & 240x120 Glulam Oak Rafters */}
+          <polygon points="120,118 556,144 556,166 120,140" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.75" />
+          {/* Clerestory Roof Lantern */}
+          <polygon points="246,125 280,96 410,104 438,136" fill="#EFEAE1" stroke="#1A1917" stroke-width="1.5" />
+          <line x1="344" y1="100" x2="344" y2="131" stroke="#1A1917" stroke-width="1.3" />
+          <text x="278" y="88" fill="#244A36" font-weight="600">TRIPLE-GLAZED CLERESTORY LANTERN</text>
+
+          {/* 180x180 Glulam Oak Posts & Drawbore Pegs */}
+          <rect x="524" y="164" width="24" height="148" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.6" />
+          <rect x="326" y="152" width="20" height="160" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.4" />
+          <circle cx="536" cy="176" r="2.8" fill="#244A36" />
+          <circle cx="336" cy="164" r="2.8" fill="#244A36" />
+
+          {/* Glazed Garden Elevation */}
+          <rect x="132" y="186" width="194" height="126" fill="#FAF8F4" fill-opacity="0.55" stroke="#1A1917" stroke-width="1.1" />
+          <rect x="346" y="186" width="178" height="126" fill="#FAF8F4" fill-opacity="0.55" stroke="#1A1917" stroke-width="1.1" />
+
+          {/* Breathable NHL 5 Limecrete Slab + Foamed-Glass Bed + Flush Slot Drain */}
+          <rect x="58" y="312" width="498" height="16" fill="#EFEBE2" stroke="#1A1917" stroke-width="1.5" />
+          <rect x="120" y="328" width="436" height="24" fill="#D4CBB9" stroke="#1A1917" stroke-width="1.2" />
+          <rect x="556" y="312" width="14" height="20" fill="#244A36" />
+          <line x1="570" y1="312" x2="636" y2="316" stroke="#1A1917" stroke-width="1.6" />
+
+          <text x="134" y="344" fill="#1A1917">FOAMED-GLASS BED + NHL 5 LIMECRETE (U = 0.14 W/m2K)</text>
+          <text x="552" y="302" fill="#9E4224">SLOT DRAIN</text>
+        </g>
+      ))
+  }
+
+  {/* =====================================================================
+      3. WEDGED THROUGH-MORTISE & HOUNDSTOOTH DOVETAIL DETAIL (1:2)
+      ===================================================================== */}
+  {
+    variant === 'joinery-detail' &&
+      (isStrip ? (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#9E4224">
+          <text x="52" y="42" font-weight="600">CONVENTIONAL FAILURE // CAM-LOCK CHIPBOARD &amp; UNSEASONED MITRE</text>
+          <rect x="86" y="96" width="214" height="196" fill="none" stroke="#9E4224" stroke-width="1.6" stroke-dasharray="5 3" />
+          <line x1="86" y1="96" x2="148" y2="158" stroke="#9E4224" stroke-width="2" />
+          <text x="104" y="216">4.8 mm TANGENTIAL SHRINKAGE GAP</text>
+          <text x="104" y="232" fill="#555049">(Unconditioned 12.5% merchant board)</text>
+          <rect x="364" y="96" width="230" height="196" fill="#F2E3DC" stroke="#9E4224" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="384" y="186" font-weight="600">STAPLED FOIL DRAWER WRAP</text>
+          <text x="384" y="204" fill="#555049">Swells at >70% kitchen humidity</text>
+        </g>
+      ) : (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#1A1917">
+          <rect x="52" y="30" width="276" height="22" fill="#244A36" />
+          <text x="62" y="45" fill="#FAF8F4" font-weight="600">DETAIL 1:2 // WEDGED TENON &amp; DOVETAIL</text>
+
+          {/* Left: Wedged Through-Mortise & Drawbore Oak Peg */}
+          <rect x="88" y="84" width="76" height="226" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.75" />
+          <rect x="164" y="158" width="154" height="74" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.75" />
+          {/* Through-tenon passing through 85 mm stile/stringer with smoked-oak wedges */}
+          <rect x="88" y="168" width="76" height="54" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.4" />
+          <polygon points="88,174 118,179 88,183" fill="#5A4334" />
+          <polygon points="88,207 118,211 88,216" fill="#5A4334" />
+          <circle cx="138" cy="195" r="5" fill="#244A36" stroke="#1A1917" stroke-width="1.2" />
+          <text x="86" y="334" font-weight="600">A · THROUGH-TENON + SMOKED FOX WEDGES</text>
+          <text x="86" y="350" fill="#555049">Shoulder fit ±0.3 mm · Ø10 mm drawbore peg</text>
+
+          {/* Right: Houndstooth Dovetail Drawer Corner & 6 mm Cedar Slip */}
+          <rect x="386" y="84" width="224" height="226" fill="#EFEAE1" stroke="#1A1917" stroke-width="1.75" />
+          <polygon points="386,106 432,106 420,142 386,142" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.4" />
+          <polygon points="386,158 416,158 410,174 386,174" fill="#244A36" />
+          <polygon points="386,190 432,190 420,226 386,226" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.4" />
+          <polygon points="386,242 416,242 410,258 386,258" fill="#244A36" />
+          <rect x="436" y="274" width="174" height="14" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.2" />
+          <text x="446" y="285" fill="#9E4224">6 mm AROMATIC CEDAR DRAWER SLIP</text>
+          <text x="386" y="334" font-weight="600">B · HOUNDSTOOTH DOVETAIL BOX (MC 8.5%)</text>
+          <text x="386" y="350" fill="#555049">1:7 hardwood slope · solid 16 mm oak sides</text>
+        </g>
+      ))
+  }
+
+  {/* =====================================================================
+      4. DRY-STONE COURTYARD & CEDAR PERGOLA DRAINAGE PLAN (1:50)
+      ===================================================================== */}
+  {
+    variant === 'courtyard-plan' &&
+      (isStrip ? (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#9E4224">
+          <text x="52" y="42" font-weight="600">SURVEY PLAN // WATERLOGGED SLABS &amp; LEANING BRICK RETAINER</text>
+          <rect x="64" y="70" width="552" height="256" fill="none" stroke="#9E4224" stroke-width="1.6" stroke-dasharray="6 4" />
+          <ellipse cx="220" cy="146" rx="88" ry="38" fill="#F2E3DC" stroke="#9E4224" stroke-dasharray="4 3" />
+          <text x="150" y="150" font-weight="600">STANDING RAINWATER POOLING</text>
+          <line x1="64" y1="306" x2="616" y2="294" stroke="#9E4224" stroke-width="3" stroke-dasharray="8 4" />
+          <text x="180" y="348">FROST-BLOWN RETAINING WALL (45 mm LEAN · NO WEEPS)</text>
+        </g>
+      ) : (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#1A1917">
+          <rect x="52" y="30" width="294" height="22" fill="#244A36" />
+          <text x="62" y="45" fill="#FAF8F4" font-weight="600">PLAN 1:50 // 1:60 FALL, SLOT DRAIN &amp; CEDAR PERGOLA</text>
+
+          {/* Flush Stainless Linear Slot Drain along Kitchen Bifold Cill */}
+          <rect x="64" y="68" width="552" height="12" fill="#244A36" />
+          <text x="74" y="77" fill="#FAF8F4" font-size="9">CONTINUOUS 316-SS THRESHOLD SLOT DRAIN (FFL ±0.00)</text>
+
+          {/* Gauged Sawn Limestone Flags */}
+          <rect x="64" y="80" width="552" height="220" fill="#EFEBE2" stroke="#1A1917" stroke-width="1.5" />
+          <g stroke="#C8BEA9" stroke-width="1">
+            <line x1="64" y1="124" x2="616" y2="124" />
+            <line x1="64" y1="168" x2="616" y2="168" />
+            <line x1="64" y1="212" x2="616" y2="212" />
+            <line x1="64" y1="256" x2="616" y2="256" />
+            <line x1="176" y1="80" x2="176" y2="124" />
+            <line x1="330" y1="80" x2="330" y2="124" />
+            <line x1="484" y1="80" x2="484" y2="124" />
+            <line x1="234" y1="124" x2="234" y2="168" />
+            <line x1="412" y1="124" x2="412" y2="168" />
+            <line x1="154" y1="168" x2="154" y2="212" />
+            <line x1="358" y1="168" x2="358" y2="212" />
+            <line x1="518" y1="168" x2="518" y2="212" />
+          </g>
+
+          {/* Pennant-lined Rainwater Rill */}
+          <rect x="86" y="226" width="498" height="18" fill="#5D6260" stroke="#1A1917" stroke-width="1.3" />
+          <text x="242" y="239" fill="#FAF8F4" font-size="9">PENNANT RAINWATER RILL · FALL 1:60 →</text>
+
+          {/* Mortised Western Red Cedar Pergola Overhead */}
+          <rect x="336" y="96" width="248" height="118" fill="none" stroke="#9E4224" stroke-width="2" />
+          <g stroke="#9E4224" stroke-width="1.4">
+            <line x1="368" y1="96" x2="368" y2="214" />
+            <line x1="400" y1="96" x2="400" y2="214" />
+            <line x1="432" y1="96" x2="432" y2="214" />
+            <line x1="464" y1="96" x2="464" y2="214" />
+            <line x1="496" y1="96" x2="496" y2="214" />
+            <line x1="528" y1="96" x2="528" y2="214" />
+            <line x1="556" y1="96" x2="556" y2="214" />
+          </g>
+          {/* 4 Elevated 316-SS Post Shoe Pins */}
+          <rect x="332" y="92" width="10" height="10" fill="#1A1917" />
+          <rect x="578" y="92" width="10" height="10" fill="#1A1917" />
+          <rect x="332" y="208" width="10" height="10" fill="#1A1917" />
+          <rect x="578" y="208" width="10" height="10" fill="#1A1917" />
+
+          {/* Double-Skin Dry-Stone Retaining Wall along South Boundary */}
+          <rect x="64" y="300" width="552" height="28" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.75" />
+          <text x="76" y="318" font-weight="600">DOUBLE-LEAF DRY-STONE WALL · THROUGH-STONES @ 900 mm</text>
+          <text x="64" y="352" fill="#555049">220 mm TYPE-3 PERMEABLE SUB-BASE · 45 mm CLEAR POST SHOES</text>
+        </g>
+      ))
+  }
+
+  {/* =====================================================================
+      5. WHOLE-FLOOR LIBRARY, SECRET JIB DOOR & WINDOW BENCH ELEVATION
+      ===================================================================== */}
+  {
+    variant === 'wardrobe-wall' &&
+      (isStrip ? (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#9E4224">
+          <text x="52" y="42" font-weight="600">CONSERVATION SURVEY // 24 mm JOIST SAG &amp; PROTECTED 1815 CORNICE</text>
+          <rect x="58" y="64" width="564" height="18" fill="#F2E3DC" stroke="#9E4224" stroke-width="1.5" />
+          <text x="72" y="77" font-weight="600">LISTED 1815 LIME CORNICE — ZERO PENETRATIONS PERMITTED</text>
+          <path d="M58 320 Q340 342 622 320" fill="none" stroke="#9E4224" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="206" y="354">24 mm MID-SPAN GEORGIAN FLOORBOARD DEFLECTION</text>
+          <rect x="278" y="130" width="112" height="194" fill="none" stroke="#9E4224" stroke-dasharray="4 3" />
+          <text x="290" y="220">RAW DOORWAY</text>
+        </g>
+      ) : (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#1A1917">
+          <rect x="52" y="30" width="308" height="22" fill="#244A36" />
+          <text x="62" y="45" fill="#FAF8F4" font-weight="600">ELEVATION 1:25 // WALNUT LIBRARY &amp; SECRET JIB DOOR</text>
+
+          {/* Untouched 1815 Cornice + 22 mm Floating Shadow Gap */}
+          <rect x="58" y="62" width="564" height="14" fill="#EFEBE2" stroke="#1A1917" stroke-width="1.2" />
+          <rect x="58" y="76" width="564" height="7" fill="#1A1917" />
+
+          {/* 3 Bookcase Bays + Secret Jib Door + Window Seat Bay */}
+          <rect x="58" y="83" width="348" height="243" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.75" />
+          <line x1="174" y1="83" x2="174" y2="326" stroke="#1A1917" stroke-width="1.5" />
+          <line x1="290" y1="83" x2="290" y2="326" stroke="#1A1917" stroke-width="1.5" />
+          {/* Shelving courses */}
+          <g stroke="#1A1917" stroke-width="1.2">
+            <line x1="58" y1="126" x2="406" y2="126" />
+            <line x1="58" y1="168" x2="406" y2="168" />
+            <line x1="58" y1="210" x2="406" y2="210" />
+            <line x1="58" y1="252" x2="290" y2="252" />
+          </g>
+          {/* Secret Jib Door Outline (Bay 03) */}
+          <rect x="293" y="129" width="110" height="194" fill="none" stroke="#9E4224" stroke-width="1.6" stroke-dasharray="4 2" />
+          <text x="303" y="294" fill="#9E4224" font-weight="600">JIB STUDY DOOR</text>
+
+          {/* Tall Sash Window & Slatted Hydronic Trench Bench (Right) */}
+          <rect x="422" y="83" width="200" height="176" fill="#FAF8F4" stroke="#1A1917" stroke-width="1.4" />
+          <line x1="522" y1="83" x2="522" y2="259" stroke="#1A1917" stroke-width="1.1" />
+          <line x1="422" y1="171" x2="622" y2="171" stroke="#1A1917" stroke-width="1.3" />
+          <rect x="414" y="259" width="208" height="67" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.6" />
+          <rect x="430" y="274" width="176" height="36" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.1" />
+
+          <text x="58" y="352" fill="#244A36" font-weight="600">
+            2,950 mm HEIGHT · 22 mm CORNICE SHADOW GAP · LASER-SCRIBED CRADLE
+          </text>
+        </g>
+      ))
+  }
+
+  {/* =====================================================================
+      6. SCULLERY, BOOTROOM & LIME-PLASTER UTILITY ELEVATION
+      ===================================================================== */}
+  {
+    variant === 'utility-bootroom' &&
+      (isStrip ? (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#9E4224">
+          <text x="52" y="42" font-weight="600">STRIP-OUT SURVEY // CONDENSATION CORNERS &amp; SWOLLEN MELAMINE</text>
+          <rect x="58" y="68" width="564" height="258" fill="none" stroke="#9E4224" stroke-width="1.5" stroke-dasharray="5 3" />
+          <rect x="68" y="78" width="154" height="110" fill="#F2E3DC" stroke="#9E4224" stroke-dasharray="3 3" />
+          <text x="80" y="128" font-weight="600">88% RH CONDENSATION</text>
+          <text x="80" y="144" fill="#555049">Unvented laundry corner</text>
+          <rect x="370" y="226" width="234" height="96" fill="#F2E3DC" stroke="#9E4224" />
+          <text x="388" y="276">DELAMINATED CHIPBOARD SINK RUN</text>
+        </g>
+      ) : (
+        <g font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#1A1917">
+          <rect x="52" y="30" width="302" height="22" fill="#244A36" />
+          <text x="62" y="45" fill="#FAF8F4" font-weight="600">ELEVATION 1:20 // ASH BOOTROOM &amp; PENNANT SCULLERY</text>
+
+          {/* Left: Louvred Ash Airing & Stacked Laundry Tower */}
+          <rect x="58" y="72" width="156" height="254" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.75" />
+          <g stroke="#555049" stroke-width="1">
+            <line x1="72" y1="92" x2="200" y2="92" />
+            <line x1="72" y1="104" x2="200" y2="104" />
+            <line x1="72" y1="116" x2="200" y2="116" />
+            <line x1="72" y1="128" x2="200" y2="128" />
+            <line x1="72" y1="140" x2="200" y2="140" />
+            <line x1="72" y1="152" x2="200" y2="152" />
+          </g>
+          <line x1="58" y1="180" x2="214" y2="180" stroke="#1A1917" stroke-width="1.4" />
+          <text x="72" y="172" fill="#244A36" font-weight="600">LOUVRED AIRING</text>
+
+          {/* Centre: Pegged Coat Rail & Slatted 38 mm Ash Drying Bench */}
+          <rect x="228" y="72" width="188" height="254" fill="#EFEAE1" stroke="#1A1917" stroke-width="1.5" />
+          <rect x="236" y="114" width="172" height="14" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.2" />
+          <g fill="#9E4224">
+            <circle cx="258" cy="121" r="3" />
+            <circle cx="290" cy="121" r="3" />
+            <circle cx="322" cy="121" r="3" />
+            <circle cx="354" cy="121" r="3" />
+            <circle cx="386" cy="121" r="3" />
+          </g>
+          <rect x="234" y="254" width="176" height="14" fill="#DFD3BE" stroke="#1A1917" stroke-width="1.4" />
+          <text x="246" y="294" fill="#555049">UFH BOOT DRYING VOID</text>
+
+          {/* Right: 40 mm Flamed Pennant Stone Apron & Belfast Scullery Sink */}
+          <rect x="430" y="212" width="192" height="14" fill="#5D6260" stroke="#1A1917" stroke-width="1.5" />
+          <rect x="434" y="226" width="184" height="100" fill="#EAE3D6" stroke="#1A1917" stroke-width="1.6" />
+          <rect x="478" y="218" width="76" height="36" fill="#FAF8F4" stroke="#1A1917" stroke-width="1.4" />
+
+          <text x="58" y="352" fill="#244A36" font-weight="600">
+            LYE-SOAPED ENGLISH ASH · 40 mm FLAMED PENNANT R11 · 3-COAT LIME
+          </text>
+        </g>
+      ))
+  }
+</svg>

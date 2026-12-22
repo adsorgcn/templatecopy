@@ -1,0 +1,11 @@
+{
+  "code": "VOC-04",
+  "title": "Step-Free & Sensory-Neutral Guidance",
+  "channel": "Accessibility & Station Announcements",
+  "principle": "Describe physical geometry directly ('Step-free level boarding via North Lift') rather than labeling routes 'special' or 'assisted'.",
+  "rationale": "Universal level boarding serves wheelchair users, strollers, luggage, and bicycles alike. Precise spatial landmarks let every rider navigate independently.",
+  "approvedExample": "Step-free level boarding at Coach 3. North Lift to Pier Mezzanine is 25 m ahead on the left.",
+  "prohibitedExample": "Special mobility assistance access is located near the handicapped elevator at the far end of the concourse.",
+  "annotation": "Uses exact carriage number, metric distance (25 m), and standard 'Step-free level boarding' phrasing.",
+  "order": 4
+}

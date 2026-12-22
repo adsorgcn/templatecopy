@@ -1,0 +1,699 @@
+---
+/** @block garage/media/WorkshopSchematicSvg */
+interface Props {
+  variant:
+    | 'camber-alignment'
+    | 'hv-coolant-loop'
+    | 'rotor-micrometer'
+    | 'bay-floor-plan'
+    | 'heatpump-manifold'
+    | 'ceramic-cross-section';
+  caption?: string;
+  class?: string;
+}
+
+const { variant, caption, class: cls = '' } = Astro.props;
+
+const meta: Record<
+  Props['variant'],
+  { fig: string; title: string; stamp: string; spec: string }
+> = {
+  'camber-alignment': {
+    fig: 'FIG 01 // BAY 03 OPTICAL KINEMATICS',
+    title: '4-Wheel Laser Camber, Toe & Thrust-Line Geometry',
+    stamp: 'TOLERANCE ±0.01°',
+    spec: 'THRUST 0.00° · TOTAL TOE +0.10° · CAMBER -1°15′',
+  },
+  'hv-coolant-loop': {
+    fig: 'FIG 02 // BAY 01–02 HIGH-VOLTAGE THERMAL',
+    title: '800V Traction Battery Dielectric Coolant & Isolation Loop',
+    stamp: '1,000V > 500 MΩ',
+    spec: 'GLYCOL < 5 µS/cm · VACUUM PURGE -0.85 BAR',
+  },
+  'rotor-micrometer': {
+    fig: 'FIG 03 // BAY 05 HYDRAULICS & METROLOGY',
+    title: 'Mounted Disc Lateral Runout Micrometer & Pressure Bleed',
+    stamp: 'RUNOUT ≤ 0.03 MM',
+    spec: 'DOT 4 LV > 265°C · LUG TORQUE 140 Nm ±1%',
+  },
+  'bay-floor-plan': {
+    fig: 'FIG 04 // WORKSHOP FLOOR ARCHITECTURE',
+    title: 'Seven-Bay Calibrated Hoist, Alignment & Cleanroom Layout',
+    stamp: 'BAYS 01–07 LIVE',
+    spec: 'HV PERIMETER · 5T VAN LIFT · 24/7 KEY LOCKER',
+  },
+  'heatpump-manifold': {
+    fig: 'FIG 05 // BAY 06 REFRIGERANT & CHILLER',
+    title: 'Reversing Heat-Pump Chiller & Segregated POE Scroll Circuit',
+    stamp: 'CHARGE ±5 GRAMS',
+    spec: 'NON-CONDUCTIVE POE · DEEP VACUUM < 500 µm',
+  },
+  'ceramic-cross-section': {
+    fig: 'FIG 06 // BAY 07 SURFACE METROLOGY',
+    title: '42-Panel Ultrasonic Clear-Coat Micron Map & Siloxane Bond',
+    stamp: 'GAUGE ±1.0 µm',
+    spec: '9H SILOXANE · 110° CONTACT ANGLE · IR CURED',
+  },
+};
+
+const info = meta[variant];
+---
+
+<figure class:list={['job-box-heavy bg-panel overflow-hidden', cls]}>
+  <!-- Service-Manual Schematic Title Strip -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-graphite bg-bay px-3.5 py-2.5">
+    <span class="spec-label text-cobalt">{info.fig}</span>
+    <span class="stamp-safety text-[0.68rem] py-0.5 px-2">{info.stamp}</span>
+  </div>
+
+  <div class="bg-panel p-2 sm:p-3">
+    {
+      variant === 'camber-alignment' && (
+        <svg
+          viewBox="0 0 680 360"
+          class="w-full h-auto block"
+          role="img"
+          aria-label={info.title}
+        >
+          <rect width="680" height="360" fill="#F7F7F4" />
+          <rect x="8" y="8" width="664" height="344" fill="none" stroke="#16181B" stroke-width="1.5" />
+          <line x1="364" y1="8" x2="364" y2="352" stroke="#16181B" stroke-width="1.5" />
+
+          <!-- Left Half: Top-Down 4-Wheel Optical Laser Thrust Plane -->
+          <text x="24" y="32" fill="#4C525C" font-family="monospace" font-size="11" font-weight="600">
+            A // PLAN VIEW: THRUST &amp; INDIVIDUAL TOE
+          </text>
+          <!-- Laser Reference Box -->
+          <rect x="52" y="54" width="268" height="256" fill="#FFFFFF" stroke="#CFCFD4" stroke-width="1" />
+          <!-- Geometric Centerline -->
+          <line x1="186" y1="44" x2="186" y2="322" stroke="#1D3B8B" stroke-width="1.5" stroke-dasharray="6 4" />
+          <!-- Axle Centerlines -->
+          <line x1="42" y1="106" x2="330" y2="106" stroke="#CFCFD4" stroke-width="1" />
+          <line x1="42" y1="258" x2="330" y2="258" stroke="#CFCFD4" stroke-width="1" />
+
+          <!-- Chassis Outline -->
+          <rect x="116" y="72" width="140" height="220" fill="#EBEBE6" stroke="#16181B" stroke-width="1.5" />
+          <line x1="116" y1="138" x2="256" y2="138" stroke="#16181B" stroke-width="1" />
+          <line x1="116" y1="226" x2="256" y2="226" stroke="#16181B" stroke-width="1" />
+
+          <!-- 4 Tyres (slightly angled toe-in illustration) -->
+          <g transform="translate(88,106) rotate(2.5)">
+            <rect x="-13" y="-28" width="26" height="56" fill="#16181B" />
+            <line x1="0" y1="-44" x2="0" y2="36" stroke="#1D3B8B" stroke-width="1.75" />
+          </g>
+          <g transform="translate(284,106) rotate(-2.5)">
+            <rect x="-13" y="-28" width="26" height="56" fill="#16181B" />
+            <line x1="0" y1="-44" x2="0" y2="36" stroke="#1D3B8B" stroke-width="1.75" />
+          </g>
+          <g transform="translate(88,258) rotate(1.5)">
+            <rect x="-13" y="-28" width="26" height="56" fill="#16181B" />
+          </g>
+          <g transform="translate(284,258) rotate(-1.5)">
+            <rect x="-13" y="-28" width="26" height="56" fill="#16181B" />
+          </g>
+
+          <!-- Optical Laser Targets at 4 Corners -->
+          <rect x="54" y="96" width="14" height="20" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <rect x="304" y="96" width="14" height="20" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <rect x="54" y="248" width="14" height="20" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <rect x="304" y="248" width="14" height="20" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <!-- Laser sight beams -->
+          <line x1="61" y1="116" x2="61" y2="248" stroke="#1D3B8B" stroke-width="1.25" stroke-dasharray="3 3" />
+          <line x1="311" y1="116" x2="311" y2="248" stroke="#1D3B8B" stroke-width="1.25" stroke-dasharray="3 3" />
+
+          <rect x="132" y="170" width="108" height="24" fill="#1D3B8B" />
+          <text x="186" y="186" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="10.5" font-weight="700">
+            THRUST 0.00°
+          </text>
+          <text x="186" y="338" text-anchor="middle" fill="#16181B" font-family="monospace" font-size="11" font-weight="600">
+            FRONT TOE: +0.05° / +0.05°
+          </text>
+
+          <!-- Right Half: Front Elevation Camber & Strut Geometry -->
+          <text x="382" y="32" fill="#4C525C" font-family="monospace" font-size="11" font-weight="600">
+            B // FRONT ELEVATION: CAMBER &amp; SCRUB
+          </text>
+          <rect x="384" y="54" width="270" height="256" fill="#FFFFFF" stroke="#CFCFD4" stroke-width="1" />
+          <!-- Level Rack Datum -->
+          <line x1="396" y1="282" x2="642" y2="282" stroke="#16181B" stroke-width="2.5" />
+          <rect x="454" y="282" width="76" height="12" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <text x="492" y="308" text-anchor="middle" fill="#4C525C" font-family="monospace" font-size="10">
+            SLIP PLATE DATUM 0.0 MM
+          </text>
+
+          <!-- True Vertical Plumb Reference -->
+          <line x1="492" y1="68" x2="492" y2="282" stroke="#4C525C" stroke-width="1.25" stroke-dasharray="4 3" />
+
+          <!-- Tilted Wheel (-1°15' Negative Camber) -->
+          <g transform="translate(492,202) rotate(-5)">
+            <rect x="-24" y="-78" width="48" height="156" fill="#EBEBE6" stroke="#16181B" stroke-width="2" />
+            <line x1="-24" y1="-52" x2="24" y2="-52" stroke="#CFCFD4" stroke-width="1" />
+            <line x1="-24" y1="52" x2="24" y2="52" stroke="#CFCFD4" stroke-width="1" />
+            <circle cx="0" cy="0" r="14" fill="#1D3B8B" stroke="#16181B" stroke-width="1.5" />
+            <line x1="0" y1="-116" x2="0" y2="86" stroke="#1D3B8B" stroke-width="1.75" />
+          </g>
+
+          <!-- Upper/Lower Control Arms & Strut -->
+          <line x1="506" y1="198" x2="618" y2="176" stroke="#16181B" stroke-width="2.5" />
+          <line x1="506" y1="242" x2="624" y2="246" stroke="#16181B" stroke-width="3" />
+          <circle cx="624" cy="246" r="7" fill="#F5C518" stroke="#16181B" stroke-width="1.75" />
+          <text x="582" y="268" fill="#16181B" font-family="monospace" font-size="10" font-weight="700">
+            ECCENTRIC 95 Nm
+          </text>
+
+          <!-- Camber Callout Box -->
+          <rect x="526" y="76" width="116" height="44" fill="#E7ECF7" stroke="#1D3B8B" stroke-width="1.5" />
+          <text x="536" y="94" fill="#1D3B8B" font-family="monospace" font-size="10" font-weight="700">
+            CAMBER ANGLE
+          </text>
+          <text x="536" y="111" fill="#16181B" font-family="monospace" font-size="12" font-weight="700">
+            -1°15′ ±0°05′
+          </text>
+
+          <text x="518" y="338" text-anchor="middle" fill="#16181B" font-family="monospace" font-size="11" font-weight="600">
+            SAS ZEROED VIA CAN-FD
+          </text>
+        </svg>
+      )
+    }
+
+    {
+      variant === 'hv-coolant-loop' && (
+        <svg
+          viewBox="0 0 680 360"
+          class="w-full h-auto block"
+          role="img"
+          aria-label={info.title}
+        >
+          <rect width="680" height="360" fill="#F7F7F4" />
+          <rect x="8" y="8" width="664" height="344" fill="none" stroke="#16181B" stroke-width="1.5" />
+
+          <!-- 800V Traction Battery Enclosure -->
+          <rect x="194" y="106" width="292" height="176" fill="#FFFFFF" stroke="#16181B" stroke-width="2.25" />
+          <rect x="194" y="106" width="292" height="28" fill="#F5C518" stroke="#16181B" stroke-width="1.75" />
+          <text x="208" y="124" fill="#16181B" font-family="monospace" font-size="11" font-weight="700">
+            800V TRACTION PACK // 12 MODULE COLD PLATE
+          </text>
+
+          <!-- Cell Modules & Serpentine Dielectric Channel -->
+          {Array.from({ length: 6 }, (_, i) => {
+            const x = 212 + i * 44;
+            return (
+              <g>
+                <rect x={x} y="148" width="34" height="52" fill="#EBEBE6" stroke="#16181B" stroke-width="1.25" />
+                <rect x={x} y="214" width="34" height="52" fill="#EBEBE6" stroke="#16181B" stroke-width="1.25" />
+              </g>
+            );
+          })}
+          <path
+            d="M 194 206 L 470 206 L 470 272 L 210 272"
+            fill="none"
+            stroke="#1D3B8B"
+            stroke-width="3"
+          />
+
+          <!-- Left: 5-Port Proportional Rotary Valve & Chiller Plate -->
+          <rect x="34" y="72" width="118" height="84" fill="#E7ECF7" stroke="#1D3B8B" stroke-width="1.75" />
+          <text x="46" y="94" fill="#1D3B8B" font-family="monospace" font-size="10.5" font-weight="700">
+            CHILLER PLATE
+          </text>
+          <text x="46" y="112" fill="#16181B" font-family="monospace" font-size="10">
+            REFRIG / GLYCOL
+          </text>
+          <text x="46" y="130" fill="#4C525C" font-family="monospace" font-size="10">
+            SUBCOOL ΔT 6.4°C
+          </text>
+
+          <!-- Rotary Multi-Port Valve -->
+          <circle cx="93" cy="228" r="34" fill="#FFFFFF" stroke="#16181B" stroke-width="2" />
+          <circle cx="93" cy="228" r="14" fill="#1D3B8B" />
+          <line x1="93" y1="194" x2="93" y2="214" stroke="#16181B" stroke-width="2" />
+          <line x1="117" y1="204" x2="103" y2="218" stroke="#16181B" stroke-width="2" />
+          <text x="93" y="280" text-anchor="middle" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            5-PORT VALVE V01
+          </text>
+
+          <!-- Coolant Flow Lines -->
+          <path d="M 93 156 L 93 194" stroke="#1D3B8B" stroke-width="2.5" />
+          <path d="M 127 228 L 194 206" stroke="#1D3B8B" stroke-width="2.5" />
+          <path d="M 152 114 L 340 114 L 340 106" stroke="#1D3B8B" stroke-width="2" stroke-dasharray="4 3" />
+
+          <!-- Right: Vacuum Fill Port & 1,000V Megohmmeter Node -->
+          <rect x="524" y="72" width="124" height="92" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <rect x="524" y="72" width="124" height="22" fill="#1D3B8B" />
+          <text x="534" y="87" fill="#FFFFFF" font-family="monospace" font-size="10" font-weight="700">
+            VACUUM BLEED
+          </text>
+          <text x="534" y="114" fill="#16181B" font-family="monospace" font-size="13" font-weight="700">
+            -0.85 BAR
+          </text>
+          <text x="534" y="134" fill="#4C525C" font-family="monospace" font-size="10">
+            &lt; 5.0 µS/cm
+          </text>
+          <text x="534" y="150" fill="#4C525C" font-family="monospace" font-size="10">
+            ZERO AIRLOCK
+          </text>
+          <line x1="486" y1="142" x2="524" y2="122" stroke="#1D3B8B" stroke-width="2" />
+
+          <!-- HV Isolation Tester Node -->
+          <rect x="524" y="190" width="124" height="92" fill="#F5C518" stroke="#16181B" stroke-width="2" />
+          <text x="534" y="212" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            IEC 61557 TEST
+          </text>
+          <text x="534" y="238" fill="#16181B" font-family="monospace" font-size="16" font-weight="700">
+            &gt; 550 MΩ
+          </text>
+          <text x="534" y="258" fill="#16181B" font-family="monospace" font-size="10" font-weight="600">
+            AT 1,000V DC
+          </text>
+          <text x="534" y="273" fill="#16181B" font-family="monospace" font-size="9.5">
+            HV+ / HV- TO CHASSIS
+          </text>
+          <line x1="486" y1="236" x2="524" y2="236" stroke="#16181B" stroke-width="2" stroke-dasharray="4 3" />
+
+          <!-- Bottom Telemetry Readout Strip -->
+          <line x1="28" y1="316" x2="652" y2="316" stroke="#CFCFD4" stroke-width="1" />
+          <text x="34" y="336" fill="#16181B" font-family="monospace" font-size="11" font-weight="600">
+            CELL SPREAD: 11 mV MAX · E-AXLE INVERTER LOOP PURGED · LOTO PADLOCK VERIFIED
+          </text>
+        </svg>
+      )
+    }
+
+    {
+      variant === 'rotor-micrometer' && (
+        <svg
+          viewBox="0 0 680 360"
+          class="w-full h-auto block"
+          role="img"
+          aria-label={info.title}
+        >
+          <rect width="680" height="360" fill="#F7F7F4" />
+          <rect x="8" y="8" width="664" height="344" fill="none" stroke="#16181B" stroke-width="1.5" />
+
+          <!-- Left: Ventilated Brake Rotor Elevation + Fixed Cobalt Caliper -->
+          <circle cx="216" cy="182" r="126" fill="#FFFFFF" stroke="#16181B" stroke-width="2.25" />
+          <circle cx="216" cy="182" r="82" fill="#EBEBE6" stroke="#16181B" stroke-width="1.5" />
+          <circle cx="216" cy="182" r="46" fill="#F7F7F4" stroke="#16181B" stroke-width="1.75" />
+          <circle cx="216" cy="182" r="18" fill="#16181B" />
+
+          <!-- 5 Wheel Studs (140 Nm Star Pattern) -->
+          {[0, 72, 144, 216, 288].map((deg) => {
+            const rad = ((deg - 90) * Math.PI) / 180;
+            const cx = (216 + Math.cos(rad) * 32).toFixed(1);
+            const cy = (182 + Math.sin(rad) * 32).toFixed(1);
+            return <circle cx={cx} cy={cy} r="4.5" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />;
+          })}
+
+          <!-- Fixed Multi-Piston Caliper at 10 o'clock -->
+          <path
+            d="M 102 126 L 146 78 L 184 108 L 142 162 Z"
+            fill="#1D3B8B"
+            stroke="#16181B"
+            stroke-width="2"
+          />
+          <circle cx="136" cy="108" r="5" fill="#F5C518" stroke="#16181B" stroke-width="1.25" />
+          <text x="42" y="72" fill="#1D3B8B" font-family="monospace" font-size="10.5" font-weight="700">
+            2.0 BAR BLEED
+          </text>
+          <line x1="112" y1="76" x2="132" y2="103" stroke="#1D3B8B" stroke-width="1.5" />
+
+          <!-- Dial Test Indicator Gauge Stem Contacting Outer Rotor Face -->
+          <line x1="332" y1="146" x2="412" y2="146" stroke="#16181B" stroke-width="3" />
+          <polygon points="326,146 336,141 336,151" fill="#1D3B8B" />
+          <circle cx="456" cy="146" r="44" fill="#FFFFFF" stroke="#16181B" stroke-width="2.25" />
+          <circle cx="456" cy="146" r="36" fill="#F7F7F4" stroke="#CFCFD4" stroke-width="1" />
+          <!-- Dial Gauge Needle -->
+          <line x1="456" y1="146" x2="474" y2="120" stroke="#1D3B8B" stroke-width="2.25" />
+          <circle cx="456" cy="146" r="4" fill="#16181B" />
+          <text x="456" y="168" text-anchor="middle" fill="#16181B" font-family="monospace" font-size="11" font-weight="700">
+            0.02 mm
+          </text>
+
+          <!-- Magnetic Base Arm -->
+          <line x1="456" y1="190" x2="456" y2="256" stroke="#16181B" stroke-width="3" />
+          <rect x="430" y="256" width="52" height="34" fill="#16181B" />
+          <text x="456" y="277" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="9.5" font-weight="700">
+            MAG BASE
+          </text>
+
+          <!-- Right Metrology Callout Cards -->
+          <rect x="520" y="62" width="132" height="84" fill="#F5C518" stroke="#16181B" stroke-width="1.75" />
+          <text x="530" y="84" fill="#16181B" font-family="monospace" font-size="10" font-weight="700">
+            LATERAL RUNOUT
+          </text>
+          <text x="530" y="110" fill="#16181B" font-family="monospace" font-size="16" font-weight="700">
+            0.02 mm
+          </text>
+          <text x="530" y="130" fill="#16181B" font-family="monospace" font-size="10" font-weight="600">
+            LIMIT ≤ 0.05 mm
+          </text>
+
+          <rect x="520" y="164" width="132" height="126" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <text x="530" y="186" fill="#1D3B8B" font-family="monospace" font-size="10" font-weight="700">
+            FLUID BOIL TEST
+          </text>
+          <text x="530" y="210" fill="#16181B" font-family="monospace" font-size="15" font-weight="700">
+            268°C DRY
+          </text>
+          <line x1="530" y1="224" x2="640" y2="224" stroke="#CFCFD4" stroke-width="1" />
+          <text x="530" y="244" fill="#4C525C" font-family="monospace" font-size="10">
+            DOT 4 LV CLASS 6
+          </text>
+          <text x="530" y="262" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            LUG: 140 Nm ±1%
+          </text>
+          <text x="530" y="278" fill="#4C525C" font-family="monospace" font-size="9.5">
+            HUB FLANGE DESCALED
+          </text>
+
+          <text x="34" y="336" fill="#16181B" font-family="monospace" font-size="11" font-weight="600">
+            DIN 878 DIAL GAUGE · SILICONE SLIDE PIN SERVICE · EPB AIR-GAP CALIBRATED
+          </text>
+        </svg>
+      )
+    }
+
+    {
+      variant === 'bay-floor-plan' && (
+        <svg
+          viewBox="0 0 680 360"
+          class="w-full h-auto block"
+          role="img"
+          aria-label={info.title}
+        >
+          <rect width="680" height="360" fill="#F7F7F4" />
+          <rect x="8" y="8" width="664" height="344" fill="none" stroke="#16181B" stroke-width="1.5" />
+
+          <!-- Top Row: BAYS 01, 02, 03, 04 -->
+          <!-- HV Safety Perimeter around Bay 01 & 02 -->
+          <rect
+            x="24"
+            y="24"
+            width="298"
+            height="142"
+            fill="#FDF6D8"
+            stroke="#16181B"
+            stroke-width="2"
+            stroke-dasharray="7 4"
+          />
+          <rect x="34" y="34" width="132" height="118" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <rect x="34" y="34" width="132" height="22" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <text x="42" y="49" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            BAY 01 // HV 800V
+          </text>
+          <text x="42" y="76" fill="#16181B" font-family="monospace" font-size="10">
+            1,000V ISOLATION
+          </text>
+          <text x="42" y="94" fill="#4C525C" font-family="monospace" font-size="9.5">
+            VACUUM COOLANT
+          </text>
+          <text x="42" y="138" fill="#1D3B8B" font-family="monospace" font-size="9.5" font-weight="700">
+            + 24/7 KEY LOCKER
+          </text>
+
+          <rect x="178" y="34" width="132" height="118" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <rect x="178" y="34" width="132" height="22" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <text x="186" y="49" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            BAY 02 // HYBRID
+          </text>
+          <text x="186" y="76" fill="#16181B" font-family="monospace" font-size="10">
+            CAN-FD / SCOPE
+          </text>
+          <text x="186" y="94" fill="#4C525C" font-family="monospace" font-size="9.5">
+            CELL SOH AUDIT
+          </text>
+          <text x="186" y="138" fill="#16181B" font-family="monospace" font-size="9.5" font-weight="700">
+            LOTO PERIMETER
+          </text>
+
+          <!-- Bay 03 Optical Alignment -->
+          <rect x="340" y="34" width="150" height="118" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <rect x="340" y="34" width="150" height="22" fill="#1D3B8B" />
+          <text x="348" y="49" fill="#FFFFFF" font-family="monospace" font-size="10.5" font-weight="700">
+            BAY 03 // LASER RACK
+          </text>
+          <rect x="364" y="68" width="102" height="54" fill="#E7ECF7" stroke="#1D3B8B" stroke-width="1.25" />
+          <line x1="415" y1="64" x2="415" y2="128" stroke="#1D3B8B" stroke-width="1.25" stroke-dasharray="3 2" />
+          <text x="348" y="140" fill="#16181B" font-family="monospace" font-size="9.5" font-weight="700">
+            4-CAM 3D ±0.01°
+          </text>
+
+          <!-- Bay 04 Logbook Hoist -->
+          <rect x="506" y="34" width="146" height="118" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <rect x="506" y="34" width="146" height="22" fill="#EBEBE6" stroke="#16181B" stroke-width="1.25" />
+          <text x="514" y="49" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            BAY 04 // LOGBOOK
+          </text>
+          <text x="514" y="78" fill="#16181B" font-family="monospace" font-size="10">
+            4.0T 2-POST HOIST
+          </text>
+          <text x="514" y="96" fill="#4C525C" font-family="monospace" font-size="9.5">
+            OE FLUID BATCH LOG
+          </text>
+          <text x="514" y="140" fill="#16181B" font-family="monospace" font-size="9.5" font-weight="700">
+            64-PT MEASURE
+          </text>
+
+          <!-- Central Drive-Through Lane -->
+          <line x1="24" y1="184" x2="652" y2="184" stroke="#CFCFD4" stroke-width="1.5" stroke-dasharray="8 6" />
+          <text x="340" y="180" text-anchor="middle" fill="#4C525C" font-family="monospace" font-size="9.5" font-weight="600">
+            CENTRAL DRIVE AISLE // CLEAN PARTS TOTE &amp; TORQUE CALIBRATION BENCH
+          </text>
+
+          <!-- Bottom Row: BAYS 05, 06, 07 -->
+          <rect x="34" y="202" width="196" height="122" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <rect x="34" y="202" width="196" height="22" fill="#EBEBE6" stroke="#16181B" stroke-width="1.25" />
+          <text x="42" y="217" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            BAY 05 // 5T COMMERCIAL &amp; BRAKES
+          </text>
+          <text x="42" y="246" fill="#16181B" font-family="monospace" font-size="10">
+            LWB CARGO VAN LIFT (5,000 KG)
+          </text>
+          <text x="42" y="264" fill="#4C525C" font-family="monospace" font-size="9.5">
+            DIAL RUNOUT &amp; 2.0 BAR BLEED
+          </text>
+          <text x="42" y="310" fill="#1D3B8B" font-family="monospace" font-size="9.5" font-weight="700">
+            PRIORITY FLEET SLA HOIST
+          </text>
+
+          <rect x="248" y="202" width="188" height="122" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <rect x="248" y="202" width="188" height="22" fill="#EBEBE6" stroke="#16181B" stroke-width="1.25" />
+          <text x="256" y="217" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            BAY 06 // HEAT-PUMP &amp; A/C
+          </text>
+          <text x="256" y="246" fill="#16181B" font-family="monospace" font-size="10">
+            SEGREGATED POE OIL CIRCUIT
+          </text>
+          <text x="256" y="264" fill="#4C525C" font-family="monospace" font-size="9.5">
+            DRY NITROGEN DECAY BENCH
+          </text>
+          <text x="256" y="310" fill="#16181B" font-family="monospace" font-size="9.5" font-weight="700">
+            ±5g REFRIGERANT MASS
+          </text>
+
+          <rect x="454" y="202" width="198" height="122" fill="#E7ECF7" stroke="#1D3B8B" stroke-width="1.75" />
+          <rect x="454" y="202" width="198" height="22" fill="#1D3B8B" />
+          <text x="462" y="217" fill="#FFFFFF" font-family="monospace" font-size="10.5" font-weight="700">
+            BAY 07 // CLEANROOM CERAMIC
+          </text>
+          <text x="462" y="246" fill="#16181B" font-family="monospace" font-size="10">
+            DUST-PARTITIONED · 5,000K CRI-96
+          </text>
+          <text x="462" y="264" fill="#4C525C" font-family="monospace" font-size="9.5">
+            42-PANEL ULTRASONIC MICRON LOG
+          </text>
+          <text x="462" y="310" fill="#1D3B8B" font-family="monospace" font-size="9.5" font-weight="700">
+            SHORT-WAVE IR CURE LAMPS
+          </text>
+        </svg>
+      )
+    }
+
+    {
+      variant === 'heatpump-manifold' && (
+        <svg
+          viewBox="0 0 680 360"
+          class="w-full h-auto block"
+          role="img"
+          aria-label={info.title}
+        >
+          <rect width="680" height="360" fill="#F7F7F4" />
+          <rect x="8" y="8" width="664" height="344" fill="none" stroke="#16181B" stroke-width="1.5" />
+
+          <!-- Hermetic HV Scroll Compressor -->
+          <rect x="48" y="114" width="154" height="128" fill="#FFFFFF" stroke="#16181B" stroke-width="2" />
+          <rect x="48" y="114" width="154" height="26" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <text x="58" y="131" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="700">
+            HV SCROLL COMPRESSOR
+          </text>
+          <circle cx="125" cy="184" r="28" fill="#E7ECF7" stroke="#1D3B8B" stroke-width="1.75" />
+          <path d="M 115 184 A 10 10 0 1 1 135 184 A 6 6 0 1 1 121 184" fill="none" stroke="#1D3B8B" stroke-width="2" />
+          <text x="125" y="230" text-anchor="middle" fill="#16181B" font-family="monospace" font-size="10" font-weight="700">
+            POE DIELECTRIC OIL ONLY
+          </text>
+
+          <!-- Electronic Expansion Valve & Brazed Battery Chiller -->
+          <rect x="268" y="66" width="156" height="94" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <text x="280" y="90" fill="#1D3B8B" font-family="monospace" font-size="10.5" font-weight="700">
+            CABIN CONDENSER / EVAP
+          </text>
+          <text x="280" y="112" fill="#16181B" font-family="monospace" font-size="11">
+            COP 2.8 HEAT SCAVENGE
+          </text>
+          <text x="280" y="134" fill="#4C525C" font-family="monospace" font-size="10">
+            12 BAR N2 DECAY PASS
+          </text>
+
+          <rect x="268" y="196" width="156" height="98" fill="#E7ECF7" stroke="#1D3B8B" stroke-width="1.75" />
+          <text x="280" y="220" fill="#1D3B8B" font-family="monospace" font-size="10.5" font-weight="700">
+            BATTERY CHILLER EXV
+          </text>
+          <text x="280" y="244" fill="#16181B" font-family="monospace" font-size="12" font-weight="700">
+            DC FAST-CHARGE COOL
+          </text>
+          <text x="280" y="268" fill="#4C525C" font-family="monospace" font-size="10">
+            PACK TARGET 24°C–32°C
+          </text>
+
+          <!-- Piping -->
+          <path d="M 202 152 L 268 112" stroke="#16181B" stroke-width="2.5" />
+          <path d="M 202 206 L 268 244" stroke="#1D3B8B" stroke-width="2.5" />
+          <path d="M 424 112 L 486 112 L 486 244 L 424 244" fill="none" stroke="#1D3B8B" stroke-width="2" />
+
+          <!-- Right Mass Scale Bench -->
+          <rect x="498" y="76" width="144" height="206" fill="#FFFFFF" stroke="#16181B" stroke-width="2" />
+          <rect x="498" y="76" width="144" height="26" fill="#1D3B8B" />
+          <text x="510" y="93" fill="#FFFFFF" font-family="monospace" font-size="10.5" font-weight="700">
+            MASS SCALE BENCH
+          </text>
+          <text x="510" y="132" fill="#4C525C" font-family="monospace" font-size="10">
+            CHARGE TOLERANCE
+          </text>
+          <text x="510" y="158" fill="#16181B" font-family="monospace" font-size="20" font-weight="700">
+            ±5.0 g
+          </text>
+          <line x1="510" y1="176" x2="630" y2="176" stroke="#CFCFD4" stroke-width="1" />
+          <text x="510" y="200" fill="#4C525C" font-family="monospace" font-size="10">
+            VACUUM HOLD
+          </text>
+          <text x="510" y="224" fill="#1D3B8B" font-family="monospace" font-size="15" font-weight="700">
+            380 MICRON
+          </text>
+          <rect x="510" y="242" width="120" height="24" fill="#F5C518" stroke="#16181B" stroke-width="1.25" />
+          <text x="570" y="258" text-anchor="middle" fill="#16181B" font-family="monospace" font-size="9.5" font-weight="700">
+            ZERO PAG CONTAM
+          </text>
+
+          <text x="34" y="336" fill="#16181B" font-family="monospace" font-size="11" font-weight="600">
+            SAE J2843 PURITY VERIFIED · ZERO POLYMER SEALANTS · 1,000V WINDING TESTED
+          </text>
+        </svg>
+      )
+    }
+
+    {
+      variant === 'ceramic-cross-section' && (
+        <svg
+          viewBox="0 0 680 360"
+          class="w-full h-auto block"
+          role="img"
+          aria-label={info.title}
+        >
+          <rect width="680" height="360" fill="#F7F7F4" />
+          <rect x="8" y="8" width="664" height="344" fill="none" stroke="#16181B" stroke-width="1.5" />
+
+          <!-- Ultrasonic Probe & Hydrophobic Contact Dome -->
+          <rect x="86" y="42" width="68" height="58" fill="#16181B" />
+          <text x="120" y="68" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="10" font-weight="700">
+            PROBE
+          </text>
+          <text x="120" y="84" text-anchor="middle" fill="#F5C518" font-family="monospace" font-size="10" font-weight="700">
+            108.5 µm
+          </text>
+          <rect x="108" y="100" width="24" height="22" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+
+          <!-- Hydrophobic Bead Contact Angle -->
+          <path d="M 310 122 A 44 38 0 1 1 394 122 Z" fill="#E7ECF7" stroke="#1D3B8B" stroke-width="2" />
+          <line x1="310" y1="122" x2="286" y2="82" stroke="#1D3B8B" stroke-width="1.5" stroke-dasharray="3 2" />
+          <text x="352" y="106" text-anchor="middle" fill="#1D3B8B" font-family="monospace" font-size="11" font-weight="700">
+            110° BEAD
+          </text>
+
+          <!-- Stratified Panel Cross-Section -->
+          <!-- Layer 1: 9H Siloxane Ceramic Matrix -->
+          <rect x="44" y="122" width="430" height="24" fill="#1D3B8B" stroke="#16181B" stroke-width="1.5" />
+          <text x="58" y="138" fill="#FFFFFF" font-family="monospace" font-size="10.5" font-weight="700">
+            BONDED 9H SILOXANE CERAMIC MATRIX (2.5 µm · IR CURED)
+          </text>
+
+          <!-- Layer 2: Factory UV Clear Coat -->
+          <rect x="44" y="146" width="430" height="58" fill="#FFFFFF" stroke="#16181B" stroke-width="1.5" />
+          <text x="58" y="172" fill="#16181B" font-family="monospace" font-size="11" font-weight="700">
+            FACTORY UV CLEAR COAT (54.0 µm // &gt;97% PRESERVED)
+          </text>
+          <text x="58" y="191" fill="#4C525C" font-family="monospace" font-size="10">
+            FERROUS FALLOUT CHEMICALLY CHELATED PRIOR TO FINISHING PAD
+          </text>
+
+          <!-- Layer 3: Pigmented Basecoat -->
+          <rect x="44" y="204" width="430" height="36" fill="#EBEBE6" stroke="#16181B" stroke-width="1.5" />
+          <text x="58" y="226" fill="#16181B" font-family="monospace" font-size="10.5" font-weight="600">
+            WATER-BORNE BASECOAT (20.0 µm)
+          </text>
+
+          <!-- Layer 4: Electro-Coat Primer + Aluminium/Steel Substrate -->
+          <rect x="44" y="240" width="430" height="34" fill="#F7F7F4" stroke="#16181B" stroke-width="1.5" />
+          <text x="58" y="261" fill="#4C525C" font-family="monospace" font-size="10.5" font-weight="600">
+            E-COAT CORROSION PRIMER (32.0 µm)
+          </text>
+          <rect x="44" y="274" width="430" height="32" fill="#16181B" />
+          <text x="58" y="294" fill="#FFFFFF" font-family="monospace" font-size="10.5" font-weight="700">
+            ALUMINIUM / GALVANISED BODY PANEL SUBSTRATE (ISO 2178 / 2360)
+          </text>
+
+          <!-- Right Panel Depth Ledger Card -->
+          <rect x="498" y="64" width="148" height="242" fill="#FFFFFF" stroke="#16181B" stroke-width="1.75" />
+          <rect x="498" y="64" width="148" height="24" fill="#F5C518" stroke="#16181B" stroke-width="1.5" />
+          <text x="508" y="80" fill="#16181B" font-family="monospace" font-size="10" font-weight="700">
+            42-ZONE MICRON LOG
+          </text>
+          <text x="508" y="110" fill="#4C525C" font-family="monospace" font-size="10">
+            BONNET: 108 µm
+          </text>
+          <text x="508" y="130" fill="#4C525C" font-family="monospace" font-size="10">
+            ROOF:   114 µm
+          </text>
+          <text x="508" y="150" fill="#4C525C" font-family="monospace" font-size="10">
+            LF DOOR: 102 µm
+          </text>
+          <text x="508" y="170" fill="#4C525C" font-family="monospace" font-size="10">
+            LR QTR:  106 µm
+          </text>
+          <line x1="508" y1="188" x2="636" y2="188" stroke="#CFCFD4" stroke-width="1" />
+          <text x="508" y="212" fill="#1D3B8B" font-family="monospace" font-size="10.5" font-weight="700">
+            BAY 07 ENVIRONMENT
+          </text>
+          <text x="508" y="232" fill="#16181B" font-family="monospace" font-size="10">
+            0 PPM RO/DI RINSE
+          </text>
+          <text x="508" y="250" fill="#16181B" font-family="monospace" font-size="10">
+            60°C IR PANEL CURE
+          </text>
+          <text x="508" y="268" fill="#16181B" font-family="monospace" font-size="10">
+            5,000K CRI-96 LED
+          </text>
+
+          <text x="34" y="336" fill="#16181B" font-family="monospace" font-size="11" font-weight="600">
+            CLEAR DRY-FILM SUBFRAME SALT BARRIER AVAILABLE · TORQUE MARKS STAY VISIBLE
+          </text>
+        </svg>
+      )
+    }
+  </div>
+
+  <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-rule bg-card px-3.5 py-2.5 font-mono text-xs text-steel">
+    <span>{caption ?? info.title}</span>
+    <span class="font-semibold text-graphite">{info.spec}</span>
+  </figcaption>
+</figure>

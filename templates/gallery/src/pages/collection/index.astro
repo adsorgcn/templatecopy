@@ -1,0 +1,275 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ViewingRoomConsole from '../../components/ViewingRoomConsole.astro';
+import ArtworkPlate from '../../components/ArtworkPlate.astro';
+import WallPlaque from '../../components/WallPlaque.astro';
+import BuyButton from '../../components/BuyButton.astro';
+import { site } from '../../site.config';
+import { formatMoney } from '../../lib/util';
+import { breadcrumbs, faqPage, webPage } from '../../lib/schema';
+
+const [rawWorks, rawFaq] = await Promise.all([
+  getCollection('works'),
+  getCollection('faq', (f) => f.data.on.includes('collection')),
+]);
+
+const works = rawWorks.sort((a, b) => a.data.order - b.data.order);
+const faqs = rawFaq.sort((a, b) => a.data.position - b.data.position);
+const categories = ['All', 'Photogram & Light', 'Screenprint & Grid', 'Stone & Monotype', 'Embossed Relief'] as const;
+const upcharge = site.payments.framingUpcharge;
+---
+
+<Base
+  title="Collection & Limited-Edition Print Room"
+  description="Acquire numbered archival works on paper from Northlight Editions. Test 5500K skylight, 3000K warm halogen and 1.75m visitor scale before framing."
+  schema={[
+    webPage('CollectionPage', 'Limited-Edition Print Room', '/collection/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Collection', href: '/collection/' }]),
+    faqPage(faqs.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <PageHead
+    code="PRINT ROOM // NUMBERED EDITIONS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Collection' }]}
+    title="Numbered works on"
+    italicSuffix="cotton rag & baryta"
+    lead="Hand-pulled editions published in collaboration with exhibiting artists in Basel. Every sheet is pencil-signed, blind-stamped and accompanied by a Registrar Certificate of Authenticity."
+    asideLabel="Conservation Workshop"
+    asideValue="Reversible Kozo Hinging"
+    asideNote="Worldwide insured flat-pack or museum-crate courier"
+  />
+
+  <!-- Interactive Gallery Wall Lighting, 1.75m Scale & Framing Viewing Room -->
+  <section class="border-b border-carbon bg-wall section-y">
+    <div class="shell">
+      <ViewingRoomConsole works={works} />
+    </div>
+  </section>
+
+  <!-- Filterable Numbered Edition Catalogue -->
+  <section class="border-b border-carbon bg-plinth/35 section-y" data-collection-filter-root>
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-carbon pb-5">
+        <div>
+          <p class="plaque-meta text-vermilion">SOLANDER ARCHIVE // ALL EDITIONS</p>
+          <h2 class="exhibition-title mt-1 text-display-s text-carbon">
+            Available editions ({works.length})
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter editions by print medium">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                data-col-filter={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'cursor-pointer border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors',
+                  idx === 0
+                    ? 'border-carbon bg-carbon text-wall'
+                    : 'border-rule bg-wall text-carbon hover:border-carbon',
+                ]}
+              >
+                {cat === 'All' ? `All (${works.length})` : cat}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {
+          works.map((work) => (
+            <article
+              data-col-card
+              data-category={work.data.category}
+              class="catalogue-box flex flex-col justify-between bg-wall"
+            >
+              <div>
+                <div class="border-b border-rule bg-plinth/60 p-6">
+                  <div class="mb-4 flex items-center justify-between gap-2 font-mono text-[0.6875rem] text-ash">
+                    <span>{work.data.category}</span>
+                    <span class="tabular-nums">{work.data.dimensions}</span>
+                  </div>
+                  <a
+                    href={`/collection/${work.id}/`}
+                    class="mx-auto block max-w-[14.5rem]"
+                    aria-label={`Inspect ${work.data.title} by ${work.data.artist}`}
+                  >
+                    <ArtworkPlate
+                      variant={work.data.plate}
+                      frame={work.data.defaultFrame}
+                      title={work.data.title}
+                      artist={work.data.artist}
+                      editionLabel={`Ed. ${work.data.editionTotal}`}
+                    />
+                  </a>
+                </div>
+
+                <div class="p-5">
+                  <WallPlaque
+                    artist={work.data.artist}
+                    artistOrigin={work.data.artistOrigin}
+                    title={work.data.title}
+                    year={work.data.year}
+                    medium={work.data.medium}
+                    dimensions={work.data.dimensions}
+                    accessionNo={work.data.accessionNo}
+                    editionAvailable={work.data.editionAvailable}
+                    editionTotal={work.data.editionTotal}
+                    price={work.data.price}
+                    href={`/collection/${work.id}/`}
+                    compact
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 border-t border-rule px-5 py-4">
+                <a href={`/collection/${work.id}/`} class="btn btn-wall px-3 text-xs">
+                  <span>Dossier</span>
+                </a>
+                <BuyButton
+                  paymentKey={work.data.paymentKey}
+                  label="Acquire"
+                  fallbackQuery={{
+                    inquiry: 'acquisition',
+                    work: work.id,
+                    accession: work.data.accessionNo,
+                    frame: work.data.defaultFrame,
+                  }}
+                  variant="carbon"
+                  class="px-3 text-xs"
+                />
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Conservation Framing & Crating Specification Matrix (320px zero-overflow scrollable region) -->
+  <section id="framing-specs" class="border-b border-carbon bg-wall section-y">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="plaque-meta text-vermilion">CONSERVATION WORKSHOP // SPECIFICATIONS</p>
+        <h2 id="framing-specs-heading" class="exhibition-title mt-2 text-display-m text-carbon">
+          Archival framing &amp; <span class="italic">transit crating</span>
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-ash">
+          Every framed work is mounted in-house by our paper conservation team using water-reversible Japanese Kozo hinges and 99% UV-filtering anti-reflective museum acrylic.
+        </p>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="framing-specs-heading"
+        class="plaque-table-wrap mt-8"
+      >
+        <table class="plaque-table">
+          <caption class="sr-only">Comparison of archival print delivery and museum framing options</caption>
+          <thead>
+            <tr>
+              <th scope="col">Specification</th>
+              <th scope="col">Unframed Archival Print (+{formatMoney(upcharge.unframed)})</th>
+              <th scope="col">Raw Oak Float Frame (+{formatMoney(upcharge.oak)})</th>
+              <th scope="col">Blackened Aluminium Frame (+{formatMoney(upcharge.aluminium)})</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Molding Profile</th>
+              <td>None — loose deckle-edge rag sheet</td>
+              <td>Quarter-sawn European white oak (22 × 34 mm)</td>
+              <td>Anodised brushed black aluminium (9 × 36 mm)</td>
+            </tr>
+            <tr>
+              <th scope="row">Mounting Architecture</th>
+              <td>Acid-free glassine &amp; 4-ply archival folder</td>
+              <td>Full deckle float on 8-ply rag with Kozo T-hinges</td>
+              <td>8-ply conservation window mat or float spacer</td>
+            </tr>
+            <tr>
+              <th scope="row">Glazing</th>
+              <td>Unglazed for collector’s local conservator</td>
+              <td>99% UV-filtering museum anti-reflective acrylic</td>
+              <td>99% UV-filtering museum anti-reflective acrylic</td>
+            </tr>
+            <tr>
+              <th scope="row">Workshop Lead Time</th>
+              <td>5 business days</td>
+              <td>10–15 business days (wheat-starch cure)</td>
+              <td>10–15 business days (custom mitre &amp; seal)</td>
+            </tr>
+            <tr>
+              <th scope="row">Packing &amp; Insurance</th>
+              <td>Moisture-sealed archival solander flat-pack</td>
+              <td>Shock-buffered insulated timber travel crate</td>
+              <td>Shock-buffered insulated timber travel crate</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collector FAQ -->
+  <section class="bg-plinth/35 section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="plaque-meta text-vermilion">REGISTRAR NOTES // FAQ</p>
+        <h2 id="collector-faq-heading" class="exhibition-title mt-2 text-display-s text-carbon">
+          Provenance, certificates &amp; <span class="italic">conservation</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ash">
+          Need condition photographs or institutional acquisition invoicing? Write directly to our Print Room Registrar at{' '}
+          <a href={`mailto:${site.emails.acquisitions || site.email}`} class="text-link font-medium">
+            {site.emails.acquisitions || site.email}
+          </a>.
+        </p>
+      </div>
+
+      <div class="gallery-faq lg:col-span-8" aria-labelledby="collector-faq-heading">
+        {
+          faqs.map((item, idx) => (
+            <details open={idx === 0}>
+              <summary>{item.data.question}</summary>
+              <div class="pb-5 pl-9 text-sm leading-relaxed text-ash">{item.data.answer}</div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-collection-filter-root]');
+  if (root) {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-col-filter]');
+    const cards = root.querySelectorAll<HTMLElement>('[data-col-card]');
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.colFilter || 'All';
+        for (const b of buttons) {
+          const on = b === btn;
+          b.setAttribute('aria-pressed', String(on));
+          b.classList.toggle('border-carbon', on);
+          b.classList.toggle('bg-carbon', on);
+          b.classList.toggle('text-wall', on);
+          b.classList.toggle('border-rule', !on);
+          b.classList.toggle('bg-wall', !on);
+          b.classList.toggle('text-carbon', !on);
+        }
+        for (const card of cards) {
+          card.hidden = !(cat === 'All' || card.dataset.category === cat);
+        }
+      });
+    }
+  }
+</script>

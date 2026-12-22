@@ -1,0 +1,29 @@
+{
+  "order": 3,
+  "code": "INC-188",
+  "title": "Planned HSM Root Key Wrapping Ceremony (Q4 Rotation)",
+  "dateLabel": "04 Oct 2026 · Day 11",
+  "duration": "12m 00s (Zero downtime)",
+  "severity": "advisory",
+  "affectedServices": ["Continuous Trust Center & Evidence API"],
+  "quorumVote": "0/5 Failures · Maintenance Window",
+  "rootCause": "Scheduled quarterly dual-custody HSM root key rotation and re-wrapping of per-workspace AES-256-GCM envelope keys.",
+  "remediation": "Completed online with zero failed synthetic checks; SHA-256 key-age attestation published automatically to /trust/.",
+  "timeline": [
+    {
+      "time": "02:00:00 UTC",
+      "actor": "Security Custodians",
+      "event": "Initiated dual-custody HSM key generation ceremony in Switzerland and US-West vaults."
+    },
+    {
+      "time": "02:07:44 UTC",
+      "actor": "KMS Worker",
+      "event": "Re-wrapped active workspace data encryption keys atomically without interrupting active probe secret reads."
+    },
+    {
+      "time": "02:12:00 UTC",
+      "actor": "Evidence Engine",
+      "event": "Emitted signed kms_key_age_attestation artifact to Trust Center; maintenance advisory closed."
+    }
+  ]
+}

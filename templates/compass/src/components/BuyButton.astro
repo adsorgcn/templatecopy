@@ -1,0 +1,48 @@
+---
+/**
+ * @block compass/commerce/BuyButton
+ * Checkout & reservation action button reading `site.payments.links[plan]`.
+ * When a payment URL is configured, opens the hosted checkout cleanly; when left empty,
+ * falls back gracefully to the on-page Walker Experience Questionnaire without broken links.
+ */
+import { site } from '../site.config';
+import { linkAttrs, paymentHref } from '../lib/util';
+
+interface Props {
+  plan: 'berthDeposit' | 'bespokeCharter' | 'routeConsult' | string;
+  label: string;
+  variant?: 'pine' | 'waypoint' | 'vellum';
+  extraQuery?: string;
+  onBookPage?: boolean;
+  class?: string;
+}
+
+const {
+  plan,
+  label,
+  variant = 'pine',
+  extraQuery = '',
+  onBookPage = false,
+  class: cls = '',
+} = Astro.props;
+
+const configuredUrl = (site.payments.links[plan] ?? '').trim();
+const href = configuredUrl
+  ? configuredUrl
+  : onBookPage
+    ? '#questionnaire'
+    : paymentHref(plan, extraQuery);
+
+const variantClass =
+  variant === 'waypoint' ? 'btn-waypoint' : variant === 'vellum' ? 'btn-vellum' : 'btn-pine';
+---
+
+<a
+  href={href}
+  {...linkAttrs(href)}
+  data-select-tier={!configuredUrl && onBookPage ? plan : undefined}
+  class:list={['btn', variantClass, cls]}
+>
+  <span>{label}</span>
+  <span class="arrow" aria-hidden="true">{configuredUrl ? '↗' : '→'}</span>
+</a>

@@ -1,0 +1,21 @@
+{
+  "id": "cluster",
+  "name": "Hosted Prover Cluster",
+  "badge": "Multi-GPU RPC",
+  "blurb": "Low-latency gRPC and HTTPS proving endpoints backed by isolated multi-GPU worker pools with zero witness retention.",
+  "priceMonthly": 480,
+  "priceAnnual": 390,
+  "unit": "per month",
+  "note": "Includes 250,000 batch receipts/mo · $0.0014 per extra receipt",
+  "features": [
+    "8× parallel GPU proving pool (1.1 s median 1M-gate receipt)",
+    "Ephemeral RAM-only witness enclaves wiped after each proof",
+    "Recursive proof aggregation into a single 11.8 kB settlement call",
+    "Multi-region failover endpoints (Zurich, Frankfurt, Virginia)",
+    "99.95% proving availability SLA & signed webhook callbacks"
+  ],
+  "cta": "Provision Cluster Key",
+  "featured": true,
+  "contactSales": false,
+  "order": 2
+}

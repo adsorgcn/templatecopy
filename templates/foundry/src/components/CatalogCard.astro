@@ -1,0 +1,91 @@
+---
+/** @block foundry/catalog/CatalogCard */
+import type { CollectionEntry } from 'astro:content';
+import { money } from '../lib/format';
+import SpecimenArt from './SpecimenArt.astro';
+
+interface Props {
+  item: CollectionEntry<'catalog'>;
+  index?: number;
+}
+
+const { item, index = 0 } = Astro.props;
+const { data } = item;
+
+const fontClass =
+  data.specimenMode === 'serif'
+    ? 'font-serif'
+    : data.specimenMode === 'mono'
+      ? 'font-mono text-[0.98rem]'
+      : 'font-sans';
+---
+
+<article
+  data-catalog-card
+  data-category={data.category}
+  data-trial={data.freeTrial ? 'true' : 'false'}
+  data-reveal
+  style={`--d:${index % 4}`}
+  class="specimen-sheet group flex flex-col justify-between p-4 transition-colors hover:border-rule-strong sm:p-5"
+>
+  <div>
+    <!-- Top metadata row -->
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="code-chip">{data.category}</span>
+        {data.freeTrial && <span class="code-chip code-chip-punch">Free Trial</span>}
+      </div>
+      <span class="spec-mono text-proof">v{data.version} · {data.packageSize}</span>
+    </div>
+
+    <!-- Generative vector construction plate -->
+    <a href={`/catalog/${item.id}/`} class="block focus-visible:outline-punch" tabindex="-1" aria-hidden="true">
+      <SpecimenArt
+        variant={data.artVariant}
+        class="transition-transform duration-300 ease-out group-hover:scale-[1.01]"
+      />
+    </a>
+
+    <!-- Title & summary -->
+    <div class="mt-4">
+      <div class="flex items-baseline justify-between gap-3">
+        <h3 class="serif-display text-xl font-bold text-ink group-hover:text-punch">
+          <a href={`/catalog/${item.id}/`} class="hover:underline hover:underline-offset-4">
+            {data.title}
+          </a>
+        </h3>
+        <span class="font-mono text-base font-semibold text-ink tabular-nums">
+          {money(data.price)}
+        </span>
+      </div>
+      <p class="mt-1.5 text-sm leading-relaxed text-proof">
+        {data.summary}
+      </p>
+    </div>
+
+    <!-- Live specimen preview strip rendered in the actual local variable font -->
+    <div class="mt-4 rounded-xs border border-metric bg-paper px-3 py-2.5">
+      <p class="spec-mono mb-1 text-[0.65rem] text-proof">
+        SPECIMEN · {data.axes}
+      </p>
+      <p class:list={['truncate text-base font-medium text-ink', fontClass]}>
+        {data.sampleText}
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer formats & CTA -->
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-metric pt-3.5">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="spec-mono text-ink">{data.itemCount}</span>
+      <span class="text-metric" aria-hidden="true">·</span>
+      {data.formats.map((fmt) => <span class="code-chip text-[0.68rem]">{fmt}</span>)}
+    </div>
+    <a
+      href={`/catalog/${item.id}/`}
+      class="spec-mono inline-flex items-center gap-1 text-punch group-hover:translate-x-0.5 transition-transform"
+    >
+      Specimen &rarr;
+    </a>
+  </div>
+</article>

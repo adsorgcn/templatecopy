@@ -1,0 +1,75 @@
+---
+/**
+ * @block forge/header/PageHead
+ * Technical drawing title-block header for interior catalog, capability, metrology and policy pages.
+ */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Metric {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  code: string;
+  crumbs: Crumb[];
+  title: string;
+  lead: string;
+  metrics?: Metric[];
+}
+
+const { code, crumbs, title, lead, metrics = [] } = Astro.props;
+---
+
+<section class="border-b-[1.5px] border-steel bg-plate/70">
+  <div class="shell py-10 sm:py-14">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3.5">
+      <nav aria-label="Breadcrumb" class="font-mono text-xs uppercase tracking-wider text-gunmetal">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          {
+            crumbs.map((c, idx) => (
+              <li class="inline-flex items-center gap-1.5">
+                {idx > 0 && <span aria-hidden="true" class="text-rule">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-cobalt underline-offset-4 hover:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="text-steel font-medium" aria-current="page">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <span class="part-chip">{code}</span>
+    </div>
+
+    <div class="mt-7 grid gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <h1 class="headline text-display-m text-steel">{title}</h1>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-gunmetal sm:text-lg">
+          {lead}
+        </p>
+      </div>
+
+      {
+        metrics.length > 0 && (
+          <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-2">
+            {metrics.map((m) => (
+              <div class="spec-panel p-3.5">
+                <dt class="spec-code text-gunmetal">{m.label}</dt>
+                <dd class="mt-1 font-mono text-sm font-semibold text-steel">{m.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+    </div>
+  </div>
+</section>

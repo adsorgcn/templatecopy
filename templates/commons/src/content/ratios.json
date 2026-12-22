@@ -1,0 +1,62 @@
+[
+  {
+    "id": "fy-2026",
+    "fiscalYear": "FY 2026 (YTD Q3)",
+    "totalReceiptsUsd": 242000,
+    "directGrantsUsd": 231060,
+    "fieldPct": 84.2,
+    "sensorPct": 11.0,
+    "opsPct": 4.8,
+    "willowMetres": 1180,
+    "buoysActive": 19,
+    "auditNote": "Q1–Q3 reconciled; 0.2% ops savings rolled to Alderbrook AB-04"
+  },
+  {
+    "id": "fy-2025",
+    "fiscalYear": "FY 2025 (Audited)",
+    "totalReceiptsUsd": 218400,
+    "directGrantsUsd": 207698,
+    "fieldPct": 84.0,
+    "sensorPct": 11.1,
+    "opsPct": 4.9,
+    "willowMetres": 1120,
+    "buoysActive": 14,
+    "auditNote": "Unqualified clean opinion · Brackenford Civic Ledger LLP"
+  },
+  {
+    "id": "fy-2024",
+    "fiscalYear": "FY 2024 (Audited)",
+    "totalReceiptsUsd": 186500,
+    "directGrantsUsd": 177175,
+    "fieldPct": 83.8,
+    "sensorPct": 11.2,
+    "opsPct": 5.0,
+    "willowMetres": 960,
+    "buoysActive": 11,
+    "auditNote": "Unqualified clean opinion · Revision-2 buoy rollout completed"
+  },
+  {
+    "id": "fy-2023",
+    "fiscalYear": "FY 2023 (Audited)",
+    "totalReceiptsUsd": 149200,
+    "directGrantsUsd": 141889,
+    "fieldPct": 84.3,
+    "sensorPct": 10.8,
+    "opsPct": 4.9,
+    "willowMetres": 840,
+    "buoysActive": 7,
+    "auditNote": "Unqualified clean opinion · Kestrel Marsh land easement signed"
+  },
+  {
+    "id": "fy-2022",
+    "fiscalYear": "FY 2022 (Audited)",
+    "totalReceiptsUsd": 114800,
+    "directGrantsUsd": 109060,
+    "fieldPct": 84.5,
+    "sensorPct": 10.5,
+    "opsPct": 5.0,
+    "willowMetres": 720,
+    "buoysActive": 4,
+    "auditNote": "Unqualified clean opinion · First 4 CC0 LoRaWAN gauges deployed"
+  }
+]

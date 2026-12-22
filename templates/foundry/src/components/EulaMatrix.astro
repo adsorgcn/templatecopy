@@ -1,0 +1,75 @@
+---
+/** @block foundry/licensing/EulaMatrix */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  rules: CollectionEntry<'eula'>[];
+  captionId?: string;
+}
+
+const { rules, captionId = 'eula-matrix-caption' } = Astro.props;
+---
+
+<div
+  tabindex="0"
+  role="region"
+  aria-labelledby={captionId}
+  class="eula-region"
+>
+  <table class="eula-table">
+    <caption id={captionId} class="sr-only">
+      Plain-English five-rule perpetual license summary: permitted uses, prohibited uses and takeaway
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" class="w-56">Rule &amp; Scope</th>
+        <th scope="col">What You Can Do</th>
+        <th scope="col">What You Cannot Do</th>
+        <th scope="col" class="w-52">Plain-English Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rules.map((entry) => {
+          const r = entry.data;
+          return (
+            <tr>
+              <th scope="row">
+                <span class="code-chip code-chip-punch mb-1.5">{r.ruleNumber}</span>
+                <div class="serif-display text-base font-bold text-ink">{r.title}</div>
+                <div class="spec-mono mt-1 text-[0.68rem] text-proof">{r.scope}</div>
+              </th>
+              <td data-col="Permitted">
+                <ul class="grid gap-2 text-sm text-ink">
+                  {r.canDo.map((line) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-0.5 font-mono text-xs font-bold text-bezier" aria-hidden="true">
+                        [✓]
+                      </span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </td>
+              <td data-col="Not Permitted">
+                <ul class="grid gap-2 text-sm text-proof">
+                  {r.cannotDo.map((line) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-0.5 font-mono text-xs font-bold text-punch" aria-hidden="true">
+                        [✕]
+                      </span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </td>
+              <td data-col="Summary" class="bg-paper/60 font-mono text-xs leading-relaxed text-ink">
+                {r.plainNote}
+              </td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+</div>

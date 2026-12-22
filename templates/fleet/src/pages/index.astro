@@ -1,0 +1,396 @@
+---
+/**
+ * Grandtour Homepage (/) — Coachbuilder Specification Plinth & Live Charter Tariff Calculator.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import VehicleProfileSvg from '../components/VehicleProfileSvg.astro';
+import CharterTariffCalc from '../components/CharterTariffCalc.astro';
+import VehicleCard from '../components/VehicleCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { formatMoney, shortDate } from '../lib/util';
+import { faqPage, organization, website } from '../lib/schema';
+
+const [rawVehicles, rawRoutes, rawJournal, rawPasses, rawFaq] = await Promise.all([
+  getCollection('vehicles'),
+  getCollection('routes'),
+  getCollection('journal', (j) => !j.data.draft),
+  getCollection('passes'),
+  getCollection('faq'),
+]);
+
+const vehicles = rawVehicles.sort((a, b) => a.data.order - b.data.order);
+const routes = rawRoutes.sort((a, b) => a.data.order - b.data.order);
+const posts = rawJournal.sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const passes = rawPasses.sort((a, b) => a.data.order - b.data.order);
+const homeFaq = rawFaq
+  .filter((f) => f.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const flagship = vehicles[0];
+const cruiser = vehicles.find((v) => v.data.profile === 'daycruiser') ?? vehicles[0];
+---
+
+<Base
+  schema={[organization(), website(), faqPage(homeFaq.map((f) => f.data))]}
+>
+  <!-- 01 // COACHBUILDER HERO PLINTH -->
+  <section class="border-b-[1.5px] border-obsidian bg-plinth/60">
+    <div class="shell py-10 md:py-16">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <p class="spec-label text-racing">
+          SHEET 00 // EUROPEAN GRAND-TOURING GARAGE &amp; COASTAL CHARTER LEDGER
+        </p>
+        <p class="font-mono text-xs text-pewter">
+          ZURICH · GENEVA · ANTIBES · BERGEN
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="min-w-0 lg:col-span-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="racing-tag">EXACT CHASSIS GUARANTEE</span>
+            <span class="signal-tag">
+              <span class="inline-block h-1.5 w-1.5 bg-signal" aria-hidden="true"></span>
+              2027 SEASON OPEN
+            </span>
+          </div>
+
+          <h1 class="headline mt-5 text-display-l text-obsidian">
+            Touring coupes, electric wagons and coastal cruisers,{' '}
+            <span class="text-racing">handed over full.</span>
+          </h1>
+
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-pewter md:text-lg">
+            Every chassis and 42-foot hull in our garage is commissioned directly from independent coachbuilders, prepared in our own hangars, and staged on the airport apron or marina slipway at 98%+ tank or State of Charge.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="#calculator" class="btn btn-racing">
+              <span>Configure tariff &amp; dates</span>
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+            <a href="/fleet/" class="btn btn-panel">
+              <span>Inspect all 6 units</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <dl class="mt-8 grid grid-cols-2 gap-3 border-t border-rule pt-6 sm:grid-cols-4">
+            <div class="spec-cell p-3">
+              <dt class="spec-label text-pewter">Handover Tank</dt>
+              <dd class="telemetry-num mt-1 text-2xl text-obsidian">98–100%</dd>
+            </div>
+            <div class="spec-cell p-3">
+              <dt class="spec-label text-pewter">14+ Day Tier</dt>
+              <dd class="telemetry-num mt-1 text-2xl text-racing">−22%</dd>
+            </div>
+            <div class="spec-cell p-3">
+              <dt class="spec-label text-pewter">Apron Sign-Off</dt>
+              <dd class="telemetry-num mt-1 text-2xl text-obsidian">12 min</dd>
+            </div>
+            <div class="spec-cell p-3">
+              <dt class="spec-label text-pewter">Depots</dt>
+              <dd class="telemetry-num mt-1 text-2xl text-obsidian">4 Hubs</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Dual Orthographic Showcase Plinth (Land + Sea) -->
+        <div class="min-w-0 space-y-4 lg:col-span-6">
+          <div class="spec-frame bg-panel p-4 sm:p-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="spec-label text-obsidian">
+                LAND FLAGSHIP // <a href={`/fleet/${flagship.id}/`} class="text-link">{flagship.data.name}</a>
+              </span>
+              <span class="font-mono text-xs font-semibold text-racing">
+                From {formatMoney(Math.round(flagship.data.dailyRate * 0.78))}/day
+              </span>
+            </div>
+            <VehicleProfileSvg
+              profile={flagship.data.profile}
+              code={flagship.data.code}
+              label={`${flagship.data.name.toUpperCase()} // ${flagship.data.coachbuilder.toUpperCase()}`}
+              dimensions={flagship.data.dimensions}
+              compact={true}
+            />
+          </div>
+
+          <div class="spec-frame bg-panel p-4 sm:p-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="spec-label text-obsidian">
+                COASTAL FLAGSHIP // <a href={`/fleet/${cruiser.id}/`} class="text-link">{cruiser.data.name}</a>
+              </span>
+              <span class="font-mono text-xs font-semibold text-racing">
+                Bareboat or Skippered · {formatMoney(Math.round(cruiser.data.dailyRate * 0.78))}/day (14+d)
+              </span>
+            </div>
+            <VehicleProfileSvg
+              profile={cruiser.data.profile}
+              code={cruiser.data.code}
+              label={`${cruiser.data.name.toUpperCase()} // ${cruiser.data.coachbuilder.toUpperCase()}`}
+              dimensions={cruiser.data.dimensions}
+              compact={true}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 // INTERACTIVE CHARTER & TOURING TARIFF CALCULATOR -->
+  <section class="section-y bg-stone" id="calculator">
+    <div class="shell">
+      <div class="mb-8 grid gap-4 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-8">
+          <p class="spec-label text-racing">01 // PLAYABLE SPECIFICATION &amp; TARIFF CALCULATOR</p>
+          <h2 class="headline mt-2 text-display-m text-obsidian">
+            Select chassis class, duration and{' '}
+            <span class="text-racing">exact drive-away tariff.</span>
+          </h2>
+        </div>
+        <div class="min-w-0 lg:col-span-4">
+          <p class="font-mono text-xs leading-relaxed text-pewter">
+            Switch across coupes, 800V wagons, 4x4 campers and our 42ft coastal cruiser. Grand-touring discounts trigger automatically at 7 and 14 days.
+          </p>
+        </div>
+      </div>
+
+      <CharterTariffCalc uid="home" mode="home" />
+    </div>
+  </section>
+
+  <!-- 03 // COMPLETE 6-UNIT FLEET SPECIFICATION LEDGER -->
+  <section class="plinth-band section-y bg-plinth/45">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="spec-label text-racing">02 // SHOWROOM PLINTH LEDGER</p>
+          <h2 class="headline mt-2 text-display-m text-obsidian">
+            Six commissioned machines.{' '}
+            <span class="text-racing">Zero “or similar” swaps.</span>
+          </h2>
+        </div>
+        <a href="/fleet/" class="btn btn-panel text-xs">
+          <span>Filter fleet by category</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {vehicles.map((vehicle) => <VehicleCard vehicle={vehicle} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 // HANDED OVER FULL — 4-POINT COACHWORKS STANDARD -->
+  <section class="plinth-band section-y bg-stone">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
+        <p class="spec-label text-racing">03 // HANDOVER PROTOCOL</p>
+        <h2 class="headline mt-2 text-display-s text-obsidian">
+          What “handed over full” means on our plinth.
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-pewter">
+          Traditional rental counters waste forty-five minutes upselling opaque waivers before handing you a quarter-charged crossover. Every {site.name} dispatch runs to a fixed aviation-grade checklist.
+        </p>
+        <div class="mt-6">
+          <a href="/terms/" class="text-link font-mono text-xs uppercase">
+            Read insurance &amp; driver qualification terms →
+          </a>
+        </div>
+      </div>
+
+      <div class="grid min-w-0 gap-4 sm:grid-cols-2 lg:col-span-8">
+        {
+          [
+            {
+              no: 'CHK-01',
+              title: '100% Fuel, 98% SoC & Active Toll Transponders',
+              body: 'RON 98 tanks and marine diesel bunkers leave brimming. 800V Electric Wagons depart pre-conditioned at 96–98% SoC with a European roaming RFID fob and Swiss/French/Austrian highway vignettes active.',
+            },
+            {
+              no: 'CHK-02',
+              title: 'Calendar-Matched Alpine Tyres & Chartplotters',
+              body: 'We torque forged wheel sets in-house between dry summer compounds and severe-snow 3PMSF alpine rubber, and load every Solstice 42 helm with live Posidonia seagrass exclusion charts.',
+            },
+            {
+              no: 'CHK-03',
+              title: '12-Minute Apron, Hangar or Slipway Walkaround',
+              body: 'Your technician or port captain meets you at the private FBO gate, depot plinth or marina slip, sets seat/pedal or joystick memory, and stores your rigid flight trunks in our depot vault.',
+            },
+            {
+              no: 'CHK-04',
+              title: 'Pre-Authorized Hold Only — Released at Return',
+              body: 'Security holds are placed as temporary bank pre-authorizations (never captured debits), cut in half with our optional Zero-Deductible Waiver, and released immediately at check-in.',
+            },
+          ].map((item) => (
+            <article class="spec-frame bg-panel p-5">
+              <p class="spec-label text-racing">{item.no}</p>
+              <h3 class="headline mt-2 text-lg text-obsidian">{item.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-pewter">{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 // CURATED MULTI-DAY DRIVING & COASTAL ROUTES -->
+  <section class="plinth-band section-y bg-plinth/55">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="spec-label text-racing">04 // WAYPOINT LOGBOOKS</p>
+          <h2 class="headline mt-2 text-display-m text-obsidian">
+            Multi-day alpine, 800V and{' '}
+            <span class="text-racing">coastal sea-lane itineraries.</span>
+          </h2>
+        </div>
+        <a href="/routes/" class="btn btn-obsidian text-xs">
+          <span>Inspect all 4 route logs</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {
+          routes.map((r) => (
+            <article class="spec-frame flex flex-col justify-between bg-panel p-5 sm:p-6">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                  <span class="racing-tag">{r.data.code} // {r.data.medium}</span>
+                  <span class="font-mono text-xs text-pewter">
+                    {r.data.days} Days · {r.data.totalDistance}
+                  </span>
+                </div>
+                <h3 class="headline mt-4 text-xl text-obsidian">
+                  <a href={`/routes/#${r.id}`} class="hover:text-racing">
+                    {r.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-pewter">{r.data.summary}</p>
+              </div>
+
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-3 font-mono text-xs">
+                <span class="text-obsidian">
+                  {r.data.startDepot} → {r.data.finishDepot}
+                </span>
+                <a href={`/routes/#${r.id}`} class="text-link font-semibold uppercase text-racing">
+                  Waypoints →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 // SEASONAL CLUB PASSES & DISPATCH JOURNAL -->
+  <section class="plinth-band section-y bg-stone">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Club Pass Teaser (5 cols) -->
+      <div class="min-w-0 lg:col-span-5">
+        <div class="plinth-frame h-full p-6 sm:p-7">
+          <p class="spec-label text-racing">05 // SEASONAL MEMBER LEDGER</p>
+          <h2 class="headline mt-2 text-display-s text-obsidian">
+            Tour multiple times a year?{' '}
+            <span class="text-racing">Pool your days &amp; kilometers.</span>
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-pewter">
+            Seasonal Club Passes lock priority 48-hour dispatch across all four European depots, pool your distance log over twelve months, and include cross-depot one-way drops.
+          </p>
+
+          <ul class="mt-5 space-y-3 border-y border-obsidian/20 py-4 font-mono text-xs">
+            {
+              passes.map((p) => (
+                <li class="flex items-baseline justify-between gap-2">
+                  <span class="font-semibold text-obsidian">{p.data.name}</span>
+                  <span class="text-racing">
+                    {formatMoney(p.data.price)} · {p.data.allowanceSummary.split('·')[0].trim()}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="mt-6">
+            <a href="/club/" class="btn btn-racing w-full justify-between">
+              <span>Compare seasonal passes</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Journal Dispatches (7 cols) -->
+      <div class="min-w-0 lg:col-span-7">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b-[1.5px] border-obsidian pb-3">
+          <h2 class="headline text-2xl text-obsidian">Field &amp; Route Dispatches</h2>
+          <a href="/journal/" class="text-link font-mono text-xs uppercase">
+            All dispatches →
+          </a>
+        </div>
+
+        <div class="mt-4 divide-y divide-rule border-b border-rule">
+          {
+            posts.map((post) => (
+              <article class="py-4 first:pt-1">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-pewter">
+                  <span class="font-semibold text-racing">{post.data.dispatchNo}</span>
+                  <span>·</span>
+                  <time datetime={post.data.date.toISOString()}>{shortDate(post.data.date)}</time>
+                  {post.data.tags[0] && (
+                    <>
+                      <span>·</span>
+                      <span>{post.data.tags[0]}</span>
+                    </>
+                  )}
+                </div>
+                <h3 class="headline mt-1.5 text-lg text-obsidian">
+                  <a href={`/journal/${post.id}/`} class="hover:text-racing">
+                    {post.data.title}
+                  </a>
+                </h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-pewter">{post.data.description}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 // NATIVE <details> CHARTER FAQ -->
+  <section class="plinth-band section-y bg-plinth/45">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
+        <p class="spec-label text-racing">06 // DISPATCH BRIEFING</p>
+        <h2 id="home-faq-heading" class="headline mt-2 text-display-s text-obsidian">
+          Qualifications, holds and handover standards.
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-pewter">
+          Complete age, ICC coastal licensing and deductible rules are published in our{' '}
+          <a href="/terms/" class="text-link">Terms of Charter</a>.
+        </p>
+      </div>
+
+      <div class="spec-faq min-w-0 lg:col-span-8" aria-labelledby="home-faq-heading">
+        {
+          homeFaq.map((item, idx) => (
+            <details open={idx === 0}>
+              <summary>{item.data.question}</summary>
+              <div class="px-5 pb-5 pl-11 text-sm leading-relaxed text-pewter sm:text-base">
+                {item.data.answer}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

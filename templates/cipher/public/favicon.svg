@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect width="32" height="32" fill="#08090B"/>
+  <rect x="1" y="1" width="30" height="30" fill="none" stroke="#272D37" stroke-width="1"/>
+  <!-- 1-bit Bayer pixel zero-knowledge null-set / proof seal mark -->
+  <path fill="#F5F7FA" d="M7 7h12v3H7zM7 10h3v12H7zM10 22h12v3H10zM22 10h3v12h-3z"/>
+  <path fill="#5EEAD4" d="M22 6h4v4h-4zM19 10h3v3h-3zM16 13h3v3h-3zM13 16h3v3h-3zM10 19h3v3h-3zM6 22h4v4H6z"/>
+</svg>

@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import AuthShell from '../components/AuthShell.astro';
+import { site } from '../site.config';
+
+const action = site.app.signinAction.trim();
+---
+
+<Base
+  title="Sign in"
+  description={`Sign in to your ${site.name} workspace to manage multi-region synthetic probes, public status pages and Trust Center controls.`}
+  bare
+  noindex
+>
+  <AuthShell variant="quorum-mesh">
+    <p class="readout text-ultramarine">WORKSPACE ACCESS</p>
+    <h1 class="headline mt-2 text-display-s text-navy">
+      Sign in to <em class="ultra-em">{site.name}.</em>
+    </h1>
+    <p class="mt-2 text-sm text-slate">Access your synthetic probe schedules, incident feeds and Trust Center vault.</p>
+
+    <form class="mt-8 grid gap-5" action={action || undefined} method="post" data-auth-form>
+      <div>
+        <label class="label" for="si-email">Work email</label>
+        <input
+          class="field"
+          id="si-email"
+          name="email"
+          type="email"
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        />
+      </div>
+
+      <div>
+        <div class="flex items-baseline justify-between gap-2">
+          <label class="label" for="si-password">Password</label>
+          <button
+            type="button"
+            class="font-mono text-xs text-ultramarine hover:underline"
+            aria-pressed="false"
+            data-pw-toggle
+          >
+            Show
+          </button>
+        </div>
+        <input
+          class="field"
+          id="si-password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          minlength="8"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-ultra mt-1 w-full">Sign in</button>
+
+      <p
+        class="hidden rounded-xl border border-ultramarine/35 bg-panel p-4 text-sm text-navy"
+        role="status"
+        data-auth-note
+      ></p>
+    </form>
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-6 text-sm text-slate">
+      <span>New to {site.name}? <a href="/signup/" class="link">Deploy probes free</a></span>
+      <a href="/contact/?topic=support" class="font-mono text-xs text-slate hover:text-ultramarine">Need help?</a>
+    </div>
+  </AuthShell>
+</Base>
+
+<script>
+  import { wireAuthForm } from '../lib/auth-form';
+  wireAuthForm();
+</script>

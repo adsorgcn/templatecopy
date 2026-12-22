@@ -1,0 +1,273 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+
+<BaseLayout
+  title="Contact & Advisory Brief"
+  description={`Send a direct advisory brief or architecture critique inquiry to ${site.principal.name} (${site.company.legalName}).`}
+>
+  <div class="index-shell py-12 sm:py-16">
+    <header class="pb-10 border-b border-paper-rule grid grid-cols-1 lg:grid-cols-4 gap-6 items-end">
+      <div class="lg:col-span-3 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-widest text-paper-accent">
+          CORRESPONDENCE // DIRECT INQUIRY &amp; BRIEF
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-paper-ink">
+          Start an architectural{' '}
+          <span class="font-serif italic font-normal">conversation</span>
+        </h1>
+        <p class="text-base sm:text-lg text-paper-muted max-w-2xl leading-relaxed">
+          Share a concise note on your system, engineering team size, and preferred engagement
+          format. Every message is read personally within two Stockholm business days.
+        </p>
+      </div>
+      <div class="font-mono text-xs text-paper-muted lg:text-right space-y-1">
+        <p class="text-paper-ink font-semibold">{site.principal.timezoneLabel}</p>
+        <p>RESPONSE SLA · &lt; 48H BUSINESS</p>
+      </div>
+    </header>
+
+    <div class="pt-10 grid grid-cols-1 lg:grid-cols-4 gap-10 items-start">
+      <!-- Left 1 Column: Direct Channels & Office -->
+      <aside class="lg:col-span-1 space-y-6 font-mono text-xs">
+        <div class="p-4 border border-paper-rule bg-paper-card space-y-2">
+          <p class="flex items-center gap-2 text-paper-ink font-semibold">
+            <span class="w-2 h-2 rounded-full bg-paper-accent" aria-hidden="true" />
+            <span>{site.availability.badge}</span>
+          </p>
+          <p class="font-sans text-xs text-paper-muted leading-relaxed">
+            {site.availability.note}
+          </p>
+        </div>
+
+        <div class="space-y-3 pb-6 border-b border-paper-rule">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-paper-muted">Principal Desk</p>
+            <a
+              href={`mailto:${site.email}`}
+              class="text-paper-ink underline decoration-paper-accent underline-offset-4 break-all"
+            >
+              {site.email}
+            </a>
+          </div>
+
+          {
+            site.emails.advisory && (
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-paper-muted">Advisory &amp; SOWs</p>
+                <a
+                  href={`mailto:${site.emails.advisory}`}
+                  class="text-paper-ink hover:text-paper-accent break-all"
+                >
+                  {site.emails.advisory}
+                </a>
+              </div>
+            )
+          }
+
+          {
+            site.emails.editorial && (
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-paper-muted">Notebook &amp; Errata</p>
+                <a
+                  href={`mailto:${site.emails.editorial}`}
+                  class="text-paper-ink hover:text-paper-accent break-all"
+                >
+                  {site.emails.editorial}
+                </a>
+              </div>
+            )
+          }
+
+          {
+            site.emails.legal && (
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-paper-muted">Legal &amp; Procurement</p>
+                <a
+                  href={`mailto:${site.emails.legal}`}
+                  class="text-paper-ink hover:text-paper-accent break-all"
+                >
+                  {site.emails.legal}
+                </a>
+              </div>
+            )
+          }
+        </div>
+
+        <div class="space-y-1">
+          <p class="text-[10px] uppercase tracking-wider text-paper-muted">Studio Address</p>
+          <p class="font-sans text-xs text-paper-ink leading-relaxed">
+            {site.company.legalName}<br />
+            {site.company.address}
+          </p>
+        </div>
+      </aside>
+
+      <!-- Right 3 Columns: Structured Advisory Brief Form -->
+      <section class="lg:col-span-3 border border-paper-rule bg-paper-card p-6 sm:p-8">
+        <form
+          id="advisory-brief-form"
+          action={site.formEndpoint || undefined}
+          method={site.formEndpoint ? 'POST' : undefined}
+          data-fallback-email={site.email}
+          class="space-y-6"
+        >
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="space-y-1.5">
+              <label for="brief-name" class="block font-mono text-xs uppercase tracking-wider text-paper-ink">
+                Your Name *
+              </label>
+              <input
+                id="brief-name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder="e.g. Astrid Lindqvist"
+                class="w-full px-3.5 py-2.5 border border-paper-rule bg-paper-bg text-paper-ink text-sm"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="brief-email" class="block font-mono text-xs uppercase tracking-wider text-paper-ink">
+                Work Email *
+              </label>
+              <input
+                id="brief-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="astrid@company.example.org"
+                class="w-full px-3.5 py-2.5 border border-paper-rule bg-paper-bg text-paper-ink text-sm"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="space-y-1.5">
+              <label for="brief-format" class="block font-mono text-xs uppercase tracking-wider text-paper-ink">
+                Engagement Format
+              </label>
+              <select
+                id="brief-format"
+                name="format"
+                data-brief-format
+                class="w-full px-3.5 py-2.5 border border-paper-rule bg-paper-bg text-paper-ink text-sm"
+              >
+                {
+                  site.advisoryFormats.map((fmt) => (
+                    <option value={fmt.id}>{fmt.shortLabel}</option>
+                  ))
+                }
+                <option value="general">General Correspondence / Speaking</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="brief-tz" class="block font-mono text-xs uppercase tracking-wider text-paper-ink">
+                Team Timezone (UTC)
+              </label>
+              <input
+                id="brief-tz"
+                name="timezone"
+                type="text"
+                data-brief-tz
+                placeholder="e.g. UTC-5 (New York) or UTC+0 (London)"
+                class="w-full px-3.5 py-2.5 border border-paper-rule bg-paper-bg text-paper-ink text-sm font-mono"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="brief-context" class="block font-mono text-xs uppercase tracking-wider text-paper-ink">
+              System Context &amp; Desired Outcome *
+            </label>
+            <textarea
+              id="brief-context"
+              name="context"
+              rows="5"
+              required
+              placeholder="Briefly describe your product architecture, frontend/embedded stack, current friction (e.g. token sprawl, dense operational tables, state complexity), and target timeline."
+              class="w-full px-3.5 py-2.5 border border-paper-rule bg-paper-bg text-paper-ink text-sm leading-relaxed"
+            ></textarea>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p class="text-xs text-paper-muted">
+              governed by our{' '}
+              <a href="/privacy/" class="underline decoration-paper-rule underline-offset-4 text-paper-ink">
+                Privacy Notice
+              </a>
+              . Mutual NDA available prior to repository access.
+            </p>
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center px-5 py-2.5 bg-paper-ink text-paper-bg hover:bg-paper-accent hover:text-white font-mono text-xs uppercase tracking-wider font-semibold cursor-pointer shrink-0"
+            >
+              Transmit Brief →
+            </button>
+          </div>
+
+          <div
+            data-brief-status
+            class="hidden p-4 border border-paper-ink bg-paper-surface font-mono text-xs text-paper-ink leading-relaxed"
+            role="status"
+          ></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const fmtSelect = document.querySelector<HTMLSelectElement>('[data-brief-format]');
+  const tzInput = document.querySelector<HTMLInputElement>('[data-brief-tz]');
+
+  const qFormat = params.get('format');
+  if (qFormat && fmtSelect) {
+    const exists = Array.from(fmtSelect.options).some((o) => o.value === qFormat);
+    if (exists) fmtSelect.value = qFormat;
+  }
+
+  const qTz = params.get('tz');
+  if (qTz && tzInput) {
+    tzInput.value = qTz;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#advisory-brief-form');
+  const statusBox = document.querySelector<HTMLElement>('[data-brief-status]');
+
+  if (form && !form.getAttribute('action')) {
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const format = String(fd.get('format') || '').trim();
+      const timezone = String(fd.get('timezone') || 'Unspecified').trim();
+      const context = String(fd.get('context') || '').trim();
+      const targetEmail = form.dataset.fallbackEmail || '';
+
+      const subject = `[Advisory Brief] ${format.toUpperCase()} — ${name}`;
+      const body = [
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Engagement Format: ${format}`,
+        `Team Timezone: ${timezone}`,
+        '',
+        'System Context & Outcome:',
+        context,
+      ].join('\n');
+
+      const mailto = `mailto:${targetEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      if (statusBox) {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = `Prepared structured email brief to ${targetEmail}. Opening your mail client—or copy your message directly to ${targetEmail}.`;
+      }
+      window.location.href = mailto;
+    });
+  }
+</script>

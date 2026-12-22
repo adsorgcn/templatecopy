@@ -1,0 +1,74 @@
+[
+  {
+    "id": "steward-monthly",
+    "code": "TIER-01",
+    "name": "Monthly Riverbank Steward",
+    "cadence": "Monthly Steward",
+    "amount": 75,
+    "unit": "/ month",
+    "blurb": "Sustains year-round dormant willow coppicing, oak stile upkeep, and uninterrupted 15-minute CC0 buoy packets across all three basins.",
+    "physicalOutput": "36.7 m willow bank + 8.7 oak planks + 36.0 buoy-days / yr",
+    "features": [
+      "Splits automatically: $63.00 field works, $8.25 CC0 sensors, $3.75 audit & ops",
+      " Consolidated annual tax-deductible receipt issued every January",
+      "Voting ballot for the Annual Public Assembly spring grant round",
+      "Pause, adjust, or cancel anytime with one email or portal click"
+    ],
+    "cta": "Become a $75/mo Steward",
+    "featured": true
+  },
+  {
+    "id": "single-gift",
+    "code": "TIER-02",
+    "name": "Direct Field Contribution",
+    "cadence": "Single Contribution",
+    "amount": 250,
+    "unit": "one-time",
+    "blurb": "Immediate single-tranche grant allocated on receipt to open bank-stabilization and boardwalk timber budgets.",
+    "physicalOutput": "10.2 m willow bank + 2.4 oak planks + 10.0 buoy-days",
+    "features": [
+      "Splits to the cent: $210.00 field works, $27.50 CC0 sensors, $12.50 audit & ops",
+      "Instant itemized PDF & plain-text tax receipt with Reach Ledger ID",
+      "Optional attribution or anonymous entry in quarterly public ledger",
+      "Zero recurring billing or follow-up fundraising mailings"
+    ],
+    "cta": "Make $250 Single Gift",
+    "featured": false
+  },
+  {
+    "id": "patron-reach",
+    "code": "PATRON-01",
+    "name": "Corporate Reach Patron",
+    "cadence": "Annual Watershed Patron",
+    "amount": 2500,
+    "unit": "/ year",
+    "blurb": "Underwrites a named 100-metre willow-and-coir revetment section plus one full year of optical dissolved-oxygen calibration on an active reach.",
+    "physicalOutput": "102.0 m willow bank + 24.0 oak planks + 100.0 buoy-days",
+    "features": [
+      "Splits strictly under charter lock: $2,100 field, $275 sensors, $125 audit",
+      "Dedicated Saturday volunteer planting day for up to 16 team members",
+      "Audited annual hydrological impact dossier with paired turbidity data",
+      "Plain-text ledger credit (zero greenwashing logos on river signposts)"
+    ],
+    "cta": "Sponsor a Reach ($2,500/yr)",
+    "featured": false
+  },
+  {
+    "id": "patron-catchment",
+    "code": "PATRON-02",
+    "name": "Catchment Telemetry & Commons Patron",
+    "cadence": "Annual Watershed Patron",
+    "amount": 7500,
+    "unit": "/ year",
+    "blurb": "Builds and operates one complete Revision-3 solar dissolved-oxygen buoy plus 300 linear metres of stock-fenced riparian willow buffer.",
+    "physicalOutput": "1 new CC0 solar DO buoy + 306 m native willow bank",
+    "features": [
+      "Splits strictly under charter lock: $6,300 field, $825 sensors, $375 audit",
+      "Full open-hardware buoy assembly & deployment report under CC0 1.0",
+      "Two private citizen-hydrology & willow-staking field days for staff",
+      "Direct quarterly reconciliation briefing with our Lead Hydrologist"
+    ],
+    "cta": "Underwrite Catchment ($7,500/yr)",
+    "featured": false
+  }
+]

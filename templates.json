@@ -340,5 +340,347 @@
     "demo": "https://launchpad.templatecopy.com/",
     "path": "templates/launchpad",
     "version": "1.0.0"
+  },
+  {
+    "name": "forge",
+    "title": "Forge",
+    "kind": {
+      "en": "B2B industrial manufacturer, CNC machining and OEM/ODM export site",
+      "zh": "外贸工厂、精密制造、工业硬件与 OEM/ODM 出海站"
+    },
+    "earns": {
+      "en": "OEM/ODM production contracts, RFQ inquiries and paid engineering sample kits",
+      "zh": "外贸询盘（RFQ）接大单、定制开模定金、付费工程样品包"
+    },
+    "signature": {
+      "en": "Click numbered callout pins on orthographic assembly drawings to inspect tolerances, then slide batch MOQ and alloy finish to compute unit price, tooling amortization and Ex-Works lead days.",
+      "zh": "点选机械爆炸图编号检视公差与材质，拨动起订量（MOQ）与表面工艺当场算出阶梯单价、治具摊销与出厂交期"
+    },
+    "demo": "https://forge.templatecopy.com/",
+    "path": "templates/forge",
+    "version": "1.0.0"
+  },
+  {
+    "name": "counsel",
+    "title": "Counsel",
+    "kind": {
+      "en": "Law firm, tax advisory and partner chambers site",
+      "zh": "律师事务所、财税合规、知识产权与合伙人专业机构站"
+    },
+    "earns": {
+      "en": "Fixed-fee diagnostic opinions, corporate retainers and conflict-checked consultations",
+      "zh": "付费法律财税诊断咨询、企业常年顾问年单、专项委托"
+    },
+    "signature": {
+      "en": "Select practice area, jurisdictional scope and board deadline on the intake folio to draft a preliminary engagement memorandum naming the lead partner, conflict-check documents and stage fee caps.",
+      "zh": "勾选业务领域、管辖范围与紧急度，案卷台当场拟出列明主办合伙人、利益冲突核查清单与分阶段封顶报价的初审备忘录"
+    },
+    "demo": "https://counsel.templatecopy.com/",
+    "path": "templates/counsel",
+    "version": "1.0.0"
+  },
+  {
+    "name": "nexus",
+    "title": "Nexus",
+    "kind": {
+      "en": "AI agent skills, MCP servers and workflow registry",
+      "zh": "AI 技能市场、MCP 协议仓库、提示词与自动化工作流平台"
+    },
+    "earns": {
+      "en": "Pro skill bundles, pinned featured slots, sponsorships and AdSense",
+      "zh": "卖 Pro 技能工作流合集、付费收录置顶、赞助位、谷歌广告"
+    },
+    "signature": {
+      "en": "Flip between five universal agent host formats to recompile every install config on the page, and patch any module into the console to replay its dry-run JSON trace and zero-trust capability gauges.",
+      "zh": "切换五种 Agent 宿主格式全站配置同步重编译，把任意模块接入跳线台即可回放沙盒调用链并核验零信任权限与上下文预算"
+    },
+    "demo": "https://nexus.templatecopy.com/",
+    "path": "templates/nexus",
+    "version": "1.0.0"
+  },
+  {
+    "name": "foundry",
+    "title": "Foundry",
+    "kind": {
+      "en": "Digital goods, type foundry, icon sets and UI templates shop",
+      "zh": "数字商品、字体图标、设计素材与模板独立小店"
+    },
+    "earns": {
+      "en": "Perpetual single-asset licenses, multi-seat team tiers and all-access vault passes",
+      "zh": "单品永久授权买断、团队多席位授权、全库通行证订阅"
+    },
+    "signature": {
+      "en": "Type directly onto the 1000-UPM proof sheet, toggle metric guidelines and optical axes, and slide workstation seats to compare perpetual single licenses against the all-access vault pass.",
+      "zh": "直接在千分字格样张上打字试排、开关字怀度量线与光学字重轴，拖动工位席位数实时对比单品买断与全库通行证差价"
+    },
+    "demo": "https://foundry.templatecopy.com/",
+    "path": "templates/foundry",
+    "version": "1.0.0"
+  },
+  {
+    "name": "beacon",
+    "title": "Beacon",
+    "kind": {
+      "en": "Uptime monitoring, public status page and security Trust Center SaaS",
+      "zh": "系统状态监控、SLA 可用性看板与企业安全合规信任中心"
+    },
+    "earns": {
+      "en": "Monitoring SaaS subscriptions, enterprise status portals and compliance packs",
+      "zh": "卖监控与状态页 SaaS 订阅、企业级安全合规席位"
+    },
+    "signature": {
+      "en": "Scrub the 90-day synthetic heartbeat and p95 latency strip across regional carrier quorums to inspect timestamped postmortems, or trigger an incident drill to see single-node false alarms suppressed.",
+      "zh": "拖动 90 天多地域心跳与 p95 延迟条检视分钟级复盘时间线，或触发故障演练实测跨运营商仲裁如何拦截单点误报"
+    },
+    "demo": "https://beacon.templatecopy.com/",
+    "path": "templates/beacon",
+    "version": "1.0.0"
+  },
+  {
+    "name": "cipher",
+    "title": "Cipher",
+    "kind": {
+      "en": "Zero-knowledge cryptography, verifiable compute and protocol site",
+      "zh": "零知识证明、可验证计算、密码学基础设施与协议官网"
+    },
+    "earns": {
+      "en": "Hosted GPU prover clusters, dedicated sequencer SLAs and enterprise audit retainers",
+      "zh": "托管算力证明节点订阅、企业级私有集群与安全审计服务"
+    },
+    "signature": {
+      "en": "Edit any witness byte in the hero prover to compute real WebCrypto SHA-256 Merkle commitments, flag single-byte tampering by Hamming bit distance, and model amortized batch verification costs.",
+      "zh": "在首屏证明器改动任意一字节实时重算真 SHA-256 默克尔承诺并标出篡改比特差，拖动批大小测算单笔链上验证摊薄成本"
+    },
+    "demo": "https://cipher.templatecopy.com/",
+    "path": "templates/cipher",
+    "version": "1.0.0"
+  },
+  {
+    "name": "tempo",
+    "title": "Tempo",
+    "kind": {
+      "en": "Strength gym, reformer Pilates studio and coached athletic club",
+      "zh": "健身房、普拉提瑜伽馆、私教工作室与运动俱乐部站"
+    },
+    "earns": {
+      "en": "Paid trial sessions, 10-class packs, recurring memberships and private coaching",
+      "zh": "体验课转化、10 次课包、月卡年卡会员与私教周期课"
+    },
+    "signature": {
+      "en": "Filter the 7-day coached floor timetable by modality and time window with live bay spot counts, then slide weekly training frequency to calculate exact break-even savings across packs and memberships.",
+      "zh": "按训练器械与时段筛选七日排课并查看剩余工位，拖动每周训练频次当场算出单次、次卡与无限月卡的回本临界点"
+    },
+    "demo": "https://tempo.templatecopy.com/",
+    "path": "templates/tempo",
+    "version": "1.0.0"
+  },
+  {
+    "name": "fleet",
+    "title": "Fleet",
+    "kind": {
+      "en": "Grand-tourer car rental, coastal yacht charter and campervan hire",
+      "zh": "高端租车、游艇包船、房车自驾与特种设备租赁站"
+    },
+    "earns": {
+      "en": "Multi-day charter bookings, seasonal kilometer club passes and concierge add-ons",
+      "zh": "按天与按周包租定金、季节里程会员卡、机场码头交接增值包"
+    },
+    "signature": {
+      "en": "Pick a chassis or 42-foot hull to swap its orthographic blueprint, then dial charter days, mileage allowance and handover add-ons to apply 7+ and 14+ day touring discounts and drive-away totals.",
+      "zh": "切换车型或船型即时联动正交工程侧视图，拨动租期、里程包与交接增值项自动折算周租长租阶梯折扣与含押金总价"
+    },
+    "demo": "https://fleet.templatecopy.com/",
+    "path": "templates/fleet",
+    "version": "1.0.0"
+  },
+  {
+    "name": "timber",
+    "title": "Timber",
+    "kind": {
+      "en": "Renovation contractor, custom joinery workshop and courtyard builder",
+      "zh": "家装工装施工、全屋木作定制、建筑扩建与庭院营造站"
+    },
+    "earns": {
+      "en": "Paid laser measured surveys, bespoke renovation contracts and swatch sample chests",
+      "zh": "付费上门勘测出图、定制施工合同、木石实体样板盒"
+    },
+    "signature": {
+      "en": "Scrub any elevation drawing between stripped-out masonry shell and finished oak millwork, and combine floor area with tactile timber-and-stone swatches to estimate itemized build cost and weeks.",
+      "zh": "拖动立面剖切尺对比毛坯拆改与完工木作细节，输入面积并点选木材石材样板档位当场算出主材人工分项预算与施工周次"
+    },
+    "demo": "https://timber.templatecopy.com/",
+    "path": "templates/timber",
+    "version": "1.0.0"
+  },
+  {
+    "name": "garage",
+    "title": "Garage",
+    "kind": {
+      "en": "Independent EV and mechanical workshop, detailing and local trade shop",
+      "zh": "汽车新能源维保、精洗贴膜与透明工单本地技术门店站"
+    },
+    "earns": {
+      "en": "Workshop bay bookings, fixed-fee pre-purchase hoist audits and B2B fleet contracts",
+      "zh": "工位维保预约、二手车上架检测定金、本地企业车队维保年单"
+    },
+    "signature": {
+      "en": "Choose drivetrain voltage and check service operations to stamp a live workshop job card itemizing exact flat-rate labour hours, OE parts, zero hidden markup and the earliest open bay slot.",
+      "zh": "选定动力架构并勾选维保项目，实时打印列明标准工时、原厂配件、零隐形耗材加价与最近空闲工位时段的透明施工单"
+    },
+    "demo": "https://garage.templatecopy.com/",
+    "path": "templates/garage",
+    "version": "1.0.0"
+  },
+  {
+    "name": "compass",
+    "title": "Compass",
+    "kind": {
+      "en": "Boutique expedition outfitter, trekking tours and bespoke travel agency",
+      "zh": "精品旅行社、徒步探险领队、小团定制游与户外路线站"
+    },
+    "earns": {
+      "en": "Scheduled departure berth deposits, private group charters and seasonal passes",
+      "zh": "小团席位定金、私家定制包团、户外领队向导预约"
+    },
+    "signature": {
+      "en": "Scrub Day 01–08 along the topographic SVG elevation ridgeline to inspect daily ascent, refuge altitude and trail surface, and flip departure seasons to recalibrate gram-counted base pack weight.",
+      "zh": "沿等高线海拔剖面拖动每日行程检视爬升、山屋海拔与路况，切换出发季节实时重算精确到克的基础背负装备清单与余位"
+    },
+    "demo": "https://compass.templatecopy.com/",
+    "path": "templates/compass",
+    "version": "1.0.0"
+  },
+  {
+    "name": "gallery",
+    "title": "Gallery",
+    "kind": {
+      "en": "Contemporary art museum, exhibition gallery and limited-edition print room",
+      "zh": "美术馆、当代画廊、摄影展览馆与限量版画藏品站"
+    },
+    "earns": {
+      "en": "Numbered print edition sales, timed exhibition tickets and patron memberships",
+      "zh": "限量版画与原作询价直购、分时展览门票、赞助人会员年费"
+    },
+    "signature": {
+      "en": "Switch the viewing room wall between 5500K skylight, 3000K halogen and darkroom projection, toggle a 1.75m visitor silhouette for true physical scale, and preview archival float frames.",
+      "zh": "在展厅视听室切换北向天光、暖卤素射灯与暗房投影三种色温，开关 1.75 米观众剪影直观比对作品真实尺幅与装裱框型"
+    },
+    "demo": "https://gallery.templatecopy.com/",
+    "path": "templates/gallery",
+    "version": "1.0.0"
+  },
+  {
+    "name": "gazette",
+    "title": "Gazette",
+    "kind": {
+      "en": "High-density industry news wire, financial broadsheet and daily briefing",
+      "zh": "高密度行业资讯门户、财经科技早报与商业情报通讯站"
+    },
+    "earns": {
+      "en": "Pro wire subscriptions, multi-seat corporate licenses, briefing sponsors and AdSense",
+      "zh": "专业情报付费订阅、企业多席位授权、早报冠名广告位、谷歌广告"
+    },
+    "signature": {
+      "en": "Flip the entire front page between 2-Minute Telegraph Wire bullets, 10-Minute Executive Briefing and Full Broadsheet Desk—persisted to your terminal—while filtering live across sector desks.",
+      "zh": "按阅读时间预算在「2 分钟电报摘要」「10 分钟高管简报」与「完整大报版面」间一键变形全页排版，并按行业采编台即时过滤"
+    },
+    "demo": "https://gazette.templatecopy.com/",
+    "path": "templates/gazette",
+    "version": "1.0.0"
+  },
+  {
+    "name": "academy",
+    "title": "Academy",
+    "kind": {
+      "en": "University department, research institute, independent school and open press",
+      "zh": "高校院系、科研实验室、独立学院与开放学术专著出版站"
+    },
+    "earns": {
+      "en": "Degree and executive short-course admissions, research grants and monograph press",
+      "zh": "学位与高管短期工作坊招生、科研合作委托、学术出版赞助"
+    },
+    "signature": {
+      "en": "Toggle specialization labs across degree tracks to balance semester ECTS credits and estimate net tuition after fellowship grants, plus copy BibTeX or APA citations from any open monograph.",
+      "zh": "跨学位方向勾选专攻实验室实时核算 ECTS 学分与奖学金抵扣后的净学费，每篇开放专著均支持一键切换并复制 BibTeX / APA 引文"
+    },
+    "demo": "https://academy.templatecopy.com/",
+    "path": "templates/academy",
+    "version": "1.0.0"
+  },
+  {
+    "name": "canon",
+    "title": "Canon",
+    "kind": {
+      "en": "Living brand guidelines manual, design system portal and press asset hub",
+      "zh": "品牌视觉识别手册（VI）、企业设计系统（Design System）与媒体资产中心"
+    },
+    "earns": {
+      "en": "Commercial vendor UI/signage kit licenses and agency design-system governance retainers",
+      "zh": "商业生态伙伴 UI 与导视组件授权包、品牌托管与设计系统交付"
+    },
+    "signature": {
+      "en": "Test any foreground-background brand token pair in the live 8×8 WCAG luminance matrix, toggle 1.5× logo clear-space calipers across substrates, and export Tailwind v4 CSS or W3C JSON tokens.",
+      "zh": "在 8×8 色彩矩阵实测任意品牌前背景配对的 WCAG 对比度与导视牌预览，开关 1.5 倍标志安全距卡尺，一键导出 Tailwind v4 与 W3C 令牌"
+    },
+    "demo": "https://canon.templatecopy.com/",
+    "path": "templates/canon",
+    "version": "1.0.0"
+  },
+  {
+    "name": "arcade",
+    "title": "Arcade",
+    "kind": {
+      "en": "Indie game showcase, interactive world field guide, collector store and Press Kit",
+      "zh": "独立游戏官网、互动世界观图鉴、典藏版直售与媒体资料包（Press Kit）"
+    },
+    "earns": {
+      "en": "Direct DRM-free game keys, soundtrack bundles and physical collector box editions",
+      "zh": "免平台抽成的游戏激活码直售、原声带合集、实体典藏版礼盒"
+    },
+    "signature": {
+      "en": "Flip the vector lock-station diorama between 1.1m Low-Tide Day Shift and 5.8m Spring-Tide Lantern Night to reveal submerged passages and shifting alibis, paired with a 1-click journalist Press Kit.",
+      "zh": "在高低潮昼夜两态间切换水闸站矢量剖面图，看水位涨落点亮铜灯并揭开水下暗道与证词变化，配媒体记者一键复制资料台"
+    },
+    "demo": "https://arcade.templatecopy.com/",
+    "path": "templates/arcade",
+    "version": "1.0.0"
+  },
+  {
+    "name": "commons",
+    "title": "Commons",
+    "kind": {
+      "en": "Nonprofit foundation, conservation trust, open-source grant fund and civic org",
+      "zh": "公益基金会、开源资助基金、环保信托与行业社区协会站"
+    },
+    "earns": {
+      "en": "Monthly steward recurring donations, single public-good grants and corporate patron tiers",
+      "zh": "月捐守护人计划、单笔公益捐赠、企业公益冠名与专项资助"
+    },
+    "signature": {
+      "en": "Slide any monthly or single contribution to split it to the exact cent across 84% field restoration, 11% open sensors and 5% audit ops—converting dollars into metres of riverbank replanted.",
+      "zh": "拨动月捐或单笔金额实时精确到分拆解至一线生态修复、开放传感网与独立审计三项账目，并折算成可感知的河岸修复米数"
+    },
+    "demo": "https://commons.templatecopy.com/",
+    "path": "templates/commons",
+    "version": "1.0.0"
+  },
+  {
+    "name": "monogram",
+    "title": "Monogram",
+    "kind": {
+      "en": "Personal website, principal consultant, fractional advisor, living CV and notes",
+      "zh": "个人主页、独立顾问名片、高管在线简历（CV）与付费咨询预约站"
+    },
+    "earns": {
+      "en": "Fixed-fee architecture critiques, two-week audits and fractional principal retainers",
+      "zh": "付费架构诊断预约、双周专项审计、按周兼职首席顾问（Fractional）"
+    },
+    "signature": {
+      "en": "Flip the entire Swiss 4-column index between Light, Warm Rag and Dark reading papers with zero flash, and scrub your UTC offset to visualize live working-hour overlap beside a print-ready CV.",
+      "zh": "在浅白、暖棉纸与夜间三种阅读纸张间零闪烁切换全站质感，拨动访客时区直观显示每日同步工作重叠时段，配可直印 PDF 的履历页"
+    },
+    "demo": "https://monogram.templatecopy.com/",
+    "path": "templates/monogram",
+    "version": "1.0.0"
   }
 ]

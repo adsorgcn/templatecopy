@@ -1,0 +1,44 @@
+[
+  {
+    "id": "faq-real-webcrypto",
+    "question": "Does the browser verifier on this site compute real cryptographic hashes?",
+    "answer": "Yes. Both the homepage verifier and the /verifier/ Merkle playground call your browser's native Web Crypto API (crypto.subtle.digest('SHA-256')) on every keystroke. Mutating even a single byte recomputes the leaf, intermediate branch and Merkle state root in real time, exposing the exact 256-bit Hamming avalanche divergence against the sealed receipt.",
+    "on": ["home", "verifier"]
+  },
+  {
+    "id": "faq-trusted-setup",
+    "question": "Does Nullproof require a circuit-specific trusted setup ceremony?",
+    "answer": "No. Nullproof circuits compile to a transparent polynomial commitment scheme backed by collision-resistant hash commitments and deterministic Fiat-Shamir transcripts. Adding or upgrading a custom circuit never requires a multi-party toxic-waste ceremony—only deterministic compilation of the public verification key.",
+    "on": ["home", "verifier"]
+  },
+  {
+    "id": "faq-constant-size",
+    "question": "Why does the receipt stay ~11.8 kB whether a batch holds 64 or 4,096 operations?",
+    "answer": "Worker nodes prove sub-batches in parallel and fold sibling proofs through a recursive aggregation circuit. The settlement layer only receives the final folded commitment receipt and public state-root delta, keeping verification time at ~1.9 ms and on-chain calldata constant regardless of batch cardinality.",
+    "on": ["home", "verifier", "pricing"]
+  },
+  {
+    "id": "faq-witness-privacy",
+    "question": "Can the Hosted Prover Cluster inspect or retain our private witness inputs?",
+    "answer": "Hosted worker nodes stream encrypted witness payloads over TLS 1.3 directly into locked non-swappable RAM buffers, zeroize the pages immediately after emitting the 11.8 kB receipt, and write zero witness bytes to disk or telemetry logs. Teams requiring physical tenant isolation can deploy the Self-Hosted Open Prover or reserve a single-tenant Dedicated Sequencer rack.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "faq-token-policy",
+    "question": "Is there a protocol token required to pay for proving or verification?",
+    "answer": "No. Nullproof is pure cryptographic software and compute infrastructure. Self-hosting the Apache-2.0 / MIT prover and verifier costs nothing, and Hosted Prover Cluster plans are billed in standard fiat currency (USD) with predictable per-receipt overage rates and zero speculative token dependencies.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "id": "faq-selfhost-migration",
+    "question": "Can we switch between the Hosted Prover Cluster and Self-Hosted Open Prover without breaking verifiers?",
+    "answer": "Yes. Hosted clusters execute the exact same tagged open-source prover binary and deterministic verification keys published in our repository. Switching endpoints is a one-line RPC URL change in @nullproof/sdk; on-chain and light-client verifiers remain byte-for-byte identical.",
+    "on": ["pricing"]
+  },
+  {
+    "id": "faq-grants",
+    "question": "Do you offer proving credits or grants for open-source cryptography research?",
+    "answer": "Yes. The Nullproof Foundation awards quarterly proving-cluster credits and engineering grants to academic groups, open-source light clients and public-good privacy tools building on our Apache-2.0 / MIT circuits. Apply through /contact/?topic=grant with a brief specification link.",
+    "on": ["home", "pricing"]
+  }
+]

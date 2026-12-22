@@ -1,0 +1,121 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProseContent from '../../components/ProseContent.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('changelog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+
+  return entries.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      newer: idx > 0 ? entries[idx - 1] : null,
+      older: idx < entries.length - 1 ? entries[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  title={`${entry.data.version} · ${entry.data.title}`}
+  description={entry.data.description}
+  articleDate={entry.data.date}
+>
+  <article class="bg-canvas">
+    <header class="exhibition-grid border-b border-rule bg-panel/70">
+      <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+        <nav aria-label="Breadcrumb" class="mb-4 font-mono text-xs text-ash">
+          <a href="/" class="hover:text-chalk">Overview</a>
+          <span class="mx-2" aria-hidden="true">/</span>
+          <a href="/changelog/" class="hover:text-chalk">Changelog</a>
+          <span class="mx-2" aria-hidden="true">/</span>
+          <span class="text-saffron">{entry.data.version}</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <span class="rounded bg-saffron px-2.5 py-0.5 font-bold text-canvas">
+            {entry.data.version}
+          </span>
+          <span class="rounded bg-tile px-2.5 py-0.5 text-chalk">
+            {entry.data.category}
+          </span>
+          {entry.data.breaking && (
+            <span class="rounded bg-vermilion/20 px-2.5 py-0.5 font-bold text-vermilion ring-1 ring-vermilion/50">
+              BREAKING CHANGE
+            </span>
+          )}
+          <time datetime={entry.data.date.toISOString()} class="text-ash">
+            Published {entry.data.date.toISOString().slice(0, 10)}
+          </time>
+        </div>
+
+        <h1
+          id="main-content"
+          tabindex="-1"
+          class="mt-4 font-display text-3xl font-bold tracking-tight text-chalk sm:text-5xl"
+        >
+          {entry.data.title}
+        </h1>
+
+        <p class="mt-4 text-base leading-relaxed text-ash sm:text-lg">
+          {entry.data.description}
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4 font-mono text-xs text-ash">
+          <span>Authored by: <strong class="text-chalk">{entry.data.authorRole}</strong></span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span>Chapters:</span>
+            {entry.data.affectedChapters.map((ch) => (
+              <span class="rounded border border-rule bg-canvas px-2 py-0.5 text-chalk">{ch}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <ProseContent>
+        <Content />
+      </ProseContent>
+
+      <AdSlot slot="changelog" />
+
+      <nav
+        aria-label="Adjacent releases"
+        class="mt-12 grid gap-4 border-t border-rule pt-8 sm:grid-cols-2"
+      >
+        {older ? (
+          <a
+            href={`/changelog/${older.id}/`}
+            class="panel-card rounded-lg border border-rule bg-panel p-4 transition-colors hover:border-saffron"
+          >
+            <span class="block font-mono text-xs text-ash">← Previous Release ({older.data.version})</span>
+            <span class="mt-1 block font-display text-base font-bold text-chalk">{older.data.title}</span>
+          </a>
+        ) : (
+          <div></div>
+        )}
+
+        {newer && (
+          <a
+            href={`/changelog/${newer.id}/`}
+            class="panel-card rounded-lg border border-rule bg-panel p-4 text-right transition-colors hover:border-saffron"
+          >
+            <span class="block font-mono text-xs text-ash">Newer Release ({newer.data.version}) →</span>
+            <span class="mt-1 block font-display text-base font-bold text-chalk">{newer.data.title}</span>
+          </a>
+        )}
+      </nav>
+    </div>
+  </article>
+
+  <CtaBand />
+</BaseLayout>

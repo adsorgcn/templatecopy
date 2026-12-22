@@ -1,0 +1,188 @@
+---
+/**
+ * /notes/[slug]/ — DFM Engineering Design Guide Article Page with optional AdSlot.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import AssemblySvg from '../../components/AssemblySvg.astro';
+import BadgeSvg from '../../components/BadgeSvg.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import RfqCtaBand from '../../components/RfqCtaBand.astro';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { articleSchema, breadcrumbs } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', (n) => !n.data.draft);
+  return notes.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, allNotes: notes },
+  }));
+}
+
+const { entry, allNotes } = Astro.props;
+const n = entry.data;
+const { Content, headings } = await render(entry);
+const authorEntry = await getEntry(n.author);
+const author = authorEntry.data;
+const relatedProducts = await Promise.all(n.relatedProducts.map((ref) => getEntry(ref)));
+const path = `/notes/${entry.id}/`;
+const mins = readMinutes(entry.body);
+const toc = headings.filter((h) => h.depth === 2);
+const otherNotes = allNotes.filter((item) => item.id !== entry.id);
+---
+
+<Base
+  title={`${n.docNo}: ${n.title}`}
+  description={n.description}
+  type="article"
+  published={n.date}
+  modified={n.updated ?? n.date}
+  schema={[
+    articleSchema({
+      slug: entry.id,
+      title: n.title,
+      description: n.description,
+      date: n.date,
+      updated: n.updated,
+      authorName: author.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'DFM Notes', href: '/notes/' },
+      { label: n.docNo, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${n.docNo} // ${n.topic.toUpperCase()}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'DFM Notes', href: '/notes/' },
+      { label: n.docNo },
+    ]}
+    title={n.title}
+    lead={n.description}
+    metrics={[
+      { label: 'Document ID', value: n.docNo },
+      { label: 'Published', value: shortDate(n.date) },
+      { label: 'Reading Time', value: `${mins} min` },
+      { label: 'Author Bay', value: author.department },
+    ]}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Sticky Left Engineering Summary & TOC Rail -->
+      <aside class="lg:col-span-4" aria-label="Article specification summary">
+        <div class="spec-panel-heavy bg-surface p-5 lg:sticky lg:top-24 space-y-5">
+          <div class="border-l-3 border-brass bg-brass-wash/60 p-3.5">
+            <p class="spec-code text-brass">Shop-Floor Design Rule</p>
+            <p class="mt-1 font-mono text-xs leading-relaxed text-steel">{n.keyRule}</p>
+          </div>
+
+          {
+            toc.length > 0 && (
+              <div class="border-t border-rule pt-4">
+                <p class="spec-code text-steel mb-2.5">Sections on This Sheet</p>
+                <ol class="space-y-2 text-xs">
+                  {toc.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} class="text-gunmetal hover:text-cobalt hover:underline">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          }
+
+          {
+            relatedProducts.length > 0 && (
+              <div class="border-t border-rule pt-4">
+                <p class="spec-code text-steel mb-2.5">Related Reference Hardware</p>
+                <ul class="space-y-2 text-xs">
+                  {relatedProducts.map((rp) => (
+                    <li>
+                      <a
+                        href={`/products/${rp.id}/`}
+                        class="flex items-center justify-between border border-rule bg-alloy px-3 py-2 font-mono text-steel hover:border-cobalt hover:text-cobalt"
+                      >
+                        <span class="truncate mr-2">
+                          <strong>{rp.data.partNo}</strong> · {rp.data.name}
+                        </span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+
+          <div class="border-t border-rule pt-4">
+            <a href="/rfq/" class="btn btn-cobalt w-full text-xs">
+              <span>Send Print for Free DFM Check →</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Engineering Article Body -->
+      <div class="lg:col-span-8">
+        <div class="spec-panel-heavy bg-surface p-4 mb-8">
+          <div class="flex items-center justify-between border-b border-rule pb-2 mb-3 font-mono text-xs text-gunmetal">
+            <span>REFERENCE SCHEMATIC // {n.docNo}</span>
+            <span>UNIT: MM / µM</span>
+          </div>
+          <AssemblySvg kind={n.drawing} uid={`note-${entry.id}`} />
+        </div>
+
+        <div class="prose-spec">
+          <Content />
+        </div>
+
+        <!-- Optional AdSense Slot (hidden unless site.ads.adsenseClient is configured) -->
+        <AdSlot name="notes" />
+
+        <!-- Author Sign-Off Card -->
+        <div class="mt-10 spec-panel-heavy bg-surface p-5 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <BadgeSvg name={author.name} badge={author.badge} />
+          <div>
+            <p class="spec-code text-cobalt">
+              AUTHORED BY // {author.department} · {author.yearsExperience} YRS FLOOR EXP.
+            </p>
+            <p class="mt-0.5 font-display text-lg font-semibold text-steel">
+              {author.name} — <span class="font-normal text-gunmetal">{author.role}</span>
+            </p>
+            <p class="mt-1 text-xs leading-relaxed text-gunmetal">{author.bio}</p>
+          </div>
+        </div>
+
+        {
+          otherNotes.length > 0 && (
+            <div class="mt-10 border-t-[1.5px] border-steel pt-6">
+              <p class="spec-code text-gunmetal mb-3">Companion DFM Application Notes</p>
+              <div class="grid gap-3 sm:grid-cols-2">
+                {otherNotes.map((o) => (
+                  <a
+                    href={`/notes/${o.id}/`}
+                    class="spec-panel p-4 hover:border-cobalt transition-colors block"
+                  >
+                    <p class="font-mono text-xs font-semibold text-cobalt">
+                      {o.data.docNo} · <time datetime={isoDate(o.data.date)}>{shortDate(o.data.date)}</time>
+                    </p>
+                    <p class="mt-1 font-display text-sm font-semibold text-steel">{o.data.title}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <RfqCtaBand />
+</Base>

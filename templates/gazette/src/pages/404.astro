@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+
+<BaseLayout
+  title="404 — Dispatch Not Found on the Wire"
+  description="The requested Morningwire dispatch or archive ledger could not be located at this URL."
+  is404={true}
+  noindex={true}
+>
+  <section class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="border-2 border-press bg-cell p-6 sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-press pb-3 font-mono text-xs">
+        <span class="bg-wire px-2 py-0.5 font-bold uppercase tracking-wider text-white">
+          ERR 404 // UNFILED ROUTE
+        </span>
+        <span class="text-slate">{site.edition.issueLabel}</span>
+      </div>
+
+      <h1 class="mt-5 font-display text-3xl font-extrabold tracking-tight text-press sm:text-5xl">
+        Dispatch Not Found on the{' '}
+        <span class="italic text-wire">06:00 UTC Wire</span>
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate">
+        The docket URL you requested may have moved into a sector bureau archive or been mistyped. Return to today’s front-page reading console or jump directly to one of our active desks below.
+      </p>
+
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a
+          href="/"
+          class="bg-wire px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-press"
+        >
+          Return to Front Page →
+        </a>
+        <a
+          href="/briefings/"
+          class="border border-press bg-broadsheet px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-press hover:bg-column"
+        >
+          06:00 UTC Briefings
+        </a>
+        <a
+          href="/desks/"
+          class="border border-press bg-broadsheet px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-press hover:bg-column"
+        >
+          All 4 Sector Desks
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

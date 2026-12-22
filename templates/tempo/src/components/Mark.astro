@@ -1,0 +1,30 @@
+---
+/** @block tempo/chrome/Mark */
+import { site } from '../site.config';
+---
+
+<span class="inline-flex items-center gap-2.5">
+  <svg
+    width="34"
+    height="34"
+    viewBox="0 0 34 34"
+    fill="none"
+    aria-hidden="true"
+    class="shrink-0"
+  >
+    <rect x="1" y="1" width="32" height="32" fill="#F6F6F4" stroke="#141514" stroke-width="2" />
+    <line x1="6" y1="17" x2="28" y2="17" stroke="#141514" stroke-width="2.5" />
+    <rect x="8.5" y="8" width="3.5" height="18" fill="#141514" />
+    <rect x="13.5" y="11" width="2.5" height="12" fill="#C43D12" />
+    <rect x="18" y="11" width="2.5" height="12" fill="#C43D12" />
+    <rect x="22" y="8" width="3.5" height="18" fill="#141514" />
+  </svg>
+  <span class="flex flex-col leading-none">
+    <span class="font-display text-base font-bold uppercase tracking-wider text-iron sm:text-lg">
+      {site.name}
+    </span>
+    <span class="hidden sm:block font-mono text-[0.65rem] uppercase tracking-widest text-slate">
+      Athletic Club
+    </span>
+  </span>
+</span>

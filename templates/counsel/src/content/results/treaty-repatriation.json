@@ -1,0 +1,20 @@
+{
+  "docketNo": "MATTER § AV-2026-03",
+  "practice": "tax-structuring",
+  "practiceLabel": "Cross-Border Tax",
+  "leadPartner": "julian-alder",
+  "clientProfile": "Canadian precision medical-instrument manufacturer expanding into Northern Europe",
+  "jurisdictions": "Canada · United Kingdom · Netherlands",
+  "title": "Three-Tier Holding Restructuring & Bilateral Treaty Withholding Clearance",
+  "posture": "Legacy conduit holding layer lacked local board substance under the Multilateral Instrument Principal Purpose Test, exposing $14.8M in accumulated earnings to 15%–25% dividend withholding.",
+  "outcome": "Collapsed redundant intermediate entity, established verifiable UK operational treasury governance and secured treaty relief reducing dividend withholding leakage to the 5% statutory treaty floor.",
+  "metrics": [
+    { "label": "Withholding Reduction", "value": "20% → 5%" },
+    { "label": "Preserved Cash Yield", "value": "$2.22M" },
+    { "label": "Audit Adjustments", "value": "Zero Penalties" }
+  ],
+  "feeStructure": "Phase I Opinion ($4,300 fixed) + Stage II Filings ($11,800 capped)",
+  "year": 2026,
+  "featured": true,
+  "order": 2
+}

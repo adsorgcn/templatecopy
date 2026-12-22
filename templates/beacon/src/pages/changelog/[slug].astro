@@ -1,0 +1,77 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const entries = await getCollection('changelog');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+};
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const path = `/changelog/${entry.id}/`;
+---
+
+<Base
+  title={`v${entry.data.version}: ${entry.data.title}`}
+  description={entry.data.summary}
+  type="article"
+  published={entry.data.date}
+  schema={[
+    article({
+      type: 'TechArticle',
+      title: `v${entry.data.version}: ${entry.data.title}`,
+      description: entry.data.summary,
+      path,
+      date: entry.data.date,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Changelog', href: '/changelog/' },
+      { label: `v${entry.data.version}`, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Changelog', href: '/changelog/' },
+      { label: `v${entry.data.version}` },
+    ]}
+    code={`RELEASE v${entry.data.version}`}
+    label={shortDate(entry.data.date)}
+    title={entry.data.title}
+    lead={entry.data.summary}
+    narrow
+  >
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      {entry.data.kinds.map((k) => (
+        <span class={k === 'security' ? 'pill-ok' : 'pill-ultra'}>{k}</span>
+      ))}
+      <time class="ml-2 font-mono text-xs text-slate" datetime={isoDate(entry.data.date)}>
+        Published {shortDate(entry.data.date)}
+      </time>
+    </div>
+  </PageHead>
+
+  <article class="section-y">
+    <div class="shell max-w-4xl">
+      <div class="dossier">
+        <div class="dossier-sheet p-6 sm:p-10">
+          <div class="prose-beacon mx-auto">
+            <Content />
+          </div>
+          <div class="mt-10 border-t border-line pt-6">
+            <a href="/changelog/" class="link text-sm font-medium">← All platform releases</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <CtaBand />
+</Base>

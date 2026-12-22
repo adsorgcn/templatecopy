@@ -1,0 +1,52 @@
+[
+  {
+    "id": "obd-inspection",
+    "code": "OP-01",
+    "label": "Annual Inspection & OBD Telemetry",
+    "hours": 1.0,
+    "partsCost": 42,
+    "partsSpec": "Activated-carbon cabin filter, inspection seals & 64-point hoist sheet",
+    "torqueNote": "CAN-FD module sweep + fastener witness check",
+    "defaultChecked": true
+  },
+  {
+    "id": "brake-flush",
+    "code": "OP-02",
+    "label": "Brake Fluid Boil-Point Flush",
+    "hours": 0.8,
+    "partsCost": 38,
+    "partsSpec": "1.5L sealed DOT 4 LV Class 6 tin + caliper slide pin grease & boil printout",
+    "torqueNote": "11 Nm bleed nipple · > 265°C dry boil verified",
+    "defaultChecked": true
+  },
+  {
+    "id": "laser-alignment",
+    "code": "OP-03",
+    "label": "4-Wheel Laser Alignment",
+    "hours": 1.1,
+    "partsCost": 18,
+    "partsSpec": "Eccentric cam lock hardware & ceramic anti-seize + 0.01° angle sheet",
+    "torqueNote": "95 Nm tie-rod jam nut · 0.00° thrust line target",
+    "defaultChecked": false
+  },
+  {
+    "id": "hv-coolant-test",
+    "code": "OP-04",
+    "label": "HV Battery Coolant & Isolation Test",
+    "hours": 1.6,
+    "partsCost": 94,
+    "partsSpec": "Low-conductivity dielectric glycol vacuum bleed (-0.85 bar) & HV seal kit",
+    "torqueNote": "1,000V megohmmeter > 500 MΩ · 8.5 Nm shield bolts",
+    "defaultChecked": false
+  },
+  {
+    "id": "ceramic-decon",
+    "code": "OP-05",
+    "label": "Ceramic Paint Decontamination",
+    "hours": 2.4,
+    "partsCost": 115,
+    "partsSpec": "pH-neutral iron fallout wash, fine clay, 9H siloxane coat & micron depth log",
+    "torqueNote": "Bay 07 dust-controlled cure · 42-point ultrasonic map",
+    "defaultChecked": false
+  }
+]

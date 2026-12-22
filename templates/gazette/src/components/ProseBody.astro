@@ -1,0 +1,14 @@
+---
+/** @block gazette/editorial/ProseBody */
+import { formatExternalLinks } from '../site.config';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = 'prose-gazette' } = Astro.props;
+const rawHtml = await Astro.slots.render('default');
+const safeHtml = formatExternalLinks(rawHtml);
+---
+
+<div class={className} set:html={safeHtml} />

@@ -1,0 +1,21 @@
+{
+  "id": "sequencer",
+  "name": "Dedicated Sequencer",
+  "badge": "Custom Hardware & Audit",
+  "blurb": "Single-tenant bare-metal GPU racks, custom arithmetic circuit engineering and formal verification sign-off.",
+  "priceMonthly": null,
+  "priceAnnual": null,
+  "unit": "annual contract · PO invoicing",
+  "note": "Reserved GPU clusters from $2,400/mo + custom circuit review",
+  "features": [
+    "Dedicated single-tenant GPU prover nodes & private mTLS VPC",
+    "Custom circuit design, lookup-table tuning & formal verification",
+    "Co-located high-throughput batch sequencer with <400 ms pre-confirm",
+    "24/7 cryptographic incident pager (<2 hr response SLA)",
+    "Custom legal riders, signed audit trails & wire invoicing"
+  ],
+  "cta": "Scope Dedicated Cluster",
+  "featured": false,
+  "contactSales": true,
+  "order": 3
+}

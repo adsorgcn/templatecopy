@@ -1,0 +1,62 @@
+[
+  {
+    "id": "tr-clara-fenwick",
+    "name": "Dr. Clara Fenwick",
+    "role": "Chair & Lead Catchment Hydrologist",
+    "committee": "Hydrology & Grant Allocation",
+    "term": "2023–2027 (Term 2)",
+    "compensation": "$0 (Charter Unpaid)",
+    "specialty": "Fluvial geomorphology, alluvial sediment transport & bio-revetments",
+    "conflictDeclaration": "None declared · Independent retired river geomorphologist"
+  },
+  {
+    "id": "tr-maeve-thornbury",
+    "name": "Maeve Thornbury",
+    "role": "Honorary Treasurer",
+    "committee": "Audit & Quarterly Ledger",
+    "term": "2024–2028 (Term 2)",
+    "compensation": "$0 (Charter Unpaid)",
+    "specialty": "Public-sector forensic accounting & charitable endowment controls",
+    "conflictDeclaration": "None declared · No ties to timber or quarry suppliers"
+  },
+  {
+    "id": "tr-rowan-halstead",
+    "name": "Rowan Halstead",
+    "role": "Rights-of-Way & Timber Trustee",
+    "committee": "Footpaths & Volunteer Safety",
+    "term": "2025–2029 (Term 1)",
+    "compensation": "$0 (Charter Unpaid)",
+    "specialty": "Traditional green-oak bridge carpentry & parish footpath law",
+    "conflictDeclaration": "Recuses from sawmill tenders within 30 km of Brackenford"
+  },
+  {
+    "id": "tr-soren-lindqvist",
+    "name": "Soren Lindqvist",
+    "role": "Open Telemetry & Commons Trustee",
+    "committee": "CC0 Hardware & Data",
+    "term": "2024–2028 (Term 1)",
+    "compensation": "$0 (Charter Unpaid)",
+    "specialty": "Low-power LoRaWAN instrumentation & optical dissolved-oxygen sensors",
+    "conflictDeclaration": "None declared · All PCB designs dedicated to CC0 1.0"
+  },
+  {
+    "id": "tr-nadia-mercer",
+    "name": "Nadia Mercer",
+    "role": "Riparian Landowner Liaison",
+    "committee": "Easements & Grazing Buffers",
+    "term": "2023–2027 (Term 1)",
+    "compensation": "$0 (Charter Unpaid)",
+    "specialty": "Agro-ecological pasture fencing & floodplain meadow botany",
+    "conflictDeclaration": "Grants rent-free access across 0.3 km of lower Kestrel pasture"
+  },
+  {
+    "id": "tr-gareth-oakhaven",
+    "name": "Gareth Oakhaven",
+    "role": "Secretary & Public Assembly Clerk",
+    "committee": "Charter Governance",
+    "term": "2025–2029 (Term 1)",
+    "compensation": "$0 (Charter Unpaid)",
+    "specialty": "Commons law, open-access easements & freedom-of-information archives",
+    "conflictDeclaration": "None declared · Independent civic paralegal"
+  }
+]

@@ -1,0 +1,109 @@
+---
+/**
+ * Field & Route Journal Index (/journal/).
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import VehicleProfileSvg from '../../components/VehicleProfileSvg.astro';
+import CrewBadge from '../../components/CrewBadge.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { readMinutes, shortDate } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const [rawPosts, rawCrew] = await Promise.all([
+  getCollection('journal', (p) => !p.data.draft),
+  getCollection('crew'),
+]);
+
+const posts = rawPosts.sort((a, b) => +b.data.date - +a.data.date);
+const crewMap = new Map(rawCrew.map((c) => [c.id, c.data]));
+---
+
+<Base
+  title="Field & Route Dispatches"
+  description={`Technical field dispatches from ${site.name} on high-alpine pass timing, 800-volt sub-zero touring, Mediterranean Posidonia mooring rules and luggage geometry.`}
+  schema={[
+    webPage('CollectionPage', 'Field & Route Dispatches', '/journal/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Journal', href: '/journal/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 05 // FIELD & ROUTE DISPATCH ARCHIVE"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Journal' }]}
+    title="Field dispatches."
+    accent="Measured on road & sea."
+    lead="Practical telemetry from our chassis technicians and marine captains — pass clearings, 800V winter charging curves, coastal anchoring decrees and luggage geometry."
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <p class="spec-label text-pewter">{posts.length} PUBLISHED DISPATCHES</p>
+        <a href="/journal/rss.xml" class="text-link font-mono text-xs uppercase">
+          Subscribe via RSS feed →
+        </a>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-2">
+        {
+          posts.map((post) => {
+            const author = crewMap.get(post.data.author.id);
+            const mins = readMinutes(post.body);
+            return (
+              <article class="spec-frame flex flex-col justify-between bg-panel p-5 sm:p-7">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                    <span class="racing-tag">{post.data.dispatchNo}</span>
+                    <div class="font-mono text-xs text-pewter">
+                      <time datetime={post.data.date.toISOString()}>{shortDate(post.data.date)}</time>
+                      <span> · {mins} min read</span>
+                    </div>
+                  </div>
+
+                  <div class="mt-4">
+                    <VehicleProfileSvg
+                      profile={post.data.profile}
+                      code={post.data.dispatchNo}
+                      compact={true}
+                    />
+                  </div>
+
+                  <div class="mt-4 flex flex-wrap gap-1.5">
+                    {post.data.tags.map((tag) => <span class="stone-tag">{tag}</span>)}
+                  </div>
+
+                  <h2 class="headline mt-3 text-2xl text-obsidian">
+                    <a href={`/journal/${post.id}/`} class="hover:text-racing">
+                      {post.data.title}
+                    </a>
+                  </h2>
+                  <p class="mt-2.5 text-sm leading-relaxed text-pewter">{post.data.description}</p>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
+                  {author && (
+                    <div class="flex items-center gap-3">
+                      <CrewBadge name={author.name} emblem={author.emblem} />
+                      <div class="text-xs">
+                        <p class="font-display font-bold text-obsidian">{author.name}</p>
+                        <p class="font-mono text-pewter">{author.depot}</p>
+                      </div>
+                    </div>
+                  )}
+                  <a href={`/journal/${post.id}/`} class="btn btn-panel min-h-9 px-3 py-1.5 text-xs">
+                    <span>Read dispatch</span>
+                    <span class="arrow" aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

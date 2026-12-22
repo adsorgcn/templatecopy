@@ -1,0 +1,84 @@
+---
+/** @block gallery/chrome/Footer */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import Mark from './Mark.astro';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="border-t-2 border-carbon bg-plinth text-carbon">
+  <div class="shell py-14 lg:py-20">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" aria-label={`${site.name} home`}>
+          <Mark />
+        </a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-ash">
+          {site.footer.blurb}
+        </p>
+
+        <dl class="mt-6 space-y-2.5 border-t border-rule pt-5 font-mono text-xs text-ash">
+          <div>
+            <dt class="uppercase tracking-wider text-carbon">Premises</dt>
+            <dd class="mt-0.5">{site.company.address}</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wider text-carbon">Gallery Hours</dt>
+            <dd class="mt-0.5">{site.company.hours}</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wider text-carbon">Registrar &amp; Print Desk</dt>
+            <dd class="mt-0.5">
+              <a href={`mailto:${site.email}`} class="text-link font-medium">{site.email}</a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="grid gap-8 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <p class="plaque-meta border-b border-carbon pb-2 text-carbon">{col.title}</p>
+              <ul class="mt-4 space-y-2.5 text-sm">
+                {col.links.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      {...linkAttrs(link.href)}
+                      class="text-ash transition-colors hover:text-vermilion hover:underline"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6 font-mono text-xs text-ash">
+      <p>
+        © {year} {site.company.legalName}. Est. {site.company.founded} · {site.company.skylight}.
+      </p>
+      <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {
+          site.social.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                {...linkAttrs(s.href)}
+                class="uppercase tracking-wider text-carbon hover:text-vermilion hover:underline"
+              >
+                {s.label} ↗
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,38 @@
+---
+/** @block academy/monetization/AdSlot */
+import { site } from '../site.config';
+
+interface Props {
+  slot: keyof typeof site.ads.slots;
+  class?: string;
+}
+
+const { slot, class: className = '' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slotId = site.ads.slots[slot]?.trim() ?? '';
+const enabled = Boolean(client && slotId);
+---
+
+{
+  enabled && (
+    <aside
+      aria-label="Sponsored academic notice"
+      class={`my-8 border border-rule bg-stone p-4 ${className}`}
+    >
+      <div class="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate">
+        Sponsored Academic Notice
+      </div>
+      <ins
+        class="adsbygoogle block"
+        style="display:block"
+        data-ad-client={client}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </aside>
+  )
+}

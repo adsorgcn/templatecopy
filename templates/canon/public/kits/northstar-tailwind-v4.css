@@ -1,0 +1,17 @@
+/* Northstar Manual v2.4 — Meridian Transit Tailwind v4 @theme Token Sheet */
+@theme {
+  --color-canvas: #101215;    /* MT-Coat 01 · Night Canvas */
+  --color-panel: #181B20;     /* MT-Coat 02 · Concourse Panel */
+  --color-tile: #21252C;      /* MT-Coat 03 · Platform Tile */
+  --color-rule: #2E343E;      /* MT-Coat 00 · Structural Rule */
+  --color-chalk: #F3F4F6;     /* MT-Coat 04 · Signal Chalk (>15:1) */
+  --color-ash: #9DA4B0;       /* MT-Coat 05 · Ballast Ash (>6.8:1) */
+  --color-saffron: #F4B942;   /* MT-Coat 06 · Transit Saffron (ALWAYS pair with #101215 ink) */
+  --color-vermilion: #E04F33; /* MT-Coat 07 · Interchange Vermilion */
+  --color-cobalt: #3B82F6;    /* MT-Coat 08 · Harbor Cobalt */
+  --color-pass: #34D399;     /* MT-Coat 09 · Signal Pass */
+
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}

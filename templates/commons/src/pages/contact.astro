@@ -1,0 +1,266 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+
+const events = (await getCollection('events')).map((e) => ({
+  id: e.data.id,
+  label: `${e.data.code}: ${e.data.title} (${e.data.dayLabel})`,
+}));
+
+const formEndpoint = site.formEndpoint.trim();
+---
+
+<BaseLayout
+  title="Contact, Grant Desk & Workday Registration"
+  description="Reach the Watershed Trust towpath desk to finalize a steward pledge, reserve a Saturday river-planting spot, or inquire about basin grants and open water telemetry."
+>
+  <section class="border-b-2 border-slate bg-ledger/55 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+        Towpath Office &amp; Steward Desk
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-bold text-slate sm:text-5xl">
+        Contact, Pledge Desk &amp;{' '}<span class="italic text-emerald">Crew Sign-Up</span>
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+        Whether you are earmarking a basin contribution, registering for a Saturday willow-staking crew,
+        or auditing our CC0 buoy calibration logs, our stewards respond within two working days.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <!-- Main Form -->
+        <div class="border-2 border-slate bg-card p-6 sm:p-8 lg:col-span-7">
+          <div
+            id="prefill-banner"
+            hidden
+            class="mb-6 border border-emerald bg-emerald/10 p-3.5 font-mono text-xs text-slate"
+          />
+
+          <form
+            id="commons-contact-form"
+            action={formEndpoint || undefined}
+            method={formEndpoint ? 'POST' : undefined}
+            data-fallback-email={site.email}
+            class="space-y-5"
+          >
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label for="contact-name" class="block font-mono text-xs font-semibold uppercase tracking-wider text-slate">
+                  Full Name *
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Dr. Clara Fenwick"
+                  class="mt-1.5 w-full border border-slate bg-paper px-3.5 py-2.5 text-sm text-slate focus:border-emerald focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="contact-email" class="block font-mono text-xs font-semibold uppercase tracking-wider text-slate">
+                  Email Address *
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="you@example.org"
+                  class="mt-1.5 w-full border border-slate bg-paper px-3.5 py-2.5 text-sm text-slate focus:border-emerald focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label for="contact-topic" class="block font-mono text-xs font-semibold uppercase tracking-wider text-slate">
+                  Inquiry Type
+                </label>
+                <select
+                  id="contact-topic"
+                  name="topic"
+                  class="mt-1.5 w-full border border-slate bg-paper px-3.5 py-2.5 text-sm text-slate focus:border-emerald focus:outline-none"
+                >
+                  <option value="Steward Contribution / Grant Pledge">Steward Contribution / Grant Pledge</option>
+                  <option value="Volunteer Workday RSVP">Volunteer Workday RSVP</option>
+                  <option value="CC0 Telemetry & Open Hardware">CC0 Telemetry &amp; Open Hardware</option>
+                  <option value="Ledger Audit & Governance Inquiry">Ledger Audit &amp; Governance Inquiry</option>
+                  <option value="Riparian Landowner Easement">Riparian Landowner Easement</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="contact-basin" class="block font-mono text-xs font-semibold uppercase tracking-wider text-slate">
+                  Catchment / Session (Optional)
+                </label>
+                <select
+                  id="contact-basin"
+                  name="basin_or_event"
+                  class="mt-1.5 w-full border border-slate bg-paper px-3.5 py-2.5 text-sm text-slate focus:border-emerald focus:outline-none"
+                >
+                  <option value="Unrestricted (84/11/5 Charter Split)">Unrestricted (84/11/5 Charter Split)</option>
+                  {site.organization.basins.map((b) => (
+                    <option value={b}>{b}</option>
+                  ))}
+                  {events.map((ev) => (
+                    <option value={ev.id}>{ev.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="contact-message" class="block font-mono text-xs font-semibold uppercase tracking-wider text-slate">
+                Details, Reach Code, or Wader Boot Size *
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="5"
+                required
+                placeholder="Include any project code (e.g. PRJ-2026-01), DAF wire inquiry, or workday boot size..."
+                class="mt-1.5 w-full border border-slate bg-paper px-3.5 py-2.5 text-sm text-slate focus:border-emerald focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 border border-emerald bg-emerald px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-slate hover:bg-slate cursor-pointer"
+            >
+              <span>{formEndpoint ? 'Submit to Steward Desk' : 'Compose Structured Dispatch'}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Direct Desks & Towpath Office -->
+        <aside class="space-y-6 lg:col-span-5">
+          <div class="border border-slate bg-card p-6">
+            <h2 class="border-b border-rule pb-3 font-serif text-xl font-bold text-slate">
+              Direct Steward{' '}<span class="italic text-emerald">Desks</span>
+            </h2>
+            <dl class="mt-4 space-y-3.5 font-mono text-xs">
+              <div>
+                <dt class="uppercase tracking-wider text-muted">General Towpath Desk</dt>
+                <dd class="mt-0.5">
+                  <a href={`mailto:${site.email}`} class="font-semibold text-emerald underline underline-offset-4 hover:text-ochre">
+                    {site.email}
+                  </a>
+                </dd>
+              </div>
+              {site.emails.grants && (
+                <div>
+                  <dt class="uppercase tracking-wider text-muted">Grants, DAFs &amp; Reach Patrons</dt>
+                  <dd class="mt-0.5">
+                    <a href={`mailto:${site.emails.grants}`} class="font-semibold text-emerald underline underline-offset-4 hover:text-ochre">
+                      {site.emails.grants}
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {site.emails.volunteer && (
+                <div>
+                  <dt class="uppercase tracking-wider text-muted">Volunteer Crews &amp; Safety</dt>
+                  <dd class="mt-0.5">
+                    <a href={`mailto:${site.emails.volunteer}`} class="font-semibold text-emerald underline underline-offset-4 hover:text-ochre">
+                      {site.emails.volunteer}
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {site.emails.audit && (
+                <div>
+                  <dt class="uppercase tracking-wider text-muted">Honorary Treasurer &amp; Audit</dt>
+                  <dd class="mt-0.5">
+                    <a href={`mailto:${site.emails.audit}`} class="font-semibold text-emerald underline underline-offset-4 hover:text-ochre">
+                      {site.emails.audit}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+
+          <div class="border border-slate bg-ledger/70 p-6">
+            <h2 class="border-b border-rule pb-3 font-serif text-xl font-bold text-slate">
+              Towpath{' '}<span class="italic text-emerald">Headquarters</span>
+            </h2>
+            <p class="mt-3 text-sm font-semibold text-slate">{site.organization.legalName}</p>
+            <p class="mt-1 text-sm text-muted">{site.organization.address}</p>
+            <p class="mt-3 font-mono text-xs text-slate">{site.organization.hours}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const tier = params.get('tier');
+  const amount = params.get('amount');
+  const cadence = params.get('cadence');
+  const eventId = params.get('event');
+
+  const banner = document.getElementById('prefill-banner');
+  const topicSelect = document.getElementById('contact-topic') as HTMLSelectElement | null;
+  const basinSelect = document.getElementById('contact-basin') as HTMLSelectElement | null;
+  const msgArea = document.getElementById('contact-message') as HTMLTextAreaElement | null;
+  const form = document.getElementById('commons-contact-form') as HTMLFormElement | null;
+
+  if (tier && msgArea) {
+    if (topicSelect) topicSelect.value = 'Steward Contribution / Grant Pledge';
+    const summary = `Pledge Selection: ${tier}${amount ? ` — $${amount}` : ''}${cadence ? ` (${cadence})` : ''}`;
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = `Pre-filled from Impact Splitter: ${summary}`;
+    }
+    msgArea.value = `${summary}\nPreferred payment method (invoice / wire / card link): `;
+  } else if (eventId && msgArea) {
+    if (topicSelect) topicSelect.value = 'Volunteer Workday RSVP';
+    if (basinSelect) {
+      for (const opt of Array.from(basinSelect.options)) {
+        if (opt.value === eventId) basinSelect.value = eventId;
+      }
+    }
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = `Pre-filled Volunteer Crew RSVP: ${eventId}`;
+    }
+    msgArea.value = `Please reserve 1 crew spot for ${eventId}.\nWader boot size (if river planting): `;
+  }
+
+  if (form && !form.getAttribute('action')) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const targetEmail = form.dataset.fallbackEmail || 'stewards@example.com';
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '');
+      const email = String(fd.get('email') || '');
+      const topic = String(fd.get('topic') || 'Inquiry');
+      const scope = String(fd.get('basin_or_event') || '');
+      const message = String(fd.get('message') || '');
+
+      const subject = `[Watershed Trust] ${topic} — ${name}`;
+      const body = [
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Topic: ${topic}`,
+        `Scope / Event: ${scope}`,
+        '',
+        message,
+      ].join('\n');
+
+      window.location.href = `mailto:${targetEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

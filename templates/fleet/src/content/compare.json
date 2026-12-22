@@ -1,0 +1,92 @@
+[
+  {
+    "group": "Allocation & Fleet Scope",
+    "feature": "Included charter days (12-month validity)",
+    "values": {
+      "alpine2500": "10 charter days",
+      "continent6000": "22 charter days",
+      "syndicate": "45 charter days"
+    }
+  },
+  {
+    "group": "Allocation & Fleet Scope",
+    "feature": "Land Touring & 800V Electric Wagons",
+    "values": {
+      "alpine2500": true,
+      "continent6000": true,
+      "syndicate": true
+    }
+  },
+  {
+    "group": "Allocation & Fleet Scope",
+    "feature": "Alpenglow Camper L2 (4x4 Overland)",
+    "values": {
+      "alpine2500": "1:1 day swap",
+      "continent6000": true,
+      "syndicate": true
+    }
+  },
+  {
+    "group": "Allocation & Fleet Scope",
+    "feature": "Solstice 42 Daycruiser (Antibes & Bergen)",
+    "values": {
+      "alpine2500": false,
+      "continent6000": "Included (2 credits/day)",
+      "syndicate": "Included + 3 skippered days"
+    }
+  },
+  {
+    "group": "Mileage, Bunkers & Handovers",
+    "feature": "Pooled kilometer & nautical log",
+    "values": {
+      "alpine2500": "2,500 km pooled",
+      "continent6000": "6,000 km + 180 nm",
+      "syndicate": "Unlimited Touring"
+    }
+  },
+  {
+    "group": "Mileage, Bunkers & Handovers",
+    "feature": "Airport Apron & Marina Slipway Handover",
+    "values": {
+      "alpine2500": "Zurich & Geneva free",
+      "continent6000": "All 4 depots free",
+      "syndicate": "All 4 depots + private FBO"
+    }
+  },
+  {
+    "group": "Mileage, Bunkers & Handovers",
+    "feature": "Cross-depot one-way drop-offs",
+    "values": {
+      "alpine2500": "€380 flat relocation",
+      "continent6000": "2 one-way drops free",
+      "syndicate": "4 drops + trunk courier"
+    }
+  },
+  {
+    "group": "Insurance, Drivers & Security Hold",
+    "feature": "Zero-Deductible Glass, Tyre & Prop Waiver",
+    "values": {
+      "alpine2500": "Optional (€45/day)",
+      "continent6000": true,
+      "syndicate": true
+    }
+  },
+  {
+    "group": "Insurance, Drivers & Security Hold",
+    "feature": "Named authorized drivers / skippers",
+    "values": {
+      "alpine2500": "1 principal + spouse",
+      "continent6000": "2 named principals",
+      "syndicate": "Up to 3 principals"
+    }
+  },
+  {
+    "group": "Insurance, Drivers & Security Hold",
+    "feature": "Refundable security pre-authorization",
+    "values": {
+      "alpine2500": "50% of standard hold",
+      "continent6000": "€1,250 reduced hold",
+      "syndicate": "€1,000 standing clearance"
+    }
+  }
+]

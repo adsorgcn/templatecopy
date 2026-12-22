@@ -1,0 +1,629 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/cormorant-garamond/wght.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* -------------------------------------------------------------------------
+   Design Tokens — Swiss Kunsthalle White Cube, Museum Wall Labels & Vermilion
+   Edit colours or font stacks here; every gallery room, plaque and print updates.
+   ------------------------------------------------------------------------- */
+@theme {
+  --color-wall: #faf8f4;
+  --color-plinth: #efece5;
+  --color-mat: #f5f2eb;
+  --color-halogen: #f2e8d8;
+  --color-darkroom: #141413;
+  --color-carbon: #131312;
+  --color-ash: #57544f;
+  --color-rule: #dad5ca;
+  --color-vermilion: #c4291c;
+  --color-vermilion-wash: #f6e6e3;
+  --color-oak: #b89464;
+  --color-oak-deep: #87663c;
+  --color-white: #ffffff;
+
+  --font-serif: 'Cormorant Garamond Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.45;
+  --text-display-s: clamp(1.65rem, 1.35rem + 1.25vw, 2.35rem);
+  --text-display-s--line-height: 1.08;
+  --text-display-m: clamp(2.15rem, 1.65rem + 2.4vw, 3.65rem);
+  --text-display-m--line-height: 1.03;
+  --text-display-l: clamp(2.55rem, 1.8rem + 3.9vw, 5.15rem);
+  --text-display-l--line-height: 0.97;
+
+  --ease-gallery: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 3.6vw, 3rem);
+    --section: clamp(4rem, 7.5vw, 7.5rem);
+    --max: 90rem; /* 1440px kunsthalle architectural grid */
+    accent-color: var(--color-vermilion);
+  }
+
+  html {
+    background-color: var(--color-wall);
+    color: var(--color-carbon);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+    interpolate-size: allow-keywords;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.65;
+    background-color: var(--color-wall);
+    color: var(--color-carbon);
+    overflow-x: clip;
+  }
+
+  /* Prevent grid blowouts at 320px narrow viewports */
+  .grid > * {
+    min-width: 0;
+  }
+
+  ::selection {
+    background: var(--color-vermilion);
+    color: var(--color-white);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-vermilion);
+    outline-offset: 2px;
+    border-radius: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Layout & Typography Utilities
+   ------------------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility exhibition-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.024em;
+}
+
+@utility plaque-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.45;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility figure-num {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   Kunsthalle Wall Label & Exhibition Catalogue Primitives
+   ------------------------------------------------------------------------- */
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4.5rem;
+    z-index: 100;
+    padding: 0.65rem 1rem;
+    background: var(--color-carbon);
+    color: var(--color-wall);
+    border: 2px solid var(--color-vermilion);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    transition: top 150ms var(--ease-gallery);
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Crisp gallery dado / catalogue rule */
+  .gallery-rule {
+    border-top: 1px solid var(--color-carbon);
+  }
+
+  .gallery-rule-heavy {
+    border-top: 2px solid var(--color-carbon);
+  }
+
+  /* 64mm Museum Wall Didactic Plaque container (shadowless, razor-sharp hairlines) */
+  .wall-plaque {
+    position: relative;
+    background: var(--color-wall);
+    border: 1px solid var(--color-rule);
+    border-left: 2px solid var(--color-carbon);
+    border-radius: 0;
+  }
+
+  .plinth-card {
+    position: relative;
+    background: var(--color-plinth);
+    border: 1px solid var(--color-rule);
+    border-radius: 0;
+  }
+
+  .catalogue-box {
+    position: relative;
+    background: var(--color-wall);
+    border: 1px solid var(--color-carbon);
+    border-radius: 0;
+  }
+
+  /* Exhibition poster status badges */
+  .badge-vermilion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-vermilion);
+    color: var(--color-white);
+    border: 1px solid var(--color-vermilion);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  .badge-plinth {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-plinth);
+    color: var(--color-carbon);
+    border: 1px solid var(--color-carbon);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  .badge-muted {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-mat);
+    color: var(--color-ash);
+    border: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+
+  /* Square-cornered architectural gallery buttons (zero drop shadows, zero pill corners) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.875rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.25;
+    text-align: center;
+    transition:
+      background-color 150ms var(--ease-gallery),
+      color 150ms var(--ease-gallery),
+      border-color 150ms var(--ease-gallery);
+  }
+
+  .btn-carbon {
+    background: var(--color-carbon);
+    color: var(--color-wall);
+    border: 1.5px solid var(--color-carbon);
+  }
+  .btn-carbon:hover {
+    background: var(--color-vermilion);
+    border-color: var(--color-vermilion);
+    color: var(--color-white);
+  }
+
+  .btn-vermilion {
+    background: var(--color-vermilion);
+    color: var(--color-white);
+    border: 1.5px solid var(--color-vermilion);
+  }
+  .btn-vermilion:hover {
+    background: var(--color-carbon);
+    border-color: var(--color-carbon);
+    color: var(--color-wall);
+  }
+
+  .btn-wall {
+    background: transparent;
+    color: var(--color-carbon);
+    border: 1px solid var(--color-carbon);
+  }
+  .btn-wall:hover {
+    background: var(--color-plinth);
+    border-color: var(--color-vermilion);
+    color: var(--color-vermilion);
+  }
+
+  .btn .arrow {
+    transition: transform 150ms var(--ease-gallery);
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* Inline editorial link */
+  .text-link {
+    color: var(--color-carbon);
+    text-decoration: underline;
+    text-decoration-color: var(--color-vermilion);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+    transition: color 140ms var(--ease-gallery);
+  }
+  .text-link:hover {
+    color: var(--color-vermilion);
+  }
+
+  /* Museum Registrar Form Controls */
+  .field-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ash);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.65rem 0.875rem;
+    background: var(--color-wall);
+    border: 1px solid var(--color-carbon);
+    border-radius: 0;
+    color: var(--color-carbon);
+    font: inherit;
+    transition: border-color 140ms var(--ease-gallery), background-color 140ms var(--ease-gallery);
+  }
+  .field-input::placeholder {
+    color: var(--color-ash);
+    opacity: 0.72;
+  }
+  .field-input:focus {
+    outline: 2px solid var(--color-vermilion);
+    outline-offset: -2px;
+    border-color: var(--color-vermilion);
+    background: var(--color-white);
+  }
+  .field-input:not([type='range']):user-invalid {
+    border-color: var(--color-vermilion);
+    background: var(--color-vermilion-wash);
+  }
+
+  .field-select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23131312' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 12px 8px;
+  }
+
+  /* Responsive Museum Specification & Patronage Table Wrapper (zero overflow down to 320px) */
+  .plaque-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border: 1px solid var(--color-carbon);
+    background: var(--color-wall);
+  }
+  .plaque-table {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .plaque-table th,
+  .plaque-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-right: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+  .plaque-table th:last-child,
+  .plaque-table td:last-child {
+    border-right: 0;
+  }
+  .plaque-table thead th {
+    background: var(--color-plinth);
+    border-bottom: 1px solid var(--color-carbon);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-carbon);
+  }
+  .plaque-table tbody th {
+    font-weight: 500;
+    background: var(--color-wall);
+  }
+
+  /* Native <details> Disclosure FAQ (no nested headings in <summary>, marker right beside label) */
+  .gallery-faq details {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .gallery-faq details:first-of-type {
+    border-top: 1px solid var(--color-carbon);
+  }
+  .gallery-faq summary {
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 1.25rem 0.25rem;
+    cursor: pointer;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-carbon);
+  }
+  .gallery-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .gallery-faq summary::before {
+    content: '+';
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border: 1px solid var(--color-carbon);
+    background: var(--color-plinth);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-carbon);
+  }
+  .gallery-faq details[open] > summary::before {
+    content: '−';
+    background: var(--color-vermilion);
+    border-color: var(--color-vermilion);
+    color: var(--color-white);
+  }
+  .gallery-faq details::details-content {
+    overflow: clip;
+    contain: layout;
+  }
+  .gallery-faq details:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery-faq details::details-content {
+      transition: block-size 220ms var(--ease-gallery), content-visibility 220ms var(--ease-gallery);
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  /* Monograph & Curatorial Wall Essay Prose */
+  .prose-gallery {
+    max-width: 66ch;
+    color: var(--color-carbon);
+    font-size: 1.0625rem;
+    line-height: 1.78;
+  }
+  .prose-gallery > * + * {
+    margin-top: 1.28em;
+  }
+  .prose-gallery h2 {
+    margin-top: 2.35em;
+    padding-top: 0.9em;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(1.55rem, 1.3rem + 1.05vw, 2.15rem);
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    color: var(--color-carbon);
+  }
+  .prose-gallery h3 {
+    margin-top: 1.85em;
+    font-family: var(--font-serif);
+    font-size: 1.3125rem;
+    font-weight: 500;
+    color: var(--color-carbon);
+  }
+  .prose-gallery h2 + *,
+  .prose-gallery h3 + * {
+    margin-top: 0.72em;
+  }
+  .prose-gallery a {
+    color: var(--color-carbon);
+    text-decoration: underline;
+    text-decoration-color: var(--color-vermilion);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+  }
+  .prose-gallery a:hover {
+    color: var(--color-vermilion);
+  }
+  .prose-gallery strong {
+    font-weight: 600;
+    color: var(--color-carbon);
+  }
+  .prose-gallery ul,
+  .prose-gallery ol {
+    padding-left: 1.4em;
+  }
+  .prose-gallery ul {
+    list-style: none;
+  }
+  .prose-gallery ul > li {
+    position: relative;
+  }
+  .prose-gallery ul > li::before {
+    content: '—';
+    position: absolute;
+    left: -1.4em;
+    top: 0;
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    color: var(--color-vermilion);
+  }
+  .prose-gallery ol {
+    list-style: decimal;
+    padding-left: 1.65em;
+  }
+  .prose-gallery ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    font-weight: 500;
+    color: var(--color-vermilion);
+  }
+  .prose-gallery li + li {
+    margin-top: 0.45em;
+  }
+  .prose-gallery blockquote {
+    margin-block: 1.9em;
+    padding: 1.1rem 1.35rem;
+    background: var(--color-plinth);
+    border-left: 2px solid var(--color-vermilion);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.3125rem;
+    line-height: 1.45;
+    color: var(--color-carbon);
+  }
+  .prose-gallery code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.14em 0.38em;
+    background: var(--color-plinth);
+    border: 1px solid var(--color-rule);
+    color: var(--color-carbon);
+  }
+  .prose-gallery pre {
+    padding: 1.15rem 1.25rem;
+    background: var(--color-plinth);
+    border: 1px solid var(--color-carbon);
+    border-radius: 0;
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .prose-gallery pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .prose-gallery hr {
+    margin-block: 2.5em;
+    border: 0;
+    height: 1px;
+    background: var(--color-rule);
+  }
+  .prose-gallery table {
+    display: block;
+    overflow-x: auto;
+    max-inline-size: 100%;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .prose-gallery th,
+  .prose-gallery td {
+    padding: 0.65em 0.85em;
+    border: 1px solid var(--color-rule);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-gallery th {
+    background: var(--color-plinth);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

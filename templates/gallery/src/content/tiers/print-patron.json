@@ -1,0 +1,20 @@
+{
+  "id": "print-patron",
+  "paymentKey": "printPatron",
+  "code": "CIRCLE // 02",
+  "name": "Print Patron",
+  "price": 680,
+  "cadence": "per year",
+  "taxDeductible": "$420 tax-deductible ($260 edition value)",
+  "blurb": "Created for collectors of works on paper: includes one signed, numbered annual Print Patron rag edition commissioned exclusively for the Circle.",
+  "benefits": [
+    "All Friend admission privileges for two named cardholders plus two guests",
+    "One annual signed & blind-stamped Print Patron edition (42 × 30 cm rag sheet)",
+    "48-hour priority acquisition window before new Print Room editions release publicly",
+    "Two private study-table appointments per year in the Print Cabinet",
+    "Complimentary copy of every exhibition monograph published during your year"
+  ],
+  "cta": "Join as Print Patron",
+  "featured": true,
+  "order": 2
+}

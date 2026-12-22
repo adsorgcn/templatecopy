@@ -5,13 +5,13 @@
     "url": "https://templatecopy.com"
   },
   "description": "Template Copy: original Astro site templates for WorkBuddy and CodeBuddy. Say 建站 with the kind of site you want and your agent builds it from a template and deploys it to your own Cloudflare.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "plugins": [
     {
       "name": "templatecopy",
       "source": "./",
-      "description": "建站：说一句「建站：要什么站」，从十八套原创 Astro 模板里挑一套（导航、深浅色 SaaS、博客杂志、网课、文档、电商、工作室、招聘、诊所门店、大会活动、App 下载、酒店民宿、餐饮、房产、播客、测评比价、开源工具），你点头才取模板，照那套的工程书改成你的站、自检、预览，发到你自己的 Cloudflare。",
-      "version": "1.1.0",
+      "description": "建站：说一句「建站：要什么站」，从三十六套原创 Astro 模板里挑一套（涵盖导航、SaaS、博客早报、网课高校、文档与 VI 手册、实物与数字电商、工作室、律所财税、外贸工厂、招聘、诊所、健身房、大会、App、酒店、餐饮、房产、租车游艇、装修、汽修、旅行社、美术馆、播客、测评、开源工具、MCP 市场、状态页、密码学协议、独立游戏、公益基金会、个人简历主页），你点头才取模板，照那套的工程书改成你的站、自检、预览，发到你自己的 Cloudflare。",
+      "version": "1.2.0",
       "author": {
         "name": "Eastsoft Inc.",
         "url": "https://templatecopy.com"

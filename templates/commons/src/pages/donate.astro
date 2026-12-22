@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ImpactSplitter from '../components/ImpactSplitter.astro';
+import BuyButton from '../components/BuyButton.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { site } from '../site.config';
+
+const tiers = (await getCollection('tiers')).map((t) => t.data);
+const donateFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('donate'))
+  .map((f) => f.data);
+const symbol = site.payments.symbol;
+---
+
+<BaseLayout
+  title="Donate & Split Your Riverbank Impact"
+  description="Split a Monthly Steward pledge or Single Contribution to the exact cent across 84% riverbank & footpath works, 11% open CC0 water sensors, and 5% capped audit."
+>
+  <section class="border-b-2 border-slate bg-ledger/55 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+        Direct Public-Good Funding
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-bold text-slate sm:text-5xl">
+        Fund Riverbanks, Footpaths &amp;{' '}<span class="italic text-emerald">Open Telemetry</span>
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+        Zero commissioned fundraisers, zero trustee salaries, and a strict 5.0% charter ceiling on audit
+        and administration. Use the live splitter below or choose an annual Reach Patron commitment.
+      </p>
+    </div>
+  </section>
+
+  <!-- Full Interactive Impact Splitter -->
+  <section aria-labelledby="donate-splitter-label" class="border-b-2 border-slate bg-paper py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <span id="donate-splitter-label" class="sr-only">Interactive Donation and Grant Impact Splitter</span>
+      <ImpactSplitter instanceId="donate" defaultAmount={75} defaultCadence="monthly" />
+    </div>
+  </section>
+
+  <!-- Monthly Steward & Corporate Watershed Patron Tiers -->
+  <section aria-labelledby="tiers-heading" class="border-b-2 border-slate bg-ledger/45 py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-ochre">
+          Structured Stewardship &amp; Civic Underwriting
+        </p>
+        <h2 id="tiers-heading" class="mt-1.5 font-serif text-3xl font-bold text-slate sm:text-4xl">
+          Steward &amp;{' '}<span class="italic text-emerald">Watershed Patron</span>{' '}Tiers
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-muted">
+          Every tier below is bound by the same 84.0% / 11.0% / 5.0% charter split and includes an
+          itemized receipt for individual tax filings or corporate public-benefit reporting.
+        </p>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {tiers.map((tier) => (
+          <article
+            class:list={[
+              'flex flex-col justify-between border-2 bg-card p-6 sm:p-7',
+              tier.featured ? 'border-emerald' : 'border-slate',
+            ]}
+          >
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3 font-mono text-xs uppercase tracking-wider">
+                <span class="font-semibold text-emerald">{tier.code} · {tier.cadence}</span>
+                {tier.featured && (
+                  <span class="bg-emerald px-2 py-0.5 text-[10px] font-bold text-white">
+                    CORE STEWARD
+                  </span>
+                )}
+              </div>
+
+              <h3 class="mt-4 font-serif text-2xl font-bold text-slate">{tier.name}</h3>
+
+              <p class="mt-2 flex items-baseline gap-1.5 tabular-nums">
+                <span class="font-serif text-4xl font-bold text-slate">
+                  {symbol}{tier.amount.toLocaleString('en-US')}
+                </span>
+                <span class="font-mono text-xs uppercase text-muted">{tier.unit}</span>
+              </p>
+
+              <p class="mt-3 border border-rule bg-paper px-3 py-2 font-mono text-xs font-semibold text-emerald">
+                Output: {tier.physicalOutput}
+              </p>
+
+              <p class="mt-3 text-sm leading-relaxed text-muted">
+                {tier.blurb}
+              </p>
+
+              <ul class="mt-4 space-y-2 border-t border-rule pt-4 text-sm text-slate">
+                {tier.features.map((feat) => (
+                  <li class="flex items-start gap-2">
+                    <span aria-hidden="true" class="mt-0.5 font-mono text-xs font-bold text-emerald">✓</span>
+                    <span>{feat.trim()}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-rule">
+              <BuyButton
+                tierId={tier.id}
+                amount={tier.amount}
+                cadence={tier.cadence}
+                label={tier.cta}
+                variant={tier.featured ? 'primary' : 'outline'}
+                class="w-full py-3"
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="mt-6 font-mono text-xs text-muted">
+        Need bank-wire details for a donor-advised fund, parish council grant, or bequest? Write directly
+        to our grant desk at{' '}
+        <a href={`mailto:${site.emails.grants}`} class="text-emerald underline underline-offset-4 hover:text-ochre">
+          {site.emails.grants}
+        </a>{' '}
+        or review our{' '}
+        <a href="/refund/" class="text-emerald underline underline-offset-4 hover:text-ochre">
+          30-Day Donation Refund Policy
+        </a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Tax-Receipt & Donor FAQ -->
+  <section class="bg-paper py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <FaqAccordion
+        headingId="donate-faq-heading"
+        eyebrow="Receipts, Earmarking & Cancellations"
+        title="Tax-Receipt & Stewardship Questions"
+        items={donateFaq}
+      />
+    </div>
+  </section>
+</BaseLayout>

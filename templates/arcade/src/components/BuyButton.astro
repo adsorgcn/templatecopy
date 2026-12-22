@@ -1,0 +1,38 @@
+---
+/** @block arcade/commerce/BuyButton */
+import { site } from '../site.config';
+
+interface Props {
+  editionId: string;
+  label: string;
+  featured?: boolean;
+  class?: string;
+}
+
+const {
+  editionId,
+  label,
+  featured = false,
+  class: className = '',
+} = Astro.props;
+
+const configuredUrl = (site.payments.links[editionId] || '').trim();
+const href = configuredUrl || `/contact/?edition=${encodeURIComponent(editionId)}`;
+const isExternal = /^https?:\/\//i.test(href);
+---
+
+<a
+  href={href}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener' : undefined}
+  class:list={[
+    'inline-flex w-full items-center justify-center gap-2 rounded-xs px-5 py-3 text-center font-display text-sm font-bold transition-all',
+    featured
+      ? 'bg-lantern text-dusk hover:-translate-y-0.5 hover:bg-parchment'
+      : 'border border-lantern/70 bg-deck text-parchment hover:bg-lantern hover:text-dusk',
+    className,
+  ]}
+>
+  <span>{label}</span>
+  <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
+</a>

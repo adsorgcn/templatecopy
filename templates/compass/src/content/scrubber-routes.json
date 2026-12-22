@@ -1,0 +1,497 @@
+[
+  {
+    "id": "high-alpine-hut-traverse",
+    "label": "High Alpine Hut Traverse · 2,840m",
+    "expeditionSlug": "valserine-high-traverse",
+    "coordinates": "46°14'N · 07°38'E",
+    "grade": "Grade B+ · Sustained Ridge",
+    "maxElevationM": 2840,
+    "treelineM": 1950,
+    "totalDistanceKm": 114.2,
+    "stages": [
+      {
+        "day": "Day 01",
+        "title": "Valserine Railhead to Cabane du Mélèze",
+        "distanceKm": 12.6,
+        "ascentM": 890,
+        "descentM": 140,
+        "refuge": "Cabane du Mélèze",
+        "altitudeM": 1920,
+        "terrain": "Old larch mule track, limestone steps & pasture contour",
+        "note": "Steady warm-up climb above the valley timberline; evening map briefing and pack-strap balance check on the stone terrace."
+      },
+      {
+        "day": "Day 02",
+        "title": "Col de la Chaux to Refuge des Pierres",
+        "distanceKm": 15.4,
+        "ascentM": 940,
+        "descentM": 620,
+        "refuge": "Refuge des Pierres",
+        "altitudeM": 2240,
+        "terrain": "Dolomitic scree zigzags & broad windswept saddle",
+        "note": "First crossing above 2,500m; early 06:45 start catches firm morning talus and clear sightlines across the southern cirque."
+      },
+      {
+        "day": "Day 03",
+        "title": "Balcon des Chamois to Cabane d’Orny-Sud",
+        "distanceKm": 14.8,
+        "ascentM": 810,
+        "descentM": 590,
+        "refuge": "Cabane d’Orny-Sud",
+        "altitudeM": 2460,
+        "terrain": "High contour balcony path with two short steel-pin steps",
+        "note": "Six hours entirely above treeline following a 2,350m geological bench; water refill only at the midday glacial spring."
+      },
+      {
+        "day": "Day 04",
+        "title": "Fenêtre d’Ardoise to Refuge du Glacier Blanc",
+        "distanceKm": 13.2,
+        "ascentM": 980,
+        "descentM": 870,
+        "refuge": "Refuge du Glacier Blanc",
+        "altitudeM": 2570,
+        "terrain": "Slate couloir stairs, moraine crest & boulder hopping",
+        "note": "Punchy morning climb through the narrow slate window; afternoon rest at a stone refuge perched directly above an icefall."
+      },
+      {
+        "day": "Day 05",
+        "title": "Col des Cristaux (2,840m) to Refuge de l’Aiguille",
+        "distanceKm": 16.4,
+        "ascentM": 1090,
+        "descentM": 1180,
+        "refuge": "Refuge de l’Aiguille",
+        "altitudeM": 2480,
+        "terrain": "Granite blocks, lingering névé patches & airy ridge spine",
+        "note": "Expedition high point at 2,840m; poles stowed for twenty minutes of clean three-point scrambling along the crest markers."
+      },
+      {
+        "day": "Day 06",
+        "title": "Lac Noir Traverse to Alpage de Sereine",
+        "distanceKm": 15.1,
+        "ascentM": 640,
+        "descentM": 1080,
+        "refuge": "Auberge d’Alpage Sereine",
+        "altitudeM": 2040,
+        "terrain": "Tarn basins, rhododendron heath & shepherd contour",
+        "note": "Recovery gradient past three cold tarn basins to a working summer cheese pasture with wood-fired drying stoves."
+      },
+      {
+        "day": "Day 07",
+        "title": "Crête des Vents to Cabane du Collet",
+        "distanceKm": 14.3,
+        "ascentM": 870,
+        "descentM": 710,
+        "refuge": "Cabane du Collet",
+        "altitudeM": 2200,
+        "terrain": "Grassy knife-edge crest & limestone pavement",
+        "note": "Unbroken 360-degree panorama along a narrow turf spine; final hut supper celebrating seven nights off the valley grid."
+      },
+      {
+        "day": "Day 08",
+        "title": "Vallon des Sources Descent to Saint-Lucerne Station",
+        "distanceKm": 12.4,
+        "ascentM": 220,
+        "descentM": 1340,
+        "refuge": "Railhead Finish · 15:30",
+        "altitudeM": 1080,
+        "terrain": "Pine needle switchbacks & cobbled gorge footbridges",
+        "note": "Knee-friendly morning descent alongside a cedar gorge, reaching the narrow-gauge mountain train in time for late lunch."
+      }
+    ],
+    "seasons": [
+      {
+        "id": "june-snowline",
+        "label": "June Snowline",
+        "dates": "20 – 27 Jun 2027",
+        "baseWeightKg": 8.2,
+        "openBerths": 2,
+        "groupCap": 8,
+        "tariff": 3450,
+        "conditionsNote": "Firm morning snowfields above 2,450m; alpine flora in peak bloom and crisp 2°C dawn starts.",
+        "kitShares": [
+          { "label": "Storm & Thermal Shell", "grams": 2650 },
+          { "label": "Pack, Hut Liner & Drybags", "grams": 2150 },
+          { "label": "Traction, Poles & Compass", "grams": 1950 },
+          { "label": "Hydration, First-Aid & Rations", "grams": 1450 }
+        ],
+        "mandatoryAddons": [
+          "Steel 10-point micro-spikes (420g)",
+          "3-layer waterproof storm shell & overtrousers",
+          "Insulated alpine gloves + gaiters"
+        ]
+      },
+      {
+        "id": "august-dry-ridge",
+        "label": "August Dry Ridge",
+        "dates": "08 – 15 Aug 2027",
+        "baseWeightKg": 6.8,
+        "openBerths": 3,
+        "groupCap": 8,
+        "tariff": 3450,
+        "conditionsNote": "Snow-free granite crests, stable high-pressure mornings and long 14.5-hour daylight windows.",
+        "kitShares": [
+          { "label": "Storm & Wind Layering", "grams": 2050 },
+          { "label": "Pack, Silk Liner & Drybags", "grams": 1950 },
+          { "label": "Trekking Poles & Navigation", "grams": 1350 },
+          { "label": "2.5L Hydration, First-Aid & Rations", "grams": 1450 }
+        ],
+        "mandatoryAddons": [
+          "Silk or merino hut sleeping liner (180g)",
+          "2.5-litre water capacity for dry limestone cols",
+          "UPF mountain sun hoody & glacier eyewear"
+        ]
+      },
+      {
+        "id": "october-larch",
+        "label": "October Larch",
+        "dates": "03 – 10 Oct 2027",
+        "baseWeightKg": 7.5,
+        "openBerths": 5,
+        "groupCap": 8,
+        "tariff": 3450,
+        "conditionsNote": "Golden larch forests, crystal-clear autumn visibility, frosted morning cols and unstaffed winter-room stoves.",
+        "kitShares": [
+          { "label": "Down Mid-Layer & Storm Shell", "grams": 2450 },
+          { "label": "Pack, Thermal Liner & Bivy Bag", "grams": 2100 },
+          { "label": "Headlamp, Poles & Compass", "grams": 1450 },
+          { "label": "Thermos, First-Aid & Rations", "grams": 1500 }
+        ],
+        "mandatoryAddons": [
+          "High-loft down or synthetic belay jacket (380g)",
+          "500ml vacuum flask for frost-line ridge halts",
+          "400-lumen rechargeable headlamp for 18:45 dusk"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fjord-headland-trail",
+    "label": "Fjord Headland Trail · 1,120m",
+    "expeditionSlug": "skjold-fjord-sea-to-crest",
+    "coordinates": "61°28'N · 06°44'E",
+    "grade": "Grade B · Steep Coastal Ridge",
+    "maxElevationM": 1120,
+    "treelineM": 640,
+    "totalDistanceKm": 98.4,
+    "stages": [
+      {
+        "day": "Day 01",
+        "title": "Skjold Boathouse Quay to Havnvik Ridge Cabin",
+        "distanceKm": 11.2,
+        "ascentM": 760,
+        "descentM": 190,
+        "refuge": "Havnvik Ridge Cabin",
+        "altitudeM": 570,
+        "terrain": "Stone fisherman stairs, birch wood & gneiss slabs",
+        "note": "Climb straight from sea-level kelp piers onto a hanging granite shelf overlooking three branching arms of the sound."
+      },
+      {
+        "day": "Day 02",
+        "title": "Ravneggen Crest to Solvåg Turf Hut",
+        "distanceKm": 13.8,
+        "ascentM": 840,
+        "descentM": 670,
+        "refuge": "Solvåg Turf Hut",
+        "altitudeM": 740,
+        "terrain": "Glaciated whaleback rock & cairned heather saddles",
+        "note": "Continuous fjord drop-offs 700 metres directly below our boots; afternoon tea beside a peat-roofed stone cabin."
+      },
+      {
+        "day": "Day 03",
+        "title": "Kvitefossen Waterfall Pass to Neset Boathouse",
+        "distanceKm": 14.5,
+        "ascentM": 520,
+        "descentM": 1240,
+        "refuge": "Neset Timber Boathouse",
+        "altitudeM": 20,
+        "terrain": "Steep slab switchbacks & mossy alder ravine",
+        "note": "Drop back to salt water at a roadless fjord hamlet accessible only on foot or by wooden post-boat; wood-fired sauna on the quay."
+      },
+      {
+        "day": "Day 04",
+        "title": "Skiff Crossing & Storfjell Saddle (1,120m)",
+        "distanceKm": 12.9,
+        "ascentM": 1120,
+        "descentM": 380,
+        "refuge": "Storfjell Stone Refuge",
+        "altitudeM": 740,
+        "terrain": "Unbroken sea-to-summit granite rib & boulder field",
+        "note": "Twenty-minute morning skiff transfer across the narrows, then a full vertical kilometre from tide mark to the 1,120m beacon."
+      },
+      {
+        "day": "Day 05",
+        "title": "Blåvatn Hanging Tarn Basin to Breidablikk Hut",
+        "distanceKm": 13.4,
+        "ascentM": 690,
+        "descentM": 610,
+        "refuge": "Breidablikk Mountain Hut",
+        "altitudeM": 820,
+        "terrain": "Snow-fed stream stepping stones & lichen bedrock",
+        "note": "High plateau traverse linking four cobalt-blue hanging lakes with zero sight of roads, pylons or ferry wakes."
+      },
+      {
+        "day": "Day 06",
+        "title": "Nordkapp Headland Spur to Ytrevik Lighthouse Loft",
+        "distanceKm": 12.8,
+        "ascentM": 430,
+        "descentM": 1190,
+        "refuge": "Ytrevik Keeper’s Quarters",
+        "altitudeM": 60,
+        "terrain": "Wind-clipped coastal turf & basalt sea cliffs",
+        "note": "Follow the outer ocean headland down to an automated stone lighthouse where we bunk in the restored keeper’s quarters."
+      },
+      {
+        "day": "Day 07",
+        "title": "Skerry Arch Trail to Austnes Sound Lodge",
+        "distanceKm": 11.6,
+        "ascentM": 580,
+        "descentM": 590,
+        "refuge": "Austnes Sound Lodge",
+        "altitudeM": 50,
+        "terrain": "Pebble coves, cliff-top boardwalks & juniper scrub",
+        "note": "Tide-timed coastal traverse around sea stacks and puffin ledges, finishing with fresh cod chowder on the harbour deck."
+      },
+      {
+        "day": "Day 08",
+        "title": "Varden Lookout Loop & Express Cutter Return",
+        "distanceKm": 8.2,
+        "ascentM": 410,
+        "descentM": 450,
+        "refuge": "Skjold Pier Finish · 14:30",
+        "altitudeM": 10,
+        "terrain": "Coastal granite dome & harbour cobbles",
+        "note": "Brisk morning summit above the outer archipelago before boarding the scheduled local cutter back to Skjold Harbour."
+      }
+    ],
+    "seasons": [
+      {
+        "id": "june-snowline",
+        "label": "June Snowline",
+        "dates": "27 Jun – 04 Jul 2027",
+        "baseWeightKg": 7.1,
+        "openBerths": 4,
+        "groupCap": 8,
+        "tariff": 3320,
+        "conditionsNote": "Near-24-hour northern twilight, roaring snowmelt waterfalls and nesting seabirds along the outer cliffs.",
+        "kitShares": [
+          { "label": "Hydrostatic Rain & Wind Shell", "grams": 2250 },
+          { "label": "40L Rucksack & Drysak System", "grams": 1950 },
+          { "label": "Poles, Gaiters & Eye Mask", "grams": 1450 },
+          { "label": "Hydration, First-Aid & Trail Fuel", "grams": 1450 }
+        ],
+        "mandatoryAddons": [
+          "100% waterproof rucksack dry-liner + taped rain pants",
+          "Ankle gaiters for wet peat saddles",
+          "Sleep eye-mask for midnight sun cabins"
+        ]
+      },
+      {
+        "id": "august-dry-ridge",
+        "label": "August Dry Ridge",
+        "dates": "22 – 29 Aug 2027",
+        "baseWeightKg": 6.5,
+        "openBerths": 1,
+        "groupCap": 8,
+        "tariff": 3320,
+        "conditionsNote": "Warmest gneiss slabs, wild cloudberries & bilberries across the plateau, and calm afternoon fjord crossings.",
+        "kitShares": [
+          { "label": "Coastal Rain & Merino Layers", "grams": 1950 },
+          { "label": "38L Rucksack & Cabin Sheet", "grams": 1850 },
+          { "label": "Trekking Poles & Compass", "grams": 1300 },
+          { "label": "Hydration, First-Aid & Rations", "grams": 1400 }
+        ],
+        "mandatoryAddons": [
+          "Sticky-rubber approach or mountain boots for smooth gneiss",
+          "Merino base layers + windproof hoody",
+          "Light swimsuit for boathouse fjord plunges"
+        ]
+      },
+      {
+        "id": "october-larch",
+        "label": "October Larch",
+        "dates": "26 Sep – 03 Oct 2027",
+        "baseWeightKg": 7.4,
+        "openBerths": 4,
+        "groupCap": 8,
+        "tariff": 3320,
+        "conditionsNote": "Crimson birch slopes, dramatic Atlantic squall light and dark night skies primed for northern aurora.",
+        "kitShares": [
+          { "label": "3-Layer Storm Shell & Synthetic Puff", "grams": 2450 },
+          { "label": "42L Rucksack & Drysak System", "grams": 2000 },
+          { "label": "Headlamp, Poles & Neoprene Gloves", "grams": 1450 },
+          { "label": "Thermos, First-Aid & Trail Fuel", "grams": 1500 }
+        ],
+        "mandatoryAddons": [
+          "Synthetic insulated jacket (retains loft in damp sea air)",
+          "Waterproof shell mittens over fleece liners",
+          "spare dry merino socks sealed in roll-top bag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "volcanic-plateau-crossing",
+    "label": "Volcanic Plateau Crossing · 1,960m",
+    "expeditionSlug": "basalt-mesa-winter-crossing",
+    "coordinates": "64°42'N · 18°12'W",
+    "grade": "Grade C · Volcanic Plateau & Névé",
+    "maxElevationM": 1960,
+    "treelineM": 420,
+    "totalDistanceKm": 108.0,
+    "stages": [
+      {
+        "day": "Day 01",
+        "title": "Kaldvik Hot-Spring Track to Hrafn Canyon Hut",
+        "distanceKm": 12.0,
+        "ascentM": 680,
+        "descentM": 190,
+        "refuge": "Hrafn Canyon Hut",
+        "altitudeM": 890,
+        "terrain": "Black ash track, columnar basalt gorge & steam vents",
+        "note": "Ascend along a steaming fumarole valley onto the obsidian plateau rim; full compass aiming-off drill before dusk."
+      },
+      {
+        "day": "Day 02",
+        "title": "Svartisen Lava Field to Askja-Nord Shelter",
+        "distanceKm": 15.2,
+        "ascentM": 610,
+        "descentM": 320,
+        "refuge": "Askja-Nord Geothermal Hut",
+        "altitudeM": 1180,
+        "terrain": "Ropy basalt plates, wind-packed névé & obsidian scree",
+        "note": "Stark monochromatic desert of black lava ribs and white snow tongues; naturally heated hut radiators dry every boot."
+      },
+      {
+        "day": "Day 03",
+        "title": "Rhyolite Ridge Saddle to Grænavatn Refuge",
+        "distanceKm": 14.4,
+        "ascentM": 790,
+        "descentM": 580,
+        "refuge": "Grænavatn Caldera Refuge",
+        "altitudeM": 1390,
+        "terrain": "Ochre rhyolite crests & frozen pumice gullies",
+        "note": "Mineral-stained hills shift from rust orange to moss green across an ancient caldera rim."
+      },
+      {
+        "day": "Day 04",
+        "title": "Eldfell Vent Traverse to Jökulgil High Hut",
+        "distanceKm": 13.6,
+        "ascentM": 640,
+        "descentM": 410,
+        "refuge": "Jökulgil High Hut",
+        "altitudeM": 1620,
+        "terrain": "Sustained névé snowfields & cairned crater spine",
+        "note": "Micro-crampons fitted for steady traction across crisp wind-sculpted sastrugi ridges."
+      },
+      {
+        "day": "Day 05",
+        "title": "Basalt Mesa Crown (1,960m) to Tindur Bivouac Lodge",
+        "distanceKm": 14.8,
+        "ascentM": 760,
+        "descentM": 910,
+        "refuge": "Tindur Timber Lodge",
+        "altitudeM": 1470,
+        "terrain": "Exposed table-mountain ice cap rim & cinder descent",
+        "note": "Summit the flat-topped 1,960m basalt crown with views extending eighty kilometres across ice domes and black outwash."
+      },
+      {
+        "day": "Day 06",
+        "title": "hvítá Braided Gorge Contour to Laugar Thermal Cabin",
+        "distanceKm": 13.8,
+        "ascentM": 380,
+        "descentM": 830,
+        "refuge": "Laugar Thermal Cabin",
+        "altitudeM": 1020,
+        "terrain": "Canyon rim path & warm mineral creek terraces",
+        "note": "Drop out of the summit wind zone into a sheltered valley where a 39°C natural rock pool sits fifty paces from the bunkhouse."
+      },
+      {
+        "day": "Day 07",
+        "title": "Maelifell Cone Pass to Dalur Valley Station Hut",
+        "distanceKm": 14.2,
+        "ascentM": 540,
+        "descentM": 980,
+        "refuge": "Dalur Valley Hut",
+        "altitudeM": 580,
+        "terrain": "Moss-carpeted lava tubes & black sand river terrace",
+        "note": "Circle a symmetrical emerald-moss cinder cone before descending back toward dwarf birch cover."
+      },
+      {
+        "day": "Day 08",
+        "title": "Skógafoss Gorge Exit to South Coast Bus Depot",
+        "distanceKm": 10.0,
+        "ascentM": 180,
+        "descentM": 690,
+        "refuge": "Coast Depot Finish · 15:00",
+        "altitudeM": 70,
+        "terrain": "Turf canyon staircases & waterfall mist path",
+        "note": "Final morning walk past seventeen stacked canyon cascades down to the coastal transfer depot."
+      }
+    ],
+    "seasons": [
+      {
+        "id": "june-snowline",
+        "label": "June Snowline",
+        "dates": "14 – 21 Mar / Jun Window",
+        "baseWeightKg": 8.8,
+        "openBerths": 2,
+        "groupCap": 8,
+        "tariff": 3780,
+        "conditionsNote": "Full winter-spring snowpack across the 1,600m+ mesa; 2:8 dual-leader ratio, crisp sub-zero ridges and steam-heated huts.",
+        "kitShares": [
+          { "label": "Expedition Hardshell & Belay Parka", "grams": 2950 },
+          { "label": "45L Winter Pack & -5°C Sleep Bag", "grams": 2550 },
+          { "label": "Crampons, Goggles & Compass", "grams": 1800 },
+          { "label": "Insulated Flasks, First-Aid & Rations", "grams": 1500 }
+        ],
+        "mandatoryAddons": [
+          "12-point walking crampons + snow baskets on poles",
+          "Double-lens storm ski goggles for blowing pumice/rime",
+          "-5°C comfort sleeping bag for remote plateau huts"
+        ]
+      },
+      {
+        "id": "august-dry-ridge",
+        "label": "August Dry Ridge",
+        "dates": "01 – 08 Aug 2027",
+        "baseWeightKg": 7.6,
+        "openBerths": 4,
+        "groupCap": 8,
+        "tariff": 3780,
+        "conditionsNote": "Exposed black basalt ribs, vivid emerald moss contrast and crisp 6°C plateau winds even at midsummer.",
+        "kitShares": [
+          { "label": "3-Layer Wind/Rain Shell & Fleece", "grams": 2350 },
+          { "label": "42L Pack & Light Down Quilt", "grams": 2250 },
+          { "label": "River-Ford Sandals, Poles & Compass", "grams": 1500 },
+          { "label": "Hydration, First-Aid & Rations", "grams": 1500 }
+        ],
+        "mandatoryAddons": [
+          "Closed-toe neoprene river-crossing footwear",
+          "70-denier storm hardshell rated for horizontal wind",
+          "Protective buff & clear wind glasses for volcanic grit"
+        ]
+      },
+      {
+        "id": "october-larch",
+        "label": "October Larch",
+        "dates": "17 – 24 Oct 2027",
+        "baseWeightKg": 8.4,
+        "openBerths": 0,
+        "groupCap": 8,
+        "tariff": 3780,
+        "conditionsNote": "Early powder dusting the black calderas, zero other bootprints on the plateau and soaking in 39°C pools under starlight.",
+        "kitShares": [
+          { "label": "Storm Shell & 800-Fill Down Layer", "grams": 2750 },
+          { "label": "45L Pack & 0°C Sleeping Bag", "grams": 2450 },
+          { "label": "Micro-Spikes, Goggles & Headlamp", "grams": 1700 },
+          { "label": "Vacuum Flask, First-Aid & Rations", "grams": 1500 }
+        ],
+        "mandatoryAddons": [
+          "Steel micro-spikes + insulated rigid-sole mountain boots",
+          "Storm goggles & windproof balaclava",
+          "Dual battery banks kept warm in interior chest pocket"
+        ]
+      }
+    ]
+  }
+]

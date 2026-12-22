@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { breadcrumbSchema, organizationSchema } from '../lib/schema';
+import { initials } from '../lib/util';
+
+const authors = (await getCollection('authors')).sort((a, b) => a.data.order - b.data.order);
+const skills = await getCollection('skills');
+const offlineCount = skills.filter((s) => s.data.capabilities.network === 'none').length;
+
+const principles = [
+  {
+    code: 'RULE 01',
+    title: '500-token active ceiling',
+    body: 'Skills should trigger deterministically and step out of the way. Anything heavier than 500 tokens belongs in executable local code or on-demand reference files.',
+  },
+  {
+    code: 'RULE 02',
+    title: 'Default-deny ambient authority',
+    body: 'A CSS contrast solver or SQL DDL parser never needs your home directory, SSH keys, or arbitrary internet egress. Capabilities must be declared explicitly.',
+  },
+  {
+    code: 'RULE 03',
+    title: 'Vendor-neutral host compilation',
+    body: 'Engineers switch between terminal agents, editor JSON hosts, and TOML harnesses constantly. One audited manifest compiles cleanly into all five formats.',
+  },
+  {
+    code: 'RULE 04',
+    title: 'Verify wire output before install',
+    body: 'Every listing includes a reproducible SHA-256 digest and a recorded 3-step trigger -> tool_call -> structured_verdict dry-run trace.',
+  },
+];
+---
+
+<Base
+  title={`About ${site.name}`}
+  description={`How ${site.name} audits coding-agent skill manifests, local MCP protocol servers and deterministic workflows for zero-trust capability safety.`}
+  schema={[
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'About', path: '/about/' },
+    ]),
+    organizationSchema(),
+  ]}
+>
+  <section class="border-b border-wire py-12 sm:py-16">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="stencil text-patch">ORGANIZATION // EST. {site.company.founded}</p>
+        <h1 class="mt-2 font-display text-display-l font-semibold text-bone">
+          Audited building blocks for autonomous software teams.
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-pewter sm:text-lg">
+          {site.name} started in {site.company.founded} when our maintainers grew tired of pasting 4,000-token prompts
+          and unaudited local tool servers with unrestricted shell access into production repositories. We maintain an
+          open manifest specification and a human-verified registry where every capability boundary is visible up front.
+        </p>
+      </div>
+
+      <!-- Registry Facts -->
+      <dl class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rack-module p-5">
+          <dt class="stencil text-pewter">Audited Packages</dt>
+          <dd class="mt-2 font-display text-3xl font-bold text-bone">{skills.length}</dd>
+          <p class="mt-1 font-mono text-xs text-pewter">100% SHA-256 pinned</p>
+        </div>
+        <div class="rack-module p-5">
+          <dt class="stencil text-pewter">Air-Gapped Catalog</dt>
+          <dd class="mt-2 font-display text-3xl font-bold text-safe">
+            {offlineCount} / {skills.length}
+          </dd>
+          <p class="mt-1 font-mono text-xs text-pewter">Zero network egress required</p>
+        </div>
+        <div class="rack-module p-5">
+          <dt class="stencil text-pewter">Context Ceiling</dt>
+          <dd class="mt-2 font-display text-3xl font-bold text-patch">≤ 500 tok</dd>
+          <p class="mt-1 font-mono text-xs text-pewter">Enforced by Spec v2.4</p>
+        </div>
+        <div class="rack-module p-5">
+          <dt class="stencil text-pewter">Host Formats</dt>
+          <dd class="mt-2 font-display text-3xl font-bold text-bone">5 targets</dd>
+          <p class="mt-1 font-mono text-xs text-pewter">CLI · JSON · TOML · MD · HTTP</p>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Engineering Principles -->
+  <section class="section-y border-b border-wire bg-module/30">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="stencil text-patch">GOVERNANCE &amp; AUDIT RULES</p>
+        <h2 class="mt-2 font-display text-display-m font-semibold text-bone">
+          Four invariants behind every verified badge
+        </h2>
+      </div>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-2">
+        {
+          principles.map((p) => (
+            <div class="rack-module p-6">
+              <span class="stencil text-patch">{p.code}</span>
+              <h3 class="mt-2 font-display text-xl font-semibold text-bone">{p.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-pewter">{p.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Maintainers & Auditors -->
+  <section class="section-y">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <p class="stencil text-patch">MAINTAINERS</p>
+          <h2 class="mt-2 font-display text-display-m font-semibold text-bone">
+            Specification &amp; Audit Working Group
+          </h2>
+        </div>
+        <a href="/contact/" class="font-mono text-xs text-patch hover:underline">
+          Contact the maintainers →
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          authors.map((person) => (
+            <article class="rack-module p-5">
+              <div class="flex items-center gap-3">
+                <div
+                  class="flex size-11 shrink-0 items-center justify-center rounded-full border border-patch/60 bg-socket font-mono text-xs font-semibold text-patch"
+                  aria-hidden="true"
+                >
+                  {initials(person.data.name)}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="truncate font-display text-base font-semibold text-bone">
+                    {person.data.name}
+                  </h3>
+                  <p class="truncate font-mono text-xs text-patch">{person.data.handle}</p>
+                </div>
+              </div>
+              <p class="mt-3 font-mono text-xs text-bone">{person.data.role}</p>
+              <p class="mt-2 text-xs leading-relaxed text-pewter">{person.data.bio}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

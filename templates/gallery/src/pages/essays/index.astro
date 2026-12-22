@@ -1,0 +1,115 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ArtworkPlate from '../../components/ArtworkPlate.astro';
+import CuratorMonogram from '../../components/CuratorMonogram.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const [rawEssays, rawCurators] = await Promise.all([
+  getCollection('essays', (e) => !e.data.draft),
+  getCollection('curators'),
+]);
+
+const essays = rawEssays.sort((a, b) => +b.data.date - +a.data.date);
+const curatorById = new Map(rawCurators.map((c) => [c.id, c.data]));
+---
+
+<Base
+  title="Curatorial & Conservation Essays"
+  description="Monograph essays and workshop notes from Northlight curators and paper conservators on 5500K daylight, reversible framing and print matrices."
+  schema={[
+    webPage('CollectionPage', 'Curatorial & Conservation Essays', '/essays/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Essays', href: '/essays/' }]),
+  ]}
+>
+  <PageHead
+    code="MONOGRAPH NOTES // READING ROOM"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Essays' }]}
+    title="Curatorial &"
+    italicSuffix="conservation essays"
+    lead="Long-form dispatches from our sawtooth skylight galleries and Basel paper conservation bench on light budgets, reversible framing, didactic typography and print editioning."
+    asideLabel="Syndication"
+    asideValue="RSS 2.0 Feed"
+    asideNote="Subscribe via /essays/rss.xml"
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-carbon pb-4">
+        <p class="plaque-meta text-ash">{essays.length} published monograph notes</p>
+        <a href="/essays/rss.xml" class="text-link font-mono text-xs uppercase tracking-wider">
+          Subscribe to RSS feed →
+        </a>
+      </div>
+
+      <div class="space-y-8">
+        {
+          essays.map((essay) => {
+            const author = curatorById.get(essay.data.author.id);
+            return (
+              <article class="catalogue-box grid bg-wall lg:grid-cols-12">
+                <div class="border-b border-carbon bg-plinth/60 p-5 sm:p-6 lg:col-span-4 lg:border-r lg:border-b-0">
+                  <a href={`/essays/${essay.id}/`} class="block" aria-label={`Read ${essay.data.title}`}>
+                    <ArtworkPlate
+                      variant={essay.data.plate}
+                      frame="aluminium"
+                      aspect="landscape"
+                      title={essay.data.title}
+                      editionLabel={essay.data.folioNo}
+                    />
+                  </a>
+                </div>
+
+                <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-8">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="plaque-meta text-vermilion">
+                        {essay.data.folioNo} · {essay.data.discipline}
+                      </span>
+                      <span class="plaque-meta text-ash">
+                        <time datetime={isoDate(essay.data.date)}>{shortDate(essay.data.date)}</time>
+                        {' · '}
+                        {readMinutes(essay.body)} min read
+                      </span>
+                    </div>
+
+                    <h2 class="exhibition-title mt-3 text-3xl text-carbon">
+                      <a href={`/essays/${essay.id}/`} class="hover:text-vermilion">
+                        {essay.data.title}
+                      </a>
+                    </h2>
+                    <p class="mt-3 max-w-2xl text-base leading-relaxed text-ash">{essay.data.description}</p>
+                  </div>
+
+                  <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
+                    {author ? (
+                      <div class="flex items-center gap-3">
+                        <CuratorMonogram name={author.name} geometry={author.geometry} size="sm" />
+                        <div>
+                          <p class="text-sm font-semibold text-carbon">{author.name}</p>
+                          <p class="font-mono text-[0.7rem] text-ash">{author.role}</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <span></span>
+                    )}
+
+                    <a href={`/essays/${essay.id}/`} class="btn btn-wall min-h-10 px-4 py-2 text-xs">
+                      <span>Read essay</span>
+                      <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

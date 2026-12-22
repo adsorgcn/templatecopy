@@ -1,0 +1,58 @@
+---
+/** @block tempo/ui/PageHead */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  code: string;
+  crumbs: Crumb[];
+  title: string;
+  accent?: string;
+  lead?: string;
+}
+
+const { code, crumbs, title, accent, lead } = Astro.props;
+---
+
+<header class="border-b-2 border-iron bg-concrete/65">
+  <div class="shell py-10 md:py-14">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+      <nav aria-label="Breadcrumb" class="min-w-0">
+        <ol class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-slate">
+          {
+            crumbs.map((c, idx) => (
+              <li class="inline-flex items-center gap-2">
+                {idx > 0 && <span aria-hidden="true" class="text-cadence">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-cadence hover:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="font-semibold text-iron" aria-current="page">{c.label}</span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <p class="spec-label text-cadence">{code}</p>
+    </div>
+
+    <div class="mt-7 grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="min-w-0 lg:col-span-8">
+        <h1 class="headline text-display-l text-iron">
+          {title}{accent && <>{' '}<span class="text-cadence">{accent}</span></>}
+        </h1>
+      </div>
+      {
+        lead && (
+          <div class="min-w-0 lg:col-span-4">
+            <p class="border-l-2 border-cadence pl-4 text-base text-slate md:text-lg">{lead}</p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</header>

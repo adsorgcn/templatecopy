@@ -1,0 +1,51 @@
+[
+  {
+    "id": "ppi",
+    "code": "DEP-01",
+    "bay": "BAY 01 + BAY 03",
+    "title": "96-Point Pre-Purchase Hoist & HV Telemetry Inspection",
+    "summary": "Independent mechanical, chassis geometry and high-voltage battery health audit before you wire funds on a used EV, hybrid or touring vehicle.",
+    "price": 240,
+    "duration": "2.2 hrs on hoist",
+    "creditRule": "48-photo PDF & cell-delta report delivered same afternoon",
+    "deliverables": [
+      "HV pack State-of-Health (SOH), DC fast-charge counter & millivolt cell-spread log",
+      "42-panel ultrasonic clear-coat micron map to spot resprayed crash repairs",
+      "Undertray removal: subframe witness marks, suspension bushings & rotor runout",
+      "Itemized BaySeven repair job card for every wear item found (negotiation-ready)"
+    ],
+    "ctaLabel": "Pay $240 PPI Deposit"
+  },
+  {
+    "id": "diagnostic",
+    "code": "DEP-02",
+    "bay": "BAY 02 TELEMETRY",
+    "title": "1-Hour Oscilloscope & CAN-FD Fault Diagnosis Slot",
+    "summary": "Root-cause electrical, thermal-valve, parasitic-drain or NVH testing using 4-channel oscilloscope waveforms rather than parts-cannon guessing.",
+    "price": 135,
+    "duration": "1.0 hr dedicated tech",
+    "creditRule": "100% credited to your repair job card when approved within 30 days",
+    "deliverables": [
+      "Full CAN-FD / DoIP network topology scan with freeze-frame waveform capture",
+      "Smoke-pressure leak test, thermal imaging or 1,000V insulation resistance check",
+      "Written root-cause brief + exact flat-rate repair job card before further spend"
+    ],
+    "ctaLabel": "Pay $135 Diagnostic Slot"
+  },
+  {
+    "id": "alignment",
+    "code": "DEP-03",
+    "bay": "BAY 03 OPTICAL RACK",
+    "title": "4-Wheel Optical Laser Alignment & Corner Check",
+    "summary": "Precision camber, caster, individual toe and thrust-angle calibration set to kerb-weight EV or touring specs — never rushed 'toe-and-go'.",
+    "price": 165,
+    "duration": "1.1 hrs on rack",
+    "creditRule": "Includes steering-angle sensor zeroing & printed before/after sheet",
+    "deliverables": [
+      "Tyre pressure normalisation, ride-height measurement & ball-joint preload check",
+      "4-wheel camber, caster & toe set to 0.01° optical target tolerance",
+      "Electronic steering-angle & ADAS radar centreline zero-point reset"
+    ],
+    "ctaLabel": "Pay $165 Alignment Slot"
+  }
+]

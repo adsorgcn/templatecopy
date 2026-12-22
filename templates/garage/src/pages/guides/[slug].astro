@@ -1,0 +1,169 @@
+---
+/**
+ * Individual Technical Service Bulletin (/guides/[slug]/) with conditional AdSlot.astro.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import WorkshopSchematicSvg from '../../components/WorkshopSchematicSvg.astro';
+import TechnicianBadge from '../../components/TechnicianBadge.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { formatMoney, shortDate, isoDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, techBulletin } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('guides', (g) => !g.data.draft)).sort(
+    (a, b) => +b.data.date - +a.data.date,
+  );
+  return all.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, others: all.filter((g) => g.id !== entry.id) },
+  }));
+}
+
+const { entry, others } = Astro.props;
+const { Content, headings } = await render(entry);
+const author = await getEntry(entry.data.author);
+const relatedSvc = await getEntry(entry.data.relatedService);
+const mins = readMinutes(entry.body);
+const path = `/guides/${entry.id}/`;
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base
+  title={`${entry.data.bulletinNo}: ${entry.data.title}`}
+  description={entry.data.description}
+  type="article"
+  published={entry.data.date}
+  modified={entry.data.updated ?? entry.data.date}
+  schema={[
+    techBulletin({
+      title: entry.data.title,
+      description: entry.data.description,
+      path,
+      date: entry.data.date,
+      updated: entry.data.updated,
+      author: author?.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Tech Bulletins', href: '/guides/' },
+      { label: entry.data.bulletinNo, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${entry.data.bulletinNo} // ${entry.data.category}`}
+    bayStamp={entry.data.keySpec}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Tech Bulletins', href: '/guides/' },
+      { label: entry.data.bulletinNo },
+    ]}
+    title={entry.data.title}
+    lead={entry.data.description}
+  />
+
+  <article class="section-y bg-card">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Sticky Left Metadata, Author Stamp, TOC & Related Service Bay (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Bulletin specification sidebar">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          {
+            author && (
+              <div class="job-box-heavy bg-panel p-5">
+                <p class="spec-label border-b border-rule pb-2 text-steel">Authoring Bay Technician</p>
+                <div class="mt-3.5 flex items-center gap-3.5">
+                  <TechnicianBadge name={author.data.name} pattern={author.data.pattern} size={54} />
+                  <div class="min-w-0">
+                    <p class="font-display text-base font-bold text-graphite">{author.data.name}</p>
+                    <p class="font-mono text-[0.7rem] text-cobalt">{author.data.certId}</p>
+                    <p class="text-xs text-steel">{author.data.hvLevel}</p>
+                  </div>
+                </div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 font-mono text-xs text-steel">
+                  <time datetime={isoDate(entry.data.date)}>{shortDate(entry.data.date)}</time>
+                  <span>{mins} min read</span>
+                </div>
+              </div>
+            )
+          }
+
+          {
+            toc.length > 0 && (
+              <div class="job-box bg-bay/70 p-5">
+                <p class="spec-label border-b border-graphite pb-2 text-graphite">Sections in Bulletin</p>
+                <ol class="mt-3 space-y-2 text-xs">
+                  {toc.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} class="text-steel hover:text-cobalt hover:underline">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          }
+
+          {
+            relatedSvc && (
+              <div class="job-box-heavy bg-cobalt-wash p-5">
+                <span class="stamp-safety text-[0.68rem]">{relatedSvc.data.bay}</span>
+                <p class="mt-3 font-display text-base font-bold text-graphite">
+                  {relatedSvc.data.title}
+                </p>
+                <p class="mt-1 font-mono text-xs text-cobalt">
+                  Flat-rate from {formatMoney(relatedSvc.data.flatRateFrom)} · {relatedSvc.data.turnaround}
+                </p>
+                <div class="mt-4 grid gap-2">
+                  <a
+                    href={`/job-card/?ops=${encodeURIComponent(relatedSvc.data.defaultOpId)}`}
+                    class="btn btn-cobalt w-full text-xs"
+                  >
+                    <span>Price on Job Card →</span>
+                  </a>
+                  <a href={`/services/${relatedSvc.id}/`} class="btn btn-card w-full text-xs">
+                    <span>View Bay Procedure</span>
+                  </a>
+                </div>
+              </div>
+            )
+          }
+        </div>
+      </aside>
+
+      <!-- Main Schematic, Bulletin Prose, Conditional AdSlot & Companion Bulletins (8 cols) -->
+      <div class="min-w-0 lg:col-span-8">
+        <WorkshopSchematicSvg variant={entry.data.schematic} class="mb-10" />
+
+        <div class="prose-ledger">
+          <Content />
+        </div>
+
+        <AdSlot name="guides" />
+
+        <div class="mt-14 border-t-2 border-graphite pt-8">
+          <p class="spec-label text-cobalt">COMPANION SERVICE BULLETINS</p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {
+              others.slice(0, 2).map((o) => (
+                <a
+                  href={`/guides/${o.id}/`}
+                  class="job-box bg-panel p-4 transition-colors hover:bg-bay block"
+                >
+                  <span class="stamp-cobalt text-[0.66rem]">{o.data.bulletinNo}</span>
+                  <p class="mt-2 font-display text-base font-bold text-graphite">{o.data.title}</p>
+                  <p class="mt-1 font-mono text-xs text-steel">{o.data.keySpec} →</p>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <CtaBand />
+</Base>

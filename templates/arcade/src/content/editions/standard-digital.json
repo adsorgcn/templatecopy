@@ -1,0 +1,19 @@
+{
+  "id": "standard-digital",
+  "code": "ED-01",
+  "name": "Standard Digital Edition",
+  "subtitle": "Complete 3-act tidal mystery for Desktop & Handheld Linux Deck",
+  "price": 19,
+  "format": "DRM-Free Direct Archive + Desktop Installer",
+  "deliveryNote": "Instant DRM-free archive key on launch day · Offline installers for Windows, macOS & Linux",
+  "badge": "CORE CHRONICLE",
+  "includes": [
+    "Full Clockwork Harbor game (Acts I–III, 6 playable tidal watch shifts)",
+    "DRM-free offline installers for Windows (x64), macOS (Universal), and Linux (x64 / Handheld Deck)",
+    "Printable 4-page Station No. 4 Tide Datum & Alibi Worksheet (PDF)",
+    "All post-launch quality-of-life & localization patches included"
+  ],
+  "ctaLabel": "Reserve Standard ($19)",
+  "featured": false,
+  "order": 1
+}

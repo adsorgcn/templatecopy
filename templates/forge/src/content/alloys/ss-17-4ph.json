@@ -1,0 +1,11 @@
+{
+  "grade": "17-4PH (H900)",
+  "family": "Stainless Steel",
+  "temper": "Precipitation-Hardened 44 HRC",
+  "tensileMpa": "1,310 MPa",
+  "densityGcm3": "7.80 g/cm³",
+  "minTolerance": "±0.004 mm",
+  "finishes": "Precision Cylindrical Grinding, Vacuum Aging, Passivation",
+  "typicalParts": "Helical output shafts, planetary gear carriers, kinematic locator pins",
+  "order": 4
+}

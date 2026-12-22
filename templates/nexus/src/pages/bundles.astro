@@ -1,0 +1,161 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import BundleCard from '../components/BundleCard.astro';
+import { site } from '../site.config';
+import { breadcrumbSchema } from '../lib/schema';
+
+const bundles = (await getCollection('bundles')).sort((a, b) => a.data.order - b.data.order);
+const skills = await getCollection('skills');
+const skillMap = new Map(skills.map((s) => [s.id, s]));
+
+const comparisonRows = [
+  {
+    feature: 'Pre-compiled 5-host configs (CLI, JSON, TOML, SKILL.md, HTTP)',
+    ship: 'Included',
+    audit: 'Included',
+    studio: 'Included + org generator',
+  },
+  {
+    feature: 'Signed offline lockfile (skillloom.lock.json)',
+    ship: 'Up to 15 seats',
+    audit: 'Up to 25 seats',
+    studio: 'Unlimited seats',
+  },
+  {
+    feature: 'CI pipeline runner allowance',
+    ship: 'Unlimited',
+    audit: 'Unlimited',
+    studio: 'Unlimited + intranet mirror',
+  },
+  {
+    feature: 'CycloneDX 1.6 & SARIF compliance exporters',
+    ship: '—',
+    audit: 'Included',
+    studio: 'Included',
+  },
+  {
+    feature: 'Future Pro skills & MCP servers added during term',
+    ship: '12 mo patch updates',
+    audit: '12 mo patch updates',
+    studio: 'All new Pro releases',
+  },
+  {
+    feature: 'Complimentary 48-hour audits for public submissions',
+    ship: '—',
+    audit: '—',
+    studio: '2 audits / year',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Do Pro bundles phone home or require an API key at runtime?',
+    a: 'No. Every Pro skill manifest and local MCP server runs offline or against your explicitly pinned allowlist hosts with zero license-check telemetry.',
+  },
+  {
+    q: 'How do we distribute a bundle across mixed coding-agent setups on one team?',
+    a: 'Each bundle archive ships pre-compiled configuration blocks for Terminal CLI, JSON MCP Hosts, TOML Harnesses, .agents/skills/ Markdown folders, and HTTP Stream clients from the same SHA-256 lockfile.',
+  },
+  {
+    q: 'What if a bundle does not fit our harness or CI stack?',
+    a: 'Every commercial bundle is covered by a straightforward 14-day full refund policy—see /refund/ for details.',
+  },
+];
+---
+
+<Base
+  title="Pro Workflow & Skill Bundles"
+  description="Commercial multi-skill lockfiles and audited MCP protocol server packs for engineering teams, air-gapped CI pipelines and enterprise mirrors."
+  schema={breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Pro Bundles', path: '/bundles/' },
+  ])}
+>
+  <section class="border-b border-wire py-12 sm:py-16">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="stencil text-patch">COMMERCIAL LICENSES // AIR-GAPPED TEAM PACKS</p>
+        <h1 class="mt-2 font-display text-display-l font-semibold text-bone">
+          Pro Skill &amp; Workflow Bundles
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-pewter sm:text-lg">
+          Equip every developer workstation and CI runner with signed, capability-pinned manifests under 500 tokens—no
+          seat spyware, no per-invocation metering.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {bundles.map((bundle) => <BundleCard bundle={bundle} skillMap={skillMap} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Comparison Matrix -->
+  <section class="section-y border-b border-wire bg-module/30">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="stencil text-patch">LICENSE MATRIX</p>
+        <h2 class="mt-2 font-display text-display-s font-semibold text-bone">
+          Compare bundle deliverables and deployment rights
+        </h2>
+      </div>
+
+      <div class="mt-8 rack-module overflow-x-auto p-4 sm:p-6">
+        <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
+          <caption class="visually-hidden">Comparison of {site.name} Pro skill bundles</caption>
+          <thead>
+            <tr class="border-b border-wire font-mono text-xs uppercase text-pewter">
+              <th scope="col" class="py-3 pr-4">Capability / Deliverable</th>
+              <th scope="col" class="py-3 pr-4">Ship Pack ({site.payments.symbol}49)</th>
+              <th scope="col" class="py-3 pr-4 text-patch">Security &amp; QA ({site.payments.symbol}79)</th>
+              <th scope="col" class="py-3">Studio All-Access ({site.payments.symbol}149)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-wire/70">
+            {
+              comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row" class="py-3.5 pr-4 font-medium text-bone">
+                    {row.feature}
+                  </th>
+                  <td class="py-3.5 pr-4 font-mono text-xs text-pewter">{row.ship}</td>
+                  <td class="py-3.5 pr-4 font-mono text-xs text-bone">{row.audit}</td>
+                  <td class="py-3.5 font-mono text-xs text-pewter">{row.studio}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Licensing FAQ -->
+  <section class="section-y">
+    <div class="shell max-w-3xl">
+      <p class="stencil text-patch">FREQUENT QUESTIONS</p>
+      <h2 class="mt-2 font-display text-display-s font-semibold text-bone">
+        Team licensing, offline mirrors and refunds
+      </h2>
+
+      <div class="mt-6 space-y-3">
+        {
+          faqs.map((f) => (
+            <details class="rack-module group p-5">
+              <summary class="cursor-pointer list-none font-display text-base font-semibold text-bone">
+                <span class="flex items-center justify-between gap-3">
+                  <span>{f.q}</span>
+                  <span class="font-mono text-patch transition-transform group-open:rotate-45" aria-hidden="true">
+                    +
+                  </span>
+                </span>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-pewter">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

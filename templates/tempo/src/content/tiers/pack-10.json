@@ -1,0 +1,21 @@
+{
+  "id": "pack-10",
+  "code": "PASS-10",
+  "name": "10-Session Pack",
+  "blurb": "Ten coached sessions valid for six full months. Built for 1×/week supplemental strength or reformer mobility alongside outdoor running or cycling.",
+  "price": 280,
+  "unit": "for 10 sessions · 6-month expiry",
+  "perClassNote": "$28.00 / class · Save $60 vs drop-in",
+  "sessionsIncluded": 10,
+  "topUpRate": 28,
+  "commitment": "One-time pass · Shareable with 1 partner",
+  "features": [
+    "Optimal cost-per-class for 1 session per week ($28.00 flat)",
+    "Redeemable across Barbell Strength, Reformer Mobility, Erg & Recovery Lab",
+    "14-day advance timetable booking window across all 18 weekly blocks",
+    "Medical or travel expiry extension up to 60 days upon request"
+  ],
+  "cta": "Buy 10-session pack",
+  "featured": false,
+  "order": 2
+}

@@ -1,0 +1,48 @@
+[
+  {
+    "code": "SPEC 01",
+    "title": "Deterministic 3-of-5 BGP quorum eliminates 03:00 false pages",
+    "body": "Single-region monitors wake engineers whenever a transient carrier flap drops two packets in one city. Watchpost requires corroborating failures across independent Autonomous Systems within a 30-second sliding window before firing an escalation.",
+    "diagram": "quorum-mesh",
+    "size": "wide",
+    "telemetry": [
+      { "status": "OK", "label": "SEA-01 · AS64512", "value": "200 OK · 24 ms" },
+      { "status": "DEG", "label": "FRA-02 · AS64519", "value": "TIMEOUT · 1/5 SUPPRESSED" },
+      { "status": "OK", "label": "TYO-01 · AS64533", "value": "200 OK · 49 ms" }
+    ]
+  },
+  {
+    "code": "SPEC 02",
+    "title": "Deep TLS, CAA and OCSP chain inspection",
+    "body": "Automated ACME renewals still fail silently when split-horizon DNS CAA records drift, intermediate certificates expire, or stapled OCSP responses go stale. Every probe validates the full cryptographic chain.",
+    "diagram": "tls-chain",
+    "size": "normal",
+    "telemetry": [
+      { "status": "OK", "label": "x509 leaf TTL", "value": "68d 14h remaining" },
+      { "status": "OK", "label": "OCSP staple age", "value": "4h 12m (valid)" }
+    ]
+  },
+  {
+    "code": "SPEC 03",
+    "title": "Out-of-band status pages on an isolated ASN",
+    "body": "A status page hosted on the same cluster you monitor goes dark at the exact moment customers look for answers. Watchpost publishes static signed snapshots to a separate domain registrar, DNS authority and anycast edge.",
+    "diagram": "bgp-anycast",
+    "size": "normal",
+    "telemetry": [
+      { "status": "INFO", "label": "Control plane", "value": "Isolated from status edge" },
+      { "status": "OK", "label": "Edge snapshot TTL", "value": "15s atomic push" }
+    ]
+  },
+  {
+    "code": "SPEC 04",
+    "title": "Continuous security Trust Center in the same workspace",
+    "body": "Replace stale 200-row procurement spreadsheets with a calm public dossier showing live encryption attestations, hourly control verification hashes, sub-processor RSS diffs and watermarked audit report requests.",
+    "diagram": "evidence-ledger",
+    "size": "wide",
+    "telemetry": [
+      { "status": "OK", "label": "CTL-ENC-01 · TLS 1.3", "value": "VERIFIED · 11m ago" },
+      { "status": "OK", "label": "CTL-PRB-02 · Zero body log", "value": "ENFORCED · sha256:9f4a" },
+      { "status": "INFO", "label": "Sub-processor diff feed", "value": "6 active · 30d notice" }
+    ]
+  }
+]

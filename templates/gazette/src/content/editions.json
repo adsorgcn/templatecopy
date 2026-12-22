@@ -1,0 +1,220 @@
+[
+  {
+    "id": "issue-418",
+    "issueNumber": 418,
+    "date": "2026-04-18",
+    "filedUtc": "06:00 UTC",
+    "headline": "Northsea Channel Draft Cap Triggers $240/FEU Diversion Surcharge; Baltic HVDC Flips 1.4 GW in 84 Seconds",
+    "editorNote": "Outer Western Channel shoaling meets Q3 industrial restocking just as Meridian Customs locks its July 1 ladle-heat carbon certificate deadline.",
+    "leadDesk": "maritime",
+    "readMinutes": 7,
+    "dispatchCount": 8,
+    "topIndicators": [
+      { "ticker": "NCFI", "value": "$3,420/FEU", "change": "+4.8%", "direction": "up" },
+      { "ticker": "BHVD", "value": "€61.40/MWh", "change": "-2.1%", "direction": "down" },
+      { "ticker": "HWF3", "value": "118.6 pts", "change": "+1.4%", "direction": "up" },
+      { "ticker": "CBAM-X", "value": "€74.80/t", "change": "+0.9%", "direction": "up" }
+    ],
+    "highlights": [
+      {
+        "desk": "maritime",
+        "deskLabel": "Maritime & Freight",
+        "title": "Outer Western Channel 14.2m draft limit diverts nine ultra-large box loops",
+        "summary": "Vanguard Maritime Lines and Oakhaven Alliance activate $240/FEU diversion fees through May 22 as inland barge queues stretch to 31 hours.",
+        "storySlug": "northsea-container-reroute-surcharge"
+      },
+      {
+        "desk": "energy",
+        "deskLabel": "Grid & Energy",
+        "title": "Solis Bipolar Link 2 absorbs 3.8 GW coastal wind trough without gas peakers",
+        "summary": "Synthetic-inertia VSC firmware reversed 1,400 MW of Nordic hydro power southward in 84 seconds, trimming day-ahead clearing to €61.40/MWh.",
+        "storySlug": "baltic-hvdc-interconnector-wind-trough"
+      },
+      {
+        "desk": "silicon",
+        "deskLabel": "Silicon & Foundry",
+        "title": "Helios Fab 4 commits 94.2% of Q3 300mm high-voltage BCD capacity",
+        "summary": "Quartz diffusion liner lead times push Bay 4B tool hookups into late October while inverter OEMs post 25% lot deposits.",
+        "storySlug": "helios-300mm-wafer-allocation-q3"
+      },
+      {
+        "desk": "policy",
+        "deskLabel": "Trade Policy",
+        "title": "Meridian Carbon Border Annex IV ends country-average alloy emission tables",
+        "summary": "Unverified specialty steel and electrical lamination parcels face a +28% default multiplier starting July 1.",
+        "storySlug": "meridian-carbon-border-alloy-annex"
+      }
+    ],
+    "sponsorLine": "Underwritten by Northhaven Maritime Clearing Ledger — Independent port turnaround telemetry."
+  },
+  {
+    "id": "issue-417",
+    "issueNumber": 417,
+    "date": "2026-04-17",
+    "filedUtc": "06:00 UTC",
+    "headline": "Sunda Strait Tanker Cadence Hits 84 Hulls/Day; Ro-Ro Heavy Transformer Cargo Shifted to Nocturnal Tides",
+    "editorNote": "High-windage PCTCs carrying substation skids face nine-hour anchorage queues as clean-product tankers crowd separation lanes.",
+    "leadDesk": "maritime",
+    "readMinutes": 6,
+    "dispatchCount": 6,
+    "topIndicators": [
+      { "ticker": "SSTR", "value": "84 vsl/d", "change": "+6.3%", "direction": "up" },
+      { "ticker": "NCFI", "value": "$3,264/FEU", "change": "+1.9%", "direction": "up" },
+      { "ticker": "BHVD", "value": "€62.70/MWh", "change": "+0.8%", "direction": "up" },
+      { "ticker": "KSIC", "value": "$790/wf", "change": "-3.6%", "direction": "down" }
+    ],
+    "highlights": [
+      {
+        "desk": "maritime",
+        "deskLabel": "Maritime & Freight",
+        "title": "Pelagic Ro-Ro Carriers moves 110-ton transformer skids onto 22:00–04:00 UTC slots",
+        "summary": "Daylight anchorage rationing at Holding Ground Alpha adds $1,850 per unit in stevedore night-shift and dual-tug premiums.",
+        "storySlug": "sunda-anchorage-ro-ro-berth-rationing"
+      },
+      {
+        "desk": "silicon",
+        "deskLabel": "Silicon & Foundry",
+        "title": "200mm SiC bare substrates break below $800 on laser-assisted boule slicing",
+        "summary": "Kestrel Bay 2 lifted prime slices per 28mm puck from 31 to 41 wafers, cutting kerf waste 29%.",
+        "storySlug": "kestrel-sic-substrate-furnace-yields"
+      }
+    ],
+    "sponsorLine": "Open Underwriter Slot — View /advertise/ for 06:00 UTC Masthead specifications."
+  },
+  {
+    "id": "issue-416",
+    "issueNumber": 416,
+    "date": "2026-04-16",
+    "filedUtc": "06:00 UTC",
+    "headline": "Boreal Ammonia Terminal Clears 380 kt/yr Maritime Fuel Strip at €48.90/MWh-Eq on 2.35x Cover",
+    "editorNote": "Five-year chilled-ammonia bunkering contracts index 80% of fuel cost to off-peak nocturnal HVDC power.",
+    "leadDesk": "energy",
+    "readMinutes": 6,
+    "dispatchCount": 6,
+    "topIndicators": [
+      { "ticker": "BLNG", "value": "€48.90/MWh", "change": "+3.2%", "direction": "up" },
+      { "ticker": "BHVD", "value": "€62.20/MWh", "change": "-1.4%", "direction": "down" },
+      { "ticker": "HWF3", "value": "116.9 pts", "change": "+0.6%", "direction": "up" },
+      { "ticker": "PSCL", "value": "142 bps", "change": "+18 bps", "direction": "up" }
+    ],
+    "highlights": [
+      {
+        "desk": "energy",
+        "deskLabel": "Grid & Energy",
+        "title": "Four dual-fuel carrier syndicates lock 100% of Boreal Train 1 bunkering slots",
+        "summary": "Hydrostatic testing completed on -33°C Refrigerated Tank B ahead of Q1 2027 commercial first-fuel delivery.",
+        "storySlug": "boreal-ammonia-bunkering-offtake-auction"
+      },
+      {
+        "desk": "policy",
+        "deskLabel": "Trade Policy",
+        "title": "Metallurgical auditor backlog widens to 19 days ahead of July carbon rules",
+        "summary": "Customs brokers urge April mill inspections for July vessel arrivals carrying electrical steel coils.",
+        "storySlug": "meridian-carbon-border-alloy-annex"
+      }
+    ],
+    "sponsorLine": "Underwritten by Solis Grid Telemetry — Subsea interconnector Settlement feeds."
+  },
+  {
+    "id": "issue-415",
+    "issueNumber": 415,
+    "date": "2026-04-15",
+    "filedUtc": "06:00 UTC",
+    "headline": "Kestrel Laser-Cleave Furnaces Push 200mm SiC Spot to $790; Cleanroom Quartz Lead Times Hold at 38 Weeks",
+    "editorNote": "Wide-bandgap substrates ease traction-inverter costs even as 300mm diffusion furnace liners constrain mature power-logic ramps.",
+    "leadDesk": "silicon",
+    "readMinutes": 7,
+    "dispatchCount": 7,
+    "topIndicators": [
+      { "ticker": "KSIC", "value": "$790/wf", "change": "-3.6%", "direction": "down" },
+      { "ticker": "HWF3", "value": "116.2 pts", "change": "+1.1%", "direction": "up" },
+      { "ticker": "NCFI", "value": "$3,202/FEU", "change": "+2.4%", "direction": "up" },
+      { "ticker": "CBAM-X", "value": "€74.10/t", "change": "+0.4%", "direction": "up" }
+    ],
+    "highlights": [
+      {
+        "desk": "silicon",
+        "deskLabel": "Silicon & Foundry",
+        "title": "Subsurface focal laser slicing adds 10 prime wafers per 28mm SiC boule",
+        "summary": "Basal-plane dislocation density held below 320 cm⁻² across 48 PVT crystal growth furnaces.",
+        "storySlug": "kestrel-sic-substrate-furnace-yields"
+      },
+      {
+        "desk": "silicon",
+        "deskLabel": "Silicon & Foundry",
+        "title": "PFA wet-bench valve manifolds rationed across three concurrent 300mm cleanrooms",
+        "summary": "Helios Phase 4B caps monthly chamber hookups at 14 tools while prioritizing automotive BCD lots.",
+        "storySlug": "helios-300mm-wafer-allocation-q3"
+      }
+    ],
+    "sponsorLine": "Underwritten by Wafer Registry Ledger — Independent 300mm & wide-bandgap capacity audits."
+  },
+  {
+    "id": "issue-414",
+    "issueNumber": 414,
+    "date": "2026-04-14",
+    "filedUtc": "06:00 UTC",
+    "headline": "Coastal Seabed Authority Sets 142-Bps Decommissioning Escrow Bond and 60-Day HVDC Co-Routing Fast Track",
+    "editorNote": "Private fiber and power cable consortia trade upfront recovery collateral and acoustic sensing for a 120-day permit reduction.",
+    "leadDesk": "policy",
+    "readMinutes": 5,
+    "dispatchCount": 5,
+    "topIndicators": [
+      { "ticker": "PSCL", "value": "142 bps", "change": "+18 bps", "direction": "up" },
+      { "ticker": "BHVD", "value": "€63.10/MWh", "change": "-0.6%", "direction": "down" },
+      { "ticker": "SSTR", "value": "79 vsl/d", "change": "+2.6%", "direction": "up" },
+      { "ticker": "NCFI", "value": "$3,128/FEU", "change": "+1.1%", "direction": "up" }
+    ],
+    "highlights": [
+      {
+        "desk": "policy",
+        "deskLabel": "Trade Policy",
+        "title": "Maritime Infrastructure Order 2026-08 mandates shore-end acoustic anchor-drag sensing",
+        "summary": "Aethelgard Subsea Cable Works shifts two northern dark-fiber trunks onto pre-surveyed HVDC easements.",
+        "storySlug": "pelagic-subsea-cable-landing-escrow"
+      },
+      {
+        "desk": "energy",
+        "deskLabel": "Grid & Energy",
+        "title": "Grain-oriented electrical steel lead times hold 400-kV autotransformers at 46 weeks",
+        "summary": "Onshore step-down substations remain the binding ceiling on 1,450 MW intraday subsea transfers.",
+        "storySlug": "baltic-hvdc-interconnector-wind-trough"
+      }
+    ],
+    "sponsorLine": "Open Underwriter Slot — View /advertise/ for Weekly Desk sponsorship guidelines."
+  },
+  {
+    "id": "issue-413",
+    "issueNumber": 413,
+    "date": "2026-04-13",
+    "filedUtc": "06:00 UTC",
+    "headline": "Northsea Spot Box Assessments Approach $3,100 Surcharge Watchlist Ahead of Spring Dredging Window",
+    "editorNote": "Bonded warehouse stocks of high-voltage bushings sit 14% below five-year medians entering Q2 maintenance schedules.",
+    "leadDesk": "maritime",
+    "readMinutes": 6,
+    "dispatchCount": 6,
+    "topIndicators": [
+      { "ticker": "NCFI", "value": "$3,094/FEU", "change": "+1.8%", "direction": "up" },
+      { "ticker": "CBAM-X", "value": "€73.80/t", "change": "+1.2%", "direction": "up" },
+      { "ticker": "HWF3", "value": "114.9 pts", "change": "+0.5%", "direction": "up" },
+      { "ticker": "BHVD", "value": "€63.50/MWh", "change": "-0.9%", "direction": "down" }
+    ],
+    "highlights": [
+      {
+        "desk": "maritime",
+        "deskLabel": "Maritime & Freight",
+        "title": "Short-sea 2,400-TEU feeder charter enquiries climb ahead of Outer Channel survey",
+        "summary": "Shallow-draft 9.4m container feeders draw pre-bookings from transformer and chemical shippers.",
+        "storySlug": "northsea-container-reroute-surcharge"
+      },
+      {
+        "desk": "policy",
+        "deskLabel": "Trade Policy",
+        "title": "Tier-1 equipment fabricators trigger change-in-law clauses on Q3 steel coil tenders",
+        "summary": "Importers move to shift carbon certificate escrow risk upstream ahead of July 1 enforcement.",
+        "storySlug": "meridian-carbon-border-alloy-annex"
+      }
+    ],
+    "sponsorLine": "Underwritten by Oakhaven Customs Ledger — Automated HS tariff & ladle-certificate indexing."
+  }
+]

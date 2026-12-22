@@ -1,0 +1,35 @@
+---
+/** @block arcade/monetization/AdSlot */
+import { site } from '../site.config';
+
+interface Props {
+  slot: keyof typeof site.ads.slots;
+  class?: string;
+}
+
+const { slot, class: className = 'my-8' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slotId = (site.ads.slots[slot] || '').trim();
+const active = Boolean(client && slotId);
+---
+
+{
+  active && (
+    <aside
+      aria-label="Sponsored dispatch placement"
+      class:list={['border border-rule bg-hull p-4', className]}
+    >
+      <p class="mb-2 font-mono text-[10px] uppercase tracking-widest text-fog">
+        SPONSORED DISPATCH
+      </p>
+      <ins
+        class="adsbygoogle block"
+        data-ad-client={client}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  )
+}

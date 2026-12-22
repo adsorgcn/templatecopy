@@ -1,0 +1,830 @@
+---
+/**
+ * @block forge/interactive/ExplodedQuoter
+ * Signature interactive Exploded Assembly Inspector & Live MOQ / Lead-Time BOM Quoter.
+ * Placed in the homepage Hero, on every /products/[slug]/ sheet, and on the /rfq/ desk.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
+import { formatMoney, isExternal } from '../lib/util';
+import AssemblySvg from './AssemblySvg.astro';
+
+interface KitMeta {
+  id: string;
+  name: string;
+  priceUsd: number;
+  checkoutUrl: string;
+}
+
+interface Props {
+  product: CollectionEntry<'products'>;
+  catalog?: CollectionEntry<'products'>[];
+  kits: KitMeta[];
+  mode?: 'hero' | 'product' | 'rfq';
+  defaultQty?: number;
+  defaultFinish?: '6061-t6-clear' | '7075-t6-hardblack' | '316l-passivated';
+}
+
+const {
+  product,
+  catalog = [product],
+  kits,
+  mode = 'hero',
+  defaultQty = 250,
+  defaultFinish = '6061-t6-clear',
+} = Astro.props;
+
+const uid = `eq-${mode}-${product.id}`;
+const items = catalog.length > 0 ? catalog : [product];
+
+const finishes = [
+  {
+    id: '6061-t6-clear',
+    label: '6061-T6 Clear Anodize',
+    short: '6061-T6 Clear',
+    spec: 'Type II 15 µm · 1.00× rate',
+    priceFactor: 1.0,
+    leadOffset: 0,
+    densityFactor: 1.0,
+  },
+  {
+    id: '7075-t6-hardblack',
+    label: '7075-T6 Hard Black',
+    short: '7075-T6 Hardcoat',
+    spec: 'Type III 45 µm · +2d bath',
+    priceFactor: 1.18,
+    leadOffset: 2,
+    densityFactor: 1.04,
+  },
+  {
+    id: '316l-passivated',
+    label: '316L Passivated Stainless',
+    short: '316L Passivated',
+    spec: 'Citric Passivated · 2.92× mass',
+    priceFactor: 1.62,
+    leadOffset: 4,
+    densityFactor: 2.92,
+  },
+] as const;
+
+const serializedCatalog = items.map((entry) => {
+  const kit = kits.find((k) => k.id === entry.data.sampleKitId) ?? kits[0];
+  return {
+    slug: entry.id,
+    partNo: entry.data.partNo,
+    name: entry.data.name,
+    envelopeMm: entry.data.envelopeMm,
+    headlineTolerance: entry.data.headlineTolerance,
+    protectionRating: entry.data.protectionRating,
+    unitMassKg: entry.data.unitMassKg,
+    nreUsd: entry.data.nreUsd,
+    sampleKitId: kit?.id ?? 'actuator-kit',
+    sampleKitName: kit?.name ?? 'Sample Kit',
+    sampleKitPrice: kit?.priceUsd ?? 190,
+    sampleKitCheckout: kit?.checkoutUrl ?? '',
+    tiers: entry.data.tiers,
+    callouts: entry.data.callouts,
+  };
+});
+
+const activeKit = kits.find((k) => k.id === product.data.sampleKitId) ?? kits[0];
+const initialTier = product.data.tiers[1] ?? product.data.tiers[0];
+const baseProtoPrice = product.data.tiers[0].unitUsd;
+const initialSavingsPct = (((baseProtoPrice - initialTier.unitUsd) / baseProtoPrice) * 100).toFixed(1);
+const initialGrossKg = (initialTier.qty * product.data.unitMassKg * 1.12).toFixed(1);
+const initialCartons = Math.max(1, Math.ceil(Number(initialGrossKg) / 16));
+const initialSubtotal = initialTier.qty * initialTier.unitUsd + product.data.nreUsd;
+const initialKitHref =
+  activeKit?.checkoutUrl ||
+  `/rfq/?kit=${encodeURIComponent(activeKit?.id ?? 'actuator-kit')}&part=${encodeURIComponent(product.id)}&finish=${defaultFinish}`;
+const initialKitExternal = isExternal(initialKitHref);
+const firstCallout = product.data.callouts[0];
+---
+
+<div
+  class="spec-panel-heavy datum-corners bg-surface"
+  data-exploded-quoter
+  data-mode={mode}
+  data-currency-symbol={site.payments.symbol}
+  data-initial-part={product.id}
+  data-initial-qty={String(defaultQty)}
+  data-initial-finish={defaultFinish}
+  data-catalog={JSON.stringify(serializedCatalog)}
+>
+  <!-- Top Drawing Title Block Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-steel bg-plate px-4 py-2.5 sm:px-5">
+    <div class="flex flex-wrap items-center gap-2 min-w-0">
+      <span class="cobalt-chip" data-eq-partno>{product.data.partNo}</span>
+      <span class="font-mono text-xs font-medium text-steel truncate" data-eq-partname>
+        {product.data.name}
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-gunmetal">
+      <span data-eq-envelope>{product.data.envelopeMm}</span>
+      <span aria-hidden="true">·</span>
+      <span class="text-brass font-semibold" data-eq-tol>{product.data.headlineTolerance}</span>
+      <span class="hidden sm:inline" aria-hidden="true">·</span>
+      <span class="hidden sm:inline">SCALE 1:1 // MM</span>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-12">
+    <!-- LEFT COLUMN (7 cols): Interactive Orthographic Exploded Assembly Inspector -->
+    <div class="border-b-[1.5px] border-steel p-4 sm:p-5 lg:col-span-7 lg:border-b-0 lg:border-r-[1.5px]">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <p class="spec-code text-gunmetal">
+          01 // Orthographic Exploded Callout Inspector
+        </p>
+        <span class="part-chip text-[11px]" data-eq-finish-badge>6061-T6 Clear</span>
+      </div>
+
+      <!-- Drawing Stage(s) -->
+      <div class="border border-steel bg-surface">
+        {
+          items.map((entry) => (
+            <div
+              data-drawing-slot={entry.id}
+              hidden={entry.id !== product.id ? true : undefined}
+            >
+              <AssemblySvg
+                kind={entry.data.drawing}
+                interactive={true}
+                activePin="01"
+                uid={`${uid}-${entry.id}`}
+              />
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Accessible Single-Row Callout Pin Tablist (01-06) -->
+      <div class="mt-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="spec-code text-gunmetal">Select Sub-Component Pin (01–06)</span>
+          <span class="font-mono text-[11px] text-gunmetal hidden sm:inline">Click pin or press ← / →</span>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Exploded assembly callout pins"
+          class="flex gap-1.5 overflow-x-auto pb-1"
+          data-callout-tablist
+        >
+          {
+            product.data.callouts.map((c, idx) => (
+              <button
+                type="button"
+                role="tab"
+                id={`${uid}-tab-${c.pin}`}
+                data-callout-tab={c.pin}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? '0' : '-1'}
+                class="callout-tab shrink-0 px-3 py-2 text-left font-mono text-xs cursor-pointer"
+              >
+                <span class="font-semibold text-cobalt">{c.pin}</span>
+                <span class="ml-1.5 hidden sm:inline text-steel" data-tab-short={c.pin}>
+                  {c.title.split(' ').slice(0, 2).join(' ')}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- Active Callout Specification Readout Panel -->
+        <div
+          role="tabpanel"
+          aria-labelledby={`${uid}-tab-01`}
+          data-callout-panel
+          class="mt-2 border border-steel bg-alloy p-3.5 sm:p-4"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt" data-co-code>
+                PIN {firstCallout.pin} // {firstCallout.subCode}
+              </p>
+              <h3 class="mt-0.5 font-display text-base font-semibold text-steel sm:text-lg" data-co-title>
+                {firstCallout.title}
+              </h3>
+            </div>
+            <span class="tolerance-chip shrink-0" data-co-tolerance>
+              {firstCallout.tolerance}
+            </span>
+          </div>
+
+          <dl class="mt-3 grid gap-2.5 border-t border-rule pt-3 text-xs sm:grid-cols-2">
+            <div>
+              <dt class="spec-code text-gunmetal">Material &amp; Temper</dt>
+              <dd class="mt-0.5 font-mono font-medium text-steel" data-co-material>
+                {firstCallout.material}
+              </dd>
+            </div>
+            <div>
+              <dt class="spec-code text-gunmetal">QC Inspection Gate</dt>
+              <dd class="mt-0.5 font-mono font-medium text-steel" data-co-qc>
+                {firstCallout.qcTest}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN (5 cols): Live Alloy, Finish & MOQ BOM Quoter -->
+    <div class="flex flex-col justify-between bg-alloy/65 p-4 sm:p-5 lg:col-span-5">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <p class="spec-code text-gunmetal">02 // Live MOQ &amp; Lead-Time BOM Quoter</p>
+          <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">EXW Instant Est.</span>
+        </div>
+
+        {
+          items.length > 1 && (
+            <div>
+              <label for={`${uid}-part-select`} class="field-label">
+                Reference Assembly / Drawing
+              </label>
+              <select id={`${uid}-part-select`} class="field-input field-select font-mono text-xs" data-eq-part-select>
+                {items.map((entry) => (
+                  <option value={entry.id} selected={entry.id === product.id}>
+                    {entry.data.partNo} — {entry.data.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )
+        }
+
+        <!-- Alloy & Surface Finish Selector -->
+        <fieldset>
+          <legend class="field-label">Alloy &amp; Surface Finish</legend>
+          <div class="grid gap-1.5">
+            {
+              finishes.map((f) => (
+                <label
+                  class="flex cursor-pointer items-center justify-between gap-2 border border-steel bg-surface px-3 py-2 text-xs transition-colors has-[:checked]:border-cobalt has-[:checked]:bg-cobalt-wash/65"
+                >
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input
+                      type="radio"
+                      name={`${uid}-finish`}
+                      value={f.id}
+                      checked={f.id === defaultFinish}
+                      data-finish-radio
+                      data-price-factor={String(f.priceFactor)}
+                      data-lead-offset={String(f.leadOffset)}
+                      data-density-factor={String(f.densityFactor)}
+                      data-short-label={f.short}
+                      class="h-3.5 w-3.5 shrink-0 accent-cobalt"
+                    />
+                    <span class="font-medium text-steel truncate">{f.label}</span>
+                  </span>
+                  <span class="font-mono text-[11px] text-gunmetal shrink-0">{f.spec}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <!-- Batch Quantity (MOQ) Slider -->
+        <div class="border border-steel bg-surface p-3.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <label for={`${uid}-moq-range`} class="spec-code text-gunmetal">
+              Batch Quantity (MOQ)
+            </label>
+            <output
+              for={`${uid}-moq-range`}
+              class="font-mono text-base font-semibold text-steel tabular-nums"
+              data-eq-qty-label
+            >
+              250 pcs · Pilot
+            </output>
+          </div>
+
+          <div class="mt-2">
+            <input
+              type="range"
+              id={`${uid}-moq-range`}
+              class="moq-slider"
+              min="0"
+              max="1000"
+              step="1"
+              value="333"
+              aria-valuetext="250 pieces (Pilot lot)"
+              data-eq-slider
+            />
+          </div>
+
+          <div class="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4" aria-label="Quick batch quantity presets">
+            {
+              [
+                { qty: 25, tag: '25 Proto' },
+                { qty: 250, tag: '250 Pilot' },
+                { qty: 1000, tag: '1,000 Prod' },
+                { qty: 5000, tag: '5,000 Blanket' },
+              ].map((preset) => (
+                <button
+                  type="button"
+                  data-qty-preset={String(preset.qty)}
+                  aria-pressed={preset.qty === defaultQty ? 'true' : 'false'}
+                  class="border border-rule bg-alloy px-2 py-1.5 font-mono text-[11px] font-medium text-steel transition-colors hover:border-steel aria-pressed:border-cobalt aria-pressed:bg-cobalt-wash aria-pressed:font-semibold cursor-pointer"
+                >
+                  {preset.tag}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Real-Time Calculated BOM Readout Tiles -->
+        <div class="border-[1.5px] border-steel bg-surface p-3.5 sm:p-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
+            <div>
+              <p class="spec-code text-gunmetal">Estimated Unit Price</p>
+              <p class="metric-value mt-0.5 text-2xl text-steel sm:text-3xl">
+                <span data-eq-unit-price>{formatMoney(initialTier.unitUsd, 2)}</span>
+                <span class="font-mono text-xs font-normal text-gunmetal"> / pc</span>
+              </p>
+            </div>
+            <span class="tolerance-chip" data-eq-savings>
+              −{initialSavingsPct}% vol. break
+            </span>
+          </div>
+
+          <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 text-xs">
+            <div>
+              <dt class="spec-code text-gunmetal">Fixture NRE Amort.</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-steel" data-eq-nre>
+                {formatMoney(product.data.nreUsd)} (+{formatMoney(product.data.nreUsd / initialTier.qty, 2)}/pc)
+              </dd>
+            </div>
+            <div>
+              <dt class="spec-code text-gunmetal">Ex-Works Dispatch</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-cobalt" data-eq-lead>
+                {initialTier.leadDays} business days
+              </dd>
+            </div>
+            <div>
+              <dt class="spec-code text-gunmetal">Gross Weight &amp; Pack</dt>
+              <dd class="mt-0.5 font-mono font-medium text-steel" data-eq-weight>
+                {initialGrossKg} kg · {initialCartons} carton{initialCartons > 1 ? 's' : ''}
+              </dd>
+            </div>
+            <div>
+              <dt class="spec-code text-gunmetal">Lot Subtotal (EXW)</dt>
+              <dd class="mt-0.5 font-mono font-semibold text-steel" data-eq-subtotal>
+                {formatMoney(initialSubtotal, 0)}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Carry-Forward RFQ & Sample Kit Actions -->
+      <div class="mt-4 grid gap-2">
+        {
+          mode === 'rfq' ? (
+            <a
+              href="#rfq-form"
+              data-eq-sync-btn
+              class="btn btn-cobalt w-full text-xs"
+            >
+              <span>Apply BOM to Inquiry Form</span>
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+          ) : (
+            <a
+              href={`/rfq/?part=${encodeURIComponent(product.id)}&qty=${defaultQty}&finish=${defaultFinish}`}
+              data-eq-rfq-link
+              class="btn btn-cobalt w-full text-xs"
+            >
+              <span>Load BOM into RFQ Desk</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          )
+        }
+
+        <a
+          href={initialKitHref}
+          target={initialKitExternal ? '_blank' : undefined}
+          rel={initialKitExternal ? 'noopener' : undefined}
+          data-eq-kit-link
+          class="btn btn-plate w-full text-xs"
+        >
+          <span data-eq-kit-label>
+            Order Sample Kit ({formatMoney(activeKit?.priceUsd ?? 190)})
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <p class="visually-hidden" aria-live="polite" data-eq-live></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface Tier {
+    qty: number;
+    label: string;
+    unitUsd: number;
+    leadDays: number;
+  }
+  interface Callout {
+    pin: string;
+    subCode: string;
+    title: string;
+    tolerance: string;
+    material: string;
+    qcTest: string;
+  }
+  interface CatalogPart {
+    slug: string;
+    partNo: string;
+    name: string;
+    envelopeMm: string;
+    headlineTolerance: string;
+    protectionRating: string;
+    unitMassKg: number;
+    nreUsd: number;
+    sampleKitId: string;
+    sampleKitName: string;
+    sampleKitPrice: number;
+    sampleKitCheckout: string;
+    tiers: Tier[];
+    callouts: Callout[];
+  }
+
+  const ANCHORS = [
+    { pos: 0, qty: 25 },
+    { pos: 333, qty: 250 },
+    { pos: 667, qty: 1000 },
+    { pos: 1000, qty: 5000 },
+  ];
+
+  function sliderToQty(pos: number): number {
+    const clamped = Math.max(0, Math.min(1000, pos));
+    for (let i = 0; i < ANCHORS.length - 1; i++) {
+      const a = ANCHORS[i];
+      const b = ANCHORS[i + 1];
+      if (clamped >= a.pos && clamped <= b.pos) {
+        const t = (clamped - a.pos) / (b.pos - a.pos);
+        const raw = a.qty * Math.pow(b.qty / a.qty, t);
+        if (raw < 100) return Math.max(25, Math.round(raw / 5) * 5);
+        if (raw < 1000) return Math.round(raw / 25) * 25;
+        return Math.round(raw / 100) * 100;
+      }
+    }
+    return 5000;
+  }
+
+  function qtyToSlider(qty: number): number {
+    const q = Math.max(25, Math.min(5000, qty));
+    for (let i = 0; i < ANCHORS.length - 1; i++) {
+      const a = ANCHORS[i];
+      const b = ANCHORS[i + 1];
+      if (q >= a.qty && q <= b.qty) {
+        const t = Math.log(q / a.qty) / Math.log(b.qty / a.qty);
+        return Math.round(a.pos + t * (b.pos - a.pos));
+      }
+    }
+    return 1000;
+  }
+
+  function interpolateTiers(qty: number, tiers: Tier[]) {
+    if (qty <= tiers[0].qty) {
+      return { unit: tiers[0].unitUsd, lead: tiers[0].leadDays, stage: tiers[0].label };
+    }
+    const last = tiers[tiers.length - 1];
+    if (qty >= last.qty) {
+      return { unit: last.unitUsd, lead: last.leadDays, stage: last.label };
+    }
+    for (let i = 0; i < tiers.length - 1; i++) {
+      const low = tiers[i];
+      const high = tiers[i + 1];
+      if (qty >= low.qty && qty <= high.qty) {
+        const t = Math.log(qty / low.qty) / Math.log(high.qty / low.qty);
+        const unit = low.unitUsd + (high.unitUsd - low.unitUsd) * t;
+        const lead = Math.round(low.leadDays + (high.leadDays - low.leadDays) * t);
+        const stage = qty >= 2500 ? 'Annual Blanket' : qty >= 1000 ? 'Production' : qty >= 250 ? 'Pilot' : 'Prototype';
+        return { unit, lead, stage };
+      }
+    }
+    return { unit: tiers[0].unitUsd, lead: tiers[0].leadDays, stage: 'Prototype' };
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-exploded-quoter]').forEach((root) => {
+    const symbol = root.dataset.currencySymbol || '$';
+    const mode = root.dataset.mode || 'hero';
+    const catalog: CatalogPart[] = JSON.parse(root.dataset.catalog || '[]');
+    if (!catalog.length) return;
+
+    let currentPart = catalog.find((c) => c.slug === root.dataset.initialPart) || catalog[0];
+    let currentPin = '01';
+    let currentQty = Number(root.dataset.initialQty || 250);
+    let currentFinish = root.dataset.initialFinish || '6061-t6-clear';
+
+    // On /rfq/, hydrate from URL query params if present
+    if (mode === 'rfq') {
+      const params = new URLSearchParams(window.location.search);
+      const qPart = params.get('part');
+      const qQty = Number(params.get('qty'));
+      const qFinish = params.get('finish');
+      if (qPart) {
+        const found = catalog.find(
+          (c) => c.slug === qPart || c.partNo.toLowerCase() === qPart.toLowerCase(),
+        );
+        if (found) currentPart = found;
+      }
+      if (Number.isFinite(qQty) && qQty >= 25) {
+        currentQty = Math.min(5000, Math.round(qQty));
+      }
+      if (qFinish && ['6061-t6-clear', '7075-t6-hardblack', '316l-passivated'].includes(qFinish)) {
+        currentFinish = qFinish;
+      }
+    }
+
+    const partSelect = root.querySelector<HTMLSelectElement>('[data-eq-part-select]');
+    const slider = root.querySelector<HTMLInputElement>('[data-eq-slider]');
+    const finishRadios = Array.from(root.querySelectorAll<HTMLInputElement>('[data-finish-radio]'));
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-qty-preset]'));
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-callout-tab]'));
+    const panel = root.querySelector<HTMLElement>('[data-callout-panel]');
+    const live = root.querySelector<HTMLElement>('[data-eq-live]');
+
+    const fmt = (n: number, dec = 2) =>
+      `${symbol}${n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
+
+    function syncSliderCss() {
+      if (!slider) return;
+      slider.style.setProperty('--attr-min', slider.min || '0');
+      slider.style.setProperty('--attr-max', slider.max || '1000');
+      slider.style.setProperty('--control-value', slider.value);
+    }
+
+    function selectPin(pin: string, focusTab = false) {
+      currentPin = pin;
+      root.querySelectorAll<HTMLElement>('[data-asm-stage]').forEach((stage) => {
+        stage.dataset.activePin = pin;
+      });
+      root.querySelectorAll<HTMLButtonElement>('[data-pin-btn]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.pinBtn === pin ? 'true' : 'false');
+      });
+      tabBtns.forEach((tab) => {
+        const active = tab.dataset.calloutTab === pin;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        if (active && panel) panel.setAttribute('aria-labelledby', tab.id);
+        if (active && focusTab) {
+          tab.focus();
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      });
+
+      const co = currentPart.callouts.find((c) => c.pin === pin) || currentPart.callouts[0];
+      if (co) {
+        const elCode = root.querySelector('[data-co-code]');
+        const elTitle = root.querySelector('[data-co-title]');
+        const elTol = root.querySelector('[data-co-tolerance]');
+        const elMat = root.querySelector('[data-co-material]');
+        const elQc = root.querySelector('[data-co-qc]');
+        if (elCode) elCode.textContent = `PIN ${co.pin} // ${co.subCode}`;
+        if (elTitle) elTitle.textContent = co.title;
+        if (elTol) elTol.textContent = co.tolerance;
+        if (elMat) elMat.textContent = co.material;
+        if (elQc) elQc.textContent = co.qcTest;
+        if (live) live.textContent = `Callout ${co.pin}: ${co.title}, tolerance ${co.tolerance}.`;
+      }
+    }
+
+    function emitBomSync(scroll = false) {
+      const radio = finishRadios.find((r) => r.checked) || finishRadios[0];
+      const finishLabel = radio?.parentElement?.querySelector('span.font-medium')?.textContent?.trim() || currentFinish;
+      const unitText = root.querySelector('[data-eq-unit-price]')?.textContent || '';
+      const leadText = root.querySelector('[data-eq-lead]')?.textContent || '';
+      window.dispatchEvent(
+        new CustomEvent('forge:bom-sync', {
+          detail: {
+            slug: currentPart.slug,
+            partNo: currentPart.partNo,
+            name: currentPart.name,
+            qty: currentQty,
+            finishId: currentFinish,
+            finishLabel,
+            unitText,
+            leadText,
+            scroll,
+          },
+        }),
+      );
+    }
+
+    function renderQuoter(announce = false) {
+      // Title block & drawing slot
+      const elPartNo = root.querySelector('[data-eq-partno]');
+      const elPartName = root.querySelector('[data-eq-partname]');
+      const elEnv = root.querySelector('[data-eq-envelope]');
+      const elTol = root.querySelector('[data-eq-tol]');
+      if (elPartNo) elPartNo.textContent = currentPart.partNo;
+      if (elPartName) elPartName.textContent = currentPart.name;
+      if (elEnv) elEnv.textContent = currentPart.envelopeMm;
+      if (elTol) elTol.textContent = currentPart.headlineTolerance;
+
+      root.querySelectorAll<HTMLElement>('[data-drawing-slot]').forEach((slot) => {
+        slot.hidden = slot.dataset.drawingSlot !== currentPart.slug;
+      });
+
+      // Update tab short labels when switching catalog part
+      currentPart.callouts.forEach((co) => {
+        const span = root.querySelector(`[data-tab-short="${co.pin}"]`);
+        if (span) span.textContent = co.title.split(' ').slice(0, 2).join(' ');
+      });
+
+      // Finish factors
+      const activeRadio = finishRadios.find((r) => r.value === currentFinish) || finishRadios[0];
+      if (activeRadio && !activeRadio.checked) activeRadio.checked = true;
+      const priceFactor = Number(activeRadio?.dataset.priceFactor || 1);
+      const leadOffset = Number(activeRadio?.dataset.leadOffset || 0);
+      const densityFactor = Number(activeRadio?.dataset.densityFactor || 1);
+      const shortFinish = activeRadio?.dataset.shortLabel || '6061-T6 Clear';
+
+      const finishBadge = root.querySelector('[data-eq-finish-badge]');
+      if (finishBadge) finishBadge.textContent = shortFinish;
+
+      // Quantity & tier math
+      const { unit: baseUnit, lead: baseLead, stage } = interpolateTiers(currentQty, currentPart.tiers);
+      const finalUnit = baseUnit * priceFactor;
+      const protoUnit = currentPart.tiers[0].unitUsd * priceFactor;
+      const savingsPct = Math.max(0, ((protoUnit - finalUnit) / protoUnit) * 100);
+      const finalLead = baseLead + leadOffset;
+
+      const nreWaived = currentQty >= 2500;
+      const effectiveNre = nreWaived ? 0 : currentPart.nreUsd;
+      const nrePerPc = effectiveNre / currentQty;
+      const subtotal = currentQty * finalUnit + effectiveNre;
+
+      const grossKg = currentQty * currentPart.unitMassKg * densityFactor * 1.12;
+      let packText = '';
+      if (grossKg <= 64) {
+        const cartons = Math.max(1, Math.ceil(grossKg / 16));
+        packText = `${grossKg.toFixed(1)} kg · ${cartons} carton${cartons > 1 ? 's' : ''}`;
+      } else {
+        const pallets = Math.max(1, Math.ceil(grossKg / 380));
+        packText = `${Math.round(grossKg).toLocaleString('en-US')} kg · ${pallets} pallet${pallets > 1 ? 's' : ''}`;
+      }
+
+      // DOM readouts
+      const elQtyLabel = root.querySelector('[data-eq-qty-label]');
+      const elUnit = root.querySelector('[data-eq-unit-price]');
+      const elSavings = root.querySelector('[data-eq-savings]');
+      const elNre = root.querySelector('[data-eq-nre]');
+      const elLead = root.querySelector('[data-eq-lead]');
+      const elWeight = root.querySelector('[data-eq-weight]');
+      const elSubtotal = root.querySelector('[data-eq-subtotal]');
+
+      if (elQtyLabel) elQtyLabel.textContent = `${currentQty.toLocaleString('en-US')} pcs · ${stage}`;
+      if (slider) {
+        slider.setAttribute('aria-valuetext', `${currentQty.toLocaleString('en-US')} pieces (${stage} lot)`);
+        syncSliderCss();
+      }
+      if (elUnit) elUnit.textContent = fmt(finalUnit, 2);
+      if (elSavings) {
+        elSavings.textContent =
+          savingsPct >= 0.5 ? `−${savingsPct.toFixed(1)}% vol. break` : '25-pc prototype rate';
+      }
+      if (elNre) {
+        elNre.textContent = nreWaived
+          ? 'Waived ($0.00/pc)'
+          : `${fmt(effectiveNre, 0)} (+${fmt(nrePerPc, 2)}/pc)`;
+      }
+      if (elLead) elLead.textContent = `${finalLead} business days`;
+      if (elWeight) elWeight.textContent = packText;
+      if (elSubtotal) elSubtotal.textContent = fmt(subtotal, 0);
+
+      presetBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', Number(btn.dataset.qtyPreset) === currentQty ? 'true' : 'false');
+      });
+
+      // Links
+      const rfqLink = root.querySelector<HTMLAnchorElement>('[data-eq-rfq-link]');
+      if (rfqLink) {
+        const qp = new URLSearchParams({
+          part: currentPart.slug,
+          qty: String(currentQty),
+          finish: currentFinish,
+        });
+        rfqLink.href = `/rfq/?${qp.toString()}`;
+      }
+
+      const kitLink = root.querySelector<HTMLAnchorElement>('[data-eq-kit-link]');
+      const kitLabel = root.querySelector('[data-eq-kit-label]');
+      if (kitLabel) {
+        kitLabel.textContent = `Order Sample Kit (${fmt(currentPart.sampleKitPrice, 0)})`;
+      }
+      if (kitLink) {
+        if (currentPart.sampleKitCheckout) {
+          kitLink.href = currentPart.sampleKitCheckout;
+          kitLink.target = '_blank';
+          kitLink.rel = 'noopener';
+        } else {
+          const kp = new URLSearchParams({
+            kit: currentPart.sampleKitId,
+            part: currentPart.slug,
+            finish: currentFinish,
+          });
+          kitLink.href = `/rfq/?${kp.toString()}#sample-kits`;
+          kitLink.removeAttribute('target');
+          kitLink.removeAttribute('rel');
+        }
+      }
+
+      if (announce && live) {
+        live.textContent = `${currentPart.partNo}, ${currentQty} pieces in ${shortFinish}: ${fmt(finalUnit, 2)} per piece, ${finalLead} business days Ex-Works.`;
+      }
+      if (mode === 'rfq') emitBomSync(false);
+    }
+
+    // Wire callout pins on SVG stage
+    root.querySelectorAll<HTMLButtonElement>('[data-pin-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.pinBtn) selectPin(btn.dataset.pinBtn, false);
+      });
+    });
+
+    // Wire tablist buttons + roving Left/Right/Home/End keyboard navigation
+    tabBtns.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.calloutTab) selectPin(tab.dataset.calloutTab, false);
+      });
+      tab.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabBtns.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabBtns.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          const nextPin = tabBtns[nextIdx].dataset.calloutTab;
+          if (nextPin) selectPin(nextPin, true);
+        }
+      });
+    });
+
+    // Wire part select on /rfq/
+    if (partSelect) {
+      partSelect.value = currentPart.slug;
+      partSelect.addEventListener('change', () => {
+        const found = catalog.find((c) => c.slug === partSelect.value);
+        if (found) {
+          currentPart = found;
+          selectPin(currentPin, false);
+          renderQuoter(true);
+        }
+      });
+    }
+
+    // Wire alloy & finish radio buttons
+    finishRadios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (radio.checked) {
+          currentFinish = radio.value;
+          renderQuoter(true);
+        }
+      });
+    });
+
+    // Wire MOQ range slider
+    if (slider) {
+      slider.value = String(qtyToSlider(currentQty));
+      syncSliderCss();
+      slider.addEventListener('input', () => {
+        currentQty = sliderToQty(Number(slider.value));
+        renderQuoter(false);
+      });
+      slider.addEventListener('change', () => {
+        renderQuoter(true);
+      });
+    }
+
+    // Wire preset buttons
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = Number(btn.dataset.qtyPreset || 250);
+        currentQty = q;
+        if (slider) slider.value = String(qtyToSlider(q));
+        renderQuoter(true);
+      });
+    });
+
+    // Wire Apply BOM button on /rfq/
+    const syncBtn = root.querySelector<HTMLAnchorElement>('[data-eq-sync-btn]');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        emitBomSync(true);
+      });
+    }
+
+    selectPin('01', false);
+    renderQuoter(false);
+  });
+</script>

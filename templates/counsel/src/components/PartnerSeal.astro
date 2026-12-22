@@ -1,0 +1,97 @@
+---
+/** @block counsel/media/PartnerSeal */
+/**
+ * Engraved geometric chambers seal monogram for each partner.
+ * Pure inline SVG pairing deep chambers teal, burnished brass geometry and serif initials.
+ */
+import type { partnerSeals } from '../content.config';
+import { initials } from '../lib/util';
+
+interface Props {
+  name: string;
+  seal: (typeof partnerSeals)[number];
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { name, seal, size = 'md' } = Astro.props;
+const mono = initials(name);
+const dims = size === 'sm' ? 'h-11 w-11' : size === 'lg' ? 'h-20 w-20' : 'h-14 w-14';
+---
+
+<div
+  class:list={[
+    'relative shrink-0 border border-chambers bg-folio p-1',
+    dims,
+  ]}
+  aria-hidden="true"
+>
+  <svg viewBox="0 0 64 64" class="h-full w-full" fill="none">
+    <rect x="2" y="2" width="60" height="60" stroke="#875616" stroke-width="1" />
+    {
+      seal === 'octagram' && (
+        <g stroke="#D6D0C2" stroke-width="1">
+          <rect x="12" y="12" width="40" height="40" />
+          <rect x="12" y="12" width="40" height="40" transform="rotate(45 32 32)" />
+        </g>
+      )
+    }
+    {
+      seal === 'astrolabe' && (
+        <g stroke="#D6D0C2" stroke-width="1">
+          <circle cx="32" cy="32" r="22" />
+          <circle cx="32" cy="32" r="15" />
+          <line x1="32" y1="6" x2="32" y2="58" />
+          <line x1="6" y1="32" x2="58" y2="32" />
+        </g>
+      )
+    }
+    {
+      seal === 'lattice' && (
+        <g stroke="#D6D0C2" stroke-width="1">
+          <polygon points="32,8 54,20 54,44 32,56 10,44 10,20" />
+          <polygon points="32,15 47,23.5 47,40.5 32,49 17,40.5 17,23.5" />
+        </g>
+      )
+    }
+    {
+      seal === 'scales' && (
+        <g stroke="#D6D0C2" stroke-width="1">
+          <circle cx="32" cy="32" r="21" />
+          <polygon points="32,10 52,46 12,46" />
+        </g>
+      )
+    }
+    {
+      seal === 'chevron' && (
+        <g stroke="#D6D0C2" stroke-width="1">
+          <polyline points="10,24 32,10 54,24" />
+          <polyline points="10,40 32,54 54,40" />
+          <rect x="16" y="16" width="32" height="32" />
+        </g>
+      )
+    }
+    {
+      seal === 'ledger' && (
+        <g stroke="#D6D0C2" stroke-width="1">
+          <line x1="10" y1="18" x2="54" y2="18" />
+          <line x1="10" y1="46" x2="54" y2="46" />
+          <line x1="18" y1="10" x2="18" y2="54" />
+          <line x1="46" y1="10" x2="46" y2="54" />
+        </g>
+      )
+    }
+    <rect x="16" y="19" width="32" height="26" fill="#10282C" />
+    <text
+      x="32"
+      y="37"
+      text-anchor="middle"
+      fill="#FAF8F3"
+      font-family="Georgia, serif"
+      font-size="15"
+      font-weight="500"
+      letter-spacing="1"
+    >
+      {mono}
+    </text>
+  </svg>
+</div>

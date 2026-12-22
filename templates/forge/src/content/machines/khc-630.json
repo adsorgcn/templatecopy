@@ -1,0 +1,10 @@
+{
+  "bay": "BAY-B1 // HORIZONTAL",
+  "model": "KHC-630 Palletized 4-Axis Horizontal",
+  "process": "High-Volume Billet & Die-Cast Post-Machining",
+  "units": 6,
+  "envelope": "630 x 630 x 680 mm",
+  "repeatability": "±0.006 mm",
+  "spindleOrSpec": "15,000 RPM · 12-Pallet Automated Tombstone Pool",
+  "order": 2
+}

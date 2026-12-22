@@ -1,0 +1,105 @@
+---
+/** @block commons/cards/ProjectCard */
+import { site } from '../site.config';
+
+interface Props {
+  slug: string;
+  code: string;
+  title: string;
+  summary: string;
+  basin: string;
+  category: string;
+  status: string;
+  targetUsd: number;
+  fundedUsd: number;
+  metricLabel: string;
+  metricValue: string;
+  sensorsDeployed: number;
+}
+
+const {
+  slug,
+  code,
+  title,
+  summary,
+  basin,
+  category,
+  status,
+  targetUsd,
+  fundedUsd,
+  metricLabel,
+  metricValue,
+  sensorsDeployed,
+} = Astro.props;
+
+const symbol = site.payments.symbol;
+const pct = Math.min(100, Math.round((fundedUsd / targetUsd) * 100));
+---
+
+<article class="flex flex-col justify-between border border-slate bg-card p-5 transition-colors hover:bg-paper">
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5 font-mono text-[11px] uppercase tracking-wider tabular-nums">
+      <span class="font-semibold text-emerald">{code} · {basin}</span>
+      <span class="border border-rule bg-ledger px-2 py-0.5 text-slate">{status}</span>
+    </div>
+
+    <p class="mt-3 font-mono text-[11px] uppercase tracking-wider text-ochre">
+      {category}
+    </p>
+
+    <h3 class="mt-1 font-serif text-xl font-bold leading-snug text-slate">
+      <a href={`/projects/${slug}/`} class="hover:text-emerald hover:underline hover:underline-offset-4">
+        {title}
+      </a>
+    </h3>
+
+    <p class="mt-2.5 text-sm leading-relaxed text-muted">
+      {summary}
+    </p>
+  </div>
+
+  <div class="mt-6 border-t border-rule pt-4">
+    <div class="flex items-baseline justify-between font-mono text-xs tabular-nums">
+      <span class="font-semibold text-slate">
+        {symbol}{fundedUsd.toLocaleString('en-US')} funded
+      </span>
+      <span class="text-muted">
+        of {symbol}{targetUsd.toLocaleString('en-US')} ({pct}%)
+      </span>
+    </div>
+
+    <div
+      class="mt-2 h-2.5 w-full border border-slate bg-ledger"
+      role="progressbar"
+      aria-label={`${title} funding progress`}
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <div class="h-full bg-emerald" style={`width: ${pct}%`} />
+    </div>
+
+    <dl class="mt-3 grid grid-cols-2 gap-2 border-t border-rule pt-3 font-mono text-[11px] tabular-nums">
+      <div>
+        <dt class="text-muted">{metricLabel}</dt>
+        <dd class="mt-0.5 font-semibold text-slate">{metricValue}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">CC0 Sensors</dt>
+        <dd class="mt-0.5 font-semibold text-slate">
+          {sensorsDeployed > 0 ? `${sensorsDeployed} active` : 'Benchmarked'}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="mt-4">
+      <a
+        href={`/projects/${slug}/`}
+        class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-emerald underline underline-offset-4 hover:text-ochre"
+      >
+        <span>Inspect Grant Ledger &amp; Log</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</article>

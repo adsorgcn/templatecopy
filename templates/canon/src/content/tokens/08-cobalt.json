@@ -1,0 +1,16 @@
+{
+  "id": "cobalt",
+  "name": "Harbor Cobalt",
+  "cssVar": "--color-cobalt",
+  "tailwindKey": "cobalt",
+  "hex": "#3B82F6",
+  "rgb": "59, 130, 246",
+  "hsl": "217° 91% 60%",
+  "coatCode": "MT-Coat 08",
+  "finish": "Marine Polyurethane Ferry Hull Blue",
+  "role": "F1–F6 Harbor Ferry crossing livery, step-free level boarding totems, and technical blueprint dimensions.",
+  "group": "Signal & Wayfinding",
+  "recommendedInk": "#101215",
+  "prohibitedOn": ["vermilion", "ash"],
+  "order": 8
+}

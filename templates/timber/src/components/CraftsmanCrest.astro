@@ -1,0 +1,87 @@
+---
+/** @block timber/illustration/CraftsmanCrest */
+import type { crestTools } from '../content.config';
+import { initials } from '../lib/util';
+
+interface Props {
+  name: string;
+  crest: (typeof crestTools)[number];
+  size?: number;
+}
+
+const { name, crest, size = 56 } = Astro.props;
+const mono = initials(name);
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 64 64"
+  fill="none"
+  aria-hidden="true"
+  class="shrink-0 border border-charcoal bg-oak"
+>
+  <rect x="4" y="4" width="56" height="56" stroke="#D4CBB9" stroke-width="1" />
+
+  {
+    crest === 'mortise' && (
+      <g stroke="#1A1917" stroke-width="1.5">
+        <path d="M12 18h14v8h12v-8h14v28H38v-8H26v8H12V18Z" fill="#F6F3EE" />
+        <rect x="26" y="26" width="12" height="12" fill="#244A36" stroke="none" />
+      </g>
+    )
+  }
+
+  {
+    crest === 'dovetail' && (
+      <g stroke="#1A1917" stroke-width="1.5">
+        <rect x="12" y="14" width="40" height="36" fill="#F6F3EE" />
+        <path d="M12 32h10l4-10h12l4 10h10" fill="none" />
+        <polygon points="26,22 38,22 35,32 29,32" fill="#244A36" stroke="none" />
+      </g>
+    )
+  }
+
+  {
+    crest === 'dividers' && (
+      <g stroke="#1A1917" stroke-width="1.5">
+        <circle cx="32" cy="18" r="4" fill="#244A36" />
+        <line x1="30" y1="21" x2="18" y2="48" />
+        <line x1="34" y1="21" x2="46" y2="48" />
+        <path d="M21 38 A16 16 0 0 0 43 38" stroke="#9E4224" stroke-dasharray="3 2" />
+      </g>
+    )
+  }
+
+  {
+    crest === 'plumb' && (
+      <g stroke="#1A1917" stroke-width="1.5">
+        <line x1="16" y1="14" x2="48" y2="14" />
+        <line x1="32" y1="14" x2="32" y2="30" stroke="#9E4224" />
+        <polygon points="24,30 40,30 32,48" fill="#244A36" />
+      </g>
+    )
+  }
+
+  {
+    crest === 'mallet' && (
+      <g stroke="#1A1917" stroke-width="1.5">
+        <polygon points="16,18 48,18 44,32 20,32" fill="#F6F3EE" />
+        <rect x="29" y="14" width="6" height="36" fill="#244A36" />
+      </g>
+    )
+  }
+
+  <rect x="40" y="43" width="20" height="17" fill="#1A1917" />
+  <text
+    x="50"
+    y="55"
+    text-anchor="middle"
+    font-family="JetBrains Mono Variable, monospace"
+    font-size="9.5"
+    font-weight="600"
+    fill="#FAF8F4"
+  >
+    {mono}
+  </text>
+</svg>

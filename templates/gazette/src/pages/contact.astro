@@ -1,0 +1,288 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+
+const endpoint = site.formEndpoint.trim();
+
+const deskChannels = [
+  { label: 'Central Newsroom & Corrections', email: site.email },
+  ...(site.emails.tips ? [{ label: 'Primary Filings & Wire Tips', email: site.emails.tips }] : []),
+  ...(site.emails.subscriptions
+    ? [{ label: 'Circulation & Team 10-Seat Billing', email: site.emails.subscriptions }]
+    : []),
+  ...(site.emails.advertising
+    ? [{ label: '06:00 UTC Briefing Underwriting', email: site.emails.advertising }]
+    : []),
+  ...(site.emails.legal ? [{ label: 'Legal, Rights & Data Privacy', email: site.emails.legal }] : []),
+];
+---
+
+<BaseLayout
+  title="Contact Newsroom, Circulation & Sponsor Desk"
+  description="Transmit primary supply-chain filings, request Pro Desk or Team 10-Seat invoices, book 06:00 UTC sponsor slots, or submit corrections to Morningwire."
+>
+  <section class="border-b-2 border-press bg-column">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+        DISPATCH &amp; CIRCULATION SWITCHBOARD
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-press sm:text-5xl">
+        Contact the{' '}
+        <span class="italic text-wire">Newsroom &amp; Desks</span>
+      </h1>
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-slate">
+        Direct routing for primary regulatory or port filings, corporate seat invoices, 06:00 UTC briefing sponsorships, and timestamped correction requests.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <!-- Left 7 Cols: Structured Dispatch Form -->
+      <div class="lg:col-span-7">
+        <div class="border-2 border-press bg-cell p-5 sm:p-7">
+          <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+            DIRECT WIRE TRANSMISSION
+          </p>
+          <h2 class="mt-1 font-display text-2xl font-bold text-press">
+            Send a Message or License Request
+          </h2>
+
+          <p
+            id="prefill-banner"
+            class="mt-3 hidden border-l-4 border-wire bg-column px-3.5 py-2 font-mono text-xs text-press"
+            role="status"
+          ></p>
+
+          <form
+            id="newsroom-contact-form"
+            class="mt-5 space-y-4"
+            action={endpoint || undefined}
+            method={endpoint ? 'POST' : undefined}
+            data-endpoint={endpoint}
+            data-fallback-email={site.email}
+            data-site-name={site.name}
+          >
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  for="contact-name"
+                  class="block font-mono text-xs font-bold uppercase tracking-wider text-press"
+                >
+                  Full Name
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Elena Rostova"
+                  class="mt-1.5 w-full border border-press bg-broadsheet px-3 py-2 text-sm text-press placeholder:text-slate"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="contact-email"
+                  class="block font-mono text-xs font-bold uppercase tracking-wider text-press"
+                >
+                  Work Email
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="e.rostova@carrier.example.org"
+                  class="mt-1.5 w-full border border-press bg-broadsheet px-3 py-2 font-mono text-xs text-press placeholder:text-slate"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  for="contact-topic"
+                  class="block font-mono text-xs font-bold uppercase tracking-wider text-press"
+                >
+                  Routing Desk
+                </label>
+                <select
+                  id="contact-topic"
+                  name="topic"
+                  class="mt-1.5 w-full border border-press bg-broadsheet px-3 py-2 font-mono text-xs text-press"
+                >
+                  <option value="subscription">Subscription / Team Seat Invoice</option>
+                  <option value="tip">Primary Filing / Newsroom Tip</option>
+                  <option value="sponsor">06:00 UTC Briefing Sponsorship</option>
+                  <option value="enterprise">Enterprise 25+ Seat / API Feed</option>
+                  <option value="correction">On-the-Record Correction Request</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  for="contact-org"
+                  class="block font-mono text-xs font-bold uppercase tracking-wider text-press"
+                >
+                  Organization / Vessel / Desk
+                </label>
+                <input
+                  id="contact-org"
+                  name="organization"
+                  type="text"
+                  autocomplete="organization"
+                  placeholder="Oakhaven Freight Forwarders"
+                  class="mt-1.5 w-full border border-press bg-broadsheet px-3 py-2 text-sm text-press placeholder:text-slate"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="contact-message"
+                class="block font-mono text-xs font-bold uppercase tracking-wider text-press"
+              >
+                Dispatch Details
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="5"
+                required
+                placeholder="Include docket numbers, desired seat count, billing cadence, or target sponsorship week..."
+                class="mt-1.5 w-full border border-press bg-broadsheet px-3 py-2 text-sm leading-relaxed text-press placeholder:text-slate"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-wire px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-press sm:w-auto"
+            >
+              Transmit to Desk →
+            </button>
+
+            <p
+              id="contact-status"
+              class="hidden border-l-2 border-up bg-broadsheet px-3 py-2 font-mono text-xs text-up"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right 5 Cols: Bureau Email Directory & Office Ledger -->
+      <aside class="space-y-6 lg:col-span-5">
+        <div class="border border-press bg-cell p-5 sm:p-6">
+          <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+            DIRECT ELECTRONIC MAIL
+          </p>
+          <h2 class="mt-1 font-display text-xl font-bold text-press">
+            Bureau Routing Directory
+          </h2>
+          <dl class="mt-4 divide-y divide-rule font-mono text-xs">
+            {
+              deskChannels.map((ch) => (
+                <div class="py-3 first:pt-1 last:pb-0">
+                  <dt class="text-[11px] uppercase tracking-wider text-slate">{ch.label}</dt>
+                  <dd class="mt-1 font-bold text-cobalt">
+                    <a href={`mailto:${ch.email}`} class="underline underline-offset-4 hover:text-wire">
+                      {ch.email}
+                    </a>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="border border-press bg-column p-5 sm:p-6 font-mono text-xs">
+          <p class="font-bold uppercase tracking-wider text-press">
+            REGISTERED OFFICE &amp; FILING HOURS
+          </p>
+          <p class="mt-2 leading-relaxed text-slate">
+            <strong class="text-press">{site.company.legalName}</strong>
+            <br />
+            {site.company.address}
+          </p>
+          <p class="mt-3 border-t border-rule pt-3 text-slate">
+            Wire Cutoff: <strong class="text-press">{site.company.filingCutoff}</strong>
+            <br />
+            Circulation SLA: Within 1 business day
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('newsroom-contact-form') as HTMLFormElement | null;
+  const topicSelect = document.getElementById('contact-topic') as HTMLSelectElement | null;
+  const msgArea = document.getElementById('contact-message') as HTMLTextAreaElement | null;
+  const banner = document.getElementById('prefill-banner');
+  const statusEl = document.getElementById('contact-status');
+
+  // Auto-prefill from ?plan=...&billing=...&inquiry=...
+  const params = new URLSearchParams(window.location.search);
+  const plan = params.get('plan');
+  const billing = params.get('billing') || 'annual';
+  const inquiry = params.get('inquiry');
+
+  const planNames: Record<string, string> = {
+    'free-wire': 'Free Morning Wire (06:00 UTC)',
+    'pro-desk': 'Pro Desk Edition (1 Named Analyst Seat)',
+    'team-10': 'Team 10-Seat Corporate License',
+    'enterprise-sso': 'Enterprise 25+ Seat / SAML SSO License',
+  };
+
+  if (plan && topicSelect && msgArea) {
+    topicSelect.value = plan === 'enterprise-sso' ? 'enterprise' : 'subscription';
+    const label = planNames[plan] || plan;
+    msgArea.value = `Please provision or send checkout/invoice details for:\n- Plan: ${label}\n- Billing Cadence: ${billing.toUpperCase()}\n- Target Start Date: Immediate (next 06:00 UTC edition)\n`;
+    if (banner) {
+      banner.textContent = `PREFILLED LICENSE REQUEST: ${label} (${billing} billing)`;
+      banner.classList.remove('hidden');
+    }
+  } else if (inquiry && topicSelect) {
+    if (['sponsor', 'correction', 'enterprise', 'tip', 'subscription'].includes(inquiry)) {
+      topicSelect.value = inquiry;
+    }
+    if (inquiry === 'sponsor' && msgArea) {
+      msgArea.value =
+        'Requesting open 06:00 UTC Morning Briefing sponsor dates and plain-text copy review for:\n- Preferred Slot (Masthead / Data Ledger / Weekly Desk):\n- Target Week(s):\n';
+    }
+  }
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      const endpoint = form.dataset.endpoint || '';
+      if (endpoint) return; // Native POST when formEndpoint is configured
+      e.preventDefault();
+
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const topic = String(data.get('topic') || 'subscription').trim();
+      const org = String(data.get('organization') || '').trim();
+      const message = String(data.get('message') || '').trim();
+
+      const targetMail = form.dataset.fallbackEmail || '';
+      const siteName = form.dataset.siteName || 'Morningwire';
+      const subject = encodeURIComponent(`[${siteName} // ${topic.toUpperCase()}] ${org || name}`);
+      const body = encodeURIComponent(
+        `Sender: ${name}\nEmail: ${email}\nOrganization: ${org || 'N/A'}\nRouting Desk: ${topic}\n\n${message}\n`,
+      );
+
+      window.location.href = `mailto:${targetMail}?subject=${subject}&body=${body}`;
+      if (statusEl) {
+        statusEl.textContent =
+          'Composed structured wire message in your email client. Send to complete transmission.';
+        statusEl.classList.remove('hidden');
+      }
+    });
+  }
+</script>

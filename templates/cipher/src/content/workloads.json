@@ -1,0 +1,94 @@
+[
+  {
+    "id": "rollup-batch",
+    "name": "State Rollup Batch",
+    "shortLabel": "Rollup Batch",
+    "domainTag": "NP_ROLLUP_V1",
+    "circuitSlug": "state-rollup-batch",
+    "defaultBatch": 1024,
+    "proofSizeKb": 11.8,
+    "constraintsPerOp": 1024,
+    "directL1CostUsd": 0.042,
+    "fixedSettlementUsd": 0.6144,
+    "proverPerOpUsd": 0.0001,
+    "baseProveMs": 620,
+    "perOpProveMs": 0.78,
+    "verifyMs": 1.9,
+    "defaultPayload": "{\"epoch\":18420,\"prevRoot\":\"0x4c91e07b\",\"sequencer\":\"seq-zurich-01\",\"transfers\":1024,\"netDelta\":948200}",
+    "leaves": [
+      "{\"slot\":1,\"acct\":\"0x71a4\",\"nonce\":88,\"delta\":-4500}",
+      "{\"slot\":2,\"acct\":\"0x93c8\",\"nonce\":14,\"delta\":+4500}",
+      "{\"slot\":3,\"acct\":\"0xb02f\",\"nonce\":209,\"fee\":12}"
+    ],
+    "summary": "Compresses up to 4,096 account state transitions and nonce checks into a single constant-size 11.8 kB settlement receipt."
+  },
+  {
+    "id": "balance-attestation",
+    "name": "Private Balance Attestation",
+    "shortLabel": "Balance Proof",
+    "domainTag": "NP_SOLVENCY_V1",
+    "circuitSlug": "private-balance-attestation",
+    "defaultBatch": 512,
+    "proofSizeKb": 11.4,
+    "constraintsPerOp": 512,
+    "directL1CostUsd": 0.068,
+    "fixedSettlementUsd": 0.5632,
+    "proverPerOpUsd": 0.0002,
+    "baseProveMs": 480,
+    "perOpProveMs": 0.54,
+    "verifyMs": 1.7,
+    "defaultPayload": "{\"custodian\":\"vault-north-04\",\"liabilitiesBound\":\"<= reserves\",\"accounts\":512,\"minRatioBps\":10500}",
+    "leaves": [
+      "{\"bucket\":\"tier-a\",\"blindedSum\":\"0x28f9d1\",\"nonNegative\":true}",
+      "{\"bucket\":\"tier-b\",\"blindedSum\":\"0x64a0c3\",\"nonNegative\":true}",
+      "{\"bucket\":\"reserve\",\"commitment\":\"0xd91b47\",\"ratioOk\":true}"
+    ],
+    "summary": "Proves non-negative account inclusion and reserve coverage across blinded commitment leaves without disclosing individual balances."
+  },
+  {
+    "id": "header-proof",
+    "name": "Cross-Chain Header Proof",
+    "shortLabel": "Header Proof",
+    "domainTag": "NP_LIGHTCLIENT_V1",
+    "circuitSlug": "cross-chain-header-proof",
+    "defaultBatch": 256,
+    "proofSizeKb": 12.1,
+    "constraintsPerOp": 2048,
+    "directL1CostUsd": 0.095,
+    "fixedSettlementUsd": 0.64,
+    "proverPerOpUsd": 0.0009,
+    "baseProveMs": 790,
+    "perOpProveMs": 1.45,
+    "verifyMs": 2.1,
+    "defaultPayload": "{\"sourceDomain\":\"ledger-alpha\",\"startHeight\":9401000,\"endHeight\":9401256,\"quorumWeightBps\":7840}",
+    "leaves": [
+      "{\"height\":9401064,\"validatorSetHash\":\"0x5e18a2\",\"signedBps\":7910}",
+      "{\"height\":9401128,\"validatorSetHash\":\"0x5e18a2\",\"signedBps\":7865}",
+      "{\"height\":9401256,\"validatorSetHash\":\"0x81c04f\",\"signedBps\":7840}"
+    ],
+    "summary": "Verifies validator set rotations and ≥2/3 threshold signature finality inside a succinct light-client proof without multisig bridges."
+  },
+  {
+    "id": "ml-inference",
+    "name": "ML Inference Receipt",
+    "shortLabel": "ML Receipt",
+    "domainTag": "NP_INFERENCE_V1",
+    "circuitSlug": "ml-inference-receipt",
+    "defaultBatch": 128,
+    "proofSizeKb": 12.4,
+    "constraintsPerOp": 16384,
+    "directL1CostUsd": 0.31,
+    "fixedSettlementUsd": 0.768,
+    "proverPerOpUsd": 0.0024,
+    "baseProveMs": 1150,
+    "perOpProveMs": 4.2,
+    "verifyMs": 2.3,
+    "defaultPayload": "{\"modelDigest\":\"0x9f04c2e1\",\"quantization\":\"INT8_DET\",\"samples\":128,\"topClass\":4,\"scoreFixed\":9814}",
+    "leaves": [
+      "{\"layer\":\"matmul_0_3\",\"lookupTable\":\"relu_int8\",\"acc\":\"0x3c71\"}",
+      "{\"layer\":\"matmul_4_7\",\"lookupTable\":\"gelu_int8\",\"acc\":\"0x89a0\"}",
+      "{\"layer\":\"logits_out\",\"argmax\":4,\"margin\":1920}"
+    ],
+    "summary": "Attests that a committed quantized model produced exact deterministic logits on an input batch without revealing proprietary weights."
+  }
+]

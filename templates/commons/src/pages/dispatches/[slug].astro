@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WatershedMapSvg from '../../components/WatershedMapSvg.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { renderEntryHtml } from '../../utils/markdown';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('dispatches', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const html = renderEntryHtml(post);
+const d = post.data;
+
+const fmtDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: '2-digit',
+  });
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date.toISOString(),
+  author: {
+    '@type': 'Person',
+    name: d.author,
+    jobTitle: d.authorRole,
+  },
+  publisher: {
+    '@type': 'NGO',
+    name: site.name,
+  },
+};
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.description}
+  ogType="article"
+  jsonLd={articleSchema}
+>
+  <article>
+    <header class="border-b-2 border-slate bg-ledger/55 py-10 lg:py-14">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6">
+        <nav aria-label="Breadcrumb" class="mb-4 font-mono text-xs uppercase tracking-wider text-muted">
+          <a href="/dispatches/" class="text-emerald underline underline-offset-4 hover:text-ochre">
+            Dispatches
+          </a>
+          <span class="mx-2">/</span>
+          <span>{d.issueCode}</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted tabular-nums">
+          <span class="border border-slate bg-card px-2 py-0.5 font-semibold text-emerald">
+            {d.issueCode}
+          </span>
+          <span>·</span>
+          <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+          <span>·</span>
+          <span>{d.basin}</span>
+          <span>·</span>
+          <span>{d.readingMinutes} min read</span>
+        </div>
+
+        <h1 class="mt-4 font-serif text-3xl font-bold leading-tight text-slate sm:text-4xl lg:text-[2.75rem]">
+          {d.title}
+        </h1>
+
+        <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+          {d.description}
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4 font-mono text-xs">
+          <span>
+            Filed by <strong class="text-slate">{d.author}</strong> ({d.authorRole})
+          </span>
+          <div class="flex flex-wrap gap-1.5">
+            {d.tags.map((tag) => (
+              <span class="border border-rule bg-card px-2 py-0.5 text-[11px] text-slate">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
+      <WatershedMapSvg
+        variant={d.plate}
+        caption={`Schematic plate referenced in ${d.issueCode} (${d.basin}).`}
+        class="mb-10"
+      />
+
+      <div class="prose-commons" set:html={html} />
+
+      <AdSlot slot="dispatches" />
+
+      <footer class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-2 border-slate pt-6 font-mono text-xs">
+        <a
+          href="/dispatches/"
+          class="font-semibold uppercase tracking-wider text-emerald underline underline-offset-4 hover:text-ochre"
+        >
+          ← Back to All Field Dispatches
+        </a>
+        <a
+          href="/transparency/"
+          class="uppercase tracking-wider text-slate underline underline-offset-4 hover:text-emerald"
+        >
+          Inspect Open Financial Ledger →
+        </a>
+      </footer>
+    </div>
+  </article>
+
+  <CtaBand />
+</BaseLayout>

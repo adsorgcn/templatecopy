@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" fill="#F7F6F1"/>
+  <rect x="4" y="4" width="56" height="56" fill="none" stroke="#121315" stroke-width="3"/>
+  <line x1="8" y1="15" x2="56" y2="15" stroke="#121315" stroke-width="2.5"/>
+  <line x1="8" y1="19" x2="56" y2="19" stroke="#121315" stroke-width="1"/>
+  <rect x="8" y="8" width="22" height="4.5" fill="#A61E18"/>
+  <rect x="34" y="9" width="22" height="2.5" fill="#121315"/>
+  <!-- Broadsheet M monogram & column rules -->
+  <path d="M12 50V25h5.5l6.5 13.5L30.5 25H36v25h-5V34.2L25.2 46h-2.4L17 34.2V50h-5z" fill="#121315"/>
+  <line x1="41" y1="24" x2="41" y2="51" stroke="#CFCBC0" stroke-width="1.5"/>
+  <rect x="45" y="25" width="11" height="8" fill="#A61E18"/>
+  <rect x="45" y="36" width="11" height="2.5" fill="#121315"/>
+  <rect x="45" y="41.5" width="11" height="2.5" fill="#121315"/>
+  <rect x="45" y="47" width="8" height="2.5" fill="#4D5158"/>
+</svg>

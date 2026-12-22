@@ -1,0 +1,40 @@
+---
+/** @block garage/sections/CtaBand */
+import { site } from '../site.config';
+---
+
+<section class="ledger-band bg-bay py-14 md:py-20" aria-labelledby="cta-band-heading">
+  <div class="shell">
+    <div class="job-box-heavy bg-panel p-6 sm:p-10 md:p-12">
+      <div class="flex flex-wrap items-center justify-between gap-3 perf-bottom pb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="punch-hole" aria-hidden="true"></span>
+          <span class="punch-hole" aria-hidden="true"></span>
+          <span class="spec-label ml-1 text-cobalt">AUTHORISATION // ZERO SURPRISE BILLING</span>
+        </div>
+        <span class="stamp-safety">WRITTEN APPROVAL BEFORE WRENCHES TURN</span>
+      </div>
+
+      <div class="mt-7 grid gap-8 lg:grid-cols-12 lg:items-center">
+        <div class="min-w-0 lg:col-span-7">
+          <h2 id="cta-band-heading" class="headline text-display-m text-graphite">
+            See every labour tenth and part number <span class="text-cobalt">before drop-off.</span>
+          </h2>
+          <p class="mt-3 max-w-2xl text-base leading-relaxed text-steel">
+            Price your service on our live drivetrain job-card estimator, lock a morning hoist slot at {site.name}, or drop your key fob in our 24/7 coded Bay 01 locker. Old parts kept for your inspection; {site.company.warrantySummary}.
+          </p>
+        </div>
+
+        <div class="min-w-0 flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
+          <a href="/job-card/" class="btn btn-cobalt">
+            <span>Build Job Card</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/fleet-care/" class="btn btn-card">
+            <span>Fleet SLA (5–40 Vans)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

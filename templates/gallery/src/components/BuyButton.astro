@@ -1,0 +1,39 @@
+---
+/** @block gallery/commerce/BuyButton */
+import { paymentHref, bookingHref, linkAttrs } from '../lib/util';
+
+interface Props {
+  paymentKey?: string;
+  kind?: 'payment' | 'booking';
+  label: string;
+  fallbackQuery?: Record<string, string>;
+  variant?: 'carbon' | 'vermilion' | 'wall';
+  class?: string;
+  id?: string;
+}
+
+const {
+  paymentKey = '',
+  kind = 'payment',
+  label,
+  fallbackQuery = {},
+  variant = 'carbon',
+  class: cls = '',
+  id,
+} = Astro.props;
+
+const href = kind === 'booking' ? bookingHref(fallbackQuery) : paymentHref(paymentKey, fallbackQuery);
+const attrs = linkAttrs(href);
+const variantClass =
+  variant === 'vermilion' ? 'btn-vermilion' : variant === 'wall' ? 'btn-wall' : 'btn-carbon';
+---
+
+<a
+  id={id}
+  href={href}
+  {...attrs}
+  class:list={['btn', variantClass, cls]}
+>
+  <span>{label}</span>
+  <span class="arrow" aria-hidden="true">→</span>
+</a>

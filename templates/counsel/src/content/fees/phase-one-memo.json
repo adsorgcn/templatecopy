@@ -1,0 +1,20 @@
+{
+  "id": "phase-one-memo",
+  "code": "SCHEDULE § F-01",
+  "name": "Phase I Diagnostic Memorandum",
+  "blurb": "A bound, partner-signed legal, tax or dispute assessment with explicit structural recommendations and redlined risk matrix before you commit to full execution.",
+  "price": 3200,
+  "priceDisplay": "$2,900 – $4,200",
+  "unit": "fixed single-jurisdiction fee",
+  "turnaround": "5–10 business days",
+  "deliverables": [
+    "24-hour conflict clearance & countersigned fixed-fee engagement letter",
+    "Partner-authored 12–20 page bound memorandum or redlined term sheet / MSA",
+    "Statutory, treaty or contractual exposure ledger ranked by commercial impact",
+    "Written fixed-cap Phase II execution schedule (zero obligation to proceed)",
+    "60-minute board or executive walkthrough session with lead counsel"
+  ],
+  "cta": "Commission Phase I Memo",
+  "featured": false,
+  "order": 1
+}

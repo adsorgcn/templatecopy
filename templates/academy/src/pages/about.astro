@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AcademicPlateSvg from '../components/AcademicPlateSvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+
+const principles = [
+  {
+    num: 'I',
+    title: 'Proof Before Post-Processing',
+    body: 'Every physical robotic trajectory, district thermal controller, and numerical solver built in our studios carries explicit safety and conservation invariants audited before hardware execution.',
+  },
+  {
+    num: 'II',
+    title: '1:6 Studio Desk Critiques',
+    body: 'Cohort sizes are deliberately bounded so permanent faculty chairs—not rotating teaching assistants—conduct weekly two-hour desk critiques across code repositories and physical models.',
+  },
+  {
+    num: 'III',
+    title: 'Zero-Embargo Open Monographs',
+    body: 'Public knowledge belongs outside paywalls. Dissertations and lab reports produced at the Institute are published with persistent DOIs, BibTeX metadata, and deterministic containers under CC BY 4.0.',
+  },
+  {
+    num: 'IV',
+    title: 'Tuition Grants & Salaried Doctorates',
+    body: 'Doctoral researchers are appointed as salaried scientific staff at €0 tuition, while undergraduate and Master candidates receive automatic consideration for 25%–75% tuition fellowships.',
+  },
+];
+---
+
+<BaseLayout
+  title="About the Institute & Charter"
+  description="Charter, architectural quadrangles, laboratory infrastructure, and open monograph governance of Helvetia Institute of Computation & Spatial Systems."
+>
+  <section class="border-b border-ink bg-ivory py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-start gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-burgundy">
+            INSTITUTIONAL CHARTER // FOUNDED {site.company.founded} · WINTERTHUR-NORD
+          </p>
+          <h1 class="mt-3 font-serif text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl">
+            Charter, Quadrangles &amp;{' '}
+            <span class="text-burgundy">Open Polytechnic Ethos.</span>
+          </h1>
+          <p class="mt-5 text-base leading-relaxed text-slate sm:text-lg">
+            Established in {site.company.founded} in a converted nineteenth-century locomotive timber
+            foundry in Winterthur-Nord, <strong>{site.company.legalName}</strong> operates as an
+            independent European polytechnic department dedicated to formal computation, spatial
+            robotics, and urban thermodynamic engineering.
+          </p>
+          <p class="mt-4 text-base leading-relaxed text-slate">
+            With {site.company.facultyCount} professors and senior fellows supervising{' '}
+            {site.company.doctoralFellows} salaried doctoral researchers alongside small-cohort B.Sc.
+            and M.Sc. studios, the Institute maintains the intimacy of an architectural atelier
+            paired with the experimental rigor of a heavy structural laboratory.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <AcademicPlateSvg
+            variant="seal"
+            plateCode="SIGILLUM // CHARTER SEAL MCMLXXIV"
+            caption="Geometric Polytechnic Seal of Helvetia Institute representing orthogonal structural columns bridged by verified computation."
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Founding Principles -->
+  <section class="border-b border-ink bg-folio py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 border-b border-ink pb-5">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-burgundy">
+          STATUTES // PEDAGOGICAL &amp; SCIENTIFIC MANDATE
+        </p>
+        <h2 class="mt-2 font-serif text-3xl font-bold text-ink sm:text-4xl">
+          Four Governing Polytechnic Principles
+        </h2>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {
+          principles.map((p) => (
+            <article class="border border-ink bg-ivory p-6">
+              <span class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-burgundy">
+                STATUTE {p.num}
+              </span>
+              <h3 class="mt-2 font-serif text-2xl font-bold text-ink">
+                {p.title}
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate sm:text-base">
+                {p.body}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Campus Quadrangles & Infrastructure -->
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-start gap-10 lg:grid-cols-12">
+        <div class="space-y-6 lg:col-span-6">
+          <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-burgundy">
+            INFRASTRUCTURE // WORKSHOPS &amp; ARCHIVES
+          </p>
+          <h2 class="font-serif text-3xl font-bold text-ink sm:text-4xl">
+            Three Interconnected Campus Wings
+          </h2>
+
+          <div class="space-y-4">
+            <div class="border border-ink bg-folio p-5">
+              <h3 class="font-serif text-xl font-bold text-ink">
+                Quadrangle A — Formal Systems &amp; Thermodynamics
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-slate">
+                Houses the 64-node deterministic verification cluster, embedded logic workbenches,
+                Auditorium Maximum (220 seats), and undergraduate drafting studios A1–A6.
+              </p>
+            </div>
+
+            <div class="border border-ink bg-folio p-5">
+              <h3 class="font-serif text-xl font-bold text-ink">
+                Quadrangle B — 750 m² Dual-Gantry Robotic Timber Hall
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-slate">
+                Equipped with dual ceiling-mounted six-axis industrial manipulators, structured-light
+                optical laser trackers, seasoned hardwood conditioning racks, and a 250 kN structural
+                compression and shear test frame.
+              </p>
+            </div>
+
+            <div class="border border-ink bg-folio p-5">
+              <h3 class="font-serif text-xl font-bold text-ink">
+                Folio Wing — Open Monograph Press &amp; Senate Reading Room
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-slate">
+                Spans the north courtyard bridge, containing doctoral study carrels, archival bindery
+                equipment, and the reproducibility audit servers backing every institute DOI.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <AcademicPlateSvg
+            variant="quadrangle"
+            plateCode="PLATE III // ARCHITECTURAL QUADRANGLE LAYOUT"
+            caption={`${site.company.address} · Open ${site.company.hours}.`}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

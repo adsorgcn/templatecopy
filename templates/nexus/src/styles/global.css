@@ -1,0 +1,613 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/outfit/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/fira-code/wght.css';
+
+/* ---------------------------------------------------------------
+   Design tokens — Warm Graphite Modular Patchbay Console (ZERO purple)
+   --------------------------------------------------------------- */
+@theme {
+  --color-rack: #0e1013;
+  --color-module: #161a20;
+  --color-socket: #1f252e;
+  --color-wire: #2b3340;
+  --color-bone: #f2f3f5;
+  --color-pewter: #9aa3b2;
+  --color-slate: #838d9e;
+  --color-patch: #f2be4b;
+  --color-patch-bright: #f8d377;
+  --color-on-patch: #161105;
+  --color-safe: #3ee08f;
+  --color-net: #f59e42;
+
+  --font-display: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Fira Code Variable', ui-monospace, 'Cascadia Code', Menlo, monospace;
+
+  --text-micro: 0.72rem;
+  --text-micro--line-height: 1.4;
+  --text-display-s: clamp(1.55rem, 1.3rem + 1.2vw, 2.15rem);
+  --text-display-s--line-height: 1.12;
+  --text-display-m: clamp(2rem, 1.5rem + 2.3vw, 3.1rem);
+  --text-display-m--line-height: 1.08;
+  --text-display-l: clamp(2.35rem, 1.65rem + 3.4vw, 4.1rem);
+  --text-display-l--line-height: 1.04;
+
+  --ease-patch: cubic-bezier(0.2, 0.75, 0.15, 1);
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 112rem;
+}
+
+/* ---------------------------------------------------------------
+   Base & strict 320px zero-overflow guarantees
+   --------------------------------------------------------------- */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --gutter: clamp(1rem, 3.5vw, 2.75rem);
+    --section: clamp(4.5rem, 8.5vw, 8rem);
+    --max: 82rem;
+    accent-color: var(--color-patch);
+  }
+
+  html {
+    background: var(--color-rack);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.6;
+    background: var(--color-rack);
+    color: var(--color-bone);
+    overflow-x: clip;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-patch) 82%, transparent);
+    color: var(--color-on-patch);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-patch);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Site-wide 5-Host Config Morph visibility rules
+   Default is `cli` when no data-host attribute is set on <html>.
+   --------------------------------------------------------------- */
+html:not([data-host]) [data-host-panel]:not([data-host-panel='cli']),
+html[data-host='cli'] [data-host-panel]:not([data-host-panel='cli']),
+html[data-host='json'] [data-host-panel]:not([data-host-panel='json']),
+html[data-host='toml'] [data-host-panel]:not([data-host-panel='toml']),
+html[data-host='md'] [data-host-panel]:not([data-host-panel='md']),
+html[data-host='http'] [data-host-panel]:not([data-host-panel='http']) {
+  display: none;
+}
+
+/* ---------------------------------------------------------------
+   Layout utilities
+   --------------------------------------------------------------- */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+@utility stencil {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------
+   Modular Patchbay Components
+   --------------------------------------------------------------- */
+@layer components {
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: -4.5rem;
+    z-index: 100;
+    padding: 0.7rem 1.1rem;
+    background: var(--color-patch);
+    color: var(--color-on-patch);
+    border-radius: 0.5rem;
+    font-weight: 650;
+    transition: top 160ms var(--ease-patch);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Machined rack module faceplate with subtle top bevel */
+  .rack-module {
+    position: relative;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--color-module) 92%, #ffffff 3%) 0%, var(--color-module) 100%);
+    border: 1px solid var(--color-wire);
+    border-radius: 0.875rem;
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+      0 14px 32px -18px rgba(0, 0, 0, 0.7);
+    transition:
+      border-color 220ms var(--ease-patch),
+      background-color 220ms var(--ease-patch),
+      transform 220ms var(--ease-patch);
+  }
+
+  .rack-module-interactive:hover {
+    border-color: color-mix(in oklab, var(--color-patch) 48%, var(--color-wire));
+  }
+
+  /* Recessed jack socket bay for code & readouts */
+  .jack-bay {
+    background: var(--color-rack);
+    border: 1px solid var(--color-wire);
+    border-radius: 0.625rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) inset;
+  }
+
+  /* Hardware mounting bolt decorative dot */
+  .rack-bolt {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--color-rack);
+    border: 1px solid var(--color-wire);
+    flex-shrink: 0;
+  }
+
+  /* Physical jack ring icon */
+  .jack-port {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 999px;
+    background: var(--color-rack);
+    border: 2px solid var(--color-wire);
+    flex-shrink: 0;
+    transition: border-color 180ms var(--ease-patch), box-shadow 180ms var(--ease-patch);
+  }
+  .jack-port::after {
+    content: '';
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.15rem;
+    border-radius: 0.625rem;
+    font-family: var(--font-sans);
+    font-weight: 620;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-patch),
+      color 160ms var(--ease-patch),
+      border-color 160ms var(--ease-patch),
+      box-shadow 220ms var(--ease-patch),
+      transform 120ms var(--ease-patch);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-patch {
+    background: var(--color-patch);
+    color: var(--color-on-patch);
+    border: 1px solid color-mix(in oklab, var(--color-patch-bright) 60%, var(--color-patch));
+    box-shadow: 0 8px 22px -10px color-mix(in oklab, var(--color-patch) 65%, transparent);
+  }
+  .btn-patch:hover {
+    background: var(--color-patch-bright);
+    box-shadow: 0 10px 26px -8px color-mix(in oklab, var(--color-patch) 80%, transparent);
+  }
+
+  .btn-socket {
+    background: var(--color-socket);
+    color: var(--color-bone);
+    border: 1px solid var(--color-wire);
+  }
+  .btn-socket:hover {
+    border-color: color-mix(in oklab, var(--color-patch) 55%, var(--color-wire));
+    color: var(--color-patch-bright);
+  }
+
+  /* Permission & taxonomy badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.35;
+    border: 1px solid var(--color-wire);
+    background: var(--color-socket);
+    color: var(--color-bone);
+    white-space: nowrap;
+  }
+
+  .badge-safe {
+    border-color: color-mix(in oklab, var(--color-safe) 38%, var(--color-wire));
+    background: color-mix(in oklab, var(--color-safe) 11%, var(--color-module));
+    color: var(--color-safe);
+  }
+
+  .badge-net {
+    border-color: color-mix(in oklab, var(--color-net) 42%, var(--color-wire));
+    background: color-mix(in oklab, var(--color-net) 12%, var(--color-module));
+    color: var(--color-net);
+  }
+
+  .badge-patch {
+    border-color: color-mix(in oklab, var(--color-patch) 45%, var(--color-wire));
+    background: color-mix(in oklab, var(--color-patch) 13%, var(--color-module));
+    color: var(--color-patch);
+  }
+
+  /* Host switcher tabs — never indicated by color alone (3px bottom bar + active socket dot) */
+  .host-tablist {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: inline proximity;
+    padding: 0.25rem;
+    background: var(--color-rack);
+    border: 1px solid var(--color-wire);
+    border-radius: 0.65rem;
+  }
+  .host-tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .host-tab {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--color-pewter);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition: color 150ms var(--ease-patch), background-color 150ms var(--ease-patch);
+  }
+  .host-tab:hover {
+    color: var(--color-bone);
+    background: color-mix(in oklab, var(--color-socket) 60%, transparent);
+  }
+  .host-tab[aria-selected='true'] {
+    color: var(--color-patch);
+    background: var(--color-socket);
+  }
+  .host-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.5rem 0.15rem;
+    border-block-end: 2px solid var(--color-patch);
+  }
+
+  /* Accessible copy button with live status bubble */
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.425rem;
+    border: 1px solid var(--color-wire);
+    background: var(--color-socket);
+    color: var(--color-pewter);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: color 150ms var(--ease-patch), border-color 150ms var(--ease-patch), background-color 150ms var(--ease-patch);
+  }
+  .copy-btn:hover {
+    color: var(--color-bone);
+    border-color: color-mix(in oklab, var(--color-patch) 55%, var(--color-wire));
+  }
+  .copy-btn[data-copied] {
+    color: var(--color-safe);
+    border-color: color-mix(in oklab, var(--color-safe) 55%, var(--color-wire));
+  }
+  .copy-btn .icon-check {
+    display: none;
+  }
+  .copy-btn[data-copied] .icon-copy {
+    display: none;
+  }
+  .copy-btn[data-copied] .icon-check {
+    display: inline;
+  }
+
+  /* Form controls */
+  .field {
+    width: 100%;
+    min-height: 2.95rem;
+    padding: 0.68rem 0.9rem;
+    border-radius: 0.6rem;
+    background: var(--color-rack);
+    border: 1px solid var(--color-wire);
+    color: var(--color-bone);
+    font: inherit;
+    font-size: max(1rem, 0.95rem);
+    transition: border-color 150ms var(--ease-patch), box-shadow 200ms var(--ease-patch);
+  }
+  .field::placeholder {
+    color: var(--color-slate);
+  }
+  .field:hover {
+    border-color: color-mix(in oklab, var(--color-pewter) 40%, var(--color-wire));
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-patch);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-patch) 20%, transparent);
+  }
+  .field:user-invalid {
+    border-color: var(--color-net);
+  }
+
+  .field-select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%239AA3B2' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 12px 8px;
+  }
+
+  .field-label {
+    display: block;
+    margin-block-end: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 560;
+    color: var(--color-bone);
+  }
+
+  /* Patch wire divider */
+  .wire-rule {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-wire) 12%,
+      color-mix(in oklab, var(--color-patch) 45%, var(--color-wire)) 50%,
+      var(--color-wire) 88%,
+      transparent
+    );
+  }
+
+  /* Long-form engineering prose (skill docs, spec, blog, legal) */
+  .prose-rack {
+    max-width: 70ch;
+    color: color-mix(in oklab, var(--color-bone) 90%, var(--color-pewter));
+    font-size: 1.03125rem;
+    line-height: 1.75;
+  }
+  .prose-rack > * + * {
+    margin-top: 1.2em;
+  }
+  .prose-rack h2 {
+    margin-top: 2.2em;
+    font-family: var(--font-display);
+    font-weight: 620;
+    font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.75rem);
+    line-height: 1.2;
+    color: var(--color-bone);
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--color-wire);
+  }
+  .prose-rack h3 {
+    margin-top: 1.75em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--color-bone);
+  }
+  .prose-rack h2 + *,
+  .prose-rack h3 + * {
+    margin-top: 0.7em;
+  }
+  .prose-rack a {
+    color: var(--color-patch);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-patch) 45%, transparent);
+    text-underline-offset: 0.22em;
+  }
+  .prose-rack a:hover {
+    color: var(--color-patch-bright);
+    text-decoration-color: var(--color-patch);
+  }
+  .prose-rack strong {
+    color: var(--color-bone);
+    font-weight: 630;
+  }
+  .prose-rack ul {
+    list-style: none;
+    padding-left: 1.25em;
+  }
+  .prose-rack ul > li {
+    position: relative;
+  }
+  .prose-rack ul > li::before {
+    content: '';
+    position: absolute;
+    left: -1.05em;
+    top: 0.72em;
+    width: 0.42em;
+    height: 2px;
+    background: var(--color-patch);
+  }
+  .prose-rack ol {
+    list-style: decimal;
+    padding-left: 1.6em;
+  }
+  .prose-rack ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--color-patch);
+  }
+  .prose-rack li + li {
+    margin-top: 0.45em;
+  }
+  .prose-rack blockquote {
+    margin-block: 1.75em;
+    padding: 0.9rem 1.15rem;
+    border-left: 2px solid var(--color-patch);
+    background: var(--color-module);
+    border-radius: 0 0.5rem 0.5rem 0;
+    color: var(--color-bone);
+  }
+  .prose-rack code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.15em 0.42em;
+    border-radius: 0.35em;
+    background: var(--color-socket);
+    border: 1px solid var(--color-wire);
+    color: var(--color-patch-bright);
+    word-break: break-word;
+  }
+  .prose-rack pre {
+    padding: 1.1rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-wire);
+    background: var(--color-rack) !important;
+    overflow-x: auto;
+    max-width: 100%;
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+  .prose-rack pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    word-break: normal;
+  }
+  .prose-rack table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .prose-rack th,
+  .prose-rack td {
+    text-align: left;
+    padding: 0.65em 0.9em 0.65em 0;
+    border-bottom: 1px solid var(--color-wire);
+  }
+  .prose-rack th {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-pewter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

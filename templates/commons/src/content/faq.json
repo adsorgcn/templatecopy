@@ -1,0 +1,38 @@
+[
+  {
+    "id": "faq-allocation-lock",
+    "question": "How is the 84% Field / 11% Open Data / 5% Audit & Ops ratio enforced?",
+    "answer": "Article IV of our Charter locks administrative and statutory audit expenses at a strict ceiling of 5.0% of gross receipts. Every unrestricted contribution is split automatically on receipt into three ring-fenced sub-accounts. Whenever actual administrative expenses close below 5.0% at quarter-end (such as 4.8% in Q3 FY 2026), the unspent balance sweeps automatically into active riverbank staking budgets.",
+    "on": ["home", "donate", "transparency"]
+  },
+  {
+    "id": "faq-tax-receipt",
+    "question": "Do I receive an itemized receipt for tax deduction or corporate matching?",
+    "answer": "Yes. Single contributions receive an immediate itemized receipt containing our Charter registration code, exact transaction date, dollar breakdown across our three public-good pools, and confirmation that no goods or commercial services were exchanged. Monthly Stewards receive both monthly confirmations and a consolidated annual receipt every January.",
+    "on": ["donate", "home"]
+  },
+  {
+    "id": "faq-restrict-basin",
+    "question": "Can I earmark my contribution or corporate patronage to a specific river basin?",
+    "answer": "Yes. Single gifts of $250 or more and all Reach or Catchment Patron commitments can be designated to Alderbrook Catchment, Kestrel Marsh, or Northfork Weir. Simply select the project or note the reach code (for example PRJ-2026-01) when completing your pledge, and your line item will carry that reach tag in the quarterly public ledger.",
+    "on": ["donate", "transparency"]
+  },
+  {
+    "id": "faq-cc0-data",
+    "question": "Why is all water-quality telemetry published under CC0 instead of licensed for revenue?",
+    "answer": "Charging universities, parish councils, or anglers for river dissolved-oxygen and turbidity readings creates an incentive to gate public environmental truth. Dedicating every 15-minute packet and buoy PCB schematic to CC0 1.0 ensures any downstream community can verify whether restoration works actually improved water quality — and build their own buoys without royalties.",
+    "on": ["home", "transparency"]
+  },
+  {
+    "id": "faq-cancel-refund",
+    "question": "How do I pause a Monthly Steward pledge or request an error refund?",
+    "answer": "Monthly Stewards can pause, adjust, or cancel recurring contributions at any time without notice periods. If you made a duplicate gift or entered an unintended dollar figure, email our Honorary Treasurer within 30 days and we will refund the transaction in full — see our Donation Refund Policy for complete details.",
+    "on": ["donate"]
+  },
+  {
+    "id": "faq-trustee-pay",
+    "question": "Do trustees or founders draw salaries, consulting fees, or supplier commissions?",
+    "answer": "Zero. All trustees serve without salary, board stipend, or expense markup, and annual conflict-of-interest declarations are published verbatim on our Transparency page. Any trustee with even an indirect local trade overlap must recuse completely from procurement tenders.",
+    "on": ["transparency", "home"]
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "ldg-2026-inc-01",
+    "entryCode": "INC-26-01",
+    "kind": "income",
+    "date": "2026-03-31",
+    "basin": "All Three Catchments",
+    "category": "Steward Contributions",
+    "counterparty": "412 Monthly Riverbank Stewards (Q1–Q3 aggregate)",
+    "amountUsd": 112450,
+    "memo": "Recurring monthly gifts ($15–$250/mo); zero payment-platform markups retained"
+  },
+  {
+    "id": "ldg-2026-inc-02",
+    "entryCode": "INC-26-02",
+    "kind": "income",
+    "date": "2026-05-18",
+    "basin": "Northfork Weir",
+    "category": "Civic & Riparian Grants",
+    "counterparty": "Brackenford Parish Commons & Mill-Lade Bequest",
+    "amountUsd": 54000,
+    "memo": "Ring-fenced capital grant for Northfork 1:28 boulder rock-ramp fish bypass"
+  },
+  {
+    "id": "ldg-2026-inc-03",
+    "entryCode": "INC-26-03",
+    "kind": "income",
+    "date": "2026-07-09",
+    "basin": "Alderbrook Catchment",
+    "category": "Steward Contributions",
+    "counterparty": "89 Single Contributions & 6 Reach Patrons",
+    "amountUsd": 48750,
+    "memo": "Unrestricted single gifts and Reach Patron underwriters split 84/11/5 on receipt"
+  },
+  {
+    "id": "ldg-2026-inc-04",
+    "entryCode": "INC-26-04",
+    "kind": "income",
+    "date": "2026-09-14",
+    "basin": "Kestrel Marsh",
+    "category": "Civic & Riparian Grants",
+    "counterparty": "Fenland Footpath & Mobility Access Endowment",
+    "amountUsd": 26800,
+    "memo": "Heartwood oak boardwalk treads and 24 self-closing mobility kissing gates"
+  },
+  {
+    "id": "ldg-2026-dis-01",
+    "entryCode": "DIS-26-01",
+    "kind": "disbursement",
+    "date": "2026-05-12",
+    "basin": "Alderbrook Catchment",
+    "category": "Field Bank & Footpath Works",
+    "counterparty": "Upper Valley Coppice Co-op & Coir Fibre Supply",
+    "amountUsd": 38400,
+    "memo": "640m coir toe rolls, 800 sweet-chestnut piles, and 2,560 dormant Salix bundles"
+  },
+  {
+    "id": "ldg-2026-dis-02",
+    "entryCode": "DIS-26-02",
+    "kind": "disbursement",
+    "date": "2026-06-28",
+    "basin": "Kestrel Marsh",
+    "category": "Field Bank & Footpath Works",
+    "counterparty": "Oakhaven Sawmill & Stainless Marine Fasteners Ltd",
+    "amountUsd": 43960,
+    "memo": "Air-dried heartwood oak stringers, 1,040 anti-slip treads, and 24 kissing gates"
+  },
+  {
+    "id": "ldg-2026-dis-03",
+    "entryCode": "DIS-26-03",
+    "kind": "disbursement",
+    "date": "2026-08-30",
+    "basin": "Northfork Weir",
+    "category": "Field Bank & Footpath Works",
+    "counterparty": "Highland Alluvial Stone & Excavator Hire",
+    "amountUsd": 46200,
+    "memo": "Boulder cross-vanes and nine resting pools for Northfork 118m weir bypass"
+  },
+  {
+    "id": "ldg-2026-dis-04",
+    "entryCode": "DIS-26-04",
+    "kind": "disbursement",
+    "date": "2026-09-15",
+    "basin": "Alderbrook Catchment",
+    "category": "Field Bank & Footpath Works",
+    "counterparty": "Stonebridge Washed River Gravel Quarry",
+    "amountUsd": 19600,
+    "memo": "410 tonnes washed 16–64mm rounded flint spawning gravel placed at Reach AB-01"
+  },
+  {
+    "id": "ldg-2026-dis-05",
+    "entryCode": "DIS-26-05",
+    "kind": "disbursement",
+    "date": "2026-04-29",
+    "basin": "Northfork Weir",
+    "category": "Open Water Sensor Network",
+    "counterparty": "Open-Sonde Optical Components & LoRa Gateway Parts",
+    "amountUsd": 24860,
+    "memo": "8 Revision-3 solar DO buoys, LiFePO4 packs, calibration standards, and CC0 server"
+  },
+  {
+    "id": "ldg-2026-dis-06",
+    "entryCode": "DIS-26-06",
+    "kind": "disbursement",
+    "date": "2026-10-02",
+    "basin": "All Three Catchments",
+    "category": "Independent Audit & Ops",
+    "counterparty": "Brackenford Civic Ledger LLP & Volunteer Insurance Mutual",
+    "amountUsd": 10940,
+    "memo": "External statutory audit ($5,400), volunteer public-liability cover ($3,820), towpath rent ($1,720)"
+  }
+]

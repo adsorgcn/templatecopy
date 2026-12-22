@@ -1,0 +1,16 @@
+{
+  "id": "vermilion",
+  "name": "Interchange Vermilion",
+  "cssVar": "--color-vermilion",
+  "tailwindKey": "vermilion",
+  "hex": "#E04F33",
+  "rgb": "224, 79, 51",
+  "hsl": "10° 74% 54%",
+  "coatCode": "MT-Coat 07",
+  "finish": "High-Chroma Signal Oxide Red",
+  "role": "R4 Basin Express corridor badge, service disruption banners, and prohibited misuse caliper callouts.",
+  "group": "Signal & Wayfinding",
+  "recommendedInk": "#101215",
+  "prohibitedOn": ["cobalt", "ash"],
+  "order": 7
+}

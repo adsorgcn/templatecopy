@@ -1,0 +1,50 @@
+[
+  {
+    "id": "faq-warranty",
+    "question": "Does servicing my new EV or touring vehicle here keep my statutory manufacturer warranty intact?",
+    "answer": "Yes. Every scheduled service follows the exact kilometre and time interval specification for your VIN, uses sealed OE-specification low-conductivity coolants, lubricants and filtration parts with batch numbers recorded on your stamped job card, and logs torque and OBD health checks in writing.",
+    "on": ["home", "job-card"]
+  },
+  {
+    "id": "faq-shop-supplies",
+    "question": "Why does your job card list $0 hidden shop-supply percentage markup?",
+    "answer": "Many dealerships and chain garages tack an automatic 8% to 12% 'shop supplies' surcharge onto your labour total to cover rags and spray cleaner. We abolish percentage surcharges: every consumable actually installed on your car is itemized by volume or part code, accompanied by a flat $8 environmental waste-fluid recycling levy.",
+    "on": ["home", "job-card"]
+  },
+  {
+    "id": "faq-authorisation",
+    "question": "What happens if a technician discovers a torn bushing or seized caliper slide while my car is on the hoist?",
+    "answer": "We pause work on that subsystem, photograph the component next to a vernier caliper or dial gauge on the hoist, and send you a timestamped variation line showing exact flat-rate hours and OE part cost. Not a single extra dollar is billed without your written SMS or email approval.",
+    "on": ["home", "job-card"]
+  },
+  {
+    "id": "faq-old-parts",
+    "question": "Can I inspect the old parts removed from my vehicle?",
+    "answer": "Always. Unless a component carries an exchange core deposit (such as a remanufactured steering rack or HV chiller valve, which we still hold for your inspection at pickup), every replaced filter, pad, rotor, bushing or fastener is bagged and placed in our clean parts crate at your bay for review.",
+    "on": ["home"]
+  },
+  {
+    "id": "faq-key-drop",
+    "question": "Can I drop off my vehicle before 07:30 or collect it after 18:00?",
+    "answer": "Yes. Bay 01 features an armoured 24-hour coded key-drop and collection locker under CCTV. When you confirm a job card, you receive a single-use 6-digit PIN to deposit your key fob before work and retrieve it once your digital invoice and torque packet are signed off.",
+    "on": ["job-card"]
+  },
+  {
+    "id": "faq-fleet-onboarding",
+    "question": "How long does it take to onboard a 10-to-35 vehicle local fleet onto a Priority or Zero-Downtime SLA?",
+    "answer": "Forty-eight hours. Send us a CSV of your registration plates, 17-character VINs and current odometer readings. We map upcoming service thresholds, stock first-line brake, cabin-filter and wiper wear kits on our fleet shelf, and issue Net-30 authorisation rules for your dispatchers.",
+    "on": ["fleet"]
+  },
+  {
+    "id": "faq-fleet-mixed",
+    "question": "Our fleet mixes electric cargo vans with diesel and hybrid service vehicles. Do we need two workshops?",
+    "answer": "No. Bays 01 and 02 are 1,000V high-voltage isolated for traction battery, heat-pump and inverter work, while Bay 05 houses a 5-tonne long-wheelbase commercial hoist for heavy mechanical, brake and chassis work — all consolidated on one monthly cost-centre ledger.",
+    "on": ["fleet"]
+  },
+  {
+    "id": "faq-fleet-approval",
+    "question": "Can we set a pre-approved spending threshold per VIN so routine maintenance never stalls waiting for sign-off?",
+    "answer": "Yes. Most fleet managers set an automatic authorisation ceiling (typically $350 to $600 per visit) for scheduled logbook items, brake fluid flushes, wiper blades and bulb/sensor replacements, while requiring one-click SMS approval from the fleet supervisor for anything above that ceiling.",
+    "on": ["fleet"]
+  }
+]

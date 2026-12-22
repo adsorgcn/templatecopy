@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers static assets deployment configuration.
+  // Before deploying, change "name" to your institute or lab slug (lowercase + hyphens).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "helvetia-institute",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

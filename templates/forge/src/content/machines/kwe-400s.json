@@ -1,0 +1,10 @@
+{
+  "bay": "BAY-E1 // WIRE EDM",
+  "model": "KWE-400S Oil-Submerged Wire EDM",
+  "process": "Fine Spline, Keyway & Flexure Profiling",
+  "units": 3,
+  "envelope": "400 x 300 x 220 mm",
+  "repeatability": "±0.002 mm",
+  "spindleOrSpec": "Ø 0.10–0.25 mm Brass Wire · Ra 0.22 um Skim Finish",
+  "order": 4
+}

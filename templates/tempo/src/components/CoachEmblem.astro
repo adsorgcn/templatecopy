@@ -1,0 +1,92 @@
+---
+/** @block tempo/art/CoachEmblem */
+import type { coachEmblems } from '../content.config';
+import { initials } from '../lib/util';
+
+interface Props {
+  name: string;
+  code: string;
+  emblem?: (typeof coachEmblems)[number];
+  size?: 'sm' | 'lg';
+}
+
+const { name, code, emblem = 'barbell', size = 'lg' } = Astro.props;
+const mono = initials(name);
+const dim = size === 'sm' ? 'w-14 h-14' : 'w-20 h-20';
+---
+
+<div class:list={['relative shrink-0 border-2 border-iron bg-concrete', dim]} aria-hidden="true">
+  <svg viewBox="0 0 80 80" class="h-full w-full">
+    <rect width="80" height="80" fill="#EAEAE4" />
+    <line x1="0" y1="40" x2="80" y2="40" stroke="#CFCFC7" stroke-width="1" />
+    <line x1="40" y1="0" x2="40" y2="80" stroke="#CFCFC7" stroke-width="1" />
+
+    {
+      emblem === 'barbell' && (
+        <g>
+          <line x1="10" y1="58" x2="70" y2="58" stroke="#141514" stroke-width="2.5" />
+          <rect x="16" y="48" width="5" height="20" fill="#141514" />
+          <rect x="23" y="51" width="4" height="14" fill="#C43D12" />
+          <rect x="53" y="51" width="4" height="14" fill="#C43D12" />
+          <rect x="59" y="48" width="5" height="20" fill="#141514" />
+        </g>
+      )
+    }
+
+    {
+      emblem === 'carriage' && (
+        <g>
+          <rect x="14" y="54" width="52" height="10" fill="#F6F6F4" stroke="#141514" stroke-width="1.8" />
+          <line x1="20" y1="59" x2="60" y2="59" stroke="#C43D12" stroke-width="2" stroke-dasharray="3 2" />
+        </g>
+      )
+    }
+
+    {
+      emblem === 'erg' && (
+        <g>
+          <polyline
+            fill="none"
+            stroke="#1F5C3F"
+            stroke-width="2.2"
+            points="12,62 24,62 31,49 38,66 46,53 54,60 68,60"
+          />
+        </g>
+      )
+    }
+
+    {
+      emblem === 'kettlebell' && (
+        <g>
+          <path d="M 32 54 C 32 47 48 47 48 54" fill="none" stroke="#141514" stroke-width="2.5" />
+          <circle cx="40" cy="61" r="8" fill="#C43D12" />
+        </g>
+      )
+    }
+
+    {
+      emblem === 'recovery' && (
+        <g>
+          <path d="M 14 58 Q 27 49 40 58 T 66 58" fill="none" stroke="#1F5C3F" stroke-width="2.2" />
+          <path d="M 14 65 Q 27 56 40 65 T 66 65" fill="none" stroke="#C43D12" stroke-width="1.8" />
+        </g>
+      )
+    }
+
+    <rect x="0" y="0" width="38" height="15" fill="#141514" />
+    <text x="4" y="11" fill="#F6F6F4" font-family="ui-monospace, monospace" font-size="8.5" font-weight="600">
+      {code}
+    </text>
+    <text
+      x="40"
+      y="37"
+      text-anchor="middle"
+      fill="#141514"
+      font-family="Oswald Variable, ui-sans-serif, sans-serif"
+      font-size="22"
+      font-weight="700"
+    >
+      {mono}
+    </text>
+  </svg>
+</div>

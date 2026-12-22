@@ -1,0 +1,10 @@
+{
+  "bay": "BAY-D1 // DIE-CAST",
+  "model": "KDC-450V Vacuum Cold-Chamber Cell",
+  "process": "High-Pressure Vacuum Aluminum Casting",
+  "units": 3,
+  "envelope": "450T Locking Force · Shot up to 4.2 kg",
+  "repeatability": "CT5 As-Cast / ±0.008 mm Post-CNC",
+  "spindleOrSpec": "ADC12 & A380 Vacuum Assist (<18 mbar Cavity Evacuation)",
+  "order": 5
+}

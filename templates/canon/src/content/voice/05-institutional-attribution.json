@@ -1,0 +1,11 @@
+{
+  "code": "VOC-05",
+  "title": "Institutional Attribution & Finish Codes",
+  "channel": "Press Releases & Fabrication Specs",
+  "principle": "Write 'Meridian Transit' in title case without acronyms, and cite physical finishes by full MT-Coat two-digit designation.",
+  "rationale": "Acronyms clash across regional municipal agencies, while unnumbered color nicknames lead to mismatched powder-coat batches across contractors.",
+  "approvedExample": "Meridian Transit specifies MT-Coat 06 (Transit Saffron) with MT-Coat 01 dark ink on all R1 station blades.",
+  "prohibitedExample": "MT uses bright transit yellow paint with black lettering on its main train signs.",
+  "annotation": "Never abbreviate Meridian Transit to 'MT' in public prose; reserve 'MT-Coat' strictly for material finish codes.",
+  "order": 5
+}

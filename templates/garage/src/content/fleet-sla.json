@@ -1,0 +1,102 @@
+[
+  {
+    "id": "sla-size",
+    "group": "Capacity & Hoist Access",
+    "metric": "Eligible Fleet Size",
+    "values": {
+      "rotational": "5 – 12 vehicles",
+      "priority": "13 – 25 vehicles",
+      "zeroDowntime": "26 – 40 vehicles"
+    }
+  },
+  {
+    "id": "sla-bay-wait",
+    "group": "Capacity & Hoist Access",
+    "metric": "Maximum Wait for Hoist Slot",
+    "values": {
+      "rotational": "≤ 48 business hrs",
+      "priority": "Next morning 07:30",
+      "zeroDowntime": "Same-day preemption"
+    }
+  },
+  {
+    "id": "sla-5t",
+    "group": "Capacity & Hoist Access",
+    "metric": "5-Tonne Long-Wheelbase Van Lift (Bay 05)",
+    "values": {
+      "rotational": "Scheduled rotation",
+      "priority": "Priority daily block",
+      "zeroDowntime": "Dedicated + Sat AM"
+    }
+  },
+  {
+    "id": "sla-saturday",
+    "group": "Capacity & Hoist Access",
+    "metric": "Off-Peak Saturday Preventative Rotation",
+    "values": {
+      "rotational": "By availability",
+      "priority": "2 slots / month",
+      "zeroDowntime": "Reserved weekly block"
+    }
+  },
+  {
+    "id": "sla-rate",
+    "group": "Commercial Billing & Parts",
+    "metric": "Locked Mechanical & HV Labour Rate",
+    "values": {
+      "rotational": "$118 / hr flat",
+      "priority": "$112 / hr flat",
+      "zeroDowntime": "$106 / hr flat"
+    }
+  },
+  {
+    "id": "sla-parts",
+    "group": "Commercial Billing & Parts",
+    "metric": "VIN-Matched Wear Parts Pre-Stocking",
+    "values": {
+      "rotational": "On-demand OE order",
+      "priority": "Filters, pads & rotors stocked",
+      "zeroDowntime": "Full chassis + HV coolant stocked"
+    }
+  },
+  {
+    "id": "sla-terms",
+    "group": "Commercial Billing & Parts",
+    "metric": "Invoicing & Cost-Centre Ledger",
+    "values": {
+      "rotational": "Per-visit or Net-15",
+      "priority": "Consolidated Net-30 CSV/PDF",
+      "zeroDowntime": "Consolidated Net-30 + km cost report"
+    }
+  },
+  {
+    "id": "sla-hv",
+    "group": "Telemetry & Uptime Guarantees",
+    "metric": "HV Battery SOH & Isolation Audit (IEC 61557)",
+    "values": {
+      "rotational": "At annual service",
+      "priority": "Bi-annual per EV",
+      "zeroDowntime": "Quarterly fleet-wide audit"
+    }
+  },
+  {
+    "id": "sla-alignment",
+    "group": "Telemetry & Uptime Guarantees",
+    "metric": "4-Wheel Optical Alignment Tyre-Saver Check",
+    "values": {
+      "rotational": "$145 fleet rate",
+      "priority": "Included every 20,000 km",
+      "zeroDowntime": "Included every 15,000 km"
+    }
+  },
+  {
+    "id": "sla-loaner",
+    "group": "Telemetry & Uptime Guarantees",
+    "metric": "Courtesy Driver Swap Vehicle",
+    "values": {
+      "rotational": "Subject to pool",
+      "priority": "1 compact EV reserved",
+      "zeroDowntime": "2 EV / light van units reserved"
+    }
+  }
+]

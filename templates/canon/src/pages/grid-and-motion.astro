@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ChapterHeader from '../components/ChapterHeader.astro';
+import IdentitySpecimenSvg from '../components/IdentitySpecimenSvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const motionSpecs = [
+  {
+    id: 'motion-departure',
+    code: 'MOT-01 // DEPARTURE ROW UPDATE',
+    duration: '160ms',
+    easing: 'cubic-bezier(0.2, 0, 0, 1)',
+    cssSnippet: '--ease-concourse: cubic-bezier(0.2, 0, 0, 1); --dur-row: 160ms;',
+    usage: 'Countdown minute transitions and platform reassignment highlights. Zero vertical bounce.',
+  },
+  {
+    id: 'motion-drawer',
+    code: 'MOT-02 // KIOSK & DRAWER PANEL',
+    duration: '220ms',
+    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    cssSnippet: '--ease-drawer: cubic-bezier(0.16, 1, 0.3, 1); --dur-drawer: 220ms;',
+    usage: 'Fare-gate modal sheets and chapter navigation drawers. Collapses to 0ms opacity fade under prefers-reduced-motion.',
+  },
+  {
+    id: 'motion-alert',
+    code: 'MOT-03 // SERVICE DISRUPTION PULSE',
+    duration: '0ms / Static',
+    easing: 'steps(1, end)',
+    cssSnippet: '/* Never blink or strobe alert banners > 0Hz; use static MT-Coat 07 border */',
+    usage: 'Flashing or marquee-scrolling disruption tickers are strictly prohibited to protect photosensitive and low-vision riders.',
+  },
+];
+---
+
+<BaseLayout
+  title="04 · Grid, Proportion & Motion"
+  description="8pt spatial grid quantum, ISO smart-fare pass proportions, railcar MT-Coat 06 beltline clearances, and calm reduced-motion choreography for Meridian Transit."
+>
+  <ChapterHeader
+    chapter="CHAPTER 04 // SPATIAL PROPORTION & KINETICS"
+    title="8pt Baseline Grid, Livery Proportions &"
+    accentWord="Calm Motion"
+    summary="Whether laying out a 320px handheld disruption alert, an ISO contactless fare card, or a 24-meter articulated railcar, Meridian Transit derives all margins from a deterministic 8pt / 10mm spatial module."
+    meta={[
+      { label: 'DIGITAL QUANTUM', value: '8 CSS px / 12 Columns' },
+      { label: 'FARE CARD RATIO', value: '1.586 : 1 + Tactile Notch' },
+      { label: 'BELTLINE HEIGHT', value: '180 mm MT-Coat 06' },
+      { label: 'MOTION CEILING', value: '220ms · No Elastic Springs' },
+    ]}
+  />
+
+  {/* Livery & Fare Pass Proportion Blueprint */}
+  <section class="border-b border-rule bg-canvas py-12 sm:py-16" aria-labelledby="livery-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-8 max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
+          PHYSICAL PROPORTION SYSTEMS
+        </p>
+        <h2 id="livery-heading" class="mt-1 font-display text-2xl font-bold text-chalk sm:text-3xl">
+          Fare-Pass Subdivision &amp; Rolling-Stock Beltline
+        </h2>
+        <p class="mt-2 text-sm text-ash sm:text-base">
+          Every contactless Meridian Pass includes a <strong class="text-chalk">semi-circular tactile orientation notch</strong> on the trailing right edge so blind and low-vision riders can orient the tap target inside a coat pocket. On railcars and harbor catamarans, the 180 mm <code class="font-mono text-chalk">MT-Coat 06</code> Saffron beltline breaks cleanly at step-free level-boarding doors.
+        </p>
+      </div>
+
+      <IdentitySpecimenSvg variant="livery" />
+    </div>
+  </section>
+
+  {/* 12-Column Digital & Concourse Blade Grid */}
+  <section class="border-b border-rule bg-panel/40 py-12 sm:py-16" aria-labelledby="grid-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 id="grid-heading" class="font-display text-2xl font-bold text-chalk sm:text-3xl">
+        12-Column Exhibition &amp; Signage Grid
+      </h2>
+      <p class="mt-2 max-w-2xl text-sm text-ash">
+        Responsive layouts collapse cleanly from 12 columns (desktop &amp; concourse 4K monitors) to 4 columns (kiosk portrait) and 1 fluid stack down to 320px viewports with zero horizontal scroll.
+      </p>
+
+      <div class="mt-8 rounded-lg border border-rule bg-panel p-5">
+        <div class="grid grid-cols-4 gap-2 sm:grid-cols-12" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <div class="flex h-20 items-end rounded border border-saffron/35 bg-saffron/10 p-2 font-mono text-[11px] font-bold text-saffron">
+              C{String(i + 1).padStart(2, '0')}
+            </div>
+          ))}
+        </div>
+        <div class="mt-4 grid gap-4 border-t border-rule pt-4 font-mono text-xs sm:grid-cols-3">
+          <div>
+            <span class="text-ash">MAX CONTAINER:</span>{' '}
+            <span class="font-semibold text-chalk">80rem (1280px)</span>
+          </div>
+          <div>
+            <span class="text-ash">BASE SPACING UNIT:</span>{' '}
+            <span class="font-semibold text-chalk">8px (0.5rem)</span>
+          </div>
+          <div>
+            <span class="text-ash">MIN TOUCH TARGET:</span>{' '}
+            <span class="font-semibold text-pass">36×36px (WCAG 24px+ floor)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Calm Kinetic Choreography */}
+  <section class="bg-canvas py-12 sm:py-16" aria-labelledby="motion-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
+          KINETIC GOVERNANCE // NO MARQUEE OR BOUNCE
+        </p>
+        <h2 id="motion-heading" class="mt-1 font-display text-2xl font-bold text-chalk sm:text-3xl">
+          Functional Motion &amp; Reduced-Motion Parity
+        </h2>
+        <p class="mt-2 text-sm text-ash sm:text-base">
+          Transit interfaces are civic instruments, not theatrical billboards. Transitions never exceed <code class="font-mono text-chalk">220ms</code>, never overshoot with spring physics, and respect <code class="font-mono text-chalk">prefers-reduced-motion: reduce</code> automatically.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-5 lg:grid-cols-3">
+        {motionSpecs.map((m) => (
+          <article class="panel-card flex flex-col justify-between rounded-lg border border-rule bg-panel p-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-xs">
+                <span class="font-bold text-saffron">{m.code}</span>
+                <span class="rounded bg-tile px-2 py-0.5 text-chalk">{m.duration}</span>
+              </div>
+              <p class="mt-3 font-mono text-xs text-cobalt">{m.easing}</p>
+              <p class="mt-3 text-sm leading-relaxed text-ash">{m.usage}</p>
+            </div>
+            <div class="mt-5 border-t border-rule pt-3">
+              <div class="flex items-center justify-between gap-2">
+                <code id={m.id} class="truncate font-mono text-[11px] text-chalk">{m.cssSnippet}</code>
+                <span class="copy-wrap shrink-0">
+                  <button
+                    type="button"
+                    class="copy-btn inline-flex min-h-7 items-center rounded border border-rule bg-canvas px-2.5 py-1 font-mono text-[11px] font-semibold text-chalk hover:border-saffron"
+                    {...({ command: '--copy', commandfor: m.id } as any)}
+                    aria-label={`Copy ${m.code} CSS token`}
+                  >
+                    <span data-copy-label>Copy</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

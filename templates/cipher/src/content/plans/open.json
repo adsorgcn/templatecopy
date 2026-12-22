@@ -1,0 +1,21 @@
+{
+  "id": "open",
+  "name": "Self-Hosted Open Prover",
+  "badge": "Apache-2.0 / MIT",
+  "blurb": "Full Rust prover, WebAssembly light verifier and all six audited standard circuits for air-gapped or self-managed hardware.",
+  "priceMonthly": 0,
+  "priceAnnual": 0,
+  "unit": "forever · self-hosted",
+  "note": "Zero phone-home telemetry or license checks",
+  "features": [
+    "All 6 audited standard circuits & R1CS/Plonkish compiler",
+    "Multi-core SIMD & local GPU-accelerated prover binary",
+    "1.9 ms constant-time Rust, TypeScript & WASM receipt verifiers",
+    "Deterministic reproducible circuit builds with SHA-256 digests",
+    "Permissive Apache-2.0 / MIT dual license for commercial apps"
+  ],
+  "cta": "Inspect Circuits & SDK",
+  "featured": false,
+  "contactSales": false,
+  "order": 1
+}

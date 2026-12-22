@@ -1,0 +1,6 @@
+{
+  "question": "What is your minimum order quantity (MOQ) for custom CNC prints?",
+  "answer": "Prototype and first-article runs start at 25 pieces per drawing number. Once first-article CMM dimensions are signed off, pilot lots scale from 250 pieces and blanket annual schedules cover 1,000 to 20,000+ pieces with scheduled split releases.",
+  "on": ["home", "rfq"],
+  "order": 1
+}

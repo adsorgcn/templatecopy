@@ -1,0 +1,20 @@
+{
+  "docketNo": "MATTER § AV-2025-24",
+  "practice": "executive-governance",
+  "practiceLabel": "Board Governance",
+  "leadPartner": "claire-beaumont",
+  "clientProfile": "Dual-headquartered infrastructure software group following majority recapitalization",
+  "jurisdictions": "Ontario · Québec · England & Wales",
+  "title": "Cross-Border Management Rollover & Hurdle-Share LTIP for 34 Senior Principals",
+  "posture": "Standard single-country stock option pool would have triggered immediate dry-income payroll withholding for 14 UK-based executives upon rollover.",
+  "outcome": "Engineered a bifurcated Canadian phantom-equity and UK growth-share structure with unified leaver definitions and synchronized capital-gains treatment across all three jurisdictions.",
+  "metrics": [
+    { "label": "Executives Covered", "value": "34 Principals" },
+    { "label": "Dry-Tax Leakage", "value": "$0 Upfront" },
+    { "label": "Board Sign-Off", "value": "21 Days" }
+  ],
+  "feeStructure": "Phase I Tax/Gov Diagnostic ($3,400) + Plan Execution ($11,400 capped)",
+  "year": 2025,
+  "featured": false,
+  "order": 5
+}

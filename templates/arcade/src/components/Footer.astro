@@ -1,0 +1,116 @@
+---
+/** @block arcade/chrome/Footer */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-rule bg-hull">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <!-- Top Station Telemetry Bar -->
+    <div class="mb-12 grid grid-cols-1 gap-4 border border-rule bg-dusk p-4 sm:grid-cols-3 sm:p-5">
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-wider text-fog">STATION DATUM</p>
+        <p class="mt-1 font-mono text-xs font-semibold text-parchment">
+          {site.harborTelemetry.lowTideDatum} &rarr; {site.harborTelemetry.highTideDatum}
+        </p>
+      </div>
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-wider text-fog">TARGET PLATFORMS</p>
+        <p class="mt-1 font-mono text-xs font-semibold text-tide">
+          Desktop (Win / macOS / Linux) · Linux Deck
+        </p>
+      </div>
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-wider text-fog">BUILD &amp; DISTRIBUTION</p>
+        <p class="mt-1 font-mono text-xs font-semibold text-lantern">
+          DRM-Free Offline Archives + Collector Box
+        </p>
+      </div>
+    </div>
+
+    <!-- Brand + 4 Columns -->
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-2.5 text-parchment">
+          <Mark class="h-8 w-8 shrink-0" />
+          <span class="font-display text-xl font-bold tracking-tight text-parchment">
+            {site.name}
+          </span>
+        </a>
+        <p class="mt-3 text-sm leading-relaxed text-fog">
+          {site.footer.blurb}
+        </p>
+        <div class="mt-5 space-y-1 font-mono text-xs text-fog">
+          <p class="text-parchment">{site.studio.legalName}</p>
+          <p>{site.studio.address}</p>
+          <p>
+            Dispatch:{' '}
+            <a href={`mailto:${site.email}`} class="text-lantern underline underline-offset-4 hover:text-tide">
+              {site.email}
+            </a>
+          </p>
+        </div>
+
+        {
+          site.social.length > 0 && (
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label="External studio channels">
+              {site.social.map((s) => (
+                <li>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex items-center gap-1 rounded-xs border border-rule bg-deck px-2.5 py-1 font-mono text-xs text-parchment transition-colors hover:border-lantern hover:text-lantern"
+                  >
+                    <span>{s.label}</span>
+                    <span aria-hidden="true">&#8599;</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <h2 class="font-mono text-xs font-semibold uppercase tracking-wider text-lantern">
+                {col.heading}
+              </h2>
+              <ul class="mt-3.5 space-y-2.5">
+                {col.links.map((link) => {
+                  const external = /^https?:\/\//i.test(link.href);
+                  return (
+                    <li>
+                      <a
+                        href={link.href}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener' : undefined}
+                        class="text-sm text-fog transition-colors hover:text-parchment"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col justify-between gap-4 border-t border-rule pt-6 text-xs text-fog sm:flex-row sm:items-center">
+      <p>
+        &copy; {year} {site.studio.legalName}. Fictional showcase universe &amp; architectural vector artwork crafted for {site.name}.
+      </p>
+      <p class="font-mono text-[11px] text-fog">
+        {site.harborTelemetry.buildVersion}
+      </p>
+    </div>
+  </div>
+</footer>

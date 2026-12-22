@@ -1,0 +1,8 @@
+{
+  "id": "fact-sheet",
+  "code": "PRESS // 01",
+  "title": "Structured Fact Sheet",
+  "usageHint": "Ready to paste into review headers, database listings, or festival submissions",
+  "copyText": "Title: Clockwork Harbor\nDeveloper & Publisher: Saltglass Interactive Ltd. (Northport, OR)\nRelease Window: Autumn 2027\nGenre: Hand-Drawn Tidal Mystery / Clockwork Investigation\nPlatforms: Desktop (Windows / macOS / Linux), Handheld Linux Deck (Verified 60 FPS), DRM-Free Direct Archive\nMSRP: $19 USD (Standard Digital) / $27 USD (Harbor + Original Soundtrack) / $68 USD (Clothbound Lockkeeper Collector Box)\nPlaytime: 9–12 Hours across 3 Acts & 6 Tidal Watch Shifts\nLanguages at Launch: English (full text & UI scale 90%–145%)\nPress Contact: press@example.org",
+  "order": 1
+}

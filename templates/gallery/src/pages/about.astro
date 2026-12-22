@@ -1,0 +1,162 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CuratorMonogram from '../components/CuratorMonogram.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { artGallery, breadcrumbs, webPage } from '../lib/schema';
+
+const curators = (await getCollection('curators')).sort((a, b) => a.data.order - b.data.order);
+
+const charter = [
+  {
+    no: '01',
+    title: 'Unmediated Daylight First',
+    body: 'We preserve the 1928 28-degree north sawtooth skylight roof without artificial suspended ceilings, allowing mineral pigments and embossed rag paper to breathe in real atmospheric time.',
+  },
+  {
+    no: '02',
+    title: 'Silent Walls, 64 mm Plaques',
+    body: 'No interpretive wall essays interrupt the sightline around an artwork. Didactic plaques state maker, date, material truth, sheet dimensions in centimetres and accession serial only.',
+  },
+  {
+    no: '03',
+    title: 'Hundred-Year Reversible Conservation',
+    body: 'Every print published or framed in our workshop uses cooked wheat-starch paste, torn Japanese Kozo hinges, 8-ply cotton rag board and 99% UV-filtering anti-reflective acrylic.',
+  },
+  {
+    no: '04',
+    title: 'Transparent Edition Ceilings',
+    body: 'Matrices are scored or dismantled upon completion of the declared run. Every collector receives an itemised Registrar Certificate of Authenticity recording paper weight, artist proofs and press batch.',
+  },
+];
+---
+
+<Base
+  title="About the Kunsthalle & Conservation Trust"
+  description={`Architectural history, curatorial charter and conservation staff of ${site.company.legalName} in Basel.`}
+  schema={[
+    artGallery(),
+    webPage('AboutPage', `About ${site.name}`, '/about/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }]),
+  ]}
+>
+  <PageHead
+    code={`INSTITUTIONAL CHARTER // EST. ${site.company.founded}`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title="A 1928 daylight weaving shed"
+    italicSuffix="rebuilt for paper & stone"
+    lead={`${site.company.legalName} is a non-profit exhibition hall, paper conservation studio and print publisher dedicated to tactile works from the last twenty years.`}
+    asideLabel="Legal Entity"
+    asideValue={site.company.legalName}
+    asideNote={site.company.address}
+  />
+
+  <!-- Architectural History & Four-Figure Ledger -->
+  <section class="border-b border-carbon bg-wall section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="plaque-meta text-vermilion">01 // ARCHITECTURE &amp; TRUST</p>
+        <h2 class="exhibition-title mt-2 text-display-s text-carbon">
+          Why we chose an <span class="italic">industrial sawtooth roof</span> over a glass tower
+        </h2>
+        <dl class="mt-8 grid grid-cols-2 gap-px border border-carbon bg-carbon">
+          <div class="bg-plinth/60 p-4">
+            <dt class="plaque-meta text-ash">Founded</dt>
+            <dd class="figure-num mt-1 text-3xl text-carbon">{site.company.founded}</dd>
+          </div>
+          <div class="bg-plinth/60 p-4">
+            <dt class="plaque-meta text-ash">Exhibition Span</dt>
+            <dd class="figure-num mt-1 text-3xl text-carbon">720 m²</dd>
+          </div>
+          <div class="bg-plinth/60 p-4">
+            <dt class="plaque-meta text-ash">Reference Library</dt>
+            <dd class="figure-num mt-1 text-3xl text-carbon">1,800+</dd>
+          </div>
+          <div class="bg-plinth/60 p-4">
+            <dt class="plaque-meta text-ash">Skylight Orientation</dt>
+            <dd class="figure-num mt-1 text-3xl text-carbon">N 08° E</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="prose-gallery lg:col-span-7">
+        <p>
+          Constructed in 1928 along Basel’s Werkstrasse industrial canal as a ribbon-weaving hall, our building was engineered around a simple optical necessity: weavers inspecting fine warp threads required high-intensity sky illumination without a single shaft of direct sunlight striking the looms.
+        </p>
+        <p>
+          When <strong>{site.company.legalName}</strong> acquired the structure in {site.company.founded}, we stripped away decades of partition clutter to restore the original lime-plastered brick walls, travertine floor dado and continuous north-facing clerestory bays—adding a climate-stabilised Print Cabinet, an in-house intaglio and framing bench, and Room IV’s 45-lux blackened projection chamber.
+        </p>
+        <p>
+          Revenue from our <a href="/collection/">numbered artist editions</a> and <a href="/membership/">Patron Circle</a> underwrites four seasonal exhibitions per year, free entry for visitors under eighteen, and free public access to our 1,800-volume Monograph Reading Room.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Curatorial & Conservation Principles -->
+  <section class="border-b border-carbon bg-plinth/40 section-y">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="plaque-meta text-vermilion">02 // CURATORIAL &amp; WORKSHOP CHARTER</p>
+        <h2 class="exhibition-title mt-2 text-display-m text-carbon">
+          Four rules governing <span class="italic">every room &amp; edition</span>
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        {
+          charter.map((item) => (
+            <article class="catalogue-box bg-wall p-6 sm:p-8">
+              <p class="plaque-meta text-vermilion">CLAUSE // {item.no}</p>
+              <h3 class="mt-2 font-serif text-2xl text-carbon">{item.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-ash">{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Curatorial & Conservation Staff Directory -->
+  <section class="bg-wall section-y">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-carbon pb-6">
+        <div>
+          <p class="plaque-meta text-vermilion">03 // CURATORIAL &amp; CONSERVATION OFFICE</p>
+          <h2 class="exhibition-title mt-2 text-display-m text-carbon">
+            Principals &amp; <span class="italic">conservators</span>
+          </h2>
+        </div>
+        <a href="/contact/" class="btn btn-wall">
+          <span>Contact curatorial desks</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        {
+          curators.map((person) => (
+            <article class="wall-plaque flex flex-col justify-between bg-plinth/35 p-6">
+              <div class="flex items-start gap-4">
+                <CuratorMonogram name={person.data.name} geometry={person.data.geometry} />
+                <div>
+                  <p class="plaque-meta text-vermilion">{person.data.department}</p>
+                  <h3 class="mt-1 font-serif text-2xl text-carbon">{person.data.name}</h3>
+                  <p class="font-sans text-xs font-medium text-ash">{person.data.role}</p>
+                </div>
+              </div>
+              <p class="mt-4 text-sm leading-relaxed text-carbon">{person.data.bio}</p>
+              <p class="mt-4 border-t border-rule pt-3 font-mono text-[0.7rem] uppercase tracking-wider text-ash tabular-nums">
+                Tenure at {site.name}: {person.data.yearsAtKunsthalle} years
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

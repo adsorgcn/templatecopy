@@ -1,0 +1,226 @@
+---
+/**
+ * Individual Commission Monograph (/projects/[slug]/).
+ * Displays interactive Strip-Out vs Completed Elevation Scrubber, 4-column material
+ * & area schedule, responsive itemised scope table, client quote and build narrative.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import BeforeAfterElevation from '../../components/BeforeAfterElevation.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { sqmToSqft } from '../../lib/util';
+import { breadcrumbs, projectItem } from '../../lib/schema';
+
+export const getStaticPaths = async () => {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: all[index - 1] ?? null,
+      next: all[index + 1] ?? null,
+    },
+  }));
+};
+
+const { project, prev, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+const path = `/projects/${project.id}/`;
+const scopeCaptionId = `scope-caption-${project.id}`;
+---
+
+<Base
+  title={`${p.property}: ${p.title}`}
+  description={p.summary}
+  schema={[
+    projectItem({
+      name: `${p.property} — ${p.title}`,
+      description: p.summary,
+      path,
+      date: p.date,
+      areaSqm: p.areaSqm,
+      timberSpecies: p.timberSpecies,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Projects', href: '/projects/' },
+      { label: p.property, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${p.drawingNo} // ${p.category.toUpperCase()} · ${p.year}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Projects', href: '/projects/' },
+      { label: p.property },
+    ]}
+    title={p.property + ':'}
+    accent={p.title}
+    lead={p.summary}
+    facts={[
+      { label: 'Measured Area', value: `${p.areaSqm} m² (${sqmToSqft(p.areaSqm)} ft²)` },
+      { label: 'Build Duration', value: `${p.buildWeeks} wks (${p.benchWeeks}b / ${p.siteWeeks}s)` },
+      { label: 'Guide Sum', value: p.guideBudget },
+      { label: 'Completed', value: String(p.year) },
+    ]}
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- Interactive Strip-Out vs Completed Elevation Scrubber -->
+      <BeforeAfterElevation
+        uid={project.id}
+        drawingNo={p.drawingNo}
+        property={p.property}
+        areaSqm={p.areaSqm}
+        buildWeeks={p.buildWeeks}
+        variant={p.drawingVariant}
+        scrubber={p.scrubber}
+        metrics={p.metrics}
+        showProjectLink={false}
+        initialSplit={72}
+      />
+
+      <!-- 4-Column Material & Collaborator Specification Strip -->
+      <dl class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="millwork-sheet bg-ash/55 p-4">
+          <dt class="dim-code text-[0.68rem] text-clay">TIMBER SPECIES &amp; MC</dt>
+          <dd class="mt-1.5 font-display text-lg font-semibold text-charcoal">{p.timberSpecies}</dd>
+        </div>
+        <div class="millwork-sheet bg-ash/55 p-4">
+          <dt class="dim-code text-[0.68rem] text-clay">STONE &amp; SUBSTRATE</dt>
+          <dd class="mt-1.5 font-display text-lg font-semibold text-charcoal">{p.stoneOrigin}</dd>
+        </div>
+        <div class="millwork-sheet bg-ash/55 p-4">
+          <dt class="dim-code text-[0.68rem] text-clay">FINISH &amp; WALL BACKING</dt>
+          <dd class="mt-1.5 font-display text-lg font-semibold text-charcoal">{p.finishSpec}</dd>
+        </div>
+        <div class="millwork-sheet bg-ash/55 p-4">
+          <dt class="dim-code text-[0.68rem] text-clay">COLLABORATING ARCHITECT</dt>
+          <dd class="mt-1.5 font-display text-lg font-semibold text-charcoal">{p.architect}</dd>
+        </div>
+      </dl>
+
+      <!-- Itemised Scope Schedule & Editorial Narrative (4 + 8 Split) -->
+      <div class="mt-12 grid gap-10 lg:grid-cols-12">
+        <aside class="min-w-0 lg:col-span-4">
+          <div class="millwork-sheet bg-oak/55 p-5 lg:sticky lg:top-24">
+            <p class="dim-code text-clay">CLIENT RECORD // HANDOVER LOG</p>
+            <blockquote class="mt-3 font-display text-xl italic leading-snug text-charcoal">
+              “{p.quote.text}”
+            </blockquote>
+            <p class="mt-3 border-t border-grain pt-3 font-mono text-xs text-bark">
+              <strong class="block text-charcoal">{p.quote.author}</strong>
+              <span>{p.quote.role}</span>
+            </p>
+
+            <div class="mt-6 space-y-2 border-t border-charcoal pt-4">
+              <a
+                href={`/estimator/`}
+                class="btn btn-moss w-full text-xs"
+              >
+                <span>Price a Similar {p.areaSqm} m² Build</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <a
+                href={`/contact/?package=survey&notes=${encodeURIComponent(`Reference commission: ${p.property} (${p.drawingNo}, ${p.areaSqm} m²)`)}`}
+                class="btn btn-limestone w-full text-xs"
+              >
+                <span>Enquire About This Detail</span>
+              </a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="min-w-0 lg:col-span-8">
+          <h2 id={scopeCaptionId} class="headline text-display-s text-charcoal">
+            Itemised Millwork, Masonry &amp; Site Scope
+          </h2>
+          <div
+            tabindex="0"
+            role="region"
+            aria-labelledby={scopeCaptionId}
+            class="millwork-table-wrap mt-4"
+          >
+            <table class="millwork-table">
+              <thead>
+                <tr>
+                  <th scope="col">Work Package / Trade</th>
+                  <th scope="col">Workshop &amp; Site Specification</th>
+                  <th scope="col">Dimension / Yield</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  p.scope.map((row) => (
+                    <tr>
+                      <th scope="row">{row.trade}</th>
+                      <td>{row.specification}</td>
+                      <td class="font-mono text-xs whitespace-nowrap text-moss">{row.dimension}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="prose-monograph mt-10">
+            <Content />
+          </div>
+        </div>
+      </div>
+
+      <!-- Adjacent Commission Sheet Navigation -->
+      <nav
+        aria-label="Adjacent commissions"
+        class="mt-14 grid gap-4 border-t-[1.5px] border-charcoal pt-8 sm:grid-cols-2"
+      >
+        {
+          prev ? (
+            <a href={`/projects/${prev.id}/`} class="millwork-sheet bg-ash/45 p-4 transition-colors hover:bg-oak/60">
+              <span class="dim-code text-[0.68rem] text-bark">← Previous Sheet ({prev.data.drawingNo})</span>
+              <span class="mt-1 block font-display text-xl font-semibold text-charcoal">
+                {prev.data.property}: {prev.data.title}
+              </span>
+            </a>
+          ) : (
+            <a href="/projects/" class="millwork-sheet bg-ash/45 p-4 transition-colors hover:bg-oak/60">
+              <span class="dim-code text-[0.68rem] text-bark">← Archive Index</span>
+              <span class="mt-1 block font-display text-xl font-semibold text-charcoal">
+                All Completed Commissions
+              </span>
+            </a>
+          )
+        }
+        {
+          next ? (
+            <a
+              href={`/projects/${next.id}/`}
+              class="millwork-sheet bg-ash/45 p-4 text-left transition-colors hover:bg-oak/60 sm:text-right"
+            >
+              <span class="dim-code text-[0.68rem] text-bark">Next Sheet ({next.data.drawingNo}) →</span>
+              <span class="mt-1 block font-display text-xl font-semibold text-charcoal">
+                {next.data.property}: {next.data.title}
+              </span>
+            </a>
+          ) : (
+            <a
+              href="/estimator/"
+              class="millwork-sheet bg-ash/45 p-4 text-left transition-colors hover:bg-oak/60 sm:text-right"
+            >
+              <span class="dim-code text-[0.68rem] text-moss">Interactive Tool →</span>
+              <span class="mt-1 block font-display text-xl font-semibold text-charcoal">
+                Estimate Your Own Footprint &amp; Material Tier
+              </span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

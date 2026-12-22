@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/crimson-pro';
+@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+@theme {
+  --color-ivory: #F7F6F2;
+  --color-stone: #EAE8DF;
+  --color-folio: #FCFBF8;
+  --color-ink: #14171A;
+  --color-slate: #4B525A;
+  --color-rule: #D2CFC4;
+  --color-burgundy: #8B1E2D;
+  --color-lab: #1E3F66;
+
+  --font-serif: 'Crimson Pro Variable', 'Crimson Pro', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  ::selection {
+    background-color: var(--color-burgundy);
+    color: #FFFFFF;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-burgundy);
+    outline-offset: 2px;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* Scrollable responsive table container — prevents horizontal page overflow down to 320px */
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-folio);
+}
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+/* European Polytechnic Monograph editorial typography */
+.prose-monograph {
+  color: var(--color-ink);
+  font-size: 1.035rem;
+  line-height: 1.74;
+  max-width: 68ch;
+}
+
+.prose-monograph > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose-monograph h2 {
+  margin-top: 2.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--color-rule);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.3vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.prose-monograph h3 {
+  margin-top: 1.75rem;
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.prose-monograph p {
+  color: var(--color-ink);
+}
+
+.prose-monograph ul,
+.prose-monograph ol {
+  padding-left: 1.35rem;
+}
+
+.prose-monograph ul {
+  list-style-type: square;
+}
+
+.prose-monograph ol {
+  list-style-type: decimal;
+}
+
+.prose-monograph li + li {
+  margin-top: 0.45rem;
+}
+
+.prose-monograph li::marker {
+  color: var(--color-burgundy);
+}
+
+.prose-monograph blockquote {
+  margin: 1.6rem 0;
+  padding: 0.9rem 1.25rem;
+  border-left: 3px solid var(--color-burgundy);
+  background-color: var(--color-stone);
+  font-family: var(--font-serif);
+  font-size: 1.14rem;
+  font-style: italic;
+  color: var(--color-ink);
+}
+
+.prose-monograph code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.12rem 0.35rem;
+  background-color: var(--color-stone);
+  border: 1px solid var(--color-rule);
+}
+
+.prose-monograph pre {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 1rem 1.15rem;
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.prose-monograph pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.prose-monograph a {
+  color: var(--color-burgundy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-monograph a:hover {
+  color: var(--color-lab);
+}
+
+.prose-monograph table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-monograph th,
+.prose-monograph td {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-rule);
+  text-align: left;
+}
+
+.prose-monograph th {
+  background-color: var(--color-stone);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

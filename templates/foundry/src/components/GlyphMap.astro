@@ -1,0 +1,132 @@
+---
+/** @block foundry/interactive/GlyphMap */
+interface Props {
+  mode: 'serif' | 'grotesk' | 'mono' | 'icons';
+  title: string;
+}
+
+const { mode, title } = Astro.props;
+
+const glyphs = [
+  { char: 'A', code: 'U+0041', name: 'LATIN CAPITAL LETTER A', adv: '684u' },
+  { char: 'a', code: 'U+0061', name: 'LATIN SMALL LETTER A', adv: '532u' },
+  { char: 'B', code: 'U+0042', name: 'LATIN CAPITAL LETTER B', adv: '646u' },
+  { char: 'g', code: 'U+0067', name: 'LATIN SMALL LETTER G', adv: '548u' },
+  { char: 'Q', code: 'U+0051', name: 'LATIN CAPITAL LETTER Q', adv: '742u' },
+  { char: 'R', code: 'U+0052', name: 'LATIN CAPITAL LETTER R', adv: '660u' },
+  { char: 'f', code: 'U+0066', name: 'LATIN SMALL LETTER F', adv: '364u' },
+  { char: '&', code: 'U+0026', name: 'AMPERSAND', adv: '718u' },
+  { char: '§', code: 'U+00A7', name: 'SECTION SIGN', adv: '520u' },
+  { char: '¶', code: 'U+00B6', name: 'PILCROW SIGN', adv: '590u' },
+  { char: '0', code: 'U+0030', name: 'DIGIT ZERO', adv: '600u' },
+  { char: '1', code: 'U+0031', name: 'DIGIT ONE', adv: '600u' },
+  { char: '4', code: 'U+0034', name: 'DIGIT FOUR', adv: '600u' },
+  { char: '8', code: 'U+0038', name: 'DIGIT EIGHT', adv: '600u' },
+  { char: '$', code: 'U+0024', name: 'DOLLAR SIGN', adv: '600u' },
+  { char: '€', code: 'U+20AC', name: 'EURO SIGN', adv: '600u' },
+  { char: '{', code: 'U+007B', name: 'LEFT CURLY BRACKET', adv: '430u' },
+  { char: '}', code: 'U+007D', name: 'RIGHT CURLY BRACKET', adv: '430u' },
+  { char: '→', code: 'U+2192', name: 'RIGHTWARDS ARROW', adv: '640u' },
+  { char: '↗', code: 'U+2197', name: 'NORTH EAST ARROW', adv: '640u' },
+  { char: 'æ', code: 'U+00E6', name: 'LATIN SMALL LETTER AE', adv: '764u' },
+  { char: 'ß', code: 'U+00DF', name: 'LATIN SMALL LETTER SHARP S', adv: '594u' },
+  { char: '«', code: 'U+00AB', name: 'LEFT-POINTING DOUBLE ANGLE', adv: '510u' },
+  { char: '№', code: 'U+2116', name: 'NUMERO SIGN', adv: '880u' },
+];
+
+const fontFamily =
+  mode === 'grotesk'
+    ? 'var(--font-sans)'
+    : mode === 'mono'
+      ? 'var(--font-mono)'
+      : 'var(--font-serif)';
+---
+
+<section data-glyph-map class="specimen-sheet p-4 sm:p-6" aria-label={`Character specimen map for ${title}`}>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-metric pb-3.5">
+    <div>
+      <span class="spec-mono text-punch">Unicode Table Proof</span>
+      <h2 class="serif-display text-xl font-bold text-ink">Glyph &amp; Codepoint Inspector</h2>
+    </div>
+    <span class="spec-mono text-proof">CLICK ANY CELL TO MAGNIFY</span>
+  </div>
+
+  <div class="mt-4 grid gap-5 lg:grid-cols-12 lg:items-center">
+    <!-- Magnified single-glyph metric loupe -->
+    <div class="specimen-card p-4 lg:col-span-4">
+      <div class="flex items-center justify-between text-xs">
+        <span data-gm-code class="code-chip code-chip-punch">U+0041</span>
+        <span data-gm-adv class="spec-mono text-proof">ADV 684U</span>
+      </div>
+
+      <div class="relative my-3 flex h-44 items-center justify-center overflow-hidden rounded-xs border border-metric bg-cream">
+        <div class="pointer-events-none absolute inset-x-0 border-t border-dashed border-bezier/50" style="top: 22%">
+          <span class="metric-tag">CAP</span>
+        </div>
+        <div class="pointer-events-none absolute inset-x-0 border-t border-dashed border-bezier/50" style="top: 43%">
+          <span class="metric-tag">X-HT</span>
+        </div>
+        <div class="pointer-events-none absolute inset-x-0 border-t border-punch/75" style="top: 76%">
+          <span class="metric-tag metric-tag-base">BASE</span>
+        </div>
+        <span
+          data-gm-big
+          style={`font-family: ${fontFamily};`}
+          class="relative z-10 text-8xl leading-none font-semibold text-ink select-all"
+        >
+          A
+        </span>
+      </div>
+
+      <p data-gm-name class="spec-mono truncate text-center text-ink">
+        LATIN CAPITAL LETTER A
+      </p>
+    </div>
+
+    <!-- 24-cell interactive glyph table -->
+    <div class="grid grid-cols-4 gap-1.5 sm:grid-cols-6 md:grid-cols-8 lg:col-span-8">
+      {
+        glyphs.map((g, idx) => (
+          <button
+            type="button"
+            data-gm-cell
+            data-char={g.char}
+            data-code={g.code}
+            data-name={g.name}
+            data-adv={mode === 'mono' ? '600u' : g.adv}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class="flex flex-col items-center justify-between rounded-xs border border-metric bg-paper px-1.5 py-2 transition-colors hover:border-ink aria-pressed:border-punch aria-pressed:bg-punch-wash/70"
+          >
+            <span
+              style={`font-family: ${fontFamily};`}
+              class="text-2xl leading-tight font-medium text-ink"
+            >
+              {g.char}
+            </span>
+            <span class="mt-1 font-mono text-[0.6rem] text-proof">{g.code}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-glyph-map]').forEach((root) => {
+    const cells = root.querySelectorAll<HTMLButtonElement>('[data-gm-cell]');
+    const big = root.querySelector<HTMLElement>('[data-gm-big]');
+    const code = root.querySelector<HTMLElement>('[data-gm-code]');
+    const adv = root.querySelector<HTMLElement>('[data-gm-adv]');
+    const name = root.querySelector<HTMLElement>('[data-gm-name]');
+
+    cells.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cells.forEach((c) => c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'));
+        if (big) big.textContent = btn.dataset.char || 'A';
+        if (code) code.textContent = btn.dataset.code || 'U+0041';
+        if (adv) adv.textContent = `ADV ${(btn.dataset.adv || '600u').toUpperCase()}`;
+        if (name) name.textContent = btn.dataset.name || '';
+      });
+    });
+  });
+</script>

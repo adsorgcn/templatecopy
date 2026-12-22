@@ -1,0 +1,249 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ChapterHeader from '../components/ChapterHeader.astro';
+import { site } from '../site.config';
+
+const licenses = (await getCollection('licenses')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Brand Review & License Desk"
+  description={`Submit co-branded signage proofs, request commercial CAD or OEM livery licenses, or contact ${site.company.legalName}.`}
+>
+  <ChapterHeader
+    chapter="GOVERNANCE INTAKE // PIER 14 REVIEW DESK"
+    title="Submit Brand Review or"
+    accentWord="License Request"
+    summary="Request commercial CAD signage and fleet OEM licenses, submit co-branded elevation proofs for 1.5× safe-zone sign-off, or verify press attribution with our Standards Officers."
+    meta={[
+      { label: 'REVIEW SLA', value: '2 Business Days' },
+      { label: 'PRIMARY DESK', value: site.email },
+      { label: 'ANNEX HOURS', value: 'Mon–Fri 08:30–17:30' },
+      { label: 'REFUND POLICY', value: '14-Day Pre-Audit' },
+    ]}
+  />
+
+  <section class="bg-canvas py-12 sm:py-16" aria-labelledby="intake-form-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="panel-card rounded-lg border border-rule bg-panel p-6 sm:p-8 lg:col-span-7">
+          <h2 id="intake-form-heading" class="font-display text-2xl font-bold text-chalk">
+            Governance &amp; Commercial License Intake
+          </h2>
+          <p class="mt-2 text-sm text-ash">
+            {site.formEndpoint
+              ? 'Submissions route directly to the Pier 14 Design Standards ticketing queue.'
+              : `Submitting opens a pre-formatted review brief addressed to ${site.email} in your mail client.`}
+          </p>
+
+          <form
+            id="governance-contact-form"
+            action={site.formEndpoint || undefined}
+            method={site.formEndpoint ? 'POST' : undefined}
+            data-fallback-email={site.email}
+            data-site-name={site.name}
+            class="mt-6 space-y-5"
+          >
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="contact-name" class="block font-mono text-xs font-semibold uppercase tracking-wider text-chalk">
+                  Full Name *
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Elena Vance"
+                  class="mt-2 block min-h-11 w-full rounded border border-rule bg-canvas px-3.5 py-2 text-sm text-chalk placeholder:text-ash/50 focus:border-saffron"
+                />
+              </div>
+
+              <div>
+                <label for="contact-email" class="block font-mono text-xs font-semibold uppercase tracking-wider text-chalk">
+                  Work Email *
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="elena@studio.example.org"
+                  class="mt-2 block min-h-11 w-full rounded border border-rule bg-canvas px-3.5 py-2 text-sm text-chalk placeholder:text-ash/50 focus:border-saffron"
+                />
+              </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="contact-org" class="block font-mono text-xs font-semibold uppercase tracking-wider text-chalk">
+                  Studio / Vendor / Publication *
+                </label>
+                <input
+                  id="contact-org"
+                  name="organization"
+                  type="text"
+                  required
+                  autocomplete="organization"
+                  placeholder="Harborline Civic Architecture"
+                  class="mt-2 block min-h-11 w-full rounded border border-rule bg-canvas px-3.5 py-2 text-sm text-chalk placeholder:text-ash/50 focus:border-saffron"
+                />
+              </div>
+
+              <div>
+                <label for="contact-tier" class="block font-mono text-xs font-semibold uppercase tracking-wider text-chalk">
+                  Request Track / License Tier
+                </label>
+                <select
+                  id="contact-tier"
+                  name="tier"
+                  class="mt-2 block min-h-11 w-full rounded border border-rule bg-canvas px-3.5 py-2 text-sm text-chalk focus:border-saffron"
+                >
+                  <option value="shop-drawing-audit">Pre-Press / Shop-Drawing Brand Audit</option>
+                  {licenses.map((lic) => (
+                    <option value={lic.data.id}>
+                      {lic.data.code} · {lic.data.name} ({site.payments.symbol}{lic.data.price})
+                    </option>
+                  ))}
+                  <option value="press-accreditation">Press &amp; Broadcast Attribution Inquiry</option>
+                  <option value="academic-waiver">Municipal / Academic Specimen Waiver</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="contact-brief" class="block font-mono text-xs font-semibold uppercase tracking-wider text-chalk">
+                Project Scope &amp; Substrate Details *
+              </label>
+              <p id="brief-hint" class="mt-1 font-mono text-xs text-ash">
+                Include corridor or station code (e.g. R1, Pier 14), target MT-Coat numbers, or contract reference.
+              </p>
+              <textarea
+                id="contact-brief"
+                name="brief"
+                rows={5}
+                required
+                aria-describedby="brief-hint"
+                placeholder="Submitting shop drawings for Northhaven East Mezzanine overhead blades (MT-Coat 02 housing with MT-Coat 06 R1 badges)..."
+                class="mt-2 block w-full rounded border border-rule bg-canvas px-3.5 py-2.5 text-sm text-chalk placeholder:text-ash/50 focus:border-saffron"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button
+                type="submit"
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded bg-saffron px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-canvas transition-opacity hover:opacity-90"
+              >
+                <span>Submit to Standards Desk</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <p id="contact-status" role="status" class="font-mono text-xs text-pass"></p>
+            </div>
+          </form>
+        </div>
+
+        <aside class="space-y-5 lg:col-span-5" aria-label="Standards Office desks">
+          <div class="panel-card rounded-lg border border-rule bg-panel p-6">
+            <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-saffron">
+              DIRECT DEPARTMENTAL CHANNELS
+            </h2>
+            <dl class="mt-4 space-y-4 font-mono text-xs">
+              <div>
+                <dt class="text-ash">GENERAL STANDARDS &amp; INTAKE</dt>
+                <dd class="mt-1">
+                  <a href={`mailto:${site.email}`} class="text-sm font-semibold text-chalk hover:text-saffron">
+                    {site.email}
+                  </a>
+                </dd>
+              </div>
+
+              {site.emails.governance && (
+                <div class="border-t border-rule pt-3">
+                  <dt class="text-ash">CAD &amp; SHOP-DRAWING GOVERNANCE</dt>
+                  <dd class="mt-1">
+                    <a href={`mailto:${site.emails.governance}`} class="text-sm font-semibold text-chalk hover:text-saffron">
+                      {site.emails.governance}
+                    </a>
+                  </dd>
+                </div>
+              )}
+
+              {site.emails.press && (
+                <div class="border-t border-rule pt-3">
+                  <dt class="text-ash">PRESSROOM &amp; BROADCAST DESK</dt>
+                  <dd class="mt-1">
+                    <a href={`mailto:${site.emails.press}`} class="text-sm font-semibold text-chalk hover:text-saffron">
+                      {site.emails.press}
+                    </a>
+                  </dd>
+                </div>
+              )}
+
+              {site.emails.legal && (
+                <div class="border-t border-rule pt-3">
+                  <dt class="text-ash">LICENSING &amp; TRADEMARK COUNSEL</dt>
+                  <dd class="mt-1">
+                    <a href={`mailto:${site.emails.legal}`} class="text-sm font-semibold text-chalk hover:text-saffron">
+                      {site.emails.legal}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+
+          <div class="panel-card rounded-lg border border-rule bg-panel p-6">
+            <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-chalk">
+              PHYSICAL COLOR COUPON ARCHIVE
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-ash">
+              Physical baked-enamel and marine polyurethane drawdown coupons (<code class="font-mono text-chalk">MT-Coat 01–08</code>) are dispatched by courier from:
+            </p>
+            <p class="mt-3 rounded border border-rule bg-canvas p-3 font-mono text-xs text-chalk">
+              {site.company.legalName}<br />
+              {site.company.address}
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const tierParam = params.get('tier');
+  const selectEl = document.getElementById('contact-tier') as HTMLSelectElement | null;
+  if (tierParam && selectEl) {
+    const match = Array.from(selectEl.options).find((opt) => opt.value === tierParam);
+    if (match) selectEl.value = tierParam;
+  }
+
+  const form = document.getElementById('governance-contact-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('contact-status');
+  if (form && !form.getAttribute('action')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const email = form.dataset.fallbackEmail || 'standards@example.com';
+      const siteName = form.dataset.siteName || 'Northstar Manual';
+      const name = String(data.get('name') || '');
+      const sender = String(data.get('email') || '');
+      const org = String(data.get('organization') || '');
+      const tier = String(data.get('tier') || '');
+      const brief = String(data.get('brief') || '');
+
+      const subject = encodeURIComponent(`[${siteName}] ${tier} — ${org}`);
+      const body = encodeURIComponent(
+        `Name: ${name}\nEmail: ${sender}\nOrganization: ${org}\nTrack / Tier: ${tier}\n\nProject Brief:\n${brief}`,
+      );
+      if (statusEl) {
+        statusEl.textContent = 'Opening structured brief in your mail client…';
+      }
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    });
+  }
+</script>

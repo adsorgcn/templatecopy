@@ -1,0 +1,35 @@
+---
+/**
+ * @block beacon/marketing/Faq
+ * Native `<details>` disclosure list without headings inside `<summary>` for clean screen-reader navigation.
+ */
+interface Item {
+  question: string;
+  answer: string;
+}
+interface Props {
+  items: Item[];
+}
+const { items } = Astro.props;
+---
+
+<div class="dossier">
+  <div class="dossier-sheet divide-y divide-line/85 px-5 sm:px-7">
+    {
+      items.map((item, idx) => (
+        <details class="group py-5" open={idx === 0}>
+          <summary class="flex cursor-pointer list-none items-start justify-between gap-4 text-left text-[1.0375rem] font-semibold text-navy marker:hidden">
+            <span>{item.question}</span>
+            <span
+              class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-panel font-mono text-sm text-ultramarine transition-transform duration-200 group-open:rotate-45"
+              aria-hidden="true"
+            >
+              +
+            </span>
+          </summary>
+          <p class="mt-3 max-w-[65ch] pr-6 text-[0.95rem] leading-relaxed text-slate">{item.answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</div>

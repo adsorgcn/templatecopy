@@ -1,0 +1,183 @@
+---
+/**
+ * Individual Training Program Detail Page (/programs/[slug]/).
+ * Renders the single <h1>, technical StudioPlate schematic, 4-phase mesocycle progression,
+ * live matching weekly timetable blocks and full methodology prose.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import StudioPlate from '../../components/StudioPlate.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { sessionBookingHref, linkAttrs } from '../../lib/util';
+import { breadcrumbs, programCourse, webPage } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const allPrograms = (await getCollection('programs')).sort((a, b) => a.data.order - b.data.order);
+  return allPrograms.map((program, idx) => ({
+    params: { slug: program.id },
+    props: {
+      program,
+      nextProgram: allPrograms[(idx + 1) % allPrograms.length],
+    },
+  }));
+}
+
+const { program, nextProgram } = Astro.props;
+const { Content } = await render(program);
+const d = program.data;
+const path = `/programs/${program.id}/`;
+
+const rawSessions = await getCollection('sessions');
+const trackSessions = rawSessions
+  .filter((s) => {
+    const pid = typeof s.data.program === 'string' ? s.data.program : s.data.program.id;
+    return pid === program.id;
+  })
+  .sort((a, b) => a.data.dayOrder - b.data.dayOrder || a.data.time.localeCompare(b.data.time));
+---
+
+<Base
+  title={`${d.title} (${d.modality})`}
+  description={d.summary}
+  schema={[
+    webPage('WebPage', d.title, path),
+    programCourse({ name: d.title, description: d.summary, path, modality: d.modality }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Programs', href: '/programs/' },
+      { label: d.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${d.code} // ${d.bay.toUpperCase()} · ${d.modality.toUpperCase()}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Programs', href: '/programs/' },
+      { label: d.title },
+    ]}
+    title={d.title}
+    lead={d.tagline}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-start">
+      <!-- Left Sticky Specification & Apparatus Rail (4 cols) -->
+      <aside class="min-w-0 space-y-6 lg:col-span-4 lg:sticky lg:top-24" aria-label="Track specifications">
+        <div class="court-box-heavy bg-concrete/60 p-5">
+          <p class="spec-label border-b border-iron pb-2 text-iron font-semibold">
+            {d.code} // FLOOR SPECIFICATION
+          </p>
+          <dl class="mt-4 space-y-3 font-mono text-xs">
+            <div class="flex justify-between gap-2 border-b border-rule pb-2">
+              <dt class="uppercase text-slate">Apparatus Bay</dt>
+              <dd class="font-semibold text-iron">{d.bay}</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-rule pb-2">
+              <dt class="uppercase text-slate">Coach : Athlete Cap</dt>
+              <dd class="font-semibold text-cadence tabular">{d.ratio} max</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-rule pb-2">
+              <dt class="uppercase text-slate">Primary Tempo</dt>
+              <dd class="font-semibold text-iron tabular">{d.tempoCode}</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-rule pb-2">
+              <dt class="uppercase text-slate">Block Length</dt>
+              <dd class="font-semibold text-iron tabular">{d.durationMin} minutes</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="uppercase text-slate">Entry Level</dt>
+              <dd class="text-right font-medium text-iron">{d.level}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-5 border-t border-iron pt-4">
+            <p class="spec-label text-iron font-semibold">Calibrated Apparatus</p>
+            <ul class="mt-2.5 space-y-2 text-xs text-slate">
+              {d.apparatus.map((item) => (
+                <li class="flex gap-2">
+                  <span class="font-mono font-bold text-cadence" aria-hidden="true">+</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <a href={`/contact/?program=${program.id}`} class="btn btn-cadence mt-6 w-full justify-between">
+            <span>Book $34 trial in {d.bay}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <!-- Weekly Sessions for this Track -->
+        <div class="court-box bg-chalk p-5">
+          <p class="spec-label border-b border-rule pb-2 text-cadence">
+            WEEKLY TIMETABLE // {trackSessions.length} BLOCKS
+          </p>
+          <ul class="mt-3 divide-y divide-rule">
+            {trackSessions.map((s) => {
+              const bookHref = sessionBookingHref(s.data.id);
+              return (
+                <li class="py-3 first:pt-1 last:pb-0">
+                  <div class="flex items-center justify-between font-mono text-xs font-semibold text-iron tabular">
+                    <span>{s.data.day} · {s.data.time}–{s.data.endTime}</span>
+                    <span class="text-moss">{s.data.spotsLeft}/{s.data.capacity} open</span>
+                  </div>
+                  <div class="mt-1 flex items-center justify-between text-xs text-slate">
+                    <span>Coach {s.data.coachName}</span>
+                    <a href={bookHref} {...linkAttrs(bookHref)} class="text-link font-mono uppercase">
+                      Reserve →
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Right Schematic, 12-Week Cycle & Methodology Prose (8 cols) -->
+      <div class="min-w-0 space-y-10 lg:col-span-8">
+        <StudioPlate variant={d.plate} />
+
+        <!-- 12-Week Mesocycle Progression Ledger -->
+        <div class="court-box-heavy bg-chalk p-6">
+          <p class="spec-label text-cadence">PERIODIZATION // 12-WEEK MESOCYCLE PROGRESSION</p>
+          <h2 class="headline mt-1 text-2xl text-iron">How load and tempo evolve across the block</h2>
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            {d.progression.map((step, i) => (
+              <div class="border border-iron bg-concrete/45 p-4">
+                <div class="flex items-center justify-between gap-2 border-b border-rule pb-2 font-mono text-xs">
+                  <span class="font-semibold text-cadence">{step.week}</span>
+                  <span class="text-slate tabular">PHASE 0{i + 1}</span>
+                </div>
+                <h3 class="headline mt-2.5 text-lg text-iron">{step.focus}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-slate">{step.prescription}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Long-form Methodology Prose -->
+        <div class="prose-court">
+          <Content />
+        </div>
+
+        <!-- Next Program Navigation Card -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-iron pt-6">
+          <div>
+            <p class="spec-label text-slate">NEXT TRAINING TRACK // {nextProgram.data.code}</p>
+            <p class="headline mt-1 text-2xl text-iron">{nextProgram.data.title}</p>
+          </div>
+          <a href={`/programs/${nextProgram.id}/`} class="btn btn-iron">
+            <span>Inspect {nextProgram.data.title}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

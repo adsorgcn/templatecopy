@@ -1,0 +1,38 @@
+---
+/** @block gallery/chrome/CtaBand */
+import { site } from '../site.config';
+import BuyButton from './BuyButton.astro';
+---
+
+<section class="border-t-2 border-carbon bg-wall section-y">
+  <div class="shell">
+    <div class="catalogue-box bg-plinth/65 p-6 sm:p-10 lg:p-14">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <p class="plaque-meta text-vermilion">
+            {site.season.code} // {site.company.skylight}
+          </p>
+          <h2 class="exhibition-title mt-3 text-display-m text-carbon">
+            Experience the sheets in <span class="italic text-vermilion">natural north daylight</span>, or reserve an archival study box.
+          </h2>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-ash">
+            Rooms I–IV open Thursday through Sunday with calm timed admission. Collectors, librarians and museum registrars may also schedule a private table appointment in the Print Cabinet to inspect unframed rag sheets out of glass.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:flex-col xl:flex-row xl:justify-end">
+          <a href="/visit/#tickets" class="btn btn-vermilion">
+            <span>Book timed entry</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <BuyButton
+            kind="booking"
+            label="Print Cabinet viewing"
+            fallbackQuery={{ subject: 'Private Print Cabinet Appointment' }}
+            variant="wall"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

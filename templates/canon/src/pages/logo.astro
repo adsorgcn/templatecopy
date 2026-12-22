@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ChapterHeader from '../components/ChapterHeader.astro';
+import IdentitySpecimenSvg from '../components/IdentitySpecimenSvg.astro';
+import BrandGovernanceLab from '../components/BrandGovernanceLab.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Mark from '../components/Mark.astro';
+---
+
+<BaseLayout
+  title="01 · Logo & Clear Space"
+  description="Compass-Arrow logomark geometry, 1.5x vertical stem clear-space calipers, 16px micro-beacon optical thresholds, and prohibited misuse specimens for Meridian Transit."
+>
+  <ChapterHeader
+    chapter="CHAPTER 01 // IDENTITY & LOGOMARK"
+    title="Compass-Arrow Logomark &"
+    accentWord="1.5× Clear Space"
+    summary="The Meridian Transit Compass-Arrow synthesizes a true-north marine heading beacon with a bidirectional rail switch. Strict adherence to its 45° wing apex, internal counter-arrow, and 1.5× stem exclusion zone preserves legibility from 16px mobile favicons to 3-meter harbor pier gantries."
+    meta={[
+      { label: 'EXCLUSION ZONE', value: '1.5× Stem Width (S)' },
+      { label: 'MICRO THRESHOLD', value: '16px–23px Simplified' },
+      { label: 'PRIMARY BEACON', value: 'MT-Coat 06 (#F4B942)' },
+      { label: 'GOVERNANCE REV', value: 'STD v2.2+ Mandatory' },
+    ]}
+  />
+
+  <section class="border-b border-rule bg-canvas py-12 sm:py-16" aria-labelledby="construction-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid items-start gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <IdentitySpecimenSvg variant="construction" />
+        </div>
+
+        <div class="space-y-6 lg:col-span-5">
+          <div>
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
+              OPTICAL SCALING // TWO CUTS
+            </p>
+            <h2 id="construction-heading" class="mt-1 font-display text-2xl font-bold text-chalk sm:text-3xl">
+              Master Mark vs. 16px Micro-Beacon
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-ash">
+              Never scale a single vector blindly across ten orders of magnitude. Below 24 CSS pixels (or 12 mm stitched fabric), the zenith calibration dot drops out and the internal counter-arrow widens by 12% so raster antialiasing never plugs the inner notch.
+            </p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="panel-card rounded-lg border border-rule bg-panel p-4">
+              <div class="flex h-20 items-center justify-center rounded border border-rule bg-canvas">
+                <Mark size={52} label="Master Compass-Arrow Mark (24px and larger)" />
+              </div>
+              <h3 class="mt-3 font-mono text-xs font-bold uppercase text-chalk">Master Cut (≥ 24px)</h3>
+              <p class="mt-1 text-xs leading-relaxed text-ash">
+                Full zenith dot, compass construction ring on badges, and standard counter-arrow proportion.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-lg border border-rule bg-panel p-4">
+              <div class="flex h-20 items-center justify-center rounded border border-rule bg-canvas">
+                <Mark size={28} simplified={true} label="Simplified 16px Micro-Beacon Mark" />
+              </div>
+              <h3 class="mt-3 font-mono text-xs font-bold uppercase text-chalk">Micro-Beacon (16–23px)</h3>
+              <p class="mt-1 text-xs leading-relaxed text-ash">
+                Omitted zenith dot and +12% widened counter-arrow for browser tabs, smartwatch tiles, and lapel pins.
+              </p>
+            </div>
+          </div>
+
+          <div
+            tabindex="0"
+            role="region"
+            aria-labelledby="logo-size-caption"
+            class="table-wrapper"
+          >
+            <table>
+              <caption id="logo-size-caption" class="visually-hidden">
+                Minimum reproduction dimensions by medium
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Medium</th>
+                  <th scope="col">Cut</th>
+                  <th scope="col">Minimum Height</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Digital UI &amp; Kiosk</th>
+                  <td>Master Cut</td>
+                  <td class="font-mono text-chalk">24 CSS px</td>
+                </tr>
+                <tr>
+                  <th scope="row">Favicon &amp; Watch</th>
+                  <td>Micro-Beacon</td>
+                  <td class="font-mono text-chalk">16 CSS px</td>
+                </tr>
+                <tr>
+                  <th scope="row">Offset Litho Print</th>
+                  <td>Master Cut</td>
+                  <td class="font-mono text-chalk">10 mm</td>
+                </tr>
+                <tr>
+                  <th scope="row">Uniform Embroidery</th>
+                  <td>Micro-Beacon</td>
+                  <td class="font-mono text-chalk">12 mm</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Interactive Safe-Zone Caliper & SVG Exporter */}
+  <section class="border-b border-rule bg-panel/40 py-12 sm:py-16" aria-labelledby="logo-lab-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-6 max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
+          STRESS-TESTER &amp; INLINE SVG GENERATOR
+        </p>
+        <h2 id="logo-lab-heading" class="mt-1 font-display text-2xl font-bold text-chalk sm:text-3xl">
+          Interactive 1.5× Safe-Zone &amp; Substrate Lab
+        </h2>
+        <p class="mt-2 text-sm text-ash sm:text-base">
+          Test how the Compass-Arrow automatically inverts to Night Canvas (<code class="font-mono text-chalk">#101215</code>) dark ink when placed over Transit Saffron, Harbor Cobalt, or uncoated print Chalk—and copy the exact SVG snippet.
+        </p>
+      </div>
+
+      <BrandGovernanceLab instanceId="logo-lab" initialFocus="caliper" />
+    </div>
+  </section>
+
+  {/* Prohibited Misuse Specimens */}
+  <section class="bg-canvas py-12 sm:py-16" aria-labelledby="misuse-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-8 max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-vermilion">
+          GOVERNANCE ENFORCEMENT // DO NOT DEPLOY
+        </p>
+        <h2 id="misuse-heading" class="mt-1 font-display text-2xl font-bold text-chalk sm:text-3xl">
+          Prohibited Logomark Misuse
+        </h2>
+        <p class="mt-2 text-sm text-ash sm:text-base">
+          Any fabrication proof exhibiting the four defects below is automatically rejected during Pier 14 Wayfinding Annex pre-press inspection.
+        </p>
+      </div>
+
+      <IdentitySpecimenSvg variant="misuse" />
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="CO-BRANDING & PARTNER LOCKUPS"
+    heading="Placing Meridian Transit alongside a municipal or ferry contractor mark?"
+    body="Download the SVG master kit or submit your co-branded elevation drawing for 48-hour clear-space verification."
+  />
+</BaseLayout>

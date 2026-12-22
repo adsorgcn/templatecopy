@@ -1,0 +1,24 @@
+---
+/**
+ * @block beacon/core/RailTag
+ * Technical dossier index tag used in 12-column side label rails and section headers.
+ */
+interface Props {
+  code: string;
+  label: string;
+  tone?: 'ultra' | 'ok' | 'degraded';
+}
+const { code, label, tone = 'ultra' } = Astro.props;
+const dotClass =
+  tone === 'ok' ? 'bg-ok' : tone === 'degraded' ? 'bg-degraded' : 'bg-ultramarine';
+const codeClass =
+  tone === 'ok' ? 'text-ok' : tone === 'degraded' ? 'text-degraded' : 'text-ultramarine';
+---
+
+<div class="inline-flex flex-wrap items-center gap-2">
+  <span class="inline-flex items-center gap-1.5 rounded-md border border-line bg-panel/80 px-2 py-0.5">
+    <span class:list={['size-1.5 rounded-full', dotClass]} aria-hidden="true"></span>
+    <span class:list={['readout', codeClass]}>{code}</span>
+  </span>
+  <span class="readout text-slate">// {label}</span>
+</div>

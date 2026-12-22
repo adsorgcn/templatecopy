@@ -1,0 +1,797 @@
+---
+/**
+ * @block beacon/telemetry/HeartbeatScrubber
+ * Signature playable 90-Day Multi-Region Heartbeat Scrubber & Quorum Escalation Simulator.
+ * Driven entirely by `src/content/probes.json`. Fully keyboard-accessible and 320px-safe.
+ */
+import { getCollection } from 'astro:content';
+
+interface Props {
+  instanceId?: string;
+  defaultDay?: number;
+}
+
+const { instanceId = 'hero-hb', defaultDay = 31 } = Astro.props;
+const regions = (await getCollection('probes'))
+  .map((entry) => entry.data)
+  .sort((a, b) => a.position - b.position);
+
+const initialRegion = regions[0];
+
+// Deterministic daily date label & p95 latency generator for Days 1..90 ending 22 Dec 2026
+function dateForDay(day: number) {
+  const end = Date.UTC(2026, 11, 22); // 22 Dec 2026
+  const d = new Date(end - (90 - day) * 86400_000);
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+function dayLatency(base: number, seedNum: number, day: number) {
+  const wave = ((day * seedNum + 13) % 9) - 4;
+  return Math.max(12, base + wave);
+}
+
+const initialDegraded = initialRegion.degradedDays.find((d) => d.day === defaultDay);
+const initialP95 = initialDegraded
+  ? initialDegraded.p95Ms
+  : dayLatency(initialRegion.baseLatencyMs, initialRegion.jitterSeed, defaultDay);
+const initialDate = initialDegraded ? initialDegraded.dateLabel : dateForDay(defaultDay);
+
+const initialBars = Array.from({ length: 90 }, (_, idx) => {
+  const day = idx + 1;
+  const deg = initialRegion.degradedDays.find((d) => d.day === day);
+  const p95 = deg ? deg.p95Ms : dayLatency(initialRegion.baseLatencyMs, initialRegion.jitterSeed, day);
+  const h = deg ? 56 : 30 + ((day * initialRegion.jitterSeed + 7) % 16);
+  const x = idx * 10 + 1.5;
+  const y = 76 - h;
+  return { day, deg: Boolean(deg), p95, x, y, h };
+});
+
+const sparkPoints = initialBars
+  .map((b) => {
+    const cx = b.x + 3.5;
+    const norm = Math.min(1, b.p95 / 480);
+    const cy = 70 - norm * 52;
+    return `${cx.toFixed(1)},${cy.toFixed(1)}`;
+  })
+  .join(' ');
+
+const serialized = JSON.stringify(regions);
+---
+
+<div
+  class="dossier"
+  data-heartbeat-root
+  data-default-day={String(defaultDay)}
+  id={instanceId}
+>
+  <script type="application/json" data-probes-json set:html={serialized} />
+
+  <div class="dossier-sheet overflow-hidden">
+    <!-- Top console bar: Region switcher + 90-day aggregate SLA -->
+    <div class="flex flex-col gap-4 border-b border-line bg-panel/45 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Select probe region">
+        {
+          regions.map((reg, idx) => (
+            <button
+              type="button"
+              data-region-btn={reg.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class="region-btn rounded-lg border border-line bg-paper px-3 py-1.5 font-mono text-xs font-medium text-slate transition-colors hover:border-ultramarine hover:text-navy"
+            >
+              {reg.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+        <span class="text-slate" data-region-pops>{initialRegion.pops}</span>
+        <span class="hidden text-line sm:inline" aria-hidden="true">|</span>
+        <span class="pill-ok">
+          <span class="size-1.5 rounded-full bg-ok" aria-hidden="true"></span>
+          <span>90d SLA: <strong data-region-sla>{initialRegion.sla90d}</strong></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- 90-Bar SVG Daily Uptime & p95 Handshake Strip -->
+    <div class="px-4 pt-5 pb-4 sm:px-6">
+      <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate">
+        <span>90-DAY SYNTHETIC HEARTBEAT &amp; p95 HANDSHAKE STRIP</span>
+        <span class="inline-flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="size-2 rounded-xs bg-ok" aria-hidden="true"></span>Operational
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="size-2 rounded-xs bg-degraded" aria-hidden="true"></span>Degraded
+          </span>
+        </span>
+      </div>
+
+      <div class="relative rounded-xl border border-line bg-panel/35 p-2.5 sm:p-3.5">
+        <svg
+          viewBox="0 0 900 84"
+          preserveAspectRatio="none"
+          class="h-20 w-full cursor-crosshair touch-pan-y select-none sm:h-24"
+          data-strip-svg
+          aria-hidden="true"
+        >
+          <line x1="0" y1="22" x2="900" y2="22" stroke="#D4D9E4" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="0" y1="48" x2="900" y2="48" stroke="#D4D9E4" stroke-dasharray="3 3" stroke-width="1" />
+
+          <g data-bars-group>
+            {
+              initialBars.map((b) => (
+                <rect
+                  data-day-bar={String(b.day)}
+                  x={b.x}
+                  y={b.y}
+                  width="7"
+                  height={b.h}
+                  rx="2"
+                  fill={b.deg ? '#A15207' : '#067652'}
+                  fill-opacity={b.day === defaultDay ? '1' : b.deg ? '0.95' : '0.78'}
+                />
+              ))
+            }
+          </g>
+
+          <polyline
+            data-sparkline
+            points={sparkPoints}
+            fill="none"
+            stroke="#1B46C2"
+            stroke-opacity="0.55"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+
+          <!-- Active day selection cursor -->
+          <rect
+            data-day-cursor
+            x={(defaultDay - 1) * 10 + 0.5}
+            y="4"
+            width="9"
+            height="76"
+            rx="3"
+            fill="none"
+            stroke="#1B46C2"
+            stroke-width="2"
+          />
+        </svg>
+
+        <!-- Synchronized keyboard & touch scrubber -->
+        <div class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-1 items-center gap-3">
+            <label for={`${instanceId}-scrubber`} class="readout shrink-0 text-slate">
+              Scrub day
+            </label>
+            <input
+              id={`${instanceId}-scrubber`}
+              type="range"
+              min="1"
+              max="90"
+              value={String(defaultDay)}
+              class="beacon-slider"
+              style={`--attr-min:1; --attr-max:90; --control-value:${defaultDay};`}
+              aria-label="Inspect day across 90-day uptime history"
+              aria-valuetext={`Day ${defaultDay} (${initialDate}): ${initialDegraded ? `Degraded ${initialDegraded.uptimePct}` : 'Operational 100.00%'}, p95 ${initialP95} ms`}
+              data-day-slider
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5" aria-label="Quick-jump telemetry days">
+            <button
+              type="button"
+              data-jump-day="31"
+              class="rounded-md border border-degraded/35 bg-paper px-2.5 py-1 font-mono text-[0.6875rem] font-semibold text-degraded transition-colors hover:border-degraded"
+            >
+              Day 31 · INC-204
+            </button>
+            <button
+              type="button"
+              data-jump-day="68"
+              class="rounded-md border border-degraded/35 bg-paper px-2.5 py-1 font-mono text-[0.6875rem] font-semibold text-degraded transition-colors hover:border-degraded"
+            >
+              Day 68 · INC-219
+            </button>
+            <button
+              type="button"
+              data-jump-day="90"
+              class="rounded-md border border-line bg-paper px-2.5 py-1 font-mono text-[0.6875rem] font-medium text-slate transition-colors hover:border-ultramarine hover:text-navy"
+            >
+              Day 90 · Today
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspected Day Telemetry Readout Bar -->
+      <div
+        class="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-line bg-paper p-3.5 sm:grid-cols-4 sm:p-4"
+        aria-live="polite"
+      >
+        <div>
+          <p class="readout text-slate">Inspected Window</p>
+          <p class="mt-1 font-mono text-xs font-semibold text-navy sm:text-sm" data-out-date>
+            Day {defaultDay} · {initialDate}
+          </p>
+        </div>
+        <div>
+          <p class="readout text-slate">Quorum Availability</p>
+          <p class="mt-1">
+            <span
+              data-out-badge
+              class={initialDegraded ? 'pill-degraded' : 'pill-ok'}
+            >
+              {initialDegraded ? `DEGRADED · ${initialDegraded.uptimePct}` : 'OPERATIONAL · 100.00%'}
+            </span>
+          </p>
+        </div>
+        <div>
+          <p class="readout text-slate">Synthetic Volume</p>
+          <p class="mt-1 font-mono tabular text-xs font-semibold text-navy sm:text-sm" data-out-checks>
+            {initialRegion.checksPerDay.toLocaleString('en-US')} synthetic checks
+            {initialDegraded ? ` (${initialDegraded.failedChecks} failed)` : ''}
+          </p>
+        </div>
+        <div>
+          <p class="readout text-slate">p95 TLS + HTTP</p>
+          <p class="mt-1 font-mono tabular text-xs font-semibold text-navy sm:text-sm" data-out-p95>
+            p95: {initialP95} ms · TLS {initialRegion.tlsDaysRemaining}d
+          </p>
+        </div>
+      </div>
+
+      <!-- Expandable Degraded-Day Incident & Root-Cause Timeline -->
+      <div
+        data-incident-panel
+        class:list={[
+          'mt-4 rounded-xl border border-degraded/35 bg-panel/45 p-4 sm:p-5',
+          !initialDegraded && 'hidden',
+        ]}
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="pill-degraded" data-inc-code>
+            {initialDegraded ? `${initialDegraded.incidentId} · POSTMORTEM CHRONOLOGY` : 'INCIDENT'}
+          </span>
+          <a href="/status/#incidents" class="font-mono text-xs text-ultramarine hover:underline">
+            Full incident archive →
+          </a>
+        </div>
+        <h3 class="mt-2.5 text-base font-semibold text-navy sm:text-lg" data-inc-title>
+          {initialDegraded?.headline ?? ''}
+        </h3>
+        <p class="mt-1 text-sm leading-relaxed text-slate" data-inc-summary>
+          {initialDegraded?.summary ?? ''}
+        </p>
+
+        <ol class="mt-4 grid gap-2.5 sm:grid-cols-3" data-inc-timeline>
+          {
+            (initialDegraded?.timeline ?? []).map((step) => (
+              <li class="rounded-lg border border-line bg-paper p-3">
+                <p class="font-mono text-[0.7rem] font-semibold text-ultramarine">{step.time}</p>
+                <p class="mt-0.5 text-xs font-semibold text-navy">{step.stage}</p>
+                <p class="mt-1 text-xs leading-relaxed text-slate">{step.detail}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <!-- Healthy Day Quiet Confirmation -->
+      <div
+        data-healthy-panel
+        class:list={[
+          'mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line/80 bg-panel/30 px-4 py-3 text-xs text-slate',
+          initialDegraded && 'hidden',
+        ]}
+      >
+        <span class="font-mono">
+          Zero quorum breaches recorded on this UTC day · All 2,880 synthetic handshakes verified within SLO.
+        </span>
+        <button
+          type="button"
+          data-jump-day="31"
+          class="font-mono font-semibold text-ultramarine hover:underline"
+        >
+          Inspect Day 31 incident timeline →
+        </button>
+      </div>
+    </div>
+
+    <!-- Simulate Incident Drill: Deterministic Quorum Verifier -->
+    <div class="border-t border-line bg-panel/50 px-4 py-5 sm:px-6">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="readout text-ultramarine">SIMULATE INCIDENT DRILL // DETERMINISTIC QUORUM VERIFIER</p>
+          <p class="mt-1 text-sm text-slate">
+            Trigger a synthetic fault to watch 5 ASN-diverse POPs filter out single-node false positives before firing escalations.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Simulate incident drill scenarios">
+          <button
+            type="button"
+            data-drill-btn="tls"
+            class="drill-btn rounded-lg border border-line bg-paper px-3 py-2 font-mono text-xs font-semibold text-navy transition-colors hover:border-ultramarine hover:text-ultramarine"
+          >
+            TLS Expiry &lt; 7d
+          </button>
+          <button
+            type="button"
+            data-drill-btn="p95"
+            class="drill-btn rounded-lg border border-line bg-paper px-3 py-2 font-mono text-xs font-semibold text-navy transition-colors hover:border-ultramarine hover:text-ultramarine"
+          >
+            p95 Spike &gt; 800ms
+          </button>
+          <button
+            type="button"
+            data-drill-btn="quorum"
+            class="drill-btn rounded-lg border border-line bg-paper px-3 py-2 font-mono text-xs font-semibold text-navy transition-colors hover:border-ultramarine hover:text-ultramarine"
+          >
+            2-Region Quorum Loss
+          </button>
+          <button
+            type="button"
+            data-drill-reset
+            hidden
+            class="rounded-lg border border-line bg-panel px-2.5 py-2 font-mono text-xs text-slate hover:text-navy"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 ASN Probe Voters + Live Escalation Policy Output -->
+      <div class="mt-4 grid gap-3 lg:grid-cols-12">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:col-span-7" data-voter-grid>
+          {
+            [
+              { pop: 'SEA-01', asn: 'AS64512', ms: '24 ms' },
+              { pop: 'IAD-01', asn: 'AS64514', ms: '27 ms' },
+              { pop: 'FRA-02', asn: 'AS64519', ms: '38 ms' },
+              { pop: 'DUB-01', asn: 'AS64524', ms: '41 ms' },
+              { pop: 'TYO-01', asn: 'AS64533', ms: '51 ms' },
+            ].map((node, i) => (
+              <div
+                data-voter-card={String(i)}
+                class="rounded-lg border border-line bg-paper p-2.5 font-mono text-xs transition-colors"
+              >
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-semibold text-navy">{node.pop}</span>
+                  <span data-voter-dot class="size-2 rounded-full bg-ok" aria-hidden="true" />
+                </div>
+                <p class="mt-0.5 text-[0.68rem] text-slate">{node.asn}</p>
+                <p data-voter-readout class="mt-1.5 text-[0.72rem] font-semibold text-ok">
+                  200 OK · {node.ms}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+
+        <div
+          class="flex flex-col justify-between rounded-xl border border-line bg-paper p-3.5 lg:col-span-5"
+          aria-live="polite"
+          data-drill-console
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="readout text-slate">Escalation Policy State</span>
+            <span data-drill-pill class="pill-ok">QUIET · 5/5 NOMINAL</span>
+          </div>
+          <ol class="mt-2.5 space-y-1.5 font-mono text-[0.73rem] text-slate" data-drill-steps>
+            <li class="text-navy">
+              <strong>00.0s</strong> — Continuous 10s synthetic probes nominal across 5 distinct carrier ASNs.
+            </li>
+            <li>
+              <strong>Rule</strong> — Single-node failures (&lt; 3/5 quorum) are suppressed automatically; 0 false pages.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .region-btn[aria-pressed='true'] {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: #ffffff;
+  }
+  .drill-btn.is-active {
+    border-color: var(--color-ultramarine);
+    background: color-mix(in oklab, var(--color-ultramarine) 10%, var(--color-paper));
+    color: var(--color-ultramarine);
+  }
+</style>
+
+<script>
+  interface TimelineStep {
+    time: string;
+    stage: string;
+    detail: string;
+  }
+  interface DegradedDay {
+    day: number;
+    dateLabel: string;
+    incidentId: string;
+    uptimePct: string;
+    p95Ms: number;
+    failedChecks: number;
+    headline: string;
+    summary: string;
+    timeline: TimelineStep[];
+  }
+  interface ProbeRegion {
+    id: string;
+    label: string;
+    pops: string;
+    sla90d: string;
+    baseLatencyMs: number;
+    jitterSeed: number;
+    checksPerDay: number;
+    tlsDaysRemaining: number;
+    degradedDays: DegradedDay[];
+  }
+
+  function dateForDay(day: number) {
+    const end = Date.UTC(2026, 11, 22);
+    const d = new Date(end - (90 - day) * 86400_000);
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+
+  function dayLatency(base: number, seedNum: number, day: number) {
+    const wave = ((day * seedNum + 13) % 9) - 4;
+    return Math.max(12, base + wave);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-heartbeat-root]').forEach((root) => {
+    const jsonEl = root.querySelector<HTMLScriptElement>('[data-probes-json]');
+    if (!jsonEl?.textContent) return;
+    const regions: ProbeRegion[] = JSON.parse(jsonEl.textContent);
+    if (!regions.length) return;
+
+    let activeRegion = regions[0];
+    let activeDay = Number(root.dataset.defaultDay || '31');
+    let drillTimer: number | undefined;
+
+    const regionBtns = root.querySelectorAll<HTMLButtonElement>('[data-region-btn]');
+    const popsEl = root.querySelector<HTMLElement>('[data-region-pops]');
+    const slaEl = root.querySelector<HTMLElement>('[data-region-sla]');
+    const svg = root.querySelector<SVGSVGElement>('[data-strip-svg]');
+    const bars = root.querySelectorAll<SVGRectElement>('[data-day-bar]');
+    const sparkline = root.querySelector<SVGPolylineElement>('[data-sparkline]');
+    const cursor = root.querySelector<SVGRectElement>('[data-day-cursor]');
+    const slider = root.querySelector<HTMLInputElement>('[data-day-slider]');
+    const jumpBtns = root.querySelectorAll<HTMLButtonElement>('[data-jump-day]');
+
+    const outDate = root.querySelector<HTMLElement>('[data-out-date]');
+    const outBadge = root.querySelector<HTMLElement>('[data-out-badge]');
+    const outChecks = root.querySelector<HTMLElement>('[data-out-checks]');
+    const outP95 = root.querySelector<HTMLElement>('[data-out-p95]');
+
+    const incPanel = root.querySelector<HTMLElement>('[data-incident-panel]');
+    const healthyPanel = root.querySelector<HTMLElement>('[data-healthy-panel]');
+    const incCode = root.querySelector<HTMLElement>('[data-inc-code]');
+    const incTitle = root.querySelector<HTMLElement>('[data-inc-title]');
+    const incSummary = root.querySelector<HTMLElement>('[data-inc-summary]');
+    const incTimeline = root.querySelector<HTMLElement>('[data-inc-timeline]');
+
+    const renderBars = () => {
+      const pts: string[] = [];
+      bars.forEach((rect, idx) => {
+        const day = idx + 1;
+        const deg = activeRegion.degradedDays.find((d) => d.day === day);
+        const p95 = deg ? deg.p95Ms : dayLatency(activeRegion.baseLatencyMs, activeRegion.jitterSeed, day);
+        const h = deg ? 56 : 30 + ((day * activeRegion.jitterSeed + 7) % 16);
+        const x = idx * 10 + 1.5;
+        const y = 76 - h;
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('height', String(h));
+        rect.setAttribute('fill', deg ? '#A15207' : '#067652');
+        rect.setAttribute('fill-opacity', day === activeDay ? '1' : deg ? '0.95' : '0.78');
+
+        const cx = x + 3.5;
+        const norm = Math.min(1, p95 / 480);
+        const cy = 70 - norm * 52;
+        pts.push(`${cx.toFixed(1)},${cy.toFixed(1)}`);
+      });
+      if (sparkline) sparkline.setAttribute('points', pts.join(' '));
+    };
+
+    const renderDay = () => {
+      const deg = activeRegion.degradedDays.find((d) => d.day === activeDay);
+      const p95 = deg ? deg.p95Ms : dayLatency(activeRegion.baseLatencyMs, activeRegion.jitterSeed, activeDay);
+      const dLabel = deg ? deg.dateLabel : dateForDay(activeDay);
+
+      if (cursor) cursor.setAttribute('x', String((activeDay - 1) * 10 + 0.5));
+      bars.forEach((rect, idx) => {
+        const day = idx + 1;
+        const isDeg = activeRegion.degradedDays.some((d) => d.day === day);
+        rect.setAttribute('fill-opacity', day === activeDay ? '1' : isDeg ? '0.95' : '0.78');
+      });
+
+      if (slider) {
+        slider.value = String(activeDay);
+        slider.style.setProperty('--control-value', String(activeDay));
+        slider.setAttribute(
+          'aria-valuetext',
+          `Day ${activeDay} (${dLabel}): ${deg ? `Degraded ${deg.uptimePct}` : 'Operational 100.00%'}, p95 ${p95} ms`,
+        );
+      }
+
+      if (outDate) outDate.textContent = `Day ${activeDay} · ${dLabel}`;
+      if (outBadge) {
+        outBadge.className = deg ? 'pill-degraded' : 'pill-ok';
+        outBadge.textContent = deg ? `DEGRADED · ${deg.uptimePct}` : 'OPERATIONAL · 100.00%';
+      }
+      if (outChecks) {
+        const base = `${activeRegion.checksPerDay.toLocaleString('en-US')} synthetic checks`;
+        outChecks.textContent = deg ? `${base} (${deg.failedChecks} failed)` : base;
+      }
+      if (outP95) {
+        outP95.textContent = `p95: ${p95} ms · TLS ${activeRegion.tlsDaysRemaining}d`;
+      }
+
+      if (deg && incPanel && incCode && incTitle && incSummary && incTimeline) {
+        incPanel.classList.remove('hidden');
+        healthyPanel?.classList.add('hidden');
+        incCode.textContent = `${deg.incidentId} · POSTMORTEM CHRONOLOGY`;
+        incTitle.textContent = deg.headline;
+        incSummary.textContent = deg.summary;
+        incTimeline.replaceChildren(
+          ...deg.timeline.map((step) => {
+            const li = document.createElement('li');
+            li.className = 'rounded-lg border border-line bg-paper p-3';
+            const t = document.createElement('p');
+            t.className = 'font-mono text-[0.7rem] font-semibold text-ultramarine';
+            t.textContent = step.time;
+            const s = document.createElement('p');
+            s.className = 'mt-0.5 text-xs font-semibold text-navy';
+            s.textContent = step.stage;
+            const d = document.createElement('p');
+            d.className = 'mt-1 text-xs leading-relaxed text-slate';
+            d.textContent = step.detail;
+            li.append(t, s, d);
+            return li;
+          }),
+        );
+      } else {
+        incPanel?.classList.add('hidden');
+        healthyPanel?.classList.remove('hidden');
+      }
+    };
+
+    regionBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = regions.find((r) => r.id === btn.dataset.regionBtn);
+        if (!next) return;
+        activeRegion = next;
+        regionBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (popsEl) popsEl.textContent = activeRegion.pops;
+        if (slaEl) slaEl.textContent = activeRegion.sla90d;
+        renderBars();
+        renderDay();
+      });
+    });
+
+    slider?.addEventListener('input', () => {
+      activeDay = Math.min(90, Math.max(1, Number(slider.value)));
+      renderDay();
+    });
+
+    jumpBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeDay = Math.min(90, Math.max(1, Number(btn.dataset.jumpDay || '90')));
+        renderDay();
+      });
+    });
+
+    if (svg) {
+      const pickFromPointer = (clientX: number) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const ratio = (clientX - rect.left) / rect.width;
+        const day = Math.min(90, Math.max(1, Math.ceil(ratio * 90)));
+        if (day !== activeDay) {
+          activeDay = day;
+          renderDay();
+        }
+      };
+      svg.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse' || e.buttons > 0) pickFromPointer(e.clientX);
+      });
+      svg.addEventListener('click', (e) => pickFromPointer(e.clientX));
+    }
+
+    // --- Simulate Incident Drill Engine ---
+    const drillBtns = root.querySelectorAll<HTMLButtonElement>('[data-drill-btn]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-drill-reset]');
+    const voterCards = root.querySelectorAll<HTMLElement>('[data-voter-card]');
+    const drillPill = root.querySelector<HTMLElement>('[data-drill-pill]');
+    const drillSteps = root.querySelector<HTMLElement>('[data-drill-steps]');
+
+    type VoterState = { ok: boolean; text: string };
+    type DrillFrame = {
+      pillClass: string;
+      pillText: string;
+      voters: VoterState[];
+      lines: [string, string][];
+    };
+
+    const nominalVoters: VoterState[] = [
+      { ok: true, text: '200 OK · 24 ms' },
+      { ok: true, text: '200 OK · 27 ms' },
+      { ok: true, text: '200 OK · 38 ms' },
+      { ok: true, text: '200 OK · 41 ms' },
+      { ok: true, text: '200 OK · 51 ms' },
+    ];
+
+    const drills: Record<string, DrillFrame[]> = {
+      tls: [
+        {
+          pillClass: 'pill-ultra',
+          pillText: 'VERIFYING · x509 TTL',
+          voters: [
+            { ok: false, text: 'TTL 6d 14h (<7d)' },
+            { ok: true, text: 'CHECKING CHAIN…' },
+            { ok: true, text: 'CHECKING CAA…' },
+            { ok: true, text: 'CHECKING OCSP…' },
+            { ok: true, text: 'CHECKING CHAIN…' },
+          ],
+          lines: [['00.0s', 'SEA-01 detects leaf certificate TTL = 6d 14h; querying 4 standby ASNs.']],
+        },
+        {
+          pillClass: 'pill-degraded',
+          pillText: 'DAYTIME ADVISORY · NO P1 PAGE',
+          voters: [
+            { ok: false, text: 'TTL 6d · CAA DRIFT' },
+            { ok: false, text: 'TTL 6d · CAA DRIFT' },
+            { ok: false, text: 'TTL 6d · CAA DRIFT' },
+            { ok: false, text: 'TTL 6d · CAA DRIFT' },
+            { ok: false, text: 'TTL 6d · CAA DRIFT' },
+          ],
+          lines: [
+            ['00.0s', '5/5 ASN quorums confirm x509 leaf expires in 6d 14h + missing DNS CAA issuer.'],
+            ['01.4s', 'Policy filter: 6d window is non-outage → suppressed 03:00 pager wake-up.'],
+            ['02.1s', 'Dispatched daytime PKI renewal ticket + signed ChatOps/Webhook CAA diff.'],
+          ],
+        },
+      ],
+      p95: [
+        {
+          pillClass: 'pill-ultra',
+          pillText: 'FILTERING 1/5 BLIP…',
+          voters: [
+            { ok: true, text: '200 OK · 24 ms' },
+            { ok: true, text: '200 OK · 28 ms' },
+            { ok: false, text: 'SPIKE · 940 ms' },
+            { ok: true, text: '200 OK · 40 ms' },
+            { ok: true, text: '200 OK · 52 ms' },
+          ],
+          lines: [
+            ['00.0s', 'FRA-02 (AS64519) reports 940 ms handshake; fanning out to 4 distinct ASNs.'],
+            ['01.8s', '1/5 single-node carrier jitter FILTERED (< 3/5 quorum) — 0 false pages!'],
+          ],
+        },
+        {
+          pillClass: 'pill-degraded',
+          pillText: '3/5 QUORUM · P2 WEBHOOK',
+          voters: [
+            { ok: true, text: '200 OK · 25 ms' },
+            { ok: false, text: 'SLOW · 845 ms' },
+            { ok: false, text: 'SLOW · 940 ms' },
+            { ok: false, text: 'SLOW · 882 ms' },
+            { ok: true, text: '200 OK · 53 ms' },
+          ],
+          lines: [
+            ['01.8s', 'Single-POP transit noise ruled out first (0 false-positive pages).'],
+            ['04.2s', 'Wave 2: FRA-02, DUB-01 & IAD-01 breach 800 ms across 3 independent ASNs.'],
+            ['04.9s', 'Quorum 3/5 confirmed → fired P2 Latency Webhook & /status/ degraded badge.'],
+          ],
+        },
+      ],
+      quorum: [
+        {
+          pillClass: 'pill-ultra',
+          pillText: 'QUORUM FAN-OUT (5s)…',
+          voters: [
+            { ok: false, text: '503 · TCP RESET' },
+            { ok: true, text: 'PROBING AS64514…' },
+            { ok: false, text: '503 · TCP RESET' },
+            { ok: true, text: 'PROBING AS64524…' },
+            { ok: true, text: '200 OK · 54 ms' },
+          ],
+          lines: [
+            ['00.0s', 'SEA-01 & FRA-02 observe HTTP 503; holding pager for 3rd ASN vote.'],
+          ],
+        },
+        {
+          pillClass: 'pill-degraded',
+          pillText: 'P1 ESCALATED · 4/5 QUORUM LOSS',
+          voters: [
+            { ok: false, text: '503 · CONFIRMED' },
+            { ok: false, text: '503 · CONFIRMED' },
+            { ok: false, text: '503 · CONFIRMED' },
+            { ok: false, text: '503 · CONFIRMED' },
+            { ok: true, text: '200 OK · 56 ms' },
+          ],
+          lines: [
+            ['01.6s', 'Single-carrier false positive ruled out across 4 distinct upstream ASNs.'],
+            ['03.1s', 'Quorum 4/5 BREACHED → P1 On-Call Page dispatched via HMAC webhook.'],
+            ['04.4s', 'Out-of-band /status/ incident draft staged on isolated AS64599 edge.'],
+          ],
+        },
+      ],
+    };
+
+    const applyFrame = (frame: DrillFrame) => {
+      if (drillPill) {
+        drillPill.className = frame.pillClass;
+        drillPill.textContent = frame.pillText;
+      }
+      voterCards.forEach((card, idx) => {
+        const state = frame.voters[idx] ?? nominalVoters[idx];
+        const dot = card.querySelector<HTMLElement>('[data-voter-dot]');
+        const txt = card.querySelector<HTMLElement>('[data-voter-readout]');
+        card.classList.toggle('border-degraded', !state.ok);
+        card.classList.toggle('border-line', state.ok);
+        if (dot) {
+          dot.className = `size-2 rounded-full ${state.ok ? 'bg-ok' : 'bg-degraded'}`;
+        }
+        if (txt) {
+          txt.className = `mt-1.5 text-[0.72rem] font-semibold ${state.ok ? 'text-ok' : 'text-degraded'}`;
+          txt.textContent = state.text;
+        }
+      });
+      if (drillSteps) {
+        drillSteps.replaceChildren(
+          ...frame.lines.map(([ts, msg]) => {
+            const li = document.createElement('li');
+            li.className = 'text-navy';
+            const b = document.createElement('strong');
+            b.textContent = ts;
+            li.append(b, ` — ${msg}`);
+            return li;
+          }),
+        );
+      }
+    };
+
+    drillBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (drillTimer) clearTimeout(drillTimer);
+        const key = btn.dataset.drillBtn || 'p95';
+        const seq = drills[key];
+        if (!seq) return;
+        drillBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (resetBtn) resetBtn.hidden = false;
+
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || seq.length === 1) {
+          applyFrame(seq[seq.length - 1]);
+        } else {
+          applyFrame(seq[0]);
+          drillTimer = window.setTimeout(() => applyFrame(seq[1]), 850);
+        }
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (drillTimer) clearTimeout(drillTimer);
+      drillBtns.forEach((b) => b.classList.remove('is-active'));
+      resetBtn.hidden = true;
+      applyFrame({
+        pillClass: 'pill-ok',
+        pillText: 'QUIET · 5/5 NOMINAL',
+        voters: nominalVoters,
+        lines: [
+          ['00.0s', 'Continuous 10s synthetic probes nominal across 5 distinct carrier ASNs.'],
+          ['Rule', 'Single-node failures (< 3/5 quorum) are suppressed automatically; 0 false pages.'],
+        ],
+      });
+    });
+  });
+</script>

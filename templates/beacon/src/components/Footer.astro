@@ -1,0 +1,81 @@
+---
+/**
+ * @block beacon/core/Footer
+ * 12-column archival engineering footer with live system status pill, four link columns and legal notice.
+ */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import Mark from './Mark.astro';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="border-t border-line bg-panel/55 pt-16 pb-12">
+  <div class="shell">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <Mark size={28} />
+          <span class="text-lg font-bold tracking-[-0.02em] text-navy">{site.name}</span>
+        </a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate">{site.footer.blurb}</p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+          <a href="/status/" class="pill-ok hover:border-ok">
+            <span class="size-1.5 rounded-full bg-ok" aria-hidden="true"></span>
+            <span>All 6 Systems Operational</span>
+          </a>
+          <a href="/trust/" class="pill-ultra hover:border-ultramarine">
+            <span>Trust Center</span>
+          </a>
+        </div>
+
+        <ul class="mt-6 flex flex-wrap items-center gap-4 text-xs font-mono text-slate">
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} {...linkAttrs(s.href)} class="hover:text-ultramarine hover:underline">
+                  {s.label} ↗
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <p class="readout text-navy">{col.title}</p>
+              <ul class="mt-4 space-y-2.5 text-sm text-slate">
+                {col.links.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      {...linkAttrs(item.href)}
+                      class="transition-colors hover:text-ultramarine hover:underline"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs text-slate sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        © {year} {site.company.legalName} · {site.company.address}
+      </p>
+      <p class="font-mono">
+        <a href="/llms.txt" class="hover:text-ultramarine hover:underline">llms.txt</a>
+        <span aria-hidden="true"> · </span>
+        <a href="/blog/rss.xml" class="hover:text-ultramarine hover:underline">RSS</a>
+      </p>
+    </div>
+  </div>
+</footer>

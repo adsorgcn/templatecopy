@@ -1,0 +1,221 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeHero from '../components/HomeHero.astro';
+import ImpactSplitter from '../components/ImpactSplitter.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import WatershedMapSvg from '../components/WatershedMapSvg.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const allDispatches = (
+  await getCollection('dispatches', ({ data }) => !data.draft)
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const upcomingEvents = (await getCollection('events')).slice(0, 3);
+const homeFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('home'))
+  .map((f) => f.data);
+
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+  });
+---
+
+<BaseLayout>
+  <HomeHero />
+
+  <!-- Signature Playable Interaction: Penny-for-Penny Impact Splitter -->
+  <section aria-labelledby="home-splitter-heading" class="border-b-2 border-slate bg-ledger/45 py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-8 max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-ochre">
+          Charter Rule 4.1 · Radical Accounting
+        </p>
+        <h2 id="home-splitter-heading" class="mt-1.5 font-serif text-3xl font-bold text-slate sm:text-4xl">
+          See where every{' '}<span class="italic text-emerald">exact cent</span>{' '}goes before you give.
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-muted">
+          Toggle between Monthly Steward and Single Contribution or drag the grant slider. Every dollar
+          splits automatically across field bank works, open CC0 telemetry, and our capped 5.0% audit ceiling.
+        </p>
+      </div>
+
+      <ImpactSplitter instanceId="home" defaultAmount={75} defaultCadence="monthly" />
+    </div>
+  </section>
+
+  <!-- Active Field & Open-Data Grant Projects -->
+  <section aria-labelledby="home-projects-heading" class="border-b-2 border-slate bg-paper py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="flex flex-col justify-between gap-4 border-b border-slate pb-6 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+            FY 2026 Catchment Portfolio
+          </p>
+          <h2 id="home-projects-heading" class="mt-1.5 font-serif text-3xl font-bold text-slate sm:text-4xl">
+            Active Field &amp;{' '}<span class="italic text-emerald">Open-Data</span>{' '}Grants
+          </h2>
+        </div>
+        <a
+          href="/projects/"
+          class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-emerald underline underline-offset-4 hover:text-ochre"
+        >
+          <span>View All {allProjects.length} Basin Projects</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {allProjects.map((project) => (
+          <ProjectCard
+            slug={project.id}
+            code={project.data.code}
+            title={project.data.title}
+            summary={project.data.summary}
+            basin={project.data.basin}
+            category={project.data.category}
+            status={project.data.status}
+            targetUsd={project.data.targetUsd}
+            fundedUsd={project.data.fundedUsd}
+            metricLabel={project.data.metricLabel}
+            metricValue={project.data.metricValue}
+            sensorsDeployed={project.data.sensorsDeployed}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Bio-Engineering & Open Telemetry Schematics -->
+  <section aria-labelledby="home-methods-heading" class="border-b-2 border-slate bg-ledger/60 py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-ochre">
+          Open Methods &amp; Field Specifications
+        </p>
+        <h2 id="home-methods-heading" class="mt-1.5 font-serif text-3xl font-bold text-slate sm:text-4xl">
+          Living willow architecture paired with{' '}<span class="italic text-emerald">CC0 optical telemetry</span>.
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-muted">
+          We never pour concrete rip-rap or hide river data behind proprietary vendor licenses. Both our
+          riverbank staking geometry and our Revision-3 solar dissolved-oxygen buoys are published in the public domain.
+        </p>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <WatershedMapSvg
+          variant="willow-revetment"
+          caption="Live Salix viminalis stakes and biodegradable coir toe rolls absorb flood shear velocity while building fibrous root habitat along outer meander bends."
+        />
+        <WatershedMapSvg
+          variant="telemetry-buoy"
+          caption="Autonomous 12W solar LoRaWAN buoy measuring optical dissolved oxygen and turbidity at 1.20 m depth for $2.75 per station-day."
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Upcoming Volunteer Workdays & Field Dispatches -->
+  <section class="border-b-2 border-slate bg-paper py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <!-- Volunteer Workdays Column -->
+        <div class="lg:col-span-5">
+          <div class="flex items-baseline justify-between border-b border-slate pb-3">
+            <h2 class="font-serif text-2xl font-bold text-slate">
+              Upcoming{' '}<span class="italic text-emerald">Workdays</span>
+            </h2>
+            <a
+              href="/events/"
+              class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald underline underline-offset-4 hover:text-ochre"
+            >
+              All 5 Dates →
+            </a>
+          </div>
+
+          <ul class="mt-5 space-y-4">
+            {upcomingEvents.map((ev) => (
+              <li class="border border-slate bg-card p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider tabular-nums">
+                  <span class="font-semibold text-ochre">{ev.data.dayLabel}</span>
+                  <span class="bg-ledger px-2 py-0.5 text-slate">
+                    {ev.data.spotsLeft} / {ev.data.capacity} spots left
+                  </span>
+                </div>
+                <h3 class="mt-2 font-serif text-lg font-bold text-slate">
+                  <a href="/events/" class="hover:text-emerald hover:underline hover:underline-offset-4">
+                    {ev.data.title}
+                  </a>
+                </h3>
+                <p class="mt-1 font-mono text-xs text-muted">
+                  {ev.data.basin} · {ev.data.time}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Field Dispatches Column -->
+        <div class="lg:col-span-7">
+          <div class="flex items-baseline justify-between border-b border-slate pb-3">
+            <h2 class="font-serif text-2xl font-bold text-slate">
+              Hydrological{' '}<span class="italic text-emerald">Dispatches</span>
+            </h2>
+            <a
+              href="/dispatches/"
+              class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald underline underline-offset-4 hover:text-ochre"
+            >
+              Archive &amp; RSS →
+            </a>
+          </div>
+
+          <div class="mt-5 divide-y divide-rule border border-slate bg-card">
+            {allDispatches.map((post) => (
+              <article class="p-5 transition-colors hover:bg-paper">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-muted tabular-nums">
+                  <span class="font-semibold text-emerald">{post.data.issueCode}</span>
+                  <span>·</span>
+                  <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+                  <span>·</span>
+                  <span>{post.data.basin}</span>
+                </div>
+                <h3 class="mt-1.5 font-serif text-xl font-bold leading-snug text-slate">
+                  <a
+                    href={`/dispatches/${post.id}/`}
+                    class="hover:text-emerald hover:underline hover:underline-offset-4"
+                  >
+                    {post.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                  {post.data.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="bg-paper py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <FaqAccordion
+        headingId="home-faq-heading"
+        eyebrow="Stewardship & Open Data FAQ"
+        title="How Our Charter Protects Every Gift"
+        items={homeFaq}
+      />
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

@@ -1,0 +1,176 @@
+---
+/**
+ * Individual Service Department Specification Sheet (/services/[slug]/).
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import WorkshopSchematicSvg from '../../components/WorkshopSchematicSvg.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { formatMoney } from '../../lib/util';
+import { breadcrumbs, serviceDepartment } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, others: all.filter((s) => s.id !== entry.id) },
+  }));
+}
+
+const { entry, others } = Astro.props;
+const { Content } = await render(entry);
+const path = `/services/${entry.id}/`;
+---
+
+<Base
+  title={`${entry.data.title} (${entry.data.bay})`}
+  description={entry.data.summary}
+  schema={[
+    serviceDepartment({
+      name: entry.data.title,
+      description: entry.data.summary,
+      path,
+      flatRateFrom: entry.data.flatRateFrom,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Service Bays', href: '/services/' },
+      { label: entry.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${entry.data.code} // ${entry.data.torqueOrSpec}`}
+    bayStamp={entry.data.bay}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Service Bays', href: '/services/' },
+      { label: entry.data.title },
+    ]}
+    title={entry.data.title}
+    lead={entry.data.tagline}
+  />
+
+  <section class="section-y bg-card">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Sticky Left Bay Specification Rail (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Bay flat-rate specification">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="job-box-heavy bg-panel p-6">
+            <div class="flex items-center justify-between gap-2 perf-bottom pb-3">
+              <div class="flex items-center gap-1.5">
+                <span class="punch-hole" aria-hidden="true"></span>
+                <span class="punch-hole" aria-hidden="true"></span>
+              </div>
+              <span class="stamp-safety text-[0.68rem]">{entry.data.bay}</span>
+            </div>
+
+            <dl class="mt-4 space-y-3 font-mono text-xs tabular-nums">
+              <div class="flex items-baseline justify-between border-b border-rule pb-2.5">
+                <dt class="uppercase text-steel">Flat-Rate From</dt>
+                <dd class="metric-num text-2xl text-cobalt">{formatMoney(entry.data.flatRateFrom)}</dd>
+              </div>
+              <div class="flex items-baseline justify-between border-b border-rule pb-2.5">
+                <dt class="uppercase text-steel">Standard Hours</dt>
+                <dd class="font-semibold text-graphite">{entry.data.labourHours}</dd>
+              </div>
+              <div class="flex items-baseline justify-between border-b border-rule pb-2.5">
+                <dt class="uppercase text-steel">Bay Turnaround</dt>
+                <dd class="font-semibold text-graphite">{entry.data.turnaround}</dd>
+              </div>
+              <div>
+                <dt class="uppercase text-steel">Metrology / Torque Standard</dt>
+                <dd class="mt-1 font-semibold text-cobalt">{entry.data.torqueOrSpec}</dd>
+              </div>
+              <div>
+                <dt class="uppercase text-steel">Written Warranty</dt>
+                <dd class="mt-1 text-graphite">{entry.data.warranty}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-6 space-y-2.5">
+              <a
+                href={`/job-card/?ops=${encodeURIComponent(entry.data.defaultOpId)}`}
+                class="btn btn-cobalt w-full text-xs"
+              >
+                <span>Load on Job-Card Builder</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <a
+                href={`/contact/?service=${encodeURIComponent(entry.id)}`}
+                class="btn btn-card w-full text-xs"
+              >
+                <span>Ask Bay Technician</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="job-box bg-bay/70 p-5">
+            <p class="spec-label border-b border-graphite pb-2 text-graphite">Adjacent Service Bays</p>
+            <ul class="mt-3 space-y-2 text-xs">
+              {
+                others.map((o) => (
+                  <li>
+                    <a href={`/services/${o.id}/`} class="flex items-center justify-between gap-2 py-1 text-graphite hover:text-cobalt">
+                      <span>
+                        <span class="font-mono text-cobalt mr-1.5">{o.data.bay}</span>
+                        {o.data.title}
+                      </span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Service-Manual Schematic, 3-Step Protocol, Included Checks & Prose (8 cols) -->
+      <div class="min-w-0 lg:col-span-8 space-y-10">
+        <WorkshopSchematicSvg variant={entry.data.schematic} />
+
+        <!-- 3-Stage Calibrated Bay Protocol -->
+        <div class="job-box bg-panel p-6">
+          <p class="spec-label text-cobalt">BAY EXECUTION SEQUENCE // VERIFIED TOLERANCES</p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-3">
+            {
+              entry.data.processSteps.map((st) => (
+                <div class="border border-graphite bg-card p-4">
+                  <span class="stamp-cobalt text-[0.68rem] py-0.5 px-2">STAGE {st.step}</span>
+                  <h2 class="mt-2.5 font-display text-base font-bold text-graphite">{st.phase}</h2>
+                  <p class="mt-1.5 font-mono text-xs text-cobalt">{st.tolerance}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Itemized Scope Checklist -->
+        <div class="job-box bg-panel p-6">
+          <p class="spec-label border-b border-graphite pb-2.5 text-graphite">
+            Included on Every {entry.data.bay} Stamped Job Card
+          </p>
+          <ul class="mt-4 space-y-2.5 text-sm text-graphite">
+            {
+              entry.data.includedChecks.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="font-mono font-bold text-cobalt">+</span>
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <!-- Long-Form Technical Service Manual Prose -->
+        <div class="prose-ledger">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

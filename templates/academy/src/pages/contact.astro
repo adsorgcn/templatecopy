@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+
+const hasEndpoint = Boolean(site.formEndpoint.trim());
+---
+
+<BaseLayout
+  title="Contact Registrar & Admissions Desk"
+  description="Submit an admissions dossier inquiry, forward a net-tuition calculation, reserve a colloquium seat, or schedule a campus quadrangle visit."
+>
+  <section class="border-b border-ink bg-ivory py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-burgundy">
+        CHANCELLERY &amp; REGISTRAR // CORRESPONDENCE &amp; VISITS
+      </p>
+      <h1 class="mt-3 font-serif text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl">
+        Registrar, Admissions Desk &amp;{' '}
+        <span class="text-burgundy">Campus Visits.</span>
+      </h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">
+        Direct inquiries regarding ECTS curricula, tuition fellowships, open-studio visits, or
+        monograph reprints to our Winterthur-Nord registrar desk. Selections from the Credit &amp;
+        Tuition Planner automatically pre-fill below.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-start gap-10 lg:grid-cols-12">
+        <!-- Inquiry Form (7 cols) -->
+        <div class="border-2 border-ink bg-folio p-6 sm:p-8 lg:col-span-7">
+          <div class="border-b border-ink pb-3">
+            <h2 class="font-serif text-2xl font-bold text-ink">
+              Academic Dossier &amp; Colloquium Inquiry
+            </h2>
+            <p
+              id="prefill-banner"
+              hidden
+              class="mt-2 border border-lab bg-lab/10 px-3 py-2 font-mono text-xs text-lab"
+            ></p>
+          </div>
+
+          <form
+            id="registrar-form"
+            action={hasEndpoint ? site.formEndpoint : undefined}
+            method={hasEndpoint ? 'POST' : undefined}
+            data-fallback-email={site.email}
+            data-site-name={site.name}
+            class="mt-6 space-y-5"
+          >
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label
+                  for="applicant-name"
+                  class="block font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink"
+                >
+                  Full Name *
+                </label>
+                <input
+                  id="applicant-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Dr. / Dipl.-Ing. / Applicant Name"
+                  class="mt-1.5 w-full border border-ink bg-ivory px-3.5 py-2.5 text-sm text-ink placeholder:text-slate/60"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="applicant-email"
+                  class="block font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink"
+                >
+                  Email Address *
+                </label>
+                <input
+                  id="applicant-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="applicant@example.org"
+                  class="mt-1.5 w-full border border-ink bg-ivory px-3.5 py-2.5 text-sm text-ink placeholder:text-slate/60"
+                />
+              </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label
+                  for="inquiry-office"
+                  class="block font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink"
+                >
+                  Destination Desk
+                </label>
+                <select
+                  id="inquiry-office"
+                  name="office"
+                  class="mt-1.5 w-full border border-ink bg-ivory px-3.5 py-2.5 text-sm text-ink"
+                >
+                  <option value="Admissions & Fellowship Committee">
+                    Admissions &amp; Fellowship Committee
+                  </option>
+                  <option value="Summer Executive Studio Registration">
+                    Summer Executive Studio (15 ECTS)
+                  </option>
+                  <option value="Doctoral Supervision & Faculty Chair">
+                    Doctoral Supervision &amp; Faculty Chair
+                  </option>
+                  <option value="Public Colloquium & Campus Visit">
+                    Public Colloquium &amp; Campus Visit
+                  </option>
+                  <option value="Folio Wing — Open Monograph Press">
+                    Folio Wing — Open Monograph Press
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  for="inquiry-reference"
+                  class="block font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink"
+                >
+                  Program / Monograph / Event Code
+                </label>
+                <input
+                  id="inquiry-reference"
+                  name="reference"
+                  type="text"
+                  placeholder="e.g. BSC-CS, MSC-SR, COLLOQ-27-01"
+                  class="mt-1.5 w-full border border-ink bg-ivory px-3.5 py-2.5 font-mono text-xs text-ink placeholder:text-slate/60"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="inquiry-message"
+                class="block font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink"
+              >
+                Statement or Inquiry Details *
+              </label>
+              <textarea
+                id="inquiry-message"
+                name="message"
+                rows="6"
+                required
+                placeholder="Include your intended intake term, prior academic background, or specific questions regarding studios, fellowships, or monographs."
+                class="mt-1.5 w-full border border-ink bg-ivory p-3.5 text-sm leading-relaxed text-ink placeholder:text-slate/60"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
+              <button
+                type="submit"
+                class="border border-burgundy bg-burgundy px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:border-ink hover:bg-ink"
+              >
+                {hasEndpoint ? 'Transmit Inquiry →' : 'Compose Email to Registrar →'}
+              </button>
+              <span class="font-mono text-[11px] text-slate">
+                Response time: 2 academic business days
+              </span>
+            </div>
+
+            <p
+              id="form-status"
+              aria-live="polite"
+              class="font-mono text-xs text-lab"
+            ></p>
+          </form>
+        </div>
+
+        <!-- Direct Departmental Contacts & Quadrangle Hours (5 cols) -->
+        <aside class="space-y-6 lg:col-span-5">
+          <div class="border border-ink bg-folio p-6">
+            <h2 class="border-b border-ink pb-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+              DIRECT DEPARTMENTAL DESKS
+            </h2>
+            <dl class="mt-4 space-y-4 font-mono text-xs">
+              <div>
+                <dt class="text-slate">GENERAL REGISTRAR</dt>
+                <dd class="mt-0.5">
+                  <a
+                    href={`mailto:${site.email}`}
+                    class="font-semibold text-burgundy underline underline-offset-3"
+                  >
+                    {site.email}
+                  </a>
+                </dd>
+              </div>
+
+              {
+                site.emails.admissions && (
+                  <div>
+                    <dt class="text-slate">ADMISSIONS &amp; FELLOWSHIPS</dt>
+                    <dd class="mt-0.5">
+                      <a
+                        href={`mailto:${site.emails.admissions}`}
+                        class="font-semibold text-ink underline underline-offset-3 hover:text-burgundy"
+                      >
+                        {site.emails.admissions}
+                      </a>
+                    </dd>
+                  </div>
+                )
+              }
+
+              {
+                site.emails.press && (
+                  <div>
+                    <dt class="text-slate">OPEN MONOGRAPH PRESS</dt>
+                    <dd class="mt-0.5">
+                      <a
+                        href={`mailto:${site.emails.press}`}
+                        class="font-semibold text-ink underline underline-offset-3 hover:text-burgundy"
+                      >
+                        {site.emails.press}
+                      </a>
+                    </dd>
+                  </div>
+                )
+              }
+
+              {
+                site.emails.legal && (
+                  <div>
+                    <dt class="text-slate">CHANCELLERY &amp; GOVERNANCE</dt>
+                    <dd class="mt-0.5">
+                      <a
+                        href={`mailto:${site.emails.legal}`}
+                        class="font-semibold text-ink underline underline-offset-3 hover:text-burgundy"
+                      >
+                        {site.emails.legal}
+                      </a>
+                    </dd>
+                  </div>
+                )
+              }
+            </dl>
+          </div>
+
+          <div class="border border-ink bg-stone p-6">
+            <h2 class="border-b border-ink pb-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+              CAMPUS LOCATION &amp; STUDIO HOURS
+            </h2>
+            <p class="mt-3 font-serif text-lg font-bold text-ink">
+              {site.company.legalName}
+            </p>
+            <p class="mt-1 text-sm text-slate">{site.company.address}</p>
+            <p class="mt-3 font-mono text-xs text-ink">{site.company.hours}</p>
+            <ul class="mt-4 space-y-1.5 border-t border-rule pt-3 font-mono text-xs text-slate">
+              {site.company.quadrangles.map((q) => <li>· {q}</li>)}
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#registrar-form');
+  const banner = document.querySelector<HTMLElement>('#prefill-banner');
+  const officeSel = document.querySelector<HTMLSelectElement>('#inquiry-office');
+  const refInput = document.querySelector<HTMLInputElement>('#inquiry-reference');
+  const msgInput = document.querySelector<HTMLTextAreaElement>('#inquiry-message');
+  const statusEl = document.querySelector<HTMLElement>('#form-status');
+
+  const params = new URLSearchParams(window.location.search);
+  const track = params.get('track');
+  const labs = params.get('labs');
+  const residency = params.get('residency');
+  const grant = params.get('grant');
+  const ects = params.get('ects');
+  const net = params.get('net');
+  const item = params.get('item');
+  const chair = params.get('chair');
+  const eventCode = params.get('event');
+
+  if (track && refInput && msgInput) {
+    refInput.value = track.toUpperCase();
+    const lines = [`Configured Degree Track: ${track}`];
+    if (ects) lines.push(`Planned Credit Volume: ${ects} ECTS`);
+    if (labs) lines.push(`Selected Specialization Labs: ${labs}`);
+    if (residency) lines.push(`Residency Bracket: ${residency}`);
+    if (grant) lines.push(`Estimated Fellowship Bracket: ${grant}% grant`);
+    if (net) lines.push(`Estimated Net Out-of-Pocket Tuition: EUR ${net}`);
+    lines.push('', 'Hello Admissions Committee, I would like to discuss submitting an application dossier for this study plan:');
+    msgInput.value = lines.join('\n');
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = `Pre-filled from Credit & Tuition Planner (${track.toUpperCase()})`;
+    }
+  } else if (item && refInput && msgInput && officeSel) {
+    refInput.value = item.toUpperCase();
+    if (item === 'executive-summer-studio') {
+      officeSel.value = 'Summer Executive Studio Registration';
+    } else if (item === 'monograph-print-folio') {
+      officeSel.value = 'Folio Wing — Open Monograph Press';
+    }
+    msgInput.value = `Requesting payment invoice / enrolment instructions for: ${item}\n\nPlease send wire or checkout details for the upcoming cohort.`;
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = `Pre-filled Enrolment / Invoice Request (${item})`;
+    }
+  } else if (chair && refInput && msgInput && officeSel) {
+    officeSel.value = 'Doctoral Supervision & Faculty Chair';
+    refInput.value = chair;
+    msgInput.value = `Dear ${chair},\n\nI am writing to inquire about research supervision / studio consultation regarding: `;
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = `Addressed to ${chair}`;
+    }
+  } else if (eventCode && refInput && msgInput && officeSel) {
+    officeSel.value = 'Public Colloquium & Campus Visit';
+    refInput.value = eventCode;
+    msgInput.value = `Please reserve 1 seat (or send open webcast credentials) for event ${eventCode}.`;
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = `Colloquium Seat Reservation (${eventCode})`;
+    }
+  }
+
+  form?.addEventListener('submit', (ev) => {
+    if (form.getAttribute('action')) return; // Configured POST backend handles it
+    ev.preventDefault();
+    const data = new FormData(form);
+    const to = form.dataset.fallbackEmail || 'registrar@example.com';
+    const siteName = form.dataset.siteName || 'Helvetia Institute';
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const office = String(data.get('office') || '').trim();
+    const ref = String(data.get('reference') || '').trim();
+    const message = String(data.get('message') || '').trim();
+
+    const subject = `[${siteName}] ${office}${ref ? ` — ${ref}` : ''}`;
+    const body = [
+      `Applicant / Sender: ${name} <${email}>`,
+      `Destination Desk: ${office}`,
+      ref ? `Reference Code: ${ref}` : '',
+      '',
+      message,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (statusEl) {
+      statusEl.textContent = `Opened your mail client addressed to ${to}.`;
+    }
+  });
+</script>

@@ -1,0 +1,31 @@
+---
+/** @block gazette/brand/Mark */
+interface Props {
+  class?: string;
+}
+const { class: className = 'h-8 w-8' } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 40 40"
+  class={className}
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect width="40" height="40" fill="#F7F6F1" />
+  <rect x="1.5" y="1.5" width="37" height="37" fill="none" stroke="#121315" stroke-width="2" />
+  <line x1="5" y1="9.5" x2="35" y2="9.5" stroke="#121315" stroke-width="1.75" />
+  <line x1="5" y1="12.5" x2="35" y2="12.5" stroke="#121315" stroke-width="0.85" />
+  <rect x="5" y="4.5" width="14" height="3" fill="#A61E18" />
+  <rect x="21" y="5.25" width="14" height="1.5" fill="#121315" />
+  <path
+    d="M7 32V16h3.6l4.4 9.2L19.4 16H23v16h-3.2V21.8L16.1 29.4h-2.2l-3.7-7.6V32H7z"
+    fill="#121315"
+  />
+  <line x1="26.2" y1="15.5" x2="26.2" y2="32.5" stroke="#CFCBC0" stroke-width="1.2" />
+  <rect x="28.8" y="16" width="6.2" height="5.2" fill="#A61E18" />
+  <rect x="28.8" y="23.4" width="6.2" height="1.7" fill="#121315" />
+  <rect x="28.8" y="26.9" width="6.2" height="1.7" fill="#121315" />
+  <rect x="28.8" y="30.4" width="4.4" height="1.7" fill="#4D5158" />
+</svg>

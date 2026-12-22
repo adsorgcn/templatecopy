@@ -1,0 +1,351 @@
+---
+/**
+ * Homepage (/) — Ordnance Survey Topographic Field-Atlas flagship for Ridgeline.
+ * Features cartographic hero, live Day 01–08 Elevation Profile Scrubber & Season/Pack-Weight
+ * Calibrator, featured multi-day crossings, 2027 departure board, leaders, dispatches and FAQ.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TopoMapSvg from '../components/TopoMapSvg.astro';
+import ElevationRouteScrubber from '../components/ElevationRouteScrubber.astro';
+import ExpeditionCard from '../components/ExpeditionCard.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { formatMoney, readMinutes, shortDate } from '../lib/util';
+import { faqPage, organization, website } from '../lib/schema';
+
+const [allExpeditions, allDepartures, allLeaders, allNotes, allFaq] = await Promise.all([
+  getCollection('expeditions'),
+  getCollection('departures'),
+  getCollection('leaders'),
+  getCollection('field-notes', (n) => !n.data.draft),
+  getCollection('faq', (f) => f.data.on.includes('home')),
+]);
+
+const leaderMap = new Map(allLeaders.map((l) => [l.id, l.data]));
+const expMap = new Map(allExpeditions.map((e) => [e.id, e.data]));
+
+const featuredExpeditions = allExpeditions
+  .filter((e) => e.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+const upcomingDepartures = allDepartures
+  .sort((a, b) => +a.data.startDate - +b.data.startDate)
+  .slice(0, 6);
+
+const leaders = allLeaders.sort((a, b) => a.data.order - b.data.order);
+const latestNotes = allNotes.sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const homeFaq = allFaq.sort((a, b) => a.data.position - b.data.position).map((f) => f.data);
+---
+
+<Base
+  description={site.description}
+  schema={[organization(), website(), faqPage(homeFaq)]}
+>
+  {/* Hero Survey Plate */}
+  <section class="border-b-[1.5px] border-obsidian py-10 lg:py-16">
+    <div class="shell">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <div class="mb-5 flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
+            <span class="pine-stamp">SHEET RL-01 // {site.seasonLedger.window}</span>
+            <span class="contour-stamp">{site.seasonLedger.datumCoords}</span>
+            <span class="grade-stamp">MAX {site.company.groupCap} WALKERS</span>
+          </div>
+
+          <h1 class="font-display text-display-l font-semibold text-obsidian">
+            Small-group ridge traverses <span class="italic font-normal text-pine">and coastal crossings,</span> eight walkers max.
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-lg leading-relaxed text-lichen">
+            We lead six original hut-to-hut mountain traverses, tidal fjord crossings and vehicle-free gravel pass circuits across Europe’s quietest high divides—guided by certified mountain leaders without luggage vans, crowds or haste.
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="/expeditions/" class="btn btn-pine">
+              <span>Explore All 6 Routes</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="/calendar/" class="btn btn-vellum">
+              <span>2027 Departure Board</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="#scrubber" class="btn btn-vellum">
+              <span>Scrub Elevation &amp; Kit</span>
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="atlas-card-heavy p-3 sm:p-4">
+            <div class="mb-2.5 flex items-center justify-between gap-2 border-b border-rule pb-2">
+              <span class="utm-label text-obsidian">Flagship Line // Valserine Divide</span>
+              <span class="utm-label text-waypoint">Grade B+ · 2,840m</span>
+            </div>
+            <TopoMapSvg
+              variant="contour"
+              motif="alpine-pass"
+              coordinates="46°14'N · 07°38'E"
+              maxElevationM={2840}
+              label="VALSERINE 1:25,000"
+            />
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-lichen">
+              <span>8 Days · 114.2 km · 7 Stone Refuges</span>
+              <a href="/expeditions/valserine-high-traverse/" class="text-link font-semibold text-obsidian">
+                Open Survey Sheet →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 4-Cell Field Telemetry Strip */}
+      <dl class="mt-10 grid grid-cols-2 border-[1.5px] border-obsidian bg-vellum lg:grid-cols-4">
+        <div class="border-b border-r border-rule p-4 sm:p-5 lg:border-b-0">
+          <dt class="utm-label text-lichen">Strict Party Ceiling</dt>
+          <dd class="datum-num mt-1.5 text-2xl text-obsidian sm:text-3xl">8 Walkers</dd>
+          <p class="mt-1 font-mono text-xs text-lichen">1:8 three-season · 2:8 winter mesa</p>
+        </div>
+        <div class="border-b border-rule p-4 sm:p-5 lg:border-b-0 lg:border-r">
+          <dt class="utm-label text-lichen">Surveyed Traverses</dt>
+          <dd class="datum-num mt-1.5 text-2xl text-pine sm:text-3xl">6 Original Lines</dd>
+          <p class="mt-1 font-mono text-xs text-lichen">680m sea stacks to 2,840m cols</p>
+        </div>
+        <div class="border-r border-rule p-4 sm:p-5">
+          <dt class="utm-label text-lichen">Trimmed Base Pack</dt>
+          <dd class="datum-num mt-1.5 text-2xl text-waypoint sm:text-3xl">5.9 – 8.8 kg</dd>
+          <p class="mt-1 font-mono text-xs text-lichen">Staffed refuges · zero heavy tents</p>
+        </div>
+        <div class="p-4 sm:p-5">
+          <dt class="utm-label text-lichen">Solo Walker Policy</dt>
+          <dd class="datum-num mt-1.5 text-2xl text-obsidian sm:text-3xl">$0 Surcharge</dd>
+          <p class="mt-1 font-mono text-xs text-lichen">Shared alpine bunks &amp; twin lofts</p>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  {/* Signature Interactive Day 01–08 Elevation Profile Scrubber & Season/Pack-Weight Calibrator */}
+  <ElevationRouteScrubber id="scrubber" />
+
+  {/* Featured Multi-Day Expeditions */}
+  <section class="section-y survey-band">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="utm-label text-waypoint">02 // GUIDED MULTI-DAY ROUTES</p>
+          <h2 class="mt-2 font-display text-display-m font-semibold text-obsidian">
+            Six crossings drawn <span class="italic font-normal text-pine">along the high contour</span>
+          </h2>
+        </div>
+        <a href="/expeditions/" class="btn btn-vellum self-start sm:self-auto">
+          <span>All 6 Expedition Sheets</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        {featuredExpeditions.map((entry) => (
+          <ExpeditionCard
+            entry={entry}
+            leaderName={leaderMap.get(entry.data.leader.id)?.name}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* 2027 Scheduled Departure Ledger Preview */}
+  <section class="section-y survey-band bg-contour/40">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="utm-label text-pine">03 // 2027 FIELD SCHEDULE</p>
+          <h2 class="mt-2 font-display text-display-m font-semibold text-obsidian">
+            Upcoming berths <span class="italic font-normal text-pine">&amp; railhead rendezvous</span>
+          </h2>
+        </div>
+        <a href="/calendar/" class="btn btn-pine self-start sm:self-auto">
+          <span>Full 12-Departure Calendar</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="survey-table-wrap mt-8" tabindex="0" role="region" aria-label="Upcoming 2027 scheduled departures">
+        <table class="survey-table">
+          <thead>
+            <tr>
+              <th scope="col">Code</th>
+              <th scope="col">Expedition Route</th>
+              <th scope="col">2027 Window</th>
+              <th scope="col">Leader</th>
+              <th scope="col">Open Berths</th>
+              <th scope="col">Tariff</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {upcomingDepartures.map((dep) => {
+              const exp = expMap.get(dep.data.expedition.id);
+              const leader = leaderMap.get(dep.data.leader.id);
+              const statusCls =
+                dep.data.status === 'Waitlist'
+                  ? 'contour-stamp'
+                  : dep.data.status === '2 Berths Left'
+                    ? 'grade-stamp'
+                    : 'pine-stamp';
+              return (
+                <tr>
+                  <td class="font-mono text-xs font-semibold text-lichen">{dep.data.id}</td>
+                  <td>
+                    <a
+                      href={`/expeditions/${dep.data.expedition.id}/`}
+                      class="font-display font-semibold text-obsidian hover:text-pine hover:underline"
+                    >
+                      {exp?.title ?? dep.data.expedition.id}
+                    </a>
+                    <span class="block font-mono text-[11px] text-lichen">{dep.data.rendezvous}</span>
+                  </td>
+                  <td class="font-mono text-xs text-obsidian">
+                    {shortDate(dep.data.startDate)} – {shortDate(dep.data.endDate)}
+                  </td>
+                  <td class="text-sm text-obsidian">
+                    <a href="/guides/" class="hover:text-waypoint hover:underline">
+                      {leader?.name ?? 'Lead Guide'}
+                    </a>
+                  </td>
+                  <td>
+                    <span class={statusCls}>
+                      {dep.data.status} · {dep.data.openBerths}/{dep.data.groupCap}
+                    </span>
+                  </td>
+                  <td class="font-mono text-sm font-semibold text-obsidian">
+                    {formatMoney(dep.data.tariff)}
+                  </td>
+                  <td>
+                    <a
+                      href={`/book/?route=${dep.data.expedition.id}&departure=${dep.data.id}#questionnaire`}
+                      class="font-mono text-xs font-semibold uppercase tracking-wider text-pine underline underline-offset-4 hover:text-waypoint"
+                    >
+                      {dep.data.status === 'Waitlist' ? 'Waitlist →' : 'Hold Berth →'}
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* Field Doctrine & Expedition Leaders */}
+  <section class="section-y survey-band">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="utm-label text-waypoint">04 // CERTIFIED LEADERSHIP</p>
+        <h2 class="mt-2 font-display text-display-s font-semibold text-obsidian">
+          Guided by mountain wardens, <span class="italic font-normal text-pine">coastal skippers &amp; pass mechanics</span>
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-lichen">
+          We never subcontract departures to seasonal agency freelancers. Every crossing is led in person by one of our four salaried expedition principals, each holding 160 to 240 hours of active wilderness trauma certification.
+        </p>
+        <a href="/guides/" class="btn btn-vellum mt-6">
+          <span>Meet All 4 Leaders</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+        {leaders.map((l) => (
+          <article class="atlas-card flex flex-col justify-between p-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 border-b border-rule pb-2.5">
+                <span class="utm-label text-pine">{l.data.bearingLabel}</span>
+                <span class="font-mono text-xs text-lichen">{l.data.seasonsLed} seasons · {l.data.firstAidHours}h medical</span>
+              </div>
+              <h3 class="mt-3 font-display text-xl font-semibold text-obsidian">{l.data.name}</h3>
+              <p class="font-mono text-xs uppercase tracking-wider text-waypoint">{l.data.role}</p>
+              <p class="mt-2.5 text-sm leading-relaxed text-lichen">{l.data.bio}</p>
+            </div>
+            <p class="mt-4 border-t border-rule pt-2.5 font-mono text-xs text-obsidian">
+              Languages: {l.data.languages.join(' · ')}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Latest Field Notes Dispatches */}
+  <section class="section-y survey-band bg-contour/35">
+    <div class="shell">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="utm-label text-pine">05 // FIELD NOTES &amp; DISPATCHES</p>
+          <h2 class="mt-2 font-display text-display-s font-semibold text-obsidian">
+            Practical craft from <span class="italic font-normal text-pine">above two thousand metres</span>
+          </h2>
+        </div>
+        <a href="/field-notes/" class="btn btn-vellum self-start sm:self-auto">
+          <span>Read All Dispatches</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {latestNotes.map((note) => {
+          const author = leaderMap.get(note.data.author.id);
+          return (
+            <article class="atlas-card flex flex-col justify-between p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2 font-mono text-xs text-lichen">
+                  <span>{note.data.code}</span>
+                  <span>{readMinutes(note.body)} min read</span>
+                </div>
+                <h3 class="mt-3 font-display text-xl font-semibold text-obsidian">
+                  <a href={`/field-notes/${note.id}/`} class="hover:text-pine hover:underline">
+                    {note.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-lichen">
+                  {note.data.description}
+                </p>
+              </div>
+              <div class="mt-5 flex items-center justify-between border-t border-rule pt-3 font-mono text-xs text-lichen">
+                <span>{author?.name ?? 'Field Desk'}</span>
+                <a href={`/field-notes/${note.id}/`} class="font-semibold text-pine hover:text-waypoint">
+                  Read →
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  {/* Frequently Asked Field Questions */}
+  <section class="section-y survey-band">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="utm-label text-waypoint">06 // PRE-DEPARTURE BRIEFING</p>
+        <h2 id="home-faq-heading" class="mt-2 font-display text-display-s font-semibold text-obsidian">
+          Common questions on <span class="italic font-normal text-pine">grades, huts &amp; weather</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-lichen">
+          Full weather-rerouting authority and mandatory rescue insurance clauses are published in our{' '}
+          <a href="/terms/" class="text-link">Terms of Expedition</a>.
+        </p>
+      </div>
+      <div class="lg:col-span-8">
+        <FaqList items={homeFaq} headingId="home-faq-heading" />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

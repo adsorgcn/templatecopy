@@ -1,0 +1,18 @@
+{
+  "id": "drawingReview",
+  "code": "PKG-02",
+  "name": "Architect’s Tender & Millwork Review",
+  "summary": "Desk-based technical review of your architect's RIBA Stage 3/4 drawings to resolve joinery junctions, timber spans and budget alignment prior to tender.",
+  "price": 480,
+  "turnaround": "5 working days from PDF/DWG upload",
+  "creditNote": "100% credited toward Stage 02 shop drawings within 90 days",
+  "deliverables": [
+    "Redlined millwork & structural timber buildability notes on your drawings",
+    "Value-engineering material alternatives across Tier 01, 02 and 03 swatches",
+    "First-fix ventilation, extraction & pocket-door clearance verification",
+    "45-minute video or workshop table review with your architect"
+  ],
+  "ctaLabel": "Commission Drawing Review",
+  "featured": false,
+  "order": 2
+}

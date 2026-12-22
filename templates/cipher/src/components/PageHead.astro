@@ -1,0 +1,68 @@
+---
+/**
+ * @block cipher/layout/PageHead
+ * Buio-style two-tone page header with plain section index, breadcrumbs and optional 1-bit Bayer plate.
+ */
+import BayerDither from './BayerDither.astro';
+
+interface Props {
+  index: string;
+  crumbs?: { label: string; href?: string }[];
+  title: string;
+  secondLine: string;
+  lead?: string;
+  plate?: 'sphere' | 'merkle' | 'hypercube' | 'horizon';
+  plateCaption?: string;
+}
+
+const { index, crumbs = [], title, secondLine, lead, plate, plateCaption } = Astro.props;
+---
+
+<section class="border-b border-rule bg-void pt-12 pb-12 sm:pt-16 sm:pb-16">
+  <div class="shell">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+      <p class="readout text-ice">{index}</p>
+      {
+        crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" class="font-mono text-xs text-steel">
+            <ol class="flex flex-wrap items-center gap-2">
+              {crumbs.map((c, idx) => (
+                <li class="inline-flex items-center gap-2">
+                  {idx > 0 && <span aria-hidden="true">/</span>}
+                  {c.href ? (
+                    <a href={c.href} class="text-ash transition-colors hover:text-white">
+                      {c.label}
+                    </a>
+                  ) : (
+                    <span class="text-white" aria-current="page">
+                      {c.label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+    </div>
+
+    <div class:list={['mt-8 grid items-start gap-8', plate ? 'lg:grid-cols-12' : '']}>
+      <div class:list={[plate ? 'lg:col-span-8' : 'max-w-4xl']}>
+        <h1 class="display-heading text-display-l">
+          <span class="block text-white">{title}</span>
+          <span class="block text-ash">{secondLine}</span>
+        </h1>
+        {lead && <p class="mt-5 max-w-[62ch] text-base leading-relaxed text-ash sm:text-lg">{lead}</p>}
+        <slot />
+      </div>
+
+      {
+        plate && (
+          <div class="lg:col-span-4">
+            <BayerDither variant={plate} caption={plateCaption} compact />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

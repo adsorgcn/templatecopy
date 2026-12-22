@@ -1,0 +1,76 @@
+---
+/** @block arcade/brand/Mark */
+interface Props {
+  class?: string;
+  variant?: 'default' | 'mono-light' | 'mono-dark';
+}
+
+const { class: className = 'w-8 h-8', variant = 'default' } = Astro.props;
+
+const palette =
+  variant === 'mono-light'
+    ? {
+        bg: '#0C141B',
+        ring: '#F4EDD9',
+        accent: '#F4EDD9',
+        hands: '#F4EDD9',
+        wave: '#F4EDD9',
+        rule: '#9DB2C4',
+      }
+    : variant === 'mono-dark'
+      ? {
+          bg: '#F4EDD9',
+          ring: '#0C141B',
+          accent: '#0C141B',
+          hands: '#0C141B',
+          wave: '#0C141B',
+          rule: '#2B4257',
+        }
+      : {
+          bg: '#13202B',
+          ring: '#F2B84B',
+          accent: '#F2B84B',
+          hands: '#F4EDD9',
+          wave: '#38BDF8',
+          rule: '#2B4257',
+        };
+---
+
+<svg
+  class={className}
+  viewBox="0 0 64 64"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <rect width="64" height="64" rx="10" fill={palette.bg} />
+  <rect x="3.5" y="3.5" width="57" height="57" rx="7.5" stroke={palette.rule} stroke-width="2" />
+  <circle cx="32" cy="29" r="16.5" stroke={palette.ring} stroke-width="2.4" />
+  <circle
+    cx="32"
+    cy="29"
+    r="11.5"
+    stroke={palette.rule}
+    stroke-width="1.4"
+    stroke-dasharray="3 2.5"
+  />
+  <path
+    d="M32 8.5v4.5M32 45v4.5M11.5 29H16M48 29h4.5M17.5 14.5l3.2 3.2M43.3 40.3l3.2 3.2M46.5 14.5l-3.2 3.2M20.7 40.3l-3.2 3.2"
+    stroke={palette.accent}
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M32 29V17.5M32 29l8 4.8"
+    stroke={palette.hands}
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+  <circle cx="32" cy="29" r="3.2" fill={palette.accent} />
+  <path
+    d="M11 51.5c4.2-2.5 8.4-2.5 12.6 0s8.4 2.5 12.6 0 8.4-2.5 12.6 0"
+    stroke={palette.wave}
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+</svg>

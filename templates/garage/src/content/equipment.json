@@ -1,0 +1,65 @@
+[
+  {
+    "id": "eq-megohm",
+    "bay": "BAY 01–02",
+    "instrument": "1,000V High-Voltage Insulation & Milliohm Tester",
+    "purpose": "Traction battery busbar isolation resistance & equipotential bonding verification",
+    "standard": "IEC 61557-2 / UN ECE R100",
+    "tolerance": "±1.5% (0.1 MΩ – 20 GΩ)",
+    "calibratedUntil": "2027-09"
+  },
+  {
+    "id": "eq-alignment",
+    "bay": "BAY 03",
+    "instrument": "4-Camera 3D Optical Target Laser Alignment Rack",
+    "purpose": "Loaded camber, caster, individual toe, scrub radius & thrust-angle geometry",
+    "standard": "ISO 10360 Optical Metrology",
+    "tolerance": "±0.01° angle / ±0.2 mm track",
+    "calibratedUntil": "2027-08"
+  },
+  {
+    "id": "eq-torque",
+    "bay": "ALL BAYS",
+    "instrument": "Digital Angle-Sensing Torque Wrench Set (4 – 340 Nm)",
+    "purpose": "Wheel lug, subframe stretch-bolt & HV terminal torque logging to job card",
+    "standard": "ISO 6789-1:2017 Type II",
+    "tolerance": "±1.0% clockwise / ±1.5% angle",
+    "calibratedUntil": "2027-06"
+  },
+  {
+    "id": "eq-coolant",
+    "bay": "BAY 01",
+    "instrument": "Venturi Vacuum Coolant Fill & Conductivity Meter",
+    "purpose": "Airlock-free 800V battery plate purging & dielectric glycol conductivity testing",
+    "standard": "ASTM D1125 Conductivity",
+    "tolerance": "-0.90 bar / ±0.2 µS/cm",
+    "calibratedUntil": "2027-10"
+  },
+  {
+    "id": "eq-micrometer",
+    "bay": "BAY 05",
+    "instrument": "Magnetic-Base Dial Test Indicator & Brake Fluid Boil Tester",
+    "purpose": "Mounted disc lateral runout measurement & physical equilibrium wet boil-point test",
+    "standard": "DIN 878 / SAE J1704",
+    "tolerance": "±0.005 mm / ±2°C boil",
+    "calibratedUntil": "2027-07"
+  },
+  {
+    "id": "eq-heatpump",
+    "bay": "BAY 06",
+    "instrument": "Dual-Circuit Heat-Pump Recovery & Nitrogen Decay Bench",
+    "purpose": "Non-conductive POE compressor charge weighing for EV chiller + cabin heat pumps",
+    "standard": "SAE J2843 / R-1234yf Purity",
+    "tolerance": "±5 g refrigerant mass",
+    "calibratedUntil": "2027-11"
+  },
+  {
+    "id": "eq-ultrasonic",
+    "bay": "BAY 07",
+    "instrument": "Dual-Substrate Ferrous / Aluminium Ultrasonic Coating Gauge",
+    "purpose": "42-panel clear-coat micron mapping prior to decontamination or pre-purchase sign-off",
+    "standard": "ISO 2178 / ISO 2360",
+    "tolerance": "±1.0 µm (0 – 1,500 µm)",
+    "calibratedUntil": "2027-12"
+  }
+]

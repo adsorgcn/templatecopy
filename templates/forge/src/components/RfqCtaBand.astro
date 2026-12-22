@@ -1,0 +1,44 @@
+---
+/**
+ * @block forge/cta/RfqCtaBand
+ * Closing engineering RFQ & 24-hour DFM review action band.
+ */
+import { site } from '../site.config';
+---
+
+<section class="datum-band bg-billet/75 py-14 sm:py-18">
+  <div class="shell">
+    <div class="spec-panel-heavy datum-corners bg-surface p-6 sm:p-10 lg:p-12">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="cobalt-chip">24H CAM &amp; DFM TURNAROUND</span>
+            <span class="tolerance-chip">{site.capacity.note}</span>
+          </div>
+          <h2 class="headline mt-4 text-display-m text-steel">
+            Ready to price a 2D GD&amp;T print or multi-line BOM?
+          </h2>
+          <p class="mt-3 max-w-2xl text-base leading-relaxed text-gunmetal">
+            Configure quantities on our interactive BOM desk or transmit your <code class="font-mono text-sm text-steel">STEP + PDF</code> package directly to our CAM engineers. Every quote includes volume breaks (25 to 5,000 pcs), NRE amortization and DFM wall/tolerance notes.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 lg:col-span-4">
+          <a href="/rfq/" class="btn btn-cobalt w-full">
+            <span>Open BOM &amp; Print RFQ Desk</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/rfq/#sample-kits" class="btn btn-plate w-full">
+            <span>Order Physical Sample Kit</span>
+          </a>
+          <p class="text-center font-mono text-xs text-gunmetal">
+            Direct CAM intake:{' '}
+            <a href={`mailto:${site.emails.rfq || site.email}`} class="text-link font-medium">
+              {site.emails.rfq || site.email}
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

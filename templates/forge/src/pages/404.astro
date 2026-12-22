@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const routes = [
+  { code: '01', label: 'Home & Exploded Assembly Quoter', href: '/' },
+  { code: '02', label: 'OEM Reference Assemblies Catalog', href: '/products/' },
+  { code: '03', label: '5-Axis Machine Park & Alloys', href: '/capabilities/' },
+  { code: '04', label: 'CMM Quality Lab & Export Crating', href: '/quality/' },
+  { code: '05', label: 'Interactive BOM & Print RFQ Desk', href: '/rfq/' },
+];
+---
+
+<Base
+  title="404 — Drawing Sheet Not Found"
+  description={`The requested drawing coordinate or specification sheet does not exist on ${site.name}. Return to the main factory catalog or BOM RFQ desk.`}
+  noindex
+>
+  <section class="section-y">
+    <div class="shell">
+      <div class="spec-panel-heavy datum-corners bg-surface p-6 sm:p-10 md:p-14">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-steel pb-4">
+          <span class="cobalt-chip">ERR-404 // UNINDEXED DRAWING</span>
+          <span class="tolerance-chip">COORDINATE OUT OF ENVELOPE</span>
+        </div>
+
+        <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7">
+            <p class="font-mono text-5xl font-semibold tracking-tighter text-cobalt sm:text-7xl" aria-hidden="true">
+              404 // VOID
+            </p>
+            <h1 class="headline mt-4 text-display-m text-steel">
+              This drawing number is outside the active catalog.
+            </h1>
+            <p class="mt-4 max-w-xl text-base leading-relaxed text-gunmetal">
+              The part slug may have been superseded in a newer revision or mistyped. Select one of the verified plant sheets below to continue.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5">
+            <p class="spec-code mb-3 text-steel">Verified Plant Coordinates</p>
+            <ul class="divide-y divide-rule border-[1.5px] border-steel bg-alloy">
+              {
+                routes.map((r) => (
+                  <li>
+                    <a
+                      href={r.href}
+                      class="flex items-center justify-between gap-3 px-4 py-3.5 font-mono text-xs uppercase tracking-wider text-steel transition-colors hover:bg-surface hover:text-cobalt"
+                    >
+                      <span>
+                        <span class="mr-2 font-semibold text-cobalt">{r.code}</span>
+                        {r.label}
+                      </span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

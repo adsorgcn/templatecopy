@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+
+<BaseLayout
+  title="404 — Archival Folio Not Found"
+  description="The requested syllabus, faculty dossier, or technical monograph folio could not be located in the Helvetia Institute archive."
+  is404={true}
+  noindex={true}
+>
+  <section class="py-18 sm:py-26">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div class="border-2 border-ink bg-folio p-8 sm:p-12">
+        <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-burgundy">
+          HTTP 404 // CATALOGUE RECORD NOT FOUND
+        </p>
+        <h1 class="mt-3 font-serif text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl">
+          Folio Not Found in{' '}
+          <span class="text-burgundy">{site.name} Archive.</span>
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-slate">
+          The requested page or persistent shelfmark may have moved to a new monograph series volume
+          or updated academic year syllabus.
+        </p>
+
+        <div class="mt-8 grid gap-3 sm:grid-cols-2">
+          <a
+            href="/"
+            class="flex items-center justify-between border border-burgundy bg-burgundy px-4 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:border-ink hover:bg-ink"
+          >
+            <span>Return to Institute Home</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="/programs/"
+            class="flex items-center justify-between border border-ink bg-ivory px-4 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:bg-stone"
+          >
+            <span>Academic Degree Tracks</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="/research/"
+            class="flex items-center justify-between border border-ink bg-ivory px-4 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:bg-stone"
+          >
+            <span>Open Monograph Press</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="/admissions/"
+            class="flex items-center justify-between border border-ink bg-ivory px-4 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:bg-stone"
+          >
+            <span>Tuition &amp; Aid Calculator</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

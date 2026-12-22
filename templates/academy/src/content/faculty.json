@@ -1,0 +1,110 @@
+[
+  {
+    "id": "anselm-vonderach",
+    "name": "Prof. Dr. Anselm Vonderach",
+    "title": "Dean of Studies & Chair of Formal Verification Systems",
+    "chair": "Chair of Formal Verification & Distributed Systems",
+    "doctorate": "Dr. sc. techn., Aarau Polytechnic Academy",
+    "office": "Quadrangle A · Room A-314",
+    "officeHours": "Tuesdays 14:00–16:30 CET",
+    "researchAreas": [
+      "Proof-carrying spatial control",
+      "Deterministic distributed kernels",
+      "Synchronous safety invariants"
+    ],
+    "monographCount": 14,
+    "supervisingDoctoral": true,
+    "bio": "Leads research on machine-checked safety proofs for cyber-physical actuators and synchronous infrastructure controllers. Editor-in-Chief of the Helvetia Technical Monographs series since 2019.",
+    "order": 1
+  },
+  {
+    "id": "clara-lindqvist",
+    "name": "Prof. Dr. Clara Lindqvist",
+    "title": "Full Professor & Head of Spatial Timber Robotics",
+    "chair": "Chair of Robotic Fabrication & Structural Joinery",
+    "doctorate": "Dr. Eng., Nordic School of Spatial Mechanics",
+    "office": "Quadrangle B · Fabrication Hall B-102",
+    "officeHours": "Wednesdays 10:00–12:30 CET",
+    "researchAreas": [
+      "6-axis robotic timber joinery",
+      "Non-planar mortise geometry",
+      "Reversible dry-fit shell structures"
+    ],
+    "monographCount": 11,
+    "supervisingDoctoral": true,
+    "bio": "Directs the 750 m² dual-gantry robotic timber hall in Quadrangle B, investigating adhesive-free interlocking beech structures verified by closed-loop force-torque feedback.",
+    "order": 2
+  },
+  {
+    "id": "matteo-bregaglia",
+    "name": "Prof. Dr. Matteo Bregaglia",
+    "title": "Associate Professor of Climate Grid & Urban Thermodynamics",
+    "chair": "Laboratory for Alpine & Urban Energy Meshes",
+    "doctorate": "Dr. phil. nat., Valais Institute of Earth & Grid Sciences",
+    "office": "Quadrangle A · Room A-208",
+    "officeHours": "Thursdays 13:30–16:00 CET",
+    "researchAreas": [
+      "Finite-volume microclimate solvers",
+      "District thermal storage dispatch",
+      "Radiative canyon flux modeling"
+    ],
+    "monographCount": 9,
+    "supervisingDoctoral": true,
+    "bio": "Develops multi-resolution finite-element solvers coupling urban building envelopes with seasonal borehole thermal storage across high-altitude European municipalities.",
+    "order": 3
+  },
+  {
+    "id": "helene-kellerhals",
+    "name": "Prof. Dr. Hélène Kellerhals",
+    "title": "Associate Professor of Computational Geometry & Meshes",
+    "chair": "Chair of Discrete Differential Geometry",
+    "doctorate": "Dr. math., Leman Institute of Applied Logic",
+    "office": "Quadrangle A · Room A-410",
+    "officeHours": "Mondays 15:00–17:00 CET",
+    "researchAreas": [
+      "Developable surface rationalization",
+      "Geodesic gridshell topology",
+      "Isogeometric shell analysis"
+    ],
+    "monographCount": 12,
+    "supervisingDoctoral": true,
+    "bio": "Investigates discrete curvature flows and developable panelization algorithms that allow doubly curved architectural shells to be fabricated from flat sheet stock without waste.",
+    "order": 4
+  },
+  {
+    "id": "jonas-reutlinger",
+    "name": "Dr. Jonas Reutlinger",
+    "title": "Senior Research Fellow & Master Studio Coordinator",
+    "chair": "Chair of Embedded Sensing & Field Instrumentation",
+    "doctorate": "Dr. sc. techn., Helvetia Institute",
+    "office": "Quadrangle B · Sensor Lab B-215",
+    "officeHours": "Fridays 09:30–12:00 CET",
+    "researchAreas": [
+      "Battery-free structural strain telemetry",
+      "Acoustic emission crack localization",
+      "Long-horizon timber moisture arrays"
+    ],
+    "monographCount": 6,
+    "supervisingDoctoral": false,
+    "bio": "Coordinates the first-year M.Sc. Spatial Robotics studio sequence and designs ultra-low-power structural monitoring instrumentation deployed across experimental pavilions.",
+    "order": 5
+  },
+  {
+    "id": "nadia-solothurner",
+    "name": "Dr. Nadia Solothurner",
+    "title": "Director of the Open Monograph Press & Archival Computing",
+    "chair": "Folio Wing — Open Monograph Press",
+    "doctorate": "Dr. rer. soc., Rhenish Academy of Archival Sciences",
+    "office": "Folio Wing · Room F-104",
+    "officeHours": "Tuesdays & Thursdays 11:00–13:00 CET",
+    "researchAreas": [
+      "Reproducible computational artifacts",
+      "Long-term archival typesetting",
+      "Deterministic container preservation"
+    ],
+    "monographCount": 7,
+    "supervisingDoctoral": false,
+    "bio": "Oversees peer-review reproducibility audits, persistent archival indexing, and open print-and-digital production for every technical monograph issued by the Institute.",
+    "order": 6
+  }
+]

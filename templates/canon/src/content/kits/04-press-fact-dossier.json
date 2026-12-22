@@ -1,0 +1,18 @@
+{
+  "code": "KIT-04",
+  "title": "Meridian Transit Press & Editorial Fact Dossier",
+  "category": "Pressroom Dossier",
+  "formats": ["TXT", "Editorial Spec"],
+  "sizeLabel": "3.2 KB Dossier",
+  "checksum": "SHA256 · B60E-12F8",
+  "summary": "Accredited media briefing covering rail corridor designations (R1–R4), harbor catamaran routes (F1–F6), attribution rules, and finish codes.",
+  "contents": [
+    "Approved institutional naming and capitalization table",
+    "Mandatory dark-ink contrast rules for print & broadcast lower-thirds",
+    "MT-Coat 01–08 architectural finish summary"
+  ],
+  "downloadHref": "/kits/meridian-press-fact-sheet.txt",
+  "downloadFilename": "meridian-press-fact-sheet.txt",
+  "usageRight": "Accredited Media & Academic Citation",
+  "order": 4
+}

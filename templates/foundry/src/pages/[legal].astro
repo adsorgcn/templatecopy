@@ -1,0 +1,70 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { shortDate } from '../lib/format';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('legal');
+  return docs.map((doc) => ({
+    params: { legal: doc.id },
+    props: { doc, allDocs: docs },
+  }));
+}
+
+const { doc, allDocs } = Astro.props;
+const { Content } = await render(doc);
+
+const order = ['privacy', 'terms', 'refund'];
+const navDocs = [...allDocs].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+---
+
+<Base
+  title={doc.data.title}
+  description={doc.data.description}
+  crumbs={[{ name: doc.data.title, path: `/${doc.id}/` }]}
+>
+  <section class="py-10 sm:py-16">
+    <div class="shell">
+      <div class="mx-auto max-w-3xl">
+        <!-- Policy Switcher Bar -->
+        <nav aria-label="Legal policies" class="mb-6 flex flex-wrap gap-2">
+          {
+            navDocs.map((item) => {
+              const active = item.id === doc.id;
+              return (
+                <a
+                  href={`/${item.id}/`}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'rounded-xs border px-3 py-1.5 font-mono text-xs transition-colors',
+                    active
+                      ? 'border-punch bg-punch-wash/70 font-semibold text-ink'
+                      : 'border-metric bg-cream text-proof hover:border-ink hover:text-ink',
+                  ]}
+                >
+                  {item.data.title}
+                </a>
+              );
+            })
+          }
+        </nav>
+
+        <div class="specimen-sheet p-6 sm:p-9">
+          <div class="border-b border-metric pb-5">
+            <span class="spec-mono text-punch">
+              FOUNDRY POLICY DOCUMENT · UPDATED {shortDate(doc.data.updated).toUpperCase()}
+            </span>
+            <h1 class="serif-display mt-1.5 text-broadsheet-m font-bold text-ink">
+              {doc.data.title}
+            </h1>
+            <p class="mt-2 text-base text-proof">{doc.data.description}</p>
+          </div>
+
+          <div class="prose-broadsheet mt-6">
+            <Content />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,454 @@
+---
+/** @block arcade/visual/DioramaSvg */
+interface Props {
+  kind: 'lock-station' | 'bell-tower' | 'cast-ivo' | 'cast-senna' | 'escapement' | 'hydrophone';
+  instanceId: string;
+  class?: string;
+  label?: string;
+}
+
+const {
+  kind,
+  instanceId,
+  class: className = 'w-full h-auto',
+  label,
+} = Astro.props;
+
+const skyGradId = `sky-${instanceId}`;
+const glowGradId = `glow-${instanceId}`;
+const clipChamberId = `clip-${instanceId}`;
+---
+
+<div class="diorama-canvas relative overflow-hidden bg-dusk">
+  <svg
+    class={className}
+    viewBox="0 0 640 400"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    role={label ? 'img' : undefined}
+    aria-label={label || undefined}
+    aria-hidden={label ? undefined : 'true'}
+  >
+    <defs>
+      <linearGradient id={skyGradId} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--diorama-sky-top, #152838)" />
+        <stop offset="100%" stop-color="var(--diorama-sky-bottom, #213B50)" />
+      </linearGradient>
+      <radialGradient id={glowGradId} cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#F2B84B" stop-opacity="0.52" />
+        <stop offset="100%" stop-color="#F2B84B" stop-opacity="0" />
+      </radialGradient>
+      <clipPath id={clipChamberId}>
+        <rect x="24" y="20" width="592" height="360" />
+      </clipPath>
+    </defs>
+
+    <!-- Atmospheric Harbor Sky & Architectural Chart Grid -->
+    <rect x="0" y="0" width="640" height="400" fill="#0C141B" />
+    <rect x="24" y="20" width="592" height="360" fill={`url(#${skyGradId})`} />
+
+    <g stroke="#2B4257" stroke-opacity="0.32" stroke-width="1">
+      <line x1="24" y1="92" x2="616" y2="92" />
+      <line x1="24" y1="164" x2="616" y2="164" />
+      <line x1="24" y1="236" x2="616" y2="236" />
+      <line x1="24" y1="308" x2="616" y2="308" />
+      <line x1="142" y1="20" x2="142" y2="380" />
+      <line x1="260" y1="20" x2="260" y2="380" />
+      <line x1="378" y1="20" x2="378" y2="380" />
+      <line x1="496" y1="20" x2="496" y2="380" />
+    </g>
+
+    {
+      kind === 'lock-station' && (
+        <g clip-path={`url(#${clipChamberId})`}>
+          <!-- Distant Estuary Breakwater & Moon/Overcast Disc -->
+          <circle
+            cx="110"
+            cy="72"
+            r="20"
+            fill="#F2B84B"
+            class="diorama-glow"
+            style="opacity: var(--diorama-lantern-glow, 0.16)"
+          />
+          <path d="M24 176h145l22-14h260l24 14h141" stroke="#2B4257" stroke-width="1.5" />
+
+          <!-- Left & Right Dressed Basalt Lock Chamber Walls -->
+          <rect x="38" y="132" width="112" height="248" fill="#13202B" stroke="#2B4257" stroke-width="2" />
+          <rect x="490" y="114" width="112" height="266" fill="#13202B" stroke="#2B4257" stroke-width="2" />
+
+          <!-- Upper Wheelhouse Observatory atop Right Quay -->
+          <rect x="500" y="72" width="88" height="42" fill="#1B2C3B" stroke="#F2B84B" stroke-width="1.6" />
+          <polygon points="492,72 544,44 596,72" fill="#13202B" stroke="#F2B84B" stroke-width="1.8" />
+
+          <!-- Control House atop Left Quay -->
+          <rect x="52" y="94" width="76" height="38" fill="#1B2C3B" stroke="#2B4257" stroke-width="1.6" />
+          <polygon points="46,94 90,72 134,94" fill="#13202B" stroke="#2B4257" stroke-width="1.6" />
+
+          <!-- Lantern Halos & Windows (Warm Amber in High-Tide Lantern Night) -->
+          <circle
+            cx="544"
+            cy="92"
+            r="56"
+            fill={`url(#${glowGradId})`}
+            class="diorama-glow"
+            style="opacity: var(--diorama-lantern-glow, 0.16)"
+          />
+          <circle
+            cx="90"
+            cy="112"
+            r="42"
+            fill={`url(#${glowGradId})`}
+            class="diorama-glow"
+            style="opacity: var(--diorama-lantern-glow, 0.16)"
+          />
+          <rect x="514" y="82" width="14" height="22" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+          <rect x="536" y="82" width="14" height="22" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+          <rect x="558" y="82" width="14" height="22" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+          <rect x="66" y="103" width="16" height="18" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+          <rect x="94" y="103" width="16" height="18" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+
+          <!-- Overhead Chain Gantry & Counterweight Gear -->
+          <line x1="150" y1="138" x2="490" y2="138" stroke="#2B4257" stroke-width="3" />
+          <circle cx="320" cy="138" r="26" fill="#13202B" stroke="#F2B84B" stroke-width="2" />
+          <circle cx="320" cy="138" r="16" stroke="#9DB2C4" stroke-width="1.4" stroke-dasharray="4 3" />
+          <line x1="320" y1="112" x2="320" y2="164" stroke="#F2B84B" stroke-width="1.5" />
+          <line x1="294" y1="138" x2="346" y2="138" stroke="#F2B84B" stroke-width="1.5" />
+
+          <!-- Sub-Basin Drydock Inspection Gallery & Sluice Grate 4B (Exposed at 1.1m Low Tide) -->
+          <g class="diorama-drydock" style="opacity: var(--diorama-drydock-opacity, 1)">
+            <rect x="166" y="284" width="308" height="72" fill="#0C141B" stroke="#2B4257" stroke-width="1.5" />
+            <!-- Inspection Ladder C -->
+            <line x1="186" y1="148" x2="186" y2="354" stroke="#9DB2C4" stroke-width="2" />
+            <line x1="202" y1="148" x2="202" y2="354" stroke="#9DB2C4" stroke-width="2" />
+            <path d="M186 172h16M186 196h16M186 220h16M186 244h16M186 268h16M186 292h16M186 316h16M186 340h16" stroke="#9DB2C4" stroke-width="1.5" />
+            <!-- Sluice Grate 4B Arch & Snapped Brass Calliper Clue -->
+            <rect x="278" y="298" width="84" height="48" rx="4" fill="#13202B" stroke="#F2B84B" stroke-width="1.6" />
+            <path d="M294 298v48M311 298v48M329 298v48M346 298v48" stroke="#2B4257" stroke-width="1.6" />
+            <circle cx="320" cy="334" r="6" fill="#F2B84B" />
+          </g>
+
+          <!-- Dynamic Moving Water Mass + Floating Service Pontoon -->
+          <g class="diorama-water-group">
+            <!-- Floating Timber Camel / Service Skiff riding water surface -->
+            <polygon points="366,204 456,204 444,218 378,218" fill="#1B2C3B" stroke="#F2B84B" stroke-width="1.8" />
+            <rect x="398" y="193" width="24" height="11" fill="#F2B84B" />
+            <!-- Water body from y=218 down to 480 so translating +108px drops surface to y=326 (1.1m datum) -->
+            <rect x="150" y="218" width="340" height="260" fill="var(--diorama-water-fill, rgb(56 189 248 / 0.24))" />
+            <path
+              d="M150 218c21-6 42-6 63 0s42 6 63 0 42-6 64 0 42 6 64 0 43-6 86 0"
+              stroke="var(--diorama-water-stroke, #38BDF8)"
+              stroke-width="2.6"
+            />
+            <!-- Lantern shimmer ripples on water -->
+            <line
+              x1="220"
+              y1="242"
+              x2="430"
+              y2="242"
+              stroke="#F2B84B"
+              stroke-width="1.5"
+              stroke-dasharray="14 10"
+              class="diorama-glow"
+              style="opacity: var(--diorama-lantern-glow, 0.16)"
+            />
+          </g>
+
+          <!-- Fixed Datum Reference Lines on Chamber Wall -->
+          <line x1="470" y1="218" x2="498" y2="218" stroke="#38BDF8" stroke-width="2" />
+          <line x1="470" y1="326" x2="498" y2="326" stroke="#F2B84B" stroke-width="2" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'bell-tower' && (
+        <g clip-path={`url(#${clipChamberId})`}>
+          <!-- Amber Signal Beam projected across harbor at 5.8m Lantern Night -->
+          <polygon
+            points="320,98 616,36 616,164"
+            fill="#F2B84B"
+            class="diorama-glow"
+            style="opacity: calc(var(--diorama-lantern-glow, 0.16) * 0.26)"
+          />
+          <polygon
+            points="320,98 24,46 24,158"
+            fill="#F2B84B"
+            class="diorama-glow"
+            style="opacity: calc(var(--diorama-lantern-glow, 0.16) * 0.18)"
+          />
+
+          <!-- Octagonal Stone Bell-Tower Cutaway -->
+          <rect x="218" y="130" width="204" height="250" fill="#13202B" stroke="#2B4257" stroke-width="2.2" />
+          <rect x="238" y="66" width="164" height="64" fill="#1B2C3B" stroke="#F2B84B" stroke-width="2" />
+          <polygon points="224,66 320,28 416,66" fill="#13202B" stroke="#F2B84B" stroke-width="2" />
+
+          <!-- Belfry Lantern Louvers -->
+          <circle
+            cx="320"
+            cy="98"
+            r="58"
+            fill={`url(#${glowGradId})`}
+            class="diorama-glow"
+            style="opacity: var(--diorama-lantern-glow, 0.16)"
+          />
+          <rect x="262" y="80" width="28" height="36" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+          <rect x="306" y="80" width="28" height="36" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+          <rect x="350" y="80" width="28" height="36" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+
+          <!-- Master Lunar & Tidal Chronograph Dial -->
+          <circle cx="320" cy="198" r="46" fill="#0C141B" stroke="#F2B84B" stroke-width="2.4" />
+          <circle cx="320" cy="198" r="35" stroke="#2B4257" stroke-width="1.4" stroke-dasharray="4 3" />
+          <path d="M320 158v10M320 228v10M280 198h10M350 198h10" stroke="#F2B84B" stroke-width="2" />
+          <path d="M320 198v-24M320 198l18 11" stroke="#F4EDD9" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="320" cy="198" r="4" fill="#F2B84B" />
+
+          <!-- Vertical Float Chute & Wax-Pencil Cipher Drum -->
+          <rect x="252" y="256" width="52" height="114" fill="#0C141B" stroke="#2B4257" stroke-width="1.6" />
+          <line x1="278" y1="198" x2="278" y2="348" stroke="#9DB2C4" stroke-width="1.8" stroke-dasharray="3 3" />
+          <!-- Wax cipher marks exposed inside chute at low tide -->
+          <g class="diorama-drydock" style="opacity: var(--diorama-drydock-opacity, 1)">
+            <path d="M262 280h32M262 290h22M262 300h28" stroke="#F2B84B" stroke-width="1.8" />
+          </g>
+
+          <!-- Rising Tide Well & Lead Float Weight -->
+          <g class="diorama-water-group">
+            <rect x="254" y="268" width="48" height="130" fill="var(--diorama-water-fill, rgb(56 189 248 / 0.24))" />
+            <rect x="263" y="256" width="30" height="18" rx="2" fill="#F2B84B" stroke="#0C141B" stroke-width="1.5" />
+            <path d="M24 268h194M422 268h194" stroke="var(--diorama-water-stroke, #38BDF8)" stroke-width="2.2" />
+            <rect x="24" y="268" width="194" height="130" fill="var(--diorama-water-fill, rgb(56 189 248 / 0.24))" />
+            <rect x="422" y="268" width="194" height="130" fill="var(--diorama-water-fill, rgb(56 189 248 / 0.24))" />
+          </g>
+
+          <!-- Secondary Pendulum Bob -->
+          <line x1="364" y1="244" x2="364" y2="332" stroke="#F4EDD9" stroke-width="2" />
+          <circle cx="364" cy="338" r="14" fill="#1B2C3B" stroke="#F2B84B" stroke-width="2.2" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'cast-ivo' && (
+        <g clip-path={`url(#${clipChamberId})`}>
+          <!-- Wheelhouse Panorama Windows behind Harbormaster Ivo -->
+          <rect x="74" y="52" width="492" height="176" fill="#13202B" stroke="#2B4257" stroke-width="2" />
+          <rect x="92" y="68" width="138" height="142" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" opacity="0.32" />
+          <rect x="250" y="68" width="140" height="142" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" opacity="0.32" />
+          <rect x="410" y="68" width="138" height="142" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" opacity="0.32" />
+
+          <!-- Brass Capstan Wheel -->
+          <circle cx="468" cy="246" r="66" stroke="#F2B84B" stroke-width="3" />
+          <circle cx="468" cy="246" r="18" fill="#13202B" stroke="#F2B84B" stroke-width="2.2" />
+          <path
+            d="M468 166v160M388 246h160M412 190l112 112M524 190L412 302"
+            stroke="#F2B84B"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+
+          <!-- Harbormaster Ivo Architectural Silhouette Portrait (Peaked Cap, Heavy Pea Coat, Brass Vernier) -->
+          <path
+            d="M152 380c6-74 38-114 96-114s90 40 96 114H152Z"
+            fill="#1B2C3B"
+            stroke="#F4EDD9"
+            stroke-width="2.2"
+          />
+          <!-- Collar & Brass Buttons -->
+          <path d="M216 270l32 42 32-42" stroke="#F2B84B" stroke-width="2" />
+          <circle cx="234" cy="326" r="3.5" fill="#F2B84B" />
+          <circle cx="262" cy="326" r="3.5" fill="#F2B84B" />
+          <circle cx="234" cy="350" r="3.5" fill="#F2B84B" />
+          <circle cx="262" cy="350" r="3.5" fill="#F2B84B" />
+          <!-- Head & Mariner Peaked Cap -->
+          <circle cx="248" cy="214" r="36" fill="#13202B" stroke="#F4EDD9" stroke-width="2.2" />
+          <path d="M204 196c14-24 72-24 88 0H204Z" fill="#0C141B" stroke="#F2B84B" stroke-width="2" />
+          <path d="M200 197h104" stroke="#F2B84B" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Hand-held Storm Lantern glowing brightly on Night Watch -->
+          <circle
+            cx="132"
+            cy="288"
+            r="52"
+            fill={`url(#${glowGradId})`}
+            class="diorama-glow"
+            style="opacity: var(--diorama-lantern-glow, 0.16)"
+          />
+          <rect x="116" y="268" width="32" height="44" rx="4" fill="#13202B" stroke="#F2B84B" stroke-width="2" />
+          <rect x="123" y="276" width="18" height="26" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+
+          <!-- Wall Sight-Glass Tide Column -->
+          <rect x="572" y="88" width="22" height="256" fill="#0C141B" stroke="#2B4257" stroke-width="1.8" />
+          <g class="diorama-water-group">
+            <rect x="575" y="156" width="16" height="220" fill="#38BDF8" fill-opacity="0.65" />
+          </g>
+        </g>
+      )
+    }
+
+    {
+      kind === 'cast-senna' && (
+        <g clip-path={`url(#${clipChamberId})`}>
+          <!-- Continuous Paper Marigram Drum Recorder -->
+          <rect x="64" y="82" width="248" height="148" fill="#13202B" stroke="#2B4257" stroke-width="2" />
+          <rect x="82" y="100" width="212" height="112" fill="#0C141B" stroke="#F2B84B" stroke-width="1.5" />
+          <!-- Ink Tide Sine Wave with 03:12 Pressure Spike Anomaly -->
+          <path
+            d="M92 176c22-18 40 16 62-4 14-12 20-48 26-48s10 42 26 36c22-8 42-28 78-10"
+            stroke="#38BDF8"
+            stroke-width="2.4"
+            fill="none"
+          />
+          <circle cx="180" cy="124" r="5" fill="#F2B84B" />
+          <line x1="180" y1="104" x2="180" y2="206" stroke="#F2B84B" stroke-width="1.2" stroke-dasharray="3 3" />
+
+          <!-- Darkroom Developing Glass Negatives hanging on wire (Glow at Night Shift) -->
+          <line x1="340" y1="84" x2="584" y2="84" stroke="#9DB2C4" stroke-width="1.5" />
+          <rect x="364" y="92" width="56" height="72" fill="#13202B" stroke="#F2B84B" stroke-width="1.6" />
+          <rect x="438" y="92" width="56" height="72" fill="#13202B" stroke="#F2B84B" stroke-width="1.6" />
+          <rect x="512" y="92" width="56" height="72" fill="#13202B" stroke="#F2B84B" stroke-width="1.6" />
+          <circle
+            cx="466"
+            cy="128"
+            r="56"
+            fill={`url(#${glowGradId})`}
+            class="diorama-glow"
+            style="opacity: var(--diorama-lantern-glow, 0.16)"
+          />
+          <rect x="446" y="102" width="40" height="52" class="diorama-window" fill="var(--diorama-window-fill, #24384B)" />
+
+          <!-- Archivist Senna Silhouette Portrait (Drafting Spectacles, High-Collar Smock, Brass Stencil) -->
+          <path
+            d="M286 380c10-70 38-108 90-108s80 38 90 108H286Z"
+            fill="#1B2C3B"
+            stroke="#F4EDD9"
+            stroke-width="2.2"
+          />
+          <circle cx="376" cy="222" r="33" fill="#13202B" stroke="#F4EDD9" stroke-width="2.2" />
+          <!-- Spectacles & Chignon Bun -->
+          <circle cx="398" cy="204" r="13" fill="#13202B" stroke="#F4EDD9" stroke-width="1.8" />
+          <circle cx="364" cy="220" r="8" stroke="#F2B84B" stroke-width="2" />
+          <circle cx="384" cy="220" r="8" stroke="#F2B84B" stroke-width="2" />
+          <line x1="372" y1="220" x2="376" y2="220" stroke="#F2B84B" stroke-width="2" />
+
+          <!-- Perforated Brass Stencil Overlay in Foreground -->
+          <rect x="92" y="264" width="154" height="84" fill="#1B2C3B" stroke="#F2B84B" stroke-width="2" />
+          <path d="M110 286h118M110 306h88M110 326h104" stroke="#F2B84B" stroke-width="2" stroke-dasharray="8 5" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'escapement' && (
+        <g clip-path={`url(#${clipChamberId})`}>
+          <!-- Phosphor-Bronze Differential Main Wheel -->
+          <circle cx="256" cy="204" r="106" fill="#13202B" stroke="#F2B84B" stroke-width="3" />
+          <circle cx="256" cy="204" r="84" stroke="#2B4257" stroke-width="2" stroke-dasharray="8 5" />
+          <circle cx="256" cy="204" r="46" fill="#0C141B" stroke="#F2B84B" stroke-width="2.2" />
+          <path
+            d="M256 98v212M150 204h212M181 129l150 150M331 129L181 279"
+            stroke="#F2B84B"
+            stroke-width="2"
+          />
+          <circle cx="256" cy="204" r="12" fill="#F2B84B" />
+
+          <!-- Tooth 04 Ebb Ratchet Cam (Highlighted at 1.1m Low Tide) -->
+          <g class="diorama-drydock" style="opacity: var(--diorama-drydock-opacity, 1)">
+            <polygon points="132,196 154,186 154,208" fill="#F2B84B" />
+            <rect x="52" y="176" width="76" height="36" fill="#1B2C3B" stroke="#F2B84B" stroke-width="1.6" />
+            <line x1="64" y1="194" x2="116" y2="194" stroke="#F2B84B" stroke-width="2.2" />
+          </g>
+
+          <!-- Centrifugal Flyball Governor & Auxiliary Bevel Shaft (Engaged at 5.8m High Tide) -->
+          <line x1="458" y1="68" x2="458" y2="356" stroke="#F4EDD9" stroke-width="3" />
+          <circle cx="458" cy="112" r="10" fill="#F2B84B" />
+          <line x1="458" y1="112" x2="404" y2="188" stroke="#F2B84B" stroke-width="2.4" />
+          <line x1="458" y1="112" x2="512" y2="188" stroke="#F2B84B" stroke-width="2.4" />
+          <circle cx="400" cy="194" r="16" fill="#1B2C3B" stroke="#F2B84B" stroke-width="2.5" />
+          <circle cx="516" cy="194" r="16" fill="#1B2C3B" stroke="#F2B84B" stroke-width="2.5" />
+
+          <!-- Auxiliary Glow on Hidden Bulkhead Drive -->
+          <circle
+            cx="458"
+            cy="312"
+            r="48"
+            fill={`url(#${glowGradId})`}
+            class="diorama-glow"
+            style="opacity: var(--diorama-lantern-glow, 0.16)"
+          />
+          <rect x="424" y="294" width="68" height="40" fill="#1B2C3B" stroke="#38BDF8" stroke-width="2" />
+
+          <!-- Float Rack Column driving the Differential -->
+          <g class="diorama-water-group">
+            <rect x="556" y="182" width="38" height="210" fill="var(--diorama-water-fill, rgb(56 189 248 / 0.24))" stroke="#38BDF8" stroke-width="1.8" />
+          </g>
+        </g>
+      )
+    }
+
+    {
+      kind === 'hydrophone' && (
+        <g clip-path={`url(#${clipChamberId})`}>
+          <!-- Left Cross-Section: Caisson Wall & 3 Submerged Mica Horns -->
+          <rect x="44" y="48" width="54" height="332" fill="#13202B" stroke="#2B4257" stroke-width="2" />
+          <!-- Copper Speaking Tubes -->
+          <path d="M98 156H68V68h316v40" stroke="#F2B84B" stroke-width="2.4" fill="none" />
+          <path d="M98 228H78V80h286v28" stroke="#F2B84B" stroke-width="2" fill="none" />
+          <path d="M98 304H88V92h256v16" stroke="#F2B84B" stroke-width="2" fill="none" />
+
+          <!-- Three Hydrophone Listening Cones -->
+          <polygon points="98,148 134,134 134,178 98,164" fill="#1B2C3B" stroke="#F2B84B" stroke-width="2" />
+          <polygon points="98,220 134,206 134,250 98,236" fill="#1B2C3B" stroke="#F2B84B" stroke-width="2" />
+          <polygon points="98,296 134,282 134,326 98,312" fill="#1B2C3B" stroke="#F2B84B" stroke-width="2" />
+
+          <!-- Dynamic Water Column over the 3 Horns -->
+          <g class="diorama-water-group">
+            <rect x="98" y="122" width="186" height="270" fill="var(--diorama-water-fill, rgb(56 189 248 / 0.24))" />
+            <path d="M98 122c18-5 36-5 54 0s36 5 54 0 38-5 78 0" stroke="var(--diorama-water-stroke, #38BDF8)" stroke-width="2.4" />
+            <!-- Underwater Acoustic Wavefront Arcs -->
+            <path d="M156 196a48 48 0 0 1 0 64" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="5 4" />
+            <path d="M182 176a76 76 0 0 1 0 104" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="5 4" />
+            <path d="M210 156a106 106 0 0 1 0 144" stroke="#F2B84B" stroke-width="1.8" stroke-dasharray="6 4" />
+          </g>
+
+          <!-- Right Acoustic Booth Azimuth Vernier Wheel & Marigram Oscilloscope -->
+          <rect x="316" y="108" width="272" height="246" fill="#13202B" stroke="#2B4257" stroke-width="2" />
+          <circle
+            cx="452"
+            cy="202"
+            r="68"
+            fill={`url(#${glowGradId})`}
+            class="diorama-glow"
+            style="opacity: var(--diorama-lantern-glow, 0.16)"
+          />
+          <circle cx="452" cy="202" r="58" fill="#0C141B" stroke="#F2B84B" stroke-width="2.4" />
+          <circle cx="452" cy="202" r="42" stroke="#2B4257" stroke-width="1.5" stroke-dasharray="3 3" />
+          <line x1="452" y1="202" x2="486" y2="166" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" />
+          <circle cx="452" cy="202" r="5" fill="#F2B84B" />
+
+          <!-- Accessibility Ink Waveform Trace Panel below Azimuth Dial -->
+          <rect x="342" y="282" width="220" height="50" fill="#0C141B" stroke="#2B4257" stroke-width="1.6" />
+          <path
+            d="M352 307h24l8-14 10 28 10-22 8 16 12-8h24l10-16 10 30 10-20 8 6h64"
+            stroke="#F2B84B"
+            stroke-width="2"
+            fill="none"
+          />
+        </g>
+      )
+    }
+
+    <!-- Outer Technical Instrument Border & Vernier Corner Ticks -->
+    <rect x="24" y="20" width="592" height="360" stroke="#2B4257" stroke-width="2" />
+    <path d="M24 36V20h16M600 20h16v16M24 364v16h16M600 380h16v-16" stroke="#F2B84B" stroke-width="2.5" />
+  </svg>
+</div>
+
+<style>
+  /* Low-tide (1.1m) drops the water group down 108 SVG units; Spring-tide (5.8m) raises to 0 */
+  :global([data-tide-stage='low']) .diorama-water-group {
+    transform: translateY(108px);
+  }
+
+  :global([data-tide-stage='high']) .diorama-water-group {
+    transform: translateY(0px);
+  }
+</style>

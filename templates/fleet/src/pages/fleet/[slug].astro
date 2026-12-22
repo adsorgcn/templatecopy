@@ -1,0 +1,307 @@
+---
+/**
+ * Vehicle & Vessel Detail Specification Sheet (/fleet/[slug]/).
+ * Renders orthographic elevation blueprint, multi-day tariff tiers, technical specification
+ * tables, 6-point handover checklist, editorial dossier and paired routes.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import VehicleProfileSvg from '../../components/VehicleProfileSvg.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { formatMoney, tariffTiers } from '../../lib/util';
+import { breadcrumbs, vehicleOffer } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const vehicles = await getCollection('vehicles');
+  return vehicles.map((vehicle) => ({
+    params: { slug: vehicle.id },
+    props: { vehicle },
+  }));
+}
+
+const { vehicle } = Astro.props;
+const { data, id } = vehicle;
+const { Content } = await render(vehicle);
+const tiers = tariffTiers(data.dailyRate);
+
+const [allVehicles, allRoutes] = await Promise.all([
+  getCollection('vehicles'),
+  getCollection('routes'),
+]);
+
+const pairedRoutes = allRoutes.filter((r) => r.data.recommendedVehicle.id === id);
+const peers = allVehicles
+  .filter((v) => v.id !== id)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const specGroups = [...new Set(data.specs.map((s) => s.group))];
+---
+
+<Base
+  title={`${data.name} (${data.code}) Specification & Tariff`}
+  description={data.summary}
+  schema={[
+    vehicleOffer({
+      name: data.name,
+      summary: data.summary,
+      path: `/fleet/${id}/`,
+      dailyRate: data.dailyRate,
+      category: data.category,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Fleet', href: '/fleet/' },
+      { label: data.name, href: `/fleet/${id}/` },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`CHASSIS SPEC // ${data.code} · ${data.category.toUpperCase()}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Fleet', href: '/fleet/' },
+      { label: data.name },
+    ]}
+    title={data.name}
+    accent={`— ${formatMoney(tiers.day14)}/d (14+d)`}
+    lead={data.tagline}
+  />
+
+  <!-- 01 // ORTHOGRAPHIC ELEVATION & TARIFF SIDEBAR -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Main Blueprint, Technical Table & Prose (8 cols) -->
+      <div class="min-w-0 space-y-10 lg:col-span-8">
+        <div class="spec-frame bg-panel p-4 sm:p-6">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="spec-label text-obsidian">{data.coachbuilder}</span>
+            <span class="racing-tag">{data.isMarine ? 'MARINE CHARTER' : 'HANDED OVER FULL'}</span>
+          </div>
+
+          <VehicleProfileSvg
+            profile={data.profile}
+            code={data.code}
+            label={`${data.name.toUpperCase()} // ORTHOGRAPHIC SPECIFICATION`}
+            dimensions={data.dimensions}
+          />
+
+          <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-rule pt-4 font-mono text-xs sm:grid-cols-4">
+            <div>
+              <dt class="text-[0.6875rem] uppercase text-pewter">Cabin / Berths</dt>
+              <dd class="mt-0.5 font-semibold text-obsidian">{data.quickStats.occupants}</dd>
+            </div>
+            <div>
+              <dt class="text-[0.6875rem] uppercase text-pewter">Luggage / Gear</dt>
+              <dd class="mt-0.5 font-semibold text-obsidian">{data.quickStats.luggageLitres} Litres</dd>
+            </div>
+            <div>
+              <dt class="text-[0.6875rem] uppercase text-pewter">Range / Cruise</dt>
+              <dd class="mt-0.5 font-semibold text-racing">{data.quickStats.rangeOrCruise}</dd>
+            </div>
+            <div>
+              <dt class="text-[0.6875rem] uppercase text-pewter">Architecture</dt>
+              <dd class="mt-0.5 font-semibold text-obsidian">{data.quickStats.powertrain}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Technical Specification Table (320px-safe scroll region) -->
+        <div>
+          <p class="spec-label text-racing">TELEMETRY // COACHBUILDER SPECIFICATION LEDGER</p>
+          <h2 id="vehicle-spec-heading" class="headline mt-1.5 text-2xl text-obsidian">
+            Verified dimensions, powertrain &amp; stowage table.
+          </h2>
+          <div
+            tabindex="0"
+            role="region"
+            aria-labelledby="vehicle-spec-heading"
+            class="spec-table-wrap mt-4"
+          >
+            <table class="spec-table-compact">
+              <thead>
+                <tr>
+                  <th scope="col" class="w-2/5">Subsystem / Dimension</th>
+                  <th scope="col">Measured Specification</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  specGroups.map((grp) => (
+                    <>
+                      <tr>
+                        <th
+                          colspan="2"
+                          scope="colgroup"
+                          class="bg-plinth/80 font-mono text-xs uppercase tracking-wider text-racing"
+                        >
+                          // {grp}
+                        </th>
+                      </tr>
+                      {data.specs
+                        .filter((s) => s.group === grp)
+                        .map((row) => (
+                          <tr>
+                            <th scope="row" class="font-mono text-xs font-medium text-pewter">
+                              {row.label}
+                            </th>
+                            <td class="font-mono text-xs text-obsidian">{row.value}</td>
+                          </tr>
+                        ))}
+                    </>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pre-Departure Handover Inspection Checklist -->
+        <div class="spec-frame bg-panel p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+            <p class="spec-label text-racing">PROTOCOL // 6-POINT APRON &amp; QUAI CHECKLIST</p>
+            <span class="stone-tag">12-MIN WALKAROUND</span>
+          </div>
+          <h2 class="headline mt-3 text-xl text-obsidian">
+            Verified before keys or helm are signed over:
+          </h2>
+          <ul class="mt-4 space-y-2.5 text-sm text-obsidian">
+            {
+              data.handoverChecklist.map((item, idx) => (
+                <li class="flex items-start gap-3 border-b border-rule/70 pb-2.5 last:border-b-0 last:pb-0">
+                  <span class="mt-0.5 border border-obsidian bg-racing px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-white">
+                    0{idx + 1}
+                  </span>
+                  <span class="leading-relaxed">{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <!-- Editorial Engineering Dossier -->
+        <div class="prose-spec">
+          <Content />
+        </div>
+      </div>
+
+      <!-- Sticky Tariff & Depot Rail (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Tariff tiers and reservation">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="spec-frame bg-panel p-5 sm:p-6">
+            <p class="spec-label border-b border-obsidian pb-2.5 text-racing">
+              DAILY TARIFF TIERS ({site.payments.currency})
+            </p>
+
+            <ul class="mt-4 space-y-3 font-mono text-xs">
+              <li class="flex items-baseline justify-between border-b border-rule pb-2.5">
+                <span class="text-pewter">1–6 Days (Standard)</span>
+                <strong class="text-base text-obsidian">{formatMoney(tiers.day1)}/day</strong>
+              </li>
+              <li class="flex items-baseline justify-between border-b border-rule pb-2.5">
+                <span class="text-obsidian">7–13 Days (−12% Grand Tour)</span>
+                <strong class="text-base text-racing">{formatMoney(tiers.day7)}/day</strong>
+              </li>
+              <li class="flex items-baseline justify-between border-b border-rule pb-2.5">
+                <span class="font-semibold text-obsidian">14+ Days (−22% Continent)</span>
+                <strong class="text-lg text-racing">{formatMoney(tiers.day14)}/day</strong>
+              </li>
+            </ul>
+
+            <dl class="mt-4 space-y-2 bg-stone p-3 font-mono text-xs">
+              <div class="flex justify-between gap-2">
+                <dt class="text-pewter">Security Hold (Pre-Auth)</dt>
+                <dd class="font-semibold text-obsidian">{formatMoney(data.securityHold)}</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-pewter">With Zero-Deductible Waiver</dt>
+                <dd class="font-semibold text-racing">{formatMoney(Math.round(data.securityHold * 0.5))}</dd>
+              </div>
+              <div class="border-t border-rule pt-2">
+                <dt class="text-[0.6875rem] uppercase text-pewter">Driver / Skipper Requirement</dt>
+                <dd class="mt-0.5 text-obsidian">
+                  Age {data.minDriverAge}+ · {data.licenceReq}
+                </dd>
+              </div>
+            </dl>
+
+            <div class="mt-5 space-y-2.5">
+              <a
+                href={`/reserve/?vehicle=${encodeURIComponent(id)}&days=7#calculator`}
+                class="btn btn-racing w-full justify-between"
+              >
+                <span>Configure &amp; reserve</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <a href="/club/" class="btn btn-panel w-full justify-between text-xs">
+                <span>Redeem via Club Pass</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="spec-cell bg-panel p-5">
+            <p class="spec-label border-b border-rule pb-2 text-obsidian">Staged Handover Depots</p>
+            <ul class="mt-3 space-y-2 font-mono text-xs text-obsidian">
+              {data.depots.map((d) => <li>▪ {d}</li>)}
+            </ul>
+            <p class="mt-3 border-t border-rule pt-3 font-mono text-[0.7rem] text-pewter">
+              One-way cross-depot drop-offs available across Zurich, Geneva, Antibes &amp; Bergen.
+            </p>
+          </div>
+
+          {
+            pairedRoutes.length > 0 && (
+              <div class="plinth-frame p-5">
+                <p class="spec-label text-racing">RECOMMENDED ITINERARY</p>
+                {pairedRoutes.map((r) => (
+                  <div class="mt-2">
+                    <h3 class="headline text-base text-obsidian">
+                      <a href={`/routes/#${r.id}`} class="hover:text-racing">
+                        {r.data.title}
+                      </a>
+                    </h3>
+                    <p class="mt-1 font-mono text-xs text-pewter">
+                      {r.data.days} Days · {r.data.totalDistance} · {r.data.peakElevationOrDepth}
+                    </p>
+                    <a href={`/routes/#${r.id}`} class="text-link mt-2 inline-block font-mono text-xs uppercase">
+                      Inspect route waypoints →
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 02 // OTHER COMMISSIONED FLEET UNITS -->
+  <section class="plinth-band section-y bg-plinth/45">
+    <div class="shell">
+      <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="headline text-2xl text-obsidian">Compare other garage &amp; slipway units</h2>
+        <a href="/fleet/" class="text-link font-mono text-xs uppercase">All 6 fleet specs →</a>
+      </div>
+      <div class="grid gap-5 md:grid-cols-3">
+        {
+          peers.map((p) => (
+            <a href={`/fleet/${p.id}/`} class="spec-frame block bg-panel p-5 hover:border-racing">
+              <span class="spec-label text-racing">{p.data.code} // {p.data.category}</span>
+              <h3 class="headline mt-1.5 text-xl text-obsidian">{p.data.name}</h3>
+              <p class="mt-1 text-xs leading-relaxed text-pewter">{p.data.tagline}</p>
+              <p class="mt-3 border-t border-rule pt-2.5 font-mono text-xs font-semibold text-obsidian">
+                From {formatMoney(tariffTiers(p.data.dailyRate).day14)}/day (14+d) →
+              </p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

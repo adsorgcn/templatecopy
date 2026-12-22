@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import EulaMatrix from '../components/EulaMatrix.astro';
+
+const eulaRules = (await getCollection('eula')).sort((a, b) => a.data.position - b.data.position);
+const licensingFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('licensing'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const scenarios = [
+  {
+    badge: 'SCENARIO 01 · 1 SOLO',
+    title: 'Independent designer delivering static client brand marks',
+    detail:
+      'You work alone on a laptop and desktop, set print posters, outline a vector wordmark for a bakery client, and self-host a portfolio website. A single 1 Solo seat covers all of it.',
+  },
+  {
+    badge: 'SCENARIO 02 · 2–5 STUDIO',
+    title: 'Three-person studio building a studio site & print zines',
+    detail:
+      'Two designers and one front-end engineer install the .otf/.woff2 masters or edit the Astro UI kit repository. Choose 2–5 Studio — your project manager reviewing staging links needs zero seats.',
+  },
+  {
+    badge: 'SCENARIO 03 · CLIENT PRODUCTION DOMAIN',
+    title: 'Handing a live webfont website to an external client company',
+    detail:
+      'When an external client company hosts the .woff2 files on their own production domain or installs .otf masters internally, purchase a license in the client’s legal name sized to the client staff touching the source files.',
+  },
+  {
+    badge: 'SCENARIO 04 · APP EMBED / VAULT',
+    title: 'Bundling fonts or 24px icons inside a shipped native app',
+    detail:
+      'Select App Embed scope on an individual asset (1.5x one-time multiplier) or pick the All-Access Vault Pass where native desktop, handheld and game binary embedding is included automatically.',
+  },
+];
+---
+
+<Base
+  title="Perpetual Licensing & 5-Rule EULA"
+  description="Plain-English five-rule perpetual EULA matrix for Kerncraft typefaces, vector icon sets and Astro UI kits — what you can and cannot do."
+  crumbs={[{ name: 'Licensing', path: '/licensing/' }]}
+>
+  <section class="border-b border-metric py-10 sm:py-16">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <span class="spec-mono text-punch">Plain-English Perpetual EULA · v3.0</span>
+        <h1 class="serif-display mt-1 text-broadsheet-l font-bold text-ink">
+          Five clear rules. Zero pageview meters. Yours forever.
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-proof sm:text-lg">
+          We price strictly by the number of people who install or edit the raw source files — never by how many readers visit your website or how many copies of your book roll off the press.
+        </p>
+      </div>
+
+      <div class="mt-10">
+        <EulaMatrix rules={eulaRules} captionId="licensing-eula-caption" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Seat Counting Examples -->
+  <section class="section-y border-b border-metric bg-card/55" aria-labelledby="scenarios-heading">
+    <div class="shell">
+      <div class="mb-8 max-w-2xl">
+        <span class="spec-mono text-punch">Real-World Seat Examples</span>
+        <h2 id="scenarios-heading" class="serif-display mt-1 text-broadsheet-s font-bold text-ink">
+          Which tier fits your project?
+        </h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {
+          scenarios.map((sc) => (
+            <article class="specimen-sheet p-5 sm:p-6">
+              <span class="code-chip code-chip-punch">{sc.badge}</span>
+              <h3 class="serif-display mt-3 text-xl font-bold text-ink">{sc.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-proof">{sc.detail}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- Free Trial Evaluation Clause -->
+      <div id="trial-terms" class="mt-8 specimen-sheet p-5 sm:p-7">
+        <div class="grid gap-4 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-8">
+            <span class="spec-mono text-bezier">Evaluation Scope · Free Trial Files</span>
+            <h3 class="serif-display mt-1 text-xl font-bold text-ink">
+              Using Free Trial cuts in pitches &amp; local prototypes
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-proof">
+              Free Trial packages let you test real `.woff2` rendering, CSS optical axes and 24px SVG stroke weights inside internal staging builds, student coursework and commercial client pitch decks. Before a project publishes publicly or ships commercially, upgrade to a paid seat tier or the Vault Pass.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 lg:col-span-4 lg:justify-end">
+            <a href="/terms/" class="btn btn-outline text-xs">
+              Full Legal Terms &rarr;
+            </a>
+            <a href="/refund/" class="btn btn-outline text-xs">
+              {site.payments.refundDays}-Day Guarantee &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Licensing FAQ -->
+  <section class="section-y" aria-labelledby="licensing-faq-heading">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <span class="spec-mono text-punch">Edge Cases &amp; Custom OEM</span>
+        <h2 id="licensing-faq-heading" class="serif-display mt-1 text-2xl font-bold text-ink">
+          Common licensing questions
+        </h2>
+        <p class="mt-2 text-sm text-proof">
+          Building a document editor or hardware embedded device? Request a tailored OEM addendum from our licensing desk.
+        </p>
+        <a href="/contact/?topic=custom" class="btn btn-ink mt-5 text-xs">
+          Contact Licensing Desk &rarr;
+        </a>
+      </div>
+      <div class="lg:col-span-8">
+        {
+          licensingFaq.map((item, idx) => (
+            <details class="fold" open={idx === 0}>
+              <summary>
+                <span>{item.data.question}</span>
+                <span class="fold-mark" aria-hidden="true">+</span>
+              </summary>
+              <div class="fold-body">
+                <p>{item.data.answer}</p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

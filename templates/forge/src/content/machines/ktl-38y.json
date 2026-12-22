@@ -1,0 +1,10 @@
+{
+  "bay": "BAY-T1 // MILL-TURN",
+  "model": "KTL-38Y Dual-Spindle Swiss Turn-Mill",
+  "process": "Live-Tool Turning & Helical Gear Hobbing",
+  "units": 6,
+  "envelope": "Ø 38 x 320 mm (Bar) / Ø 180 mm (Chuck)",
+  "repeatability": "±0.003 mm",
+  "spindleOrSpec": "12,000 RPM Sub-Spindle + B-Axis Live Milling Turret",
+  "order": 3
+}

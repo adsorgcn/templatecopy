@@ -1,0 +1,102 @@
+---
+/** @block foundry/chrome/Footer */
+import { site } from '../site.config';
+import FoundryMark from './FoundryMark.astro';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="border-t border-rule-strong bg-card text-ink">
+  <div class="shell py-14 sm:py-16">
+    <!-- Top broadsheet colophon strip -->
+    <div class="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-metric pb-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="code-chip">{site.edition.issue}</span>
+        <span class="code-chip">{site.edition.upm}</span>
+        <span class="code-chip">ZERO TELEMETRY WOFF2</span>
+      </div>
+      <p class="spec-mono text-proof">
+        PERPETUAL WORKSTATION LICENSES · NO SUBSCRIPTIONS
+      </p>
+    </div>
+
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-3">
+          <FoundryMark size={38} />
+          <span class="serif-display text-2xl font-bold tracking-tight text-ink">
+            {site.name}
+          </span>
+        </a>
+        <p class="mt-3.5 max-w-sm text-sm leading-relaxed text-proof">
+          {site.footer.blurb}
+        </p>
+        {
+          site.company.address && (
+            <p class="mt-4 font-mono text-xs leading-relaxed text-proof">
+              {site.company.legalName}
+              <br />
+              {site.company.address}
+            </p>
+          )
+        }
+        <p class="mt-2 font-mono text-xs">
+          <a href={`mailto:${site.email}`} class="text-punch underline underline-offset-4 hover:text-ink">
+            {site.email}
+          </a>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+        {
+          site.footer.columns.map((col) => (
+            <div>
+              <h2 class="spec-mono mb-3 text-proof">{col.title}</h2>
+              <ul class="grid gap-2 text-sm">
+                {col.links.map((link) => {
+                  const external = /^https?:\/\//i.test(link.href);
+                  return (
+                    <li>
+                      <a
+                        href={link.href}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener' : undefined}
+                        class="text-ink/90 transition-colors hover:text-punch hover:underline hover:underline-offset-4"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-metric pt-6 text-xs text-proof">
+      <p>
+        &copy; {year} {site.company.legalName}. All specimen names and catalog releases are fictional demo content.
+      </p>
+      {
+        site.social.length > 0 && (
+          <ul class="flex flex-wrap items-center gap-4">
+            {site.social.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener"
+                  class="spec-mono text-proof hover:text-punch"
+                >
+                  {item.label} &#8599;
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</footer>

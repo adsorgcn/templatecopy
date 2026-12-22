@@ -1,0 +1,13 @@
+{
+  "code": "APP-04",
+  "sector": "Wayside Rail Power Inverters",
+  "clientAlias": "Cairn Signalling (Glasgow)",
+  "partRef": "kw-630-thermal-coldplate",
+  "alloyUsed": "6061-T6 · Friction-Stir Welded",
+  "annualVolume": "1,800 pcs / yr",
+  "challenge": "Brazed liquid cold-plates warped 0.09 mm across SiC power module pads and suffered flux-corrosion pinholes after 3 years.",
+  "outcome": "Replaced filler brazing with solid-state friction-stir welding followed by diamond fly-cutting to 0.011 mm flatness.",
+  "metricLabel": "Pad Thermal ΔT",
+  "metricValue": "−6.8 °C",
+  "order": 4
+}

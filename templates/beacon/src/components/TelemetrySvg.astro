@@ -1,0 +1,236 @@
+---
+/**
+ * @block beacon/telemetry/TelemetrySvg
+ * Deterministic technical probe maps & encryption architecture SVGs.
+ * Drawn strictly in indigo-navy, ultramarine, operational emerald and slate hairlines.
+ */
+import type { diagrams } from '../content.config';
+import { seed } from '../lib/util';
+
+interface Props {
+  variant: (typeof diagrams)[number];
+  seedKey?: string;
+  aspect?: 'wide' | 'card' | 'square';
+}
+
+const { variant, seedKey = variant, aspect = 'card' } = Astro.props;
+const s = seed(seedKey);
+const offset = Math.round(s * 14);
+const viewBox = aspect === 'square' ? '0 0 360 320' : aspect === 'wide' ? '0 0 680 260' : '0 0 460 240';
+---
+
+<div
+  class:list={[
+    'telemetry-grid relative overflow-hidden rounded-lg border border-line/80 bg-paper',
+    aspect === 'square' ? 'aspect-[9/8]' : aspect === 'wide' ? 'aspect-[17/7]' : 'aspect-[23/12]',
+  ]}
+>
+  <svg viewBox={viewBox} class="h-full w-full" fill="none" aria-hidden="true">
+    {
+      variant === 'quorum-mesh' && (
+        <g transform={`translate(${aspect === 'wide' ? 95 : 10}, ${aspect === 'square' ? 35 : 8})`}>
+          {/* 5 ASN probe nodes converging on Quorum Gate */}
+          {[
+            { y: 36, label: 'SEA-01 · AS64512', ok: true },
+            { y: 76, label: 'IAD-01 · AS64514', ok: true },
+            { y: 116, label: 'FRA-02 · AS64519', ok: false },
+            { y: 156, label: 'DUB-01 · AS64524', ok: true },
+            { y: 196, label: 'TYO-01 · AS64533', ok: true },
+          ].map((node) => (
+            <g>
+              <path
+                d={`M136 ${node.y} C 195 ${node.y}, 205 116, 254 116`}
+                stroke={node.ok ? '#1B46C2' : '#A15207'}
+                stroke-width="1.4"
+                stroke-dasharray={node.ok ? undefined : '4 3'}
+                stroke-opacity={node.ok ? '0.62' : '0.9'}
+              />
+              <rect
+                x="18"
+                y={node.y - 13}
+                width="118"
+                height="26"
+                rx="6"
+                fill="#F5F6FA"
+                stroke={node.ok ? '#D4D9E4' : '#A15207'}
+                stroke-width="1.2"
+              />
+              <circle cx="30" cy={node.y} r="3.5" fill={node.ok ? '#067652' : '#A15207'} />
+              <text x="41" y={node.y + 3.5} fill="#10182C" font-family="monospace" font-size="9.5">
+                {node.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Central Quorum Verifier Gate */}
+          <rect x="254" y="76" width="96" height="80" rx="10" fill="#10182C" />
+          <text x="302" y="103" text-anchor="middle" fill="#D4D9E4" font-family="monospace" font-size="8.5">
+            QUORUM GATE
+          </text>
+          <text x="302" y="123" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="14" font-weight="700">
+            1/5 FAIL
+          </text>
+          <text x="302" y="141" text-anchor="middle" fill="#7CE2B3" font-family="monospace" font-size="8.5">
+            SUPPRESSED
+          </text>
+
+          {/* Output state */}
+          <line x1="350" y1="116" x2="386" y2="116" stroke="#067652" stroke-width="1.6" />
+          <rect x="386" y="94" width="56" height="44" rx="8" fill="#EAECEF" stroke="#067652" stroke-width="1.3" />
+          <text x="414" y="113" text-anchor="middle" fill="#067652" font-family="monospace" font-size="9" font-weight="700">
+            0 PAGES
+          </text>
+          <text x="414" y="126" text-anchor="middle" fill="#4D566A" font-family="monospace" font-size="8">
+            QUIET
+          </text>
+        </g>
+      )
+    }
+
+    {
+      variant === 'tls-chain' && (
+        <g transform={`translate(${aspect === 'wide' ? 110 : 16}, ${aspect === 'square' ? 44 : 18})`}>
+          {/* Root -> Intermediate -> Leaf x509 chain */}
+          <rect x="16" y="24" width="122" height="58" rx="8" fill="#EAECEF" stroke="#10182C" stroke-width="1.3" />
+          <text x="28" y="44" fill="#4D566A" font-family="monospace" font-size="8.5">ROOT TRUST ANCHOR</text>
+          <text x="28" y="61" fill="#10182C" font-family="monospace" font-size="10.5" font-weight="700">ECDSA P-384</text>
+          <circle cx="124" cy="40" r="3.5" fill="#067652" />
+
+          <line x1="138" y1="53" x2="164" y2="53" stroke="#1B46C2" stroke-width="1.5" />
+
+          <rect x="164" y="24" width="126" height="58" rx="8" fill="#F5F6FA" stroke="#1B46C2" stroke-width="1.3" />
+          <text x="176" y="44" fill="#1B46C2" font-family="monospace" font-size="8.5">INTERMEDIATE CA</text>
+          <text x="176" y="61" fill="#10182C" font-family="monospace" font-size="10.5" font-weight="700">CHAIN COMPLETE</text>
+
+          <line x1="290" y1="53" x2="314" y2="53" stroke="#1B46C2" stroke-width="1.5" />
+
+          <rect x="314" y="24" width="114" height="58" rx="8" fill="#10182C" />
+          <text x="326" y="44" fill="#D4D9E4" font-family="monospace" font-size="8.5">x509 LEAF TTL</text>
+          <text x="326" y="63" fill="#FFFFFF" font-family="monospace" font-size="13" font-weight="700">68d : 14h</text>
+
+          {/* OCSP + CAA verification track */}
+          <rect x="16" y="114" width="196" height="68" rx="8" fill="#F5F6FA" stroke="#D4D9E4" stroke-width="1.2" />
+          <circle cx="32" cy="136" r="4" fill="#067652" />
+          <text x="44" y="140" fill="#10182C" font-family="monospace" font-size="9.5" font-weight="600">OCSP STAPLE FRESH</text>
+          <text x="44" y="160" fill="#4D566A" font-family="monospace" font-size="8.5">TTL 43h · Cold p95: 33 ms</text>
+
+          <rect x="232" y="114" width="196" height="68" rx="8" fill="#F5F6FA" stroke="#D4D9E4" stroke-width="1.2" />
+          <circle cx="248" cy="136" r="4" fill="#067652" />
+          <text x="260" y="140" fill="#10182C" font-family="monospace" font-size="9.5" font-weight="600">DNS CAA ALIGNED</text>
+          <text x="260" y="160" fill="#4D566A" font-family="monospace" font-size="8.5">4/4 NS match active issuer</text>
+        </g>
+      )
+    }
+
+    {
+      variant === 'escalation-tree' && (
+        <g transform={`translate(${aspect === 'wide' ? 105 : 16}, ${aspect === 'square' ? 40 : 18})`}>
+          <line x1="34" y1="36" x2="34" y2="184" stroke="#1B46C2" stroke-width="1.6" />
+          {[
+            { y: 38, t: '14:02:11 UTC', tag: '3/5 QUORUM', desc: 'FRA-02 + DUB-01 + IAD-01 confirm 502', c: '#A15207' },
+            { y: 88, t: '14:02:16 UTC', tag: 'STATUS PUSH', desc: 'Out-of-band /status/ advisory live', c: '#1B46C2' },
+            { y: 138, t: '14:04:05 UTC', tag: 'BGP DRAIN', desc: 'Signed webhook elevates peer MED', c: '#1B46C2' },
+            { y: 184, t: '14:09:18 UTC', tag: 'RESOLVED', desc: '5/5 POPs 200 OK · p95 back to 34 ms', c: '#067652' },
+          ].map((step) => (
+            <g>
+              <circle cx="34" cy={step.y} r="5.5" fill="#F5F6FA" stroke={step.c} stroke-width="2.2" />
+              <rect x="54" y={step.y - 16} width="362" height="32" rx="7" fill="#F5F6FA" stroke="#D4D9E4" stroke-width="1.1" />
+              <text x="66" y={step.y + 3.5} fill="#4D566A" font-family="monospace" font-size="8.8">{step.t}</text>
+              <text x="152" y={step.y + 3.5} fill={step.c} font-family="monospace" font-size="9" font-weight="700">{step.tag}</text>
+              <text x="232" y={step.y + 3.5} fill="#10182C" font-family="monospace" font-size="8.8">{step.desc}</text>
+            </g>
+          ))}
+        </g>
+      )
+    }
+
+    {
+      variant === 'envelope-kms' && (
+        <g transform={`translate(${aspect === 'wide' ? 105 : 16}, ${aspect === 'square' ? 42 : 16})`}>
+          {/* Outer cryptographic boundary */}
+          <rect x="14" y="16" width="402" height="176" rx="12" fill="#EAECEF" fill-opacity="0.55" stroke="#1B46C2" stroke-dasharray="5 4" stroke-width="1.2" />
+          <text x="28" y="36" fill="#1B46C2" font-family="monospace" font-size="8.5">HSM ENVELOPE ENCRYPTION &amp; EPHEMERAL SANDBOX BOUNDARY</text>
+
+          <rect x="28" y="54" width="112" height="118" rx="9" fill="#10182C" />
+          <text x="40" y="78" fill="#D4D9E4" font-family="monospace" font-size="8.5">HSM ROOT KEY</text>
+          <text x="40" y="98" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">FIPS VAULT</text>
+          <text x="40" y="118" fill="#7CE2B3" font-family="monospace" font-size="8.5">90d rotation</text>
+          <text x="40" y="136" fill="#D4D9E4" font-family="monospace" font-size="8">Dual custody</text>
+
+          <line x1="140" y1="113" x2="166" y2="113" stroke="#1B46C2" stroke-width="1.6" />
+
+          <rect x="166" y="54" width="116" height="118" rx="9" fill="#F5F6FA" stroke="#1B46C2" stroke-width="1.3" />
+          <text x="178" y="78" fill="#1B46C2" font-family="monospace" font-size="8.5">TENANT DEK</text>
+          <text x="178" y="98" fill="#10182C" font-family="monospace" font-size="10.5" font-weight="700">AES-256-GCM</text>
+          <text x="178" y="118" fill="#4D566A" font-family="monospace" font-size="8.2">Per-workspace</text>
+          <text x="178" y="136" fill="#067652" font-family="monospace" font-size="8.2">Auth tag verified</text>
+
+          <line x1="282" y1="113" x2="306" y2="113" stroke="#067652" stroke-width="1.6" />
+
+          <rect x="306" y="54" width="96" height="118" rx="9" fill="#F5F6FA" stroke="#067652" stroke-width="1.3" />
+          <text x="316" y="78" fill="#067652" font-family="monospace" font-size="8.2">PROBE EXEC</text>
+          <text x="316" y="98" fill="#10182C" font-family="monospace" font-size="10" font-weight="700">0 BODY LOG</text>
+          <text x="316" y="118" fill="#4D566A" font-family="monospace" font-size="8">RAM zeroed</text>
+          <text x="316" y="136" fill="#4D566A" font-family="monospace" font-size="8">after check</text>
+        </g>
+      )
+    }
+
+    {
+      variant === 'evidence-ledger' && (
+        <g transform={`translate(${aspect === 'wide' ? 105 : 14}, ${aspect === 'square' ? 38 : 16})`}>
+          <rect x="18" y="20" width="234" height="168" rx="10" fill="#F5F6FA" stroke="#D4D9E4" stroke-width="1.3" />
+          <text x="32" y="42" fill="#1B46C2" font-family="monospace" font-size="8.5">CONTINUOUS CONTROL ATTESTATIONS</text>
+          {[
+            { y: 66, code: 'CTL-ENC-01', hash: 'sha256:9f4a..c1' },
+            { y: 98, code: 'CTL-ACC-01', hash: 'sha256:3b82..e8' },
+            { y: 130, code: 'CTL-PRB-02', hash: 'sha256:7d10..4a' },
+            { y: 162, code: 'CTL-INC-01', hash: 'sha256:5c29..90' },
+          ].map((row) => (
+            <g>
+              <circle cx="36" cy={row.y - 3} r="3.5" fill="#067652" />
+              <text x="48" y={row.y} fill="#10182C" font-family="monospace" font-size="9.5" font-weight="600">{row.code}</text>
+              <text x="132" y={row.y} fill="#4D566A" font-family="monospace" font-size="8.8">{row.hash}</text>
+            </g>
+          ))}
+
+          <line x1="252" y1="104" x2="286" y2="104" stroke="#1B46C2" stroke-width="1.6" />
+
+          <rect x="286" y="42" width="132" height="124" rx="10" fill="#10182C" />
+          <text x="300" y="68" fill="#D4D9E4" font-family="monospace" font-size="8.5">TRUST DOSSIER</text>
+          <text x="300" y="92" fill="#FFFFFF" font-family="monospace" font-size="11.5" font-weight="700">8/8 CONTROLS</text>
+          <text x="300" y="114" fill="#7CE2B3" font-family="monospace" font-size="9">LIVE VERIFIED</text>
+          <rect x="300" y="128" width="104" height="22" rx="5" fill="#1B46C2" />
+          <text x="352" y="142" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="8.2">WATERMARK PDF</text>
+        </g>
+      )
+    }
+
+    {
+      variant === 'bgp-anycast' && (
+        <g transform={`translate(${aspect === 'wide' ? 105 : 16}, ${aspect === 'square' ? 40 : 18})`}>
+          {/* Isolated Control Plane vs Status Edge */}
+          <rect x="18" y="24" width="174" height="156" rx="10" fill="#EAECEF" stroke="#D4D9E4" stroke-width="1.3" />
+          <text x="32" y="48" fill="#4D566A" font-family="monospace" font-size="8.5">PRIMARY CONTROL PLANE</text>
+          <text x="32" y="70" fill="#10182C" font-family="monospace" font-size="11" font-weight="700">AS64501 · COMPUTE</text>
+          <text x="32" y="96" fill="#4D566A" font-family="monospace" font-size="8.5">· Probe scheduler</text>
+          <text x="32" y="114" fill="#4D566A" font-family="monospace" font-size="8.5">· Workspace API</text>
+          <text x="32" y="132" fill="#4D566A" font-family="monospace" font-size="8.5">· ed25519 snapshot signer</text>
+
+          {/* Air-gap fault barrier */}
+          <line x1="214" y1="18" x2="214" y2="188" stroke="#A15207" stroke-width="1.4" stroke-dasharray="4 4" />
+          <text x="214" y="106" text-anchor="middle" fill="#A15207" font-family="monospace" font-size="8" transform={`rotate(-90 214 ${106 + (offset % 4)})`}>
+            ZERO SHARED FATE
+          </text>
+
+          <rect x="238" y="24" width="182" height="156" rx="10" fill="#F5F6FA" stroke="#067652" stroke-width="1.4" />
+          <text x="252" y="48" fill="#067652" font-family="monospace" font-size="8.5">OUT-OF-BAND STATUS EDGE</text>
+          <text x="252" y="70" fill="#10182C" font-family="monospace" font-size="11" font-weight="700">AS64599 · STATIC</text>
+          <text x="252" y="96" fill="#4D566A" font-family="monospace" font-size="8.5">· Separate registrar &amp; DNS</text>
+          <text x="252" y="114" fill="#4D566A" font-family="monospace" font-size="8.5">· Signed HTML + JSON</text>
+          <text x="252" y="132" fill="#067652" font-family="monospace" font-size="8.5" font-weight="700">· 100.000% 90d delivery</text>
+        </g>
+      )
+    }
+  </svg>
+</div>

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "faq-drm-free",
+    "category": "Platforms & DRM-Free",
+    "question": "Are all digital editions of Clockwork Harbor completely DRM-free?",
+    "answer": "Yes. Every purchase—including the Standard Digital Edition ($19), Harbor + Original Soundtrack ($27), and Clothbound Lockkeeper Collector Box ($68)—delivers checksummed offline installers for Windows (x64), macOS (ARM64 & x64 Universal), and Linux (x64). No online activation, background launcher, or account login is ever required to install or play.",
+    "on": ["home", "editions", "faq"]
+  },
+  {
+    "id": "faq-handheld-linux",
+    "category": "Platforms & DRM-Free",
+    "question": "How does Clockwork Harbor perform on a Handheld Linux Deck?",
+    "answer": "Clockwork Harbor runs natively on Linux x64 handhelds at a locked 60 FPS under a 6.2W power draw. It supports direct dual-stick vernier dial rotation, bumper-button tide state toggling, 16:10 and 16:9 aspect ratios, and independent UI text scaling up to 145%.",
+    "on": ["home", "editions", "faq"]
+  },
+  {
+    "id": "faq-realtime-stress",
+    "category": "Gameplay & Accessibility",
+    "question": "Does the tidal clock run on a stressful real-time countdown?",
+    "answer": "Never. Time aboard Lock Station No. 4 is shift-quantized across six discrete watch shifts (alternating 1.1m Low-Tide Day Shifts and 5.8m Spring-Tide Lantern Nights). You can inspect schematics, compare marigrams, and question suspects at your own pace; the bell-tower clock advances only when you execute a major mechanical sluice or inquiry action.",
+    "on": ["home", "faq"]
+  },
+  {
+    "id": "faq-audio-accessibility",
+    "category": "Gameplay & Accessibility",
+    "question": "Can I solve the Brass Hydrophone puzzles without relying on sound?",
+    "answer": "Yes. Every underwater acoustic bearing on the Brass Hydrophone simultaneously drives a high-contrast ink marigram waveform needle and structured mechanical captions, making every acoustic deduction 100% playable muted or by deaf and hard-of-hearing investigators.",
+    "on": ["faq"]
+  },
+  {
+    "id": "faq-collector-box-contents",
+    "category": "Collector Box & Shipping",
+    "question": "When does the Clothbound Lockkeeper Collector Box ($68) ship, and do I wait to play?",
+    "answer": "You do not have to wait for physical mail to play on launch day. Every Collector Box reservation emails your DRM-free Harbor + Original Soundtrack digital archive key the moment the game launches, while the numbered 0001–1500 navy linen box, sewn 64-page manual, cotton estuary chart, and 2mm solid-brass tide vernier dispatch from our warehouse during launch week.",
+    "on": ["home", "editions", "faq"]
+  },
+  {
+    "id": "faq-upgrade-edition",
+    "category": "Collector Box & Shipping",
+    "question": "Can I upgrade from the Standard Digital Edition to the Soundtrack Bundle later?",
+    "answer": "Yes. Digital soundtrack and 84-page architectural monograph add-on packs will remain available individually at the price difference ($8) after launch, with lossless 24-bit FLAC and 320kbps MP3 downloads.",
+    "on": ["editions", "faq"]
+  },
+  {
+    "id": "faq-streaming-monetization",
+    "category": "Press & Streaming",
+    "question": "Are playthrough streams, video essays, and monetized videos permitted?",
+    "answer": "Saltglass Interactive Ltd. grants blanket permission to stream, record, critique, and monetize playthroughs of Clockwork Harbor across any video or livestream platform. Our entire 26-track Original Soundtrack is composed in-house and cleared free of automated content-ID strikes. For Act III ending broadcasts during launch week, we simply appreciate a friendly spoiler tag in your stream title.",
+    "on": ["press", "faq"]
+  },
+  {
+    "id": "faq-press-keys",
+    "category": "Press & Streaming",
+    "question": "How do journalists and creators request an early press build?",
+    "answer": "Visit our Press Kit page to copy the structured Review Key Request Template in one click, or submit our Contact & Dispatch Desk form with 'Review Key Request' selected. Verified press and creators receive DRM-free builds three weeks ahead of launch.",
+    "on": ["press", "faq"]
+  }
+]

@@ -1,0 +1,128 @@
+---
+/**
+ * Base document layout shared by every page in Foundry.
+ * Preloads local variable WOFF2 files (Fraunces, Space Grotesk, JetBrains Mono),
+ * wires SEO metadata, RSS feed discovery, progressive scroll-reveal and copy buttons.
+ */
+import '../styles/global.css';
+import serifFont from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
+import sansFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import { site } from '../site.config';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { ComponentProps } from 'astro/types';
+
+type SeoProps = ComponentProps<typeof Seo>;
+interface Props extends SeoProps {}
+
+const seo = Astro.props;
+const adClient = site.ads.adsenseClient.trim();
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content={site.themeColor} />
+    <meta name="color-scheme" content="light" />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} specimen journal`}
+      href="/journal/rss.xml"
+    />
+    <Seo {...seo} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      adClient && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class="bg-paper text-ink">
+    <a href="#main" class="skip">Skip to main content</a>
+    <Header />
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Progressive scroll-reveal
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window && revealEls.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-in'));
+      }
+
+      // Accessible copy-to-clipboard button handler with live status announcement
+      const copyTimers = new WeakMap<HTMLElement, number>();
+      let lastMsg = '';
+
+      function announceCopy(btn: HTMLElement, ok: boolean) {
+        const tip = btn.nextElementSibling as HTMLElement | null;
+        window.clearTimeout(copyTimers.get(btn));
+        btn.removeAttribute('data-copied');
+        btn.removeAttribute('data-failed');
+        let msg = ok ? 'Copied SVG' : 'Copy failed';
+        if (btn.dataset.copyLabel && ok) msg = btn.dataset.copyLabel;
+        if (msg === lastMsg) msg += '\u00A0';
+        lastMsg = msg;
+        if (tip) tip.textContent = '';
+        void btn.offsetWidth;
+        btn.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        if (tip) requestAnimationFrame(() => (tip.textContent = msg));
+        copyTimers.set(
+          btn,
+          window.setTimeout(() => {
+            btn.removeAttribute('data-copied');
+            btn.removeAttribute('data-failed');
+            if (tip) tip.textContent = '';
+          }, 2000),
+        );
+      }
+
+      document.addEventListener('click', async (ev) => {
+        const btn = (ev.target as HTMLElement).closest?.<HTMLElement>('[data-copy-target], [data-copy-text]');
+        if (!btn) return;
+        let text = btn.dataset.copyText ?? '';
+        if (!text && btn.dataset.copyTarget) {
+          const el = document.getElementById(btn.dataset.copyTarget);
+          text = el ? (el.dataset.rawCopy ?? el.textContent ?? '').trim() : '';
+        }
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          announceCopy(btn, true);
+        } catch {
+          announceCopy(btn, false);
+        }
+      });
+    </script>
+  </body>
+</html>

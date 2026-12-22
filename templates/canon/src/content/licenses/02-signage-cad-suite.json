@@ -1,0 +1,19 @@
+{
+  "id": "signage-cad-suite",
+  "code": "LIC-CAD-02",
+  "name": "Architectural & Concourse CAD Signage Suite",
+  "price": 680,
+  "unit": "per architectural contract",
+  "summary": "1:1 scale station blade drawings, suspended platform monolith elevations, and vitreous enamel MT-Coat 01–08 fabrication tolerances.",
+  "audience": "Civic Architects & Signage Fabricators",
+  "deliverables": [
+    "1:1 CAD elevation drawings for overhead & pier monolith signage",
+    "Physical MT-Coat 01–08 enamel & anodized basalt drawdown specs",
+    "Viewing-distance cap-height formulas (8m, 25m, and 60m sightlines)",
+    "Tactile braille & raised-pictogram mounting clearance diagrams"
+  ],
+  "slaNote": "Includes 2 shop-drawing review cycles with Wayfinding Annex",
+  "cta": "License CAD Signage Suite",
+  "featured": true,
+  "order": 2
+}

@@ -1,0 +1,323 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+import BuyButton from '../components/BuyButton.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+
+const tiers = (await getCollection('tiers')).sort((a, b) => a.data.order - b.data.order);
+const subFaqs = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('subscribe'))
+  .map((f) => f.data);
+
+const comparisonRows = [
+  {
+    feature: '06:00 UTC Mon–Sat Telegraph Email',
+    free: '3-bullet digest',
+    pro: 'Full edition + intraday alerts',
+    team: 'Full edition + Slack/JSON webhook',
+  },
+  {
+    feature: 'Full Long-Form Sector Desk Dispatches',
+    free: 'Public policy briefs only',
+    pro: 'Unlimited across all 4 desks',
+    team: 'Unlimited (10 transferable seats)',
+  },
+  {
+    feature: 'SVG Data Plates & Benchmark CSV Series',
+    free: 'Front-page view only',
+    pro: 'Full vector & CSV download',
+    team: 'Full download + API schema feed',
+  },
+  {
+    feature: '418+ Morning Briefing Searchable Archive',
+    free: 'Latest 6 editions',
+    pro: 'Complete archive since Issue #1',
+    team: 'Complete archive + team bookmarks',
+  },
+  {
+    feature: 'Internal Memo & Board Deck Redistribution',
+    free: 'Not included',
+    pro: 'Brief attributed quotes',
+    team: 'Full chart & wire memo license',
+  },
+  {
+    feature: 'Invoicing, VAT & Seat Administration',
+    free: 'Self-serve email',
+    pro: 'Card receipt & VAT invoice',
+    team: 'PO billing, vendor onboarding & seat swap',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: subFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="Subscribe & Corporate Desk Licenses"
+  description="Subscribe to Morningwire: Free 06:00 UTC Morning Wire, Pro Desk Edition for individual analysts, and Team 10-Seat Licenses for procurement, freight, and trading desks."
+  jsonLd={faqSchema}
+>
+  <section class="border-b-2 border-press bg-column">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div>
+          <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+            CIRCULATION &amp; TERMINAL LICENSING
+          </p>
+          <h1 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-press sm:text-5xl">
+            Desk Subscriptions &amp;{' '}
+            <span class="italic text-wire">Team Seats</span>
+          </h1>
+          <p class="mt-3 max-w-2xl text-base leading-relaxed text-slate">
+            Independent supply-chain journalism funded directly by reader and trading-desk licenses. Cancel monthly anytime or rely on our 14-day full-refund guarantee on first-time annual plans.
+          </p>
+        </div>
+
+        <!-- Monthly / Annual Billing Toggle -->
+        <div
+          class="inline-flex flex-wrap items-center gap-1.5 border-2 border-press bg-cell p-1.5"
+          role="group"
+          aria-label="Select subscription billing cadence"
+        >
+          <button
+            type="button"
+            data-billing-toggle="annual"
+            aria-pressed="true"
+            class="px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-press transition-colors aria-pressed:bg-press aria-pressed:text-white"
+          >
+            Annual Billing{' '}
+            <span class="ml-1 bg-wire px-1.5 py-0.5 text-[10px] text-white">SAVE 20%</span>
+          </button>
+          <button
+            type="button"
+            data-billing-toggle="monthly"
+            aria-pressed="false"
+            class="px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-press transition-colors aria-pressed:bg-press aria-pressed:text-white"
+          >
+            Monthly
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Subscription Cards -->
+  <section
+    class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
+    aria-label="Subscription Plans"
+    id="plans-container"
+    data-billing="annual"
+  >
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {
+        tiers.map((tier) => {
+          const t = tier.data;
+          return (
+            <article
+              class:list={[
+                'flex flex-col justify-between bg-cell p-6',
+                t.featured ? 'border-2 border-wire shadow-[4px_4px_0_0_#121315]' : 'border border-press',
+              ]}
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3 font-mono text-xs">
+                  <span class="font-bold uppercase tracking-wider text-slate">{t.code}</span>
+                  {t.featured && (
+                    <span class="bg-wire px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                      MOST POPULAR DESK
+                    </span>
+                  )}
+                </div>
+
+                <h2 class="mt-4 font-display text-2xl font-bold text-press">
+                  {t.name}
+                </h2>
+                <p class="mt-1 font-mono text-xs text-cobalt">{t.seatsLabel}</p>
+
+                <!-- Dynamic Price Display -->
+                <div class="mt-4 border-y border-rule bg-broadsheet px-4 py-3 tabular-nums">
+                  <div class="price-annual flex items-baseline gap-1.5">
+                    <span class="font-display text-4xl font-extrabold text-press">
+                      {site.payments.symbol}{t.annualMonthlyPrice}
+                    </span>
+                    <span class="font-mono text-xs text-slate">
+                      / mo {t.annualTotal > 0 ? `(billed ${site.payments.symbol}${t.annualTotal}/yr)` : ''}
+                    </span>
+                  </div>
+                  <div class="price-monthly hidden items-baseline gap-1.5">
+                    <span class="font-display text-4xl font-extrabold text-press">
+                      {site.payments.symbol}{t.monthlyPrice}
+                    </span>
+                    <span class="font-mono text-xs text-slate">
+                      / mo {t.monthlyPrice > 0 ? '(billed monthly)' : ''}
+                    </span>
+                  </div>
+                  <p class="mt-1 font-mono text-[11px] text-slate">{t.unitNote}</p>
+                </div>
+
+                <p class="mt-4 text-sm leading-relaxed text-slate">
+                  {t.blurb}
+                </p>
+
+                <ul class="mt-5 space-y-2.5 border-t border-rule pt-4 text-sm text-press">
+                  {t.features.map((feat) => (
+                    <li class="flex items-baseline gap-2.5">
+                      <span class="shrink-0 font-mono text-xs font-bold text-up" aria-hidden="true">
+                        ✓
+                      </span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-6 pt-4">
+                <BuyButton
+                  tierId={t.id}
+                  label={t.ctaLabel}
+                  featured={t.featured}
+                  billing="annual"
+                />
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <!-- 320px-Safe Responsive Broadsheet Comparison Table -->
+    <div class="mt-14">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+            ENTITLEMENT MATRIX
+          </p>
+          <h2 id="compare-table-heading" class="mt-1 font-display text-2xl font-bold text-press sm:text-3xl">
+            Compare Reader &amp; Corporate Entitlements
+          </h2>
+        </div>
+        <a
+          href="/refund/"
+          class="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt hover:text-wire"
+        >
+          14-Day Refund Guarantee →
+        </a>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="compare-table-heading"
+        class="table-wrapper"
+      >
+        <table class="broadsheet-table stack-mobile">
+          <thead>
+            <tr>
+              <th scope="col">Capability / License Term</th>
+              <th scope="col">Free Morning Wire</th>
+              <th scope="col">Pro Desk Edition</th>
+              <th scope="col">Team 10-Seat License</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row">{row.feature}</th>
+                  <td data-col-label="Free Wire">{row.free}</td>
+                  <td data-col-label="Pro Desk" class="font-semibold text-press">
+                    {row.pro}
+                  </td>
+                  <td data-col-label="Team 10-Seat" class="font-semibold text-cobalt">
+                    {row.team}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Enterprise >25 Seat Banner -->
+    <div class="mt-10 flex flex-col items-start justify-between gap-4 border-2 border-press bg-column p-6 sm:flex-row sm:items-center">
+      <div>
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-wire">
+          SITE-WIDE &amp; API TERMINAL FEEDS
+        </p>
+        <h3 class="mt-1 font-display text-xl font-bold text-press">
+          Need 25+ seats, SAML SSO, or raw JSON benchmark delivery?
+        </h3>
+        <p class="mt-1 text-sm text-slate">
+          Our circulation desk provisions custom domain licenses for global logistics carriers, utilities, and semiconductor fabs within one business day.
+        </p>
+      </div>
+      <a
+        href="/contact/?plan=enterprise-sso&inquiry=enterprise"
+        class="shrink-0 border border-press bg-press px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-wire"
+      >
+        Request Enterprise Quote →
+      </a>
+    </div>
+
+    <!-- Subscription FAQ Accordion -->
+    <div class="mx-auto mt-6 max-w-4xl">
+      <FaqAccordion
+        items={subFaqs}
+        heading="Licensing, Billing & Seat Reassignment FAQ"
+        kicker="CIRCULATION DESK"
+        headingId="subscribe-faq-heading"
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const container = document.getElementById('plans-container');
+  const toggleBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-billing-toggle]'),
+  );
+
+  function setBilling(mode: 'annual' | 'monthly') {
+    if (!container) return;
+    container.dataset.billing = mode;
+
+    for (const btn of toggleBtns) {
+      btn.setAttribute('aria-pressed', btn.dataset.billingToggle === mode ? 'true' : 'false');
+    }
+
+    for (const el of container.querySelectorAll<HTMLElement>('.price-annual')) {
+      el.classList.toggle('hidden', mode !== 'annual');
+      el.classList.toggle('flex', mode === 'annual');
+    }
+    for (const el of container.querySelectorAll<HTMLElement>('.price-monthly')) {
+      el.classList.toggle('hidden', mode !== 'monthly');
+      el.classList.toggle('flex', mode === 'monthly');
+    }
+
+    // Update fallback /contact/ URLs on BuyButtons when no external checkout link is configured
+    for (const link of container.querySelectorAll<HTMLAnchorElement>('[data-buy-button]')) {
+      if (link.dataset.hasDirect === 'true') continue;
+      const tierId = link.dataset.tierId || 'pro-desk';
+      link.href = `/contact/?plan=${encodeURIComponent(tierId)}&billing=${encodeURIComponent(mode)}`;
+    }
+  }
+
+  for (const btn of toggleBtns) {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.billingToggle === 'monthly' ? 'monthly' : 'annual';
+      setBilling(mode);
+    });
+  }
+</script>

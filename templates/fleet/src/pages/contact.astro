@@ -1,0 +1,228 @@
+---
+/**
+ * Dispatch & Concierge Contact Page (/contact/).
+ * Supports ?topic= query prefill, post-interaction :user-invalid validation and mailto fallback.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const endpoint = site.formEndpoint.trim();
+
+const desks = [
+  {
+    label: 'Reservations & Seasonal Passes',
+    email: site.emails.reservations || site.email,
+    note: 'Multi-day chassis bookings, one-way depot quotes and Syndicate 45 onboarding.',
+  },
+  {
+    label: 'Apron & Marina Concierge',
+    email: site.emails.concierge,
+    note: 'FBO tail-number coordination, VHF berth arrival times and luggage vault transfers.',
+  },
+  {
+    label: 'Compliance, Insurance & Legal',
+    email: site.emails.legal,
+    note: 'Cross-border green cards, ICC skipper verification and corporate insurance certificates.',
+  },
+].filter((d) => d.email);
+---
+
+<Base
+  title="Concierge & Dispatch Contact"
+  description={`Reach the ${site.name} dispatch and marina desks in Zurich, Geneva, Antibes and Bergen for bespoke itineraries, FBO apron staging or corporate syndicate accounts.`}
+  schema={[
+    webPage('ContactPage', 'Concierge & Dispatch Contact', '/contact/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 07 // DISPATCH & CONCIERGE COMMUNICATIONS"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Direct to dispatch."
+    accent="Zero call centers."
+    lead="Every inquiry lands directly with our duty fleet principals in Zurich and Antibes. Expect a concrete response within two business hours during depot operating windows."
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Contact Form (8 cols) -->
+      <div class="min-w-0 lg:col-span-8">
+        <div class="mb-6 border border-obsidian bg-plinth p-4 font-mono text-xs text-obsidian">
+          Looking for instant multi-day pricing and chassis locking? Use our live{' '}
+          <a href="/reserve/" class="text-link font-semibold text-racing">
+            Tariff Calculator &amp; Reservation Manifest →
+          </a>
+        </div>
+
+        <form
+          class="spec-frame bg-panel p-5 sm:p-8"
+          action={endpoint || `mailto:${site.email}`}
+          method={endpoint ? 'post' : 'get'}
+          data-contact-form
+          data-fallback-email={site.email}
+          data-has-endpoint={endpoint ? 'true' : 'false'}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-obsidian pb-4">
+            <p class="spec-label text-racing">FORM GT-07 // CONCIERGE &amp; BESPOKE ITINERARY INTAKE</p>
+            <span class="font-mono text-xs text-pewter">07:00–21:00 CET · 7 DAYS</span>
+          </div>
+
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="c-name">01 // Full Name *</label>
+              <input
+                class="field-input"
+                id="c-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                data-error="c-name-error"
+                placeholder="Martin Lindholm"
+              />
+              <div id="c-name-error" class="field-error">
+                <span role="img" aria-label="Error">!</span> Please enter your name.
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="c-email">02 // Email Address *</label>
+              <input
+                class="field-input"
+                id="c-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                data-error="c-email-error"
+                placeholder="martin@office.example.org"
+              />
+              <div id="c-email-error" class="field-error">
+                <span role="img" aria-label="Error">!</span> Enter a valid email address in the format name@example.com.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="c-topic">03 // Desk / Subject</label>
+              <select class="field-input field-select" id="c-topic" name="topic" data-contact-topic>
+                <option value="itinerary-briefing">Bespoke Multi-Week / Cross-Border Itinerary</option>
+                <option value="apron-marina">Private FBO Apron or Marina Berth Coordination</option>
+                <option value="club-syndicate">Seasonal Club Pass / Corporate Syndicate 45</option>
+                <option value="press-partnership">Editorial Dispatch, Film Car or Hotel Partnership</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="c-depot">04 // Nearest European Depot</label>
+              <select class="field-input field-select" id="c-depot" name="depot">
+                {site.company.depots.map((d) => <option value={d}>{d}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="field-label" for="c-msg">05 // Briefing &amp; Dates *</label>
+            <textarea
+              class="field-input min-h-36 resize-y"
+              id="c-msg"
+              name="message"
+              rows="5"
+              required
+              data-error="c-msg-error"
+              placeholder="Share your target dates, party size, departure/arrival depots or coastal skipper questions..."
+            ></textarea>
+            <div id="c-msg-error" class="field-error">
+              <span role="img" aria-label="Error">!</span> Please include a short note so the right depot principal can reply.
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-4 border-t-[1.5px] border-obsidian pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed text-pewter">
+              Protected under our <a href="/privacy/" class="text-link">Privacy &amp; Telemetry Policy</a>.
+            </p>
+            <button type="submit" class="btn btn-racing shrink-0">
+              <span>Transmit message</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Direct Desks & Depot Addresses (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Direct depot desks">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="spec-frame bg-panel p-6">
+            <p class="spec-label border-b border-obsidian pb-2 text-racing">DIRECT SPECIALIST DESKS</p>
+            <ul class="mt-4 divide-y divide-rule">
+              {
+                desks.map((d) => (
+                  <li class="py-3.5 first:pt-0 last:pb-0">
+                    <p class="font-display text-base font-bold text-obsidian">{d.label}</p>
+                    <p class="mt-1 text-xs leading-relaxed text-pewter">{d.note}</p>
+                    <a href={`mailto:${d.email}`} class="text-link mt-2 inline-block font-mono text-xs font-semibold">
+                      {d.email}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="plinth-frame p-6">
+            <p class="spec-label border-b border-obsidian/30 pb-2 text-obsidian">
+              QUAYSIDE &amp; HANGAR CHANNELS
+            </p>
+            <ul class="mt-3 space-y-2 font-mono text-xs text-obsidian">
+              <li>▪ Antibes Quai du Sud: VHF Ch 72 (Call “Grandtour Quai”)</li>
+              <li>▪ Bergen Slipway 4: VHF Ch 72 / Pier Gate 4</li>
+              <li>▪ 24/7 Active Charter Roadside &amp; Tow Desk on Manifest Card</li>
+            </ul>
+            <address class="mt-4 border-t border-obsidian/20 pt-3 font-mono text-xs not-italic leading-relaxed text-pewter">
+              <strong class="text-obsidian">{site.company.legalName}</strong>
+              <br />
+              {site.company.address}
+            </address>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const topicParam = new URLSearchParams(window.location.search).get('topic');
+  const topicSelect = document.querySelector<HTMLSelectElement>('[data-contact-topic]');
+  if (topicParam && topicSelect && [...topicSelect.options].some((o) => o.value === topicParam)) {
+    topicSelect.value = topicParam;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form && form.dataset.hasEndpoint === 'false') {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const to = form.dataset.fallbackEmail || 'dispatch@example.com';
+      const name = String(fd.get('name') || '').trim();
+      const topic = topicSelect?.selectedOptions[0]?.text || String(fd.get('topic') || '');
+      const depot = String(fd.get('depot') || '');
+      const msg = String(fd.get('message') || '').trim();
+
+      const subject = `Grandtour Inquiry — ${topic} (${name})`;
+      const body = [
+        `Name: ${name}`,
+        `Email: ${fd.get('email') || ''}`,
+        `Subject: ${topic}`,
+        `Depot: ${depot}`,
+        '',
+        'Briefing:',
+        msg,
+      ].join('\n');
+
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

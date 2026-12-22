@@ -1,0 +1,221 @@
+---
+/**
+ * Partner Profile & Credentials Folio (/partners/[slug]/).
+ * Displays engraved chambers seal, admissions, academic background, languages,
+ * practices chaired, anonymized representative mandates and authored briefings.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PartnerSeal from '../../components/PartnerSeal.astro';
+import ConsultBand from '../../components/ConsultBand.astro';
+import { shortDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, partnerPerson, webPage } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const partners = await getCollection('partners');
+  return partners.map((partner) => ({
+    params: { slug: partner.id },
+    props: { partner },
+  }));
+}
+
+const { partner } = Astro.props;
+const { Content } = await render(partner);
+
+const practices = (await getCollection('practices'))
+  .filter(
+    (pr) =>
+      pr.data.leadPartner.id === partner.id ||
+      pr.data.coCounsel.some((c) => c.id === partner.id),
+  )
+  .sort((a, b) => a.data.order - b.data.order);
+
+const results = (await getCollection('results'))
+  .filter((r) => r.data.leadPartner.id === partner.id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const authored = (await getCollection('briefings', (b) => !b.data.draft))
+  .filter((b) => b.data.author.id === partner.id)
+  .sort((a, b) => +b.data.date - +a.data.date);
+---
+
+<Base
+  title={`${partner.data.name} — ${partner.data.role}`}
+  description={partner.data.summary}
+  schema={[
+    webPage('ProfilePage', partner.data.name, `/partners/${partner.id}/`),
+    partnerPerson({
+      name: partner.data.name,
+      role: partner.data.role,
+      description: partner.data.summary,
+      path: `/partners/${partner.id}/`,
+      languages: partner.data.languages,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Partners', href: '/partners/' },
+      { label: partner.data.name, href: `/partners/${partner.id}/` },
+    ]),
+  ]}
+>
+  <PageHead
+    citation={`§ ${partner.data.docketCode} — Chambers Partner Dossier`}
+    docket={`${partner.data.chambers.toUpperCase()} CHAMBERS // ${partner.data.yearsPracticing} YEARS PRACTICE`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Partners', href: '/partners/' },
+      { label: partner.data.name },
+    ]}
+    title={partner.data.name}
+    lead={partner.data.role}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left Sticky Credentials Dossier (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Partner admissions and desk details">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="folio-memorandum bg-rag p-6">
+            <div class="flex items-center gap-4 border-b border-rule pb-4">
+              <PartnerSeal name={partner.data.name} seal={partner.data.seal} size="lg" />
+              <div class="min-w-0">
+                <span class="brass-tag">{partner.data.docketCode}</span>
+                <p class="mt-1.5 font-serif text-xl font-medium text-chambers">
+                  {partner.data.chambers} Chambers
+                </p>
+                <p class="font-mono text-xs text-slate">{partner.data.yearsPracticing} years active</p>
+              </div>
+            </div>
+
+            <dl class="mt-4 divide-y divide-rule text-xs">
+              <div class="py-3 first:pt-0">
+                <dt class="docket-label text-chambers">Jurisdictional Admissions</dt>
+                <dd class="mt-2 space-y-1.5 text-slate">
+                  {partner.data.admissions.map((adm) => <p>§ {adm}</p>)}
+                </dd>
+              </div>
+
+              <div class="py-3">
+                <dt class="docket-label text-chambers">Academic Background</dt>
+                <dd class="mt-2 space-y-1 text-slate">
+                  {partner.data.education.map((ed) => <p>{ed}</p>)}
+                </dd>
+              </div>
+
+              <div class="py-3">
+                <dt class="docket-label text-chambers">Working Languages</dt>
+                <dd class="mt-1.5 font-mono text-chambers">{partner.data.languages.join(' · ')}</dd>
+              </div>
+
+              <div class="py-3 last:pb-0">
+                <dt class="docket-label text-chambers">Direct Chambers Desk</dt>
+                <dd class="mt-1.5">
+                  <a href={`mailto:${partner.data.directDesk}`} class="text-link font-mono break-all">
+                    {partner.data.directDesk}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+
+            <div class="mt-5 border-t border-chambers pt-4">
+              <a href={`/consult/?partner=${partner.id}`} class="btn btn-chambers w-full">
+                <span>Conflict check with {partner.data.name.split(' ')[0]}</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="folio-box bg-docket/55 p-5">
+            <p class="docket-label border-b border-chambers pb-2 text-chambers">Practice Groups</p>
+            <ul class="mt-3 space-y-2.5 text-sm">
+              {
+                practices.map((pr) => (
+                  <li>
+                    <a href={`/practices/${pr.id}/`} class="text-link font-serif text-base font-medium">
+                      {pr.data.code} · {pr.data.title}
+                    </a>
+                    <span class="ml-1.5 font-mono text-[0.6875rem] uppercase text-slate">
+                      ({pr.data.leadPartner.id === partner.id ? 'Chair' : 'Co-Counsel'})
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Editorial Biography & Authored Work (8 cols) -->
+      <div class="min-w-0 space-y-10 lg:col-span-8">
+        <blockquote class="folio-sheet bg-docket/55 p-6 font-serif text-2xl italic leading-snug text-chambers sm:text-3xl">
+          “{partner.data.quote}”
+        </blockquote>
+
+        <div class="folio-box bg-folio/50 p-5 sm:p-6">
+          <p class="docket-label text-brass">CORE MANDATE FOCUS</p>
+          <ul class="mt-3 grid gap-2.5 text-sm text-chambers sm:grid-cols-2">
+            {
+              partner.data.focus.map((f) => (
+                <li class="flex items-start gap-2">
+                  <span class="font-serif italic text-brass" aria-hidden="true">§</span>
+                  <span>{f}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="prose-folio">
+          <Content />
+        </div>
+
+        {
+          results.length > 0 && (
+            <div class="border-t-[3px] border-double border-chambers pt-8">
+              <h2 class="folio-heading text-2xl text-chambers">Representative Anonymized Dockets Led</h2>
+              <div class="mt-4 space-y-4">
+                {results.map((r) => (
+                  <article class="folio-box bg-rag p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                      <span class="text-brass">{r.data.docketNo}</span>
+                      <span class="text-slate">{r.data.jurisdictions}</span>
+                    </div>
+                    <h3 class="folio-heading mt-1.5 text-xl text-chambers">{r.data.title}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate">{r.data.outcome}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )
+        }
+
+        {
+          authored.length > 0 && (
+            <div class="border-t border-rule pt-8">
+              <h2 class="folio-heading text-2xl text-chambers">Authored Client Briefings</h2>
+              <div class="mt-4 space-y-3">
+                {authored.map((b) => (
+                  <article class="folio-sheet bg-rag p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                      <span class="text-brass">{b.data.docketNo}</span>
+                      <span class="text-slate">{shortDate(b.data.date)} · {readMinutes(b.body)} min read</span>
+                    </div>
+                    <h3 class="folio-heading mt-1.5 text-xl text-chambers">
+                      <a href={`/briefings/${b.id}/`} class="hover:text-brass">
+                        {b.data.title}
+                      </a>
+                    </h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate">{b.data.description}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <ConsultBand />
+</Base>

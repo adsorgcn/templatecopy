@@ -1,0 +1,482 @@
+---
+/**
+ * Homepage (/) — BaySeven Mechanical & High-Voltage Workshop.
+ * Features:
+ * 1. Stamped Workshop Job-Card Hero + Interactive 4-Tab Service-Manual Schematic Switcher
+ * 2. Live Drivetrain & Itemized Job-Card Builder (#job-card-builder)
+ * 3. All 6 Calibrated Service Departments (BAY 01–07)
+ * 4. Side-by-side Invoice Transparency Audit (Chain Surcharge Invoice vs. Stamped Job Card)
+ * 5. Owner Maintenance & Inspection Bulletins + B2B Fleet SLA Callout + Native <details> FAQ
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import WorkshopSchematicSvg from '../components/WorkshopSchematicSvg.astro';
+import JobCardBuilder from '../components/JobCardBuilder.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { formatMoney, shortDate, isoDate } from '../lib/util';
+import { autoRepairShop, website, faqPage } from '../lib/schema';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const guides = (await getCollection('guides', (g) => !g.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const homeFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('home'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const heroTabs = [
+  { id: 'camber', label: '01 · Laser Geometry', variant: 'camber-alignment' as const },
+  { id: 'hv', label: '02 · 800V Thermal', variant: 'hv-coolant-loop' as const },
+  { id: 'rotor', label: '03 · Rotor Runout', variant: 'rotor-micrometer' as const },
+  { id: 'bays', label: '04 · 7-Bay Floor', variant: 'bay-floor-plan' as const },
+];
+
+const workshopMetrics = [
+  {
+    stamp: 'BAY 01–07',
+    value: '7 Bays',
+    label: '1,000V HV isolated bays, 4-camera alignment rack, 5t van lift & cleanroom',
+  },
+  {
+    stamp: 'METROLOGY',
+    value: '±0.01°',
+    label: '3D optical target camber & toe accuracy with OBD steering-angle zeroing',
+  },
+  {
+    stamp: 'SURCHARGE',
+    value: '$0.00',
+    label: 'Zero hidden percentage shop-supply fees — every bolt, seal & ml itemized',
+  },
+  {
+    stamp: 'WARRANTY',
+    value: '24 Mo',
+    label: '24-month / 40,000 km written OE-grade parts & ISO 6789 torque guarantee',
+  },
+];
+---
+
+<Base
+  description={site.description}
+  schema={[
+    autoRepairShop(),
+    website(),
+    faqPage(homeFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+  ]}
+>
+  <!-- HERO: Stamped Workshop Title Block + Switchable Service-Manual Schematics -->
+  <section class="border-b-2 border-graphite bg-card pt-8 pb-12 md:pt-12 md:pb-16">
+    <div class="shell">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="stamp-safety">{site.bayStatus.stamp}</span>
+          <span class="spec-label text-steel">FLAT-RATE LABOUR · RETAINED OLD PARTS</span>
+        </div>
+        <span class="spec-label text-cobalt">SHEET 01 // {site.bayStatus.note}</span>
+      </div>
+
+      <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div class="min-w-0 lg:col-span-6">
+          <h1 class="headline text-display-l text-graphite">
+            Independent EV and mechanical workshop. <span class="text-cobalt">Every bolt and hour on the job card.</span>
+          </h1>
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-steel md:text-lg">
+            {site.name} services 400V/800V battery electric vehicles, dual-motor hybrids, touring petrol/diesel cars and local commercial vans with factory-grade telemetry, calibrated digital torque logs, and written line-by-line approval before a single fastener turns.
+          </p>
+
+          <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="#job-card-builder" class="btn btn-cobalt">
+              <span>Price your job card</span>
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+            <a href="/services/" class="btn btn-card">
+              <span>Inspect 6 service bays</span>
+            </a>
+            <a href="/job-card/#deposits" class="btn btn-safety">
+              <span>Pre-Purchase Audit ($240)</span>
+            </a>
+          </div>
+
+          <div class="mt-8 torque-leader">
+            <span>ISO 6789 TORQUE LOGGED · STATUTORY WARRANTY SAFE</span>
+          </div>
+
+          <dl class="mt-6 grid grid-cols-2 gap-3">
+            <div class="border border-graphite bg-panel p-3.5">
+              <dt class="spec-label text-steel">Drivetrain Scope</dt>
+              <dd class="mt-1 font-mono text-xs font-semibold text-graphite">
+                800V EV · Hybrid · Touring ICE · 5t Van
+              </dd>
+            </div>
+            <div class="border border-graphite bg-panel p-3.5">
+              <dt class="spec-label text-steel">Early-Bird Key Drop</dt>
+              <dd class="mt-1 font-mono text-xs font-semibold text-cobalt">
+                24/7 Coded Locker at Bay 01
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Right: Interactive 4-Schematic Workshop Manual Plate -->
+        <div class="min-w-0 lg:col-span-6" data-schematic-tabs>
+          <div
+            role="tablist"
+            aria-label="Workshop service-manual schematics"
+            class="mb-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+          >
+            {
+              heroTabs.map((t, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`tab-${t.id}`}
+                  aria-controls={`panel-${t.id}`}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-schematic-tab={t.id}
+                  class:list={[
+                    'border px-2.5 py-2 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-left cursor-pointer transition-colors',
+                    idx === 0
+                      ? 'border-cobalt bg-cobalt text-panel'
+                      : 'border-graphite bg-panel text-graphite hover:bg-bay',
+                  ]}
+                >
+                  {t.label}
+                </button>
+              ))
+            }
+          </div>
+
+          {
+            heroTabs.map((t, idx) => (
+              <div
+                role="tabpanel"
+                id={`panel-${t.id}`}
+                aria-labelledby={`tab-${t.id}`}
+                hidden={idx !== 0}
+                data-schematic-panel={t.id}
+              >
+                <WorkshopSchematicSvg variant={t.variant} />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- 4-Cell Calibrated Workshop Ledger Strip -->
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          workshopMetrics.map((m) => (
+            <div class="job-box bg-panel p-5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="stamp-bay text-[0.68rem] py-0.5 px-2">{m.stamp}</span>
+                <span class="font-mono text-xs text-cobalt" aria-hidden="true">+</span>
+              </div>
+              <p class="metric-num mt-3 text-3xl text-graphite sm:text-4xl">{m.value}</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-steel">{m.label}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNATURE INTERACTION: Live Drivetrain & Itemized Job-Card Builder -->
+  <section id="job-card-builder" class="section-y bg-bay/55" aria-labelledby="builder-section-heading">
+    <div class="shell">
+      <div class="mb-8 grid gap-4 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-8">
+          <p class="spec-label text-cobalt">SECTION 02 // SELF-SERVICE FLAT-RATE ESTIMATOR</p>
+          <h2 id="builder-section-heading" class="headline mt-2 text-display-m text-graphite">
+            Build your stamped job card <span class="text-cobalt">down to the tenth of an hour.</span>
+          </h2>
+        </div>
+        <div class="min-w-0 lg:col-span-4">
+          <p class="text-sm leading-relaxed text-steel">
+            Pick your drivetrain to load its certified bay rate and fluid specification, then toggle the exact operations you need. Zero email gate required.
+          </p>
+        </div>
+      </div>
+
+      <JobCardBuilder uid="home" mode="home" />
+    </div>
+  </section>
+
+  <!-- 6 SERVICE DEPARTMENTS LEDGER (BAYS 01–07) -->
+  <section class="section-y ledger-band bg-card" aria-labelledby="departments-heading">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-graphite pb-5">
+        <div>
+          <p class="spec-label text-cobalt">SECTION 03 // BAYS 01 THROUGH 07</p>
+          <h2 id="departments-heading" class="headline mt-2 text-display-m text-graphite">
+            Six specialized bays. <span class="text-cobalt">One flat-rate book.</span>
+          </h2>
+        </div>
+        <a href="/services/" class="btn btn-card text-xs">
+          <span>Full bay specifications</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          services.map((svc) => (
+            <article class="job-box-heavy bg-panel flex flex-col justify-between p-5 sm:p-6">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                  <span class="stamp-safety text-[0.7rem]">{svc.data.bay}</span>
+                  <span class="spec-label text-steel">{svc.data.code}</span>
+                </div>
+
+                <h3 class="mt-4 font-display text-xl font-bold tracking-tight text-graphite">
+                  <a href={`/services/${svc.id}/`} class="hover:text-cobalt">
+                    {svc.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-steel">{svc.data.summary}</p>
+              </div>
+
+              <div class="mt-6 perf-top pt-4">
+                <dl class="grid grid-cols-2 gap-2 font-mono text-xs tabular-nums">
+                  <div>
+                    <dt class="text-[0.68rem] uppercase text-steel">Flat-Rate From</dt>
+                    <dd class="font-bold text-graphite">{formatMoney(svc.data.flatRateFrom)}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[0.68rem] uppercase text-steel">Turnaround</dt>
+                    <dd class="font-bold text-cobalt">{svc.data.turnaround}</dd>
+                  </div>
+                </dl>
+                <p class="mt-2.5 border border-rule bg-card px-2.5 py-1.5 font-mono text-[0.7rem] text-graphite">
+                  Spec: {svc.data.torqueOrSpec}
+                </p>
+                <div class="mt-4 flex items-center justify-between gap-2">
+                  <a href={`/services/${svc.id}/`} class="text-link font-mono text-xs font-semibold uppercase">
+                    Inspect procedure →
+                  </a>
+                  <a
+                    href={`/job-card/?ops=${encodeURIComponent(svc.data.defaultOpId)}`}
+                    class="font-mono text-xs font-bold uppercase text-cobalt hover:underline"
+                  >
+                    + Job Card
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- INVOICE TRANSPARENCY COMPARISON: Typical Chain/Dealer Invoice vs. BaySeven Stamped Job Card -->
+  <section class="section-y ledger-band bg-bay" aria-labelledby="transparency-heading">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="spec-label text-cobalt">SECTION 04 // ANATOMY OF AN HONEST REPAIR BILL</p>
+        <h2 id="transparency-heading" class="headline mt-2 text-display-m text-graphite">
+          Why we abolished <span class="text-cobalt">percentage shop-supply billing.</span>
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-steel">
+          Most drivers distrust garages not because skilled diagnostics cost money, but because invoices hide vague “consumables surcharges,” unmeasured red-traffic-light scares and unapproved add-ons at pickup.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <!-- Typical Opaque Invoice -->
+        <div class="job-box bg-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-graphite pb-3">
+            <span class="stamp-bay">OPAQUE DEALER / CHAIN BILLING</span>
+            <span class="spec-label text-steel">COMMON INDUSTRY PRACTICE</span>
+          </div>
+          <ul class="mt-4 space-y-3 text-sm text-steel">
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-graphite">×</span>
+              <span><strong>Automatic 9%–12% “Shop Supplies” tax:</strong> Adds $45–$110 onto labour even when zero aerosols or hardware were consumed.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-graphite">×</span>
+              <span><strong>Colour-coded scare boxes:</strong> Flags 6 mm brake pads “Amber/Urgent” without printing actual millimetre measurements or minimum limits.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-graphite">×</span>
+              <span><strong>Verbal phone estimates:</strong> Leaves a $190 gap between the morning phone quote and the 17:30 card terminal total.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-graphite">×</span>
+              <span><strong>Shared A/C &amp; quick-lube hoses:</strong> Risks conductive PAG oil in EV scroll compressors and impact-gunned 260 Nm wheel studs.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- BaySeven Stamped Job Card -->
+        <div class="job-box-heavy bg-panel p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-graphite pb-3">
+            <span class="stamp-safety">{site.name.toUpperCase()} STAMPED JOB CARD</span>
+            <span class="stamp-cobalt text-[0.68rem]">0% HIDDEN MARKUP</span>
+          </div>
+          <ul class="mt-4 space-y-3 text-sm text-graphite">
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-cobalt">+</span>
+              <span><strong>Exact flat-rate hours × published bay rate:</strong> Quoted in writing before drop-off, with a single flat ${site.bayStatus.environmentalFee} waste-fluid disposal levy.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-cobalt">+</span>
+              <span><strong>Vernier &amp; micrometer proof:</strong> Actual pad millimetres, physical brake fluid boil-point °C, battery SOH mV delta and 0.01° alignment sheets.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-cobalt">+</span>
+              <span><strong>Timestamped hoist photo sign-off:</strong> Any extra wear found on the hoist pauses until you click approve on the exact itemized variation line.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-cobalt">+</span>
+              <span><strong>Old parts retained + ISO 6789 torque log:</strong> Removed filters, pads and bushings held in your bay crate for inspection at handover.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OWNER MAINTENANCE & INSPECTION BULLETINS (/guides/) -->
+  <section class="section-y ledger-band bg-card" aria-labelledby="bulletins-heading">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-graphite pb-5">
+        <div>
+          <p class="spec-label text-cobalt">SECTION 05 // TECHNICAL SERVICE BULLETINS</p>
+          <h2 id="bulletins-heading" class="headline mt-2 text-display-m text-graphite">
+            Owner maintenance &amp; <span class="text-cobalt">inspection bulletins.</span>
+          </h2>
+        </div>
+        <a href="/guides/" class="btn btn-card text-xs">
+          <span>All technical bulletins</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {
+          guides.map((g) => (
+            <article class="job-box bg-panel p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span class="stamp-cobalt text-[0.68rem]">{g.data.bulletinNo}</span>
+                  <time datetime={isoDate(g.data.date)} class="text-steel">
+                    {shortDate(g.data.date)}
+                  </time>
+                </div>
+                <p class="spec-label mt-3 text-steel">{g.data.category}</p>
+                <h3 class="mt-1.5 font-display text-xl font-bold tracking-tight text-graphite">
+                  <a href={`/guides/${g.id}/`} class="hover:text-cobalt">
+                    {g.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-steel">{g.data.description}</p>
+              </div>
+
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3.5 font-mono text-xs">
+                <span class="text-graphite font-semibold">Datum: {g.data.keySpec}</span>
+                <a href={`/guides/${g.id}/`} class="text-link font-semibold uppercase">
+                  Read bulletin →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- B2B LOCAL FLEET CARE BANNER + WORKSHOP FAQ -->
+  <section class="section-y ledger-band bg-card pt-0" aria-labelledby="home-faq-heading">
+    <div class="shell space-y-16">
+      <!-- B2B Fleet Care Strip -->
+      <div class="job-box-heavy bg-cobalt-wash p-6 sm:p-8 md:p-10">
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div class="min-w-0 lg:col-span-8">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="stamp-safety">B2B FLEET SLA // 5–40 VEHICLES</span>
+              <span class="spec-label text-cobalt">BAY 05 5-TONNE LWB VAN HOIST</span>
+            </div>
+            <h2 class="headline mt-3 text-display-s text-graphite">
+              Run 5 to 40 local delivery vans, trade trucks or company EVs?
+            </h2>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-steel sm:text-base">
+              Lock $106–$118/hr flat fleet labour, next-morning 07:30 hoist priority, pre-stocked VIN wear kits, Saturday preventative rotations and consolidated Net-30 cost-centre invoicing.
+            </p>
+          </div>
+          <div class="min-w-0 lg:col-span-4 lg:text-right">
+            <a href="/fleet-care/" class="btn btn-cobalt">
+              <span>Compare Fleet SLAs</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workshop FAQ -->
+      <div class="grid gap-8 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-4">
+          <p class="spec-label text-cobalt">SECTION 06 // WORKSHOP RULES</p>
+          <h2 id="home-faq-heading" class="headline mt-2 text-display-s text-graphite">
+            Questions before <span class="text-cobalt">you hand over the keys.</span>
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-steel">
+            Straight answers on statutory manufacturer warranties, hoist authorisation rules, retained old parts and 24-hour key-drop access.
+          </p>
+        </div>
+        <div class="min-w-0 lg:col-span-8 workshop-faq">
+          {
+            homeFaq.map((item, idx) => (
+              <details open={idx === 0}>
+                <summary>{item.data.question}</summary>
+                <div class="px-5 pb-5 pt-1 text-sm leading-relaxed text-steel sm:text-base">
+                  {item.data.answer}
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<script>
+  // Accessible tab controller for Hero Workshop Service-Manual Schematics
+  document.querySelectorAll<HTMLElement>('[data-schematic-tabs]').forEach((wrap) => {
+    const tabs = Array.from(wrap.querySelectorAll<HTMLButtonElement>('[data-schematic-tab]'));
+    const panels = Array.from(wrap.querySelectorAll<HTMLElement>('[data-schematic-panel]'));
+
+    function activate(id: string, focusTab = false) {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.schematicTab === id;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.classList.toggle('border-cobalt', active);
+        btn.classList.toggle('bg-cobalt', active);
+        btn.classList.toggle('text-panel', active);
+        btn.classList.toggle('border-graphite', !active);
+        btn.classList.toggle('bg-panel', !active);
+        btn.classList.toggle('text-graphite', !active);
+        if (active && focusTab) btn.focus();
+      });
+      panels.forEach((p) => {
+        p.hidden = p.dataset.schematicPanel !== id;
+      });
+    }
+
+    tabs.forEach((btn, index) => {
+      btn.addEventListener('click', () => activate(btn.dataset.schematicTab || ''));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next =
+          e.key === 'ArrowRight'
+            ? (index + 1) % tabs.length
+            : (index - 1 + tabs.length) % tabs.length;
+        activate(tabs[next].dataset.schematicTab || '', true);
+      });
+    });
+  });
+</script>

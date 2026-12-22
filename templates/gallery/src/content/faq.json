@@ -1,0 +1,50 @@
+[
+  {
+    "id": "annual-edition",
+    "question": "How is the annual Print Patron edition selected and delivered?",
+    "answer": "Each autumn our Chief Curator and Head of Paper Conservation commission an exhibiting artist to pull a dedicated edition of 60 numbered sheets on 310–400 gsm mould-made cotton rag. Print Patrons may collect their sheet flat in an archival portfolio at the November preview or receive insured flat-pack courier delivery worldwide.",
+    "on": ["membership", "collection"]
+  },
+  {
+    "id": "framing-conservation",
+    "question": "How are framed editions hinged and glazed before shipping?",
+    "answer": "All framed works are float-hinged or window-matted in our in-house conservation studio using reversible Japanese Kozo tissue and wheat-starch paste—never dry-mounted or adhesive-taped. Frames are fitted with 99% UV-filtering shatter-resistant museum acrylic so large works travel safely by fine-art courier.",
+    "on": ["collection"]
+  },
+  {
+    "id": "edition-numbering",
+    "question": "What accompanies each numbered edition from the Print Room?",
+    "answer": "Every work carries the artist’s pencil signature and edition fraction on the recto or verso, the Northlight dry blind-stamp in the lower margin, and an archival Certificate of Authenticity signed by both the artist (or estate representative) and our Registrar recording paper mill stock, ink chemistry, total edition size and artist proofs.",
+    "on": ["collection"]
+  },
+  {
+    "id": "timed-entry-policy",
+    "question": "Do I need a timed ticket in advance, and can I stay as long as I wish?",
+    "answer": "Timed 60-minute entry windows cap simultaneous occupancy across Rooms I–IV so gallery floors stay uncrowded and quiet. Once inside, there is no limit on your stay until closing, and entry to the Monograph Reading Room, Bookshop and Courtyard requires no ticket.",
+    "on": ["visit"]
+  },
+  {
+    "id": "step-free-access",
+    "question": "Is the 1928 weaving shed fully step-free for wheelchair and mobility-aid visitors?",
+    "answer": "Yes. Street entry from Werkstrasse 48 enters via a flush granite ramp, all room thresholds are at least 140 cm wide without raised sills, a passenger lift connects the basement cloakroom, and lightweight folding gallery stools are docked in every room.",
+    "on": ["visit"]
+  },
+  {
+    "id": "photography-lighting",
+    "question": "Is personal photography permitted inside the exhibition rooms?",
+    "answer": "Handheld, non-flash photography for personal study is welcome in Rooms I–III. To protect dark-adapted vision and light-sensitive baryta emulsions in Room IV, screens and cameras remain stowed inside the projection chamber.",
+    "on": ["visit"]
+  },
+  {
+    "id": "tax-deductibility",
+    "question": "Are Patron Circle contributions tax-deductible and can memberships be gifted?",
+    "answer": "Northlight operates as a non-profit cultural trust. Following enrolment you receive an official charitable contribution receipt itemising the deductible portion net of any tangible edition value. Any tier can also be issued as a gift folio inscribed to your recipient.",
+    "on": ["membership"]
+  },
+  {
+    "id": "corporate-institutional",
+    "question": "Do you accommodate museum acquisitions and institutional study visits?",
+    "answer": "Yes. Public collections, university print rooms and architectural libraries receive extended 30-day reserve holds on editions and may schedule Tuesday or Wednesday morning closed-door study sessions with our Registrar.",
+    "on": ["membership", "collection"]
+  }
+]

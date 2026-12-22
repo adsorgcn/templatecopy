@@ -1,0 +1,82 @@
+[
+  {
+    "id": "soren-lindqvist",
+    "name": "Sören Lindqvist",
+    "role": "Chief Alpine & Winter Route Leader",
+    "homeRange": "Valserine Massif & Northern Calderas",
+    "coordinates": "46°14'N · 07°38'E",
+    "azimuthDeg": 24,
+    "bearingLabel": "024° NNE",
+    "seasonsLed": 14,
+    "firstAidHours": 240,
+    "certifications": [
+      "International High-Mountain & Glacier Leader License (Level IV)",
+      "Avalanche Terrain & Crevasse Rescue Instructor",
+      "240-hr Remote Wilderness Medical Responder"
+    ],
+    "languages": ["English", "Swedish", "French", "German"],
+    "specialty": "High limestone cols, early-season névé snowfields and whiteout compass navigation",
+    "bio": "Former winter hut warden and cartographic surveyor who spent fourteen seasons mapping bail-out couloirs across the Valserine crest and northern volcanic plateaus. Carries a 1:25,000 paper sheet and sighting clinometer on every crossing.",
+    "order": 1
+  },
+  {
+    "id": "maren-solberg",
+    "name": "Maren Solberg",
+    "role": "Coastal & Fjord Crossing Leader",
+    "homeRange": "Skjold Fjord & Outer Lichen Headlands",
+    "coordinates": "61°28'N · 06°44'E",
+    "azimuthDeg": 295,
+    "bearingLabel": "295° WNW",
+    "seasonsLed": 11,
+    "firstAidHours": 180,
+    "certifications": [
+      "Nordic Sub-Arctic & Coastal Mountain Leader",
+      "Maritime VHF Short-Range & Tidal Swell Endorsement",
+      "180-hr Remote Maritime & Wilderness First Responder"
+    ],
+    "languages": ["English", "Norwegian", "Danish"],
+    "specialty": "Sea-to-crest granite slabs, tidal skerry boat transfers and Atlantic gale routing",
+    "bio": "Raised beside a boathouse pier on an outer northern sound, Maren designs crossings that link working fishing quays with 1,100-metre hanging valleys where sea eagles ride the updrafts.",
+    "order": 2
+  },
+  {
+    "id": "alastair-kerr",
+    "name": "Alastair Kerr",
+    "role": "Granite Ridge & Bothy Traverse Leader",
+    "homeRange": "Cairngate Uplands & Atlantic Peat Moors",
+    "coordinates": "57°06'N · 03°41'W",
+    "azimuthDeg": 340,
+    "bearingLabel": "340° NNW",
+    "seasonsLed": 9,
+    "firstAidHours": 160,
+    "certifications": [
+      "Winter Mountain & Moorland Expedition License",
+      "Upland Peat & Bothy Stewardship Coordinator",
+      "160-hr Wilderness Emergency Care Certificate"
+    ],
+    "languages": ["English", "Scots Gaelic", "Spanish"],
+    "specialty": "Trackless granite tors, river-ford judgement and ultralight dry-stone bothy craft",
+    "bio": "Botanist turned upland expedition leader with nine seasons pacing contour lines across wind-scoured granite plateaus. Known for hot oatcakes brewed over alcohol stoves in driving mist.",
+    "order": 3
+  },
+  {
+    "id": "celine-vauclair",
+    "name": "Céline Vauclair",
+    "role": "High-Pass Cycling & Hut Logistics Leader",
+    "homeRange": "Solberg Birch Passes & Timberline Tracks",
+    "coordinates": "45°52'N · 06°54'E",
+    "azimuthDeg": 138,
+    "bearingLabel": "138° SE",
+    "seasonsLed": 8,
+    "firstAidHours": 160,
+    "certifications": [
+      "Alpine Gravel & High-Pass Endurance Touring Director",
+      "Backcountry Wheelbuilding & Hydraulic Field Mechanics",
+      "160-hr Wilderness First Responder"
+    ],
+    "languages": ["English", "French", "Italian"],
+    "specialty": "2,200-metre military gravel cols, ultralight bikepacking pannier trim and refuge resupply",
+    "bio": "Endurance pass rider and mechanical minimalist who links old mule-cart ridge roads between timber refuges without a chase van in sight—every spare spoke and ration carried cleanly on the frame.",
+    "order": 4
+  }
+]

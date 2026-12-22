@@ -1,0 +1,32 @@
+---
+/** @block arcade/content/MarkdownBody */
+import { site } from '../site.config';
+import { interpolateSiteTokens } from '../utils/legal';
+
+const rawHtml = await Astro.slots.render('default');
+const siteOrigin = site.url.replace(/\/$/, '');
+const affiliateSet = new Set(site.affiliateHosts.map((h) => h.toLowerCase()));
+
+const withTokens = interpolateSiteTokens(rawHtml);
+
+const html = withTokens.replace(
+  /<a\b([^>]*?)href=["'](https?:\/\/[^"']+)["']([^>]*)>/gi,
+  (full, before: string, href: string, after: string) => {
+    if (href.startsWith(siteOrigin)) return full;
+    let host = '';
+    try {
+      host = new URL(href).hostname.toLowerCase();
+    } catch {}
+    const rels = new Set(['noopener']);
+    if (affiliateSet.has(host)) {
+      rels.add('sponsored');
+      rels.add('nofollow');
+    }
+    const cleanBefore = before.replace(/\s*(?:target|rel)=["'][^"']*["']/gi, '');
+    const cleanAfter = after.replace(/\s*(?:target|rel)=["'][^"']*["']/gi, '');
+    return `<a${cleanBefore} href="${href}" target="_blank" rel="${Array.from(rels).join(' ')}"${cleanAfter}>`;
+  },
+);
+---
+
+<Fragment set:html={html} />

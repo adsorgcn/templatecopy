@@ -1,0 +1,64 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { shortDate, isoDate } from '../lib/util';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const entry = await getEntry('legal', 'terms');
+if (!entry) throw new Error('Missing src/content/legal/terms.md');
+const { Content } = await render(entry);
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.description}
+  schema={[
+    webPage('WebPage', entry.data.title, '/terms/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Terms & Non-Reliance', href: '/terms/' }]),
+  ]}
+>
+  <PageHead
+    citation={`§ ${entry.data.code}`}
+    docket={`EFFECTIVE // ${shortDate(entry.data.updated).toUpperCase()}`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Terms & Non-Reliance' }]}
+    title={entry.data.title}
+    lead={entry.data.description}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <aside class="min-w-0 lg:col-span-4" aria-label="Governance document navigation">
+        <div class="folio-box bg-docket/55 p-5 lg:sticky lg:top-24">
+          <p class="docket-label border-b border-chambers pb-2 text-chambers">Governance Folios</p>
+          <ul class="mt-3 space-y-2 text-sm">
+            <li>
+              <a href="/privacy/" class="text-slate hover:text-brass hover:underline">
+                § Privacy &amp; Intake Confidentiality
+              </a>
+            </li>
+            <li>
+              <a href="/terms/" aria-current="page" class="font-semibold text-brass underline">
+                § Terms &amp; Legal / Tax Non-Reliance
+              </a>
+            </li>
+            <li>
+              <a href="/refund/" class="text-slate hover:text-brass hover:underline">
+                § Retainer Trust &amp; Refund Policy
+              </a>
+            </li>
+          </ul>
+          <p class="mt-4 border-t border-rule pt-3 font-mono text-xs text-slate">
+            Last reviewed: <time datetime={isoDate(entry.data.updated)}>{shortDate(entry.data.updated)}</time>
+          </p>
+        </div>
+      </aside>
+
+      <div class="min-w-0 lg:col-span-8">
+        <div class="prose-folio">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

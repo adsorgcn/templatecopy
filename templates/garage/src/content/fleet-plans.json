@@ -1,0 +1,55 @@
+[
+  {
+    "id": "rotational",
+    "code": "FLT-01",
+    "name": "Rotational Compliance Ledger",
+    "fleetBand": "5 – 12 Vehicles",
+    "rateDisplay": "$118",
+    "rateUnit": "/ hr locked flat-rate · $0 monthly minimum",
+    "slaTurnaround": "48-Hour Bay Guarantee",
+    "blurb": "Built for local trades, architecture practices and courier pods running 5 to 12 light vans or company EVs that cannot afford dealership hold times.",
+    "included": [
+      "Guaranteed bay allocation within 48 business hours of dispatch notice",
+      "Quarterly 15-minute drive-through tread depth, pad micron & brake wet-boil check",
+      "Digital VIN compliance binder storing every torque log & statutory inspection sheet",
+      "24/7 coded Bay 01 early-bird key-drop and after-hours pickup locker"
+    ],
+    "featured": false
+  },
+  {
+    "id": "priority",
+    "code": "FLT-02",
+    "name": "Priority Trade & Delivery SLA",
+    "fleetBand": "13 – 25 Vehicles",
+    "rateDisplay": "$112",
+    "rateUnit": "/ hr locked flat-rate · Net-30 consolidated billing",
+    "slaTurnaround": "Next-Morning 07:30 Hoist",
+    "blurb": "Our core commercial tier for urban delivery vans, HVAC field fleets and dual-motor service hybrids requiring next-morning hoist turnaround.",
+    "included": [
+      "Next-morning 07:30 hoist slot on our 5-tonne Bay 05 commercial lift",
+      "Pre-stocked OE brake, filter & suspension wear kits tagged to your fleet VIN list",
+      "Single consolidated Net-30 monthly ledger itemized by registration plate & cost centre",
+      "Complimentary 4-wheel alignment check every 20,000 km to stop inner-shoulder tyre scrub",
+      "Direct SMS/email job-card sign-off link for your fleet manager (zero phone tag)"
+    ],
+    "featured": true
+  },
+  {
+    "id": "zero-downtime",
+    "code": "FLT-03",
+    "name": "Zero-Downtime EV & Van Reserve",
+    "fleetBand": "26 – 40 Vehicles",
+    "rateDisplay": "$106",
+    "rateUnit": "/ hr locked + $45 / vehicle / mo bay retainer",
+    "slaTurnaround": "Same-Day + Saturday Window",
+    "blurb": "Dedicated capacity for high-utilisation 26–40 vehicle electric and mixed commercial fleets where one grounded van costs more than the repair.",
+    "included": [
+      "Reserved Saturday morning preventative maintenance rotation (zero weekday route loss)",
+      "Same-day emergency bay preemption for HV isolation faults, brakes & wheel bearings",
+      "Annual 1,000V battery SOH & coolant conductivity audit across every electric VIN",
+      "Two courtesy compact EVs / light utility vans reserved for fleet driver swap-outs",
+      "Quarterly cost-per-kilometre wear telemetry review with our Lead Master Technician"
+    ],
+    "featured": false
+  }
+]

@@ -1,0 +1,86 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+import { shortDate, readingMinutes } from '../../lib/format';
+import SpecimenArt from '../../components/SpecimenArt.astro';
+
+const posts = (await getCollection('journal', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const team = await getCollection('team');
+const authors = Object.fromEntries(team.map((t) => [t.id, t.data]));
+---
+
+<Base
+  title="Specimen Journal"
+  description="Technical essays from Kerncraft on optical sizing, 24px vector icon keylines, variable WOFF2 subsetting and perpetual font licensing."
+  crumbs={[{ name: 'Journal', path: '/journal/' }]}
+>
+  <section class="py-10 sm:py-16">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-metric pb-6">
+        <div class="max-w-2xl">
+          <span class="spec-mono text-punch">Foundry Monographs &amp; Craft Notes</span>
+          <h1 class="serif-display mt-1 text-broadsheet-m font-bold text-ink">
+            Specimen Journal
+          </h1>
+          <p class="mt-2 text-base leading-relaxed text-proof">
+            Practical notes on drawing cubic curves, balancing 24-pixel icon surface area, subsetting self-hosted variable fonts and keeping digital tools durable.
+          </p>
+        </div>
+        <a href="/journal/rss.xml" class="btn btn-outline text-xs">
+          Subscribe via RSS
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {
+          posts.map((post, idx) => {
+            const author = authors[post.data.author.id];
+            return (
+              <article
+                data-reveal
+                style={`--d:${idx}`}
+                class="specimen-sheet flex flex-col justify-between p-5 sm:p-6"
+              >
+                <div>
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span class="code-chip code-chip-punch">{post.data.codepoint}</span>
+                    <span class="spec-mono text-proof">
+                      {shortDate(post.data.date)} · {readingMinutes(post.body)} MIN READ
+                    </span>
+                  </div>
+                  <a href={`/journal/${post.id}/`} tabindex="-1" aria-hidden="true" class="block">
+                    <SpecimenArt variant={post.data.artVariant} />
+                  </a>
+                  <p class="spec-mono mt-4 text-[0.68rem] text-proof">{post.data.readingNote}</p>
+                  <h2 class="serif-display mt-1 text-2xl font-bold leading-snug text-ink">
+                    <a
+                      href={`/journal/${post.id}/`}
+                      class="hover:text-punch hover:underline hover:underline-offset-4"
+                    >
+                      {post.data.title}
+                    </a>
+                  </h2>
+                  <p class="mt-2 text-sm leading-relaxed text-proof">
+                    {post.data.description}
+                  </p>
+                </div>
+
+                <div class="mt-5 flex items-center justify-between border-t border-metric pt-3.5 text-xs">
+                  <span class="font-mono text-ink">
+                    {author ? `${author.name} · ${author.role}` : site.name}
+                  </span>
+                  <a href={`/journal/${post.id}/`} class="spec-mono text-punch">
+                    Read essay &rarr;
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</Base>

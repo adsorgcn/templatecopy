@@ -1,0 +1,70 @@
+---
+/** @block counsel/layout/PageHead */
+/**
+ * Bound brief folio header shared across secondary pages (/practices/, /partners/,
+ * /results/, /fees/, /consult/, /briefings/, /about/, /contact/ and legal policies).
+ */
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  citation: string;
+  docket?: string;
+  crumbs: Crumb[];
+  title: string;
+  accent?: string;
+  lead?: string;
+}
+
+const { citation, docket, crumbs, title, accent, lead } = Astro.props;
+---
+
+<section class="border-b-[3px] border-double border-chambers bg-docket/65 py-10 md:py-14">
+  <div class="shell">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+      <nav aria-label="Breadcrumb" class="min-w-0">
+        <ol class="flex flex-wrap items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-slate">
+          {
+            crumbs.map((c, idx) => (
+              <li class="inline-flex items-center gap-1.5">
+                {idx > 0 && <span aria-hidden="true" class="text-brass">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="text-chambers hover:text-brass hover:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span aria-current="page" class="text-slate">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      {docket && <span class="docket-label text-brass">{docket}</span>}
+    </div>
+
+    <div class="mt-7 grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="min-w-0 lg:col-span-8">
+        <p class="font-serif text-lg italic text-brass md:text-xl">{citation}</p>
+        <h1 class="folio-heading mt-1.5 text-display-m text-chambers">
+          {title}
+          {accent && <span class="block italic text-brass">{accent}</span>}
+        </h1>
+      </div>
+      {
+        lead && (
+          <div class="min-w-0 lg:col-span-4">
+            <p class="border-l-2 border-brass pl-4 text-sm leading-relaxed text-slate md:text-base">
+              {lead}
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

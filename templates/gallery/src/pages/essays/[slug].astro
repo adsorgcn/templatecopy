@@ -1,0 +1,178 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ArtworkPlate from '../../components/ArtworkPlate.astro';
+import CuratorMonogram from '../../components/CuratorMonogram.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('essays', (p) => !p.data.draft)).sort(
+    (a, b) => +b.data.date - +a.data.date,
+  );
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[idx + 1] ?? null,
+      next: posts[idx - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+const author = await getEntry(post.data.author);
+const path = `/essays/${post.id}/`;
+const toc = headings.filter((h) => h.depth === 2);
+const minutes = readMinutes(post.body);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated ?? post.data.date}
+  schema={[
+    article({
+      title: post.data.title,
+      description: post.data.description,
+      path,
+      date: post.data.date,
+      updated: post.data.updated,
+      author: author?.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Essays', href: '/essays/' },
+      { label: post.data.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${post.data.folioNo} // ${post.data.discipline}`}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Essays', href: '/essays/' },
+      { label: post.data.folioNo },
+    ]}
+    title={post.data.title}
+    lead={post.data.description}
+    asideLabel="Published"
+    asideValue={shortDate(post.data.date)}
+    asideNote={`${minutes} min read · ${author ? author.data.name : 'Curatorial Office'}`}
+  />
+
+  <section class="section-y">
+    <div class="shell grid gap-12 lg:grid-cols-12">
+      <!-- Left 4 Cols: Sticky Author & Section Folio Colophon -->
+      <aside class="lg:col-span-4" aria-label="Essay colophon and contents">
+        <div class="wall-plaque bg-plinth/55 p-5 lg:sticky lg:top-24">
+          {
+            author && (
+              <div class="flex items-start gap-3.5">
+                <CuratorMonogram name={author.data.name} geometry={author.data.geometry} size="sm" />
+                <div>
+                  <p class="plaque-meta text-ash">Author</p>
+                  <p class="font-sans text-sm font-semibold text-carbon">{author.data.name}</p>
+                  <p class="text-xs text-ash">{author.data.role}</p>
+                </div>
+              </div>
+            )
+          }
+
+          <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-rule pt-4 font-mono text-xs">
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Date</dt>
+              <dd class="mt-0.5 text-carbon">
+                <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+              </dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Reading Time</dt>
+              <dd class="mt-0.5 text-carbon tabular-nums">{minutes} min</dd>
+            </div>
+          </dl>
+
+          {
+            toc.length > 0 && (
+              <div class="mt-5 border-t border-rule pt-4">
+                <p class="plaque-meta text-carbon">In This Note</p>
+                <ol class="mt-2.5 space-y-2 text-sm">
+                  {toc.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} class="text-ash hover:text-vermilion hover:underline">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          }
+
+          {
+            post.data.tags.length > 0 && (
+              <div class="mt-5 border-t border-rule pt-4">
+                <p class="plaque-meta text-ash">Index Subjects</p>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  {post.data.tags.map((tag) => (
+                    <span class="border border-rule bg-wall px-2 py-0.5 font-mono text-[0.6875rem] text-carbon">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        </div>
+      </aside>
+
+      <!-- Right 8 Cols: Illustration Plate, Long-form Prose & Conditional AdSlot -->
+      <div class="lg:col-span-8">
+        <div class="plinth-card mb-10 p-5 sm:p-7">
+          <ArtworkPlate
+            variant={post.data.plate}
+            frame="aluminium"
+            aspect="landscape"
+            title={post.data.title}
+            editionLabel={post.data.folioNo}
+          />
+        </div>
+
+        <div class="prose-gallery">
+          <Content />
+        </div>
+
+        <AdSlot name="essays" />
+
+        <nav
+          aria-label="Essay sequence"
+          class="mt-14 grid gap-4 border-t border-carbon pt-8 sm:grid-cols-2"
+        >
+          {
+            prev ? (
+              <a href={`/essays/${prev.id}/`} class="wall-plaque block p-4 hover:border-carbon">
+                <span class="plaque-meta text-ash">← Earlier Note</span>
+                <span class="mt-1 block font-serif text-xl text-carbon">{prev.data.title}</span>
+              </a>
+            ) : (
+              <div></div>
+            )
+          }
+          {
+            next && (
+              <a href={`/essays/${next.id}/`} class="wall-plaque block p-4 sm:text-right hover:border-carbon">
+                <span class="plaque-meta text-ash">Newer Note →</span>
+                <span class="mt-1 block font-serif text-xl text-carbon">{next.data.title}</span>
+              </a>
+            )
+          }
+        </nav>
+      </div>
+    </div>
+  </section>
+</Base>

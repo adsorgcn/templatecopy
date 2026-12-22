@@ -1,0 +1,11 @@
+{
+  "grade": "7075-T6 / T651",
+  "family": "Aluminum",
+  "temper": "High-Yield Aerospace Wrought Plate & Bar",
+  "tensileMpa": "572 MPa",
+  "densityGcm3": "2.81 g/cm³",
+  "minTolerance": "±0.005 mm",
+  "finishes": "Type III Hardcoat Anodize (35–50 um), PTFE Impregnation",
+  "typicalParts": "Rotary actuator shells, robotic joint housings, high-load bearing carriers",
+  "order": 2
+}

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — Unindexed Entry"
+  description="The requested dossier address does not exist in this archive. Return to the primary personal index."
+  noindex={true}
+>
+  <div class="index-shell py-20 sm:py-28">
+    <div class="max-w-2xl border border-paper-rule bg-paper-card p-8 sm:p-10 space-y-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-paper-accent tnum">
+        HTTP 404 // UNINDEXED ADDRESS
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-paper-ink">
+        This reference is not in the{' '}
+        <span class="font-serif italic font-normal">current archive</span>.
+      </h1>
+      <p class="text-sm sm:text-base text-paper-muted leading-relaxed">
+        The URL may have moved during a specification revision, or the slug was typed without a
+        matching dossier record.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2 font-mono text-xs uppercase tracking-wider">
+        <a
+          href="/"
+          class="px-4 py-2.5 bg-paper-ink text-paper-bg hover:bg-paper-accent hover:text-white font-semibold"
+        >
+          Return to Home Index →
+        </a>
+        <a
+          href="/work/"
+          class="px-4 py-2.5 border border-paper-rule bg-paper-surface text-paper-ink hover:border-paper-ink"
+        >
+          Selected Work
+        </a>
+        <a
+          href="/notes/"
+          class="px-4 py-2.5 border border-paper-rule bg-paper-surface text-paper-ink hover:border-paper-ink"
+        >
+          Essay Notebook
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

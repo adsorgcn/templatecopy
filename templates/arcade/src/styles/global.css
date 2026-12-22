@@ -1,0 +1,358 @@
+@import "tailwindcss";
+
+@theme {
+  --color-dusk: #0C141B;
+  --color-hull: #13202B;
+  --color-deck: #1B2C3B;
+  --color-rule: #2B4257;
+  --color-parchment: #F4EDD9;
+  --color-fog: #9DB2C4;
+  --color-lantern: #F2B84B;
+  --color-tide: #38BDF8;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fira Code Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    background-color: var(--color-dusk);
+    color: var(--color-parchment);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background-color: var(--color-lantern);
+    color: var(--color-dusk);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lantern);
+    outline-offset: 3px;
+  }
+}
+
+/* Instrument panel framing & vernier brass corner ticks */
+.brass-panel {
+  position: relative;
+  background-color: var(--color-hull);
+  border: 1px solid var(--color-rule);
+}
+
+.brass-panel::before,
+.brass-panel::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.brass-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--color-lantern);
+  border-left: 2px solid var(--color-lantern);
+}
+
+.brass-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--color-lantern);
+  border-right: 2px solid var(--color-lantern);
+}
+
+/* Subtle nautical chart drafting grid background */
+.chart-grid {
+  background-image:
+    linear-gradient(to right, rgb(43 66 87 / 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(43 66 87 / 0.22) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Accessible tablist active underline (not color alone — forced-colors safe) */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--color-lantern);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--color-lantern);
+}
+
+/* 320px-safe scrollable data table container */
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-hull);
+}
+
+.table-wrapper table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-wrapper thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: var(--color-deck);
+}
+
+.table-wrapper tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--color-hull);
+}
+
+/* Native <details> accordion with custom rotating brass chevron & intrinsic slide */
+.harbor-accordion details {
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-hull);
+  transition: border-color 0.2s ease;
+}
+
+.harbor-accordion details[open] {
+  border-color: rgb(242 184 75 / 0.55);
+}
+
+.harbor-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding: 1.125rem 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--color-parchment);
+}
+
+.harbor-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.harbor-accordion summary::before {
+  content: "";
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+  flex-shrink: 0;
+  background-color: var(--color-lantern);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M3.2 5.3 8 10.1l4.8-4.8 1.4 1.4L8 12.9 1.8 6.7z'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.harbor-accordion details[open] > summary::before {
+  rotate: 0deg;
+}
+
+.harbor-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.harbor-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .harbor-accordion summary::before {
+    transition: rotate 0.2s ease;
+  }
+
+  .harbor-accordion details::details-content {
+    transition: block-size 0.26s ease-in-out, content-visibility 0.26s ease-in-out, display 0.26s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Copy console status badge (kept in accessibility tree via opacity, not display:none) */
+.copy-status-tip {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+button[data-copied] + .copy-status-tip,
+button[data-failed] + .copy-status-tip {
+  opacity: 1;
+}
+
+/* Markdown prose formatting for devlog & legal documents */
+.harbor-prose {
+  color: var(--color-parchment);
+  line-height: 1.75;
+  font-size: 1.03125rem;
+}
+
+.harbor-prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.harbor-prose h2 {
+  margin-top: 2.25rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--color-parchment);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.harbor-prose h3 {
+  margin-top: 1.75rem;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--color-lantern);
+}
+
+.harbor-prose p,
+.harbor-prose li {
+  color: var(--color-parchment);
+}
+
+.harbor-prose ul,
+.harbor-prose ol {
+  padding-left: 1.35rem;
+}
+
+.harbor-prose ul {
+  list-style-type: square;
+}
+
+.harbor-prose ol {
+  list-style-type: decimal;
+}
+
+.harbor-prose li + li {
+  margin-top: 0.45rem;
+}
+
+.harbor-prose li::marker {
+  color: var(--color-lantern);
+}
+
+.harbor-prose a {
+  color: var(--color-lantern);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.harbor-prose a:hover {
+  color: var(--color-tide);
+}
+
+.harbor-prose blockquote {
+  border-left: 3px solid var(--color-lantern);
+  background-color: var(--color-hull);
+  padding: 0.9rem 1.15rem;
+  color: var(--color-fog);
+  font-style: italic;
+}
+
+.harbor-prose pre {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  background-color: var(--color-hull);
+  border: 1px solid var(--color-rule);
+  padding: 1rem 1.15rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.harbor-prose :not(pre) > code {
+  background-color: var(--color-deck);
+  border: 1px solid var(--color-rule);
+  padding: 0.125rem 0.375rem;
+  font-size: 0.875em;
+  color: var(--color-lantern);
+}
+
+/* Dynamic Tide State CSS Variables & Transitions inside Interactive World Diorama */
+[data-tide-stage="low"] {
+  --diorama-sky-top: #152838;
+  --diorama-sky-bottom: #213B50;
+  --diorama-water-fill: rgb(56 189 248 / 0.24);
+  --diorama-water-stroke: #38BDF8;
+  --diorama-window-fill: #24384B;
+  --diorama-lantern-glow: 0.16;
+  --diorama-drydock-opacity: 1;
+}
+
+[data-tide-stage="high"] {
+  --diorama-sky-top: #080E14;
+  --diorama-sky-bottom: #101C28;
+  --diorama-water-fill: rgb(56 189 248 / 0.42);
+  --diorama-water-stroke: #7DD3FC;
+  --diorama-window-fill: #F2B84B;
+  --diorama-lantern-glow: 0.92;
+  --diorama-drydock-opacity: 0.28;
+}
+
+.diorama-water-group {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.diorama-window,
+.diorama-glow,
+.diorama-drydock {
+  transition: fill 0.4s ease, opacity 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diorama-water-group,
+  .diorama-window,
+  .diorama-glow,
+  .diorama-drydock {
+    transition: none;
+  }
+}

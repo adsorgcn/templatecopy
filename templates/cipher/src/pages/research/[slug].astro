@@ -1,0 +1,145 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BayerDither from '../../components/BayerDither.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { site } from '../../site.config';
+import { initials, isoDate, readMinutes, shortDate } from '../../lib/util';
+import { articleSchema, breadcrumbs } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('research', (p) => !p.data.draft);
+  return notes.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const authorEntry = await getEntry(entry.data.author);
+const author = authorEntry?.data;
+const p = entry.data;
+const mins = readMinutes(entry.body);
+---
+
+<Base
+  title={`${p.paperId}: ${p.title}`}
+  description={p.description}
+  type="article"
+  published={p.date}
+  modified={p.updated ?? p.date}
+  schema={[
+    articleSchema({
+      title: p.title,
+      description: p.description,
+      path: `/research/${entry.id}/`,
+      published: p.date,
+      modified: p.updated,
+      authorName: author?.name ?? site.company.legalName,
+      tags: p.tags,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Research', href: '/research/' },
+      { label: p.paperId, href: `/research/${entry.id}/` },
+    ]),
+  ]}
+>
+  <article>
+    <header class="border-b border-rule bg-void pt-12 pb-12 sm:pt-16">
+      <div class="shell">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+          <p class="readout text-ice">
+            {p.paperId} // CRYPTOGRAPHY RESEARCH NOTE
+          </p>
+          <nav aria-label="Breadcrumb" class="font-mono text-xs text-steel">
+            <ol class="flex flex-wrap items-center gap-2">
+              <li><a href="/" class="text-ash hover:text-white">Home</a></li>
+              <li aria-hidden="true">/</li>
+              <li><a href="/research/" class="text-ash hover:text-white">Research</a></li>
+              <li aria-hidden="true">/</li>
+              <li class="text-white" aria-current="page">{p.paperId}</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="mt-8 grid items-start gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-steel">
+              <time datetime={isoDate(p.date)}>{shortDate(p.date)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{mins} min read</span>
+              {p.tags.map((t) => <span class="tag">#{t}</span>)}
+            </div>
+
+            <h1 class="display-heading mt-4 text-display-m">
+              <span class="block text-white">{p.title}</span>
+              <span class="mt-1 block text-ash">{p.subtitle}</span>
+            </h1>
+
+            {
+              author && (
+                <div class="mt-6 inline-flex items-center gap-3 border border-rule bg-cell px-4 py-2.5">
+                  <span class="inline-flex size-8 items-center justify-center border border-rule bg-void font-mono text-xs font-semibold text-ice">
+                    {initials(author.name)}
+                  </span>
+                  <div class="text-xs">
+                    <p class="font-medium text-white">{author.name}</p>
+                    <p class="font-mono text-steel">{author.role}</p>
+                  </div>
+                </div>
+              )
+            }
+          </div>
+
+          <div class="lg:col-span-4">
+            <BayerDither variant={p.plate} caption={p.readout} compact />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="section-y bg-void">
+      <div class="shell grid gap-12 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-8">
+          <div class="prose-cipher">
+            <Content />
+          </div>
+
+          <!-- Optional AdSense slot (renders zero markup unless ads.adsenseClient is configured) -->
+          <AdSlot name="paper" />
+        </div>
+
+        <aside class="space-y-6 lg:col-span-4">
+          {
+            author && (
+              <div class="proof-cell p-5">
+                <h2 class="readout text-ice">AUTHOR</h2>
+                <p class="display-heading mt-2 text-lg text-white">{author.name}</p>
+                <p class="font-mono text-xs text-steel">{author.role} · @{author.handle}</p>
+                <p class="mt-3 text-sm leading-relaxed text-ash">{author.bio}</p>
+              </div>
+            )
+          }
+
+          <div class="proof-cell p-5">
+            <h2 class="readout text-ash">REPRODUCE LOCALLY</h2>
+            <p class="mt-2 text-sm leading-relaxed text-ash">
+              Every benchmark and lookup gadget cited in our research notes is open-source under{' '}
+              {site.coreLicense}.
+            </p>
+            <div class="mt-4 flex flex-col gap-2">
+              <a href="/verifier/" class="btn btn-ice w-full text-xs font-mono">
+                Run Browser Verifier →
+              </a>
+              <a href="/circuits/" class="btn btn-slab w-full text-xs font-mono">
+                Inspect Circuit Gates
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Base>

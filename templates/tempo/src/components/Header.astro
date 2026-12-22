@@ -1,0 +1,159 @@
+---
+/** @block tempo/chrome/Header */
+import { site } from '../site.config';
+import { linkAttrs } from '../lib/util';
+import Mark from './Mark.astro';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) => {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(href);
+};
+---
+
+{
+  site.announcement.text && (
+    <div class="border-b border-iron bg-iron text-chalk">
+      <div class="shell flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+        <p class="min-w-0 font-mono tracking-wide">
+          <span class="mr-2 inline-block bg-cadence px-1.5 py-0.5 font-semibold uppercase text-white">
+            FLOOR NOTICE
+          </span>
+          <span>{site.announcement.text}</span>
+        </p>
+        {site.announcement.href && (
+          <a
+            href={site.announcement.href}
+            {...linkAttrs(site.announcement.href)}
+            class="shrink-0 font-mono uppercase tracking-wider text-chalk underline decoration-cadence decoration-2 underline-offset-4 hover:text-white"
+          >
+            Calculate pass →
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<header class="sticky top-0 z-40 border-b-2 border-iron bg-chalk/95 backdrop-blur-xs">
+  <div class="shell flex min-h-16 items-center justify-between gap-3 py-2.5">
+    <div class="flex min-w-0 items-center gap-4">
+      <a href="/" class="shrink-0" aria-label={`${site.name} home`}>
+        <Mark />
+      </a>
+      <span
+        class="hidden 2xl:inline-flex items-center gap-2 border-l border-rule pl-4 font-mono text-xs uppercase tracking-wider text-slate"
+      >
+        <span class="inline-block h-2 w-2 bg-moss" aria-hidden="true"></span>
+        <span>{site.floorStatus.cycle} · {site.floorStatus.note}</span>
+      </span>
+    </div>
+
+    <nav aria-label="Primary" class="hidden lg:flex items-center gap-0.5">
+      {
+        site.nav.map((item) => {
+          const current = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              {...linkAttrs(item.href)}
+              aria-current={current ? 'page' : undefined}
+              class:list={[
+                'px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors',
+                current
+                  ? 'border border-iron bg-concrete font-semibold text-cadence shadow-[inset_0_-2px_0_0_var(--color-cadence)]'
+                  : 'border border-transparent text-iron hover:bg-concrete hover:text-cadence',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="hidden xl:flex items-center gap-2">
+      <a href={site.cta.secondary.href} class="btn btn-chalk min-h-10 px-3 py-2 text-xs">
+        {site.cta.secondary.label}
+      </a>
+      <a href={site.cta.primary.href} class="btn btn-cadence min-h-10 px-3.5 py-2 text-xs">
+        <span>{site.cta.primary.label}</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="hidden lg:flex xl:hidden items-center">
+      <a href={site.cta.primary.href} class="btn btn-cadence min-h-10 px-3 py-2 text-xs">
+        <span>{site.cta.primary.label}</span>
+      </a>
+    </div>
+
+    <!-- Mobile 320px-safe progressive disclosure menu -->
+    <details class="relative lg:hidden" data-mobile-nav>
+      <summary
+        class="inline-flex min-h-10 list-none cursor-pointer items-center gap-2 border-2 border-iron bg-concrete px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-iron"
+      >
+        <span>Floor Menu</span>
+        <span aria-hidden="true" class="text-cadence">+</span>
+      </summary>
+      <div
+        class="fixed inset-x-0 top-[calc(4rem+2px)] z-50 border-b-2 border-iron bg-chalk p-4 sm:left-auto sm:right-4 sm:top-full sm:mt-2 sm:w-80 sm:border-2"
+      >
+        <p class="spec-label border-b border-rule pb-2 text-slate">
+          {site.floorStatus.cycle} · {site.floorStatus.note}
+        </p>
+        <nav aria-label="Mobile Primary" class="mt-3 grid gap-1">
+          {
+            site.nav.map((item) => {
+              const current = isActive(item.href);
+              return (
+                <a
+                  href={item.href}
+                  {...linkAttrs(item.href)}
+                  aria-current={current ? 'page' : undefined}
+                  class:list={[
+                    'flex items-center justify-between border px-3 py-2.5 font-mono text-xs uppercase tracking-wider',
+                    current
+                      ? 'border-iron bg-concrete font-semibold text-cadence'
+                      : 'border-rule bg-chalk text-iron hover:border-iron',
+                  ]}
+                >
+                  <span>{item.label}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              );
+            })
+          }
+        </nav>
+        <div class="mt-4 grid gap-2 border-t border-rule pt-3">
+          <a href={site.cta.primary.href} class="btn btn-cadence w-full text-xs">
+            {site.cta.primary.label} →
+          </a>
+          <a href={site.cta.secondary.href} class="btn btn-chalk w-full text-xs">
+            {site.cta.secondary.label}
+          </a>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  details[data-mobile-nav] > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+
+<script>
+  const mobileNav = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+  if (mobileNav) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileNav.open) mobileNav.open = false;
+    });
+    document.addEventListener('click', (e) => {
+      if (mobileNav.open && !mobileNav.contains(e.target as Node)) {
+        mobileNav.open = false;
+      }
+    });
+  }
+</script>

@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WatershedMapSvg from '../components/WatershedMapSvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+
+const trustees = (await getCollection('trustees')).map((t) => t.data);
+
+const catchments = [
+  {
+    name: 'Alderbrook Catchment',
+    elevation: '110m–215m ASL · Alluvial Headwaters',
+    focus:
+      'Dormant Salix viminalis bank staking, sweet-chestnut coir toe rolls, and washed flint spawning gravel replenishment below nineteenth-century road culverts.',
+    stations: 'Stations S-01 to S-06',
+  },
+  {
+    name: 'Kestrel Marsh',
+    elevation: '24m–48m ASL · Fenland Floodplain',
+    focus:
+      'Untreated heartwood oak elevated boardwalks, self-closing mobility kissing gates, and reedbed denitrification sluice notches across 14 re-wetted hectares.',
+    stations: 'Stations S-07 to S-14',
+  },
+  {
+    name: 'Northfork Weir',
+    elevation: '62m–104m ASL · Historic Mill Reach',
+    focus:
+      '118-metre 1:28 gradient boulder rock-ramp fish bypass around the 1874 masonry sill, paired with eight solar LoRaWAN optical dissolved-oxygen buoys.',
+    stations: 'Stations S-11 to S-19',
+  },
+];
+---
+
+<BaseLayout
+  title="About Our Riparian & Open-Water Charter"
+  description="Founded in 2019 at Old Mill Weir House, Watershed Trust restores eroded riverbanks, opens step-free public footpaths, and dedicates live water telemetry to CC0."
+>
+  <section class="border-b-2 border-slate bg-ledger/55 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+        Est. {site.organization.founded} · {site.organization.charterCode}
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-bold text-slate sm:text-5xl">
+        Practical River Stewardship,{' '}<span class="italic text-emerald">Accounted to the Cent</span>
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+        {site.organization.legalName} began in {site.organization.founded} when six hydrologists,
+        green-oak carpenters, and parish footpath wardens pooled tools at Old Mill Weir House to repair
+        a collapsed 180-metre pasture bank without concrete rip-rap or closed consultant reports.
+      </p>
+    </div>
+  </section>
+
+  <section class="border-b-2 border-slate bg-paper py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+        <div class="prose-commons lg:col-span-6">
+          <h2>Why We Pair Willow Stakes With Open Telemetry</h2>
+          <p>
+            Too many river restoration grants stop at a ribbon-cutting photograph. Without continuous
+            pre- and post-spate dissolved-oxygen and turbidity measurements, nobody knows whether a
+            project actually reduced sediment smothering or survived its second winter flood.
+          </p>
+          <p>
+            Conversely, water-monitoring networks that lock data inside proprietary SaaS portals leave
+            local communities powerless to act. By dedicating <strong>84.0%</strong> of every dollar to
+            physical bank and footpath works and <strong>11.0%</strong> to our open-hardware{' '}
+            <code>CC0 1.0</code> sensor array — while capping audit and administration at{' '}
+            <strong>5.0%</strong> — physical restoration and public scientific proof reinforce one another.
+          </p>
+        </div>
+
+        <div class="lg:col-span-6">
+          <WatershedMapSvg
+            variant="basin-network"
+            caption="Our three contiguous working basins mapped from upper Alderbrook headwaters through Kestrel Marsh and Northfork Weir."
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three Working Catchments -->
+  <section aria-labelledby="catchments-heading" class="border-b-2 border-slate bg-ledger/45 py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-ochre">
+        Field Geography
+      </p>
+      <h2 id="catchments-heading" class="mt-1 font-serif text-3xl font-bold text-slate">
+        Three Working{' '}<span class="italic text-emerald">River Catchments</span>
+      </h2>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {catchments.map((c) => (
+          <article class="border border-slate bg-card p-6">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald">
+              {c.stations}
+            </p>
+            <h3 class="mt-2 font-serif text-xl font-bold text-slate">{c.name}</h3>
+            <p class="mt-1 font-mono text-xs text-ochre">{c.elevation}</p>
+            <p class="mt-3 text-sm leading-relaxed text-muted">{c.focus}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Trustees & Office Summary -->
+  <section class="bg-paper py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="flex flex-col justify-between gap-4 border-b border-slate pb-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald">
+            Charter Stewardship
+          </p>
+          <h2 class="mt-1 font-serif text-2xl font-bold text-slate sm:text-3xl">
+            Unpaid Trustees &amp;{' '}<span class="italic text-emerald">Towpath Office</span>
+          </h2>
+        </div>
+        <a
+          href="/transparency/"
+          class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald underline underline-offset-4 hover:text-ochre"
+        >
+          Full Conflict &amp; Audit Register →
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {trustees.map((t) => (
+          <div class="border border-rule bg-card p-4">
+            <p class="font-serif text-lg font-bold text-slate">{t.name}</p>
+            <p class="font-mono text-xs text-emerald">{t.role}</p>
+            <p class="mt-2 text-xs leading-relaxed text-muted">{t.specialty}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

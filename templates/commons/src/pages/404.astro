@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — Reach Marker Not Found"
+  description="The requested river reach, ledger voucher, or dispatch URL could not be located in the Watershed Trust archive."
+  is404={true}
+  noindex={true}
+>
+  <section class="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
+    <p class="inline-block border border-slate bg-ledger px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-ochre">
+      HTTP 404 · Unmapped Survey Marker
+    </p>
+    <h1 class="mt-5 font-serif text-4xl font-bold text-slate sm:text-5xl">
+      This reach marker is{' '}<span class="italic text-emerald">not on our chart</span>.
+    </h1>
+    <p class="mt-4 text-base leading-relaxed text-muted">
+      The page or ledger voucher you followed may have been archived into a completed fiscal year.
+      Return to the main catchment map or inspect our open financial ledger below.
+    </p>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a
+        href="/"
+        class="border border-emerald bg-emerald px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:border-slate hover:bg-slate"
+      >
+        Return to Catchment Home →
+      </a>
+      <a
+        href="/projects/"
+        class="border border-slate bg-card px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-slate hover:bg-ledger"
+      >
+        Active Basin Projects
+      </a>
+      <a
+        href="/transparency/"
+        class="border border-slate bg-card px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-slate hover:bg-ledger"
+      >
+        Open Financial Ledger
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,573 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import HostSwitcher from '../../components/HostSwitcher.astro';
+import HostConfigBlock from '../../components/HostConfigBlock.astro';
+import SkillCard from '../../components/SkillCard.astro';
+import { site } from '../../site.config';
+import { breadcrumbSchema, skillPackageSchema } from '../../lib/schema';
+import { linkAttrs, shortDate, slugify } from '../../lib/util';
+
+export async function getStaticPaths() {
+  const skills = await getCollection('skills');
+  return skills.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+const allSkills = (await getCollection('skills')).sort(
+  (a, b) => a.data.featuredOrder - b.data.featuredOrder,
+);
+const related = allSkills
+  .filter((s) => s.id !== entry.id && (s.data.category === d.category || s.data.kind === d.kind))
+  .slice(0, 3);
+
+const offline = d.capabilities.network === 'none';
+
+// Construct full normative JSON Schema object from inputParams
+const properties: Record<string, Record<string, unknown>> = {};
+const requiredList: string[] = [];
+for (const p of d.inputParams) {
+  const field: Record<string, unknown> = {
+    type: p.type,
+    description: p.description,
+  };
+  if (p.enumValues?.length) field.enum = p.enumValues;
+  properties[p.name] = field;
+  if (p.required) requiredList.push(p.name);
+}
+const jsonInputSchema = {
+  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  title: `${d.toolName}_input`,
+  type: 'object',
+  additionalProperties: false,
+  required: requiredList,
+  properties,
+};
+
+const partner = d.affiliatePartnerId
+  ? site.affiliates.find((a) => a.id === d.affiliatePartnerId && a.href.trim().length > 0)
+  : undefined;
+
+const totalTraceMs =
+  d.trace.trigger.latencyMs + d.trace.toolCall.latencyMs + d.trace.verdict.latencyMs;
+---
+
+<Base
+  title={`${d.title} (${d.kind})`}
+  description={d.summary}
+  schema={[
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Registry', path: '/skills/' },
+      { name: d.title, path: `/skills/${entry.id}/` },
+    ]),
+    skillPackageSchema({
+      slug: entry.id,
+      title: d.title,
+      summary: d.summary,
+      version: d.version,
+      kind: d.kind,
+      tier: d.tier,
+    }),
+  ]}
+>
+  <article class="py-10 sm:py-14">
+    <div class="shell">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-6 font-mono text-xs text-pewter">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a href="/" class="hover:text-bone">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/skills/" class="hover:text-bone">Registry</a></li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <a href={`/skills/?category=${slugify(d.category)}`} class="hover:text-bone">
+              {d.category}
+            </a>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-patch">{entry.id}</li>
+        </ol>
+      </nav>
+
+      <!-- Header Faceplate -->
+      <header class="rack-module p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge">{d.kind}</span>
+            <span class:list={['badge', offline ? 'badge-safe' : 'badge-net']}>
+              <span
+                class:list={['inline-block size-1.5 rounded-full', offline ? 'bg-safe' : 'bg-net']}
+                aria-hidden="true"
+              />
+              {offline ? 'Offline-Safe' : `Network: ${d.capabilities.networkHosts.join(', ')}`}
+            </span>
+            <span class:list={['badge', d.tier === 'Pro' ? 'badge-patch' : '']}>
+              {d.tier} Tier
+            </span>
+            {d.verifiedPublisher && <span class="badge badge-safe">✓ Audited Publisher</span>}
+          </div>
+          <span class="font-mono text-xs text-pewter">
+            v{d.version} · Updated {shortDate(d.updated)}
+          </span>
+        </div>
+
+        <h1 class="mt-4 font-display text-display-m font-semibold text-bone">{d.title}</h1>
+        <p class="mt-3 max-w-3xl text-base leading-relaxed text-pewter sm:text-lg">{d.summary}</p>
+
+        <!-- Digest & Token Readout Bar -->
+        <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-wire pt-4 font-mono text-xs">
+          <div class="jack-bay flex min-w-0 max-w-full items-center gap-2 px-3 py-1.5">
+            <span class="text-slate">SHA-256 //</span>
+            <code id="pkg-digest-val" class="truncate text-bone">{d.sha256}</code>
+            <button
+              type="button"
+              class="copy-btn shrink-0 px-2 py-0.5"
+              data-copy-btn
+              data-copy-text={`sha256:${d.sha256}`}
+              data-default-label="Copy"
+              aria-label="Copy package SHA-256 digest"
+            >
+              <span data-copy-label>Copy</span>
+            </button>
+            <span role="status" class="visually-hidden"></span>
+          </div>
+
+          <div class="jack-bay px-3 py-1.5 text-patch">
+            Footprint: ~{d.tokens} / 500 tokens
+          </div>
+
+          <div class="jack-bay px-3 py-1.5 text-pewter">
+            Publisher: <span class="text-bone">{d.publisher}</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Two-Column Main Layout -->
+      <div class="mt-8 grid gap-8 lg:grid-cols-12">
+        <!-- Primary Technical Column (8 cols) -->
+        <div class="space-y-8 lg:col-span-8">
+          <!-- 1. 5-Host Config Morph Panel -->
+          <section class="rack-module p-5 sm:p-6" aria-labelledby="install-heading">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="stencil text-patch">HOST COMPILER // 5 FORMATS</p>
+                <h2 id="install-heading" class="mt-1 font-display text-xl font-semibold text-bone">
+                  Install &amp; Capability Configuration
+                </h2>
+              </div>
+              <HostSwitcher compact label="Switch host configuration syntax" />
+            </div>
+
+            <div class="mt-4">
+              <HostConfigBlock
+                skill={{
+                  slug: entry.id,
+                  title: d.title,
+                  kind: d.kind,
+                  version: d.version,
+                  tokens: d.tokens,
+                  sha256: d.sha256,
+                  toolName: d.toolName,
+                  capabilities: d.capabilities,
+                  sampleArgs: d.sampleArgs,
+                }}
+                mode="full"
+                idPrefix="detail-cfg"
+              />
+            </div>
+          </section>
+
+          <!-- 2. Playable Deterministic Dry-Run Trace Inspector -->
+          <section
+            class="rack-module p-5 sm:p-6"
+            aria-labelledby="trace-heading"
+            data-detail-trace
+            data-total-ms={totalTraceMs}
+            data-skill-title={d.title}
+            data-verdict-status={d.trace.verdict.status}
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="stencil text-patch">WIRE VERIFICATION // 3-STEP FIXTURE</p>
+                <h2 id="trace-heading" class="mt-1 font-display text-xl font-semibold text-bone">
+                  Deterministic Dry-Run Trace
+                </h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="badge badge-safe font-mono" data-detail-trace-badge>
+                  {totalTraceMs} ms total
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-patch min-h-9 px-3.5 py-1.5 font-mono text-xs"
+                  data-detail-run-btn
+                >
+                  <span aria-hidden="true">▶</span>
+                  <span data-detail-run-label>Replay trace</span>
+                </button>
+              </div>
+            </div>
+
+            <ol class="mt-4 space-y-3">
+              <li class="detail-step jack-bay p-3.5" data-detail-step="1">
+                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span class="font-semibold text-patch">01 · TRIGGER</span>
+                  <span class="text-pewter">{d.trace.trigger.latencyMs} ms</span>
+                </div>
+                <p class="mt-1.5 font-mono text-xs text-bone">"{d.trace.trigger.prompt}"</p>
+                <p class="mt-1 font-mono text-[0.7rem] text-pewter">
+                  matched → {d.trace.trigger.matchedRule}
+                </p>
+              </li>
+
+              <li class="detail-step jack-bay p-3.5" data-detail-step="2">
+                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span class="font-semibold text-patch">02 · TOOL_CALL ({d.toolName})</span>
+                  <span class="text-pewter">
+                    {d.trace.toolCall.callId} · {d.trace.toolCall.latencyMs} ms
+                  </span>
+                </div>
+                <pre class="mt-2 overflow-x-auto rounded bg-module/90 p-2.5 font-mono text-xs text-bone"><code>{JSON.stringify(d.trace.toolCall.payload, null, 2)}</code></pre>
+              </li>
+
+              <li class="detail-step jack-bay p-3.5" data-detail-step="3">
+                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span class="font-semibold text-safe">03 · STRUCTURED_VERDICT</span>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class:list={[
+                        'badge',
+                        d.trace.verdict.status === 'WARN_GUARDED' ? 'badge-net' : 'badge-safe',
+                      ]}
+                    >
+                      {d.trace.verdict.status}
+                    </span>
+                    <span class="text-pewter">{d.trace.verdict.latencyMs} ms</span>
+                  </div>
+                </div>
+                <pre class="mt-2 overflow-x-auto rounded bg-module/90 p-2.5 font-mono text-xs text-bone"><code>{JSON.stringify(d.trace.verdict.output, null, 2)}</code></pre>
+              </li>
+            </ol>
+            <p role="status" class="visually-hidden" data-detail-announcer></p>
+          </section>
+
+          <!-- 3. JSON inputSchema Viewer -->
+          <section class="rack-module p-5 sm:p-6" aria-labelledby="schema-heading">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="stencil text-patch">TOOL CONTRACT // `{d.toolName}`</p>
+                <h2 id="schema-heading" class="mt-1 font-display text-xl font-semibold text-bone">
+                  JSON <code class="font-mono text-lg text-patch">inputSchema</code> Specification
+                </h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy-btn
+                  data-copy-target="raw-json-schema"
+                  data-default-label="Copy schema"
+                  aria-label={`Copy ${d.toolName} JSON Schema`}
+                >
+                  <span data-copy-label>Copy schema</span>
+                </button>
+                <span role="status" class="visually-hidden"></span>
+              </div>
+            </div>
+
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full border-collapse text-left text-sm">
+                <caption class="visually-hidden">Input parameters for {d.toolName}</caption>
+                <thead>
+                  <tr class="border-b border-wire font-mono text-xs uppercase text-pewter">
+                    <th scope="col" class="py-2.5 pr-4">Parameter</th>
+                    <th scope="col" class="py-2.5 pr-4">Type</th>
+                    <th scope="col" class="py-2.5 pr-4">Required</th>
+                    <th scope="col" class="py-2.5">Description</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-wire/70">
+                  {
+                    d.inputParams.map((p) => (
+                      <tr>
+                        <th scope="row" class="py-3 pr-4 font-mono text-xs font-medium text-patch">
+                          {p.name}
+                        </th>
+                        <td class="py-3 pr-4 font-mono text-xs text-bone">
+                          {p.type}
+                          {p.enumValues && (
+                            <span class="block text-[0.68rem] text-pewter">
+                              [{p.enumValues.join(' | ')}]
+                            </span>
+                          )}
+                        </td>
+                        <td class="py-3 pr-4 font-mono text-xs">
+                          {p.required ? (
+                            <span class="text-patch">required</span>
+                          ) : (
+                            <span class="text-slate">optional</span>
+                          )}
+                        </td>
+                        <td class="py-3 text-xs leading-relaxed text-pewter">{p.description}</td>
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <details class="mt-4 jack-bay">
+              <summary class="cursor-pointer px-3.5 py-2.5 font-mono text-xs text-pewter hover:text-bone">
+                Inspect raw Draft 2020-12 JSON Schema
+              </summary>
+              <pre
+                id="raw-json-schema"
+                class="overflow-x-auto border-t border-wire p-3.5 font-mono text-xs leading-relaxed text-bone"
+              ><code>{JSON.stringify(jsonInputSchema, null, 2)}</code></pre>
+            </details>
+          </section>
+
+          <!-- 4. Prompt Invocation Examples -->
+          <section class="rack-module p-5 sm:p-6" aria-labelledby="prompts-heading">
+            <p class="stencil text-patch">INVOCATION PATTERNS</p>
+            <h2 id="prompts-heading" class="mt-1 font-display text-xl font-semibold text-bone">
+              Verified Prompt Triggers
+            </h2>
+            <ul class="mt-4 space-y-2.5">
+              {
+                d.prompts.map((promptText, idx) => (
+                  <li class="jack-bay flex items-start justify-between gap-3 p-3.5">
+                    <p class="font-mono text-xs leading-relaxed text-bone">{promptText}</p>
+                    <div class="shrink-0">
+                      <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-btn
+                        data-copy-text={promptText}
+                        data-default-label="Copy"
+                        aria-label={`Copy prompt example ${idx + 1}`}
+                      >
+                        <span data-copy-label>Copy</span>
+                      </button>
+                      <span role="status" class="visually-hidden"></span>
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          <!-- 5. Markdown Architecture & Operational Notes -->
+          <section class="rack-module p-6 sm:p-8" aria-label="Package documentation">
+            <div class="prose-rack">
+              <Content />
+            </div>
+          </section>
+        </div>
+
+        <!-- Sidebar Column (4 cols): Zero-Trust Capability Audit Card + Monetization -->
+        <aside class="space-y-6 lg:col-span-4" aria-label="Capability audit and licensing">
+          <div class="rack-module p-5">
+            <div class="flex items-center justify-between border-b border-wire pb-3">
+              <h2 class="stencil text-patch">CAPABILITY AUDIT CARD</h2>
+              <span class="badge badge-safe">SPEC v2.4</span>
+            </div>
+
+            <dl class="mt-4 space-y-3.5 font-mono text-xs">
+              <div class="jack-bay p-3">
+                <dt class="text-pewter">FILESYSTEM ACCESS</dt>
+                <dd class="mt-1 flex items-center justify-between font-semibold text-bone">
+                  <span>{d.capabilities.filesystem}</span>
+                  <span class="inline-block size-2 rounded-full bg-safe" aria-hidden="true" />
+                </dd>
+              </div>
+
+              <div class="jack-bay p-3">
+                <dt class="text-pewter">NETWORK EGRESS</dt>
+                <dd class="mt-1 flex items-center justify-between font-semibold text-bone">
+                  <span class="truncate pr-2">
+                    {offline ? 'none (air-gapped)' : d.capabilities.networkHosts.join(', ')}
+                  </span>
+                  <span
+                    class:list={['inline-block size-2 shrink-0 rounded-full', offline ? 'bg-safe' : 'bg-net']}
+                    aria-hidden="true"
+                  />
+                </dd>
+              </div>
+
+              <div class="jack-bay p-3">
+                <dt class="text-pewter">AMBIENT SECRETS</dt>
+                <dd class="mt-1 flex items-center justify-between font-semibold text-bone">
+                  <span class="truncate pr-2">
+                    {d.capabilities.secrets.length === 0
+                      ? 'zero ([] stripped)'
+                      : d.capabilities.secrets.join(', ')}
+                  </span>
+                  <span
+                    class:list={[
+                      'inline-block size-2 shrink-0 rounded-full',
+                      d.capabilities.secrets.length === 0 ? 'bg-safe' : 'bg-net',
+                    ]}
+                    aria-hidden="true"
+                  />
+                </dd>
+              </div>
+
+              <div class="jack-bay p-3">
+                <div class="flex items-center justify-between">
+                  <dt class="text-pewter">CONTEXT BUDGET</dt>
+                  <dd class="font-semibold text-patch">{d.tokens} / 500 tok</dd>
+                </div>
+                <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-socket">
+                  <div
+                    class="h-full rounded-full bg-patch"
+                    style={`width: ${Math.min(100, Math.round((d.tokens / 500) * 100))}%`}
+                  />
+                </div>
+              </div>
+            </dl>
+
+            <p class="mt-4 text-xs leading-relaxed text-pewter">
+              Audited against the{' '}
+              <a href="/spec/" class="text-patch hover:underline">
+                {site.name} Open Security Manifest
+              </a>
+              . Report capability discrepancies to{' '}
+              <a href={`mailto:${site.emails.security || site.email}`} class="text-bone hover:underline">
+                {site.emails.security || site.email}
+              </a>
+              .
+            </p>
+          </div>
+
+          {
+            d.tier === 'Pro' && (
+              <div class="rack-module border-patch/60 p-5">
+                <span class="badge badge-patch">Included in Pro Bundles</span>
+                <h3 class="mt-3 font-display text-lg font-semibold text-bone">
+                  Deploy {d.title} across your team &amp; CI
+                </h3>
+                <p class="mt-2 text-xs leading-relaxed text-pewter">
+                  Get signed offline lockfiles, pre-compiled 5-host team configs, and 12 months of deterministic
+                  fixture updates.
+                </p>
+                <a href="/bundles/" class="btn btn-patch mt-4 w-full text-sm">
+                  <span>View Pro Bundles</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            )
+          }
+
+          {
+            partner && (
+              <div class="rack-module p-5">
+                <div class="flex items-center justify-between">
+                  <span class="stencil text-slate">RUNTIME PARTNER</span>
+                  <span class="font-mono text-[0.65rem] text-slate">Sponsored</span>
+                </div>
+                <h3 class="mt-2 font-display text-base font-semibold text-bone">{partner.name}</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-pewter">{partner.tagline}</p>
+                <a
+                  href={partner.href}
+                  {...linkAttrs(partner.href, true)}
+                  class="btn btn-socket mt-4 w-full text-xs"
+                >
+                  <span>Launch isolated runtime</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )
+          }
+        </aside>
+      </div>
+
+      <!-- Related Packages -->
+      {
+        related.length > 0 && (
+          <section class="mt-14 border-t border-wire pt-12" aria-labelledby="related-heading">
+            <div class="flex items-center justify-between gap-4">
+              <h2 id="related-heading" class="font-display text-2xl font-semibold text-bone">
+                Related verified packages
+              </h2>
+              <a href="/skills/" class="font-mono text-xs text-patch hover:underline">
+                Full catalog →
+              </a>
+            </div>
+            <div class="mt-6 grid gap-5 md:grid-cols-3">
+              {related.map((item) => <SkillCard entry={item} idPrefix="rel" />)}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </article>
+</Base>
+
+<style>
+  .detail-step.is-active {
+    border-color: var(--color-patch);
+  }
+  .detail-step.is-done {
+    border-color: color-mix(in oklab, var(--color-safe) 45%, var(--color-wire));
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-detail-trace]');
+  if (box) {
+    const btn = box.querySelector<HTMLButtonElement>('[data-detail-run-btn]');
+    const label = box.querySelector<HTMLElement>('[data-detail-run-label]');
+    const badge = box.querySelector<HTMLElement>('[data-detail-trace-badge]');
+    const announcer = box.querySelector<HTMLElement>('[data-detail-announcer]');
+    const steps = Array.from(box.querySelectorAll<HTMLElement>('[data-detail-step]'));
+    const totalMs = box.dataset.totalMs || '50';
+    const title = box.dataset.skillTitle || 'Package';
+    const verdict = box.dataset.verdictStatus || 'PASS';
+    let timers: number[] = [];
+
+    btn?.addEventListener('click', () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      timers = [];
+      steps.forEach((s) => s.classList.remove('is-active', 'is-done'));
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        steps.forEach((s) => s.classList.add('is-done'));
+        if (announcer) announcer.textContent = `Replayed ${title} trace: ${verdict} in ${totalMs} ms.`;
+        return;
+      }
+
+      if (label) label.textContent = 'Tracing...';
+      if (badge) badge.textContent = 'RUNNING...';
+      steps[0]?.classList.add('is-active');
+
+      timers.push(
+        window.setTimeout(() => {
+          steps[0]?.classList.replace('is-active', 'is-done');
+          steps[1]?.classList.add('is-active');
+        }, 230),
+      );
+      timers.push(
+        window.setTimeout(() => {
+          steps[1]?.classList.replace('is-active', 'is-done');
+          steps[2]?.classList.add('is-active');
+        }, 500),
+      );
+      timers.push(
+        window.setTimeout(() => {
+          steps[2]?.classList.replace('is-active', 'is-done');
+          if (label) label.textContent = 'Replay trace';
+          if (badge) badge.textContent = `VERIFIED · ${totalMs} ms`;
+          if (announcer) announcer.textContent = `Replayed ${title} trace: ${verdict} in ${totalMs} ms.`;
+        }, 780),
+      );
+    });
+  }
+</script>

@@ -1,0 +1,87 @@
+---
+/** @block gallery/catalog/WallPlaque */
+import { formatMoney } from '../lib/util';
+
+interface Props {
+  artist: string;
+  artistOrigin?: string;
+  title: string;
+  year: number;
+  medium: string;
+  dimensions: string;
+  accessionNo: string;
+  editionAvailable?: number;
+  editionTotal?: number;
+  price?: number;
+  room?: string;
+  href?: string;
+  compact?: boolean;
+}
+
+const {
+  artist,
+  artistOrigin,
+  title,
+  year,
+  medium,
+  dimensions,
+  accessionNo,
+  editionAvailable,
+  editionTotal,
+  price,
+  room,
+  href,
+  compact = false,
+} = Astro.props;
+---
+
+<div class:list={['wall-plaque', compact ? 'p-4' : 'p-5 sm:p-6']}>
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <p class="font-sans text-sm font-semibold tracking-tight text-carbon">{artist}</p>
+    {room && <span class="plaque-meta text-ash">{room}</span>}
+  </div>
+  {artistOrigin && !compact && <p class="mt-0.5 text-xs text-ash">{artistOrigin}</p>}
+
+  <p class="mt-2 font-serif text-xl leading-snug text-carbon">
+    {href ? (
+      <a href={href} class="hover:text-vermilion">
+        <em class="italic">{title}</em>, <span class="tabular-nums">{year}</span>
+      </a>
+    ) : (
+      <>
+        <em class="italic">{title}</em>, <span class="tabular-nums">{year}</span>
+      </>
+    )}
+  </p>
+
+  <p class="mt-1.5 text-xs leading-relaxed text-ash">{medium}</p>
+
+  <dl class="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-rule pt-3 font-mono text-[0.72rem] tabular-nums">
+    <div>
+      <dt class="uppercase tracking-wider text-ash">Sheet Size</dt>
+      <dd class="mt-0.5 text-carbon">{dimensions}</dd>
+    </div>
+    <div>
+      <dt class="uppercase tracking-wider text-ash">Accession No.</dt>
+      <dd class="mt-0.5 text-carbon">{accessionNo}</dd>
+    </div>
+    {
+      typeof editionAvailable === 'number' && typeof editionTotal === 'number' && (
+        <div>
+          <dt class="uppercase tracking-wider text-ash">Edition Ledger</dt>
+          <dd class="mt-0.5 text-carbon">
+            {editionAvailable > 0 ? `Ed. ${editionAvailable} of ${editionTotal} avail.` : `Edition of ${editionTotal} · Sold`}
+          </dd>
+        </div>
+      )
+    }
+    {
+      typeof price === 'number' && (
+        <div>
+          <dt class="uppercase tracking-wider text-ash">Unframed Sheet</dt>
+          <dd class="mt-0.5 font-semibold text-carbon">{formatMoney(price)}</dd>
+        </div>
+      )
+    }
+  </dl>
+</div>

@@ -1,0 +1,144 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = site.description,
+  ogType = 'website',
+  noindex = false,
+  publishedTime,
+  jsonLd,
+} = Astro.props;
+
+const isDemoDomain = site.url.replace(/\/$/, '') === 'https://example.com';
+const shouldNoindex = noindex || isDemoDomain;
+
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
+const siteOrigin = site.url.replace(/\/$/, '');
+const pathname = Astro.url.pathname.endsWith('/') || Astro.url.pathname.includes('.')
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonical = `${siteOrigin}${pathname}`;
+const ogImage = `${siteOrigin}/og.png`;
+
+const defaultPersonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.principal.name,
+  jobTitle: site.principal.title,
+  url: siteOrigin + '/',
+  email: site.email,
+  worksFor: {
+    '@type': 'Organization',
+    name: site.company.legalName,
+    address: site.company.address,
+  },
+};
+
+const ldPayloads = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [defaultPersonLd, ...jsonLd]
+    : [defaultPersonLd, jsonLd]
+  : [defaultPersonLd];
+
+const hasAdsense = Boolean(site.ads.adsenseClient && site.ads.adsenseClient.trim());
+---
+
+<!doctype html>
+<html lang={site.lang} data-paper="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        var VALID = { light: 'light', warm: 'light', dark: 'dark' };
+        function applyPaper(mode) {
+          var next = VALID[mode] ? mode : 'light';
+          document.documentElement.setAttribute('data-paper', next);
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', VALID[next]);
+        }
+        try {
+          var saved = localStorage.getItem('monogram-paper');
+          if (saved && VALID[saved]) {
+            applyPaper(saved);
+          }
+        } catch (e) {}
+        window.addEventListener('storage', function (ev) {
+          if (ev.key === 'monogram-paper') {
+            applyPaper(ev.newValue || 'light');
+            document.dispatchEvent(new CustomEvent('monogram:paper-sync'));
+          }
+        });
+      })();
+    </script>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={shouldNoindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} — Essay Notebook RSS`}
+      href="/notes/rss.xml"
+    />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {
+      ldPayloads.map((item) => (
+        <script type="application/ld+json" set:html={JSON.stringify(item)} />
+      ))
+    }
+
+    {
+      hasAdsense && (
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(site.ads.adsenseClient.trim())}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class="min-h-screen flex flex-col bg-paper-bg text-paper-ink">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-paper-card focus:text-paper-ink focus:px-3 focus:py-2 focus:border focus:border-paper-ink font-mono text-xs"
+    >
+      Skip to index content
+    </a>
+    <Header />
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "id": "panel",
+  "name": "Concourse Panel",
+  "cssVar": "--color-panel",
+  "tailwindKey": "panel",
+  "hex": "#181B20",
+  "rgb": "24, 27, 32",
+  "hsl": "218° 14% 11%",
+  "coatCode": "MT-Coat 02",
+  "finish": "Satin Powder-Coated Steel Housing",
+  "role": "Elevated specimen cards, departure board housings, governance drawers, and modal frames.",
+  "group": "Foundation",
+  "recommendedInk": "#F3F4F6",
+  "prohibitedOn": ["canvas", "tile"],
+  "order": 2
+}

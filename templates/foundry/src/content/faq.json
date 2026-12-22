@@ -1,0 +1,50 @@
+[
+  {
+    "id": "how-seats-counted",
+    "question": "How do I count seats for my studio or company?",
+    "answer": "Count only the people who actively install the desktop font files, open the raw SVG icon master or edit the Astro UI kit source on their workstations, plus build servers if outside developers push typography changes. Copywriters reading staging URLs, print houses receiving outlined PDFs and website visitors never consume a seat.",
+    "on": ["home", "pass", "licensing"]
+  },
+  {
+    "id": "pageview-limits",
+    "question": "Are there monthly webfont pageview or domain limits?",
+    "answer": "Zero. Every paid license includes unlimited monthly pageviews across unlimited domains owned by the licensee. We do not ship JavaScript pageview counters or external CSS beacons — you self-host the clean .woff2 files directly.",
+    "on": ["home", "licensing"]
+  },
+  {
+    "id": "trial-sampler-rules",
+    "question": "What can I do with the Free Trial font & icon sampler?",
+    "answer": "Trial packages include uppercase/lowercase A–Z, numerals 0–9 and 48 core 24px icons so you can test optical sizing, baseline alignment and CSS rendering inside real mockups and client pitches before purchasing a commercial seat license.",
+    "on": ["home", "licensing"]
+  },
+  {
+    "id": "vault-pass-future-releases",
+    "question": "Does the All-Access Vault Pass include future releases or become a subscription?",
+    "answer": "It is a single one-time perpetual purchase — never an auto-renewing subscription. Your Vault Pass unlocks all 8 current catalog releases immediately (including Web + Print + App Embed rights) plus every new typeface, icon pack and UI kit released during the 2027 broadsheet cycle.",
+    "on": ["home", "pass"]
+  },
+  {
+    "id": "client-licensing",
+    "question": "Can I use my studio license on client projects?",
+    "answer": "Yes for static deliverables: you can design logos, print books, posters and exported visual assets for unlimited clients. If the client wants to self-host the .woff2 webfont on their own production domain or install the .otf on their internal team's computers, purchase a license in the client's legal name sized to their team.",
+    "on": ["home", "licensing"]
+  },
+  {
+    "id": "upgrade-to-vault",
+    "question": "Can I upgrade from a single typeface to the Vault Pass or add seats later?",
+    "answer": "Yes. Email our licensing desk with your original order receipt and we credit 100% of your single-asset purchase toward an All-Access Vault Pass at the same or higher seat tier within 90 days.",
+    "on": ["pass", "licensing"]
+  },
+  {
+    "id": "public-git-repos",
+    "question": "How should we handle font files if our website code is in a public repository?",
+    "answer": "If your site source repository is public, subset the .woff2 file to your site's character range and include a one-line notice in your README stating that the font binaries are licensed strictly for your domain and excluded from the repository's open-source code license.",
+    "on": ["licensing"]
+  },
+  {
+    "id": "defective-file-refunds",
+    "question": "What if a variable font or kit archive has a technical defect in my environment?",
+    "answer": "Because digital downloads cannot be physically returned once retrieved, general post-download change-of-mind refunds are not offered; however, duplicate orders, undownloaded purchases and any verified contour, hinting or archive defect we cannot patch within 5 business days qualify for a full refund under our 14-day guarantee.",
+    "on": ["home", "pass"]
+  }
+]

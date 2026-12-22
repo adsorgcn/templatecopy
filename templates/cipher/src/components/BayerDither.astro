@@ -1,0 +1,225 @@
+---
+/**
+ * @block cipher/art/BayerDither
+ * Deterministic 4x4 Bayer Matrix 1-Bit Ordered Dither SVG Plates.
+ * Generates pure inline scanline-compressed vector stipple art at build time:
+ * - "sphere": Lit cryptographic witness sphere with axial proof ring
+ * - "merkle": Binary commitment pyramid converging into a 1-bit ice root apex
+ * - "hypercube": Projected 4D tesseract arithmetic constraint lattice
+ * - "horizon": Curved light-client settlement horizon and atmospheric dither field
+ */
+interface Props {
+  variant?: 'sphere' | 'merkle' | 'hypercube' | 'horizon';
+  caption?: string;
+  compact?: boolean;
+  class?: string;
+}
+
+const { variant = 'sphere', caption, compact = false, class: cls = '' } = Astro.props;
+
+const BAYER4 = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+
+const cols = compact ? 64 : 84;
+const rows = compact ? 40 : 52;
+const cell = 4;
+const width = cols * cell;
+const height = rows * cell;
+
+function distToSegment(px: number, py: number, x1: number, y1: number, x2: number, y2: number) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  if (len2 === 0) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function sampleScene(nx: number, ny: number): { lum: number; ice: boolean } {
+  if (variant === 'sphere') {
+    const sx = nx * 1.18;
+    const sy = ny * 1.05;
+    const r2 = sx * sx + sy * sy;
+    const ringDist = Math.abs(Math.hypot(sx * 0.72, sy * 2.15 + 0.14) - 1.06);
+    if (ringDist < 0.105 && (sy > -0.08 || r2 > 0.78)) {
+      return { lum: (1 - ringDist / 0.105) * 0.94, ice: true };
+    }
+    if (r2 <= 0.78) {
+      const rNorm = r2 / 0.78;
+      const nz = Math.sqrt(Math.max(0, 1 - rNorm));
+      const light = Math.max(0, (sx / 0.88) * -0.5 + (sy / 0.88) * -0.52 + nz * 0.69);
+      const rim = Math.pow(1 - nz, 2.3) * 0.45;
+      const lum = Math.min(1, light * 0.96 + rim * 0.36);
+      return { lum, ice: nz < 0.34 && sx > 0.16 };
+    }
+    // Subtle ground shadow reflection plane
+    if (ny > 0.62) {
+      const plane = Math.max(0, 1 - Math.abs(nx) * 1.15) * ((ny - 0.62) / 0.38) * 0.42;
+      return { lum: plane, ice: false };
+    }
+    return { lum: 0, ice: false };
+  }
+
+  if (variant === 'merkle') {
+    // 1-bit Merkle commitment pyramid converging to apex (0, -0.72)
+    const apexX = 0;
+    const apexY = -0.7;
+    const apexDist = Math.hypot(nx - apexX, ny - apexY);
+    if (apexDist < 0.18) {
+      return { lum: (1 - apexDist / 0.18) * 1.05, ice: true };
+    }
+    const levels = [
+      [-0.36, -0.14],
+      [0.36, -0.14],
+      [-0.62, 0.42],
+      [-0.2, 0.42],
+      [0.2, 0.42],
+      [0.62, 0.42],
+    ];
+    for (const [lx, ly] of levels) {
+      const nd = Math.hypot(nx - lx, ny - ly);
+      if (nd < 0.13) {
+        return { lum: (1 - nd / 0.13) * 0.92, ice: ly < 0 };
+      }
+    }
+    const edges: [number, number, number, number, boolean][] = [
+      [0, -0.7, -0.36, -0.14, true],
+      [0, -0.7, 0.36, -0.14, true],
+      [-0.36, -0.14, -0.62, 0.42, false],
+      [-0.36, -0.14, -0.2, 0.42, false],
+      [0.36, -0.14, 0.2, 0.42, false],
+      [0.36, -0.14, 0.62, 0.42, false],
+    ];
+    let best = 0;
+    let bestIce = false;
+    for (const [x1, y1, x2, y2, isIce] of edges) {
+      const d = distToSegment(nx, ny, x1, y1, x2, y2);
+      if (d < 0.085) {
+        const l = (1 - d / 0.085) * 0.85;
+        if (l > best) {
+          best = l;
+          bestIce = isIce;
+        }
+      }
+    }
+    // Base leaf commitment field
+    if (ny > 0.64) {
+      const wave = (0.5 + 0.5 * Math.cos(nx * 10)) * 0.52;
+      if (wave > best) return { lum: wave, ice: false };
+    }
+    return { lum: best, ice: bestIce };
+  }
+
+  if (variant === 'hypercube') {
+    // Outer cube & inner projected tesseract core
+    const ax = Math.abs(nx);
+    const ay = Math.abs(ny);
+    const outerBox = Math.max(ax * 0.92, ay * 1.05);
+    const innerBox = Math.max(ax * 2.05, ay * 2.25);
+
+    // Inner verified core
+    if (innerBox <= 0.82) {
+      const coreEdge = Math.abs(innerBox - 0.82);
+      const diag = Math.min(Math.abs(ax - ay), coreEdge);
+      const lum = Math.min(1, 0.35 + (1 - innerBox) * 0.72 + (diag < 0.09 ? 0.45 : 0));
+      return { lum, ice: true };
+    }
+
+    // Outer cube frame + connecting 4D projection struts
+    const outerEdge = Math.abs(outerBox - 0.78);
+    if (outerEdge < 0.09 && outerBox <= 0.86) {
+      return { lum: (1 - outerEdge / 0.09) * 0.92, ice: false };
+    }
+    const strut = Math.abs(ax * 0.92 - ay * 1.05);
+    if (outerBox < 0.78 && innerBox > 0.82 && strut < 0.095) {
+      return { lum: (1 - strut / 0.095) * 0.82, ice: true };
+    }
+    if (outerBox < 0.78) {
+      // Shaded interior planes
+      const planeLum = Math.max(0, 0.44 - outerBox * 0.38) * (nx + ny > 0 ? 1 : 0.65);
+      return { lum: planeLum, ice: false };
+    }
+    return { lum: 0, ice: false };
+  }
+
+  // "horizon" — Curved settlement horizon arc & ascending light field
+  const curveY = 0.22 + nx * nx * 0.46;
+  const dy = ny - curveY;
+  if (Math.abs(dy) < 0.075) {
+    return { lum: (1 - Math.abs(dy) / 0.075) * 0.98, ice: true };
+  }
+  if (dy < 0) {
+    // Upper atmospheric proof halo
+    const haloDist = Math.hypot(nx * 0.85, ny - 0.28);
+    const halo = Math.max(0, 1 - haloDist * 1.08);
+    return { lum: Math.pow(halo, 1.45) * 0.88, ice: haloDist < 0.28 };
+  }
+  // Below horizon: dithered ledger strata
+  const strata = Math.max(0, 0.72 - dy * 0.95) * (0.65 + 0.35 * Math.cos(dy * 26));
+  return { lum: strata, ice: false };
+}
+
+let whitePath = '';
+let icePath = '';
+
+for (let y = 0; y < rows; y++) {
+  let wStart = -1;
+  let iStart = -1;
+  const ny = ((y + 0.5) / rows) * 2 - 1;
+  for (let x = 0; x <= cols; x++) {
+    let emitWhite = false;
+    let emitIce = false;
+    if (x < cols) {
+      const nx = ((x + 0.5) / cols) * 2 - 1;
+      const threshold = (BAYER4[y & 3][x & 3] + 0.5) / 16;
+      const s = sampleScene(nx, ny);
+      if (s.lum > threshold) {
+        if (s.ice) emitIce = true;
+        else emitWhite = true;
+      }
+    }
+
+    if (emitWhite && wStart < 0) wStart = x;
+    if (!emitWhite && wStart >= 0) {
+      whitePath += `M${wStart * cell} ${y * cell}h${(x - wStart) * cell - 1}v${cell - 1}h-${(x - wStart) * cell - 1}Z`;
+      wStart = -1;
+    }
+
+    if (emitIce && iStart < 0) iStart = x;
+    if (!emitIce && iStart >= 0) {
+      icePath += `M${iStart * cell} ${y * cell}h${(x - iStart) * cell - 1}v${cell - 1}h-${(x - iStart) * cell - 1}Z`;
+      iStart = -1;
+    }
+  }
+}
+---
+
+<figure class:list={['relative overflow-hidden border border-rule bg-void', cls]}>
+  <div class="p-3 sm:p-4">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      shape-rendering="crispEdges"
+      role="img"
+      aria-label={caption ?? `1-bit Bayer ordered dither geometric plate (${variant})`}
+      class="block h-auto w-full"
+    >
+      <rect width={width} height={height} fill="#08090B" />
+      {whitePath && <path d={whitePath} fill="#F5F7FA" />}
+      {icePath && <path d={icePath} fill="#5EEAD4" />}
+    </svg>
+  </div>
+  {
+    caption && (
+      <figcaption class="flex items-center justify-between gap-3 border-t border-rule bg-cell px-3.5 py-2 font-mono text-[0.6875rem] uppercase tracking-wider text-steel">
+        <span class="truncate">{caption}</span>
+        <span class="shrink-0 text-ice">4×4 BAYER // 1-BIT</span>
+      </figcaption>
+    )
+  }
+</figure>

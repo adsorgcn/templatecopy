@@ -1,0 +1,11 @@
+{
+  "name": "Darius Thorne",
+  "role": "Heat-Pump, Chiller & Electrical Telemetry Technician",
+  "bayAssignment": "BAY 06 // THERMAL BENCH",
+  "hvLevel": "HV Level 3 + SAE J2843 Thermal",
+  "certId": "CERT-THM-2219",
+  "yearsActive": 9,
+  "pattern": "hex-socket",
+  "bio": "Diagnoses EV refrigerant-to-coolant chillers, multi-port rotary thermal valves, POE electric scroll compressors and parasitic 12V sleep-state current draws.",
+  "order": 4
+}

@@ -1,0 +1,224 @@
+---
+/**
+ * Craft & Materials Monograph (/craft/).
+ * Showcases all 8 numbered workshop timber, stone, lime-plaster & hardware swatches
+ * from src/content/materials.json alongside 1:2 joinery anatomy and kiln tolerances.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import MaterialSwatchSvg from '../components/MaterialSwatchSvg.astro';
+import JoineryElevationSvg from '../components/JoineryElevationSvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage } from '../lib/schema';
+
+const materials = (await getCollection('materials')).sort((a, b) => a.data.position - b.data.position);
+const categories = ['All Swatches', 'Timber', 'Stone', 'Plaster', 'Hardware'] as const;
+---
+
+<Base
+  title="Craft, Timber & Quarry Stone Swatches"
+  description={`Explore eight numbered hardwood, Jurassic limestone, Pennant sandstone, slaked NHL 2 lime plaster and sand-cast brass swatches at ${site.name}.`}
+  schema={[
+    webPage('CollectionPage', 'Craft, Timber & Quarry Stone Swatches', '/craft/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Craft & Materials', href: '/craft/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET J&S-03 // MATERIAL & JOINERY MONOGRAPH"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Craft & Materials' }]}
+    title="Eight honest workshop materials,"
+    accent="seasoned and finished by hand."
+    lead="Every carcass, extension post, stone worktop and breathable wall lining we install comes from this numbered palette. Inspect origin, moisture targets, finishes and long-term care below."
+    facts={[
+      { label: 'Swatch Library', value: 'SW-01 to SW-08' },
+      { label: 'Interior Timber', value: '8.0–9.0% MC' },
+      { label: 'Lime Breathability', value: 'Sd < 0.08 m' },
+      { label: 'Swatch Chest', value: '£95 Couriered' },
+    ]}
+  />
+
+  <!-- 8 Numbered Material Swatches -->
+  <section class="section-y">
+    <div class="shell" data-swatch-board>
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-charcoal pb-4">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter material swatches">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                data-swatch-filter={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'cursor-pointer border px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors',
+                  idx === 0
+                    ? 'border-charcoal bg-moss font-semibold text-moss-ink'
+                    : 'border-charcoal bg-limestone text-charcoal hover:bg-oak',
+                ]}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+        <a href="/estimator/#survey-package" class="text-link font-mono text-xs font-semibold uppercase tracking-wider">
+          Order physical £95 Swatch Chest →
+        </a>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          materials.map((entry) => {
+            const m = entry.data;
+            return (
+              <article
+                class="millwork-sheet flex flex-col justify-between bg-limestone p-4 sm:p-5"
+                data-swatch-card
+                data-category={m.category}
+              >
+                <div>
+                  <MaterialSwatchSvg pattern={m.pattern} code={m.code} />
+
+                  <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <span class="moss-badge">{m.category}</span>
+                    <span class="font-mono text-[0.68rem] text-bark">{m.tierLabel}</span>
+                  </div>
+
+                  <h2 class="mt-2.5 font-display text-2xl font-medium leading-snug text-charcoal">
+                    {m.name}
+                  </h2>
+
+                  <dl class="mt-3 space-y-2.5 border-t border-grain pt-3 text-xs">
+                    <div>
+                      <dt class="dim-code text-[0.65rem] text-clay">PROVENANCE</dt>
+                      <dd class="mt-0.5 text-charcoal">{m.origin}</dd>
+                    </div>
+                    <div>
+                      <dt class="dim-code text-[0.65rem] text-clay">MOISTURE / DENSITY</dt>
+                      <dd class="mt-0.5 font-mono text-[0.72rem] text-charcoal">{m.moistureOrDensity}</dd>
+                    </div>
+                    <div>
+                      <dt class="dim-code text-[0.65rem] text-clay">WORKSHOP FINISH</dt>
+                      <dd class="mt-0.5 text-bark">{m.finish}</dd>
+                    </div>
+                    <div>
+                      <dt class="dim-code text-[0.65rem] text-clay">TYPICAL APPLICATIONS</dt>
+                      <dd class="mt-1">
+                        <ul class="space-y-1 text-charcoal">
+                          {m.applications.map((app) => (
+                            <li class="flex items-start gap-1.5">
+                              <span class="font-mono text-moss" aria-hidden="true">▪</span>
+                              <span>{app}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <p class="mt-4 border-t border-charcoal bg-ash/60 p-3 text-xs leading-relaxed text-bark">
+                  <strong class="font-mono text-[0.68rem] uppercase text-charcoal">Maintenance:</strong>{' '}
+                  {m.maintenance}
+                </p>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Anatomical 1:2 Joinery Cross-Section & Bench Tolerance Schedule -->
+  <section class="section-y timber-band bg-ash/70">
+    <div class="shell">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div class="min-w-0 lg:col-span-5">
+          <p class="dim-code text-clay">DETAIL J&amp;S-D02 // ANATOMY OF A BENCH JOINT</p>
+          <h2 class="headline mt-2 text-display-m text-charcoal">
+            Mechanical timber joints{' '}
+            <span class="italic text-moss">that tighten with age.</span>
+          </h2>
+          <p class="mt-3.5 text-base leading-relaxed text-bark">
+            Cam-lock particleboard relies on brittle steel threads gripping compressed sawdust. Our frames and stairs rely on shoulder geometry: through-tenons spread with fumed-oak fox wedges, drawbore oak pegs and 1:7 houndstooth dovetails lined with aromatic cedar slips.
+          </p>
+
+          <div
+            tabindex="0"
+            role="region"
+            aria-label="Workshop machining and seasoning tolerances"
+            class="millwork-table-wrap mt-6"
+          >
+            <table class="millwork-table min-w-[24rem]">
+              <thead>
+                <tr>
+                  <th scope="col">Bench Check</th>
+                  <th scope="col">Workshop Standard</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Interior Hardwood MC</th>
+                  <td class="font-mono text-xs text-moss">8.5% ± 0.5% (UFH calibrated)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Exterior Oak / Cedar MC</th>
+                  <td class="font-mono text-xs">14.0% ± 1.0% air-seasoned</td>
+                </tr>
+                <tr>
+                  <th scope="row">Inset Door Shadow Gap</th>
+                  <td class="font-mono text-xs text-moss">3.0 mm ± 0.5 mm perimeter</td>
+                </tr>
+                <tr>
+                  <th scope="row">Solid-Wall Air Cavity</th>
+                  <td class="font-mono text-xs">35 mm French cleat over NHL 2 lime</td>
+                </tr>
+                <tr>
+                  <th scope="row">Courtyard Drainage Fall</th>
+                  <td class="font-mono text-xs">1 : 60 laser-graded on Type-3 bed</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="min-w-0 lg:col-span-7">
+          <div class="millwork-sheet-heavy bg-limestone p-3 sm:p-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-grain pb-2.5">
+              <span class="dim-code text-charcoal">BENCH STANDARD // SCALE 1:2</span>
+              <span class="swatch-tag">ZERO PARTICLEBOARD</span>
+            </div>
+            <JoineryElevationSvg variant="joinery-detail" mode="finished" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<script>
+  const board = document.querySelector<HTMLElement>('[data-swatch-board]');
+  if (board) {
+    const btns = board.querySelectorAll<HTMLButtonElement>('[data-swatch-filter]');
+    const cards = board.querySelectorAll<HTMLElement>('[data-swatch-card]');
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.swatchFilter || 'All Swatches';
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.className = active
+            ? 'cursor-pointer border border-charcoal bg-moss px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-moss-ink transition-colors'
+            : 'cursor-pointer border border-charcoal bg-limestone px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-charcoal transition-colors hover:bg-oak';
+        });
+        cards.forEach((card) => {
+          card.hidden = !(cat === 'All Swatches' || card.dataset.category === cat);
+        });
+      });
+    });
+  }
+</script>

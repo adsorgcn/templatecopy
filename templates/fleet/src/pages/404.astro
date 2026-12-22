@@ -1,0 +1,43 @@
+---
+/**
+ * 404 Off-Corridor / Off-Chart Telemetry Page.
+ */
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="404 — Waypoint Off Chart"
+  description="The requested chassis dossier, touring route or charter manifest could not be located on this ledger."
+  noindex={true}
+>
+  <section class="section-y">
+    <div class="shell">
+      <div class="spec-frame mx-auto max-w-3xl bg-panel p-7 sm:p-12">
+        <p class="spec-label text-racing">STATUS 404 // WAYPOINT OUTSIDE PLOTTED CORRIDOR</p>
+        <h1 class="headline mt-3 text-display-m text-obsidian">
+          This coordinate is{' '}
+          <span class="text-racing">not on our manifest.</span>
+        </h1>
+        <p class="mt-4 max-w-xl text-base leading-relaxed text-pewter">
+          The chassis sheet, coastal route logbook or dispatch page you requested has moved or no longer exists. Return to the main showroom plinth or open the live tariff calculator below.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3 border-t border-rule pt-6">
+          <a href="/" class="btn btn-racing">
+            <span>Return to showroom plinth</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="/fleet/" class="btn btn-obsidian">
+            <span>All 6 fleet units</span>
+          </a>
+          <a href="/reserve/" class="btn btn-panel">
+            <span>Tariff calculator</span>
+          </a>
+          <a href="/routes/" class="btn btn-panel">
+            <span>Curated routes</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

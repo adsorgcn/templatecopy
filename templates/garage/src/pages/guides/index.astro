@@ -1,0 +1,100 @@
+---
+/**
+ * Owner Maintenance & Inspection Bulletins Index (/guides/).
+ */
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import WorkshopSchematicSvg from '../../components/WorkshopSchematicSvg.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { shortDate, isoDate, readMinutes } from '../../lib/util';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const rawGuides = (await getCollection('guides', (g) => !g.data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+
+const guides = await Promise.all(
+  rawGuides.map(async (g) => {
+    const author = await getEntry(g.data.author);
+    return { entry: g, authorName: author?.data.name ?? site.name, mins: readMinutes(g.body) };
+  }),
+);
+---
+
+<Base
+  title="Owner Maintenance & Inspection Bulletins"
+  description={`Engineering service bulletins from ${site.name} technicians covering EV inner-shoulder tyre wear, brake fluid hygroscopy, heat-pump winter range and 96-point hoist inspections.`}
+  schema={[
+    webPage('CollectionPage', 'Owner Maintenance & Inspection Bulletins', '/guides/'),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Tech Bulletins', href: '/guides/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 05 // TECHNICAL SERVICE BULLETINS"
+    bayStamp="FIELD METROLOGY NOTES"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Tech Bulletins' }]}
+    title="Owner inspection bulletins."
+    accent="Measured on our hoists."
+    lead="Plain-spoken workshop notes explaining why electric, hybrid and touring components wear the way they do — with actual tolerances rather than sales folklore."
+  />
+
+  <section class="section-y bg-card">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4 font-mono text-xs text-steel">
+        <span>{guides.length} PUBLISHED TECHNICAL SERVICE BULLETINS</span>
+        <a href="/guides/rss.xml" class="text-link font-semibold uppercase">
+          Subscribe via RSS (/guides/rss.xml) →
+        </a>
+      </div>
+
+      <div class="space-y-8">
+        {
+          guides.map(({ entry: g, authorName, mins }) => (
+            <article class="job-box-heavy bg-panel p-6 sm:p-8">
+              <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+                <div class="min-w-0 lg:col-span-7">
+                  <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+                    <span class="stamp-cobalt">{g.data.bulletinNo}</span>
+                    <span class="stamp-bay">{g.data.category}</span>
+                    <time datetime={isoDate(g.data.date)} class="text-steel">
+                      {shortDate(g.data.date)}
+                    </time>
+                    <span class="text-steel">· {mins} min read</span>
+                  </div>
+
+                  <h2 class="mt-4 font-display text-2xl font-bold tracking-tight text-graphite sm:text-3xl">
+                    <a href={`/guides/${g.id}/`} class="hover:text-cobalt">
+                      {g.data.title}
+                    </a>
+                  </h2>
+
+                  <p class="mt-3 text-sm leading-relaxed text-steel sm:text-base">
+                    {g.data.description}
+                  </p>
+
+                  <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4 font-mono text-xs">
+                    <span class="text-graphite">
+                      Logged by <strong>{authorName}</strong> · Spec: <span class="text-cobalt font-semibold">{g.data.keySpec}</span>
+                    </span>
+                    <a href={`/guides/${g.id}/`} class="btn btn-cobalt py-2 px-4 min-h-9 text-xs">
+                      <span>Read Bulletin</span>
+                      <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="min-w-0 lg:col-span-5">
+                  <WorkshopSchematicSvg variant={g.data.schematic} />
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

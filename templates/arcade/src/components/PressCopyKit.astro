@@ -1,0 +1,180 @@
+---
+/** @block arcade/interactive/PressCopyKit */
+import { getCollection } from 'astro:content';
+
+const rawBlocks = await getCollection('press');
+const blocks = rawBlocks.sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="space-y-6" data-press-copy-console>
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    {
+      blocks.map(({ data }) => {
+        const snippetId = `press-snippet-${data.id}`;
+        const copyInvokerAttrs = {
+          command: '--copy',
+          commandfor: snippetId,
+        } as Record<string, string>;
+
+        return (
+          <article class="brass-panel flex flex-col justify-between p-5 sm:p-6">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-lantern">
+                    {data.code}
+                  </p>
+                  <h3 class="mt-1 font-display text-xl font-bold text-parchment">
+                    {data.title}
+                  </h3>
+                </div>
+
+                <span class="relative inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    {...copyInvokerAttrs}
+                    aria-label={`Copy ${data.title} to clipboard`}
+                    class="press-copy-btn inline-flex min-h-8 min-w-8 cursor-pointer items-center gap-1.5 rounded-xs bg-lantern px-3 py-1.5 font-mono text-xs font-bold text-dusk transition-colors hover:bg-parchment"
+                  >
+                    <svg
+                      class="icon-copy h-3.5 w-3.5 shrink-0"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect x="5" y="5" width="8.5" height="8.5" rx="1" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M3 10.5V3a.5.5 0 0 1 .5-.5H11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                    <svg
+                      class="icon-check hidden h-3.5 w-3.5 shrink-0"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span class="btn-label">Copy Block</span>
+                  </button>
+                  <span
+                    class="copy-status-tip rounded-xs border border-lantern bg-dusk px-2 py-0.5 font-mono text-[11px] font-semibold text-lantern"
+                    role="status"
+                  />
+                </span>
+              </div>
+
+              <p class="mt-1.5 text-xs text-fog">{data.usageHint}</p>
+
+              <pre
+                id={snippetId}
+                tabindex="0"
+                class="mt-4 max-h-64 overflow-auto whitespace-pre-wrap break-words border border-rule bg-dusk p-3.5 font-mono text-xs leading-relaxed text-parchment"
+              >{data.copyText}</pre>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</div>
+
+<script>
+  const timers = new WeakMap<HTMLButtonElement, number>();
+  let lastAnnouncement = '';
+
+  function legacyCopy(text: string): boolean {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const field = Object.assign(document.createElement('textarea'), { value: text });
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.append(field);
+    field.select();
+    try {
+      const legacyDoc = document as unknown as Record<string, (cmd: string) => boolean>;
+      return typeof legacyDoc.execCommand === 'function' ? legacyDoc.execCommand('copy') : false;
+    } finally {
+      field.remove();
+      previousFocus?.focus({ preventScroll: true });
+    }
+  }
+
+  function reportCopy(button: HTMLButtonElement, ok: boolean) {
+    const tip = button.nextElementSibling as HTMLElement | null;
+    const copyIcon = button.querySelector('.icon-copy');
+    const checkIcon = button.querySelector('.icon-check');
+    const labelEl = button.querySelector('.btn-label');
+
+    const prevTimer = timers.get(button);
+    if (prevTimer) window.clearTimeout(prevTimer);
+
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+
+    let message = ok ? 'Copied' : 'Copy failed';
+    if (message === lastAnnouncement) message += '\u00A0';
+    lastAnnouncement = message;
+
+    if (tip) tip.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    copyIcon?.classList.toggle('hidden', ok);
+    checkIcon?.classList.toggle('hidden', !ok);
+    if (labelEl) labelEl.textContent = ok ? 'Copied' : 'Retry Copy';
+
+    requestAnimationFrame(() => {
+      if (tip) tip.textContent = message;
+    });
+
+    const timeoutId = window.setTimeout(() => {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      copyIcon?.classList.remove('hidden');
+      checkIcon?.classList.add('hidden');
+      if (labelEl) labelEl.textContent = 'Copy Block';
+      if (tip) tip.textContent = '';
+    }, 2200);
+
+    timers.set(button, timeoutId);
+  }
+
+  async function executeCopy(button: HTMLButtonElement, target: HTMLElement) {
+    const text =
+      target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+        ? target.value.trim()
+        : target.innerText.trim();
+    if (!text) return;
+
+    try {
+      await navigator.clipboard.writeText(text);
+      reportCopy(button, true);
+    } catch {
+      const ok = legacyCopy(text);
+      reportCopy(button, ok);
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    document.addEventListener(
+      'command',
+      (event: Event) => {
+        const cmdEvent = event as Event & { command?: string; source?: Element };
+        if (cmdEvent.command === '--copy' && cmdEvent.source instanceof HTMLButtonElement) {
+          const target = event.target;
+          if (target instanceof HTMLElement) {
+            void executeCopy(cmdEvent.source, target);
+          }
+        }
+      },
+      true,
+    );
+  } else {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented) return;
+      const targetEl = event.target instanceof Element ? event.target : null;
+      const button = targetEl?.closest<HTMLButtonElement>('button[command="--copy"]');
+      if (!button) return;
+      const targetId = button.getAttribute('commandfor');
+      const snippet = targetId ? document.getElementById(targetId) : null;
+      if (snippet) void executeCopy(button, snippet);
+    });
+  }
+</script>

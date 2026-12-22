@@ -1,0 +1,32 @@
+[
+  {
+    "question": "Do I need prior barbell or reformer experience before booking a $34 trial?",
+    "answer": "No prior barbell maxes or Pilates experience are required. Because every Barbell block is capped at 10 athletes and every Reformer block at 8 carriages, your coach scales load, box height and spring tension individually on day one. Arrive 10 minutes early for a brief joint-range check.",
+    "on": ["home", "memberships", "schedule"]
+  },
+  {
+    "question": "Why are all lifts prescribed with four-digit tempo codes like 3-1-1-0?",
+    "answer": "The four digits specify seconds for the eccentric lowering phase (3s), bottom isometric pause (1s), concentric drive (1s), and top reset (0s). Eliminating bounce at the bottom builds dense tendon stiffness and joint control at moderate loads—preventing the lower-back and shoulder tweaks common in rushed clock-chasing workouts.",
+    "on": ["home", "schedule"]
+  },
+  {
+    "question": "Can I mix Barbell Strength, Reformer Mobility and Erg Conditioning on one pass?",
+    "answer": "Yes. Every pass and membership at Iron & Cadence unlocks all four apparatus bays without upcharges. Most Cadence 8 and Unlimited Club members pair two weekly Barbell blocks with one Reformer Spine session and one Zone-2 Erg or Sunday Contrast session.",
+    "on": ["home", "memberships"]
+  },
+  {
+    "question": "How do billing cycles, freezes and cancellations work on monthly memberships?",
+    "answer": "Cadence 8 ($184) and Unlimited Club ($248) bill on clean 4-week (28-day) cycles with zero annual lock-in contracts or initiation fees. Send a single email at least 7 days before your next renewal date to pause your membership or cancel outright.",
+    "on": ["memberships"]
+  },
+  {
+    "question": "What is your late-cancel and waitlist window for 8- and 10-spot classes?",
+    "answer": "You may cancel or move a reservation up to 12 hours before class start with zero penalty and immediate credit return. Cancellations inside 12 hours forfeit the session credit (or incur a $14 late-release fee for Unlimited members) so waitlisted athletes receive fair overnight notice.",
+    "on": ["memberships", "schedule"]
+  },
+  {
+    "question": "What footwear and gear should I bring to the training floor?",
+    "answer": "Bring flat-soled court/lifting shoes (or train in socks on the oak platforms) for Bay A Barbell, clean grip socks for Bay B Reformer Carriages, running/training shoes for Bay C Ergs, and swimwear for Bay D Thermal Contrast. Chalk, towels, filtered electrolytes and keyed lockers are provided.",
+    "on": ["home", "memberships", "schedule"]
+  }
+]

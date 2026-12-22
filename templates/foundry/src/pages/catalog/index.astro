@@ -1,0 +1,182 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+import { money } from '../../lib/format';
+import CatalogCard from '../../components/CatalogCard.astro';
+
+const catalog = (await getCollection('catalog')).sort((a, b) => a.data.order - b.data.order);
+const counts = {
+  all: catalog.length,
+  typefaces: catalog.filter((i) => i.data.category === 'Typefaces').length,
+  icons: catalog.filter((i) => i.data.category === 'Icon Sets').length,
+  kits: catalog.filter((i) => i.data.category === 'Astro/UI Kits').length,
+  trial: catalog.filter((i) => i.data.freeTrial).length,
+};
+
+const catalogSoloTotal = catalog.reduce((s, i) => s + i.data.price, 0);
+const soloVault = site.seatTiers[0];
+const trialPackUrl = (site.payments.links['trial-pack'] ?? '').trim();
+
+const filters = [
+  { id: 'all', label: 'All Releases', match: 'all', count: counts.all },
+  { id: 'typefaces', label: 'Typefaces', match: 'Typefaces', count: counts.typefaces },
+  { id: 'icons', label: 'Icon Sets', match: 'Icon Sets', count: counts.icons },
+  { id: 'kits', label: 'Astro/UI Kits', match: 'Astro/UI Kits', count: counts.kits },
+  { id: 'trial', label: 'Free Trial', match: 'trial', count: counts.trial },
+];
+---
+
+<Base
+  title="Digital Asset Catalog"
+  description="Browse variable display and monospace typefaces, 24px keyline vector icon sets and static Astro editorial UI kits with perpetual licenses."
+  crumbs={[{ name: 'Catalog', path: '/catalog/' }]}
+>
+  <section class="border-b border-metric py-10 sm:py-14">
+    <div class="shell">
+      <div class="flex flex-wrap items-end justify-between gap-6 border-b border-metric pb-6">
+        <div class="max-w-2xl">
+          <span class="spec-mono text-punch">{site.edition.issue} · Complete Index</span>
+          <h1 class="serif-display mt-1 text-broadsheet-m font-bold text-ink">
+            Foundry Catalog ({catalog.length} Releases)
+          </h1>
+          <p class="mt-2 text-base leading-relaxed text-proof">
+            Every release ships as clean, DRM-free `.woff2`, `.otf`, `.svg` or `.astro` source archives under a single one-time perpetual workstation EULA.
+          </p>
+        </div>
+
+        <div class="rounded-xs border border-metric bg-card px-4 py-3 text-xs">
+          <span class="spec-mono block text-proof">FULL CATALOG BUNDLE</span>
+          <p class="mt-0.5 text-sm text-ink">
+            All {catalog.length} items: <strong>{money(soloVault.vaultPrice)}</strong> with{' '}
+            <a href="/pass/" class="font-semibold text-punch underline underline-offset-4">
+              Vault Pass
+            </a>{' '}
+            <span class="text-proof">(vs {money(catalogSoloTotal)})</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Filter Bar: Typefaces, Icon Sets, Astro/UI Kits, Free Trial -->
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="mode-bar" role="group" aria-label="Filter digital products by category">
+          {
+            filters.map((f, idx) => (
+              <button
+                type="button"
+                class="mode-tab"
+                data-catalog-filter={f.id}
+                data-match={f.match}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                <span>{f.label}</span>
+                <span class="rounded-xs bg-paper px-1.5 py-0.5 text-[0.65rem] text-proof">
+                  {f.count}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <p
+          id="catalog-filter-status"
+          role="status"
+          aria-live="polite"
+          class="spec-mono text-proof"
+        >
+          Showing all {catalog.length} releases
+        </p>
+      </div>
+
+      <!-- 8-Asset Grid -->
+      <div id="catalog-grid" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {catalog.map((item, idx) => <CatalogCard item={item} index={idx} />)}
+      </div>
+
+      <!-- Free Trial Sampler Strip -->
+      <div class="mt-12 specimen-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-5">
+          <div class="max-w-2xl">
+            <span class="code-chip code-chip-punch">Evaluation Archive · v3.0</span>
+            <h2 class="serif-display mt-2 text-2xl font-bold text-ink">
+              Test in your own CSS and layout tools before licensing
+            </h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-proof">
+              The Free Trial Sampler includes A–Z and 0–9 trial `.woff2` cuts of Broadsheet Serif, Gantry Grotesk and Punchcard Mono, 48 live-stroke Keyline 24 icons, and two printable broadsheet SVG grids for internal mockups and client pitches.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            {
+              trialPackUrl && (
+                <a
+                  href={trialPackUrl}
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-ink text-sm"
+                >
+                  Download Trial Pack (.zip) &#8599;
+                </a>
+              )
+            }
+            <a href="/licensing/#trial-terms" class="btn btn-outline text-sm">
+              Trial Terms &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-catalog-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-catalog-card]');
+  const statusEl = document.getElementById('catalog-filter-status');
+
+  function applyFilter(filterId: string, pushUrl = false) {
+    const activeBtn =
+      Array.from(filterBtns).find((b) => b.dataset.catalogFilter === filterId) ?? filterBtns[0];
+    if (!activeBtn) return;
+
+    const match = activeBtn.dataset.match || 'all';
+    const resolvedId = activeBtn.dataset.catalogFilter || 'all';
+
+    filterBtns.forEach((b) =>
+      b.setAttribute('aria-pressed', b === activeBtn ? 'true' : 'false'),
+    );
+
+    let visible = 0;
+    cards.forEach((card) => {
+      const cat = card.dataset.category || '';
+      const isTrial = card.dataset.trial === 'true';
+      const show =
+        match === 'all' ? true : match === 'trial' ? isTrial : cat === match;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+
+    if (statusEl) {
+      const label = activeBtn.querySelector('span')?.textContent?.trim() || 'Releases';
+      statusEl.textContent =
+        resolvedId === 'all'
+          ? `Showing all ${visible} releases`
+          : `Showing ${visible} in ${label}`;
+    }
+
+    if (pushUrl) {
+      const url = new URL(window.location.href);
+      if (resolvedId === 'all') url.searchParams.delete('filter');
+      else url.searchParams.set('filter', resolvedId);
+      window.history.replaceState({}, '', url);
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.catalogFilter || 'all', true);
+    });
+  });
+
+  const initialParam = new URLSearchParams(window.location.search).get('filter');
+  if (initialParam) applyFilter(initialParam, false);
+</script>

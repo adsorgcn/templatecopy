@@ -1,0 +1,74 @@
+---
+/** @block gazette/editorial/LegalDocument */
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatExternalLinks, interpolateLegal, site } from '../site.config';
+
+interface Props {
+  entry: CollectionEntry<'legal'>;
+}
+
+const { entry } = Astro.props;
+const rawHtml = await Astro.slots.render('default');
+const html = formatExternalLinks(interpolateLegal(rawHtml));
+const pathname = Astro.url.pathname;
+
+const legalTabs = [
+  { label: 'Privacy Policy', href: '/privacy/' },
+  { label: 'Terms & Non-Advisory', href: '/terms/' },
+  { label: 'Cancellation & Refunds', href: '/refund/' },
+];
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={interpolateLegal(entry.data.description)}
+>
+  <section class="border-b-2 border-press bg-column">
+    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase tracking-wider">
+        <span class="font-bold text-wire">{entry.data.code}</span>
+        <span class="text-slate">EFFECTIVE / UPDATED: {entry.data.updated}</span>
+      </div>
+      <h1 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-press sm:text-4xl">
+        {entry.data.title}
+      </h1>
+      <p class="mt-2 text-sm leading-relaxed text-slate sm:text-base">
+        {interpolateLegal(entry.data.description)}
+      </p>
+
+      <nav aria-label="Governance documents" class="mt-5 flex flex-wrap gap-2 font-mono text-xs">
+        {
+          legalTabs.map((tab) => {
+            const active = pathname === tab.href;
+            return (
+              <a
+                href={tab.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'border px-3 py-1.5 font-semibold uppercase tracking-wider',
+                  active
+                    ? 'border-press bg-press text-white'
+                    : 'border-press bg-cell text-press hover:bg-broadsheet',
+                ]}
+              >
+                {tab.label}
+              </a>
+            );
+          })
+        }
+      </nav>
+    </div>
+  </section>
+
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="border border-press bg-cell p-6 sm:p-8">
+      <div class="prose-gazette no-dropcap" set:html={html} />
+
+      <div class="mt-8 border-t border-rule pt-4 font-mono text-xs text-slate">
+        Publisher of record: <strong class="text-press">{site.company.legalName}</strong> ·{' '}
+        {site.company.address}
+      </div>
+    </div>
+  </article>
+</BaseLayout>

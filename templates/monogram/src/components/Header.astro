@@ -1,0 +1,158 @@
+---
+/** @block monogram/chrome/Header */
+import Mark from './Mark.astro';
+import PaperModeSwitch from './PaperModeSwitch.astro';
+import { site } from '../site.config';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href);
+---
+
+<header class="no-print sticky top-0 z-40 bg-paper-bg/95 backdrop-blur-xs border-b border-paper-rule">
+  {
+    site.announcement.text && (
+      <div class="border-b border-paper-rule bg-paper-surface">
+        <div class="index-shell py-1.5 flex items-center justify-between gap-3 text-[11px] font-mono">
+          <div class="flex items-center gap-2 min-w-0">
+            <span
+              class="inline-block w-2 h-2 rounded-full bg-paper-accent shrink-0"
+              aria-hidden="true"
+            />
+            <span class="truncate text-paper-ink">{site.announcement.text}</span>
+          </div>
+          {site.announcement.href && (
+            <a
+              href={site.announcement.href}
+              class="shrink-0 uppercase tracking-wider text-paper-accent font-semibold hover:underline"
+            >
+              Inspect →
+            </a>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  <div class="index-shell h-14 flex items-center justify-between gap-2 sm:gap-4">
+    <!-- Left: Brand Monogram (compact at 320px so zero collision) -->
+    <a
+      href="/"
+      class="inline-flex items-center gap-2 sm:gap-2.5 min-w-0 group"
+      aria-label={`${site.name} — Home index`}
+    >
+      <Mark size={26} />
+      <div class="min-w-0 leading-tight">
+        <span class="block font-semibold text-xs sm:text-sm tracking-tight text-paper-ink truncate">
+          {site.name}
+        </span>
+        <span class="hidden md:block font-mono text-[10px] uppercase tracking-wider text-paper-muted truncate">
+          Index {site.principal.indexSpan} · {site.principal.timezoneLabel}
+        </span>
+      </div>
+    </a>
+
+    <!-- Center: Desktop 4-Column Hairline Nav -->
+    <nav aria-label="Primary index" class="hidden lg:flex items-center gap-1">
+      {
+        site.nav.map((item, idx) => {
+          const current = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={current ? 'page' : undefined}
+              class:list={[
+                'px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 border',
+                current
+                  ? 'border-paper-ink bg-paper-card text-paper-ink font-semibold'
+                  : 'border-transparent text-paper-muted hover:text-paper-ink hover:border-paper-rule',
+              ]}
+            >
+              <span class="text-[10px] text-paper-muted tnum">0{idx + 1}</span>
+              <span>{item.label}</span>
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- Right: Persistent 3-Mode Paper Switch + Desktop CTA + Mobile Drawer Button -->
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <PaperModeSwitch compact={true} />
+
+      <a
+        href={site.cta.primary.href}
+        class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono uppercase tracking-wider bg-paper-ink text-paper-bg hover:bg-paper-accent hover:text-white font-medium"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-paper-accent xl:bg-current" aria-hidden="true" />
+        <span>{site.cta.primary.label}</span>
+      </a>
+
+      <button
+        type="button"
+        data-mobile-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-index-drawer"
+        aria-label="Toggle navigation index"
+        class="lg:hidden inline-flex items-center justify-center px-2 py-1.5 border border-paper-rule bg-paper-card text-paper-ink font-mono text-[11px] uppercase tracking-wider cursor-pointer shrink-0"
+      >
+        <span data-menu-label-closed>Menu</span>
+        <span data-menu-label-open class="hidden">Close</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div
+    id="mobile-index-drawer"
+    data-mobile-drawer
+    class="hidden lg:hidden border-t border-paper-rule bg-paper-card"
+  >
+    <nav aria-label="Mobile primary index" class="index-shell py-3 grid grid-cols-2 gap-1.5">
+      {
+        site.nav.map((item, idx) => {
+          const current = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={current ? 'page' : undefined}
+              class:list={[
+                'px-3 py-2.5 border text-xs font-mono uppercase tracking-wider flex items-center justify-between',
+                current
+                  ? 'border-paper-ink bg-paper-surface text-paper-ink font-semibold'
+                  : 'border-paper-rule text-paper-ink hover:bg-paper-surface',
+              ]}
+            >
+              <span>{item.label}</span>
+              <span class="text-[10px] text-paper-muted tnum">0{idx + 1}</span>
+            </a>
+          );
+        })
+      }
+      <a
+        href="/contact/"
+        class="col-span-2 mt-1 px-3 py-2.5 bg-paper-ink text-paper-bg text-center font-mono text-xs uppercase tracking-wider font-semibold"
+      >
+        {site.cta.secondary.label} →
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+  const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+  const closedLbl = document.querySelector<HTMLElement>('[data-menu-label-closed]');
+  const openLbl = document.querySelector<HTMLElement>('[data-menu-label-open]');
+
+  if (btn && drawer) {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      const next = !expanded;
+      btn.setAttribute('aria-expanded', String(next));
+      drawer.classList.toggle('hidden', !next);
+      closedLbl?.classList.toggle('hidden', next);
+      openLbl?.classList.toggle('hidden', !next);
+    });
+  }
+</script>

@@ -1,0 +1,181 @@
+---
+/**
+ * About & Facility Architecture Page (/about/).
+ * Covers the Iron & Cadence training philosophy, 4 apparatus bays, calibration
+ * and hygiene standards, and club metrics.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import StudioPlate from '../components/StudioPlate.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, exerciseGym, webPage } from '../lib/schema';
+
+const principles = [
+  {
+    code: 'STD-01',
+    title: 'Tempo replaces ego',
+    body: 'Every compound lift and spring glide carries a four-digit cadence prescription. Controlling a three-second descent and a dead-stop pause builds stronger tendons at safer spinal loads than bouncing erratic maxes.',
+  },
+  {
+    code: 'STD-02',
+    title: 'Hard caps, individual stations',
+    body: 'Bay A Barbell caps at 10 athletes across 10 power racks. Bay B Reformer Hall caps at 8 athletes across 8 carriages. You never wait for equipment or scramble around crowded circuits.',
+  },
+  {
+    code: 'STD-03',
+    title: 'Twelve-week continuity',
+    body: 'Random daily workouts produce soreness, not progress. We program in 12-week mesocycles—3 weeks accumulation, 3 weeks force transfer, 3 weeks realization, 3 weeks consolidation & deload.',
+  },
+  {
+    code: 'STD-04',
+    title: 'Daylight, chalk and quiet focus',
+    body: 'No strobe lights, no wall-to-wall selfie mirrors on lifting platforms, and no phones inside active training bays. Just north-facing industrial skylights, acoustic cedar baffles and measured coaching.',
+  },
+];
+
+const bayDetails = [
+  {
+    code: 'BAY A',
+    name: 'Barbell Platforms & 25m Carry Court',
+    cap: '10 Athletes Max',
+    spec: 'Ten inlaid white-oak and vulcanized rubber platforms, 25mm micro-spaced racks, 20 kg / 15 kg needle-bearing bars, calibrated steel plates (0.25 kg–25 kg) and cast-iron kettlebells up to 40 kg.',
+    plate: 'barbell-rack' as const,
+  },
+  {
+    code: 'BAY B',
+    name: 'Eight-Carriage Reformer Mobility Hall',
+    cap: '8 Athletes Max',
+    spec: 'Eight studio aluminum-and-maple reformer carriages with five-spring calibrated resistance banks, sitting boxes, rotational discs, beechwood stall bars and 25-degree tendon slant boards.',
+    plate: 'reformer-carriage' as const,
+  },
+  {
+    code: 'BAY C',
+    name: 'Threshold Ergometer Deck',
+    cap: '10 Athletes Max',
+    spec: 'Air-braked rowing ergometers, vertical ski ergometers and belt-driven air bikes anchored to personal ventilatory Zone-2 and lactate-cruise wattage charts.',
+    plate: 'hr-cadence' as const,
+  },
+  {
+    code: 'BAY D',
+    name: 'Thermal Contrast & Respiratory Lab',
+    cap: '8 Athletes Max',
+    spec: 'Eight-seat 88°C dry hemlock-and-cedar sauna, dual ozone-sanitized cold immersion tubs (6°C and 10°C), heated concrete breathwork loungers and salted mineral hydration.',
+    plate: 'contrast-breath' as const,
+  },
+];
+---
+
+<Base
+  title="About the Club & Apparatus Bays"
+  description={`Inside ${site.name} in Portland: four calibrated apparatus bays, 1:10 barbell platforms, 1:8 studio reformer carriages and 12-week periodized coaching.`}
+  schema={[
+    webPage('AboutPage', 'About the Club & Apparatus Bays', '/about/'),
+    exerciseGym(),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }]),
+  ]}
+>
+  <PageHead
+    code="FLOOR 06 // FACILITY & PHILOSOPHY"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title="Built like a fieldhouse."
+    accent="Run like a lab."
+    lead={`${site.name} opened in ${site.company.founded} for adults who outgrew chaotic circuit bootcamps and wanted serious barbell strength, clinical reformer mobility and aerobic longevity under one roof.`}
+  />
+
+  <!-- 01 // FACILITY TELEMETRY & FLOOR PLAN -->
+  <section class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="min-w-0 lg:col-span-6">
+        <p class="spec-label text-cadence">ARCHITECTURAL FOOTPRINT // {site.company.address}</p>
+        <h2 class="headline mt-2 text-display-m text-iron">
+          6,400 sq ft divided into four purpose-built bays
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-slate">
+          Instead of cramming forty cardio stations into one noisy room, we partitioned a former timber-truss warehouse in Northwest Portland into four acoustically separated training zones. Heavy deadlifts in Bay A never disturb segmental spinal breathwork in Bay B.
+        </p>
+
+        <dl class="mt-7 grid grid-cols-2 border-2 border-iron bg-concrete">
+          <div class="border-b border-r border-iron p-4">
+            <dt class="spec-label text-slate">Founded</dt>
+            <dd class="metric-num mt-1 text-3xl text-iron">{site.company.founded}</dd>
+          </div>
+          <div class="border-b border-iron p-4">
+            <dt class="spec-label text-slate">Full-Time Coaches</dt>
+            <dd class="metric-num mt-1 text-3xl text-cadence">{site.company.coachCount}</dd>
+          </div>
+          <div class="border-r border-iron p-4">
+            <dt class="spec-label text-slate">Mesocycle Length</dt>
+            <dd class="metric-num mt-1 text-3xl text-iron">12 Wks</dd>
+          </div>
+          <div class="p-4">
+            <dt class="spec-label text-slate">Apparatus Bays</dt>
+            <dd class="metric-num mt-1 text-3xl text-moss">04</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="min-w-0 lg:col-span-6">
+        <StudioPlate variant="floor-bays" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 // FOUR OPERATING STANDARDS -->
+  <section class="court-band section-y bg-concrete/55">
+    <div class="shell">
+      <div class="max-w-2xl">
+        <p class="spec-label text-cadence">HOUSE DOCTRINE // FOUR NON-NEGOTIABLES</p>
+        <h2 class="headline mt-2 text-display-m text-iron">How we coach every hour on the clock</h2>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {
+          principles.map((p) => (
+            <article class="court-box-heavy bg-chalk p-6">
+              <span class="cadence-tag">{p.code}</span>
+              <h3 class="headline mt-3 text-2xl text-iron">{p.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate sm:text-base">{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 // FOUR APPARATUS BAYS IN DETAIL -->
+  <section class="court-band section-y bg-chalk">
+    <div class="shell">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-iron pb-5">
+        <div>
+          <p class="spec-label text-cadence">EQUIPMENT LEDGER // CALIBRATED HARDWARE</p>
+          <h2 class="headline mt-2 text-display-m text-iron">Inside Bays A through D</h2>
+        </div>
+        <a href="/coaches/" class="btn btn-iron">
+          <span>Meet the 5 floor coaches</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-2">
+        {
+          bayDetails.map((b) => (
+            <article class="court-box-heavy flex flex-col justify-between bg-chalk p-6">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                  <span class="spec-label text-cadence font-semibold">{b.code}</span>
+                  <span class="bay-tag">{b.cap}</span>
+                </div>
+                <h3 class="headline mt-3 text-2xl text-iron">{b.name}</h3>
+                <p class="mt-2 mb-5 text-sm leading-relaxed text-slate">{b.spec}</p>
+              </div>
+              <StudioPlate variant={b.plate} />
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

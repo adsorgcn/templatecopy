@@ -1,0 +1,441 @@
+---
+/** @block gazette/data/WireChartSvg */
+interface Props {
+  variant: 'freight-curve' | 'wafer-ledger' | 'hvdc-load' | 'strait-density';
+  caption?: string;
+  compact?: boolean;
+}
+
+const { variant, caption, compact = false } = Astro.props;
+
+const titles: Record<Props['variant'], string> = {
+  'freight-curve': '90-Day Northsea Container Freight Rate Curve (NCFI $/FEU)',
+  'wafer-ledger': '300mm & Wide-Bandgap Foundry Capacity Ledger (kwspm)',
+  'hvdc-load': 'Baltic HVDC Interconnector 24-Hour Transfer & Clearing Curve',
+  'strait-density': 'Sunda Separation Zone Vessel Transit Density & Anchorage Queue',
+};
+---
+
+<figure class:list={['border border-press bg-cell', compact ? 'p-2.5' : 'p-3.5 sm:p-4']}>
+  {
+    variant === 'freight-curve' && (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 640 300"
+        class="block h-auto w-full"
+        role="img"
+        aria-label={titles[variant]}
+      >
+        <title>{titles[variant]}</title>
+        <rect width="640" height="300" fill="#FFFFFF" />
+        <!-- Header Plate Bar -->
+        <rect x="0" y="0" width="640" height="34" fill="#ECEAE2" />
+        <line x1="0" y1="34" x2="640" y2="34" stroke="#121315" stroke-width="1.2" />
+        <text x="14" y="21" font-family="monospace" font-size="11" font-weight="700" fill="#121315">
+          PLATE 01 // NCFI 90-DAY SPOT FREIGHT ($/FEU)
+        </text>
+        <text x="626" y="21" text-anchor="end" font-family="monospace" font-size="11" font-weight="700" fill="#0E6B45">
+          LAST: $3,420 ▲ +4.8%
+        </text>
+
+        <!-- Plot Grid -->
+        <g stroke="#CFCBC0" stroke-width="1" stroke-dasharray="3 3">
+          <line x1="62" y1="64" x2="616" y2="64" />
+          <line x1="62" y1="110" x2="616" y2="110" />
+          <line x1="62" y1="156" x2="616" y2="156" />
+          <line x1="62" y1="202" x2="616" y2="202" />
+        </g>
+        <line x1="62" y1="248" x2="616" y2="248" stroke="#121315" stroke-width="1.4" />
+
+        <!-- Y Axis Labels -->
+        <g font-family="monospace" font-size="10.5" fill="#4D5158" text-anchor="end">
+          <text x="54" y="68">$3,600</text>
+          <text x="54" y="114">$3,300</text>
+          <text x="54" y="160">$3,000</text>
+          <text x="54" y="206">$2,700</text>
+          <text x="54" y="252">$2,400</text>
+        </g>
+
+        <!-- $3,200 Surcharge Trigger Band -->
+        <rect x="62" y="64" width="554" height="61" fill="#A61E18" fill-opacity="0.06" />
+        <line x1="62" y1="125" x2="616" y2="125" stroke="#A61E18" stroke-width="1.3" stroke-dasharray="6 3" />
+        <rect x="68" y="114" width="198" height="16" fill="#A61E18" />
+        <text x="74" y="125" font-family="monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">
+          $3,200 SURCHARGE TRIGGER LINE
+        </text>
+
+        <!-- Area Fill Under Spot Curve -->
+        <path
+          d="M62 214 L112 208 L162 197 L212 203 L262 186 L312 174 L362 179 L412 160 L462 145 L512 131 L562 108 L612 91 L612 248 L62 248 Z"
+          fill="#A61E18"
+          fill-opacity="0.11"
+        />
+
+        <!-- 90-Day Moving Corridor (Cobalt Dashed) -->
+        <path
+          d="M62 224 L112 220 L162 214 L212 211 L262 204 L312 196 L362 191 L412 182 L462 171 L512 161 L562 149 L612 138"
+          fill="none"
+          stroke="#1B43A8"
+          stroke-width="2"
+          stroke-dasharray="5 4"
+        />
+
+        <!-- Spot Assessment Curve (Wire Crimson) -->
+        <path
+          d="M62 214 L112 208 L162 197 L212 203 L262 186 L312 174 L362 179 L412 160 L462 145 L512 131 L562 108 L612 91"
+          fill="none"
+          stroke="#A61E18"
+          stroke-width="2.8"
+        />
+
+        <!-- Inflection Nodes -->
+        <circle cx="512" cy="131" r="4" fill="#FFFFFF" stroke="#121315" stroke-width="2" />
+        <circle cx="612" cy="91" r="5.5" fill="#A61E18" stroke="#FFFFFF" stroke-width="1.5" />
+
+        <!-- Callout Flag -->
+        <rect x="444" y="54" width="156" height="26" fill="#121315" />
+        <text x="452" y="71" font-family="monospace" font-size="10" font-weight="700" fill="#FFFFFF">
+          DRAFT CAP: $3,420/FEU
+        </text>
+        <line x1="600" y1="67" x2="612" y2="91" stroke="#121315" stroke-width="1.2" />
+
+        <!-- X Axis Dates & Legend -->
+        <g font-family="monospace" font-size="10" fill="#4D5158">
+          <text x="62" y="268">D-90 (JAN)</text>
+          <text x="242" y="268">D-60 (FEB)</text>
+          <text x="422" y="268">D-30 (MAR)</text>
+          <text x="612" y="268" text-anchor="end" font-weight="700" fill="#121315">06:00 UTC TODAY</text>
+        </g>
+
+        <line x1="62" y1="285" x2="82" y2="285" stroke="#A61E18" stroke-width="2.8" />
+        <text x="88" y="289" font-family="monospace" font-size="10" fill="#121315">NCFI Spot Fixing</text>
+        <line x1="210" y1="285" x2="230" y2="285" stroke="#1B43A8" stroke-width="2" stroke-dasharray="4 3" />
+        <text x="236" y="289" font-family="monospace" font-size="10" fill="#4D5158">90-Day Moving Corridor</text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'wafer-ledger' && (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 640 300"
+        class="block h-auto w-full"
+        role="img"
+        aria-label={titles[variant]}
+      >
+        <title>{titles[variant]}</title>
+        <rect width="640" height="300" fill="#FFFFFF" />
+        <rect x="0" y="0" width="640" height="34" fill="#ECEAE2" />
+        <line x1="0" y1="34" x2="640" y2="34" stroke="#121315" stroke-width="1.2" />
+        <text x="14" y="21" font-family="monospace" font-size="11" font-weight="700" fill="#121315">
+          PLATE 02 // Q3 WAFER CAPACITY LEDGER (COMMITTED VS. SPOT)
+        </text>
+        <text x="626" y="21" text-anchor="end" font-family="monospace" font-size="11" font-weight="700" fill="#1B43A8">
+          HWF3: 118.6 PTS
+        </text>
+
+        <!-- Vertical Scale Grid -->
+        <g stroke="#CFCBC0" stroke-width="1" stroke-dasharray="3 3">
+          <line x1="196" y1="52" x2="196" y2="246" />
+          <line x1="286" y1="52" x2="286" y2="246" />
+          <line x1="376" y1="52" x2="376" y2="246" />
+          <line x1="466" y1="52" x2="466" y2="246" />
+          <line x1="556" y1="52" x2="556" y2="246" />
+        </g>
+
+        <!-- Row 1: Helios Fab 4 -->
+        <text x="14" y="75" font-family="monospace" font-size="11" font-weight="700" fill="#121315">HELIOS FAB 4</text>
+        <text x="14" y="90" font-family="monospace" font-size="9.5" fill="#4D5158">300mm 28/40nm BCD</text>
+        <rect x="196" y="62" width="339" height="28" fill="#121315" />
+        <rect x="535" y="62" width="21" height="28" fill="#A61E18" />
+        <text x="566" y="80" font-family="monospace" font-size="11" font-weight="700" fill="#A61E18">94.2%</text>
+
+        <!-- Row 2: Kestrel N3 Power -->
+        <line x1="14" y1="104" x2="626" y2="104" stroke="#ECEAE2" stroke-width="1" />
+        <text x="14" y="125" font-family="monospace" font-size="11" font-weight="700" fill="#121315">KESTREL BAY 2</text>
+        <text x="14" y="140" font-family="monospace" font-size="9.5" fill="#4D5158">200mm 4H-SiC Laser</text>
+        <rect x="196" y="112" width="281" height="28" fill="#1B43A8" />
+        <rect x="477" y="112" width="54" height="28" fill="#0E6B45" />
+        <text x="566" y="130" font-family="monospace" font-size="11" font-weight="700" fill="#0E6B45">84.1%</text>
+
+        <!-- Row 3: Cinderhorn -->
+        <line x1="14" y1="154" x2="626" y2="154" stroke="#ECEAE2" stroke-width="1" />
+        <text x="14" y="175" font-family="monospace" font-size="11" font-weight="700" fill="#121315">CINDERHORN FAB</text>
+        <text x="14" y="190" font-family="monospace" font-size="9.5" fill="#4D5158">300mm Trench MOSFET</text>
+        <rect x="196" y="162" width="310" height="28" fill="#121315" />
+        <rect x="506" y="162" width="34" height="28" fill="#A61E18" />
+        <text x="566" y="180" font-family="monospace" font-size="11" font-weight="700" fill="#121315">90.1%</text>
+
+        <!-- Row 4: Aethelgard Photonics -->
+        <line x1="14" y1="204" x2="626" y2="204" stroke="#ECEAE2" stroke-width="1" />
+        <text x="14" y="225" font-family="monospace" font-size="11" font-weight="700" fill="#121315">AETHELGARD SOI</text>
+        <text x="14" y="240" font-family="monospace" font-size="9.5" fill="#4D5158">300mm Optical/HV</text>
+        <rect x="196" y="212" width="256" height="28" fill="#1B43A8" />
+        <rect x="452" y="212" width="48" height="28" fill="#CFCBC0" />
+        <text x="566" y="230" font-family="monospace" font-size="11" font-weight="700" fill="#4D5158">84.2%</text>
+
+        <!-- Axis & Legend -->
+        <line x1="196" y1="250" x2="560" y2="250" stroke="#121315" stroke-width="1.4" />
+        <g font-family="monospace" font-size="9.5" fill="#4D5158" text-anchor="middle">
+          <text x="196" y="265">0k</text>
+          <text x="286" y="265">25k</text>
+          <text x="376" y="265">50k</text>
+          <text x="466" y="265">75k</text>
+          <text x="556" y="265">94k wspm</text>
+        </g>
+
+        <rect x="14" y="278" width="12" height="10" fill="#121315" />
+        <text x="32" y="287" font-family="monospace" font-size="10" fill="#121315">Prepaid Take-or-Pay</text>
+        <rect x="184" y="278" width="12" height="10" fill="#A61E18" />
+        <text x="202" y="287" font-family="monospace" font-size="10" fill="#121315">Rationed Spot (&lt;6%)</text>
+        <rect x="358" y="278" width="12" height="10" fill="#0E6B45" />
+        <text x="376" y="287" font-family="monospace" font-size="10" fill="#121315">Expanded Laser-Cleave Pool</text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'hvdc-load' && (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 640 300"
+        class="block h-auto w-full"
+        role="img"
+        aria-label={titles[variant]}
+      >
+        <title>{titles[variant]}</title>
+        <rect width="640" height="300" fill="#FFFFFF" />
+        <rect x="0" y="0" width="640" height="34" fill="#ECEAE2" />
+        <line x1="0" y1="34" x2="640" y2="34" stroke="#121315" stroke-width="1.2" />
+        <text x="14" y="21" font-family="monospace" font-size="11" font-weight="700" fill="#121315">
+          PLATE 03 // BALTIC HVDC BIPOLAR TRANSFER (MW) &amp; CLEARING
+        </text>
+        <text x="626" y="21" text-anchor="end" font-family="monospace" font-size="11" font-weight="700" fill="#0E6B45">
+          €61.40/MWh ▼ -2.1%
+        </text>
+
+        <!-- 04:30 UTC Wind-Trough Highlight Zone -->
+        <rect x="164" y="48" width="118" height="200" fill="#1B43A8" fill-opacity="0.08" />
+        <line x1="164" y1="48" x2="164" y2="248" stroke="#1B43A8" stroke-width="1.2" stroke-dasharray="4 3" />
+
+        <!-- Horizontal Reference Grid -->
+        <g stroke="#CFCBC0" stroke-width="1" stroke-dasharray="3 3">
+          <line x1="60" y1="74" x2="616" y2="74" />
+          <line x1="60" y1="114" x2="616" y2="114" />
+          <line x1="60" y1="194" x2="616" y2="194" />
+          <line x1="60" y1="234" x2="616" y2="234" />
+        </g>
+        <!-- Zero Net-Flow Axis -->
+        <line x1="60" y1="154" x2="616" y2="154" stroke="#121315" stroke-width="1.5" />
+
+        <g font-family="monospace" font-size="10" fill="#4D5158" text-anchor="end">
+          <text x="53" y="78">+1.0GW</text>
+          <text x="53" y="118">+0.5GW</text>
+          <text x="53" y="158">0 MW</text>
+          <text x="53" y="198">-0.7GW</text>
+          <text x="53" y="238">-1.4GW</text>
+        </g>
+
+        <!-- Hourly Bidirectional Transfer Bars (Northbound above 154, Southbound Hydro Cushion below 154) -->
+        <g fill="#4D5158">
+          <rect x="72" y="118" width="24" height="36" />
+          <rect x="106" y="126" width="24" height="28" />
+          <rect x="140" y="138" width="24" height="16" />
+        </g>
+        <!-- 04:30 UTC Polarity Reversal Southbound Bars -->
+        <g fill="#1B43A8">
+          <rect x="174" y="154" width="24" height="78" />
+          <rect x="208" y="154" width="24" height="84" />
+          <rect x="242" y="154" width="24" height="76" />
+          <rect x="276" y="154" width="24" height="62" />
+          <rect x="310" y="154" width="24" height="48" />
+          <rect x="344" y="154" width="24" height="32" />
+        </g>
+        <!-- Midday & Evening Recovery -->
+        <g fill="#0E6B45">
+          <rect x="378" y="132" width="24" height="22" />
+          <rect x="412" y="110" width="24" height="44" />
+          <rect x="446" y="98" width="24" height="56" />
+          <rect x="480" y="106" width="24" height="48" />
+          <rect x="514" y="120" width="24" height="34" />
+          <rect x="548" y="154" width="24" height="28" fill="#1B43A8" />
+          <rect x="582" y="154" width="24" height="42" fill="#1B43A8" />
+        </g>
+
+        <!-- Overlaid Day-Ahead Clearing Curve (€/MWh) -->
+        <path
+          d="M84 122 L118 128 L152 135 L186 116 L220 112 L254 118 L288 126 L322 134 L356 140 L390 146 L424 150 L458 148 L492 138 L526 130 L560 124 L594 120"
+          fill="none"
+          stroke="#A61E18"
+          stroke-width="2.5"
+        />
+
+        <!-- Callout Tag -->
+        <rect x="172" y="52" width="204" height="22" fill="#121315" />
+        <text x="180" y="67" font-family="monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">
+          04:30 UTC: 1,400 MW VSC REVERSAL
+        </text>
+
+        <!-- X Axis -->
+        <g font-family="monospace" font-size="10" fill="#4D5158">
+          <text x="72" y="266">00:00</text>
+          <text x="174" y="266" font-weight="700" fill="#1B43A8">04:30</text>
+          <text x="310" y="266">10:00</text>
+          <text x="446" y="266">16:00</text>
+          <text x="606" y="266" text-anchor="end">23:00 UTC</text>
+        </g>
+
+        <rect x="60" y="278" width="12" height="10" fill="#1B43A8" />
+        <text x="78" y="287" font-family="monospace" font-size="10" fill="#121315">Southbound Hydro Cushion</text>
+        <rect x="254" y="278" width="12" height="10" fill="#0E6B45" />
+        <text x="272" y="287" font-family="monospace" font-size="10" fill="#121315">Northbound Wind Export</text>
+        <line x1="436" y1="283" x2="456" y2="283" stroke="#A61E18" stroke-width="2.5" />
+        <text x="462" y="287" font-family="monospace" font-size="10" fill="#121315">Day-Ahead €/MWh</text>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'strait-density' && (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 640 300"
+        class="block h-auto w-full"
+        role="img"
+        aria-label={titles[variant]}
+      >
+        <title>{titles[variant]}</title>
+        <rect width="640" height="300" fill="#F7F6F1" />
+        <rect x="0" y="0" width="640" height="34" fill="#ECEAE2" />
+        <line x1="0" y1="34" x2="640" y2="34" stroke="#121315" stroke-width="1.2" />
+        <text x="14" y="21" font-family="monospace" font-size="11" font-weight="700" fill="#121315">
+          PLATE 04 // STRAIT TSS CORRIDOR &amp; ANCHORAGE QUEUE MAP
+        </text>
+        <text x="626" y="21" text-anchor="end" font-family="monospace" font-size="11" font-weight="700" fill="#A61E18">
+          84 VSL/D ▲ +6.3%
+        </text>
+
+        <!-- Cartographic Coordinate Grid -->
+        <g stroke="#CFCBC0" stroke-width="0.8">
+          <line x1="160" y1="34" x2="160" y2="262" />
+          <line x1="320" y1="34" x2="320" y2="262" />
+          <line x1="480" y1="34" x2="480" y2="262" />
+          <line x1="0" y1="110" x2="640" y2="110" />
+          <line x1="0" y1="186" x2="640" y2="186" />
+        </g>
+
+        <!-- Northern & Southern Headland Landmasses -->
+        <path
+          d="M0 34 L276 34 L242 74 L178 96 L96 112 L0 128 Z"
+          fill="#ECEAE2"
+          stroke="#121315"
+          stroke-width="1.6"
+        />
+        <path
+          d="M352 262 L412 208 L496 178 L578 156 L640 136 L640 262 Z"
+          fill="#ECEAE2"
+          stroke="#121315"
+          stroke-width="1.6"
+        />
+
+        <!-- 120m Bathymetric Shelf Contours -->
+        <path
+          d="M0 150 Q164 128 310 34"
+          fill="none"
+          stroke="#4D5158"
+          stroke-width="1"
+          stroke-dasharray="4 4"
+        />
+        <path
+          d="M304 262 Q442 164 640 112"
+          fill="none"
+          stroke="#4D5158"
+          stroke-width="1"
+          stroke-dasharray="4 4"
+        />
+
+        <!-- Traffic Separation Scheme (TSS) Lanes -->
+        <path
+          d="M34 220 L584 62"
+          fill="none"
+          stroke="#1B43A8"
+          stroke-width="14"
+          stroke-opacity="0.14"
+        />
+        <path
+          d="M34 220 L584 62"
+          fill="none"
+          stroke="#1B43A8"
+          stroke-width="2"
+          stroke-dasharray="8 5"
+        />
+
+        <path
+          d="M58 248 L608 90"
+          fill="none"
+          stroke="#A61E18"
+          stroke-width="14"
+          stroke-opacity="0.14"
+        />
+        <path
+          d="M58 248 L608 90"
+          fill="none"
+          stroke="#A61E18"
+          stroke-width="2.2"
+        />
+
+        <!-- Holding Ground Alpha Anchorage Queue Ring -->
+        <circle cx="212" cy="204" r="28" fill="#A61E18" fill-opacity="0.12" stroke="#A61E18" stroke-width="1.8" stroke-dasharray="4 3" />
+        <circle cx="204" cy="198" r="4" fill="#A61E18" />
+        <circle cx="220" cy="202" r="4" fill="#A61E18" />
+        <circle cx="211" cy="213" r="4" fill="#A61E18" />
+        <circle cx="197" cy="210" r="3.5" fill="#121315" />
+
+        <!-- Transit Vessel Nodes Along TSS -->
+        <g fill="#1B43A8">
+          <circle cx="136" cy="191" r="4" />
+          <circle cx="288" cy="147" r="4.5" />
+          <circle cx="404" cy="114" r="4" />
+          <circle cx="516" cy="82" r="4" />
+        </g>
+        <g fill="#A61E18">
+          <circle cx="332" cy="170" r="4.5" />
+          <circle cx="446" cy="137" r="5" />
+          <circle cx="540" cy="110" r="4" />
+        </g>
+
+        <!-- Callout Annotations -->
+        <rect x="24" y="48" width="166" height="34" fill="#FFFFFF" stroke="#121315" stroke-width="1.2" />
+        <text x="32" y="63" font-family="monospace" font-size="9.5" font-weight="700" fill="#121315">NORTH HEADLAND VTS</text>
+        <text x="32" y="76" font-family="monospace" font-size="9" fill="#4D5158">120m Acoustic Corridor</text>
+
+        <rect x="248" y="212" width="214" height="36" fill="#121315" />
+        <text x="256" y="227" font-family="monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">
+          HOLDING ALPHA: 28.5H RO-RO WAIT
+        </text>
+        <text x="256" y="241" font-family="monospace" font-size="9" fill="#ECEAE2">
+          Night Pilotage 22:00–04:00 UTC
+        </text>
+
+        <!-- Bottom Legend Bar -->
+        <line x1="0" y1="262" x2="640" y2="262" stroke="#121315" stroke-width="1.2" />
+        <rect x="0" y="263" width="640" height="37" fill="#FFFFFF" />
+        <line x1="16" y1="282" x2="36" y2="282" stroke="#1B43A8" stroke-width="2.2" stroke-dasharray="5 3" />
+        <text x="42" y="286" font-family="monospace" font-size="10" fill="#121315">Westbound Deep-Draft TSS</text>
+        <line x1="226" y1="282" x2="246" y2="282" stroke="#A61E18" stroke-width="2.2" />
+        <text x="252" y="286" font-family="monospace" font-size="10" fill="#121315">Eastbound Tanker/Box TSS</text>
+        <circle cx="448" cy="282" r="5" fill="#A61E18" fill-opacity="0.25" stroke="#A61E18" stroke-width="1.5" />
+        <text x="459" y="286" font-family="monospace" font-size="10" fill="#4D5158">Rationed Anchorage</text>
+      </svg>
+    )
+  }
+
+  {
+    caption && (
+      <figcaption class="mt-2.5 border-t border-rule pt-2 font-mono text-[11px] leading-relaxed text-slate">
+        {caption}
+      </figcaption>
+    )
+  }
+</figure>

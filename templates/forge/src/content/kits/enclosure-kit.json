@@ -1,0 +1,18 @@
+{
+  "id": "enclosure-kit",
+  "code": "KIT-02",
+  "name": "5-Axis Enclosure & EMI Shielding Pack",
+  "summary": "Milled 6061-T6 telemetry housing sample demonstrating thin-wall pocket ribs, conductive chromate gasket land and blind M3 thread inserts.",
+  "priceUsd": 145,
+  "creditNote": "100% credited toward first production PO >= 250 pcs",
+  "dispatch": "48h Air Express Dispatch (DDP)",
+  "weightKg": "1.40 kg",
+  "contents": [
+    "1x KW-512 6061-T6 CNC milled housing + lid with EMI perimeter step",
+    "1x KW-204 316L passivated bulkhead pressure gland assembly",
+    "Conductive elastomer cord specimen & torque sequence card",
+    "Helium 2.0 bar submersion leak test certificate"
+  ],
+  "featured": false,
+  "order": 2
+}

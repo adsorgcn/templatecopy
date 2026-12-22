@@ -1,0 +1,37 @@
+[
+  {
+    "question": "How does 3-of-5 regional quorum probing prevent false-positive pages?",
+    "answer": "When any single POP encounters a timeout, HTTP 5xx or TLS error, Watchpost immediately schedules out-of-cycle verification checks from four geographically and ASN-diverse probe nodes within 5 seconds. An on-call page fires only when at least three independent networks reproduce the failure; single-POP carrier blips are logged quietly as telemetry noise.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "Stays our public status page online if our primary cloud region goes down?",
+    "answer": "Yes. Hosted status pages compile to static immutable snapshots served from an out-of-band anycast edge with an independent domain registrar, authoritative DNS and Autonomous System, completely decoupled from both your infrastructure and our primary control plane.",
+    "on": ["home"]
+  },
+  {
+    "question": "Does Watchpost store response bodies or customer PII from synthetic checks?",
+    "answer": "No by default. Probes evaluate status codes, header assertions and JSON schema predicates inside ephemeral micro-sandboxes, then zero memory immediately—persisting only numeric latency histograms, status codes and x509 certificate metadata.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "How does the continuous Trust Center connect to our live infrastructure?",
+    "answer": "You can publish your encryption posture, sub-processor register and vulnerability disclosure policy publicly while wiring read-only attestation webhooks from your KMS, IAM and CI pipelines to keep control verification timestamps current without manual screenshot collection.",
+    "on": ["home"]
+  },
+  {
+    "question": "How are synthetic checks metered across plans?",
+    "answer": "Plans meter by active monitored endpoints and minimum check interval rather than punitive per-alert surcharges. Quorum confirmation retries triggered automatically during an anomaly never consume extra quota or incur overage fees.",
+    "on": ["pricing"]
+  },
+  {
+    "question": "Can we try Quorum Pro before migrating our public status CNAME?",
+    "answer": "Every workspace starts with a 14-day full-feature Quorum Pro trial—no payment card required—and paid subscriptions carry a 30-day base-fee refund guarantee if Watchpost does not cut false-positive alert noise for your team.",
+    "on": ["home", "pricing"]
+  },
+  {
+    "question": "Do you sign enterprise DPAs, custom SLAs and security questionnaires?",
+    "answer": "Yes. Our Assurance & Enterprise tier includes a contractual 99.99% telemetry SLA, mutual NDA, Data Processing Addendum, SAML 2.0 / OIDC single sign-on and annual invoice billing via purchase order.",
+    "on": ["pricing"]
+  }
+]

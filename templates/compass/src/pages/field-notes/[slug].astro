@@ -1,0 +1,171 @@
+---
+/**
+ * Field Note Dispatch Essay (/field-notes/[slug]/)
+ * Renders sticky left author compass card + H2 table of contents, generative contour header,
+ * editorial Lora/Plus Jakarta Sans prose, conditional AdSlot (`fieldNotes`) and companion notes.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import TopoMapSvg from '../../components/TopoMapSvg.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { isoDate, readMinutes, shortDate } from '../../lib/util';
+import { article, breadcrumbs } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('field-notes', (n) => !n.data.draft);
+  return notes.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, allNotes: notes },
+  }));
+}
+
+const { entry, allNotes } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+const authorEntry = await getEntry(d.author);
+const toc = headings.filter((h) => h.depth === 2);
+const minutes = readMinutes(entry.body);
+const path = `/field-notes/${entry.id}/`;
+
+const otherNotes = allNotes
+  .filter((n) => n.id !== entry.id)
+  .sort((a, b) => +b.data.date - +a.data.date)
+  .slice(0, 2);
+---
+
+<Base
+  title={d.title}
+  description={d.description}
+  type="article"
+  published={d.date}
+  modified={d.updated ?? d.date}
+  schema={[
+    article({
+      title: d.title,
+      description: d.description,
+      path,
+      date: d.date,
+      updated: d.updated,
+      author: authorEntry?.data.name,
+    }),
+    breadcrumbs([
+      { label: 'Home', href: '/' },
+      { label: 'Field Notes', href: '/field-notes/' },
+      { label: d.title, href: path },
+    ]),
+  ]}
+>
+  <PageHead
+    code={`${d.code} · ${minutes} MIN READ`}
+    coordinates={d.coordinates}
+    grade={d.elevationBand}
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Field Notes', href: '/field-notes/' },
+      { label: d.title },
+    ]}
+    title={d.title}
+    lead={d.description}
+  />
+
+  <article class="section-y">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      {/* Left 4-Column Sticky Author & TOC Rail */}
+      <aside class="lg:col-span-4" aria-label="Dispatch metadata and sections">
+        <div class="atlas-card p-5 lg:sticky lg:top-22">
+          <p class="utm-label text-lichen">
+            Dispatched <time datetime={isoDate(d.date)} class="text-obsidian">{shortDate(d.date)}</time>
+          </p>
+
+          {authorEntry && (
+            <div class="mt-4 flex items-center gap-4 border-t border-rule pt-4">
+              <TopoMapSvg
+                variant="compass"
+                azimuthDeg={authorEntry.data.azimuthDeg}
+                bearingLabel={authorEntry.data.bearingLabel}
+                class="shrink-0 p-2"
+              />
+              <div>
+                <p class="utm-label text-waypoint">Field Author</p>
+                <p class="mt-0.5 font-display text-lg font-semibold text-obsidian">
+                  <a href="/guides/" class="hover:text-pine hover:underline">
+                    {authorEntry.data.name}
+                  </a>
+                </p>
+                <p class="font-mono text-[11px] text-lichen">{authorEntry.data.role}</p>
+              </div>
+            </div>
+          )}
+
+          {toc.length > 0 && (
+            <div class="mt-5 border-t border-rule pt-4">
+              <p class="utm-label text-obsidian">Bearings in This Note</p>
+              <ol class="mt-2.5 space-y-2 text-sm">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="text-lichen hover:text-waypoint hover:underline">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          {d.tags.length > 0 && (
+            <div class="mt-5 flex flex-wrap gap-1.5 border-t border-rule pt-4">
+              {d.tags.map((t) => (
+                <span class="contour-stamp">{t}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {/* Main 8-Column Essay Body + Optional AdSlot */}
+      <div class="lg:col-span-8">
+        <TopoMapSvg
+          variant="contour"
+          motif={d.motif}
+          coordinates={d.coordinates}
+          maxElevationM={2480}
+          label={`${d.code} // ${d.elevationBand}`}
+          class="mb-8"
+        />
+
+        <div class="prose-atlas">
+          <Content />
+        </div>
+
+        {/* Conditional AdSense slot — emits nothing when site.ads.adsenseClient is empty */}
+        <AdSlot name="fieldNotes" />
+
+        {otherNotes.length > 0 && (
+          <section class="mt-12 border-t-[1.5px] border-obsidian pt-8" aria-labelledby="more-notes-heading">
+            <h2 id="more-notes-heading" class="font-display text-xl font-semibold text-obsidian">
+              Further field dispatches
+            </h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              {otherNotes.map((n) => (
+                <a
+                  href={`/field-notes/${n.id}/`}
+                  class="atlas-card block p-4 transition-colors hover:border-pine"
+                >
+                  <span class="utm-label text-waypoint">{n.data.code}</span>
+                  <span class="mt-1 block font-display text-lg font-semibold text-obsidian">
+                    {n.data.title}
+                  </span>
+                  <span class="mt-1.5 block text-xs text-lichen">{n.data.description}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "web-self-hosting",
+    "ruleNumber": "RULE 01",
+    "title": "Self-Hosted Webfonts & Unlimited Traffic",
+    "scope": "Web + Print & Vault Pass",
+    "canDo": [
+      "Self-host .woff2 files directly on your own domains, subdomains and static CDNs with zero monthly pageview meters.",
+      "Subset character ranges and strip unused tables to ship faster production bundles."
+    ],
+    "cannotDo": [
+      "Expose raw .otf/.ttf desktop masters in public repositories where unauthenticated visitors are invited to download them as a font library.",
+      "Embed third-party tracking scripts — our files contain none, and you never owe traffic overage reports."
+    ],
+    "plainNote": "Pay once by workstation seat count, never by monthly unique visitors."
+  },
+  {
+    "id": "print-brand-editorial",
+    "ruleNumber": "RULE 02",
+    "title": "Print, Packaging, Books & Brand Wordmarks",
+    "scope": "All Paid Licenses",
+    "canDo": [
+      "Publish unlimited books, broadsheets, posters, physical merchandise, vinyl sleeves, signage and retail packaging.",
+      "Convert glyph outlines to paths to craft custom client wordmarks, monograms and registered brand marks."
+    ],
+    "cannotDo": [
+      "Sell alphabet sticker sheets, rubber letter stamps or physical stencil sets whose primary value is the raw typeface itself."
+    ],
+    "plainNote": "Logos and physical print runs carry zero royalty or impression caps."
+  },
+  {
+    "id": "client-work-seats",
+    "ruleNumber": "RULE 03",
+    "title": "Workstation Seats & Client Deliverables",
+    "scope": "Solo, Studio, Company & Unlimited",
+    "canDo": [
+      "Install desktop masters and UI kits on up to the licensed seat count owned or leased by your studio or organization.",
+      "Deliver flattened PDFs, compiled static websites (when client staff do not edit with the raw font), and raster/vector artwork to clients."
+    ],
+    "cannotDo": [
+      "Hand raw .otf/.woff2 font installers or uncompiled Astro kit archives to an external client team unless that client holds their own seat license."
+    ],
+    "plainNote": "Count only the people who install the source files — never passive viewers or printers."
+  },
+  {
+    "id": "app-binary-embedding",
+    "ruleNumber": "RULE 04",
+    "title": "Native Desktop, Mobile & Game Binary Embedding",
+    "scope": "App Embed Scope & Vault Pass",
+    "canDo": [
+      "Bundle font files and vector icon sets inside compiled native desktop apps, handheld apps, e-readers and console games.",
+      "Ship unlimited copies of your compiled application without per-install fees."
+    ],
+    "cannotDo": [
+      "Bundle our fonts inside a design editor, document builder or website generator where end users select and export our typeface for their own creations (requires a custom OEM agreement)."
+    ],
+    "plainNote": "App Embed is a 1.5x one-time upgrade per asset, and is included automatically in the All-Access Vault Pass."
+  },
+  {
+    "id": "archival-permanence",
+    "ruleNumber": "RULE 05",
+    "title": "Perpetual Rights, Point Updates & No Resale",
+    "scope": "Lifetime Perpetual Term",
+    "canDo": [
+      "Keep using every downloaded file forever, offline, with no renewal invoices, license servers or account checks.",
+      "Download all v2.x / v3.x kerning, hinting and glyph additions for your licensed major version at no extra charge."
+    ],
+    "cannotDo": [
+      "Resell, sublicense, redistribute or repackage our font binaries, SVG icon archives or UI kit source templates on marketplaces or open-source packages."
+    ],
+    "plainNote": "Your invoice PDF is your perpetual license certificate — archive it alongside the .zip."
+  }
+]

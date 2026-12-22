@@ -1,0 +1,265 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CurriculumAndAidPlanner from '../components/CurriculumAndAidPlanner.astro';
+import BuyButton from '../components/BuyButton.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { site } from '../site.config';
+
+const admissionsFaqs = (await getCollection('faq'))
+  .map((f) => f.data)
+  .filter((f) => f.on.includes('admissions'));
+
+const deadlines = [
+  {
+    cycle: 'Priority Fellowship Round',
+    tracks: 'B.Sc. (180 ECTS) · M.Sc. (120 ECTS) · M.A.S. (60 ECTS)',
+    dossierDue: '15 January 2027',
+    interviewWindow: '08–19 February 2027',
+    decisionDate: '01 March 2027',
+    notes: 'Full automatic consideration for 25%–75% tuition fellowships',
+  },
+  {
+    cycle: 'Regular Matriculation Round',
+    tracks: 'B.Sc. (180 ECTS) · M.Sc. (120 ECTS) · M.A.S. (60 ECTS)',
+    dossierDue: '31 March 2027',
+    interviewWindow: '19–28 April 2027',
+    decisionDate: '10 May 2027',
+    notes: 'Subject to remaining studio desk & fellowship allocation',
+  },
+  {
+    cycle: 'Summer Executive Studio',
+    tracks: 'Summer Executive Studio: Robotic Joinery (15 ECTS)',
+    dossierDue: '15 May 2027',
+    interviewWindow: 'Rolling Dossier Review',
+    decisionDate: 'Within 10 Business Days',
+    notes: 'Capped at 24 seats (four 6-person gantry crews)',
+  },
+  {
+    cycle: 'Salaried Doctoral Fellowships',
+    tracks: 'Dr. sc. techn. Spatial Computation (240 ECTS Equiv.)',
+    dossierDue: '15 January & 15 June',
+    interviewWindow: 'Chair Colloquium Talk',
+    decisionDate: '4 Weeks Post-Colloquium',
+    notes: '€0 tuition · Full salaried scientific staff contract',
+  },
+];
+
+const symbol = site.payments.symbol;
+---
+
+<BaseLayout
+  title="Admissions, Fellowships & Tuition Calculator"
+  description="Plan ECTS degree credits, compute net tuition after 25%–75% fellowships, review application deadlines, and register for executive short courses."
+>
+  <section class="border-b border-ink bg-ivory py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-end gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-burgundy">
+            MATRICULATION OFFICE // {site.academicTerm.cycle}
+          </p>
+          <h1 class="mt-3 font-serif text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl">
+            Admissions Dossiers, Fellowships &amp;{' '}
+            <span class="text-burgundy">Net-Tuition Schedule.</span>
+          </h1>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">
+            Admission to {site.name} is evaluated strictly on mathematical preparation, verifiable
+            technical artifacts, and clarity of inquiry. Every admitted B.Sc. and M.Sc. candidate is
+            automatically reviewed for 25% to 75% tuition fellowships.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="border border-ink bg-folio p-4 font-mono text-xs">
+            <span class="block font-semibold text-burgundy">PRIORITY FELLOWSHIP DEADLINE</span>
+            <span class="mt-1 block font-serif text-2xl font-bold text-ink">15 January 2027</span>
+            <span class="mt-1 block text-slate">Admissions Desk: {site.emails.admissions || site.email}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Degree Credit & Fellowship Net-Cost Planner -->
+  <CurriculumAndAidPlanner
+    id="planner"
+    eyebrow="SECTION I // INTERACTIVE DEGREE CREDIT & NET-COST WORKSHEET"
+    heading="Configure ECTS Track, Elective Labs & Fellowship Bracket"
+  />
+
+  <!-- Key Deadlines Table -->
+  <section id="deadlines" class="border-b border-ink py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 border-b border-ink pb-5">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-burgundy">
+          SECTION II // ACADEMIC ADMISSIONS CALENDAR
+        </p>
+        <h2 id="deadlines-heading" class="mt-2 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          Key Application &amp; Fellowship Deadlines
+        </h2>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="deadlines-heading"
+        class="table-scroll"
+      >
+        <table class="min-w-[720px] text-left text-sm">
+          <thead class="border-b border-ink bg-stone font-mono text-xs uppercase tracking-[0.08em] text-ink">
+            <tr>
+              <th scope="col" class="px-4 py-3.5">Admissions Round</th>
+              <th scope="col" class="px-4 py-3.5">Eligible Tracks</th>
+              <th scope="col" class="px-4 py-3.5">Dossier Due</th>
+              <th scope="col" class="px-4 py-3.5">Critique / Interview</th>
+              <th scope="col" class="px-4 py-3.5">Decision</th>
+              <th scope="col" class="px-4 py-3.5">Fellowship Notes</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule">
+            {
+              deadlines.map((row) => (
+                <tr class="hover:bg-stone/35">
+                  <th scope="row" class="px-4 py-4 font-serif text-lg font-bold text-ink">
+                    {row.cycle}
+                  </th>
+                  <td class="px-4 py-4 font-mono text-xs text-slate">{row.tracks}</td>
+                  <td class="px-4 py-4 font-mono text-xs font-semibold text-burgundy">
+                    {row.dossierDue}
+                  </td>
+                  <td class="px-4 py-4 font-mono text-xs text-ink">{row.interviewWindow}</td>
+                  <td class="px-4 py-4 font-mono text-xs font-medium text-ink">
+                    {row.decisionDate}
+                  </td>
+                  <td class="px-4 py-4 text-xs text-slate">{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct Enrolment, Dossier Fee & Monograph Folio Cards (wired via BuyButton.astro) -->
+  <section id="enrolment" class="border-b border-ink bg-folio py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 flex flex-col justify-between gap-4 border-b border-ink pb-5 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-burgundy">
+            SECTION III // DIRECT REGISTRATION, DOSSIER FEES &amp; PRINT FOLIOS
+          </p>
+          <h2 class="mt-2 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Dossier Assessment &amp; Executive Short-Course Enrolment
+          </h2>
+        </div>
+        <a
+          href="/refund/"
+          class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate underline underline-offset-4 hover:text-burgundy"
+        >
+          Read Tuition &amp; Deposit Refund Policy →
+        </a>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        <!-- Card 1: Application Dossier Fee -->
+        <article class="flex flex-col justify-between border border-ink bg-ivory p-6">
+          <div>
+            <div class="flex items-center justify-between border-b border-rule pb-3 font-mono text-xs">
+              <span class="font-semibold text-burgundy">FEE // DOSSIER-01</span>
+              <span class="text-slate">B.Sc. · M.Sc. · M.A.S.</span>
+            </div>
+            <h3 class="mt-3 font-serif text-2xl font-bold text-ink">
+              Application Dossier Assessment
+            </h3>
+            <p class="mt-2 font-serif text-3xl font-bold tabular-nums text-ink">
+              {symbol}95
+            </p>
+            <p class="mt-3 text-sm leading-relaxed text-slate">
+              Covers two-faculty portfolio evaluation, transcript credential verification, and
+              automatic merit/need fellowship calculation. Financial-hardship fee waivers are
+              available upon request.
+            </p>
+          </div>
+          <div class="mt-6">
+            <BuyButton
+              item="application-dossier"
+              label="Pay Dossier Fee"
+              price={`${symbol}95`}
+              variant="primary"
+              class="w-full"
+            />
+          </div>
+        </article>
+
+        <!-- Card 2: Summer Executive Studio -->
+        <article class="flex flex-col justify-between border-2 border-ink bg-ivory p-6">
+          <div>
+            <div class="flex items-center justify-between border-b border-rule pb-3 font-mono text-xs">
+              <span class="bg-burgundy px-2 py-0.5 font-semibold text-white">15 ECTS INTENSIVE</span>
+              <span class="text-ink">05–30 July 2027</span>
+            </div>
+            <h3 class="mt-3 font-serif text-2xl font-bold text-ink">
+              Summer Executive Studio Seat
+            </h3>
+            <p class="mt-2 font-serif text-3xl font-bold tabular-nums text-burgundy">
+              {symbol}2,400
+            </p>
+            <p class="mt-3 text-sm leading-relaxed text-slate">
+              Direct seat reservation for practicing engineers and architects. Includes four weeks
+              of Gantry Bay 2 spindle allocation, seasoned beech/larch stock, metrology, and 15 ECTS
+              transcript certificate.
+            </p>
+          </div>
+          <div class="mt-6">
+            <BuyButton
+              item="executive-summer-studio"
+              label="Enroll Executive Seat"
+              price={`${symbol}2,400`}
+              variant="primary"
+              class="w-full"
+            />
+          </div>
+        </article>
+
+        <!-- Card 3: Annual Sewn Print Monograph Subscription -->
+        <article class="flex flex-col justify-between border border-ink bg-ivory p-6">
+          <div>
+            <div class="flex items-center justify-between border-b border-rule pb-3 font-mono text-xs">
+              <span class="font-semibold text-lab">PRESS // FOLIO-SUB</span>
+              <span class="text-slate">4 Sewn Volumes / Yr</span>
+            </div>
+            <h3 class="mt-3 font-serif text-2xl font-bold text-ink">
+              Print Monograph Library Folio
+            </h3>
+            <p class="mt-2 font-serif text-3xl font-bold tabular-nums text-ink">
+              {symbol}140
+            </p>
+            <p class="mt-3 text-sm leading-relaxed text-slate">
+              While digital monographs remain free forever under CC BY 4.0, university libraries and
+              studios may subscribe to our quarterly Smyth-sewn archival rag-paper editions.
+            </p>
+          </div>
+          <div class="mt-6">
+            <BuyButton
+              item="monograph-print-folio"
+              label="Order Print Subscription"
+              price={`${symbol}140`}
+              variant="secondary"
+              class="w-full"
+            />
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admissions & Fellowship FAQ -->
+  <FaqAccordion
+    items={admissionsFaqs}
+    headingId="admissions-faq-heading"
+    eyebrow="SECTION IV // MATRICULATION & CREDIT RECOGNITION FAQ"
+    heading="Frequently Asked Admissions & Fellowship Questions"
+  />
+</BaseLayout>

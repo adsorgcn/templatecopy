@@ -1,0 +1,348 @@
+---
+/** @block gallery/interactive/FloorPlan */
+const spaces = [
+  {
+    id: 'room-1',
+    code: 'ROOM I',
+    name: 'North Skylight Hall',
+    area: '210 m² · 5.4 m sawtooth ceiling',
+    lighting: '5500K diffused north skylight + UV glazing',
+    programme: 'Thresholds of the North Skylight (Large-format photograms & paper reliefs)',
+    access: 'Step-free 140 cm flush threshold from Entrance Foyer; two oak gallery benches.',
+  },
+  {
+    id: 'room-2',
+    code: 'ROOM II',
+    name: 'East Daylight Gallery',
+    area: '145 m² · 4.8 m ceiling',
+    lighting: '5500K north-east clerestory + 3000K dimmable track',
+    programme: 'Thresholds of the North Skylight (Optical meridian series & vitrines)',
+    access: 'Direct sightline from Room I; tactile paper-stock sample portfolio on plinth.',
+  },
+  {
+    id: 'room-3',
+    code: 'ROOM III',
+    name: 'Mineral & Monotype Gallery',
+    area: '130 m² · 4.2 m ceiling',
+    lighting: 'Balanced 4200K museum wash · 150 lux conservation cap',
+    programme: 'Mineral Pressures: Stone & Rag (Basalt monotypes & intaglio staves)',
+    access: 'Step-free double doorway; portable folding stools docked at West wall.',
+  },
+  {
+    id: 'room-4',
+    code: 'ROOM IV',
+    name: 'Dark Projection & Lumen Chamber',
+    area: '95 m² · Acoustic blackened plaster',
+    lighting: '45 lux low-glare projection & baryta silver-print spotlights',
+    programme: 'Rotating 16mm film transfers & light-sensitive silver-gelatin studies',
+    access: 'Light-lock vestibule with tactile floor guide strip and cushioned bench.',
+  },
+  {
+    id: 'print-cabinet',
+    code: 'CABINET',
+    name: 'Print Cabinet & Study Table',
+    area: '68 m² · Solander archive drawers',
+    lighting: 'Switchable 5500K / 3000K conservation inspection lamps',
+    programme: 'Unframed numbered editions inspected by appointment or Thursday late hours',
+    access: 'Wheelchair-accessible 76 cm oak study table; cotton gloves & magnifiers provided.',
+  },
+  {
+    id: 'reading-room',
+    code: 'LIBRARY',
+    name: 'Monograph Reading Room',
+    area: '74 m² · 1,800 exhibition catalogues',
+    lighting: 'Natural courtyard sidelight + brass reading lamps',
+    programme: 'Open reference library of photography monographs, artist books & essays',
+    access: 'Free entry without exhibition ticket; quiet study seating for 16 readers.',
+  },
+  {
+    id: 'courtyard',
+    code: 'COURTYARD',
+    name: 'Basalt & Birch Courtyard',
+    area: '190 m² · Open-air travertine terrace',
+    lighting: 'Open sky',
+    programme: 'Outdoor stone plinths, espresso counter & seasonal artist talks',
+    access: 'Level granite paving from Foyer and Reading Room; service animals welcome.',
+  },
+];
+---
+
+<div class="catalogue-box bg-wall" data-floorplan data-spaces={JSON.stringify(spaces)}>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-carbon bg-plinth px-4 py-3 sm:px-6">
+    <div class="flex items-center gap-3">
+      <span class="badge-plinth">ARCHITECTURAL PLAN // LEVEL 0</span>
+      <span class="font-mono text-xs uppercase tracking-wider text-carbon">
+        1928 Sawtooth Weaving Shed · Step-Free Throughout
+      </span>
+    </div>
+    <span class="plaque-meta text-ash">N ↑ · SCALE 0 — 5 — 10 M</span>
+  </div>
+
+  <div class="grid lg:grid-cols-12">
+    <!-- Architectural Vector Floor Map -->
+    <div class="border-b border-carbon bg-mat/60 p-4 sm:p-6 lg:col-span-8 lg:border-r lg:border-b-0">
+      <svg
+        viewBox="0 0 680 430"
+        role="img"
+        aria-label="Northlight architectural gallery floor map showing Rooms I through IV, Print Cabinet, Monograph Reading Room, and Courtyard"
+        class="block h-auto w-full"
+      >
+        <rect width="680" height="430" fill="#F5F2EB" />
+        {/* North Skylight Datum Indicator */}
+        <line x1="36" y1="22" x2="540" y2="22" stroke="#C4291C" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="36" y="16" fill="#C4291C" font-family="monospace" font-size="9.5" letter-spacing="1.2">
+          ↑ NORTH 5500K SAWTOOTH SKYLIGHT ARRAY
+        </text>
+        <text x="644" y="18" text-anchor="end" fill="#131312" font-family="monospace" font-size="10" font-weight="600">
+          N ↑
+        </text>
+
+        {/* ROOM I — North Skylight Hall */}
+        <g data-fp-room="room-1" data-active="true" class="fp-zone cursor-pointer">
+          <rect x="36" y="36" width="248" height="174" class="fp-fill" stroke="#131312" stroke-width="2" />
+          <rect x="128" y="114" width="64" height="14" fill="none" stroke="#57544F" stroke-width="1" />
+          <text x="52" y="62" class="fp-code" font-family="monospace" font-size="11" font-weight="700">ROOM I</text>
+          <text x="52" y="80" class="fp-title" font-family="Georgia, serif" font-size="14">North Skylight Hall</text>
+          <text x="52" y="194" class="fp-sub" font-family="monospace" font-size="9.5">210 m² · 5500K</text>
+        </g>
+
+        {/* ROOM II — East Daylight Gallery */}
+        <g data-fp-room="room-2" class="fp-zone cursor-pointer">
+          <rect x="284" y="36" width="192" height="174" class="fp-fill" stroke="#131312" stroke-width="2" />
+          <text x="300" y="62" class="fp-code" font-family="monospace" font-size="11" font-weight="700">ROOM II</text>
+          <text x="300" y="80" class="fp-title" font-family="Georgia, serif" font-size="14">East Daylight</text>
+          <text x="300" y="194" class="fp-sub" font-family="monospace" font-size="9.5">145 m² · Clerestory</text>
+        </g>
+
+        {/* ROOM IV — Dark Projection Chamber */}
+        <g data-fp-room="room-4" class="fp-zone cursor-pointer">
+          <rect x="476" y="36" width="168" height="174" class="fp-fill-dark" stroke="#131312" stroke-width="2" />
+          <text x="492" y="62" fill="#FAF8F4" font-family="monospace" font-size="11" font-weight="700">ROOM IV</text>
+          <text x="492" y="80" fill="#FAF8F4" font-family="Georgia, serif" font-size="14">Projection Room</text>
+          <text x="492" y="194" fill="#C8C3B8" font-family="monospace" font-size="9.5">95 m² · 45 lux</text>
+        </g>
+
+        {/* ROOM III — Mineral & Monotype Gallery */}
+        <g data-fp-room="room-3" class="fp-zone cursor-pointer">
+          <rect x="36" y="210" width="196" height="172" class="fp-fill" stroke="#131312" stroke-width="2" />
+          <text x="52" y="236" class="fp-code" font-family="monospace" font-size="11" font-weight="700">ROOM III</text>
+          <text x="52" y="254" class="fp-title" font-family="Georgia, serif" font-size="14">Mineral &amp; Rag</text>
+          <text x="52" y="366" class="fp-sub" font-family="monospace" font-size="9.5">130 m² · 150 lux</text>
+        </g>
+
+        {/* PRINT CABINET */}
+        <g data-fp-room="print-cabinet" class="fp-zone cursor-pointer">
+          <rect x="232" y="210" width="144" height="104" class="fp-fill" stroke="#131312" stroke-width="2" />
+          <text x="246" y="236" class="fp-code" font-family="monospace" font-size="10.5" font-weight="700">CABINET</text>
+          <text x="246" y="254" class="fp-title" font-family="Georgia, serif" font-size="13.5">Print Cabinet</text>
+          <text x="246" y="298" class="fp-sub" font-family="monospace" font-size="9">Editions Study</text>
+        </g>
+
+        {/* ENTRANCE FOYER, LIFT & CLOAKROOM (structural reference) */}
+        <rect x="232" y="314" width="144" height="68" fill="#EFECE5" stroke="#131312" stroke-width="1.5" />
+        <text x="246" y="338" fill="#131312" font-family="monospace" font-size="9.5" font-weight="600">
+          ENTRANCE &amp; DESK
+        </text>
+        <text x="246" y="356" fill="#57544F" font-family="monospace" font-size="8.5">
+          Step-Free Lift · Cloakroom
+        </text>
+
+        {/* READING ROOM */}
+        <g data-fp-room="reading-room" class="fp-zone cursor-pointer">
+          <rect x="376" y="210" width="124" height="172" class="fp-fill" stroke="#131312" stroke-width="2" />
+          <text x="390" y="236" class="fp-code" font-family="monospace" font-size="10.5" font-weight="700">LIBRARY</text>
+          <text x="390" y="254" class="fp-title" font-family="Georgia, serif" font-size="13.5">Reading Room</text>
+          <text x="390" y="366" class="fp-sub" font-family="monospace" font-size="9">Monographs</text>
+        </g>
+
+        {/* COURTYARD */}
+        <g data-fp-room="courtyard" class="fp-zone cursor-pointer">
+          <rect x="500" y="210" width="144" height="172" class="fp-fill-court" stroke="#131312" stroke-width="2" stroke-dasharray="6 3" />
+          <circle cx="598" cy="272" r="18" fill="none" stroke="#57544F" stroke-width="1" />
+          <circle cx="598" cy="272" r="2.5" fill="#57544F" />
+          <text x="514" y="236" class="fp-code" font-family="monospace" font-size="10.5" font-weight="700">COURTYARD</text>
+          <text x="514" y="254" class="fp-title" font-family="Georgia, serif" font-size="13.5">Stone Terrace</text>
+          <text x="514" y="366" class="fp-sub" font-family="monospace" font-size="9">Plinths &amp; Café</text>
+        </g>
+
+        {/* Architectural Doorway Gaps (140 cm step-free thresholds) */}
+        <line x1="284" y1="108" x2="284" y2="138" stroke="#FAF8F4" stroke-width="4" />
+        <line x1="476" y1="108" x2="476" y2="138" stroke="#FAF8F4" stroke-width="4" />
+        <line x1="118" y1="210" x2="152" y2="210" stroke="#FAF8F4" stroke-width="4" />
+        <line x1="286" y1="210" x2="318" y2="210" stroke="#FAF8F4" stroke-width="4" />
+        <line x1="286" y1="314" x2="322" y2="314" stroke="#FAF8F4" stroke-width="4" />
+        <line x1="376" y1="284" x2="376" y2="314" stroke="#FAF8F4" stroke-width="4" />
+        <line x1="500" y1="284" x2="500" y2="314" stroke="#FAF8F4" stroke-width="4" />
+
+        {/* Entrance Arrow & Metric Scale Bar */}
+        <text x="304" y="408" text-anchor="middle" fill="#C4291C" font-family="monospace" font-size="9.5" font-weight="600">
+          ↑ STREET ENTRANCE (WERKSTRASSE 48 · FLUSH RAMP)
+        </text>
+        <line x1="36" y1="408" x2="136" y2="408" stroke="#131312" stroke-width="1.5" />
+        <line x1="36" y1="403" x2="36" y2="413" stroke="#131312" stroke-width="1.5" />
+        <line x1="86" y1="405" x2="86" y2="411" stroke="#131312" stroke-width="1" />
+        <line x1="136" y1="403" x2="136" y2="413" stroke="#131312" stroke-width="1.5" />
+        <text x="146" y="411" fill="#57544F" font-family="monospace" font-size="9">10 METRES</text>
+      </svg>
+    </div>
+
+    <!-- Room Inspector Ledger -->
+    <div class="flex flex-col justify-between p-5 sm:p-6 lg:col-span-4">
+      <div>
+        <p class="plaque-meta text-ash">Inspect Space</p>
+        <div class="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Select gallery room on floor map">
+          {
+            spaces.map((sp, idx) => (
+              <button
+                type="button"
+                data-fp-btn={sp.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'cursor-pointer border px-2.5 py-1 font-mono text-[0.6875rem] uppercase tracking-wider transition-colors',
+                  idx === 0
+                    ? 'border-carbon bg-carbon text-wall'
+                    : 'border-rule bg-wall text-carbon hover:border-carbon',
+                ]}
+              >
+                {sp.code}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="mt-6 border-t border-rule pt-5">
+          <p class="plaque-meta text-vermilion" data-fp-code>{spaces[0].code}</p>
+          <h3 class="mt-1 font-serif text-2xl text-carbon" data-fp-name>{spaces[0].name}</h3>
+
+          <dl class="mt-4 space-y-3 font-mono text-xs">
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Dimensions</dt>
+              <dd class="mt-0.5 text-carbon" data-fp-area>{spaces[0].area}</dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Illumination</dt>
+              <dd class="mt-0.5 text-carbon" data-fp-lighting>{spaces[0].lighting}</dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Current Installation</dt>
+              <dd class="mt-0.5 font-sans text-sm leading-relaxed text-carbon" data-fp-programme>
+                {spaces[0].programme}
+              </dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wider text-ash">Accessibility</dt>
+              <dd class="mt-0.5 font-sans text-xs leading-relaxed text-ash" data-fp-access>
+                {spaces[0].access}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <p class="mt-6 border-t border-rule pt-3 font-mono text-[0.6875rem] text-ash">
+        All thresholds ≥ 140 cm wide · Zero steps between street, rooms and courtyard.
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fp-zone .fp-fill {
+    fill: #faf8f4;
+    transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fp-zone .fp-fill-dark {
+    fill: #1b1b19;
+    transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fp-zone .fp-fill-court {
+    fill: #efece5;
+    transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fp-zone .fp-code {
+    fill: #57544f;
+  }
+  .fp-zone .fp-title {
+    fill: #131312;
+  }
+  .fp-zone .fp-sub {
+    fill: #57544f;
+  }
+  .fp-zone:hover .fp-fill,
+  .fp-zone:hover .fp-fill-court {
+    fill: #f6e6e3;
+  }
+  .fp-zone[data-active='true'] .fp-fill,
+  .fp-zone[data-active='true'] .fp-fill-court {
+    fill: #f6e6e3;
+    stroke: #c4291c;
+    stroke-width: 2.75;
+  }
+  .fp-zone[data-active='true'] .fp-fill-dark {
+    fill: #2c1917;
+    stroke: #c4291c;
+    stroke-width: 2.75;
+  }
+  .fp-zone[data-active='true'] .fp-code {
+    fill: #c4291c;
+  }
+</style>
+
+<script>
+  interface SpaceInfo {
+    id: string;
+    code: string;
+    name: string;
+    area: string;
+    lighting: string;
+    programme: string;
+    access: string;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-floorplan]')) {
+    const spaces: SpaceInfo[] = JSON.parse(root.dataset.spaces || '[]');
+    const codeEl = root.querySelector<HTMLElement>('[data-fp-code]');
+    const nameEl = root.querySelector<HTMLElement>('[data-fp-name]');
+    const areaEl = root.querySelector<HTMLElement>('[data-fp-area]');
+    const lightEl = root.querySelector<HTMLElement>('[data-fp-lighting]');
+    const progEl = root.querySelector<HTMLElement>('[data-fp-programme]');
+    const accEl = root.querySelector<HTMLElement>('[data-fp-access]');
+
+    const selectRoom = (id: string) => {
+      const sp = spaces.find((s) => s.id === id);
+      if (!sp) return;
+
+      if (codeEl) codeEl.textContent = sp.code;
+      if (nameEl) nameEl.textContent = sp.name;
+      if (areaEl) areaEl.textContent = sp.area;
+      if (lightEl) lightEl.textContent = sp.lighting;
+      if (progEl) progEl.textContent = sp.programme;
+      if (accEl) accEl.textContent = sp.access;
+
+      for (const z of root.querySelectorAll<SVGGElement>('[data-fp-room]')) {
+        z.dataset.active = String(z.dataset.fpRoom === id);
+      }
+      for (const b of root.querySelectorAll<HTMLButtonElement>('[data-fp-btn]')) {
+        const on = b.dataset.fpBtn === id;
+        b.setAttribute('aria-pressed', String(on));
+        b.classList.toggle('border-carbon', on);
+        b.classList.toggle('bg-carbon', on);
+        b.classList.toggle('text-wall', on);
+        b.classList.toggle('border-rule', !on);
+        b.classList.toggle('bg-wall', !on);
+        b.classList.toggle('text-carbon', !on);
+      }
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-fp-btn]')) {
+      b.addEventListener('click', () => {
+        if (b.dataset.fpBtn) selectRoom(b.dataset.fpBtn);
+      });
+    }
+    for (const z of root.querySelectorAll<SVGGElement>('[data-fp-room]')) {
+      z.addEventListener('click', () => {
+        if (z.dataset.fpRoom) selectRoom(z.dataset.fpRoom);
+      });
+    }
+  }
+</script>

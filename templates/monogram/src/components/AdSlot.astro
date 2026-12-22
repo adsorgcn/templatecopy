@@ -1,0 +1,41 @@
+---
+/** @block monogram/monetization/AdSlot */
+import { site } from '../site.config';
+
+interface Props {
+  slotKey?: keyof typeof site.ads.slots;
+  class?: string;
+}
+
+const { slotKey = 'notes', class: className = '' } = Astro.props;
+
+const client = (site.ads.adsenseClient || '').trim();
+const slot = (site.ads.slots[slotKey] || '').trim();
+const enabled = Boolean(client && slot);
+---
+
+{
+  enabled && (
+    <aside
+      data-ad-slot={slotKey}
+      aria-label="Sponsored notice"
+      class:list={['no-print my-10 border border-paper-rule bg-paper-surface p-4', className]}
+    >
+      <p class="font-mono text-[10px] uppercase tracking-widest text-paper-muted mb-2">
+        Sponsored Colophon
+      </p>
+      <ins
+        class="adsbygoogle block"
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (e) {}
+      </script>
+    </aside>
+  )
+}

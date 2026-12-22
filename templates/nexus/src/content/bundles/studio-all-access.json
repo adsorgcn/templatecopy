@@ -1,0 +1,30 @@
+{
+  "id": "studio-all-access",
+  "name": "Registry Studio All-Access",
+  "tagline": "Every Pro skill, MCP server and private internal mirror generator for engineering organizations.",
+  "price": 149,
+  "billingLabel": "annual organization license",
+  "licenseScope": "Unlimited internal engineers & air-gapped mirrors",
+  "featured": false,
+  "order": 3,
+  "skills": [
+    "release-auditor",
+    "sbom-license-gate",
+    "flaky-test-bisector",
+    "schema-migrator",
+    "ast-deadcode-reaper",
+    "openapi-contract-diff"
+  ],
+  "highlights": [
+    "Every current and newly published Pro skill & MCP server",
+    "Static private registry mirror builder for internal intranets",
+    "Custom capability policy linter (`max-tokens`, `forbid-network`)",
+    "2 complimentary 48-hour audits for your org's public submissions"
+  ],
+  "deliverables": [
+    "Complete catalog tarball with detached Ed25519 + SHA-256 digests",
+    "Organization-wide 5-host config generator CLI",
+    "Quarterly manifest specification migration assistance"
+  ],
+  "ctaLabel": "License Studio All-Access"
+}

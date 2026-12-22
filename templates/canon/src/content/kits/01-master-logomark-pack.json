@@ -1,0 +1,18 @@
+{
+  "code": "KIT-01",
+  "title": "Master Compass-Arrow Logomark & Lockups",
+  "category": "Identity Vectors",
+  "formats": ["SVG", "PDF", "EPS"],
+  "sizeLabel": "4.8 KB Vector Spec",
+  "checksum": "SHA256 · 8F4A-C201",
+  "summary": "Optical master Compass-Arrow glyph, horizontal and stacked institutional lockups, and 16px small-scale simplified beacon mark.",
+  "contents": [
+    "Master Compass-Arrow mark on Night Canvas (#101215)",
+    "Monochrome vitreous enamel Chalk & dark-ink positive variants",
+    "1.5x safe-zone construction geometry overlay guide"
+  ],
+  "downloadHref": "/kits/meridian-logomark-spec.svg",
+  "downloadFilename": "meridian-logomark-spec.svg",
+  "usageRight": "Editorial & Press Open Reference",
+  "order": 1
+}

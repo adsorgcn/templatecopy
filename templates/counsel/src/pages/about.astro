@@ -1,0 +1,160 @@
+---
+/**
+ * About the Chambers (/about/).
+ * Covers chambers structure, London & Toronto offices, four practice canons,
+ * partner governance and regulatory notices.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import PartnerSeal from '../components/PartnerSeal.astro';
+import ConsultBand from '../components/ConsultBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, organization, webPage } from '../lib/schema';
+
+const partners = (await getCollection('partners')).sort((a, b) => a.data.order - b.data.order);
+
+const canons = [
+  {
+    code: 'CANON § I',
+    title: 'Zero Junior-Associate Leverage Padding',
+    body: 'Conventional international firms assign four junior timekeepers to research basic statutory questions at the client’s expense. Every Alder & Vance file is staffed directly by named chambers partners with at least a decade of cross-border execution.',
+  },
+  {
+    code: 'CANON § II',
+    title: 'Legal & Chartered Accounting Under One Roof',
+    body: 'Corporate clauses and tax/accounting schedules break when drafted in separate silos. Our solicitors, revenue counsel and chartered statutory accountants review completion accounts, treaty substance and intercompany ledgers as a single workstream.',
+  },
+  {
+    code: 'CANON § III',
+    title: 'Written Ceilings Before the Clock Starts',
+    body: 'Ninety-four percent of our mandates run on fixed-fee Phase I diagnostic memoranda and hard-capped Stage II execution schedules. Routine redline turns are absorbed inside our cap; scope changes require a written countersigned addendum.',
+  },
+  {
+    code: 'CANON § IV',
+    title: '24-Hour Conflict Discipline & Discretion',
+    body: 'We clear conflicts across our London and Toronto registers within one business day, withhold encrypted document intake until clearance is confirmed, and anonymize every representative docket to preserve commercial secrecy.',
+  },
+];
+
+const chambersFacts = [
+  { label: 'Founded', value: String(site.company.founded), note: 'Bishopsgate & Bay Street co-founding' },
+  { label: 'Partnership', value: `${site.company.partnersCount} Partners`, note: '100% partner-authored memoranda' },
+  { label: 'Chambers', value: '2 Jurisdictions', note: 'London (UK) · Toronto (Canada)' },
+  { label: 'Billing Model', value: '94% Capped', note: 'Fixed Phase I + Capped Stage II' },
+];
+---
+
+<Base
+  title="About the Chambers & Governance Canons"
+  description={`How ${site.company.legalName} combines commercial solicitors, international tax counsel and chartered transaction accountants across London and Toronto without hourly billing theatre.`}
+  schema={[
+    webPage('AboutPage', `About ${site.company.legalName}`, '/about/'),
+    organization(),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }]),
+  ]}
+>
+  <PageHead
+    citation="§ 08 — Chambers Charter & Governance"
+    docket={`EST. ${site.company.founded} // ${site.company.partnersCount}-PARTNER CHAMBERS`}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title="Built for decisive boards."
+    accent="Structured without hourly theatre."
+    lead={`${site.company.legalName} was founded in ${site.company.founded} to give cross-border operating groups senior legal, treaty-tax and transaction-accounting judgment under written fee ceilings.`}
+  />
+
+  <section class="section-y">
+    <div class="shell">
+      <!-- 4-Cell Chambers Fact Strip -->
+      <dl class="grid gap-px border border-chambers bg-chambers sm:grid-cols-2 lg:grid-cols-4">
+        {
+          chambersFacts.map((f) => (
+            <div class="min-w-0 bg-rag p-5">
+              <dt class="docket-label text-brass">{f.label}</dt>
+              <dd class="figure-num mt-1.5 text-3xl text-chambers">{f.value}</dd>
+              <p class="mt-1 text-xs text-slate">{f.note}</p>
+            </div>
+          ))
+        }
+      </dl>
+
+      <!-- Narrative & Four Canons -->
+      <div class="mt-14 grid gap-12 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-5">
+          <p class="cite-mark text-lg">§ Chambers Origin</p>
+          <h2 class="folio-heading mt-1.5 text-display-s text-chambers">
+            One trans-Atlantic partnership instead of two rival invoices.
+          </h2>
+          <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate md:text-base">
+            <p>
+              Mid-market companies expanding or transacting across the Atlantic traditionally face an expensive dilemma: instruct a global mega-firm where senior partners pitch the mandate and vanish after signing, or stitch together disconnected local corporate lawyers and tax accountants who leave critical treaty and completion-account gaps between them.
+            </p>
+            <p>
+              Eleanor Vance and Julian Alder established {site.company.legalName} in London and Toronto on a chambers model. Every practice group pairs commercial or dispute solicitors directly with chartered tax and statutory accounting partners—and commits its fee ceiling to paper before opening a file.
+            </p>
+          </div>
+
+          <div class="folio-sheet mt-6 bg-docket/55 p-5">
+            <p class="docket-label text-chambers">LONDON &amp; TORONTO CHAMBERS</p>
+            <ul class="mt-3 space-y-2 font-mono text-xs text-chambers">
+              {site.company.chambers.map((c) => <li>§ {c}</li>)}
+            </ul>
+            <p class="mt-3 border-t border-rule pt-3 text-xs leading-relaxed text-slate">
+              {site.company.address}
+            </p>
+          </div>
+        </div>
+
+        <div class="min-w-0 lg:col-span-7">
+          <p class="docket-label mb-4 text-brass">THE FOUR CHAMBERS CANONS</p>
+          <div class="grid gap-5 sm:grid-cols-2">
+            {
+              canons.map((c) => (
+                <article class="folio-memorandum bg-rag p-5 sm:p-6">
+                  <span class="docket-label text-brass">{c.code}</span>
+                  <h3 class="folio-heading mt-2 text-xl text-chambers">{c.title}</h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-slate">{c.body}</p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Practice Chairs Summary -->
+      <div class="mt-16 border-t-[3px] border-double border-chambers pt-12">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="cite-mark text-lg">§ Practice Leadership</p>
+            <h2 class="folio-heading mt-1 text-display-s text-chambers">
+              Practice group chairs across London &amp; Toronto.
+            </h2>
+          </div>
+          <a href="/partners/" class="btn btn-rag self-start sm:self-auto">
+            <span>Inspect full partner dossiers →</span>
+          </a>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            partners.map((p) => (
+              <a
+                href={`/partners/${p.id}/`}
+                class="folio-box flex items-center gap-3.5 bg-rag p-4 transition-colors hover:bg-docket/55"
+              >
+                <PartnerSeal name={p.data.name} seal={p.data.seal} size="sm" />
+                <div class="min-w-0">
+                  <p class="font-serif text-lg font-medium text-chambers">{p.data.name}</p>
+                  <p class="truncate text-xs text-slate">{p.data.role}</p>
+                  <p class="mt-0.5 font-mono text-[0.6875rem] text-brass">{p.data.chambers}</p>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ConsultBand />
+</Base>

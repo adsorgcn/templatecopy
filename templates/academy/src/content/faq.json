@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ects-transfer",
+    "category": "Curriculum & Credits",
+    "question": "How are ECTS credits structured across lecture modules, verification labs, and design studios?",
+    "answer": "Every semester carries a standard full-time workload of 30 ECTS credits (approximately 750–900 study hours). Core mathematical and computational lectures carry 6 ECTS each, intensive specialization labs carry 6 ECTS, and architectural or robotic fabrication studios carry 12 ECTS, culminating in a defended capstone or master thesis.",
+    "on": ["home", "admissions"]
+  },
+  {
+    "id": "fellowship-eligibility",
+    "category": "Tuition & Fellowships",
+    "question": "Who qualifies for the 25%, 50%, and 75% tuition fellowships in the net-cost calculator?",
+    "answer": "All admitted B.Sc. and M.Sc. candidates are automatically evaluated for merit and financial-need tuition grants ranging from 25% to 75% of annual tuition—no separate fellowship essay is required. Admitted Doctoral Fellows pay zero tuition and receive a full-time salaried research appointment.",
+    "on": ["home", "admissions"]
+  },
+  {
+    "id": "dossier-requirements",
+    "category": "Admissions Dossier",
+    "question": "What belongs in the technical portfolio or computational dossier for B.Sc. and M.Sc. applicants?",
+    "answer": "We evaluate clarity of reasoning over polished rendering. Submit 3 to 5 documented artifacts—such as source repositories, mathematical proofs, structural models, CAD/mesh rationalizations, or physical fabrication logs—accompanied by a concise 800-word statement of inquiry and official transcripts.",
+    "on": ["home", "admissions"]
+  },
+  {
+    "id": "language-requirement",
+    "category": "Instruction Language",
+    "question": "Are all degree tracks and doctoral colloquia taught in English?",
+    "answer": "Yes. All mandatory lectures, verification labs, studio critiques, and monograph publications are conducted in English. Optional technical German and French reading seminars are offered each autumn at no additional credit fee.",
+    "on": ["admissions"]
+  },
+  {
+    "id": "open-access-monographs",
+    "category": "Research Press",
+    "question": "Do students and visiting scholars retain open-access rights to their thesis monographs?",
+    "answer": "Authors retain full copyright. Graduating theses selected for the Helvetia Technical Monographs series receive persistent DOI registration, reproducible code archiving, and CC BY 4.0 open-access publication with zero author processing charges.",
+    "on": ["home", "admissions"]
+  },
+  {
+    "id": "executive-short-course",
+    "category": "Executive Studio",
+    "question": "Can practicing engineers or architects attend the 15 ECTS Summer Executive Studio without enrolling in a full degree?",
+    "answer": "Yes. The four-week Summer Executive Studio is designed for practicing structural engineers, computational designers, and R&D leads. Upon completion of the fabricated prototype and technical report, participants receive an official 15 ECTS transcript certificate.",
+    "on": ["admissions"]
+  }
+]

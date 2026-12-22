@@ -1,0 +1,492 @@
+---
+/**
+ * Charter Tariff Desk & Reservation Manifest (/reserve/).
+ * Pairs the live CharterTariffCalc instrument with a synchronized Reservation Request
+ * & Deposit Inquiry Form featuring post-interaction :user-invalid validation.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CharterTariffCalc from '../components/CharterTariffCalc.astro';
+import { site } from '../site.config';
+import { formatMoney } from '../lib/util';
+import { breadcrumbs, faqPage, webPage } from '../lib/schema';
+
+const [rawVehicles, rawPasses, rawFaq] = await Promise.all([
+  getCollection('vehicles'),
+  getCollection('passes'),
+  getCollection('faq'),
+]);
+
+const vehicles = rawVehicles.sort((a, b) => a.data.order - b.data.order);
+const passes = rawPasses.sort((a, b) => a.data.order - b.data.order);
+const reserveFaq = rawFaq
+  .filter((f) => f.data.on.includes('reserve'))
+  .sort((a, b) => a.data.position - b.data.position);
+
+const endpoint = site.formEndpoint.trim();
+const intakeEmail = site.emails.reservations || site.email;
+---
+
+<Base
+  title="Tariff Calculator & Charter Reservation"
+  description={`Configure multi-day grand-touring discounts (-12% at 7+ days, -22% at 14+ days), mileage tiers and apron handover add-ons, then lock your chassis or hull at ${site.name}.`}
+  schema={[
+    webPage('ContactPage', 'Tariff Calculator & Charter Reservation', '/reserve/'),
+    faqPage(reserveFaq.map((f) => f.data)),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Reserve & Tariff', href: '/reserve/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 04 // TARIFF CALCULATOR & RESERVATION MANIFEST"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Reserve & Tariff' }]}
+    title="Configure your tariff."
+    accent="Lock exact chassis."
+    lead="Adjust model, duration, distance log and concierge add-ons below. Your live selection populates the reservation manifest automatically."
+  />
+
+  <!-- 01 // LIVE CHARTER & TOURING TARIFF CALCULATOR -->
+  <section class="section-y bg-stone" id="calculator">
+    <div class="shell">
+      <CharterTariffCalc uid="reserve" mode="reserve" />
+    </div>
+  </section>
+
+  <!-- 02 // RESERVATION REQUEST & DEPOSIT INQUIRY FORM -->
+  <section class="plinth-band section-y bg-plinth/50" id="inquiry">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <!-- Form Column (8 cols) -->
+      <div class="min-w-0 lg:col-span-8">
+        <div
+          hidden
+          data-pass-banner
+          class="mb-6 border-[1.5px] border-obsidian bg-racing px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white"
+          role="status"
+        >
+          ▪ Seasonal Club Pass application loaded into your manifest — confirm your home depot below.
+        </div>
+
+        <form
+          class="spec-frame bg-panel p-5 sm:p-8"
+          action={endpoint || `mailto:${intakeEmail}`}
+          method={endpoint ? 'post' : 'get'}
+          data-reserve-form
+          data-fallback-email={intakeEmail}
+          data-has-endpoint={endpoint ? 'true' : 'false'}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-obsidian pb-4">
+            <p class="spec-label text-racing">MANIFEST GT-04 // CHASSIS &amp; SLIPWAY RESERVATION</p>
+            <span class="font-mono text-xs text-pewter" data-manifest-summary>
+              Valkyr GT-4 · 7 Days
+            </span>
+          </div>
+
+          <input type="hidden" name="calculated_tariff" value="" data-hidden-tariff />
+          <input type="hidden" name="security_hold" value="" data-hidden-hold />
+
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="r-name">01 // Driver / Charterer Full Name *</label>
+              <span id="r-name-hint" class="field-hint">As printed on physical driving licence or ICC</span>
+              <input
+                class="field-input"
+                id="r-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                aria-describedby="r-name-hint"
+                data-error="r-name-error"
+                placeholder="Claire Beaumont"
+              />
+              <div id="r-name-error" class="field-error">
+                <span role="img" aria-label="Error">!</span> Please enter the full legal name of the primary driver or charterer.
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="r-email">02 // Direct Email *</label>
+              <span id="r-email-hint" class="field-hint">Format: name@domain.example.org</span>
+              <input
+                class="field-input"
+                id="r-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                aria-describedby="r-email-hint"
+                data-error="r-email-error"
+                placeholder="claire@household.example.org"
+              />
+              <div id="r-email-error" class="field-error">
+                <span role="img" aria-label="Error">!</span> Enter a valid email address in the format name@example.com.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="r-phone">03 // Mobile Phone (Apron / Quai Coordination)</label>
+              <span id="r-phone-hint" class="field-hint">Include country prefix (e.g. +41 or +33)</span>
+              <input
+                class="field-input"
+                id="r-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                aria-describedby="r-phone-hint"
+                placeholder="+41 44 500 01 92"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="r-vehicle">04 // Requested Unit or Club Pass</label>
+              <span class="field-hint">Synced live with tariff calculator above</span>
+              <select class="field-input field-select" id="r-vehicle" name="unit" data-form-unit>
+                <optgroup label="Individual Vehicles &amp; Vessels">
+                  {
+                    vehicles.map((v) => (
+                      <option value={v.id}>
+                        {v.data.name} ({v.data.code} · {formatMoney(v.data.dailyRate)}/d base)
+                      </option>
+                    ))
+                  }
+                </optgroup>
+                <optgroup label="Seasonal Club Passes (12-Month)">
+                  {
+                    passes.map((p) => (
+                      <option value={`pass:${p.data.id}`}>
+                        {p.data.name} ({formatMoney(p.data.price)} · {p.data.allowanceSummary})
+                      </option>
+                    ))
+                  }
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-3">
+            <div>
+              <label class="field-label" for="r-depot">05 // Handover Depot</label>
+              <select class="field-input field-select" id="r-depot" name="depot" data-form-depot>
+                {site.company.depots.map((d) => <option value={d}>{d}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="r-date">06 // Target Handover Date *</label>
+              <input
+                class="field-input"
+                id="r-date"
+                name="handover_date"
+                type="date"
+                required
+                data-error="r-date-error"
+              />
+              <div id="r-date-error" class="field-error">
+                <span role="img" aria-label="Error">!</span> Select your preferred handover date.
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="r-days">07 // Charter Days</label>
+              <input
+                class="field-input"
+                id="r-days"
+                name="duration_days"
+                type="number"
+                min="1"
+                max="45"
+                value="7"
+                data-form-days
+              />
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="field-label" for="r-notes">
+              08 // Itinerary, Flight / Marina Arrival &amp; Skipper Preferences *
+            </label>
+            <span id="r-notes-hint" class="field-hint">
+              Include one-way return depot, flight tail/number, or bareboat ICC vs skippered choice
+            </span>
+            <textarea
+              class="field-input min-h-36 resize-y"
+              id="r-notes"
+              name="manifest_notes"
+              rows="5"
+              required
+              aria-describedby="r-notes-hint"
+              data-error="r-notes-error"
+              data-form-notes
+              placeholder="Preferred handover time, cross-depot drop-off request, luggage vault needs or coastal skipper request..."
+            ></textarea>
+            <div id="r-notes-error" class="field-error">
+              <span role="img" aria-label="Error">!</span> Add brief itinerary or handover timing details so dispatch can stage your unit.
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-4 border-t-[1.5px] border-obsidian pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed text-pewter">
+              {
+                endpoint
+                  ? 'Transmitted over HTTPS directly to our Zurich & Antibes dispatch desk.'
+                  : 'Opens your email client pre-filled with your calculated tariff manifest.'
+              }{' '}
+              Governed by our <a href="/terms/" class="text-link">Terms of Charter</a> &amp;{' '}
+              <a href="/refund/" class="text-link">Deposit Policy</a>.
+            </p>
+            <button type="submit" class="btn btn-racing shrink-0">
+              <span>Request chassis &amp; deposit link</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Sidebar: Live Selected Manifest Summary & Dispatch Assurances (4 cols) -->
+      <aside class="min-w-0 lg:col-span-4" aria-label="Reservation summary and dispatch assurances">
+        <div class="space-y-6 lg:sticky lg:top-24">
+          <div class="spec-frame bg-panel p-6">
+            <p class="spec-label border-b border-obsidian pb-2 text-racing">
+              LIVE MANIFEST SNAPSHOT
+            </p>
+            <dl class="mt-4 space-y-2.5 font-mono text-xs">
+              <div class="flex justify-between gap-2">
+                <dt class="text-pewter">Selected Unit</dt>
+                <dd class="font-semibold text-obsidian" data-snap-unit>Valkyr GT-4</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-pewter">Duration &amp; Log</dt>
+                <dd class="font-semibold text-obsidian" data-snap-duration>7 Days · 250 km/day</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-pewter">Effective Daily</dt>
+                <dd class="font-semibold text-racing" data-snap-daily>—</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-pewter">Security Hold</dt>
+                <dd class="font-semibold text-obsidian" data-snap-hold>—</dd>
+              </div>
+              <div class="flex justify-between gap-2 border-t border-rule pt-2.5">
+                <dt class="font-bold uppercase text-obsidian">Estimated Total</dt>
+                <dd class="text-base font-bold text-racing" data-snap-total>—</dd>
+              </div>
+            </dl>
+            <p class="mt-3 border-t border-rule pt-3 font-mono text-[0.7rem] text-pewter">
+              25% deposit invoice issued only after our dispatch captain confirms exact chassis/hull availability for your dates.
+            </p>
+          </div>
+
+          <div class="spec-cell bg-panel p-6">
+            <p class="spec-label border-b border-rule pb-2 text-obsidian">Direct Dispatch Desks</p>
+            <ul class="mt-3 space-y-2.5 font-mono text-xs">
+              <li>
+                <span class="block text-pewter">Reservations &amp; Deposits</span>
+                <a href={`mailto:${intakeEmail}`} class="text-link font-semibold">{intakeEmail}</a>
+              </li>
+              {
+                site.emails.concierge && (
+                  <li>
+                    <span class="block text-pewter">Apron &amp; Marina Staging</span>
+                    <a href={`mailto:${site.emails.concierge}`} class="text-link font-semibold">
+                      {site.emails.concierge}
+                    </a>
+                  </li>
+                )
+              }
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 03 // RESERVATION & DEPOSIT FAQ -->
+  <section class="plinth-band section-y bg-stone">
+    <div class="shell grid gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
+        <p class="spec-label text-racing">FAQ // RESERVATIONS &amp; HOLDS</p>
+        <h2 id="reserve-faq-heading" class="headline mt-2 text-display-s text-obsidian">
+          Deposits, pre-authorizations &amp; licences.
+        </h2>
+      </div>
+      <div class="spec-faq min-w-0 lg:col-span-8" aria-labelledby="reserve-faq-heading">
+        {
+          reserveFaq.map((item, idx) => (
+            <details open={idx === 0}>
+              <summary>{item.data.question}</summary>
+              <div class="px-5 pb-5 pl-11 text-sm leading-relaxed text-pewter sm:text-base">
+                {item.data.answer}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-reserve-form]');
+  const unitSelect = document.querySelector<HTMLSelectElement>('[data-form-unit]');
+  const daysField = document.querySelector<HTMLInputElement>('[data-form-days]');
+  const notesField = document.querySelector<HTMLTextAreaElement>('[data-form-notes]');
+  const hiddenTariff = document.querySelector<HTMLInputElement>('[data-hidden-tariff]');
+  const hiddenHold = document.querySelector<HTMLInputElement>('[data-hidden-hold]');
+  const manifestSummary = document.querySelector<HTMLElement>('[data-manifest-summary]');
+  const passBanner = document.querySelector<HTMLElement>('[data-pass-banner]');
+
+  const snapUnit = document.querySelector<HTMLElement>('[data-snap-unit]');
+  const snapDuration = document.querySelector<HTMLElement>('[data-snap-duration]');
+  const snapDaily = document.querySelector<HTMLElement>('[data-snap-daily]');
+  const snapHold = document.querySelector<HTMLElement>('[data-snap-hold]');
+  const snapTotal = document.querySelector<HTMLElement>('[data-snap-total]');
+
+  let userEditedNotes = false;
+  notesField?.addEventListener('input', () => {
+    userEditedNotes = true;
+  });
+
+  // Check if arriving from /club/ with ?pass=<id>
+  const params = new URLSearchParams(window.location.search);
+  const passParam = params.get('pass');
+
+  document.addEventListener('grandtour:tariff-change', (ev) => {
+    const d = (ev as CustomEvent).detail;
+    if (!d) return;
+
+    // Only auto-select vehicle if not explicitly applying for a Club Pass
+    if (!passParam && unitSelect) {
+      unitSelect.value = d.vehicleId;
+    }
+    if (daysField && !passParam) {
+      daysField.value = String(d.days);
+    }
+
+    if (hiddenTariff) hiddenTariff.value = `${d.totalFormatted} (${d.effectiveDailyFormatted}/day)`;
+    if (hiddenHold) hiddenHold.value = d.holdFormatted;
+    if (manifestSummary) {
+      manifestSummary.textContent = `${d.vehicleName} · ${d.days}d · ${d.totalFormatted}`;
+    }
+
+    if (snapUnit) snapUnit.textContent = d.vehicleName;
+    if (snapDuration) snapDuration.textContent = `${d.days} Days · ${d.allowanceLabel}`;
+    if (snapDaily) snapDaily.textContent = `${d.effectiveDailyFormatted}/day`;
+    if (snapHold) snapHold.textContent = d.holdFormatted;
+    if (snapTotal) snapTotal.textContent = d.totalFormatted;
+
+    if (notesField && !userEditedNotes && !passParam) {
+      const addonsLine = d.addonLabels.length ? d.addonLabels.join(', ') : 'Standard depot handover';
+      notesField.value =
+        `Configured Unit: ${d.vehicleName} (${d.fleetClass})\n` +
+        `Duration & Allowance: ${d.days} days · ${d.allowanceLabel}\n` +
+        `Add-Ons: ${addonsLine}\n` +
+        `Estimated Tariff: ${d.totalFormatted} (Security hold: ${d.holdFormatted})\n` +
+        `Preferred Handover Time / Flight or Berth Details: `;
+    }
+  });
+
+  if (passParam && unitSelect) {
+    const optVal = `pass:${passParam}`;
+    if ([...unitSelect.options].some((o) => o.value === optVal)) {
+      unitSelect.value = optVal;
+      if (passBanner) passBanner.hidden = false;
+      const selectedText = unitSelect.selectedOptions[0]?.text || passParam;
+      if (snapUnit) snapUnit.textContent = selectedText.split('(')[0].trim();
+      if (notesField && !userEditedNotes) {
+        notesField.value =
+          `Seasonal Membership Application: ${selectedText}\n` +
+          `Primary Home Depot: \n` +
+          `First Planned Touring Window: `;
+      }
+    }
+  }
+
+  // Default handover date to upcoming Friday for convenience
+  const dateInput = document.querySelector<HTMLInputElement>('#r-date');
+  if (dateInput && !dateInput.value) {
+    const next = new Date();
+    next.setDate(next.getDate() + 7);
+    dateInput.value = next.toISOString().slice(0, 10);
+  }
+
+  // Synchronize aria-invalid and aria-describedby with :user-invalid (Modern Web Guidance)
+  const linkError = (el: HTMLElement, shown: boolean) => {
+    const errorId = el.dataset.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute('aria-describedby') || '')
+      .split(/\s+/)
+      .filter((id) => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+
+  const announcer = document.createElement('div');
+  announcer.setAttribute('aria-live', 'polite');
+  announcer.className = 'visually-hidden';
+  document.body.append(announcer);
+  let announceTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const syncAria = (target: EventTarget | null, announce = false) => {
+    if (!(target instanceof HTMLElement) || !target.matches('input, select, textarea')) return;
+    const invalid = target.matches(':user-invalid');
+    target.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+    linkError(target, invalid);
+    if (invalid && announce && target.dataset.error) {
+      const err = document.getElementById(target.dataset.error);
+      if (err) {
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announceTimer = setTimeout(() => {
+          announcer.textContent = err.textContent?.trim() || '';
+        }, 450);
+      }
+    }
+  };
+
+  form?.querySelectorAll('input, select, textarea').forEach((el) => {
+    el.setAttribute('aria-invalid', 'false');
+  });
+  form?.addEventListener('blur', (e) => syncAria(e.target, true), true);
+  form?.addEventListener('input', (e) => syncAria(e.target, false));
+  form?.addEventListener('change', (e) => syncAria(e.target, true), true);
+  form?.addEventListener('invalid', (e) => syncAria(e.target, false), true);
+
+  // Clean mailto fallback composer when site.formEndpoint is empty
+  if (form && form.dataset.hasEndpoint === 'false') {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const to = form.dataset.fallbackEmail || 'dispatch@example.com';
+      const name = String(fd.get('name') || '').trim();
+      const unit = unitSelect?.selectedOptions[0]?.text || String(fd.get('unit') || '');
+      const depot = String(fd.get('depot') || '');
+      const date = String(fd.get('handover_date') || '');
+      const days = String(fd.get('duration_days') || '');
+      const tariff = String(fd.get('calculated_tariff') || '');
+      const hold = String(fd.get('security_hold') || '');
+      const notes = String(fd.get('manifest_notes') || '').trim();
+
+      const subject = `Charter Manifest Request — ${unit.split('(')[0].trim()} (${date})`;
+      const body = [
+        `Charterer / Driver: ${name}`,
+        `Email: ${fd.get('email') || ''}`,
+        `Mobile: ${fd.get('phone') || '—'}`,
+        `Requested Unit / Pass: ${unit}`,
+        `Handover Depot: ${depot}`,
+        `Target Handover Date: ${date} (${days} days)`,
+        tariff ? `Calculated Tariff: ${tariff}` : '',
+        hold ? `Refundable Security Hold: ${hold}` : '',
+        '',
+        'Manifest Notes:',
+        notes,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

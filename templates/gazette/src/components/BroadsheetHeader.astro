@@ -1,0 +1,234 @@
+---
+/** @block gazette/chrome/BroadsheetHeader */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+import IndexTape from './IndexTape.astro';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) => {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(href);
+};
+---
+
+<header class="border-b-2 border-press bg-broadsheet">
+  {
+    site.announcement.text && (
+      <div class="border-b border-press bg-press text-white">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6 lg:px-8">
+          <p class="flex items-center gap-2 font-mono text-[11px] leading-snug tracking-wide">
+            <span class="bg-wire px-1.5 py-0.5 font-bold uppercase text-white">WIRE BULLETIN</span>
+            <span>{site.announcement.text}</span>
+          </p>
+          {site.announcement.href && (
+            <a
+              href={site.announcement.href}
+              class="shrink-0 font-mono text-[11px] font-semibold uppercase tracking-wider text-white underline decoration-rule underline-offset-4 hover:text-column"
+            >
+              Open Ledger →
+            </a>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  <IndexTape />
+
+  <!-- Broadsheet Masthead Flag & Edition Ears -->
+  <div class="mx-auto max-w-7xl px-4 pt-4 pb-3 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 items-center gap-3 md:grid-cols-12">
+      <!-- Left Ear: Edition Stamp -->
+      <div class="hidden border-r border-rule pr-4 md:col-span-3 md:block">
+        <div class="inline-block bg-wire px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white">
+          {site.edition.issueLabel}
+        </div>
+        <p class="mt-1 font-mono text-[11px] uppercase tracking-wide text-slate">
+          {site.edition.volume}
+        </p>
+      </div>
+
+      <!-- Center Masthead Title -->
+      <div class="flex items-center justify-between gap-3 md:col-span-6 md:flex-col md:justify-center md:text-center">
+        <a
+          href="/"
+          class="group inline-flex items-center gap-2.5 text-press no-underline md:flex-col md:gap-1"
+        >
+          <div class="flex items-center gap-2.5">
+            <Mark class="h-8 w-8 shrink-0 md:h-9 md:w-9" />
+            <span class="font-display text-2xl font-extrabold tracking-tight text-press sm:text-4xl lg:text-[2.75rem] lg:leading-none">
+              {site.name}
+            </span>
+          </div>
+          <span class="hidden font-mono text-[11px] uppercase tracking-[0.14em] text-slate md:block">
+            {site.edition.dateline} · {site.company.issn}
+          </span>
+        </a>
+
+        <!-- Compact mobile issue badge + menu button -->
+        <div class="flex items-center gap-2 md:hidden">
+          <span class="hidden bg-wire px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white min-[380px]:inline-block">
+            NO. 418
+          </span>
+          <button
+            type="button"
+            id="mobile-nav-toggle"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            class="inline-flex items-center gap-1.5 border border-press bg-cell px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-press hover:bg-column"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <span>Desks</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Ear: Filing Cutoff & Primary Subscribe CTA -->
+      <div class="hidden border-l border-rule pl-4 text-right md:col-span-3 md:block">
+        <p class="font-mono text-[11px] uppercase tracking-wide text-slate">
+          {site.company.filingCutoff}
+        </p>
+        <div class="mt-1.5 flex items-center justify-end gap-2">
+          <a
+            href={site.cta.primary.href}
+            class="inline-block bg-wire px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-press"
+          >
+            {site.cta.primary.label}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile edition stamp bar (320px clean single row) -->
+    <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2 font-mono text-[11px] text-slate md:hidden">
+      <span class="font-semibold text-wire">{site.edition.issueLabel}</span>
+      <span>{site.company.filingCutoff}</span>
+    </div>
+  </div>
+
+  <!-- Primary Broadsheet Navigation Strip (Desktop) -->
+  <div class="double-rule-top hidden bg-broadsheet md:block">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Primary" class="flex items-center">
+        <ul class="flex flex-wrap items-center divide-x divide-rule">
+          {
+            site.nav.map((item) => {
+              const current = isActive(item.href);
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={current ? 'page' : undefined}
+                    class:list={[
+                      'inline-flex items-center px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors',
+                      current
+                        ? 'bg-column text-press underline decoration-wire decoration-2 underline-offset-6'
+                        : 'text-slate hover:bg-column hover:text-press',
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-4 py-1.5 font-mono text-xs">
+        <a
+          href="/desks/maritime/"
+          class="hidden text-slate hover:text-press lg:inline-block"
+        >
+          Maritime
+        </a>
+        <span class="hidden text-rule lg:inline" aria-hidden="true">·</span>
+        <a
+          href="/desks/energy/"
+          class="hidden text-slate hover:text-press lg:inline-block"
+        >
+          HVDC Grid
+        </a>
+        <span class="hidden text-rule lg:inline" aria-hidden="true">·</span>
+        <a
+          href="/desks/silicon/"
+          class="hidden text-slate hover:text-press lg:inline-block"
+        >
+          300mm Silicon
+        </a>
+        <span class="hidden text-rule lg:inline" aria-hidden="true">·</span>
+        <a
+          href="/stories/rss.xml"
+          class="inline-flex items-center gap-1 font-semibold text-cobalt hover:text-wire"
+        >
+          RSS
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav
+    id="mobile-nav-drawer"
+    aria-label="Mobile Primary"
+    hidden
+    class="border-t border-press bg-cell px-4 py-3 md:hidden"
+  >
+    <ul class="grid grid-cols-2 gap-1.5 font-mono text-xs">
+      {
+        site.nav.map((item) => {
+          const current = isActive(item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                aria-current={current ? 'page' : undefined}
+                class:list={[
+                  'block border px-3 py-2 font-semibold uppercase tracking-wider',
+                  current
+                    ? 'border-press bg-column text-press underline decoration-wire decoration-2 underline-offset-4'
+                    : 'border-rule bg-broadsheet text-slate hover:text-press',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+    <div class="mt-3 grid grid-cols-2 gap-2 border-t border-rule pt-3">
+      <a
+        href={site.cta.primary.href}
+        class="block bg-wire px-3 py-2 text-center font-mono text-xs font-bold uppercase tracking-wider text-white"
+      >
+        {site.cta.primary.label}
+      </a>
+      <a
+        href="/contact/"
+        class="block border border-press bg-broadsheet px-3 py-2 text-center font-mono text-xs font-semibold uppercase tracking-wider text-press"
+      >
+        Newsroom Tips
+      </a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-nav-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (btn && drawer) {
+    btn.addEventListener('click', () => {
+      const open = drawer.hasAttribute('hidden');
+      if (open) {
+        drawer.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        drawer.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+</script>

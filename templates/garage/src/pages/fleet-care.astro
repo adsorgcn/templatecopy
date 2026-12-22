@@ -1,0 +1,218 @@
+---
+/**
+ * B2B Fleet Care & Commercial Van Preventative Maintenance (/fleet-care/).
+ * - 3 structured fleet tiers for 5–40 vehicles (electric cargo vans, hybrids, company cars)
+ * - Responsive SLA Turnaround Comparison Table (keyboard-scrollable region, safe at 320px)
+ * - Native <details> FAQ + FAQPage JSON-LD
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import WorkshopSchematicSvg from '../components/WorkshopSchematicSvg.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { breadcrumbs, webPage, faqPage } from '../lib/schema';
+
+const plans = (await getCollection('fleetPlans')).sort((a, b) => a.data.position - b.data.position);
+const slaRows = (await getCollection('fleetSla')).sort((a, b) => a.data.position - b.data.position);
+const fleetFaq = (await getCollection('faq'))
+  .filter((f) => f.data.on.includes('fleet'))
+  .sort((a, b) => a.data.position - b.data.position);
+---
+
+<Base
+  title="Fleet Care & Commercial Van Maintenance SLAs (5–40 Vehicles)"
+  description={`Preventative maintenance SLAs for 5 to 40 local delivery vans, field-service hybrids and company EVs at ${site.name}. Next-morning 5-tonne hoist slots and Net-30 billing.`}
+  schema={[
+    webPage('WebPage', 'Fleet Care & Commercial Van Maintenance SLAs', '/fleet-care/'),
+    faqPage(fleetFaq.map((f) => ({ question: f.data.question, answer: f.data.answer }))),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Fleet Care', href: '/fleet-care/' }]),
+  ]}
+>
+  <PageHead
+    code="SHEET 03 // COMMERCIAL & EV FLEET LEDGER"
+    bayStamp="5 – 40 VEHICLES · BAY 05 5T HOIST"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Fleet Care' }]}
+    title="Keep local vans earning."
+    accent="Zero dealership hold times."
+    lead="Guaranteed hoist turnaround, VIN-stocked wear parts, 1,000V EV compliance audits and one consolidated Net-30 ledger for fleets of 5 to 40 vehicles."
+  />
+
+  <!-- 3 FLEET CARE TIER CARDS -->
+  <section class="section-y bg-card" aria-labelledby="fleet-tiers-heading">
+    <div class="shell">
+      <div class="max-w-3xl">
+        <p class="spec-label text-cobalt">PREVENTATIVE ROTATION // BUILT FOR HIGH-UTILISATION ROUTES</p>
+        <h2 id="fleet-tiers-heading" class="headline mt-2 text-display-m text-graphite">
+          Three fleet SLAs scaled by <span class="text-cobalt">active vehicle count.</span>
+        </h2>
+      </div>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-3">
+        {
+          plans.map((p) => (
+            <article
+              class:list={[
+                'flex flex-col justify-between p-6',
+                p.data.featured
+                  ? 'job-box-heavy bg-panel ring-2 ring-cobalt ring-offset-0'
+                  : 'job-box bg-panel',
+              ]}
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+                  <span class={p.data.featured ? 'stamp-safety' : 'stamp-bay'}>
+                    {p.data.fleetBand}
+                  </span>
+                  <span class="spec-label text-cobalt">{p.data.code}</span>
+                </div>
+
+                <h3 class="mt-4 font-display text-2xl font-bold tracking-tight text-graphite">
+                  {p.data.name}
+                </h3>
+
+                <div class="mt-3 flex flex-wrap items-baseline gap-2">
+                  <span class="metric-num text-4xl text-cobalt">{p.data.rateDisplay}</span>
+                  <span class="font-mono text-xs text-steel">{p.data.rateUnit}</span>
+                </div>
+
+                <p class="mt-3 inline-block border border-graphite bg-bay px-2.5 py-1 font-mono text-xs font-bold uppercase text-graphite">
+                  SLA: {p.data.slaTurnaround}
+                </p>
+
+                <p class="mt-3.5 text-sm leading-relaxed text-steel">{p.data.blurb}</p>
+
+                <ul class="mt-5 space-y-2.5 border-t border-rule pt-4 text-xs leading-relaxed text-graphite">
+                  {p.data.included.map((line) => (
+                    <li class="flex items-start gap-2">
+                      <span class="font-mono font-bold text-cobalt">+</span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-6 perf-top pt-4">
+                <a
+                  href={`/contact/?topic=${encodeURIComponent(`fleet-${p.data.id}`)}`}
+                  class:list={['btn w-full', p.data.featured ? 'btn-cobalt' : 'btn-card']}
+                >
+                  <span>Onboard {p.data.fleetBand}</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- RESPONSIVE SLA TURNAROUND COMPARISON TABLE (Keyboard accessible, zero 320px overflow) -->
+  <section class="section-y ledger-band bg-bay" aria-labelledby="sla-table-heading">
+    <div class="shell">
+      <div class="mb-7 max-w-3xl">
+        <p class="spec-label text-cobalt">SLA SPECIFICATION MATRIX // HOIST ACCESS &amp; BILLING</p>
+        <h2 id="sla-table-heading" class="headline mt-2 text-display-m text-graphite">
+          Turnaround &amp; compliance <span class="text-cobalt">comparison ledger.</span>
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-steel">
+          Every fleet account receives digital VIN binders, pre-approved routine ceiling thresholds and zero percentage shop-supply surcharges.
+        </p>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="fleet-sla-caption"
+        class="ledger-table-wrap"
+      >
+        <table class="ledger-table">
+          <caption id="fleet-sla-caption" class="sr-only">
+            Comparison of Rotational Compliance, Priority Trade and Zero-Downtime Fleet SLA turnaround and billing terms
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="w-44">Domain</th>
+              <th scope="col">SLA Specification</th>
+              <th scope="col">FLT-01 · Rotational (5–12)</th>
+              <th scope="col" class="bg-cobalt-wash">FLT-02 · Priority (13–25)</th>
+              <th scope="col">FLT-03 · Zero-Downtime (26–40)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              slaRows.map((row) => (
+                <tr>
+                  <td class="font-mono text-xs uppercase text-steel">{row.data.group}</td>
+                  <th scope="row">{row.data.metric}</th>
+                  <td>{row.data.values.rotational}</td>
+                  <td class="bg-cobalt-wash/45 font-semibold text-graphite">{row.data.values.priority}</td>
+                  <td>{row.data.values.zeroDowntime}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7-BAY COMMERCIAL INFRASTRUCTURE + FLEET <details> FAQ -->
+  <section class="section-y ledger-band bg-card" aria-labelledby="fleet-faq-heading">
+    <div class="shell space-y-16">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="min-w-0 lg:col-span-5 space-y-4">
+          <span class="stamp-safety">MIXED EV + DIESEL VAN READY</span>
+          <h2 class="headline text-display-s text-graphite">
+            One workshop floor for <span class="text-cobalt">high-voltage vans and heavy mechanical axles.</span>
+          </h2>
+          <p class="text-sm leading-relaxed text-steel sm:text-base">
+            Most local fleets are midway through electrification — running ten electric last-mile cargo vans alongside twelve diesel service vehicles. Splitting maintenance across a franchised EV showroom and a heavy-truck shop doubles your dispatch overhead.
+          </p>
+          <ul class="space-y-2.5 font-mono text-xs text-graphite">
+            <li>▪ <strong>Bay 01–02:</strong> 1,000V isolated HV battery, onboard charger &amp; chiller service</li>
+            <li>▪ <strong>Bay 03:</strong> 4-camera optical alignment stopping heavy van inner-tyre scrub</li>
+            <li>▪ <strong>Bay 05:</strong> 5,000 kg long-wheelbase asymmetric lift with 4.4 m roof clearance</li>
+          </ul>
+        </div>
+        <div class="min-w-0 lg:col-span-7">
+          <WorkshopSchematicSvg
+            variant="bay-floor-plan"
+            caption="BaySeven 7-bay layout: segregated 1,000V HV zone paired with 5-tonne commercial van hoist."
+          />
+        </div>
+      </div>
+
+      <!-- Native <details> Fleet FAQ -->
+      <div class="grid gap-8 lg:grid-cols-12 border-t-2 border-graphite pt-12">
+        <div class="min-w-0 lg:col-span-4">
+          <p class="spec-label text-cobalt">FLEET DISPATCH FAQ</p>
+          <h2 id="fleet-faq-heading" class="headline mt-2 text-display-s text-graphite">
+            Fleet onboarding &amp; <span class="text-cobalt">Net-30 billing rules.</span>
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-steel">
+            Have a custom VIN schedule or municipal compliance sheet? Email our fleet desk directly at{' '}
+            <a href={`mailto:${site.emails.fleet || site.email}`} class="text-link font-mono text-xs font-semibold">
+              {site.emails.fleet || site.email}
+            </a>.
+          </p>
+        </div>
+        <div class="min-w-0 lg:col-span-8 workshop-faq">
+          {
+            fleetFaq.map((item, idx) => (
+              <details open={idx === 0}>
+                <summary>{item.data.question}</summary>
+                <div class="px-5 pb-5 pt-1 text-sm leading-relaxed text-steel sm:text-base">
+                  {item.data.answer}
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
