@@ -33,6 +33,10 @@ const commands: { c: string; alias?: string; d: string }[] = [
   { c: cmd.json, d: 'Prints templates.json exactly as it is in the repository. Agents pick a template from this.' },
   { c: `${NPX} <name> [dir]`, d: 'Copies a template into dir, or into ./<name> when dir is left out. The folder must be new or empty.' },
   { c: cmd.book, d: 'Prints books/BOOK.md, the build book agents follow from picking a template to the deploy.' },
+  { c: `${NPX} blocks [--json]`, d: 'Lists or filters all 458 standardized Astro building blocks (--group, --template, --query, --interactive, --svg).' },
+  { c: `${NPX} dna <name> [--json]`, d: 'Prints a template’s Design DNA: @theme CSS tokens, self-hosted Fontsource stacks, DESIGN.md and routes.' },
+  { c: `${NPX} block <id> [dest]`, d: 'Prints or extracts a single building block (<name>/<group>/<Block>) and its local helper modules into dest.' },
+  { c: `${NPX} mcp`, d: 'Starts the zero-dependency offline Stdio MCP server exposing list_dnas, get_dna, search_blocks, get_block, copy_template and copy_block.' },
   { c: cmd.help, alias: '-h', d: 'Prints the usage.' },
   { c: cmd.version, alias: '-v', d: 'Prints the version of the package.' },
 ];

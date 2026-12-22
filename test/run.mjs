@@ -495,6 +495,92 @@ await check('scripts/sync-names.mjs renames the package everywhere in a scratch 
   }
 });
 
+// 7 ---------------------------------------------------------------------------
+const blocksMod = await import(pathToFileURL(join(root, 'lib', 'blocks.js')).href);
+
+await check('every component across all templates is an annotated canonical block; blocks/mcp libs make no network or env read', () => {
+  const catalog = blocksMod.buildBlockIndex(root);
+  assert(catalog.stats.templateCount === templates.length, `DNA count ${catalog.stats.templateCount} != ${templates.length}`);
+  assert(catalog.stats.blockCount >= templates.length * 6, `too few blocks: ${catalog.stats.blockCount}`);
+  assert(
+    catalog.stats.annotatedBlockCount === catalog.stats.blockCount,
+    `unannotated blocks: ${catalog.stats.blockCount - catalog.stats.annotatedBlockCount}`,
+  );
+  const ids = catalog.blocks.map((b) => b.id);
+  assert(new Set(ids).size === ids.length, 'duplicate block IDs found');
+  const badGroups = catalog.blocks.filter((b) => !blocksMod.CANONICAL_GROUPS.includes(b.group));
+  assert(!badGroups.length, `non-canonical block groups: ${badGroups.map((b) => b.id).join(', ')}`);
+  for (const rel of ['lib/blocks.js', 'lib/mcp.js']) {
+    assert(
+      !/fetch\(|node:https?|node:net|https?:\/\/|process\.env/.test(read(rel)),
+      `${rel} must make no network request and read no environment`,
+    );
+  }
+  return `${catalog.stats.templateCount} DNAs, ${catalog.stats.blockCount}/${catalog.stats.blockCount} annotated blocks`;
+});
+
+await check('CLI blocks, dna and block commands inspect DNAs and graft blocks with local helpers', () => {
+  const b = node([cli, 'blocks', '--group', 'interactive', '--json']);
+  assert(b.status === 0, `blocks failed: ${b.stderr}`);
+  const bJson = JSON.parse(b.stdout);
+  assert(bJson.count >= 50 && bJson.blocks.every((x) => x.group === 'interactive'), 'interactive block filter broken');
+
+  const d = node([cli, 'dna', 'forge', '--json']);
+  assert(d.status === 0, `dna failed: ${d.stderr}`);
+  const dJson = JSON.parse(d.stdout);
+  assert(dJson.slug === 'forge' && dJson.themeBlock.includes('@theme') && dJson.designMd.length > 200, 'dna forge payload incomplete');
+
+  const t = tmp('graft');
+  try {
+    mkdirSync(join(t, 'src'), { recursive: true });
+    const g = node([cli, 'block', 'nexus/interactive/PatchbayConsole', t, '--json']);
+    assert(g.status === 0, `block extract failed: ${g.stderr}`);
+    for (const rel of ['src/components/PatchbayConsole.astro', 'src/components/HostSwitcher.astro', 'src/components/PatchGraph.astro', 'src/lib/hosts.ts']) {
+      assert(existsSync(join(t, rel)), `missing extracted file ${rel}`);
+    }
+    return `extracted PatchbayConsole + 3 local helpers`;
+  } finally {
+    rmSync(t, { recursive: true, force: true });
+  }
+});
+
+await check('CLI mcp runs an offline JSON-RPC 2.0 Stdio MCP server (newline and Content-Length framing)', () => {
+  const reqs = [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+    { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'list_dnas', arguments: { colorScheme: 'dark' } } },
+    { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'search_blocks', arguments: { group: 'interactive', query: 'sha256' } } },
+    { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'get_block', arguments: { id: 'cipher/interactive/ProofVerifier', includeHelpers: false } } },
+    { jsonrpc: '2.0', id: 6, method: 'resources/list' },
+  ];
+  const r = spawnSync(process.execPath, [cli, 'mcp'], {
+    encoding: 'utf8',
+    input: reqs.map((x) => JSON.stringify(x)).join('\n') + '\n',
+  });
+  assert(r.status === 0, `mcp exited ${r.status}: ${r.stderr}`);
+  const resps = r.stdout.trim().split('\n').map((line) => JSON.parse(line));
+  assert(resps.length === 6, `expected 6 JSON-RPC responses (notification ignored), got ${resps.length}`);
+  assert(resps[0].result.serverInfo.name === 'templatecopy', 'initialize serverInfo wrong');
+  assert(resps[1].result.tools.length === 6, `expected 6 MCP tools, got ${resps[1].result.tools.length}`);
+  const darkDnas = JSON.parse(resps[2].result.content[0].text);
+  assert(darkDnas.count >= 5 && darkDnas.dnas.every((d) => d.colorScheme === 'dark'), 'list_dnas dark filter broken');
+  const shaBlocks = JSON.parse(resps[3].result.content[0].text);
+  assert(shaBlocks.totalMatches >= 1, 'search_blocks sha256 returned no match');
+  const proofBlock = JSON.parse(resps[4].result.content[0].text);
+  assert(proofBlock.block.id === 'cipher/interactive/ProofVerifier' && proofBlock.source.includes('SHA-256'), 'get_block source wrong');
+  assert(resps[5].result.resources.length === 3, 'resources/list count wrong');
+
+  // Content-Length framing check
+  const pingBody = JSON.stringify({ jsonrpc: '2.0', id: 99, method: 'ping' });
+  const cl = spawnSync(process.execPath, [cli, 'mcp'], {
+    encoding: 'utf8',
+    input: `Content-Length: ${Buffer.byteLength(pingBody)}\r\n\r\n${pingBody}`,
+  });
+  assert(cl.status === 0 && /^Content-Length:\s*\d+\r\n\r\n/.test(cl.stdout) && cl.stdout.includes('"id":99'), 'Content-Length framing failed');
+  return '6 MCP tools, 3 resources, line + Content-Length stdio';
+});
+
 console.log(results.join('\n'));
 console.log(failed ? `\n${failed} check(s) failed` : `\nall ${results.length} checks passed`);
 process.exit(failed ? 1 : 0);

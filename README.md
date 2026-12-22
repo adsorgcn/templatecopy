@@ -55,6 +55,15 @@ What every template shares: site settings live in one file, `src/site.config.ts`
 
 **From a terminal.** `npx tplcopy` lists the templates. `npx tplcopy <name> [folder]` copies one into an empty folder; then `cd` in, `npm install`, `npm run dev`. Hand `AGENTS.md` in that folder to your AI and say what site you want. `README.md` in the folder is the same guide for people.
 
+**Modular building blocks and offline MCP server.** Every template's Design DNA (`@theme` tokens, self-hosted Fontsource stacks, `DESIGN.md`) and all 458 Astro components (`chrome`, `hero`, `interactive`, `section`, `art`, `monetization`, `ui`) can also be queried or grafted individually—either from the CLI or by registering `npx tplcopy mcp` as a local Stdio MCP server (`list_dnas`, `get_dna`, `search_blocks`, `get_block`, `copy_template`, `copy_block`):
+
+```bash
+npx tplcopy blocks --group interactive
+npx tplcopy dna forge --json
+npx tplcopy block nexus/interactive/PatchbayConsole ./my-site
+npx tplcopy mcp
+```
+
 **Claude Code.** Add the marketplace and install the plugin, then say "build a site: an AI tools directory".
 
 ```text

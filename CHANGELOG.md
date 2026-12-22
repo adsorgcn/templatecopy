@@ -5,7 +5,7 @@ Every release is published to npm as `tplcopy` and tagged `v<version>` on the sa
 
 ## 1.2.0 (2026-12-22)
 
-Eighteen more original Astro templates, bringing the library from eighteen to thirty-six, plus a repository-side block indexer (`scripts/index-blocks.mjs`) that extracts every template's Design DNA (`@theme` tokens, self-hosted Fontsource stacks, collections and routes) and modular Astro building blocks (`src/components/*.astro`):
+Eighteen more original Astro templates, bringing the library from eighteen to thirty-six, plus full modular building-block extraction (`458` standardized `@block` components across `chrome`, `hero`, `interactive`, `section`, `art`, `monetization` and `ui`) shipped directly in the CLI (`npx tplcopy blocks`, `npx tplcopy dna <name>`, `npx tplcopy block <id> [dest]`) and a zero-dependency offline Stdio MCP server (`npx tplcopy mcp`):
 
 - forge: B2B industrial manufacturer, CNC machining and OEM/ODM export site (orthographic assembly callout pins and live MOQ / alloy BOM quoter).
 - counsel: law firm, tax advisory and partner chambers site (matter-area and jurisdiction triage folio drafting a preliminary stage-capped fee memorandum).
@@ -26,7 +26,7 @@ Eighteen more original Astro templates, bringing the library from eighteen to th
 - commons: nonprofit foundation, conservation trust, open-source grant fund and civic org (penny-for-penny 84% / 11% / 5% donation impact splitter converting gifts into metres of riverbank restored).
 - monogram: personal website, principal consultant, fractional advisor and living CV (zero-flash Light / Warm Rag / Dark reading paper switch, UTC working-hour overlap strip and print-ready CV).
 
-再增十八套原创 Astro 模板，全库从十八套扩至三十六套；并在仓库侧新增积木块索引提取器（`scripts/index-blocks.mjs`），一键提取全部三十六套的视觉母体（`@theme` 令牌、本地字体栈、内容集合与路由）与四百余个模块化 Astro 积木组件：
+再增十八套原创 Astro 模板，全库从十八套扩至三十六套；同时将全库 36 组视觉母体与 458 个组件全部打上标准化的 `@block` 七分类积木注解，内置进命令行（`npx tplcopy blocks`、`npx tplcopy dna <模板名>`、`npx tplcopy block <积木ID> [目录]`）与零依赖离线 Stdio MCP 服务（`npx tplcopy mcp`）：
 
 - forge：外贸工厂、精密制造、工业硬件与 OEM/ODM 出海站（正交爆炸图公差打点检视 + 起订量阶梯单价与交期实时测算台）。
 - counsel：律师事务所、财税合规与合伙人专业机构站（业务领域与跨法域分诊案卷台，当场拟出主办合伙人、冲突核查清单与封顶阶段报价）。

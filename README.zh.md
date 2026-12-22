@@ -55,6 +55,15 @@ npx tplcopy radar my-site
 
 **终端里。** `npx tplcopy` 列出全部模板。`npx tplcopy <模板名> [目录]` 把一套复制到空目录里，然后进目录 `npm install`、`npm run dev`。把目录里的 `AGENTS.md` 交给你的 AI，告诉它你要什么站。目录里的 `README.md` 是写给人看的同一份说明。
 
+**模块化积木块与离线 MCP 服务。** 三十六套样本同时拆解为 36 组视觉母体（`@theme` 令牌、本地字体栈、`DESIGN.md`）与 458 个标准化的 Astro 积木块（`chrome`、`hero`、`interactive`、`section`、`art`、`monetization`、`ui`）。工程书或任何 AI Agent 既可直接用命令行检索并跨模板抽离积木（连同其本地辅助模块一起写入目标项目），也可把 `npx tplcopy mcp` 配成零联网的本地 Stdio MCP 服务（提供 `list_dnas`、`get_dna`、`search_blocks`、`get_block`、`copy_template`、`copy_block` 六个工具）：
+
+```bash
+npx tplcopy blocks --group interactive
+npx tplcopy dna forge --json
+npx tplcopy block nexus/interactive/PatchbayConsole ./my-site
+npx tplcopy mcp
+```
+
 **Claude Code。** 加插件市场、装插件，然后说「建站：AI 工具导航站」。
 
 ```text
