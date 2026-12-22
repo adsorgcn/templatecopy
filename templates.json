@@ -168,7 +168,7 @@
     },
     "demo": "https://roster.templatecopy.com/",
     "path": "templates/roster",
-    "version": "1.0.0"
+    "version": "1.2.1"
   },
   {
     "name": "linen",
@@ -339,7 +339,7 @@
     },
     "demo": "https://launchpad.templatecopy.com/",
     "path": "templates/launchpad",
-    "version": "1.0.0"
+    "version": "1.2.1"
   },
   {
     "name": "forge",
@@ -453,7 +453,7 @@
     },
     "demo": "https://cipher.templatecopy.com/",
     "path": "templates/cipher",
-    "version": "1.0.0"
+    "version": "1.2.1"
   },
   {
     "name": "tempo",
@@ -548,7 +548,7 @@
     },
     "demo": "https://compass.templatecopy.com/",
     "path": "templates/compass",
-    "version": "1.0.0"
+    "version": "1.2.1"
   },
   {
     "name": "gallery",

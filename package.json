@@ -1,6 +1,6 @@
 {
   "name": "tplcopy",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Thirty-six original Astro site templates any AI agent can turn into your own site: directory, SaaS, fintech API, magazine, news wire, courses, university, docs, design system, physical and digital storefronts, agency, law firm, OEM factory, job board, clinic, gym, conference, app, hotel, restaurant, real estate, charter fleet, renovation, auto shop, expeditions, museum gallery, podcast, benchmarks, CLI tool, MCP registry, status/trust center, ZK protocol, indie game, nonprofit and personal CV. Static, no third-party assets, deploys to Cloudflare. Also a DeepSeek Harness plugin.",
   "type": "module",
   "main": "lib/index.js",

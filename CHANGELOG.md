@@ -3,6 +3,22 @@
 Every release is published to npm as `tplcopy` and tagged `v<version>` on the same commit.
 每次发包都打 tag `v<版本>`，tag 和发包是同一个提交。
 
+## 1.2.1 (2026-12-22)
+
+Review fixes after the 1.2.0 release. Four templates passed a literal `&amp;` into a component prop, so nine headings and labels showed the entity instead of an ampersand.
+
+- cipher: the contact page second line and the research index title.
+- compass: the calendar and expeditions index accents, the field notes accent and the booking page code line.
+- launchpad: the blog index accent and the contact page accent.
+- roster: the contact page title.
+
+1.2.0 发版后的复审修正。四套模板把字面量 `&amp;` 当属性传进组件，九处标题和标签显示成了实体而不是 & 号。
+
+- cipher：联系页第二行、研究索引标题。
+- compass：日历页与路线索引页的强调句、随笔索引强调句、预订页代码行。
+- launchpad：博客索引强调句、联系页强调句。
+- roster：联系页标题。
+
 ## 1.2.0 (2026-12-22)
 
 Eighteen more original Astro templates, bringing the library from eighteen to thirty-six, plus full modular building-block extraction (`458` standardized `@block` components across `chrome`, `hero`, `interactive`, `section`, `art`, `monetization` and `ui`) shipped directly in the CLI (`npx tplcopy blocks`, `npx tplcopy dna <name>`, `npx tplcopy block <id> [dest]`) and a zero-dependency offline Stdio MCP server (`npx tplcopy mcp`):

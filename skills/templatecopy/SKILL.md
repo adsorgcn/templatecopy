@@ -5,7 +5,7 @@ whenToUse: "用户说建站、建站：<要什么站>、做个网站、搭个站
 license: MIT
 metadata:
   author: Eastsoft Inc.
-  version: "1.2.0"
+  version: "1.2.1"
   homepage: https://templatecopy.com
   repository: https://github.com/adsorgcn/templatecopy
 ---
