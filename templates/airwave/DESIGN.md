@@ -4,7 +4,7 @@ A dark broadcast studio website for an independent podcast show, online radio st
 
 ## Motif: broadcast studio console, VU meter & engraved sleeve plates
 
-Audio templates often drown in loud neon gradients and stock microphone photos. `airwave` takes its cue from calm studio hardware and Lexington’s *Streamer* sensibility: deep acoustic charcoal surfaces, hairline console channels, plain scannable episode rows and fine line-drawn cover sleeves.
+Audio templates often drown in loud neon gradients and stock microphone photos. `airwave` takes its cue from calm studio hardware: deep acoustic charcoal surfaces, hairline console channels, plain scannable episode rows and fine line-drawn cover sleeves.
 
 1. **The console bay.** Every playable deck and control bar sits on a recessed studio deck (`--color-deck: #14181F`) framed by `1px` wire rules (`--color-wire: #28303D`) over the acoustic booth ground (`--color-booth: #0B0D10`).
 2. **Phosphor coral & cue LED green.** Warm phosphor coral (`--color-coral: #FF6B4A`) marks active waveform bars, timecode buttons, chapter needles and primary actions. Studio cue green (`--color-cue-on: #4ADE80`) is reserved strictly for `ON AIR / PLAYING` status LEDs and live VU meter low-to-mid segments—never for general UI chrome.

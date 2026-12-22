@@ -8,7 +8,7 @@ Everything below is written so a site owner's AI assistant can rename the practi
 
 Most law firm, accounting and management advisory websites rely on interchangeable tropes: glass-skyscraper stock photography, vague promises of "trusted excellence," hidden hourly rates, and a dead-end "Contact Us" box that gives prospective clients zero clarity on partner staffing, conflict-check requirements or fee ceilings.
 
-Counsel takes the opposite editorial position. Inspired by classic appellate brief printing and chambers folios (in the spirit of Lexington's *Carrington* and *Mulberry*), every page reads like an **archival bound legal & tax memorandum**:
+Counsel takes the opposite editorial position. Inspired by classic appellate brief printing and chambers folios, every page reads like an **archival bound legal & tax memorandum**:
 
 1. **The bound rag folio.** Crisp archival rag paper ground (`#FAF8F3`), warm docket margin sheets (`#EFECE2`), elevated memorandum leaves (`#F5F2EA`), double-ruled horizontal dividers (`border-top: 3px double #10282C`), double-ruled left brief spines (`border-left: 4px double #10282C`), square corners (`border-radius: 0`) and zero drop-shadows anywhere on the site.
 2. **Section citations (`§`) & docket coordinates.** Italic `EB Garamond` section citations (`§ 01`, `§ P-02`) pair with monospace docket identifiers (`MATTER § AV-2026-08`, `BRIEFING § 2026-14`, `JUR-02`). Burnished brass (`#875616`) marks citations, treaty conduits and active stage ceilings; vermilion wax seal (`#9E2B1E`) marks conflict-check notices, non-engagement disclaimers and expedited board deadlines.

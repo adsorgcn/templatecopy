@@ -4,7 +4,7 @@ A stark white-on-obsidian website and technical specification template for a zer
 
 ## Motif: 1-bit Bayer dither plates & stark white-on-obsidian proof geometry
 
-Cryptographic infrastructure earns authority through mathematical clarity and austere restraint rather than neon rainbow gradients or glowing sci-fi tropes. Inspired by Lexington's *Buio* aesthetic (*"a near-black ground, white ink, a grey second line on every heading, hairline rules and plain numbers; the one loud thing is 1-bit Bayer pixels"*), `cipher` enforces four visual laws:
+Cryptographic infrastructure earns authority through mathematical clarity and austere restraint rather than neon rainbow gradients or glowing sci-fi tropes. With a near-black ground, white ink, a grey second line on every heading, hairline rules and plain numbers (the one loud thing is 1-bit Bayer pixels), `cipher` enforces four visual laws:
 
 1. **Matte obsidian ground & `1px` structural hairlines.** Surfaces sit on `#08090B` (`--color-void`) and `#111418` (`--color-cell`), separated exclusively by `1px` `#272D37` (`--color-rule`) hairlines and `2px` micro-chamfered corners. Zero purple gradients, zero blurred background orbs, zero background grid overlays, zero stock photography.
 2. **Two-tone display headings & plain numeric indices.** Every primary and section heading splits cleanly into a stark white (`#F5F7FA`) opening line and a cool ash (`#939CA9`) second line, anchored by plain tabular monospace indices (`01 //`, `02 //`, `03 //`).
