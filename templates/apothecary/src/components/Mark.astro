@@ -1,0 +1,10 @@
+---
+/** @block apothecary/chrome/Mark: Bespoke geometric SVG brand emblem for Linden & Mortar */
+interface Props {
+  size?: number;
+}
+const { size = 30 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" fill="none">
+  <rect rx="7" width="28" height="28" x="2" y="2" fill="var(--color-apoth-panel)" stroke="var(--color-apoth-brand)" stroke-width="1.6"/><path d="M10 15h12l-1.6 9.5a2 2 0 0 1-2 1.7h-4.8a2 2 0 0 1-2-1.7L10 15Z" stroke="var(--color-apoth-ink)" stroke-width="1.6"/><path d="M19.5 8.5 15 15" stroke="var(--color-apoth-accent)" stroke-linecap="round" stroke-width="2"/><circle cx="16" cy="20" r="1.6" fill="var(--color-apoth-brand)"/>
+</svg>

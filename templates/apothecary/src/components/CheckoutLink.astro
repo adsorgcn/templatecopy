@@ -1,0 +1,17 @@
+---
+/** @block apothecary/monetization/CheckoutLink: Config-driven checkout action falling back to /contact/ when empty */
+import { site } from '../site.config';
+interface Props {
+  planKey: string;
+  label?: string;
+}
+const { planKey, label = 'Request Access' } = Astro.props;
+const rawUrl = (site.payments.links[planKey] || '').trim();
+const isExternal = /^https?:\/\//i.test(rawUrl);
+const href = rawUrl || `/contact/?plan=${encodeURIComponent(planKey)}`;
+---
+{isExternal ? (
+  <a href={href} rel="noopener" target="_blank" class="mt-5 inline-block w-full rounded-lg px-4 py-2.5 text-center text-sm font-semibold" style="background:var(--color-apoth-brand);color:var(--color-apoth-on-brand)">{label}</a>
+) : (
+  <a href={href} class="mt-5 inline-block w-full rounded-lg border px-4 py-2.5 text-center text-sm font-semibold" style="border-color:var(--color-apoth-brand);color:var(--color-apoth-brand)">Inquire via Contact Desk</a>
+)}

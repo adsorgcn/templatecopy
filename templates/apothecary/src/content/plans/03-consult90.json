@@ -1,0 +1,13 @@
+{
+  "order": 3,
+  "planKey": "consult90",
+  "name": "90-Day Compounding Steward",
+  "price": "20% off",
+  "unit": "quarterly + pharmacist review",
+  "blurb": "Quarterly consolidated dispatch plus a 20-minute annual regimen spacing check with a licensed pharmacist.",
+  "perks": [
+    "20% quarterly regimen bundle savings",
+    "Priority insulated 2-day courier included",
+    "Annual medication & supplement spacing review"
+  ]
+}

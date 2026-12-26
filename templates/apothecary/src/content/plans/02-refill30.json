@@ -1,0 +1,13 @@
+{
+  "order": 2,
+  "planKey": "refill30",
+  "name": "30-Day Apothecary Refill",
+  "price": "12% off",
+  "unit": "every scheduled pouch",
+  "blurb": "Automated monthly compostable refill pouches synchronized to exact 30-day capsule counts.",
+  "perks": [
+    "12% off all OTC & botanical remedies",
+    "Complimentary cold-pack summer insulation",
+    "Skip, pause or shift ship dates in one click"
+  ]
+}

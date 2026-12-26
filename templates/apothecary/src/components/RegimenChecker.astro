@@ -1,0 +1,135 @@
+---
+/** @block apothecary/interactive/RegimenChecker: Regimen spacing, cold-chain and auto-refill daily cost counter */
+import { getCollection } from 'astro:content';
+const entries = await getCollection('remedies');
+const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }));
+---
+<section id="interactive-tool" class="mx-auto max-w-6xl px-5 py-14">
+  <article class="rounded-2xl border p-6 md:p-8" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line)">
+    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-apoth-accent)">DISPENSARY COUNTER // INTERACTIVE CHECK</p>
+    <h2 class="mt-2 font-display text-2xl font-semibold md:text-3xl">Regimen Spacing & Auto-Refill Counter</h2>
+    <p class="mt-2 max-w-3xl text-sm opacity-85">Select up to three formulations from the dispensary shelf and choose a refill cadence to inspect morning-vs-evening spacing, cold-chain flags and daily cost to the cent.</p>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-12">
+      <div class="space-y-3 lg:col-span-7" data-apoth-list>
+        {items.map((it, idx) => (
+          <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition" style="background:var(--color-apoth-bg);border-color:var(--color-apoth-line)">
+            <input
+              type="checkbox"
+              class="apoth-chk mt-1 h-4 w-4 accent-emerald-800"
+              data-apoth-item
+              value={it.id}
+              data-title={it.title}
+              data-timing={it.timing}
+              data-cold={it.coldChain ? '1' : '0'}
+              data-cents={String(it.priceCents)}
+              data-servings={String(it.servings)}
+              data-caution={it.caution}
+              checked={idx < 2}
+            />
+            <span class="flex-1 text-sm">
+              <span class="justify-between flex-wrap flex gap-2 font-semibold">
+                <span>{it.title}</span>
+                <span class="font-mono text-xs" style="color:var(--color-apoth-brand)">${(it.priceCents / 100).toFixed(2)} · {it.timing}</span>
+              </span>
+              <span class="mt-1 block text-xs opacity-75">{it.code} · {it.servings} servings {it.coldChain ? '· Cold-Pack Required' : ''}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <aside class="flex flex-col justify-between rounded-xl border p-5 lg:col-span-5" style="background:var(--color-apoth-bg);border-color:var(--color-apoth-line)">
+        <div>
+          <fieldset>
+            <legend class="font-mono text-xs uppercase tracking-wider opacity-75">Refill Cadence</legend>
+            <div class="mt-2 grid grid-cols-3 gap-2 text-xs font-medium">
+              <label class="cursor-pointer rounded-lg border p-2 text-center" style="border-color:var(--color-apoth-line)">
+                <input type="radio" name="apoth-cadence" value="0" class="sr-only" data-apoth-disc />
+                <span>Single (0%)</span>
+              </label>
+              <label class="cursor-pointer rounded-lg border p-2 text-center" style="border-color:var(--color-apoth-brand)">
+                <input type="radio" name="apoth-cadence" value="12" class="sr-only" data-apoth-disc checked />
+                <span>30-Day (-12%)</span>
+              </label>
+              <label class="cursor-pointer rounded-lg border p-2 text-center" style="border-color:var(--color-apoth-line)">
+                <input type="radio" name="apoth-cadence" value="20" class="sr-only" data-apoth-disc />
+                <span>90-Day (-20%)</span>
+              </label>
+            </div>
+          </fieldset>
+          <!-- live regimen summary -->
+          <div class="mt-5 space-y-3 border-t pt-4 text-sm" style="border-color:var(--color-apoth-line)" aria-live="polite">
+            <div class="flex justify-between">
+              <span class="opacity-75">Selected formulations</span>
+              <strong class="font-mono" data-apoth-count>2 of 3 max</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="opacity-75">Dispatch packaging</span>
+              <strong class="font-mono" data-apoth-pack>Insulated Cold-Brick</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="opacity-75">Net bundle total</span>
+              <strong class="font-mono text-lg" style="color:var(--color-apoth-brand)" data-apoth-total>$54.56</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="opacity-75">Effective daily cost</span>
+              <strong class="font-mono" style="color:var(--color-apoth-accent)" data-apoth-daily>$1.42 / day</strong>
+            </div>
+            <div class="rounded-lg border p-3 text-xs leading-relaxed" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line)" data-apoth-notes>
+              Morning + Evening split active. Pharmacist spacing guidance loaded.
+            </div>
+          </div>
+        </div>
+        <a href="/remedies/" class="mt-5 inline-block rounded-lg px-4 py-2.5 text-center text-sm font-semibold" style="background:var(--color-apoth-brand);color:var(--color-apoth-on-brand)">Inspect Full Batch Certificates</a>
+      </aside>
+    </div>
+  </article>
+</section>
+<!-- client controller -->
+<script>
+  const rootD = document;
+  const boxes = Array.from(rootD.getElementsByClassName('apoth-chk')) as HTMLInputElement[];
+  const discs = Array.from(rootD.getElementsByName('apoth-cadence')) as HTMLInputElement[];
+  const elCount = document.querySelector('[data-apoth-count]');
+  const elPack = document.querySelector('[data-apoth-pack]');
+  const elTotal = document.querySelector('[data-apoth-total]');
+  const elDaily = document.querySelector('[data-apoth-daily]');
+  const elNotes = document.querySelector('[data-apoth-notes]');
+
+  function recalc(changed?: HTMLInputElement) {
+    let picked = boxes.filter((b) => b.checked);
+    if (picked.length > 3 && changed) {
+      changed.checked = false;
+      picked = boxes.filter((b) => b.checked);
+    }
+    const discPct = Number(discs.find((d) => d.checked)?.value || '0');
+    const factor = (100 - discPct) / 100;
+    let totalCents = 0;
+    let dailyCents = 0;
+    let cold = false;
+    const timings = new Set<string>();
+    const cautions: string[] = [];
+    for (const b of picked) {
+      const c = Number(b.dataset.cents || '0');
+      const s = Math.max(1, Number(b.dataset.servings || '30'));
+      const net = Math.round(c * factor);
+      totalCents += net;
+      dailyCents += net / s;
+      if (b.dataset.cold === '1') cold = true;
+      if (b.dataset.timing) timings.add(b.dataset.timing);
+      if (b.dataset.caution) cautions.push(b.dataset.caution);
+    }
+    if (elCount) elCount.textContent = `${picked.length} of 3 max`;
+    if (elPack) elPack.textContent = cold ? 'Insulated Cold-Brick Courier' : 'Ambient Compostable Mailer';
+    if (elTotal) elTotal.textContent = `$${(totalCents / 100).toFixed(2)}`;
+    if (elDaily) elDaily.textContent = `$${(dailyCents / 100).toFixed(2)} / day`;
+    if (elNotes) {
+      elNotes.textContent = picked.length === 0
+        ? 'Check at least one formulation on the shelf to evaluate spacing and daily cost.'
+        : `Schedule: ${Array.from(timings).join(' + ')}. ${cautions[0] || ''}`;
+    }
+  }
+  boxes.forEach((b) => b.addEventListener('change', () => recalc(b)));
+  discs.forEach((d) => d.addEventListener('change', () => recalc()));
+  recalc();
+</script>

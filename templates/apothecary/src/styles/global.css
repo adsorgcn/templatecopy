@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+@theme {
+  --color-apoth-bg: #F6F5F0;
+  --color-apoth-panel: #EAE7DD;
+  --color-apoth-line: #CFCBBE;
+  --color-apoth-ink: #132019;
+  --color-apoth-muted: #485950;
+  --color-apoth-brand: #145A3A;
+  --color-apoth-accent: #9E4B14;
+  --color-apoth-on-brand: #F6F5F0;
+
+  --font-head: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', Consolas, monospace;
+
+  --text-hero: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem);
+  --ease-apoth: cubic-bezier(0.22, 0.68, 0.12, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html {
+    background: var(--color-apoth-bg);
+    color: var(--color-apoth-ink);
+    font-family: var(--font-sans);
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  .font-display{font-family:var(--font-head)}
+  .font-mono{font-family:var(--font-code);font-variant-numeric:tabular-nums}
+}

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBanner from '../components/HeroBanner.astro';
+import RegimenChecker from '../components/RegimenChecker.astro';
+import CollectionCards from '../components/CollectionCards.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { site } from '../site.config';
+---
+<BaseLayout title={site.name} description={site.description}>
+  <HeroBanner />
+  <RegimenChecker />
+  <AdSlot slotName="home" />
+  <CollectionCards />
+</BaseLayout>

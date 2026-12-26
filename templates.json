@@ -682,5 +682,24 @@
     "demo": "https://monogram.templatecopy.com/",
     "path": "templates/monogram",
     "version": "1.0.0"
+  },
+  {
+    "name": "apothecary",
+    "title": "Apothecary",
+    "kind": {
+      "en": "Online pharmacy, compounding dispensary and OTC health storefront",
+      "zh": "线上药房、配方制剂馆与保健营养品独立站"
+    },
+    "earns": {
+      "en": "OTC supplement and remedy sales, recurring 30/90-day refill subscriptions and compounding consultations",
+      "zh": "非处方保健制剂售卖、30/90 天周期续订配送、药师配方咨询预约"
+    },
+    "signature": {
+      "en": "Pick up to three remedies on the dispensary counter and dial your refill interval: it flags morning-vs-evening spacing, cold-pack dispatch rules and daily cost to the cent.",
+      "zh": "在配方柜勾选最多三种制剂并切换续订周期，当场标出早晚错峰服用提醒、冷链保温发货标记与精确到分的日均花费"
+    },
+    "demo": "https://apothecary.templatecopy.com/",
+    "path": "templates/apothecary",
+    "version": "1.0.0"
   }
 ]

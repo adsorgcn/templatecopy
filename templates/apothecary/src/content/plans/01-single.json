@@ -1,0 +1,13 @@
+{
+  "order": 1,
+  "planKey": "single",
+  "name": "Single Dispensary Order",
+  "price": "$0",
+  "unit": "membership fee",
+  "blurb": "Order individual batch-tested jars and tins on demand with full lot certificates.",
+  "perks": [
+    "Full ICP-MS batch certificate PDF",
+    "Free standard ground over $75",
+    "Pharmacist email Q&A within 1 business day"
+  ]
+}

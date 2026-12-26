@@ -48,6 +48,7 @@ npx tplcopy radar my-site
 | [arcade](templates/arcade/) | 独立游戏官网、互动世界观图鉴、典藏版直售与媒体资料包 | 免平台抽成的游戏激活码直售、原声带合集、实体典藏版礼盒 | 在高低潮昼夜两态间切换水闸站矢量剖面图，看水位涨落点亮铜灯并揭开水下暗道与证词变化，配媒体记者一键复制资料台 | [arcade.templatecopy.com](https://arcade.templatecopy.com/) |
 | [commons](templates/commons/) | 公益基金会、开源资助基金、环保信托与行业社区协会站 | 月捐守护人计划、单笔公益捐赠、企业公益冠名与专项资助 | 拨动月捐或单笔金额实时精确到分拆解至一线生态修复、开放传感网与独立审计三项账目，并折算成可感知的河岸修复米数 | [commons.templatecopy.com](https://commons.templatecopy.com/) |
 | [monogram](templates/monogram/) | 个人主页、独立顾问名片、高管在线简历（CV）与付费咨询预约站 | 付费架构诊断预约、双周专项审计、按周兼职首席顾问（Fractional） | 在浅白、暖棉纸与夜间三种阅读纸张间零闪烁切换全站质感，拨动访客时区直观显示每日同步工作重叠时段，配可直印 PDF 的履历页 | [monogram.templatecopy.com](https://monogram.templatecopy.com/) |
+| [apothecary](templates/apothecary/) | 线上药房、配方制剂馆与保健营养品独立站 | 非处方保健制剂售卖、30/90 天周期续订配送、药师配方咨询预约 | 在配方柜勾选最多三种制剂并切换续订周期，当场标出早晚错峰服用提醒、冷链保温发货标记与精确到分的日均花费 | [apothecary.templatecopy.com](https://apothecary.templatecopy.com/) |
 
 三十六套共同的地方：站点信息集中在 `src/site.config.ts` 一个文件，内容一条一个文件放在 `src/content/`；网址还是 `https://example.com` 时整站不让搜索引擎收录，换成你的域名后自动放开；广告位、收款按钮、联盟链接都读配置，不填就不显示；关于、联系、隐私、条款页都有，卖东西的另有退款和配送页；字体、图片、脚本全部本地；`npm run check:site` 逐页自检，`npm run deploy` 发到 Cloudflare Workers。示例内容是英文、虚构的。需要 Node 22.23.4 或更新（Astro 7 的要求）。
 
