@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="Terms of Service" description="Governing service terms, acceptable use and liability boundaries for Briarhound Pet Provisions Inc..">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">Terms of Service</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">All offerings listed on Briarhound Provisions are governed by written order confirmations issued by Briarhound Pet Provisions Inc., registered at 64 Pinecrest Mill Road, Burlington, VT 05401, United States.</p>
+<BaseLayout title="Terms of Service" description="Storefront order, subscription pause and grooming appointment terms for Briarhound Provisions.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="ken-stitch rounded-2xl p-8" style="background:var(--color-ken-card)">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Terms of Service</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ken-muted)">All sample products, nutrition figures and grooming rates in this template are fictional demonstrations ready for replacement with your real business terms.</p>
+      
+    </div>
   </section>
 </BaseLayout>

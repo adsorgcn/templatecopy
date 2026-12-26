@@ -1,0 +1,37 @@
+---
+/** @block kennel/section/ButcherSourceMatrix: Regional farm, wild fishery and solid-brass hardware provenance table */
+const sources = [
+  { ingredient: 'Pasture Turkey & Heart', origin: 'Champlain Valley Farms, VT', standard: 'USDA Human-Grade Inspected', role: 'Lean muscle protein + natural taurine' },
+  { ingredient: 'Wild Sockeye & Rabbit', origin: 'Bristol Bay, AK & Quebec Co-op', standard: 'flash-frozen within 4h of harvest', role: 'EPA/DHA coat lipids + novel feline protein' },
+  { ingredient: 'Single-Ingredient Venison Tendon', origin: 'Northeast Kingdom, VT', standard: '68 C low-air dehydrated 18 hours', role: 'Tartar-scraping chew with zero glycerin' },
+  { ingredient: 'BioThane Webbing & Cast Brass', origin: 'Lorain County Mill, OH', standard: '620 lb break load · rustproof salt-tested', role: 'Waterproof stink-free trail harnesses' },
+];
+---
+<section class="border-y py-16" style="background:var(--color-ken-panel);border-color:var(--color-ken-line)" aria-labelledby="provenance-heading">
+  <div class="mx-auto max-w-6xl px-5">
+    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ken-accent)">INGREDIENT &amp; HARDWARE LEDGER</p>
+    <h2 id="provenance-heading" class="mt-1 font-display text-3xl font-bold">Named farms and mills, never mystery meal.</h2>
+    <div class="mt-6 overflow-x-auto rounded-2xl border" style="background:var(--color-ken-card);border-color:var(--color-ken-line)">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b font-mono text-xs uppercase" style="background:var(--color-ken-bg);border-color:var(--color-ken-line);color:var(--color-ken-muted)">
+          <tr>
+            <th class="px-5 py-3.5">Input</th>
+            <th class="px-5 py-3.5">Named Origin</th>
+            <th class="px-5 py-3.5">Inspection Gate</th>
+            <th class="px-5 py-3.5">Functional Role</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--color-ken-line)">
+          {sources.map((s) => (
+            <tr>
+              <td class="px-5 py-3.5 font-semibold">{s.ingredient}</td>
+              <td class="px-5 py-3.5 font-mono text-xs" style="color:var(--color-ken-brand)">{s.origin}</td>
+              <td class="px-5 py-3.5 font-mono text-xs">{s.standard}</td>
+              <td class="px-5 py-3.5" style="color:var(--color-ken-muted)">{s.role}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

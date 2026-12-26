@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SchematicArt from '../../components/SchematicArt.astro';
+import HoundRationPlateSvg from '../../components/HoundRationPlateSvg.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -14,16 +14,23 @@ export async function getStaticPaths() {
 const { item } = Astro.props;
 ---
 <BaseLayout title={item.title} description={item.summary}>
-  <article class="mx-auto max-w-4xl px-5 py-12">
-    <a href="/provisions/" class="font-mono text-xs underline">&larr; Back to Provisions</a>
-    <p class="mt-4 font-mono text-xs uppercase" style="color:var(--color-ken-accent)">{item.code} · {item.category}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">{item.title}</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">{item.summary}</p>
-    <div class="mt-6 rounded-xl border p-5 font-mono text-xs" style="background:var(--color-ken-panel);border-color:var(--color-ken-line)">
-      Specification: {item.spec}
-    </div>
-    <div class="mt-8">
-      <SchematicArt label={item.code} />
+  <article class="mx-auto max-w-5xl px-5 py-14">
+    <a href="/provisions/" class="font-mono text-xs font-semibold underline" style="color:var(--color-ken-brand)">&larr; Back to Pantry &amp; Gear</a>
+    <div class="mt-6 grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="font-mono text-xs uppercase" style="color:var(--color-ken-accent)">{item.code} · {item.category} · {item.species}</p>
+        <h1 class="mt-2 font-display text-4xl font-bold">{item.title}</h1>
+        <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ken-muted)">{item.summary}</p>
+        <div class="mt-6 rounded-xl border p-5 font-mono text-xs space-y-2" style="background:var(--color-ken-card);border-color:var(--color-ken-line)">
+          <div><strong>Spec:</strong> {item.spec}</div>
+          <div><strong>Energy Density:</strong> {item.kcalPer100g > 0 ? `${item.kcalPer100g} kcal / 100g` : 'Non-food hardware'}</div>
+          <div><strong>Price:</strong> ${(item.priceCents / 100).toFixed(2)} ({item.servings} units/servings)</div>
+          <div><strong>Pantry Note:</strong> {item.caution}</div>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <HoundRationPlateSvg tag={item.code} />
+      </div>
     </div>
   </article>
 </BaseLayout>

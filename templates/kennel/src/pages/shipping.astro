@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="Shipping & Handling Policy" description="Dispatch lead times, insulated cold-chain rules and tracked carrier coverage for Briarhound Provisions.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">Shipping & Handling Policy</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Orders depart 64 Pinecrest Mill Road, Burlington, VT 05401, United States within two working days with tracked ground or insulated two-day courier options depending on temperature sensitivity.</p>
+<BaseLayout title="Frozen Wool-Liner Shipping" description="Insulated dry-ice pouch shipping and regional courier cutoffs for Briarhound Provisions.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="ken-stitch rounded-2xl p-8" style="background:var(--color-ken-card)">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Frozen Wool-Liner Shipping</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ken-muted)">Frozen rations ship Monday through Wednesday in plant-wool insulated boxes timed to arrive still frozen within 48 hours.</p>
+      
+    </div>
   </section>
 </BaseLayout>

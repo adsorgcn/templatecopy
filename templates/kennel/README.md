@@ -1,6 +1,6 @@
 # Kennel (`kennel`)
 
-Specialty pet nutrition, gear storefront and grooming shop. Built with Astro 7 and Tailwind CSS v4, zero external CDN dependencies, ready for Cloudflare Workers static hosting.
+Specialty whole-prey pet pantry, brass-riveted trail gear storefront and cedar grooming bathhouse (`OutfitterHero` + `HoundRationPlateSvg`, `BowlCalibrator`, `WholePreyRations`, `ButcherSourceMatrix`, `CedarBathhouseBays`, `BrassHardwareStrip`, `TrialPouchBanner`). Built with Astro 7 and Tailwind CSS v4, zero external CDN dependencies, ready for Cloudflare Workers static hosting.
 
 ## Quick start
 

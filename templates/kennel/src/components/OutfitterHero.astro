@@ -1,0 +1,47 @@
+---
+/** @block kennel/hero/OutfitterHero: Field-outfitter hero pairing kettle pantry metrics with HoundRationPlateSvg */
+import { site } from '../site.config';
+import HoundRationPlateSvg from './HoundRationPlateSvg.astro';
+---
+<section class="border-b" style="border-color:var(--color-ken-line)">
+  <div class="mx-auto max-w-6xl px-5 pt-10 pb-14 md:pt-14 md:pb-18">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <p class="inline-flex items-center gap-2 rounded-md border px-3 py-1 font-mono text-xs font-semibold" style="background:var(--color-ken-panel);border-color:var(--color-ken-line);color:var(--color-ken-accent)">
+          <span>VERMONT KETTLE KITCHEN &amp; GROOMING SHED</span>
+        </p>
+        <h1 class="mt-4 font-display text-4xl font-bold leading-[1.06] sm:text-5xl">
+          Whole-prey rations &amp; <span style="color:var(--color-ken-brand)">brass-riveted</span> trail gear.
+        </h1>
+        <p class="mt-4 text-base leading-relaxed sm:text-lg" style="color:var(--color-ken-muted)">
+          {site.description} Cooked gently at 82&deg;C so muscle meat, organ ratios and bone broth retain real digestibility without extruded fillers.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#scoop-scale" class="rounded-lg px-5 py-3 text-sm font-semibold" style="background:var(--color-ken-brand);color:var(--color-ken-on-brand)">
+            Dial Daily Gram Scoop
+          </a>
+          <a href="/provisions/" class="rounded-lg border px-5 py-3 text-sm font-semibold" style="background:var(--color-ken-card);border-color:var(--color-ken-line)">
+            Shop Pantry &amp; Gear
+          </a>
+        </div>
+        <div class="mt-8 grid grid-cols-3 gap-3 rounded-xl border p-4 font-mono text-xs" style="background:var(--color-ken-panel);border-color:var(--color-ken-line)">
+          <div>
+            <div style="color:var(--color-ken-muted)">MEAT + ORGAN</div>
+            <div class="mt-1 text-base font-bold" style="color:var(--color-ken-brand)">88% Whole</div>
+          </div>
+          <div>
+            <div style="color:var(--color-ken-muted)">COOK TEMP</div>
+            <div class="mt-1 text-base font-bold">82&deg;C Kettle</div>
+          </div>
+          <div>
+            <div style="color:var(--color-ken-muted)">BATH BAYS</div>
+            <div class="mt-1 text-base font-bold" style="color:var(--color-ken-accent)">Tue to Sun</div>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-6">
+        <HoundRationPlateSvg />
+      </div>
+    </div>
+  </div>
+</section>

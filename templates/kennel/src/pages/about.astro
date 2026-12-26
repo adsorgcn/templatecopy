@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="About Us" description="Operating principles, verification standards and background of Briarhound Provisions.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">About Us</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Briarhound Pet Provisions Inc. operates from 64 Pinecrest Mill Road, Burlington, VT 05401, United States. Every sample figure and specification in this template is fictional and structured for clean replacement before your domain goes live.</p>
+<BaseLayout title="Our Burlington Kitchen & Cedar Bathhouse" description="Whole-prey kettle cooking standards and cage-free grooming philosophy at Briarhound Provisions.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="ken-stitch rounded-2xl p-8" style="background:var(--color-ken-card)">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Our Burlington Kitchen & Cedar Bathhouse</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ken-muted)">Briarhound Pet Provisions Inc. cooks small-batch whole-prey rations and rivets BioThane trail gear at 64 Pinecrest Mill Road, Burlington, VT 05401, United States. Replace all fictional sample figures in src/site.config.ts and src/content/ before publishing.</p>
+      
+    </div>
   </section>
 </BaseLayout>

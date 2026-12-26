@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="Refund & Cancellation Policy" description="Clear return windows, pro-rata cancellations and dispute handling at Briarhound Provisions.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">Refund & Cancellation Policy</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Requests submitted to pantry@example.com within 30 calendar days of dispatch or billing are reviewed within two business days under Briarhound Pet Provisions Inc. written guarantees.</p>
+<BaseLayout title="Clean-Bowl Guarantee & Returns" description="14-day picky-eater refund guarantee and brass hardware warranty for Briarhound Provisions.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="ken-stitch rounded-2xl p-8" style="background:var(--color-ken-card)">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Clean-Bowl Guarantee & Returns</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ken-muted)">First-time 14-day Pantry Starter Boxes are backed by our Clean-Bowl credit or refund guarantee; unused trail harnesses may be exchanged within 30 days.</p>
+      
+    </div>
   </section>
 </BaseLayout>

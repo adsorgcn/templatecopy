@@ -1,0 +1,24 @@
+---
+/** @block kennel/section/BrassHardwareStrip: Clean-bowl transition FAQ and lifetime brass rivet repair guarantee */
+const faqs = [
+  { q: 'How should I transition my dog or cat from dry kibble to kettle pouches?', a: 'Start with 25% Briarhound mixed into current food on Days 1 to 3, 50% on Days 4 to 6, 75% on Days 7 to 9, and 100% by Day 10. Every 14-day Pantry Box includes printed gram-scoop cards.' },
+  { q: 'How long do unopened and thawed pouches keep?', a: 'Pouches arrive frozen on dry-ice wool liners and keep 9 months in your freezer or 6 days unopened in the refrigerator once thawed.' },
+  { q: 'What does the Lifetime Brass Rivet warranty cover on harnesses?', a: 'If a solid-brass rivet, D-ring or buckle ever loosens or snaps under normal trail use, mail or drop off the harness at our Burlington shop for free re-riveting.' },
+];
+---
+<section class="border-t py-14" style="border-color:var(--color-ken-line)" aria-labelledby="ken-faq-heading">
+  <div class="mx-auto grid max-w-6xl gap-8 px-5 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ken-accent)">PANTRY &amp; TRAIL GUARANTEE</p>
+      <h2 id="ken-faq-heading" class="mt-2 font-display text-3xl font-bold">Clean-bowl promise &amp; feeding notes</h2>
+    </div>
+    <div class="space-y-3 lg:col-span-8">
+      {faqs.map((f, idx) => (
+        <details class="rounded-xl border p-5" style="background:var(--color-ken-card);border-color:var(--color-ken-line)" open={idx === 0}>
+          <summary class="cursor-pointer font-display text-lg font-bold">{f.q}</summary>
+          <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--color-ken-muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

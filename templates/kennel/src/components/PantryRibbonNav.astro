@@ -1,0 +1,41 @@
+---
+/** @block kennel/chrome/PantryRibbonNav: Outfitter kitchen ribbon, skip link and primary pantry navigation */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+---
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:px-3.5 focus:py-2 focus:font-mono focus:text-xs" style="background:var(--color-ken-brand);color:var(--color-ken-on-brand)">Skip to pantry content</a>
+{site.announcement.text && (
+  <div class="border-b px-4 py-2 text-center font-mono text-[11px]" style="background:var(--color-ken-panel);border-color:var(--color-ken-line)">
+    <span class="mr-2 rounded px-1.5 py-0.5 font-bold" style="background:var(--color-ken-accent);color:var(--color-ken-on-brand)">KITCHEN LOG</span>
+    <a href={site.announcement.href} class="underline underline-offset-4">{site.announcement.text}</a>
+  </div>
+)}
+<header class="border-b" style="background:var(--color-ken-card);border-color:var(--color-ken-line)">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3.5">
+    <a href="/" class="flex items-center gap-3">
+      <span class="grid h-10 w-10 place-items-center rounded-xl border" style="background:var(--color-ken-panel);border-color:var(--color-ken-line)">
+        <Mark size={24} />
+      </span>
+      <span>
+        <span class="block font-display text-xl font-bold leading-none">{site.name}</span>
+        <span class="mt-1 block font-mono text-[10px] uppercase tracking-widest" style="color:var(--color-ken-muted)">Burlington Whole-Prey Pantry &amp; Bathhouse</span>
+      </span>
+    </a>
+    <nav aria-label="Pantry" class="hidden items-center gap-x-6 text-sm font-semibold md:flex">
+      {site.nav.map((item) => (
+        <a href={item.href} class="hover:underline">{item.label}</a>
+      ))}
+      <a href="/#scoop-scale" class="rounded-lg px-4 py-2 font-mono text-xs font-semibold" style="background:var(--color-ken-brand);color:var(--color-ken-on-brand)">Calibrate Bowl</a>
+    </nav>
+    <details class="relative shrink-0 md:hidden">
+      <summary class="cursor-pointer list-none whitespace-nowrap rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold" style="background:var(--color-ken-panel);border-color:var(--color-ken-line)">Pantry Menu</summary>
+      <nav aria-label="Mobile Pantry" class="absolute right-0 z-30 mt-2 w-52 rounded-xl border p-3 shadow-sm" style="background:var(--color-ken-card);border-color:var(--color-ken-line)">
+        <ul class="space-y-2 text-sm font-semibold">
+          {site.nav.map((item) => (
+            <li><a href={item.href} class="block rounded px-2 py-1 hover:underline">{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

@@ -16,7 +16,7 @@ export const site = {
   },
   nav: [
     { label: "Provisions", href: '/provisions/' },
-    { label: 'Interactive Tool', href: '/#interactive-tool' },
+    { label: 'Scoop Scale', href: '/#scoop-scale' },
     { label: 'Plans', href: '/plans/' },
     { label: 'About', href: '/about/' },
     { label: 'Contact', href: '/contact/' },

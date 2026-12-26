@@ -2,21 +2,24 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 const entries = await getCollection('provisions');
-const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }));
+const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data })).sort((a, b) => a.code.localeCompare(b.code));
 ---
-<BaseLayout title="Provisions" description="Complete verified catalog and technical specifications for Briarhound Provisions.">
-  <section class="mx-auto max-w-6xl px-5 py-12">
-    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ken-accent)">DIRECTORY // PROVISIONS</p>
-    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Provisions</h1>
-    <div class="mt-8 grid gap-5 md:grid-cols-2">
+<BaseLayout title="Pantry Rations & Trail Gear" description="AAFCO-balanced whole-prey dog and cat pouches, dehydrated chews and solid-brass harnesses from Briarhound Provisions.">
+  <section class="mx-auto max-w-6xl px-5 py-14">
+    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ken-accent)">PANTRY &amp; SADDLE BENCH // {items.length} ITEMS</p>
+    <h1 class="mt-2 font-display text-4xl font-bold">Provisions &amp; Trail Hardware</h1>
+    <div class="mt-8 grid gap-6 md:grid-cols-2">
       {items.map((it) => (
-        <article class="rounded-xl border p-6" style="background:var(--color-ken-panel);border-color:var(--color-ken-line)">
-          <div class="font-mono text-xs opacity-75">{it.code} · {it.category}</div>
-          <h2 class="mt-2 font-display text-xl font-bold">
+        <article class="ken-stitch rounded-2xl p-6" style="background:var(--color-ken-card)">
+          <div class="flex justify-between font-mono text-xs">
+            <span style="color:var(--color-ken-brand)">{it.code} · {it.species}</span>
+            <span style="color:var(--color-ken-accent)">${(it.priceCents / 100).toFixed(2)}</span>
+          </div>
+          <h2 class="mt-2 font-display text-2xl font-bold">
             <a href={`/provisions/${it.id}/`} class="hover:underline">{it.title}</a>
           </h2>
-          <p class="mt-2 text-sm opacity-85">{it.summary}</p>
-          <p class="mt-4 font-mono text-xs opacity-75">{it.spec}</p>
+          <p class="mt-2 text-sm leading-relaxed" style="color:var(--color-ken-muted)">{it.summary}</p>
+          <p class="mt-4 font-mono text-xs" style="color:var(--color-ken-muted)">{it.spec}</p>
         </article>
       ))}
     </div>

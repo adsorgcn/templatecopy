@@ -1,0 +1,70 @@
+---
+/** @block kennel/art/HoundRationPlateSvg: Bespoke standing trail-hound silhouette, graduated stainless ration bowl and cast-brass harness buckle SVG */
+interface Props {
+  tag?: string;
+}
+const { tag = 'KETTLE LOT #VT-19 // 82 C GENTLE COOK' } = Astro.props;
+---
+<figure class="ken-stitch rounded-2xl p-5" style="background:var(--color-ken-card)">
+  <div class="mb-3 flex items-center justify-between font-mono text-[11px]" style="color:var(--color-ken-muted)">
+    <span>FIELD PROVISION DIAGRAM</span>
+    <span style="color:var(--color-ken-accent)">{tag}</span>
+  </div>
+  <svg viewBox="0 0 470 330" class="block h-auto w-full" role="img" aria-label="Trail hound silhouette beside a graduated stainless ration bowl and solid brass D-ring collar buckle">
+    <rect x="6" y="6" width="458" height="318" rx="12" fill="#FAF5EB" stroke="#D4C8B2" stroke-width="1.2" />
+    <!-- Top brass rivet corner studs -->
+    <circle cx="22" cy="22" r="4" fill="#B5461F" />
+    <circle cx="448" cy="22" r="4" fill="#B5461F" />
+    <circle cx="22" cy="308" r="4" fill="#B5461F" />
+    <circle cx="448" cy="308" r="4" fill="#B5461F" />
+
+    <!-- Top-left Vermont Kettle 82C Batch Medallion balancing the upper-left quadrant -->
+    <g transform="translate(34,28)">
+      <rect x="0" y="0" width="166" height="58" rx="8" fill="#EFE6D5" stroke="#D4C8B2" stroke-width="1.4" />
+      <circle cx="28" cy="29" r="16" fill="#FAF5EB" stroke="#B5461F" stroke-width="1.8" stroke-dasharray="3 2" />
+      <text x="28" y="33" text-anchor="middle" font-family="Fira Code Variable, monospace" font-size="8.5" font-weight="700" fill="#B5461F">82C</text>
+      <text x="54" y="24" font-family="Fira Code Variable, monospace" font-size="8.5" font-weight="700" fill="#193A73">WHOLE-PREY RATIO</text>
+      <text x="54" y="38" font-family="Fira Code Variable, monospace" font-size="8" fill="#4A5568">75% MUSCLE · 13% ORGAN</text>
+      <text x="54" y="50" font-family="Fira Code Variable, monospace" font-size="7.5" fill="#B5461F">12% GARDEN PUMPKIN</text>
+    </g>
+
+    <!-- Standing Scent-Hound Profile Silhouette (bottom left) -->
+    <g transform="translate(30,52)">
+      <path d="M22 184 C12 162 18 134 34 128 L96 122 L126 84 C132 76 146 72 158 76 L184 84 C191 87 192 97 184 102 L164 108 L150 132 L146 218 H131 L130 164 L104 166 L82 218 H67 L78 162 L44 164 L34 218 H19 L27 176 Z" fill="#193A73" fill-opacity="0.14" stroke="#193A73" stroke-width="2.3" stroke-linejoin="round" />
+      <circle cx="160" cy="86" r="2.6" fill="#161E2C" />
+      <circle cx="187" cy="91" r="3.2" fill="#161E2C" />
+      <!-- Floppy hound ear & brass collar band -->
+      <path d="M138 82 C128 96 130 116 142 120 C150 116 151 98 147 84" fill="#EFE6D5" stroke="#193A73" stroke-width="1.8" />
+      <path d="M121 108 L149 124" stroke="#B5461F" stroke-width="5" stroke-linecap="round" />
+      <circle cx="136" cy="117" r="4" fill="#FAF5EB" stroke="#B5461F" stroke-width="1.8" />
+      <!-- Sweeping tail -->
+      <path d="M32 132 C12 116 8 94 18 78" stroke="#193A73" stroke-width="2.4" stroke-linecap="round" fill="none" />
+      <text x="18" y="244" font-family="Fira Code Variable, monospace" font-size="9.5" fill="#4A5568">MER = 70 * (KG ^ 0.75) * STAGE</text>
+    </g>
+
+    <!-- Graduated Stainless Feeding Bowl Cross-Section (bottom right) -->
+    <g transform="translate(244,146)">
+      <path d="M24 36 H176 L194 114 C196 122 189 128 180 128 H20 C11 128 4 122 6 114 Z" fill="#EFE6D5" stroke="#161E2C" stroke-width="2.2" />
+      <ellipse cx="100" cy="36" rx="76" ry="15" fill="#FFFDF8" stroke="#161E2C" stroke-width="2" />
+      <!-- Whole-prey ration mound inside bowl -->
+      <path d="M38 37 Q100 12 162 37 Q100 48 38 37 Z" fill="#B5461F" fill-opacity="0.34" stroke="#B5461F" stroke-width="1.5" />
+      <!-- Gram calibration ticks on bowl wall -->
+      <line x1="56" y1="68" x2="144" y2="68" stroke="#193A73" stroke-width="1.4" stroke-dasharray="4 3" />
+      <line x1="48" y1="96" x2="152" y2="96" stroke="#193A73" stroke-width="1.4" />
+      <text x="100" y="87" text-anchor="middle" font-family="Fira Code Variable, monospace" font-size="9.5" font-weight="700" fill="#193A73">AM 275g // PM 275g</text>
+      <text x="100" y="115" text-anchor="middle" font-family="Fira Code Variable, monospace" font-size="8.5" fill="#4A5568">AAFCO COMPLETE RATION</text>
+    </g>
+
+    <!-- Cast Solid-Brass Harness D-Ring & BioThane Strap Detail (top right) -->
+    <g transform="translate(254,32)">
+      <rect x="10" y="28" width="112" height="34" rx="5" fill="#193A73" stroke="#161E2C" stroke-width="1.8" />
+      <line x1="18" y1="35" x2="114" y2="35" stroke="#FAF5EB" stroke-width="1.1" stroke-dasharray="4 3" />
+      <line x1="18" y1="55" x2="114" y2="55" stroke="#FAF5EB" stroke-width="1.1" stroke-dasharray="4 3" />
+      <circle cx="42" cy="45" r="5" fill="#B5461F" stroke="#FAF5EB" stroke-width="1.3" />
+      <circle cx="88" cy="45" r="5" fill="#B5461F" stroke="#FAF5EB" stroke-width="1.3" />
+      <!-- Cast Brass D-Ring -->
+      <path d="M122 22 H146 C164 22 174 33 174 45 C174 57 164 68 146 68 H122 Z" fill="none" stroke="#B5461F" stroke-width="5.5" />
+      <text x="12" y="86" font-family="Fira Code Variable, monospace" font-size="9" fill="#B5461F">SOLID CAST BRASS // 620 LB PULL</text>
+    </g>
+  </svg>
+</figure>
