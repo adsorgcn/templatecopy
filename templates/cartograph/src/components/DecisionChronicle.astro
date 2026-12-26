@@ -1,0 +1,35 @@
+---
+/** @block cartograph/section/DecisionChronicle: Ratified Architecture Decision Record (ADR) chronicle cards */
+import { getCollection } from 'astro:content';
+const entries = await getCollection('nodes');
+const nodes = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data })).sort((a, b) => a.code.localeCompare(b.code));
+---
+<section class="mx-auto max-w-6xl px-5 py-16" aria-labelledby="chronicle-heading">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b pb-5" style="border-color:var(--color-crt-line)">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-crt-accent)">RATIFIED ARCHITECTURE LEDGER</p>
+      <h2 id="chronicle-heading" class="mt-1 font-display text-3xl font-bold">Six production nodes &amp; governing ADRs</h2>
+    </div>
+    <a href="/nodes/" class="font-mono text-xs font-bold underline" style="color:var(--color-crt-brand)">Full ADR Index &rarr;</a>
+  </div>
+  <div class="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    {nodes.map((n) => (
+      <article class="crt-card flex flex-col justify-between rounded-2xl p-6">
+        <div>
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span class="font-bold" style="color:var(--color-crt-brand)">{n.code}</span>
+            <span class="rounded px-2 py-0.5" style="background:var(--color-crt-panel)">Zone: {n.zone}</span>
+          </div>
+          <h3 class="mt-3 font-display text-xl font-bold">
+            <a href={`/nodes/${n.id}/`} class="hover:underline">{n.title}</a>
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed" style="color:var(--color-crt-muted)">{n.summary}</p>
+        </div>
+        <div class="mt-5 border-t pt-3.5 font-mono text-xs flex justify-between" style="border-color:var(--color-crt-line)">
+          <span style="color:var(--color-crt-accent)">RTO {n.rtoSeconds}s</span>
+          <a href={`/nodes/${n.id}/`} class="font-bold underline" style="color:var(--color-crt-brand)">Read ADR &rarr;</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

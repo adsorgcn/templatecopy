@@ -1,14 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBanner from '../components/HeroBanner.astro';
+import AtlasFolioHero from '../components/AtlasFolioHero.astro';
 import BlastRadiusMap from '../components/BlastRadiusMap.astro';
-import CollectionCards from '../components/CollectionCards.astro';
+import DecisionChronicle from '../components/DecisionChronicle.astro';
+import TrustZoneMatrix from '../components/TrustZoneMatrix.astro';
+import DueDiligenceDeliverables from '../components/DueDiligenceDeliverables.astro';
+import CartographerFaq from '../components/CartographerFaq.astro';
 import AdSlot from '../components/AdSlot.astro';
+import AtlasEditionBand from '../components/AtlasEditionBand.astro';
 import { site } from '../site.config';
 ---
 <BaseLayout title={site.name} description={site.description}>
-  <HeroBanner />
+  <AtlasFolioHero />
   <BlastRadiusMap />
+  <DecisionChronicle />
+  <TrustZoneMatrix />
+  <DueDiligenceDeliverables />
+  <CartographerFaq />
   <AdSlot slotName="home" />
-  <CollectionCards />
+  <AtlasEditionBand />
 </BaseLayout>

@@ -1,0 +1,47 @@
+---
+/** @block cartograph/hero/AtlasFolioHero: Cartographic folio hero pairing Git-diff topology guarantees with MeridianAtlasSvg */
+import { site } from '../site.config';
+import MeridianAtlasSvg from './MeridianAtlasSvg.astro';
+---
+<section class="border-b" style="border-color:var(--color-crt-line)">
+  <div class="mx-auto max-w-6xl px-5 pt-7 pb-10 md:pt-11 md:pb-12">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <p class="inline-flex items-center gap-2 rounded border px-3 py-1 font-mono text-[11px] font-bold" style="background:var(--color-crt-panel);border-color:var(--color-crt-line);color:var(--color-crt-brand)">
+          <span>GIT-COMMITTED ARCHITECTURE ATLAS · ADR v1.8</span>
+        </p>
+        <h1 class="mt-4 font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl">
+          Map every dependency <span style="color:var(--color-crt-accent)">before</span> the outage hits.
+        </h1>
+        <p class="mt-4 text-base leading-relaxed" style="color:var(--color-crt-muted)">
+          {site.description} Compile versioned JSON node manifests and ADR rationales into a self-contained static atlas ready for incident war rooms and technical due diligence.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#atlas-simulator" class="rounded-lg px-5 py-3 font-mono text-xs font-bold uppercase" style="background:var(--color-crt-brand);color:var(--color-crt-on-brand)">
+            Simulate Node Fault
+          </a>
+          <a href="/nodes/" class="rounded-lg border px-5 py-3 font-mono text-xs font-bold uppercase" style="background:var(--color-crt-card);border-color:var(--color-crt-line)">
+            Browse ADR Register
+          </a>
+        </div>
+        <dl class="mt-7 grid grid-cols-3 gap-3 border-t pt-5 font-mono" style="border-color:var(--color-crt-line)">
+          <div>
+            <dt class="text-[10px] uppercase" style="color:var(--color-crt-muted)">Isolation</dt>
+            <dd class="mt-1 text-base font-bold sm:text-lg" style="color:var(--color-crt-brand)">4 Swimlanes</dd>
+          </div>
+          <div>
+            <dt class="text-[10px] uppercase" style="color:var(--color-crt-muted)">Broker RTO</dt>
+            <dd class="mt-1 text-base font-bold sm:text-lg" style="color:var(--color-crt-accent)">15 Seconds</dd>
+          </div>
+          <div>
+            <dt class="text-[10px] uppercase" style="color:var(--color-crt-muted)">Runtime</dt>
+            <dd class="mt-1 text-base font-bold sm:text-lg">0 Cloud Deps</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="lg:col-span-6">
+        <MeridianAtlasSvg />
+      </div>
+    </div>
+  </div>
+</section>

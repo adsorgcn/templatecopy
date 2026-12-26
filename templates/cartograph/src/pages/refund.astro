@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="Refund & Cancellation Policy" description="Clear return windows, pro-rata cancellations and dispute handling at VeldMap Atlas.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-crt-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">Refund & Cancellation Policy</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Requests submitted to atlas@example.com within 30 calendar days of dispatch or billing are reviewed within two business days under VeldMap Architecture Systems Corp. written guarantees.</p>
+<BaseLayout title="Advisory Retainer & License Refunds" description="Cancellation and refund terms for VeldMap Atlas subscriptions and audits.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="crt-card rounded-2xl p-8">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-crt-brand)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Advisory Retainer & License Refunds</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-crt-muted)">Team Atlas licenses may be canceled within 30 days of initial provisioning; fixed-scope due-diligence retainers follow milestone acceptance schedules.</p>
+      
+    </div>
   </section>
 </BaseLayout>

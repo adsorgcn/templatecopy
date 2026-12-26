@@ -1,0 +1,43 @@
+---
+/** @block cartograph/chrome/GraticuleHeader: Coordinate graticule bar, skip link, desktop nav and compact mobile disclosure */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+---
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:px-3.5 focus:py-2 focus:font-mono focus:text-xs" style="background:var(--color-crt-brand);color:var(--color-crt-on-brand)">Skip to topology atlas</a>
+<div class="border-b px-4 py-1.5 font-mono text-[10.5px]" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+    <span style="color:var(--color-crt-brand)">FOLIO PROJECTION 30.2672 N 97.7431 W // ZERO-CLOUD STATIC ATLAS</span>
+    {site.announcement.text && (
+      <a href={site.announcement.href} class="underline">{site.announcement.text}</a>
+    )}
+  </div>
+</div>
+<header class="border-b" style="background:var(--color-crt-card);border-color:var(--color-crt-line)">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+    <a href="/" class="flex items-center gap-3">
+      <span class="grid h-10 w-10 place-items-center rounded-lg border" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)">
+        <Mark size={24} />
+      </span>
+      <span>
+        <span class="block font-display text-xl font-bold leading-none">{site.name}</span>
+        <span class="mt-1 block font-mono text-[10px] uppercase tracking-widest" style="color:var(--color-crt-muted)">System Topology &amp; ADR Chronicle</span>
+      </span>
+    </a>
+    <nav aria-label="Atlas" class="hidden items-center gap-x-6 text-sm font-semibold md:flex">
+      {site.nav.map((item) => (
+        <a href={item.href} class="hover:underline">{item.label}</a>
+      ))}
+      <a href="/#atlas-simulator" class="rounded-lg px-4 py-2 font-mono text-xs font-semibold" style="background:var(--color-crt-brand);color:var(--color-crt-on-brand)">Simulate Fault</a>
+    </nav>
+    <details class="relative shrink-0 md:hidden">
+      <summary class="cursor-pointer list-none whitespace-nowrap rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)">Atlas Menu</summary>
+      <nav aria-label="Mobile Atlas" class="absolute right-0 z-30 mt-2 w-56 rounded-xl border p-3 shadow-sm" style="background:var(--color-crt-card);border-color:var(--color-crt-line)">
+        <ul class="space-y-2 text-sm font-medium">
+          {site.nav.map((item) => (
+            <li><a href={item.href} class="block rounded px-2 py-1 hover:underline">{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

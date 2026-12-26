@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SchematicArt from '../../components/SchematicArt.astro';
+import MeridianAtlasSvg from '../../components/MeridianAtlasSvg.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -13,17 +13,25 @@ export async function getStaticPaths() {
 
 const { item } = Astro.props;
 ---
-<BaseLayout title={item.title} description={item.summary}>
-  <article class="mx-auto max-w-4xl px-5 py-12">
-    <a href="/nodes/" class="font-mono text-xs underline">&larr; Back to Topology & ADRs</a>
-    <p class="mt-4 font-mono text-xs uppercase" style="color:var(--color-crt-accent)">{item.code} · {item.category}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">{item.title}</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">{item.summary}</p>
-    <div class="mt-6 rounded-xl border p-5 font-mono text-xs" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)">
-      Specification: {item.spec}
-    </div>
-    <div class="mt-8">
-      <SchematicArt label={item.code} />
+<BaseLayout title={`${item.code}: ${item.title}`} description={item.summary}>
+  <article class="mx-auto max-w-5xl px-5 py-14">
+    <a href="/nodes/" class="font-mono text-xs font-bold underline" style="color:var(--color-crt-brand)">&larr; Full ADR &amp; Node Register</a>
+    <div class="mt-6 grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="font-mono text-xs uppercase" style="color:var(--color-crt-accent)">{item.code} · Trust Zone: {item.zone}</p>
+        <h1 class="mt-2 font-display text-4xl font-bold">{item.title}</h1>
+        <p class="mt-4 text-base leading-relaxed" style="color:var(--color-crt-muted)">{item.summary}</p>
+        <div class="mt-6 rounded-xl border p-5 font-mono text-xs space-y-2" style="background:var(--color-crt-card);border-color:var(--color-crt-line)">
+          <div>RTO Objective: {item.rtoSeconds} seconds</div>
+          <div>Upstreams: {item.upstreams.length ? item.upstreams.join(', ') : 'External Ingress Root'}</div>
+          <div>Downstreams: {item.downstreams.length ? item.downstreams.join(', ') : 'Terminal Storage Sink'}</div>
+          <div>Failover Contract: {item.failover}</div>
+          <div>Technical Spec: {item.spec}</div>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <MeridianAtlasSvg plateCode={`${item.code} // ZONE ${item.zone.toUpperCase()}`} />
+      </div>
     </div>
   </article>
 </BaseLayout>

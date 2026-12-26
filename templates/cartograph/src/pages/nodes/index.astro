@@ -2,21 +2,24 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 const entries = await getCollection('nodes');
-const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }));
+const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data })).sort((a, b) => a.code.localeCompare(b.code));
 ---
-<BaseLayout title="Topology & ADRs" description="Complete verified catalog and technical specifications for VeldMap Atlas.">
-  <section class="mx-auto max-w-6xl px-5 py-12">
-    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-crt-accent)">DIRECTORY // NODES</p>
-    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Topology & ADRs</h1>
+<BaseLayout title="Topology Nodes & ADR Register" description="Complete system topology node catalog, RTO bounds and Architecture Decision Records for VeldMap Atlas.">
+  <section class="mx-auto max-w-6xl px-5 py-14">
+    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-crt-accent)">ADR &amp; NODE REGISTER // {items.length} RECORDS</p>
+    <h1 class="mt-2 font-display text-4xl font-bold">System Nodes &amp; Architecture Decisions</h1>
     <div class="mt-8 grid gap-5 md:grid-cols-2">
       {items.map((it) => (
-        <article class="rounded-xl border p-6" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)">
-          <div class="font-mono text-xs opacity-75">{it.code} · {it.category}</div>
-          <h2 class="mt-2 font-display text-xl font-bold">
+        <article class="crt-card rounded-2xl p-6">
+          <div class="flex justify-between font-mono text-xs">
+            <span class="font-bold" style="color:var(--color-crt-brand)">{it.code} · Zone: {it.zone}</span>
+            <span class="font-bold" style="color:var(--color-crt-accent)">RTO {it.rtoSeconds}s</span>
+          </div>
+          <h2 class="mt-2 font-display text-2xl font-bold">
             <a href={`/nodes/${it.id}/`} class="hover:underline">{it.title}</a>
           </h2>
-          <p class="mt-2 text-sm opacity-85">{it.summary}</p>
-          <p class="mt-4 font-mono text-xs opacity-75">{it.spec}</p>
+          <p class="mt-2 text-sm" style="color:var(--color-crt-muted)">{it.summary}</p>
+          <p class="mt-4 font-mono text-xs" style="color:var(--color-crt-muted)">Failover: {it.failover}</p>
         </article>
       ))}
     </div>

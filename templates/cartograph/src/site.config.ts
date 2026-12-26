@@ -16,7 +16,7 @@ export const site = {
   },
   nav: [
     { label: "Topology & ADRs", href: '/nodes/' },
-    { label: 'Interactive Tool', href: '/#interactive-tool' },
+    { label: 'Blast-Radius Map', href: '/#atlas-simulator' },
     { label: 'Plans', href: '/plans/' },
     { label: 'About', href: '/about/' },
     { label: 'Contact', href: '/contact/' },

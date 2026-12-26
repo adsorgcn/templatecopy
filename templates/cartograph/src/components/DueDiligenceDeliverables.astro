@@ -1,0 +1,20 @@
+---
+/** @block cartograph/section/DueDiligenceDeliverables: Three-artifact technical due-diligence and SOC2 audit export cards */
+const packs = [
+  { tag: 'ARTIFACT 01', title: 'Air-Gapped Static HTML Bundle', text: 'Zero SaaS login required for auditors or acquirers. Hand over a single static folder verifiable in any offline browser.' },
+  { tag: 'ARTIFACT 02', title: 'Git-Diffable Node JSON', text: 'Every upstream/downstream edge lives in one-file-per-node JSON inside pull requests so architecture drift never hides.' },
+  { tag: 'ARTIFACT 03', title: 'RTO & Failover Evidence', text: 'Each node pairs its numerical RTO ceiling with the exact degraded-mode contract tested during quarterly game days.' },
+];
+---
+<section class="mx-auto max-w-6xl px-5 py-16" aria-labelledby="dd-heading">
+  <h2 id="dd-heading" class="font-display text-3xl font-bold">Built for incident war rooms &amp; M&amp;A technical due diligence</h2>
+  <div class="mt-7 grid gap-5 md:grid-cols-3">
+    {packs.map((p) => (
+      <article class="crt-card rounded-2xl p-6">
+        <p class="font-mono text-xs font-bold" style="color:var(--color-crt-accent)">{p.tag}</p>
+        <h3 class="mt-2 font-display text-xl font-bold">{p.title}</h3>
+        <p class="mt-2 text-sm leading-relaxed" style="color:var(--color-crt-muted)">{p.text}</p>
+      </article>
+    ))}
+  </div>
+</section>

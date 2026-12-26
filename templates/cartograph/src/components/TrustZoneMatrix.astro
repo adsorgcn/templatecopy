@@ -1,0 +1,37 @@
+---
+/** @block cartograph/section/TrustZoneMatrix: Four-zone network isolation, credential lifetime and failover boundary table */
+const zones = [
+  { zone: 'Z1 // EDGE INGRESS', auth: 'mTLS + Anycast WAF', state: 'Stateless · 0 disk writes', blast: 'Regional PoP drain in < 4s via BGP healthcheck' },
+  { zone: 'Z2 // CONTROL BROKER', auth: 'Ed25519 300s capability JWT', state: 'In-memory quorum ring', blast: 'Cached public JWKS keeps workers running offline' },
+  { zone: 'Z3 // DETERMINISTIC COMPUTE', auth: 'Per-job scoped capability', state: 'Ephemeral scratch sandbox', blast: 'Idempotent replay from append-only event bus' },
+  { zone: 'Z4 // LEDGER & AUDIT VAULT', auth: 'HSM quorum threshold sign', state: 'Synchronous 3-AZ WAL + WORM', blast: 'Read-replica promotion + immutable digest proof' },
+];
+---
+<section class="border-y py-16" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)" aria-labelledby="zones-heading">
+  <div class="mx-auto max-w-6xl px-5">
+    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-crt-brand)">BOUNDARY GOVERNANCE</p>
+    <h2 id="zones-heading" class="mt-1 font-display text-3xl font-bold">Four trust swimlanes, zero lateral privilege creep</h2>
+    <div class="mt-6 overflow-x-auto rounded-2xl border" style="background:var(--color-crt-card);border-color:var(--color-crt-line)">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b font-mono text-xs uppercase" style="background:var(--color-crt-bg);border-color:var(--color-crt-line);color:var(--color-crt-muted)">
+          <tr>
+            <th class="px-5 py-3.5">Swimlane</th>
+            <th class="px-5 py-3.5">Credential Envelope</th>
+            <th class="px-5 py-3.5">Persistence</th>
+            <th class="px-5 py-3.5">Containment Contract</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--color-crt-line)">
+          {zones.map((z) => (
+            <tr>
+              <td class="px-5 py-3.5 font-mono text-xs font-bold" style="color:var(--color-crt-brand)">{z.zone}</td>
+              <td class="px-5 py-3.5 font-mono text-xs">{z.auth}</td>
+              <td class="px-5 py-3.5 text-xs">{z.state}</td>
+              <td class="px-5 py-3.5 text-xs" style="color:var(--color-crt-muted)">{z.blast}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
