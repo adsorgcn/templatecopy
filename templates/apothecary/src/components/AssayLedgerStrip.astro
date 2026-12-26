@@ -1,0 +1,20 @@
+---
+/** @block apothecary/section/AssayLedgerStrip: Four-cell analytical quality and compounding custody bar */
+const pillars = [
+  { code: 'GATE 01 // FTIR', title: 'Botanical Species Identity', detail: 'Raw roots, bracts and chelated minerals pass infrared identity before milling.' },
+  { code: 'GATE 02 // HPLC', title: 'Active Marker Standardization', detail: 'Published milligram potency per dropper or capsule, never proprietary blends.' },
+  { code: 'GATE 03 // ICP-MS', title: 'Contaminant & Solvent Clearance', detail: 'Screened for lead, arsenic, mercury, cadmium and 64 agricultural residues.' },
+  { code: 'GATE 04 // RPh DESK', title: 'Circadian Interaction Check', detail: 'Clear morning-vs-evening mineral separation so iron, zinc and magnesium never compete.' },
+];
+---
+<section aria-label="Analytical compounding gates" class="border-b" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line)">
+  <div class="mx-auto grid max-w-6xl gap-px sm:grid-cols-2 lg:grid-cols-4" style="background:var(--color-apoth-line)">
+    {pillars.map((p) => (
+      <div class="p-6" style="background:var(--color-apoth-panel)">
+        <p class="font-mono text-[11px] font-semibold tracking-wider" style="color:var(--color-apoth-accent)">{p.code}</p>
+        <h2 class="mt-2 font-display text-lg font-semibold">{p.title}</h2>
+        <p class="mt-2 text-xs leading-relaxed" style="color:var(--color-apoth-muted)">{p.detail}</p>
+      </div>
+    ))}
+  </div>
+</section>

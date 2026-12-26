@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SchematicArt from '../../components/SchematicArt.astro';
+import TinctureBottleSvg from '../../components/TinctureBottleSvg.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -13,17 +13,43 @@ export async function getStaticPaths() {
 
 const { item } = Astro.props;
 ---
-<BaseLayout title={item.title} description={item.summary}>
-  <article class="mx-auto max-w-4xl px-5 py-12">
-    <a href="/remedies/" class="font-mono text-xs underline">&larr; Back to Formulations</a>
-    <p class="mt-4 font-mono text-xs uppercase" style="color:var(--color-apoth-accent)">{item.code} · {item.category}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">{item.title}</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">{item.summary}</p>
-    <div class="mt-6 rounded-xl border p-5 font-mono text-xs" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line)">
-      Specification: {item.spec}
-    </div>
-    <div class="mt-8">
-      <SchematicArt label={item.code} />
+<BaseLayout title={`${item.title} Monograph`} description={item.summary}>
+  <article class="mx-auto max-w-5xl px-5 py-14">
+    <a href="/remedies/" class="font-mono text-xs font-semibold underline underline-offset-4" style="color:var(--color-apoth-brand)">&larr; All Dispensary Monographs</a>
+    <div class="mt-6 grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-7">
+        <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-apoth-accent)">{item.code} // {item.category}</p>
+        <h1 class="mt-2 font-display text-4xl font-semibold">{item.title}</h1>
+        <p class="mt-4 text-base leading-relaxed" style="color:var(--color-apoth-muted)">{item.summary}</p>
+        <dl class="mt-6 grid grid-cols-2 gap-4 rounded-2xl border p-5 text-sm" style="background:var(--color-apoth-ivory);border-color:var(--color-apoth-line)">
+          <div>
+            <dt class="font-mono text-xs" style="color:var(--color-apoth-muted)">Dosing Window</dt>
+            <dd class="mt-1 font-semibold">{item.timing}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs" style="color:var(--color-apoth-muted)">Transit Thermal Rule</dt>
+            <dd class="mt-1 font-semibold">{item.coldChain ? '2-8 C Phase-Change Cold Brick' : 'Ambient Amber Glass Protection'}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs" style="color:var(--color-apoth-muted)">Bottle Price</dt>
+            <dd class="mt-1 font-mono font-bold" style="color:var(--color-apoth-brand)">${(item.priceCents / 100).toFixed(2)} ({item.servings} doses)</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs" style="color:var(--color-apoth-muted)">Assay Specification</dt>
+            <dd class="mt-1 font-mono text-xs">{item.spec}</dd>
+          </div>
+        </dl>
+        <div class="mt-5 rounded-xl border p-4 font-mono text-xs leading-relaxed" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line)">
+          <strong>Pharmacist Caution:</strong> {item.caution}
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/#regimen-bench" class="rounded-full px-5 py-2.5 text-sm font-semibold" style="background:var(--color-apoth-brand);color:var(--color-apoth-on-brand)">Test in Regimen Bench</a>
+          <a href="/plans/" class="rounded-full border px-5 py-2.5 text-sm font-semibold" style="border-color:var(--color-apoth-line)">Refill Options</a>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <TinctureBottleSvg batchCode={item.code} caption={item.spec} />
+      </div>
     </div>
   </article>
 </BaseLayout>

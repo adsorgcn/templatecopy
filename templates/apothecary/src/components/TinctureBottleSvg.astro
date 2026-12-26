@@ -1,0 +1,77 @@
+---
+/** @block apothecary/art/TinctureBottleSvg: Bespoke amber-glass graduated dropper vial, mortar pestle and Tilia botanical monograph plate */
+interface Props {
+  batchCode?: string;
+  caption?: string;
+}
+const { batchCode = 'LOT #408-ME', caption = 'AMBER GLASS 60 mL // ICP-MS VERIFIED' } = Astro.props;
+---
+<figure class="apoth-double-frame rounded-2xl p-5" style="background:var(--color-apoth-ivory)">
+  <div class="mb-3 flex items-center justify-between border-b pb-2 font-mono text-[11px]" style="border-color:var(--color-apoth-line);color:var(--color-apoth-muted)">
+    <span>MONOGRAPH PLATE IV</span>
+    <span style="color:var(--color-apoth-accent)">{batchCode}</span>
+  </div>
+  <svg viewBox="0 0 460 340" class="w-full h-auto block" role="img" aria-label={`Apothecary amber tincture vial, porcelain mortar and botanical specimen for ${batchCode}`}>
+    <rect x="6" y="6" width="448" height="328" rx="10" fill="#F5F2EA" stroke="#C8C0AE" stroke-width="1" />
+    <!-- Subtle herbarium calibration grid -->
+    <path d="M28 62 H432 M28 278 H432 M142 26 V312" stroke="#DCD5C5" stroke-width="0.9" stroke-dasharray="3 4" fill="none" />
+
+    <!-- Botanical Tilia cordata (Linden leaf & bract) specimen sprig on left -->
+    <g transform="translate(22,38)">
+      <path d="M44 218 C46 168 58 122 86 74" fill="none" stroke-linecap="round" stroke="#124E35" stroke-width="2.2" />
+      <path d="M68 104 C34 94 18 64 38 36 C56 14 88 20 98 48 C108 74 92 102 68 104 Z" fill="#DCE8DF" stroke="#124E35" stroke-width="1.8" />
+      <path d="M66 102 C64 78 66 56 58 34 M65 78 L44 64 M66 64 L84 51" fill="none" stroke-linecap="round" stroke="#124E35" stroke-width="1.2" />
+      <path d="M52 162 C26 166 14 146 25 126 C35 110 61 114 68 134 C72 149 64 160 52 162 Z" fill="#E6EFE8" stroke="#124E35" stroke-width="1.6" />
+      <circle cx="96" cy="126" r="5" fill="#9A4416" />
+      <circle cx="108" cy="136" r="4" fill="#9A4416" />
+      <path d="M60 144 C78 136 88 130 96 126 M84 132 L108 136" stroke="#124E35" stroke-width="1.3" fill="none" />
+      <text x="14" y="232" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#46584E">SP. TILIA CORDATA</text>
+    </g>
+
+    <!-- Graduated Amber Glass Tincture Dropper Bottle (center) -->
+    <g transform="translate(166,24)">
+      <!-- Rubber bulb & glass pipette collar -->
+      <path d="M52 24 C52 7 76 7 76 24 L79 48 H49 Z" fill="#132119" />
+      <rect x="42" y="48" width="44" height="16" rx="3" fill="#C8C0AE" stroke="#132119" stroke-width="1.5" />
+      <!-- Bottle neck & shoulder -->
+      <path d="M49 64 V82 L22 108 V246 C22 256 30 262 40 262 H88 C98 262 106 256 106 246 V108 L79 82 V64 Z" fill="#B85D24" fill-opacity="0.18" stroke="#9A4416" stroke-width="2.2" />
+      <!-- Liquid extract level inside amber bottle -->
+      <path d="M25 142 Q64 148 103 142 V244 C103 252 96 258 87 258 H41 C32 258 25 252 25 244 Z" fill="#9A4416" fill-opacity="0.28" />
+      <!-- Internal glass dropper tube & suspended drop -->
+      <path d="M61 64 V212 L64 222 L67 212 V64" stroke="#132119" stroke-width="1.3" fill="#FAF8F3" fill-opacity="0.65" />
+      <path d="M64 227 C59 235 60 242 64 242 C68 242 69 235 64 227 Z" fill="#9A4416" />
+      <!-- Apothecary parchment bottle label & meniscus ticks -->
+      <rect x="31" y="130" width="66" height="84" rx="3" fill="#FAF8F3" stroke="#132119" stroke-width="1.3" />
+      <line x1="37" y1="146" x2="91" y2="146" stroke="#124E35" stroke-width="1.6" />
+      <text x="64" y="161" text-anchor="middle" font-family="Newsreader Variable, Georgia, serif" font-size="11" font-weight="700" fill="#132119">TINCTURA</text>
+      <text x="64" y="175" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="8.5" fill="#9A4416">1 : 3 EXTRACT</text>
+      <text x="64" y="191" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="8" fill="#46584E">60 mL / 2 OZ</text>
+      <line x1="37" y1="202" x2="91" y2="202" stroke="#C8C0AE" stroke-width="1" />
+      <!-- Graduation ticks along right glass wall -->
+      <path d="M106 126 H115 M106 154 H119 M106 182 H115 M106 210 H119 M106 238 H115" stroke="#132119" stroke-width="1.2" />
+      <text x="123" y="157" font-family="JetBrains Mono Variable, monospace" font-size="8.5" fill="#46584E">40mL</text>
+      <text x="123" y="213" font-family="JetBrains Mono Variable, monospace" font-size="8.5" fill="#46584E">20mL</text>
+    </g>
+
+    <!-- Porcelain Compounding Mortar, Pestle & Wax COA Stamp (right) -->
+    <g transform="translate(314,68)">
+      <!-- Circular COA assay seal -->
+      <circle cx="72" cy="36" r="30" fill="#ECE6D8" stroke="#124E35" stroke-width="1.8" stroke-dasharray="3 2" />
+      <circle cx="72" cy="36" r="24" fill="none" stroke="#124E35" stroke-width="1" />
+      <text x="72" y="33" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="8.5" font-weight="700" fill="#124E35">USP &lt;795&gt;</text>
+      <text x="72" y="45" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="7.8" fill="#9A4416">COA PASS</text>
+
+      <!-- Pestle angled into mortar -->
+      <path d="M84 134 L112 88 C116 82 125 87 121 94 L95 138 Z" fill="#ECE6D8" stroke="#132119" stroke-width="1.6" />
+      <!-- Porcelain mortar bowl & pedestal -->
+      <path d="M12 136 H124 L114 148 C108 182 88 198 68 198 C48 198 28 182 22 148 Z" fill="#FAF8F3" stroke="#132119" stroke-width="1.8" />
+      <path d="M44 198 H92 L98 214 H38 Z" fill="#ECE6D8" stroke="#132119" stroke-width="1.6" />
+      <line x1="26" y1="154" x2="110" y2="154" stroke="#C8C0AE" stroke-width="1.1" />
+      <text x="68" y="177" text-anchor="middle" font-family="JetBrains Mono Variable, monospace" font-size="8" fill="#46584E">TRITURATION</text>
+    </g>
+  </svg>
+  <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]" style="color:var(--color-apoth-muted)">
+    <span>{caption}</span>
+    <span style="color:var(--color-apoth-brand)">FTIR + HPLC POTENCY SEALED</span>
+  </figcaption>
+</figure>

@@ -1,0 +1,50 @@
+---
+/** @block apothecary/section/FormulationShelf: Numbered herbarium apothecary drawer grid with circadian and cold-chain badges */
+import { getCollection } from 'astro:content';
+const entries = await getCollection('remedies');
+const items = entries
+  .map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }))
+  .sort((a, b) => a.code.localeCompare(b.code));
+---
+<section id="herbarium-shelf" class="mx-auto max-w-6xl px-5 py-16 md:py-20" aria-labelledby="shelf-heading">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b pb-6" style="border-color:var(--color-apoth-line)">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-apoth-accent)">DISPENSARY DRAWERS // STANDARDIZED FORMULARY</p>
+      <h2 id="shelf-heading" class="mt-2 font-display text-3xl font-semibold md:text-4xl">Six batch-released formulations</h2>
+    </div>
+    <a href="/remedies/" class="font-mono text-xs font-semibold underline underline-offset-4" style="color:var(--color-apoth-brand)">
+      Open Full Monograph Directory ({items.length}) &rarr;
+    </a>
+  </div>
+
+  <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    {items.map((it, idx) => (
+      <article class="apoth-drawer flex flex-col justify-between rounded-2xl border p-6" style="background:var(--color-apoth-ivory);border-color:var(--color-apoth-line)">
+        <div>
+          <div class="justify-between flex items-center gap-2 font-mono text-[11px]">
+            <span class="rounded border px-2 py-0.5 font-semibold" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line)">DRAWER 0{idx + 1} · {it.code}</span>
+            <span style={`color:var(--color-apoth-${it.coldChain ? 'accent' : 'brand'})`}>
+              {it.coldChain ? '2-8 C COLD PACK' : it.timing.toUpperCase()}
+            </span>
+          </div>
+          <p class="mt-3 font-mono text-[11px] uppercase tracking-wider" style="color:var(--color-apoth-muted)">{it.category}</p>
+          <h3 class="mt-1 font-display text-xl font-semibold leading-snug">
+            <a href={`/remedies/${it.id}/`} class="hover:underline">{it.title}</a>
+          </h3>
+          <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--color-apoth-muted)">{it.summary}</p>
+        </div>
+
+        <div class="mt-6 border-t pt-4" style="border-color:var(--color-apoth-line)">
+          <p class="font-mono text-[11px]" style="color:var(--color-apoth-muted)">{it.spec}</p>
+          <div class="mt-3 flex items-baseline justify-between">
+            <span class="font-display text-xl font-semibold" style="color:var(--color-apoth-brand)">
+              ${(it.priceCents / 100).toFixed(2)}
+              <span class="font-mono text-xs font-normal" style="color:var(--color-apoth-muted)"> / {it.servings} doses</span>
+            </span>
+            <a href={`/remedies/${it.id}/`} class="font-mono text-xs font-semibold underline underline-offset-4">Monograph &rarr;</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

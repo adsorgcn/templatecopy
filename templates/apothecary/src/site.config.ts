@@ -16,7 +16,7 @@ export const site = {
   },
   nav: [
     { label: "Formulations", href: '/remedies/' },
-    { label: 'Interactive Tool', href: '/#interactive-tool' },
+    { label: 'Spacing Bench', href: '/#regimen-bench' },
     { label: 'Plans', href: '/plans/' },
     { label: 'About', href: '/about/' },
     { label: 'Contact', href: '/contact/' },

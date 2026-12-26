@@ -1,0 +1,48 @@
+---
+/** @block apothecary/chrome/DispensaryMasthead: Pharmacopoeia batch ledger strip, skip link and dispensary counter navigation */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+---
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:px-3.5 focus:py-2 focus:font-mono focus:text-xs" style="background:var(--color-apoth-brand);color:var(--color-apoth-on-brand)">Skip to dispensary content</a>
+<div class="border-b px-4 py-2" style="background:var(--color-apoth-brand);color:var(--color-apoth-on-brand);border-color:var(--color-apoth-ink)">
+  <div class="mx-auto justify-between flex max-w-6xl flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider">
+    <span>USP &lt;795&gt; LICENSED COMPOUNDING // PORTLAND, ME</span>
+    {site.announcement.text && (
+      <a href={site.announcement.href} class="underline decoration-dotted underline-offset-4 hover:opacity-90">{site.announcement.text}</a>
+    )}
+  </div>
+</div>
+<header class="border-b" style="background:var(--color-apoth-ivory);border-color:var(--color-apoth-line)">
+  <div class="mx-auto justify-between flex max-w-6xl items-center gap-3 px-5 py-3.5">
+    <a href="/" class="flex items-center gap-3">
+      <span class="grid h-10 w-10 place-items-center rounded-full border" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line)">
+        <Mark size={24} />
+      </span>
+      <span>
+        <span class="block font-display text-xl font-semibold leading-none">{site.name}</span>
+        <span class="mt-1 block font-mono text-[10px] uppercase tracking-widest" style="color:var(--color-apoth-muted)">Botanical Dispensary &amp; Assay Lab</span>
+      </span>
+    </a>
+    <nav aria-label="Dispensary" class="hidden items-center gap-x-6 text-sm font-medium md:flex">
+      {site.nav.map((item) => (
+        <a href={item.href} class="py-1 transition hover:underline" style="color:var(--color-apoth-ink)">{item.label}</a>
+      ))}
+      <a href="/#regimen-bench" class="rounded-full px-4 py-1.5 font-mono text-xs font-semibold" style="background:var(--color-apoth-brand);color:var(--color-apoth-on-brand)">Rx Spacing Bench</a>
+    </nav>
+    <details class="relative md:hidden">
+      <summary class="cursor-pointer list-none rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line)">
+        Dispensary Menu
+      </summary>
+      <nav aria-label="Mobile Dispensary" class="absolute right-0 z-30 mt-2 w-56 rounded-2xl border p-3 shadow-sm" style="background:var(--color-apoth-ivory);border-color:var(--color-apoth-line)">
+        <ul class="space-y-2 text-sm font-medium">
+          {site.nav.map((item) => (
+            <li><a href={item.href} class="block rounded-lg px-2.5 py-1.5 hover:underline">{item.label}</a></li>
+          ))}
+          <li class="pt-1">
+            <a href="/#regimen-bench" class="block rounded-full px-3 py-2 text-center font-mono text-xs font-semibold" style="background:var(--color-apoth-brand);color:var(--color-apoth-on-brand)">Rx Spacing Bench</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

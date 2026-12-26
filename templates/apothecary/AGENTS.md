@@ -10,6 +10,7 @@
 ::FACT{context|conf:confirmed}
   T:这是 apothecary 模板，定位为 线上药房、配方制剂馆与保健营养品独立站。示例品牌 Linden & Mortar 及站内所有机构名、地址、批号、价格与数据均为英文虚构样本。
   T:全部站点级设置集中在 src/site.config.ts；全部条目化业务数据按一条一文件存放在 src/content/remedies/*.json 与 src/content/plans/*.json。
+  T:首页按药典专论七段架构编排（MonographHero 配 TinctureBottleSvg 琥珀滴管瓶与研钵植物图版、AssayLedgerStrip、FormulationShelf、RegimenChecker 早晚错峰与冷链续配工作台、ColdChainProtocol、PharmacistFaq、ConsultSlipBand）。
   T:当网址仍为 https://example.com 时，全站页面输出 noindex 且 robots.txt 禁止抓取；改成正式域名后自动放开收录。
   T:广告位（AdSlot）与收款结账按钮（CheckoutLink）严格读取 src/site.config.ts，未填写时静默隐藏或回退到咨询页，绝不渲染空框。
 

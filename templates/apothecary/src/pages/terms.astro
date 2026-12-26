@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="Terms of Service" description="Governing service terms, acceptable use and liability boundaries for Linden & Mortar Dispensary LLC.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-apoth-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">Terms of Service</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">All offerings listed on Linden & Mortar are governed by written order confirmations issued by Linden & Mortar Dispensary LLC, registered at 148 Wharfside Row, Suite 2B, Portland, ME 04101, United States.</p>
+<BaseLayout title="Terms of Dispensing & Service" description="Governing terms, OTC monograph disclaimers and order rules for Linden & Mortar.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="apoth-double-frame rounded-2xl p-8" style="background:var(--color-apoth-ivory)">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-apoth-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-semibold md:text-4xl">Terms of Dispensing & Service</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-apoth-muted)">All sample formulations and clinical descriptions in this template are fictional demonstrations. Replace these terms with counsel-reviewed dispensing terms and jurisdictional disclosures prior to launch.</p>
+      
+    </div>
   </section>
 </BaseLayout>

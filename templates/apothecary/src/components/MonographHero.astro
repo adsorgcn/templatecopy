@@ -1,0 +1,48 @@
+---
+/** @block apothecary/hero/MonographHero: Split pharmacopoeia folio hero with batch seal, optical-serif headline and TinctureBottleSvg */
+import { site } from '../site.config';
+import TinctureBottleSvg from './TinctureBottleSvg.astro';
+---
+<section class="border-b" style="border-color:var(--color-apoth-line)">
+  <div class="mx-auto max-w-6xl px-5 pt-7 pb-11 md:pt-14 md:pb-18">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div class="inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1 font-mono text-xs" style="background:var(--color-apoth-panel);border-color:var(--color-apoth-line);color:var(--color-apoth-accent)">
+          <span class="inline-block h-2 w-2 rounded-full" style="background:var(--color-apoth-brand)"></span>
+          <span>PHARMACOPOEIA FOLIO // WINTER BATCH #408</span>
+        </div>
+        <h1 class="mt-5 font-display text-4xl font-semibold leading-[1.06] sm:text-5xl lg:text-[3.55rem]">
+          Compounded botanicals, <em class="font-normal italic" style="color:var(--color-apoth-brand)">assayed to the milligram.</em>
+        </h1>
+        <p class="mt-5 max-w-xl text-base leading-relaxed sm:text-lg" style="color:var(--color-apoth-muted)">
+          {site.description} Every bottle ships with its lot-specific HPLC chromatogram, circadian spacing rules, and phase-change cold protection when required.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-3.5">
+          <a href="#regimen-bench" class="rounded-full px-6 py-3 text-sm font-semibold transition" style="background:var(--color-apoth-brand);color:var(--color-apoth-on-brand)">
+            Check Regimen Spacing &amp; Daily Cost
+          </a>
+          <a href="#herbarium-shelf" class="rounded-full border px-5 py-3 text-sm font-semibold transition" style="background:var(--color-apoth-ivory);border-color:var(--color-apoth-line)">
+            Inspect 6 Active Monographs
+          </a>
+        </div>
+        <dl class="mt-7 grid grid-cols-3 gap-3 border-t pt-5 md:mt-9 md:gap-4 md:pt-6" style="border-color:var(--color-apoth-line)">
+          <div>
+            <dt class="font-mono text-[10px] uppercase sm:text-[11px]" style="color:var(--color-apoth-muted)">Heavy Metals</dt>
+            <dd class="mt-1 font-display text-base font-semibold sm:text-xl">&lt; 0.05 ppm</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-[10px] uppercase sm:text-[11px]" style="color:var(--color-apoth-muted)">Cold Hold</dt>
+            <dd class="mt-1 font-display text-base font-semibold sm:text-xl">48h @ 2-8&deg;C</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-[10px] uppercase sm:text-[11px]" style="color:var(--color-apoth-muted)">Refill Save</dt>
+            <dd class="mt-1 font-display text-base font-semibold sm:text-xl">Up to 20%</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="lg:col-span-5">
+        <TinctureBottleSvg batchCode="LOT #408-ME" caption="SMALL-BATCH TINCTURE & TRITURATION" />
+      </div>
+    </div>
+  </div>
+</section>

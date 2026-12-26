@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="About Us" description="Operating principles, verification standards and background of Linden & Mortar.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-apoth-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">About Us</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Linden & Mortar Dispensary LLC operates from 148 Wharfside Row, Suite 2B, Portland, ME 04101, United States. Every sample figure and specification in this template is fictional and structured for clean replacement before your domain goes live.</p>
+<BaseLayout title="Compounding Standards & Dispensary Charter" description="Operating principles, USP 795 compounding standards and background of Linden & Mortar.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="apoth-double-frame rounded-2xl p-8" style="background:var(--color-apoth-ivory)">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-apoth-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-semibold md:text-4xl">Compounding Standards & Dispensary Charter</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-apoth-muted)">Linden & Mortar Dispensary LLC compounds standardized botanical tinctures, chelated minerals and topical salves from 148 Wharfside Row, Suite 2B, Portland, ME 04101, United States. Every sample batch code, milligram assay and price in this template is fictional and ready for clean replacement in src/site.config.ts and src/content/.</p>
+      
+    </div>
   </section>
 </BaseLayout>

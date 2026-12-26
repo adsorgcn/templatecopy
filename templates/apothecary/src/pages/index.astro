@@ -1,14 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBanner from '../components/HeroBanner.astro';
+import MonographHero from '../components/MonographHero.astro';
+import AssayLedgerStrip from '../components/AssayLedgerStrip.astro';
+import FormulationShelf from '../components/FormulationShelf.astro';
 import RegimenChecker from '../components/RegimenChecker.astro';
-import CollectionCards from '../components/CollectionCards.astro';
+import ColdChainProtocol from '../components/ColdChainProtocol.astro';
+import PharmacistFaq from '../components/PharmacistFaq.astro';
 import AdSlot from '../components/AdSlot.astro';
+import ConsultSlipBand from '../components/ConsultSlipBand.astro';
 import { site } from '../site.config';
 ---
 <BaseLayout title={site.name} description={site.description}>
-  <HeroBanner />
+  <MonographHero />
+  <AssayLedgerStrip />
+  <FormulationShelf />
   <RegimenChecker />
+  <ColdChainProtocol />
+  <PharmacistFaq />
   <AdSlot slotName="home" />
-  <CollectionCards />
+  <ConsultSlipBand />
 </BaseLayout>

@@ -4,20 +4,20 @@
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 
 @theme {
-  --color-apoth-bg: #F6F5F0;
-  --color-apoth-panel: #EAE7DD;
-  --color-apoth-line: #CFCBBE;
-  --color-apoth-ink: #132019;
-  --color-apoth-muted: #485950;
-  --color-apoth-brand: #145A3A;
-  --color-apoth-accent: #9E4B14;
-  --color-apoth-on-brand: #F6F5F0;
+  --color-apoth-bg: #F5F2EA;
+  --color-apoth-ivory: #FAF8F3;
+  --color-apoth-panel: #ECE6D8;
+  --color-apoth-line: #C8C0AE;
+  --color-apoth-ink: #132119;
+  --color-apoth-muted: #46584E;
+  --color-apoth-brand: #124E35;
+  --color-apoth-accent: #9A4416;
+  --color-apoth-on-brand: #FAF8F3;
 
   --font-head: 'Newsreader Variable', Georgia, serif;
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-code: 'JetBrains Mono Variable', Consolas, monospace;
 
-  --text-hero: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem);
   --ease-apoth: cubic-bezier(0.22, 0.68, 0.12, 1);
 }
 
@@ -29,11 +29,43 @@
     background: var(--color-apoth-bg);
     color: var(--color-apoth-ink);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
   }
   body {
     min-height: 100dvh;
     overflow-x: clip;
   }
-  .font-display{font-family:var(--font-head)}
-  .font-mono{font-family:var(--font-code);font-variant-numeric:tabular-nums}
+  .font-display {
+    font-family: var(--font-head);
+    letter-spacing: -0.022em;
+  }
+  .font-mono {
+    font-family: var(--font-code);
+    font-variant-numeric: tabular-nums;
+  }
+  .apoth-double-frame {
+    border: 1px solid var(--color-apoth-line);
+    box-shadow: inset 0 0 0 3px var(--color-apoth-ivory), inset 0 0 0 4px var(--color-apoth-line);
+  }
+  .apoth-drawer {
+    transition: transform 180ms var(--ease-apoth), border-color 180ms var(--ease-apoth);
+  }
+  .apoth-drawer:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-apoth-brand);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-apoth-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+    html { scroll-behavior: auto; }
+  }
 }

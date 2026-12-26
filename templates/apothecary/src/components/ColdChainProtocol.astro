@@ -1,0 +1,35 @@
+---
+/** @block apothecary/section/ColdChainProtocol: Four-step compounding custody timeline and insulated cold-brick thermal guarantee */
+const steps = [
+  { step: '01', window: 'HOUR 00 // QUARANTINE', title: 'Raw Botanical FTIR Scan', body: 'Incoming wildcrafted elderberry, linden bract and chelated salts remain quarantined until spectral identity matches USP reference standards.' },
+  { step: '02', window: 'HOUR 14 // COMPOUNDING', title: 'Small-Lot Percolation', body: 'Macerated in amber borosilicate carboys at controlled cellar temperature without synthetic dyes, magnesium stearate or titanium dioxide.' },
+  { step: '03', window: 'HOUR 36 // ASSAY', title: 'Lot COA Publication', body: 'Every 180-bottle batch receives an indelible lot stamp tied to third-party HPLC marker potency and heavy-metal clearance.' },
+  { step: '04', window: 'HOUR 48 // DISPATCH', title: 'Phase-Change Cold Brick', body: 'Heat-sensitive oxymels and probiotics travel inside plant-fiber mailers with 2 to 8 C gel bricks rated for 48 hours of summer transit.' },
+];
+---
+<section class="mx-auto max-w-6xl px-5 py-16 md:py-20" aria-labelledby="protocol-heading">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-apoth-accent)">CHAIN OF CUSTODY</p>
+      <h2 id="protocol-heading" class="mt-2 font-display text-3xl font-semibold">From quarantined root to insulated doorstep.</h2>
+      <p class="mt-3 text-sm leading-relaxed" style="color:var(--color-apoth-muted)">
+        Heat and light degrade delicate polyphenols before a bottle ever opens. Our compounding room pairs cellar-temperature extraction with tracked two-day cold-chain couriers.
+      </p>
+      <a href="/shipping/" class="mt-5 inline-block font-mono text-xs font-semibold underline underline-offset-4" style="color:var(--color-apoth-brand)">
+        Read Cold-Chain Shipping Standards &rarr;
+      </a>
+    </div>
+    <ol class="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+      {steps.map((s) => (
+        <li class="rounded-2xl border p-5" style="background:var(--color-apoth-ivory);border-color:var(--color-apoth-line)">
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span class="font-bold" style="color:var(--color-apoth-brand)">STAGE {s.step}</span>
+            <span style="color:var(--color-apoth-accent)">{s.window}</span>
+          </div>
+          <h3 class="mt-3 font-display text-xl font-semibold">{s.title}</h3>
+          <p class="mt-2 text-xs leading-relaxed" style="color:var(--color-apoth-muted)">{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

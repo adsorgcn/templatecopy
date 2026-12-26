@@ -1,6 +1,6 @@
 # Apothecary (`apothecary`)
 
-Online pharmacy, compounding dispensary and OTC health storefront. Built with Astro 7 and Tailwind CSS v4, zero external CDN dependencies, ready for Cloudflare Workers static hosting.
+Online pharmacy, compounding dispensary and OTC botanical monograph storefront (`MonographHero` + `TinctureBottleSvg`, `AssayLedgerStrip`, `FormulationShelf`, circadian `RegimenChecker` consultation counter, `ColdChainProtocol`, `PharmacistFaq`, and `ConsultSlipBand`). Built with Astro 7 and Tailwind CSS v4, zero external CDN dependencies, ready for Cloudflare Workers static hosting.
 
 ## Quick start
 
