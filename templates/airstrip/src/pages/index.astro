@@ -1,14 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBanner from '../components/HeroBanner.astro';
+import FlightdeckHero from '../components/FlightdeckHero.astro';
+import EmptyLegBoard from '../components/EmptyLegBoard.astro';
 import FlightDispatcher from '../components/FlightDispatcher.astro';
-import CollectionCards from '../components/CollectionCards.astro';
+import TurbopropFleetSpecs from '../components/TurbopropFleetSpecs.astro';
+import Part135SafetyLedger from '../components/Part135SafetyLedger.astro';
+import DispatchFaq from '../components/DispatchFaq.astro';
 import AdSlot from '../components/AdSlot.astro';
+import HangarCharterBand from '../components/HangarCharterBand.astro';
 import { site } from '../site.config';
 ---
 <BaseLayout title={site.name} description={site.description}>
-  <HeroBanner />
+  <FlightdeckHero />
+  <EmptyLegBoard />
   <FlightDispatcher />
+  <TurbopropFleetSpecs />
+  <Part135SafetyLedger />
+  <DispatchFaq />
   <AdSlot slotName="home" />
-  <CollectionCards />
+  <HangarCharterBand />
 </BaseLayout>

@@ -1,0 +1,24 @@
+---
+/** @block airstrip/section/DispatchFaq: Charter and empty-leg dispatch rules covering weather holds and soft-duffle baggage */
+const faqs = [
+  { q: 'How firm are published 72-hour empty-leg departure times?', a: 'Empty-leg seats ride on aircraft repositioning for a confirmed full-cabin charter. Departure windows stay fixed within a +/- 45-minute operational band; if the primary charter cancels, empty-leg seat holders receive an immediate 100% refund or next-flight reprotection.' },
+  { q: 'Why do you recommend soft-sided duffles over rigid hardshell suitcases?', a: 'Soft expedition duffles conform cleanly inside tapered aft turboprop cargo bays, allowing a full 8-passenger load to carry fishing rod tubes, coolers and winter parkas without exceeding bulk volume limits.' },
+  { q: 'What happens if coastal ceiling or icing minimums force a weather hold?', a: 'Captain authority is absolute. Weather delays or cancellations never incur penalty fees; you may roll your charter deposit to the next clear METAR window or request a full refund.' },
+];
+---
+<section class="mx-auto max-w-6xl px-5 py-16" aria-labelledby="air-faq-heading">
+  <div class="grid gap-8 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">FLIGHT DESK BRIEFING</p>
+      <h2 id="air-faq-heading" class="mt-2 font-display text-3xl font-extrabold">Empty-leg, cargo &amp; weather rules</h2>
+    </div>
+    <div class="space-y-3 lg:col-span-8">
+      {faqs.map((f, i) => (
+        <details class="air-slip rounded-xl p-5" open={i === 0}>
+          <summary class="cursor-pointer font-display text-lg font-bold">{f.q}</summary>
+          <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--color-air-muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

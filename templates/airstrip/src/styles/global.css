@@ -4,20 +4,20 @@
 @import '@fontsource-variable/martian-mono/wght.css';
 
 @theme {
-  --color-air-bg: #F3F6FA;
-  --color-air-panel: #E4ECF5;
-  --color-air-line: #C5D3E3;
-  --color-air-ink: #101A29;
-  --color-air-muted: #47586F;
-  --color-air-brand: #153E75;
+  --color-air-bg: #F2F6FA;
+  --color-air-card: #FFFFFF;
+  --color-air-panel: #E3ECF5;
+  --color-air-line: #BFD0E2;
+  --color-air-ink: #0F1A2A;
+  --color-air-muted: #44566D;
+  --color-air-brand: #12386B;
   --color-air-accent: #C2410C;
-  --color-air-on-brand: #F3F6FA;
+  --color-air-on-brand: #F2F6FA;
 
   --font-head: 'Archivo Variable', system-ui, sans-serif;
   --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --font-code: 'Martian Mono Variable', Consolas, monospace;
 
-  --text-hero: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem);
   --ease-air: cubic-bezier(0.22, 0.68, 0.12, 1);
 }
 
@@ -29,11 +29,42 @@
     background: var(--color-air-bg);
     color: var(--color-air-ink);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
   }
   body {
     min-height: 100dvh;
     overflow-x: clip;
   }
-  .font-display{font-family:var(--font-head)}
-  .font-mono{font-family:var(--font-code);font-variant-numeric:tabular-nums}
+  .font-display {
+    font-family: var(--font-head);
+    letter-spacing: -0.024em;
+  }
+  .font-mono {
+    font-family: var(--font-code);
+    font-variant-numeric: tabular-nums;
+  }
+  .air-slip {
+    border: 1px solid var(--color-air-line);
+    background: var(--color-air-card);
+    transition: border-color 160ms var(--ease-air), transform 160ms var(--ease-air);
+  }
+  .air-slip:hover {
+    border-color: var(--color-air-brand);
+    transform: translateY(-2px);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-air-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
 }

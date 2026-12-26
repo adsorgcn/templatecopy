@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="About Us" description="Operating principles, verification standards and background of Northwind Charter Air.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-air-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">About Us</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Northwind Regional Aviation Inc. operates from 4720 Floatplane Basin Rd, Hangar 4, Anchorage, AK 99502, United States. Every sample figure and specification in this template is fictional and structured for clean replacement before your domain goes live.</p>
+<BaseLayout title="Hangar 4 Operations & Part 135 Charter" description="Operating base, turboprop fleet maintenance and short-field standards at Northwind Charter Air.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="air-slip rounded-2xl p-8">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold md:text-4xl">Hangar 4 Operations & Part 135 Charter</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-air-muted)">Northwind Regional Aviation Inc. dispatches from 4720 Floatplane Basin Rd, Hangar 4, Anchorage, AK 99502, United States. Every sample tail number, FAA certificate string and corridor tariff in this template is fictional and structured for clean replacement prior to launch.</p>
+      
+    </div>
   </section>
 </BaseLayout>

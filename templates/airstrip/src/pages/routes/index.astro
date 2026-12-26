@@ -2,21 +2,24 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 const entries = await getCollection('routes');
-const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }));
+const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data })).sort((a, b) => a.nm - b.nm);
 ---
-<BaseLayout title="Air Corridors" description="Complete verified catalog and technical specifications for Northwind Charter Air.">
-  <section class="mx-auto max-w-6xl px-5 py-12">
-    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">DIRECTORY // ROUTES</p>
-    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Air Corridors</h1>
+<BaseLayout title="Regional Air Corridors" description="Published turboprop charter corridors, great-circle distances and 72-hour empty-leg seat tariffs for Northwind Charter Air.">
+  <section class="mx-auto max-w-6xl px-5 py-14">
+    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">PUBLISHED TIMETABLE // {items.length} CORRIDORS</p>
+    <h1 class="mt-2 font-display text-4xl font-extrabold">Regional Air Corridors &amp; Empty-Leg Tariffs</h1>
     <div class="mt-8 grid gap-5 md:grid-cols-2">
       {items.map((it) => (
-        <article class="rounded-xl border p-6" style="background:var(--color-air-panel);border-color:var(--color-air-line)">
-          <div class="font-mono text-xs opacity-75">{it.code} · {it.category}</div>
-          <h2 class="mt-2 font-display text-xl font-bold">
+        <article class="air-slip rounded-2xl p-6">
+          <div class="flex justify-between font-mono text-xs">
+            <span class="font-bold" style="color:var(--color-air-brand)">{it.code} · {it.nm} NM</span>
+            <span class="font-bold" style="color:var(--color-air-accent)">Empty-Leg ${it.emptySeatUsd} / seat</span>
+          </div>
+          <h2 class="mt-2 font-display text-2xl font-bold">
             <a href={`/routes/${it.id}/`} class="hover:underline">{it.title}</a>
           </h2>
-          <p class="mt-2 text-sm opacity-85">{it.summary}</p>
-          <p class="mt-4 font-mono text-xs opacity-75">{it.spec}</p>
+          <p class="mt-2 text-sm" style="color:var(--color-air-muted)">{it.summary}</p>
+          <p class="mt-4 font-mono text-xs" style="color:var(--color-air-muted)">Cabin Charter ${it.charterUsd.toLocaleString('en-US')} · Max {it.maxPayloadKg} kg · {it.spec}</p>
         </article>
       ))}
     </div>

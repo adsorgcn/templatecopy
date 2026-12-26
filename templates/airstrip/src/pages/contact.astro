@@ -2,14 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="Contact Desk" description="Direct correspondence, support hours and inquiry routing for Northwind Charter Air.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-air-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">Contact Desk</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Reach our desk directly by email at dispatch@example.com or write to 4720 Floatplane Basin Rd, Hangar 4, Anchorage, AK 99502, United States. Configure formEndpoint in src/site.config.ts to enable direct POST submissions.</p>
-    <div class="mt-6 rounded-xl border p-5 text-sm" style="background:var(--color-air-panel);border-color:var(--color-air-line)">
-      <p class="font-semibold">Direct Email</p>
-      <p class="mt-1"><a href="mailto:{site.email}" class="font-mono underline">{site.email}</a></p>
+<BaseLayout title="Anchorage Flight Dispatch Desk" description="24/7 flight following, custom gravel-strip quotes and cargo booking for Northwind Charter Air.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="air-slip rounded-2xl p-8">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold md:text-4xl">Anchorage Flight Dispatch Desk</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-air-muted)">Reach flight dispatch at dispatch@example.com or Hangar 4, 4720 Floatplane Basin Rd, Anchorage, AK 99502. Set formEndpoint in src/site.config.ts for direct charter manifest requests.</p>
+      <div class="mt-6 rounded-xl border p-4 font-mono text-xs" style="background:var(--color-air-panel);border-color:var(--color-air-line)">Dispatch VHF / Email: <a href={`mailto:${site.email}`} class="underline">{site.email}</a></div>
     </div>
   </section>
 </BaseLayout>

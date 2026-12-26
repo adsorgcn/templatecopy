@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="Privacy Policy" description="How Northwind Regional Aviation Inc. handles visitor records, cookies and data deletion requests.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-air-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">Privacy Policy</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Northwind Regional Aviation Inc. loads zero third-party analytics, font CDNs or tracking pixels by default. Contact dispatch@example.com for any statutory access or erasure request.</p>
+<BaseLayout title="Passenger Privacy Policy" description="Manifest data handling and zero-tracker static portal rules for Northwind Regional Aviation Inc.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="air-slip rounded-2xl p-8">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold md:text-4xl">Passenger Privacy Policy</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-air-muted)">Northwind Regional Aviation Inc. loads zero third-party ad networks, font CDNs or tracking scripts.</p>
+      
+    </div>
   </section>
 </BaseLayout>

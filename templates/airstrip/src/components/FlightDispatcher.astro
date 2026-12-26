@@ -1,94 +1,102 @@
 ---
-/** @block airstrip/interactive/FlightDispatcher: Great-circle route range, cabin payload margin and empty-leg seat calculator */
+/** @block airstrip/interactive/FlightDispatcher: Great-circle block-time, MTOW payload envelope bar and empty-leg vs cabin fare calculator */
 import { getCollection } from 'astro:content';
 const entries = await getCollection('routes');
-const routes = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }));
+const routes = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data })).sort((a, b) => a.nm - b.nm);
 ---
-<section id="interactive-tool" class="mx-auto max-w-6xl px-5 py-14">
-  <article class="rounded-2xl border p-6 md:p-8" style="background:var(--color-air-panel);border-color:var(--color-air-line)">
-    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">FLIGHT DISPATCH // PAYLOAD &amp; FARE DESK</p>
-    <h2 class="mt-2 font-display text-2xl font-semibold md:text-3xl">Great-Circle Route, Payload Margin & Empty-Leg Seat Calculator</h2>
-    <p class="mt-2 max-w-3xl text-sm opacity-85">Select a regional air corridor, adjust passengers and baggage weight in kilograms, and toggle Full Cabin Charter against Empty-Leg Per-Seat fares to inspect flight minutes and payload safety margin.</p>
+<section id="payload-desk" class="border-y py-16" style="background:var(--color-air-panel);border-color:var(--color-air-line)" aria-labelledby="dispatch-heading">
+  <div id="interactive-tool" class="mx-auto max-w-6xl px-5">
+    <div class="rounded-2xl border p-6 md:p-8" style="background:var(--color-air-card);border-color:var(--color-air-line)">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">WEIGHT &amp; BALANCE DISPATCH DESK</p>
+      <h2 id="dispatch-heading" class="mt-1 font-display text-2xl font-extrabold md:text-3xl">Block-Time, MTOW Payload Margin &amp; Fare Planner</h2>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-12">
-      <div class="space-y-4 rounded-xl border p-5 lg:col-span-7" style="background:var(--color-air-bg);border-color:var(--color-air-line)">
-        <label class="block uppercase tracking-wider text-xs font-semibold">
-          <span>Published Corridor</span>
-          <select data-air-route class="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm" style="background:var(--color-air-panel);border-color:var(--color-air-line)">
-            {routes.map((r) => (
-              <option
-                value={r.id}
-                data-nm={String(r.nm)}
-                data-kts={String(r.cruiseKts)}
-                data-maxkg={String(r.maxPayloadKg)}
-                data-charter={String(r.charterUsd)}
-                data-seat={String(r.emptySeatUsd)}
-              >{r.title} ({r.nm} NM)</option>
-            ))}
-          </select>
-        </label>
+      <div class="mt-6 grid gap-6 lg:grid-cols-12">
+        <div class="space-y-4 rounded-xl border p-5 lg:col-span-7" style="background:var(--color-air-bg);border-color:var(--color-air-line)">
+          <label class="block font-mono text-xs font-bold uppercase">
+            <span>Air Corridor</span>
+            <select data-air-route class="mt-1.5 w-full rounded-lg border px-3 py-2.5 font-sans text-sm" style="background:var(--color-air-card);border-color:var(--color-air-line)">
+              {routes.map((r) => (
+                <option
+                  value={r.id}
+                  data-nm={String(r.nm)}
+                  data-kts={String(r.cruiseKts)}
+                  data-maxkg={String(r.maxPayloadKg)}
+                  data-charter={String(r.charterUsd)}
+                  data-seat={String(r.emptySeatUsd)}
+                >{r.code} · {r.title} ({r.nm} NM)</option>
+              ))}
+            </select>
+          </label>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <div class="flex justify-between text-xs font-semibold">
-              <label for="air-pax">Passengers</label>
-              <span class="font-mono" data-air-paxlab>4 pax</span>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="air-pax">Manifest Passengers (84 kg std)</label>
+                <span class="font-mono font-bold" style="color:var(--color-air-brand)" data-air-paxlab>4 pax</span>
+              </div>
+              <input id="air-pax" type="range" min="1" max="8" step="1" value="4" data-air-pax class="mt-2 w-full accent-blue-900" />
             </div>
-            <input id="air-pax" type="range" min="1" max="8" step="1" value="4" data-air-pax class="mt-2 w-full accent-blue-900" />
+            <div>
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="air-bag">Duffles, Coolers &amp; Freight</label>
+                <span class="font-mono font-bold" style="color:var(--color-air-accent)" data-air-baglab>85 kg</span>
+              </div>
+              <input id="air-bag" type="range" min="10" max="320" step="10" value="85" data-air-bag class="mt-2 w-full accent-orange-700" />
+            </div>
           </div>
-          <div>
-            <div class="flex justify-between text-xs font-semibold">
-              <label for="air-bag">Total Cargo &amp; Bags</label>
-              <span class="font-mono" data-air-baglab>75 kg</span>
-            </div>
-            <input id="air-bag" type="range" min="10" max="240" step="5" value="75" data-air-bag class="mt-2 w-full accent-orange-700" />
+
+          <div class="grid grid-cols-2 gap-3 pt-1 font-mono text-xs">
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border p-3 font-semibold" style="background:var(--color-air-card);border-color:var(--color-air-brand)">
+              <input type="radio" name="air-mode" value="empty" data-air-mode checked />
+              <span>Empty-Leg Seat</span>
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border p-3 font-semibold" style="background:var(--color-air-card);border-color:var(--color-air-line)">
+              <input type="radio" name="air-mode" value="charter" data-air-mode />
+              <span>Whole Cabin Charter</span>
+            </label>
           </div>
         </div>
 
-        <div class="flex gap-3 pt-1 text-xs font-semibold">
-          <label class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2" style="border-color:var(--color-air-brand)">
-            <input type="radio" name="air-mode" value="empty" data-air-mode checked />
-            <span>Empty-Leg Per-Seat</span>
-          </label>
-          <label class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2" style="border-color:var(--color-air-line)">
-            <input type="radio" name="air-mode" value="charter" data-air-mode />
-            <span>Full Cabin Charter</span>
-          </label>
-        </div>
+        <aside class="flex flex-col justify-between rounded-xl border p-5 lg:col-span-5" style="background:var(--color-air-bg);border-color:var(--color-air-line)" aria-live="polite">
+          <div class="space-y-3 text-sm">
+            <div>
+              <div class="flex justify-between font-mono text-[11px]">
+                <span>CABIN PAYLOAD ENVELOPE</span>
+                <span data-air-load>421 / 940 kg (Safe)</span>
+              </div>
+              <div class="mt-1.5 h-3 w-full overflow-hidden rounded-full border" style="background:var(--color-air-panel);border-color:var(--color-air-line)">
+                <div data-air-bar class="h-full rounded-full transition-all" style="width:45%;background:var(--color-air-brand)"></div>
+              </div>
+            </div>
+            <div class="flex justify-between pt-1">
+              <span style="color:var(--color-air-muted)">Chock-to-chock block time</span>
+              <strong class="font-mono" data-air-time>59 min (incl. 11m taxi)</strong>
+            </div>
+            <div class="flex justify-between">
+              <span style="color:var(--color-air-muted)">Dispatch total</span>
+              <strong class="font-display text-2xl font-extrabold" style="color:var(--color-air-brand)" data-air-fare>$1,240</strong>
+            </div>
+            <div class="flex justify-between border-t pt-2.5" style="border-color:var(--color-air-line)">
+              <span style="color:var(--color-air-muted)">Effective per traveler</span>
+              <strong class="font-mono" style="color:var(--color-air-accent)" data-air-pp>$310 / seat</strong>
+            </div>
+          </div>
+          <a href="/plans/" class="mt-5 block rounded-lg px-4 py-2.5 text-center font-mono text-xs font-bold uppercase" style="background:var(--color-air-brand);color:var(--color-air-on-brand)">
+            Hold Seat or Commuter Card
+          </a>
+        </aside>
       </div>
-
-      <aside class="flex flex-col justify-between rounded-xl border p-5 lg:col-span-5" style="background:var(--color-air-bg);border-color:var(--color-air-line)" aria-live="polite">
-        <div class="space-y-3 text-sm">
-          <div class="flex justify-between">
-            <span class="opacity-75">Estimated block time</span>
-            <strong class="font-mono" data-air-time>61 min (incl. taxi)</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="opacity-75">Cabin payload usage</span>
-            <strong class="font-mono" data-air-load>411 / 940 kg (Safe)</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="opacity-75">Total trip fare</span>
-            <strong class="font-mono text-lg" style="color:var(--color-air-brand)" data-air-fare>$1,240</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="opacity-75">Effective per traveler</span>
-            <strong class="font-mono" style="color:var(--color-air-accent)" data-air-pp>$310 / seat</strong>
-          </div>
-        </div>
-        <a href="/routes/" class="mt-5 inline-block rounded-lg px-4 py-2.5 text-center text-sm font-semibold" style="background:var(--color-air-brand);color:var(--color-air-on-brand)">View All Corridor Schedules</a>
-      </aside>
     </div>
-  </article>
+  </div>
 </section>
-<!-- client controller -->
 <script>
   const rSel = document.querySelector<HTMLSelectElement>('[data-air-route]');
   const paxIn = document.querySelector<HTMLInputElement>('[data-air-pax]');
   const bagIn = document.querySelector<HTMLInputElement>('[data-air-bag]');
   const modes = Array.from(document.getElementsByName('air-mode')) as HTMLInputElement[];
+  const barEl = document.querySelector<HTMLElement>('[data-air-bar]');
 
-  function updateFlight() {
+  function updateAirstrip() {
     const opt = rSel?.selectedOptions[0];
     if (!opt) return;
     const nm = Number(opt.dataset.nm || '200');
@@ -97,14 +105,16 @@ const routes = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data 
     const charter = Number(opt.dataset.charter || '3800');
     const seat = Number(opt.dataset.seat || '310');
     const pax = Number(paxIn?.value || '4');
-    const bag = Number(bagIn?.value || '75');
+    const bag = Number(bagIn?.value || '85');
     const mode = modes.find((m) => m.checked)?.value || 'empty';
 
     const mins = Math.round((nm / kts) * 60 + 11);
     const loadKg = pax * 84 + bag;
-    const status = loadKg <= maxKg ? 'Within Envelope' : 'Exceeds MTOW: reduce pax/cargo';
+    const over = loadKg > maxKg;
+    const status = over ? 'OVER MTOW' : 'Safe CG';
     const total = mode === 'charter' ? charter : seat * pax;
     const perPax = Math.round(total / pax);
+    const pct = Math.min(100, Math.round((loadKg / maxKg) * 100));
 
     const pLab = document.querySelector('[data-air-paxlab]');
     const bLab = document.querySelector('[data-air-baglab]');
@@ -114,12 +124,19 @@ const routes = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data 
     const ppEl = document.querySelector('[data-air-pp]');
     if (pLab) pLab.textContent = `${pax} pax`;
     if (bLab) bLab.textContent = `${bag} kg`;
-    if (tEl) tEl.textContent = `${mins} min block`;
+    if (tEl) tEl.textContent = `${mins} min (incl. 11m taxi)`;
     if (lEl) lEl.textContent = `${loadKg} / ${maxKg} kg (${status})`;
     if (fEl) fEl.textContent = `$${total.toLocaleString('en-US')}`;
     if (ppEl) ppEl.textContent = `$${perPax.toLocaleString('en-US')} / seat`;
+    if (barEl) {
+      barEl.style.width = `${pct}%`;
+      barEl.style.background = over ? 'var(--color-air-accent)' : 'var(--color-air-brand)';
+    }
+    for (const m of modes) {
+      if (m.parentElement) m.parentElement.style.borderColor = m.checked ? 'var(--color-air-brand)' : 'var(--color-air-line)';
+    }
   }
-  [rSel, paxIn, bagIn, ...modes].forEach((el) => el?.addEventListener('input', updateFlight));
-  modes.forEach((m) => m.addEventListener('change', updateFlight));
-  updateFlight();
+  for (const el of [rSel, paxIn, bagIn, ...modes]) el?.addEventListener('input', updateAirstrip);
+  for (const m of modes) m.addEventListener('change', updateAirstrip);
+  updateAirstrip();
 </script>

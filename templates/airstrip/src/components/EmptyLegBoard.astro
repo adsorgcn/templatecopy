@@ -1,0 +1,43 @@
+---
+/** @block airstrip/section/EmptyLegBoard: Split-flap style 72-hour published empty-leg and corridor departure board */
+import { getCollection } from 'astro:content';
+const entries = await getCollection('routes');
+const routes = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data })).sort((a, b) => a.nm - b.nm);
+---
+<section id="empty-leg-board" class="mx-auto max-w-6xl px-5 py-10 md:py-12" aria-labelledby="board-heading">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">REPOSITIONING SEATS // RELEASED 72H PRIOR</p>
+      <h2 id="board-heading" class="mt-1 font-display text-3xl font-extrabold">Published Regional Corridor &amp; Empty-Leg Board</h2>
+    </div>
+    <a href="/routes/" class="font-mono text-xs font-bold underline" style="color:var(--color-air-brand)">Full Timetable ({routes.length} Sectors) &rarr;</a>
+  </div>
+
+  <div class="mt-6 overflow-x-auto rounded-2xl border" style="background:var(--color-air-card);border-color:var(--color-air-line)">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b font-mono text-[11px] uppercase" style="background:var(--color-air-panel);border-color:var(--color-air-line);color:var(--color-air-muted)">
+        <tr>
+          <th class="px-4 py-3">Sector</th>
+          <th class="px-4 py-3">Corridor</th>
+          <th class="px-4 py-3">Distance / Speed</th>
+          <th class="px-4 py-3">Empty-Leg Seat</th>
+          <th class="px-4 py-3">Whole Cabin</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y" style="border-color:var(--color-air-line)">
+        {routes.map((r) => (
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3.5 font-mono text-xs font-bold" style="color:var(--color-air-brand)">{r.code}</td>
+            <td class="px-4 py-3.5 font-semibold">
+              <a href={`/routes/${r.id}/`} class="hover:underline">{r.title}</a>
+              <span class="block text-xs font-normal" style="color:var(--color-air-muted)">{r.category}</span>
+            </td>
+            <td class="px-4 py-3.5 font-mono text-xs">{r.nm} NM · {r.cruiseKts} kts</td>
+            <td class="px-4 py-3.5 font-mono text-xs font-bold" style="color:var(--color-air-accent)">${r.emptySeatUsd} / seat</td>
+            <td class="px-4 py-3.5 font-mono text-xs">${r.charterUsd.toLocaleString('en-US')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

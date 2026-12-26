@@ -16,7 +16,7 @@ export const site = {
   },
   nav: [
     { label: "Air Corridors", href: '/routes/' },
-    { label: 'Interactive Tool', href: '/#interactive-tool' },
+    { label: 'Payload Desk', href: '/#payload-desk' },
     { label: 'Plans', href: '/plans/' },
     { label: 'About', href: '/about/' },
     { label: 'Contact', href: '/contact/' },

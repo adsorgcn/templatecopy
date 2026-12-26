@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import { site } from '../site.config';
 import Seo from '../components/Seo.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import AirwayMasthead from '../components/AirwayMasthead.astro';
+import HangarFooter from '../components/HangarFooter.astro';
 
 interface Props {
   title: string;
@@ -24,10 +24,10 @@ const adClient = site.ads.adsenseClient.trim();
     {adClient && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`} crossorigin="anonymous"></script>}
   </head>
   <body>
-    <Header />
+    <AirwayMasthead />
     <main id="main-content">
       <slot />
     </main>
-    <Footer />
+    <HangarFooter />
   </body>
 </html>

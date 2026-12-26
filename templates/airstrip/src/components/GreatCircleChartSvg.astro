@@ -1,0 +1,60 @@
+---
+/** @block airstrip/art/GreatCircleChartSvg: Bespoke aeronautical sectional great-circle arc, magnetic compass rose and turboprop CG envelope SVG */
+interface Props {
+  sector?: string;
+}
+const { sector = 'SECTOR PANC -> PADQ // 218 NM' } = Astro.props;
+---
+<figure class="rounded-2xl border p-4" style="background:var(--color-air-card);border-color:var(--color-air-line)">
+  <div class="mb-2.5 flex items-center justify-between border-b pb-2 font-mono text-[10.5px]" style="border-color:var(--color-air-line)">
+    <span style="color:var(--color-air-brand)">IFR SECTIONAL // 61.1743 N 149.9962 W</span>
+    <span style="color:var(--color-air-accent)">{sector}</span>
+  </div>
+  <svg viewBox="0 0 480 330" class="block h-auto w-full" role="img" aria-label={`Great-circle airway sectional chart, magnetic compass rose and turboprop station profile for ${sector}`}>
+    <rect x="5" y="5" width="470" height="320" rx="10" fill="#F2F6FA" stroke="#BFD0E2" stroke-width="1.2" />
+    <!-- Latitude / Longitude meridian arcs -->
+    <path d="M18 74 Q240 52 462 74 M18 152 Q240 132 462 152 M116 18 L98 206 M244 18 L244 206 M372 18 L390 206" stroke="#D2E0EE" stroke-width="1" fill="none" />
+
+    <!-- Magnetic Compass Rose (top left) with clear center label hub -->
+    <g transform="translate(76,84)">
+      <circle cx="0" cy="0" r="46" fill="none" stroke="#12386B" stroke-width="1.3" stroke-dasharray="2 3" />
+      <circle cx="0" cy="0" r="32" fill="#E3ECF5" fill-opacity="0.55" stroke="#12386B" stroke-width="1" />
+      <path d="M0 -42 L5 -14 L0 -19 L-5 -14 Z" fill="#C2410C" />
+      <path d="M0 42 V14 M0 -19 V-14 M-42 0 H-24 M24 0 H42" stroke="#12386B" stroke-width="1.1" />
+      <rect x="-23" y="-8" width="46" height="16" rx="4" fill="#FFFFFF" stroke="#BFD0E2" stroke-width="1" />
+      <text x="0" y="-48" text-anchor="middle" font-family="Martian Mono Variable, monospace" font-size="8.5" font-weight="700" fill="#12386B">N</text>
+      <text x="0" y="3" text-anchor="middle" font-family="Martian Mono Variable, monospace" font-size="7.2" font-weight="700" fill="#12386B">14&deg;E</text>
+    </g>
+
+    <!-- Great-Circle Airway Trajectory PANC -> PAHO -> PADQ -->
+    <path d="M126 154 Q238 48 398 116" fill="none" stroke="#C2410C" stroke-width="2.8" stroke-dasharray="7 4" />
+    <circle cx="126" cy="154" r="6" fill="#12386B" />
+    <circle cx="256" cy="91" r="5" fill="#FFFFFF" stroke="#12386B" stroke-width="2.2" />
+    <circle cx="398" cy="116" r="6" fill="#C2410C" />
+    <!-- Aircraft vector symbol along great-circle arc -->
+    <g transform="translate(296,86) rotate(10)">
+      <path d="M-12 0 H14 M2 -13 L6 0 L2 13 M-9 -6 L-6 0 L-9 6" stroke="#12386B" stroke-width="2.4" stroke-linecap="round" fill="none" />
+    </g>
+    <text x="108" y="173" font-family="Martian Mono Variable, monospace" font-size="9" font-weight="700" fill="#12386B">PANC</text>
+    <text x="240" y="77" font-family="Martian Mono Variable, monospace" font-size="8.5" fill="#12386B">PAHO</text>
+    <text x="382" y="135" font-family="Martian Mono Variable, monospace" font-size="9" font-weight="700" fill="#C2410C">PADQ</text>
+    <text x="292" y="54" font-family="Martian Mono Variable, monospace" font-size="8.5" fill="#44566D">FL180 · 270 KTAS</text>
+
+    <!-- Bottom Turboprop Fuselage Weight & Balance Station Diagram -->
+    <g transform="translate(24,212)">
+      <rect x="0" y="0" width="432" height="98" rx="8" fill="#E3ECF5" stroke="#BFD0E2" stroke-width="1.2" />
+      <text x="14" y="19" font-family="Martian Mono Variable, monospace" font-size="8.5" font-weight="700" fill="#12386B">PC-12 / CARAVAN CABIN STATION &amp; MTOW ENVELOPE</text>
+      <!-- Side profile fuselage silhouette -->
+      <path d="M36 62 L76 46 H298 L356 30 L372 30 L358 54 L388 58 L388 65 L296 68 H78 L48 70 Z" fill="#FFFFFF" stroke="#12386B" stroke-width="1.9" stroke-linejoin="round" />
+      <!-- Wing chord & propeller nose -->
+      <path d="M168 55 H242 L234 62 H174 Z" fill="#12386B" />
+      <line x1="34" y1="45" x2="34" y2="78" stroke="#C2410C" stroke-width="2.6" />
+      <!-- Cabin seat stations + aft cargo bay -->
+      <rect x="112" y="50" width="18" height="12" rx="2" fill="#E3ECF5" stroke="#12386B" />
+      <rect x="142" y="50" width="18" height="12" rx="2" fill="#E3ECF5" stroke="#12386B" />
+      <rect x="198" y="50" width="18" height="12" rx="2" fill="#E3ECF5" stroke="#12386B" />
+      <rect x="252" y="49" width="36" height="14" rx="2" fill="#C2410C" fill-opacity="0.22" stroke="#C2410C" />
+      <text x="14" y="88" font-family="Martian Mono Variable, monospace" font-size="8" fill="#44566D">8 PAX + 240 KG CARGO BAY // MAX PAYLOAD 940 KG</text>
+    </g>
+  </svg>
+</figure>

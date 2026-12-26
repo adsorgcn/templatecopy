@@ -1,0 +1,23 @@
+---
+/** @block airstrip/section/Part135SafetyLedger: Four-gate FAA Part 135 flight safety and de-ice custody strip */
+const standards = [
+  { code: 'OPS 01', title: 'Dual-Pilot IFR Crewing', body: 'Two ATP/Commercial instrument-rated pilots on every winter and over-water sector.' },
+  { code: 'OPS 02', title: 'FIKI Known-Icing Airframes', body: 'TKS/pneumatic de-ice boots, heated props and dual WAAS LPV approach minima.' },
+  { code: 'OPS 03', title: 'Iridium Spidertracks Telemetry', body: '15-second satellite position pings shared live with family or corporate logistics.' },
+  { code: 'OPS 04', title: '20-Minute Ramp Boarding', body: 'Pull directly up to Hangar 4 security gate; bags load straight to the aft cargo bay.' },
+];
+---
+<section class="border-y py-14" style="background:var(--color-air-panel);border-color:var(--color-air-line)" aria-labelledby="safety-heading">
+  <div class="mx-auto max-w-6xl px-5">
+    <h2 id="safety-heading" class="font-display text-2xl font-extrabold">FAA Part 135 Flight Operations Standards</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {standards.map((s) => (
+        <div class="rounded-xl border p-5" style="background:var(--color-air-card);border-color:var(--color-air-line)">
+          <p class="font-mono text-xs font-bold" style="color:var(--color-air-accent)">{s.code}</p>
+          <h3 class="mt-1.5 font-display text-lg font-bold">{s.title}</h3>
+          <p class="mt-2 text-xs leading-relaxed" style="color:var(--color-air-muted)">{s.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

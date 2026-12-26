@@ -1,0 +1,22 @@
+---
+/** @block airstrip/section/TurbopropFleetSpecs: Three-aircraft regional hangar fleet specification cards */
+const fleet = [
+  { tail: 'N408NW // PILATUS PC-12 NGX', role: 'Pressurized Mountain & Island Corridor', seats: '8 Executive / 1,020 kg Payload', strip: '2,490 ft gravel or paved · 285 KTAS · 53x52 in aft cargo door' },
+  { tail: 'N219NW // CESSNA 208B CARAVAN', role: 'Fjord Float & Backcountry Gravel Utility', seats: '8 Utility / 940 kg Payload', strip: '2,055 ft short-field STOL · 186 KTAS · fish-box & kayak tie-downs' },
+  { tail: 'N884NW // KING AIR 260', role: 'Twin-Turbine IFR All-Weather Commuter', seats: '7 Cabin / 890 kg Payload', strip: '3,300 ft FIKI known-icing certified · 310 KTAS · dual-crew standard' },
+];
+---
+<section class="mx-auto max-w-6xl px-5 py-16" aria-labelledby="fleet-heading">
+  <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-air-accent)">HANGAR 4 FLEET</p>
+  <h2 id="fleet-heading" class="mt-1 font-display text-3xl font-extrabold">Short-field turboprops built for high-latitude weather</h2>
+  <div class="mt-7 grid gap-5 md:grid-cols-3">
+    {fleet.map((f) => (
+      <article class="air-slip rounded-2xl p-6">
+        <p class="font-mono text-xs font-bold" style="color:var(--color-air-brand)">{f.tail}</p>
+        <h3 class="mt-2 font-display text-xl font-bold">{f.role}</h3>
+        <p class="mt-2 font-mono text-xs font-semibold" style="color:var(--color-air-accent)">{f.seats}</p>
+        <p class="mt-3 border-t pt-3 text-xs leading-relaxed" style="border-color:var(--color-air-line);color:var(--color-air-muted)">{f.strip}</p>
+      </article>
+    ))}
+  </div>
+</section>

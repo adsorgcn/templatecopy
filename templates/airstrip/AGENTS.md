@@ -10,6 +10,7 @@
 ::FACT{context|conf:confirmed}
   T:这是 airstrip 模板，定位为 支线包机、空程特价机票预订与通航航线时刻门户站。示例品牌 Northwind Charter Air 及站内所有机构名、地址、批号、价格与数据均为英文虚构样本。
   T:全部站点级设置集中在 src/site.config.ts；全部条目化业务数据按一条一文件存放在 src/content/routes/*.json 与 src/content/plans/*.json。
+  T:首页按区域航图与空程调度台七段架构编排（FlightdeckHero 配 GreatCircleChartSvg 大圆航线罗盘与机身配载剖面图版、EmptyLegBoard 72小时特价空程牌、FlightDispatcher 航程与最大起飞配载计算器、TurbopropFleetSpecs、Part135SafetyLedger、DispatchFaq、HangarCharterBand）。
   T:当网址仍为 https://example.com 时，全站页面输出 noindex 且 robots.txt 禁止抓取；改成正式域名后自动放开收录。
   T:广告位（AdSlot）与收款结账按钮（CheckoutLink）严格读取 src/site.config.ts，未填写时静默隐藏或回退到咨询页，绝不渲染空框。
 
