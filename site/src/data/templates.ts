@@ -54,6 +54,11 @@ export const templates: TemplateLook[] = [
   { slug: 'arcade', demoBrand: 'Clockwork Harbor', ground: '#0C141B' },
   { slug: 'commons', demoBrand: 'Watershed Trust', ground: '#F7F6F1' },
   { slug: 'monogram', demoBrand: 'Henrik Lind', ground: '#F7F7F5' },
+  { slug: 'apothecary', demoBrand: 'Linden & Mortar', ground: '#F5F2EA' },
+  { slug: 'kennel', demoBrand: 'Briarhound Provisions', ground: '#FAF5EB' },
+  { slug: 'cockpit', demoBrand: 'Watchtower Ops', ground: '#0A0E15' },
+  { slug: 'airstrip', demoBrand: 'Northwind Charter Air', ground: '#F2F6FA' },
+  { slug: 'cartograph', demoBrand: 'VeldMap Atlas', ground: '#F7F4EC' },
 ];
 
 export const lookOf = (slug: string): TemplateLook | undefined => templates.find((t) => t.slug === slug);

@@ -60,7 +60,7 @@ What every template shares: site settings live in one file, `src/site.config.ts`
 
 **From a terminal.** `npx tplcopy` lists the templates. `npx tplcopy <name> [folder]` copies one into an empty folder; then `cd` in, `npm install`, `npm run dev`. Hand `AGENTS.md` in that folder to your AI and say what site you want. `README.md` in the folder is the same guide for people.
 
-**Modular building blocks and offline MCP server.** Every template's Design DNA (`@theme` tokens, self-hosted Fontsource stacks, `DESIGN.md`) and all 458 Astro components (`chrome`, `hero`, `interactive`, `section`, `art`, `monetization`, `ui`) can also be queried or grafted individually—either from the CLI or by registering `npx tplcopy mcp` as a local Stdio MCP server (`list_dnas`, `get_dna`, `search_blocks`, `get_block`, `copy_template`, `copy_block`):
+**Modular building blocks and offline MCP server.** Every template's Design DNA (`@theme` tokens, self-hosted Fontsource stacks, `DESIGN.md`) and all 528 Astro components (`chrome`, `hero`, `interactive`, `section`, `art`, `monetization`, `ui`) can also be queried or grafted individually—either from the CLI or by registering `npx tplcopy mcp` as a local Stdio MCP server (`list_dnas`, `get_dna`, `search_blocks`, `get_block`, `copy_template`, `copy_block`):
 
 ```bash
 npx tplcopy blocks --group interactive
@@ -107,7 +107,7 @@ npx tplcopy mcp
 
 **Codex, Hermes, Gemini CLI and other agents.** Start the agent inside a clone of this repository: Codex and Hermes read `AGENTS.md`, Gemini CLI reads `GEMINI.md`, which imports it. Inside a copied template, the template's own `AGENTS.md` takes over.
 
-**DeepSeek Harness.** The npm package is also a DSH plugin. In the DSH sidebar open Plugins, choose Add plugin and enter `tplcopy`, then say 「建站：AI 工具导航站」 or any site you want. The plugin registers the skill `templatecopy` and the tool `templatecopy_book`, which hands the bundled book to the model one part at a time (`part=toc` first). The book and all thirty-six templates ship inside the package, so picking and copying a template need no network, and the plugin reads no keys. Without the plugin, put `skills/templatecopy` into your workspace's `.dsh/skills/` and say the same.
+**DeepSeek Harness.** The npm package is also a DSH plugin. In the DSH sidebar open Plugins, choose Add plugin and enter `tplcopy`, then say 「建站：AI 工具导航站」 or any site you want. The plugin registers the skill `templatecopy` and the tool `templatecopy_book`, which hands the bundled book to the model one part at a time (`part=toc` first). The book and all forty-one templates ship inside the package, so picking and copying a template need no network, and the plugin reads no keys. Without the plugin, put `skills/templatecopy` into your workspace's `.dsh/skills/` and say the same.
 
 ## Add a template
 

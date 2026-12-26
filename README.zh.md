@@ -8,7 +8,7 @@
 npx tplcopy radar my-site
 ```
 
-## 三十六套模板
+## 四十一套模板
 
 | 模板 | 什么站 | 拿来赚什么钱 | 这套独有的交互 | 演示 |
 |---|---|---|---|---|
@@ -54,13 +54,13 @@ npx tplcopy radar my-site
 | [airstrip](templates/airstrip/) | 支线包机、空程特价机票预订与通航航线时刻门户站 | 整舱包机定金、空程回程散客特价座位直订、高频通勤次卡与特种货运包机 | 在航程图点选起降航线，拨动乘员人数与行李公斤数，在整舱包机与空程单座票价间一键切换并实时核验飞行时长与载重安全余量 | [airstrip.templatecopy.com](https://airstrip.templatecopy.com/) |
 | [cartograph](templates/cartograph/) | 交互式知识图谱、架构决策记录（ADR）图鉴与系统拓扑门户站 | 企业架构诊断与灾备审计服务、离线代码库图谱商业授权、技术尽职调查顾问单 | 点选四层安全域矢量架构图上的任意节点或开启故障演练开关，当场高亮上游调用方、朱红故障爆炸半径、降级逃生链路与对应架构决策记录（ADR） | [cartograph.templatecopy.com](https://cartograph.templatecopy.com/) |
 
-三十六套共同的地方：站点信息集中在 `src/site.config.ts` 一个文件，内容一条一个文件放在 `src/content/`；网址还是 `https://example.com` 时整站不让搜索引擎收录，换成你的域名后自动放开；广告位、收款按钮、联盟链接都读配置，不填就不显示；关于、联系、隐私、条款页都有，卖东西的另有退款和配送页；字体、图片、脚本全部本地；`npm run check:site` 逐页自检，`npm run deploy` 发到 Cloudflare Workers。示例内容是英文、虚构的。需要 Node 22.23.4 或更新（Astro 7 的要求）。
+四十一套共同的地方：站点信息集中在 `src/site.config.ts` 一个文件，内容一条一个文件放在 `src/content/`；网址还是 `https://example.com` 时整站不让搜索引擎收录，换成你的域名后自动放开；广告位、收款按钮、联盟链接都读配置，不填就不显示；关于、联系、隐私、条款页都有，卖东西的另有退款和配送页；字体、图片、脚本全部本地；`npm run check:site` 逐页自检，`npm run deploy` 发到 Cloudflare Workers。示例内容是英文、虚构的。需要 Node 22.23.4 或更新（Astro 7 的要求）。
 
 ## 怎么用
 
 **终端里。** `npx tplcopy` 列出全部模板。`npx tplcopy <模板名> [目录]` 把一套复制到空目录里，然后进目录 `npm install`、`npm run dev`。把目录里的 `AGENTS.md` 交给你的 AI，告诉它你要什么站。目录里的 `README.md` 是写给人看的同一份说明。
 
-**模块化积木块与离线 MCP 服务。** 三十六套样本同时拆解为 36 组视觉母体（`@theme` 令牌、本地字体栈、`DESIGN.md`）与 458 个标准化的 Astro 积木块（`chrome`、`hero`、`interactive`、`section`、`art`、`monetization`、`ui`）。工程书或任何 AI Agent 既可直接用命令行检索并跨模板抽离积木（连同其本地辅助模块一起写入目标项目），也可把 `npx tplcopy mcp` 配成零联网的本地 Stdio MCP 服务（提供 `list_dnas`、`get_dna`、`search_blocks`、`get_block`、`copy_template`、`copy_block` 六个工具）：
+**模块化积木块与离线 MCP 服务。** 四十一套样本同时拆解为 41 组视觉母体（`@theme` 令牌、本地字体栈、`DESIGN.md`）与 528 个标准化的 Astro 积木块（`chrome`、`hero`、`interactive`、`section`、`art`、`monetization`、`ui`）。工程书或任何 AI Agent 既可直接用命令行检索并跨模板抽离积木（连同其本地辅助模块一起写入目标项目），也可把 `npx tplcopy mcp` 配成零联网的本地 Stdio MCP 服务（提供 `list_dnas`、`get_dna`、`search_blocks`、`get_block`、`copy_template`、`copy_block` 六个工具）：
 
 ```bash
 npx tplcopy blocks --group interactive
@@ -107,7 +107,7 @@ npx tplcopy mcp
 
 **Codex、Hermes、Gemini CLI 等。** 在 git clone 下来的本仓库目录里启动它：Codex、Hermes 读 `AGENTS.md`，Gemini CLI 读 `GEMINI.md`（它引入 `AGENTS.md`）。进到复制出来的模板目录后，由那套自己的 `AGENTS.md` 接手。
 
-**DeepSeek Harness。** 这个 npm 包本身就是 DSH 插件。在 DSH 侧栏打开「插件」，点「添加插件」，填 `tplcopy`，装好后说「建站：AI 工具导航站」或你要的任何站。插件注册一个技能 `templatecopy` 和一个取书工具 `templatecopy_book`，工具把随包带的工程书一段一段交给模型（先取 `part=toc`）。书和三十六套模板都随包带着，挑模板、取模板都不联网，插件也不读你的任何钥匙。不装插件的话，把 `skills/templatecopy` 放进工作区的 `.dsh/skills/`，说同样的话。
+**DeepSeek Harness。** 这个 npm 包本身就是 DSH 插件。在 DSH 侧栏打开「插件」，点「添加插件」，填 `tplcopy`，装好后说「建站：AI 工具导航站」或你要的任何站。插件注册一个技能 `templatecopy` 和一个取书工具 `templatecopy_book`，工具把随包带的工程书一段一段交给模型（先取 `part=toc`）。书和四十一套模板都随包带着，挑模板、取模板都不联网，插件也不读你的任何钥匙。不装插件的话，把 `skills/templatecopy` 放进工作区的 `.dsh/skills/`，说同样的话。
 
 ## 怎么加新模板
 

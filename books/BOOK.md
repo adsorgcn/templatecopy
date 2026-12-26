@@ -34,7 +34,7 @@
 
 ::RULE{pick_by_one_line then 按用户那一句话从 templates.json 挑一套；导航目录→radar，AI 或深色 SaaS→lumen，浅色 B2B SaaS 金融 API→ledger，写文章吃广告→quill，卖课→cohort，文档教程→manual，卖实物→shelf，工作室机构接单→atelier，招聘榜单→roster，诊所康养门店预约→linen，大会活动售票→summit，App 桌面软件下载→pocket，酒店民宿直订→harbor，餐厅咖啡酒馆→bistro，房产空间租售→parcel，播客电台音频→airwave，测评比价排行榜→benchmark，开源工具 CLI 插件授权→launchpad，外贸工厂制造出海→forge，律所财税专业机构→counsel，AI 技能与 MCP 市场→nexus，卖字体图标数字素材→foundry，状态监控与安全信任中心→beacon，零知识密码学协议→cipher，健身房普拉提运动馆→tempo，租车游艇房车租赁→fleet，装修木作庭院施工→timber，汽修维保本地技术店→garage，旅行社徒步定制游→compass，美术馆画廊版画展览→gallery，新闻门户财经早报→gazette，高校院系科研实验室→academy，品牌 VI 手册与设计系统→canon，独立游戏与 Press Kit→arcade，公益基金会开源资助→commons，个人主页简历顾问名片→monogram，线上药房营养补剂→apothecary，宠物用品鲜粮洗护→kennel，运营看板后台控制台→cockpit，机票航线与商务包机→airstrip，知识图谱与架构拓扑站→cartograph；细一点的对应看 @PICK|source:本书}
 ::RULE{say_before_acting then 先告诉用户选了哪套和理由，理由说站型、赚钱方式、那套独有的交互，附上演示地址；用户点头才动手；用户要换就换|source:本书}
-::RULE{near_miss then 三十六套都对不上时，说最近的是哪套、差在哪；用户仍要就用那套改，不要硬说合适|source:本书}
+::RULE{near_miss then 四十一套都对不上时，说最近的是哪套、差在哪；用户仍要就用那套改，不要硬说合适|source:本书}
 ::RULE{follow_the_template_book then 取到模板后读那套目录里的 AGENTS.md 全文，问五件事、改配置、换内容、上线前必换、build、check:site、预览、deploy 都照它做|source:本书}
 ::RULE{user_language then 跟用户说话用用户的语言；站的示例内容是英文，用户要中文站就把内容换成中文|source:本书}
 ::RULE{seo_after_launch then 上线后建议用户做一次 SEO 体检；装了 DSH 的说「SEO 体检」加网址|source:本书}

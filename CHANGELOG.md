@@ -3,6 +3,24 @@
 Every release is published to npm as `tplcopy` and tagged `v<version>` on the same commit.
 每次发包都打 tag `v<版本>`，tag 和发包是同一个提交。
 
+## 1.3.0 (2026-12-26)
+
+Five more original Astro templates, bringing the library from thirty-six to forty-one; the block index grows from 458 to 528 standardized `@block` components across 41 Design DNAs. Every template ships as a standalone static site project with local Fontsource typography, its own inline SVG hero art and one interactive calculator or map no other template has.
+
+- apothecary: online pharmacy, compounding dispensary and OTC health storefront (Pick up to three remedies on the dispensary counter and dial your refill interval: it flags morning-vs-evening spacing, cold-pack dispatch rules and daily cost to the cent)
+- kennel: specialty pet nutrition, gear storefront and grooming shop (Pick dog or cat, life stage, trail activity and weight in kilograms: the bowl calibrator computes exact daily kcal, morning and evening gram scoops, and monthly pouch boxes)
+- cockpit: operations dashboard, public metrics portal and back-office admin console (Flip between 7D, 30D, QTD and YTD windows, slide expansion-vs-churn basis points to recompute NRR and ARR live, filter severity queues, and export a reconciled CSV)
+- airstrip: regional air charter, empty-leg flight booking and aviation route portal (Pick an air corridor on the range map, dial passengers and baggage kg, and flip between Full Cabin Charter and Empty-Leg Per-Seat fares to check block time and payload margin)
+- cartograph: interactive knowledge graph, ADR atlas and system architecture portal (Click any node on the four-zone SVG architecture map or toggle Simulate Outage to light upstream callers, vermilion failure blast radius, failover routes and the governing ADR)
+
+再增五套原创 Astro 模板，全库从三十六套扩至四十一套；积木索引从 458 块增至 528 块，覆盖 41 组视觉母体。每套都是独立静态站项目，本地字体、各自的内嵌 SVG 首屏插画，以及一个别家没有的交互算器或地图。
+
+- apothecary：线上药房、配方制剂馆与保健营养品独立站（在配方柜勾选最多三种制剂并切换续订周期，当场标出早晚错峰服用提醒、冷链保温发货标记与精确到分的日均花费）。
+- kennel：宠物鲜粮营养独立站、户外牵引装备与洗护门店站（选猫犬种类、年龄阶段、运动量并拖动体重滑块，食盆标尺当场算出每日所需千卡、早晚克数勺量与每月鲜粮袋数）。
+- cockpit：运营数据看板、公开透明指标门户（Open Startup）与企业后台控制台站（切换 7D/30D/QTD/YTD 统计窗口并拨动增购与流失基点实时重算净留存（NRR）与年化营收，按告警等级过滤工单队列并直出对账 CSV）。
+- airstrip：支线包机、空程特价机票预订与通航航线时刻门户站（在航程图点选起降航线，拨动乘员人数与行李公斤数，在整舱包机与空程单座票价间一键切换并实时核验飞行时长与载重安全余量）。
+- cartograph：交互式知识图谱、架构决策记录（ADR）图鉴与系统拓扑门户站（点选四层安全域矢量架构图上的任意节点或开启故障演练开关，当场高亮上游调用方、朱红故障爆炸半径、降级逃生链路与对应架构决策记录（ADR））。
+
 ## 1.2.1 (2026-12-22)
 
 Review fixes after the 1.2.0 release. Four templates passed a literal `&amp;` into a component prop, so nine headings and labels showed the entity instead of an ampersand.

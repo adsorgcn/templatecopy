@@ -1,8 +1,8 @@
 {
   "name": "templatecopy",
   "displayName": "Template Copy",
-  "version": "1.2.1",
-  "description": "Build a website from thirty-six original Astro templates covering directories, SaaS, fintech, magazines, news wires, courses, universities, docs, brand manuals, physical & digital shops, agencies, law firms, OEM factories, job boards, clinics, gyms, summits, apps, hotels, restaurants, real estate, charter fleets, renovations, workshops, expeditions, art galleries, podcasts, benchmarks, CLIs, MCP registries, trust centers, ZK protocols, indie games, nonprofits and personal CVs. Deploys to your own Cloudflare.",
+  "version": "1.3.0",
+  "description": "Build a website from forty-one original Astro templates covering directories, SaaS, fintech, magazines, news wires, courses, universities, docs, brand manuals, physical & digital shops, agencies, law firms, OEM factories, job boards, clinics, gyms, summits, apps, hotels, restaurants, real estate, charter fleets, renovations, workshops, expeditions, art galleries, podcasts, benchmarks, CLIs, MCP registries, trust centers, ZK protocols, indie games, nonprofits, personal CVs, online pharmacies, pet nutrition and grooming shops, ops dashboards and admin consoles, air charter and empty-leg booking, and architecture knowledge graphs with ADR atlases. Deploys to your own Cloudflare.",
   "author": {
     "name": "Eastsoft Inc.",
     "url": "https://templatecopy.com"
