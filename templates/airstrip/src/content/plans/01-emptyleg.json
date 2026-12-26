@@ -1,0 +1,13 @@
+{
+  "order": 1,
+  "planKey": "emptyleg",
+  "name": "Empty-Leg Seat Alert & Direct Fare",
+  "price": "$0",
+  "unit": "annual membership",
+  "blurb": "Book individual repositioning seats 72 hours before departure at 55%-65% below private charter rates.",
+  "perks": [
+    "15-minute private FBO ramp check-in",
+    "25 kg soft-sided luggage included",
+    "Instant SMS/email corridor release alerts"
+  ]
+}

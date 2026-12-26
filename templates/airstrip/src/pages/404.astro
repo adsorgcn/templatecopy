@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page Not Found" description="The requested page could not be found on this site." noindex={true}>
+  <section class="mx-auto max-w-3xl px-5 py-20 text-center">
+    <p class="font-mono text-xs uppercase" style="color:var(--color-air-accent)">HTTP 404</p>
+    <h1 class="mt-2 font-display text-3xl font-bold">Page Not Found</h1>
+    <p class="mt-3 text-sm opacity-80">The address may have moved. Return to the main workbench or browse our directory.</p>
+    <a href="/" class="mt-6 inline-block rounded-lg px-5 py-2.5 text-sm font-semibold" style="background:var(--color-air-brand);color:var(--color-air-on-brand)">Back to Home</a>
+  </section>
+</BaseLayout>

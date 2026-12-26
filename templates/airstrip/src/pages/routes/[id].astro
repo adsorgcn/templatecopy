@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SchematicArt from '../../components/SchematicArt.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('routes');
+  return entries.map((entry) => ({
+    params: { id: entry.id.replace(/\.json$/, '') },
+    props: { item: entry.data },
+  }));
+}
+
+const { item } = Astro.props;
+---
+<BaseLayout title={item.title} description={item.summary}>
+  <article class="mx-auto max-w-4xl px-5 py-12">
+    <a href="/routes/" class="font-mono text-xs underline">&larr; Back to Air Corridors</a>
+    <p class="mt-4 font-mono text-xs uppercase" style="color:var(--color-air-accent)">{item.code} · {item.category}</p>
+    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">{item.title}</h1>
+    <p class="mt-4 text-base leading-relaxed opacity-90">{item.summary}</p>
+    <div class="mt-6 rounded-xl border p-5 font-mono text-xs" style="background:var(--color-air-panel);border-color:var(--color-air-line)">
+      Specification: {item.spec}
+    </div>
+    <div class="mt-8">
+      <SchematicArt label={item.code} />
+    </div>
+  </article>
+</BaseLayout>

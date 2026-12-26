@@ -1,0 +1,13 @@
+{
+  "order": 3,
+  "planKey": "cabin25",
+  "name": "25-Hour Corporate Cabin Block",
+  "price": "$64,000",
+  "unit": "25 occupied flight hours",
+  "blurb": "Guaranteed PC-12 or King Air cabin availability on 6 hours notice with zero repositioning ferry fees.",
+  "perks": [
+    "Zero ferry-leg deadhead charges",
+    "30% SAF sustainable aviation fuel blend",
+    "Dedicated flight follower & hangar parking"
+  ]
+}

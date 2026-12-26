@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+<BaseLayout title="Terms of Service" description="Governing service terms, acceptable use and liability boundaries for Northwind Regional Aviation Inc..">
+  <section class="mx-auto max-w-3xl px-5 py-12">
+    <p class="font-mono text-xs uppercase" style="color:var(--color-air-accent)">{site.company.legalName}</p>
+    <h1 class="mt-2 font-display text-3xl font-bold">Terms of Service</h1>
+    <p class="mt-4 text-base leading-relaxed opacity-90">All offerings listed on Northwind Charter Air are governed by written order confirmations issued by Northwind Regional Aviation Inc., registered at 4720 Floatplane Basin Rd, Hangar 4, Anchorage, AK 99502, United States.</p>
+  </section>
+</BaseLayout>

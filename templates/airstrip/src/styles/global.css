@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+@import '@fontsource-variable/martian-mono/wght.css';
+
+@theme {
+  --color-air-bg: #F3F6FA;
+  --color-air-panel: #E4ECF5;
+  --color-air-line: #C5D3E3;
+  --color-air-ink: #101A29;
+  --color-air-muted: #47586F;
+  --color-air-brand: #153E75;
+  --color-air-accent: #C2410C;
+  --color-air-on-brand: #F3F6FA;
+
+  --font-head: 'Archivo Variable', system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-code: 'Martian Mono Variable', Consolas, monospace;
+
+  --text-hero: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem);
+  --ease-air: cubic-bezier(0.22, 0.68, 0.12, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html {
+    background: var(--color-air-bg);
+    color: var(--color-air-ink);
+    font-family: var(--font-sans);
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  .font-display{font-family:var(--font-head)}
+  .font-mono{font-family:var(--font-code);font-variant-numeric:tabular-nums}
+}

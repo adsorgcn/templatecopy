@@ -1,0 +1,12 @@
+{
+  "title": "Seattle Boeing Field (KBFI) \u2192 Friday Harbor",
+  "code": "NW-208 \u00b7 Caravan EX",
+  "category": "Island Commuter",
+  "nm": 74,
+  "cruiseKts": 182,
+  "maxPayloadKg": 860,
+  "charterUsd": 1950,
+  "emptySeatUsd": 185,
+  "summary": "28-minute San Juan Archipelago commuter hop bypassing ferry queues with direct marina shuttle.",
+  "spec": "74 NM \u00b7 28 min block time \u00b7 Low-altitude scenic VFR/IFR corridor."
+}

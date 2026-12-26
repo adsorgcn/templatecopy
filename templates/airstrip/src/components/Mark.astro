@@ -1,0 +1,10 @@
+---
+/** @block airstrip/chrome/Mark: Bespoke geometric SVG brand emblem for Northwind Charter Air */
+interface Props {
+  size?: number;
+}
+const { size = 30 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" fill="none">
+  <rect rx="7" width="28" height="28" x="2" y="2" fill="var(--color-air-panel)" stroke="var(--color-air-brand)" stroke-width="1.6"/><path d="M7 18.5 24.5 11l-5.2 12.5-3.6-4.4-4.7 1.8 1.2-3.4-5.2 1Z" fill="var(--color-air-brand)"/><circle cx="24.5" cy="11" r="1.8" fill="var(--color-air-accent)"/>
+</svg>

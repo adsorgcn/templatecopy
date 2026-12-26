@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBanner from '../components/HeroBanner.astro';
+import FlightDispatcher from '../components/FlightDispatcher.astro';
+import CollectionCards from '../components/CollectionCards.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { site } from '../site.config';
+---
+<BaseLayout title={site.name} description={site.description}>
+  <HeroBanner />
+  <FlightDispatcher />
+  <AdSlot slotName="home" />
+  <CollectionCards />
+</BaseLayout>

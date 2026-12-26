@@ -1,0 +1,12 @@
+{
+  "title": "Anchorage (PANC) \u2192 Chugach \u2192 Valdez Fjord",
+  "code": "NW-118 \u00b7 King Air 260",
+  "category": "Twin Turboprop",
+  "nm": 118,
+  "cruiseKts": 290,
+  "maxPayloadKg": 980,
+  "charterUsd": 2900,
+  "emptySeatUsd": 260,
+  "summary": "All-weather twin-turboprop corridor over Prince William Sound for marine engineering crews and alpine lodges.",
+  "spec": "118 NM \u00b7 34 min block time \u00b7 Dual-pilot IFR certified."
+}

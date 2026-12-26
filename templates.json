@@ -739,5 +739,24 @@
     "demo": "https://cockpit.templatecopy.com/",
     "path": "templates/cockpit",
     "version": "1.0.0"
+  },
+  {
+    "name": "airstrip",
+    "title": "Airstrip",
+    "kind": {
+      "en": "Regional air charter, empty-leg flight booking and aviation route portal",
+      "zh": "支线包机、空程特价机票预订与通航航线时刻门户站"
+    },
+    "earns": {
+      "en": "Private cabin charter deposits, published empty-leg per-seat bookings, commuter flight cards and cargo hops",
+      "zh": "整舱包机定金、空程回程散客特价座位直订、高频通勤次卡与特种货运包机"
+    },
+    "signature": {
+      "en": "Pick an air corridor on the range map, dial passengers and baggage kg, and flip between Full Cabin Charter and Empty-Leg Per-Seat fares to check block time and payload margin.",
+      "zh": "在航程图点选起降航线，拨动乘员人数与行李公斤数，在整舱包机与空程单座票价间一键切换并实时核验飞行时长与载重安全余量"
+    },
+    "demo": "https://airstrip.templatecopy.com/",
+    "path": "templates/airstrip",
+    "version": "1.0.0"
   }
 ]

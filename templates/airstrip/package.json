@@ -1,0 +1,30 @@
+{
+  "name": "airstrip-site-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Airstrip: Regional air charter, empty-leg flight booking and aviation route portal. Static Astro 7 + Tailwind 4 template.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:site": "node scripts/check-site.mjs",
+    "deploy": "npm run build && npx wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT",
+  "author": "Eastsoft Inc."
+}

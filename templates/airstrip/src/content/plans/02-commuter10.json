@@ -1,0 +1,13 @@
+{
+  "order": 2,
+  "planKey": "commuter10",
+  "name": "10-Flight Regional Commuter Card",
+  "price": "$2,850",
+  "unit": "10 transferable seat credits",
+  "blurb": "Fixed per-seat rate across all island and coastal commuter hops with zero peak-weekend surge.",
+  "perks": [
+    "Transferable across colleagues & family",
+    "45-minute flexible flight change window",
+    "Priority standby on full-cabin repositions"
+  ]
+}

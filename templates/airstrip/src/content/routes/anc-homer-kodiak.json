@@ -1,0 +1,12 @@
+{
+  "title": "Anchorage (PANC) \u2192 Homer \u2192 Kodiak Harbor",
+  "code": "NW-104 \u00b7 PC-12 NGX",
+  "category": "Coastal Turboprop",
+  "nm": 224,
+  "cruiseKts": 265,
+  "maxPayloadKg": 940,
+  "charterUsd": 3850,
+  "emptySeatUsd": 310,
+  "summary": "Pressurized single-engine turboprop hop clearing Cook Inlet weather with gravel-strip and harbour-transfer capability.",
+  "spec": "224 NM \u00b7 58 min block time \u00b7 8 executive seats + 940 kg useful cabin load."
+}
