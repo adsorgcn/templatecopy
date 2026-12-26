@@ -10,6 +10,7 @@
 ::FACT{context|conf:confirmed}
   T:这是 cockpit 模板，定位为 运营数据看板、公开透明指标门户（Open Startup）与企业后台控制台站。示例品牌 Watchtower Ops 及站内所有机构名、地址、批号、价格与数据均为英文虚构样本。
   T:全部站点级设置集中在 src/site.config.ts；全部条目化业务数据按一条一文件存放在 src/content/queues/*.json 与 src/content/plans/*.json。
+  T:首页按深色运维监控与营收队列控制台七段架构编排（WatchtowerHero 配 WaveformRackSvg 延迟示波器与机架图版、SloHeartbeatStrip、CommandMatrix 留存模拟与工单分诊台、RunbookStreamGrid、WebhookAuditTable、OnCallFaq、IncidentDrillBand）。
   T:当网址仍为 https://example.com 时，全站页面输出 noindex 且 robots.txt 禁止抓取；改成正式域名后自动放开收录。
   T:广告位（AdSlot）与收款结账按钮（CheckoutLink）严格读取 src/site.config.ts，未填写时静默隐藏或回退到咨询页，绝不渲染空框。
 

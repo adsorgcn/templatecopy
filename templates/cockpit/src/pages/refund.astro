@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="Refund & Cancellation Policy" description="Clear return windows, pro-rata cancellations and dispute handling at Watchtower Ops.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-ckp-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">Refund & Cancellation Policy</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Requests submitted to ops@example.com within 30 calendar days of dispatch or billing are reviewed within two business days under Watchtower Telemetry Systems Inc. written guarantees.</p>
+<BaseLayout title="Subscription & Cancellation Policy" description="Billing cycle pro-rata and cancellation terms for Watchtower Ops.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="ckp-module rounded-2xl p-8">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ckp-brand)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Subscription & Cancellation Policy</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ckp-muted)">Monthly Ops Desk subscriptions may be canceled prior to any renewal cycle; annual white-label licenses carry a 30-day onboarding acceptance window.</p>
+      
+    </div>
   </section>
 </BaseLayout>

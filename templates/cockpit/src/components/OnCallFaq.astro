@@ -1,0 +1,24 @@
+---
+/** @block cockpit/section/OnCallFaq: Technical control-plane FAQ covering public metrics portals, CSV digests and white-label seats */
+const faqs = [
+  { q: 'Can we publish the NRR and uptime view publicly while keeping work queues private?', a: 'Yes. Deploy the static public telemetry routes to Cloudflare Workers at metrics.yourdomain.com while gating queue detail routes behind Cloudflare Access zero-trust policies.' },
+  { q: 'How does CSV ledger export handle filtered severity views?', a: 'The Export Reconciled CSV action serializes only the currently active queue rows visible in your severity filter so finance and on-call leads get clean audit slices.' },
+  { q: 'Does Watchtower Ops load any third-party charting or analytics scripts?', a: 'Zero. Every oscilloscope curve, step bar and font file ships locally inside the static build for sub-second cold loads and strict CSP compliance.' },
+];
+---
+<section class="mx-auto max-w-6xl px-5 py-16" aria-labelledby="ckp-faq-heading">
+  <div class="grid gap-8 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ckp-brand)">OPERATOR BRIEFING</p>
+      <h2 id="ckp-faq-heading" class="mt-2 font-display text-3xl font-bold">Architecture &amp; deployment FAQ</h2>
+    </div>
+    <div class="space-y-3 lg:col-span-8">
+      {faqs.map((f, i) => (
+        <details class="ckp-module rounded-xl p-5" open={i === 0}>
+          <summary class="cursor-pointer font-display text-base font-bold">{f.q}</summary>
+          <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--color-ckp-muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

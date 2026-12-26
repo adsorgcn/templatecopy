@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SchematicArt from '../../components/SchematicArt.astro';
+import WaveformRackSvg from '../../components/WaveformRackSvg.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -14,16 +14,22 @@ export async function getStaticPaths() {
 const { item } = Astro.props;
 ---
 <BaseLayout title={item.title} description={item.summary}>
-  <article class="mx-auto max-w-4xl px-5 py-12">
-    <a href="/queues/" class="font-mono text-xs underline">&larr; Back to Runbooks & Streams</a>
-    <p class="mt-4 font-mono text-xs uppercase" style="color:var(--color-ckp-accent)">{item.code} · {item.category}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">{item.title}</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">{item.summary}</p>
-    <div class="mt-6 rounded-xl border p-5 font-mono text-xs" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)">
-      Specification: {item.spec}
-    </div>
-    <div class="mt-8">
-      <SchematicArt label={item.code} />
+  <article class="mx-auto max-w-5xl px-5 py-14">
+    <a href="/queues/" class="font-mono text-xs underline" style="color:var(--color-ckp-brand)">&larr; All Operational Queues</a>
+    <div class="mt-6 grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="font-mono text-xs uppercase" style="color:var(--color-ckp-accent)">{item.code} · {item.category} · {item.severity}</p>
+        <h1 class="mt-2 font-display text-4xl font-bold">{item.title}</h1>
+        <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ckp-muted)">{item.summary}</p>
+        <div class="mt-6 ckp-bezel rounded-xl p-5 font-mono text-xs space-y-2">
+          <div>SLA Target: {item.slaMinutes} minutes</div>
+          <div>Open Backlog: {item.openCount} items</div>
+          <div>Specification: {item.spec}</div>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <WaveformRackSvg streamId={item.code} />
+      </div>
     </div>
   </article>
 </BaseLayout>

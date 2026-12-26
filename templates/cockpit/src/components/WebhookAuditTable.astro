@@ -1,0 +1,37 @@
+---
+/** @block cockpit/section/WebhookAuditTable: Deterministic event-stream reconciliation and dead-letter quarantine schema */
+const pipelines = [
+  { pipe: 'billing.invoice.settled', key: 'sha256(inv_id + attempt)', window: '60s sliding dedupe', quarantine: 'Auto-halt on > 0.5% currency mismatch' },
+  { pipe: 'usage.meter.rollup', key: 'tenant_id + hour_bucket', window: '300s watermark seal', quarantine: 'Replayable WAL segment in cold object store' },
+  { pipe: 'dunning.retry.escalated', key: 'sub_id + cycle_seq', window: '24h exponential backoff', quarantine: 'Routes > $2.5k ARR accounts to Churn Save desk' },
+  { pipe: 'compliance.export.digest', key: 'merkle_root_hourly', window: 'Immutable append log', quarantine: 'Blocks non-signed webhook origins at edge' },
+];
+---
+<section class="border-y py-16" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)" aria-labelledby="audit-heading">
+  <div class="mx-auto max-w-6xl px-5">
+    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ckp-accent)">IDEMPOTENCY &amp; LEDGER INTEGRITY</p>
+    <h2 id="audit-heading" class="mt-1 font-display text-3xl font-bold">Every webhook reconciled before it touches ARR.</h2>
+    <div class="mt-6 overflow-x-auto rounded-xl border" style="background:var(--color-ckp-bg);border-color:var(--color-ckp-line)">
+      <table class="w-full text-left text-xs font-mono">
+        <thead class="border-b uppercase" style="background:var(--color-ckp-card);border-color:var(--color-ckp-line);color:var(--color-ckp-muted)">
+          <tr>
+            <th class="px-4 py-3">Event Stream</th>
+            <th class="px-4 py-3">Idempotency Key</th>
+            <th class="px-4 py-3">Commit Window</th>
+            <th class="px-4 py-3">Quarantine Guard</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--color-ckp-line)">
+          {pipelines.map((p) => (
+            <tr>
+              <td class="px-4 py-3 font-semibold" style="color:var(--color-ckp-brand)">{p.pipe}</td>
+              <td class="px-4 py-3">{p.key}</td>
+              <td class="px-4 py-3" style="color:var(--color-ckp-accent)">{p.window}</td>
+              <td class="px-4 py-3 font-sans" style="color:var(--color-ckp-muted)">{p.quarantine}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

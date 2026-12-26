@@ -1,0 +1,20 @@
+---
+/** @block cockpit/section/SloHeartbeatStrip: Four-cell 90-day quorum availability and webhook settlement strip */
+const metrics = [
+  { label: '90-DAY QUORUM UPTIME', val: '99.984%', delta: '+0.014% vs SLA', tone: 'accent' },
+  { label: 'WEBHOOK RECONCILE P95', val: '380 ms', delta: 'Sub-second idempotency', tone: 'brand' },
+  { label: 'UNRECONCILED LEDGER DRIFT', val: '$0.00', delta: 'SHA-256 hourly seal', tone: 'accent' },
+  { label: 'P1 ESCALATION ACK MEDIAN', val: '3m 12s', delta: '15m contractual ceiling', tone: 'warn' },
+];
+---
+<section aria-label="Operational SLO pulse" class="border-b" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)">
+  <div class="mx-auto grid max-w-6xl gap-px sm:grid-cols-2 lg:grid-cols-4" style="background:var(--color-ckp-line)">
+    {metrics.map((m) => (
+      <div class="p-5" style="background:var(--color-ckp-panel)">
+        <p class="font-mono text-[11px]" style="color:var(--color-ckp-muted)">{m.label}</p>
+        <p class="mt-1.5 font-mono text-2xl font-bold" style={`color:var(--color-ckp-${m.tone})`}>{m.val}</p>
+        <p class="mt-1 font-mono text-[11px]" style="color:var(--color-ckp-muted)">{m.delta}</p>
+      </div>
+    ))}
+  </div>
+</section>

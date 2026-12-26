@@ -4,20 +4,21 @@
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 
 @theme {
-  --color-ckp-bg: #0C1017;
-  --color-ckp-panel: #151C28;
-  --color-ckp-line: #283548;
-  --color-ckp-ink: #ECF1F8;
-  --color-ckp-muted: #95A4BA;
+  --color-ckp-bg: #0A0E15;
+  --color-ckp-panel: #121924;
+  --color-ckp-card: #172130;
+  --color-ckp-line: #263346;
+  --color-ckp-ink: #EDF2F9;
+  --color-ckp-muted: #97A6BC;
   --color-ckp-brand: #38BDF8;
   --color-ckp-accent: #34D399;
-  --color-ckp-on-brand: #0B0F17;
+  --color-ckp-warn: #FBBF24;
+  --color-ckp-on-brand: #081018;
 
   --font-head: 'Space Grotesk Variable', system-ui, sans-serif;
   --font-sans: 'IBM Plex Sans Variable', system-ui, sans-serif;
   --font-code: 'JetBrains Mono Variable', Consolas, monospace;
 
-  --text-hero: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem);
   --ease-ckp: cubic-bezier(0.22, 0.68, 0.12, 1);
 }
 
@@ -29,11 +30,46 @@
     background: var(--color-ckp-bg);
     color: var(--color-ckp-ink);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
   }
   body {
     min-height: 100dvh;
     overflow-x: clip;
   }
-  .font-display{font-family:var(--font-head)}
-  .font-mono{font-family:var(--font-code);font-variant-numeric:tabular-nums}
+  .font-display {
+    font-family: var(--font-head);
+    letter-spacing: -0.028em;
+  }
+  .font-mono {
+    font-family: var(--font-code);
+    font-variant-numeric: tabular-nums;
+  }
+  .ckp-bezel {
+    border: 1px solid var(--color-ckp-line);
+    background: var(--color-ckp-panel);
+  }
+  .ckp-module {
+    border: 1px solid var(--color-ckp-line);
+    background: var(--color-ckp-card);
+    transition: border-color 150ms var(--ease-ckp), transform 150ms var(--ease-ckp);
+  }
+  .ckp-module:hover {
+    border-color: var(--color-ckp-brand);
+    transform: translateY(-1px);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-ckp-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
 }

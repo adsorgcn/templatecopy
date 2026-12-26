@@ -1,0 +1,35 @@
+---
+/** @block cockpit/section/RunbookStreamGrid: Six operational queue and incident runbook cards with SLA budgets */
+import { getCollection } from 'astro:content';
+const entries = await getCollection('queues');
+const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data })).sort((a, b) => a.code.localeCompare(b.code));
+---
+<section class="mx-auto max-w-6xl px-5 pb-16" aria-labelledby="streams-heading">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b pb-5" style="border-color:var(--color-ckp-line)">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ckp-brand)">RUNBOOK DIRECTORY // AUTOMATED PLAYBOOKS</p>
+      <h2 id="streams-heading" class="mt-1 font-display text-3xl font-bold">Six instrumented operational streams</h2>
+    </div>
+    <a href="/queues/" class="font-mono text-xs font-semibold underline" style="color:var(--color-ckp-brand)">All Runbook Specs &rarr;</a>
+  </div>
+  <div class="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {items.map((it) => (
+      <article class="ckp-module flex flex-col justify-between rounded-xl p-5">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[11px]">
+            <span style="color:var(--color-ckp-brand)">{it.code} · {it.category}</span>
+            <span style={`color:var(--color-ckp-${it.severity.includes('P1') ? 'warn' : 'accent'})`}>{it.severity}</span>
+          </div>
+          <h3 class="mt-2.5 font-display text-lg font-bold">
+            <a href={`/queues/${it.id}/`} class="hover:underline">{it.title}</a>
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed" style="color:var(--color-ckp-muted)">{it.summary}</p>
+        </div>
+        <div class="mt-5 flex items-center justify-between border-t pt-3 font-mono text-xs" style="border-color:var(--color-ckp-line)">
+          <span style="color:var(--color-ckp-muted)">SLA {it.slaMinutes}m · {it.openCount} open</span>
+          <a href={`/queues/${it.id}/`} class="underline" style="color:var(--color-ckp-brand)">Playbook &rarr;</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

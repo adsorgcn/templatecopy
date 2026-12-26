@@ -1,0 +1,46 @@
+---
+/** @block cockpit/chrome/BeaconTopRail: Live quorum status ticker, skip link and dark control-plane header */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+---
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:px-3.5 focus:py-2 focus:font-mono focus:text-xs" style="background:var(--color-ckp-brand);color:var(--color-ckp-on-brand)">Skip to console</a>
+<div class="border-b px-4 py-1.5 font-mono text-[11px]" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+    <span class="flex items-center gap-2">
+      <span class="inline-block h-2 w-2 rounded-full" style="background:var(--color-ckp-accent)"></span>
+      <span style="color:var(--color-ckp-accent)">ALL QUORUMS NOMINAL // 99.984% INGEST</span>
+    </span>
+    {site.announcement.text && (
+      <a href={site.announcement.href} class="hover:underline" style="color:var(--color-ckp-muted)">{site.announcement.text}</a>
+    )}
+  </div>
+</div>
+<header class="border-b" style="background:var(--color-ckp-bg);border-color:var(--color-ckp-line)">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3.5">
+    <a href="/" class="flex items-center gap-3">
+      <span class="grid h-9 w-9 place-items-center rounded-lg border" style="background:var(--color-ckp-card);border-color:var(--color-ckp-line)">
+        <Mark size={22} />
+      </span>
+      <span>
+        <span class="block font-display text-lg font-bold leading-none">{site.name}</span>
+        <span class="mt-1 block font-mono text-[10px] uppercase tracking-widest" style="color:var(--color-ckp-muted)">NOC &amp; Revenue Telemetry</span>
+      </span>
+    </a>
+    <nav aria-label="Control Plane" class="hidden items-center gap-x-5 font-mono text-xs md:flex">
+      {site.nav.map((item) => (
+        <a href={item.href} class="hover:underline" style="color:var(--color-ckp-ink)">{item.label}</a>
+      ))}
+      <a href="/#matrix-console" class="rounded-md px-3.5 py-1.5 font-semibold" style="background:var(--color-ckp-brand);color:var(--color-ckp-on-brand)">Open Console</a>
+    </nav>
+    <details class="relative shrink-0 md:hidden">
+      <summary class="cursor-pointer list-none whitespace-nowrap rounded border px-3 py-1.5 font-mono text-xs font-semibold" style="background:var(--color-ckp-card);border-color:var(--color-ckp-line)">NOC Menu</summary>
+      <nav aria-label="Mobile Control Plane" class="absolute right-0 z-30 mt-2 w-52 rounded-xl border p-3" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)">
+        <ul class="space-y-2 font-mono text-xs">
+          {site.nav.map((item) => (
+            <li><a href={item.href} class="block rounded px-2 py-1 hover:underline">{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

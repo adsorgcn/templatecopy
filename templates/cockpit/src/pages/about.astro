@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site.config';
 ---
-<BaseLayout title="About Us" description="Operating principles, verification standards and background of Watchtower Ops.">
-  <section class="mx-auto max-w-3xl px-5 py-12">
-    <p class="font-mono text-xs uppercase" style="color:var(--color-ckp-accent)">{site.company.legalName}</p>
-    <h1 class="mt-2 font-display text-3xl font-bold">About Us</h1>
-    <p class="mt-4 text-base leading-relaxed opacity-90">Watchtower Telemetry Systems Inc. operates from 410 Elliott Ave W, Suite 500, Seattle, WA 98119, United States. Every sample figure and specification in this template is fictional and structured for clean replacement before your domain goes live.</p>
+<BaseLayout title="About Watchtower Telemetry Systems" description="Architecture principles and zero-drift telemetry standards behind Watchtower Ops.">
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <div class="ckp-module rounded-2xl p-8">
+      <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ckp-brand)">{site.company.legalName}</p>
+      <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">About Watchtower Telemetry Systems</h1>
+      <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ckp-muted)">Watchtower Telemetry Systems Inc. operates from 410 Elliott Ave W, Suite 500, Seattle, WA 98119, United States. Replace all fictional sample cohorts, SLA queues and corporate details before live deployment.</p>
+      
+    </div>
   </section>
 </BaseLayout>

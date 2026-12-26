@@ -1,7 +1,7 @@
 export const site = {
   name: "Watchtower Ops",
   tagline: "Live revenue cohorts, incident queues and client-ready back-office portals",
-  description: "Dark control-room operations dashboard, public metrics portal and back-office admin template with cohort retention simulation, severity queue filtering and CSV export.",
+  description: "Dark control-room operations dashboard, public revenue metrics portal and incident command console with cohort retention simulation, severity queue filtering and CSV export.",
   url: 'https://example.com',
   lang: 'en',
   email: "ops@example.com",
@@ -16,7 +16,7 @@ export const site = {
   },
   nav: [
     { label: "Runbooks & Streams", href: '/queues/' },
-    { label: 'Interactive Tool', href: '/#interactive-tool' },
+    { label: 'NRR Matrix', href: '/#matrix-console' },
     { label: 'Plans', href: '/plans/' },
     { label: 'About', href: '/about/' },
     { label: 'Contact', href: '/contact/' },
@@ -26,7 +26,7 @@ export const site = {
     { label: 'Status', href: 'https://status.example.org/cockpit' },
   ],
   footer: {
-    blurb: "Dark control-room operations dashboard, public metrics portal and back-office admin template with cohort retention simulation, severity queue filtering and CSV export.",
+    blurb: "Dark control-room operations dashboard, public revenue metrics portal and incident command console with cohort retention simulation, severity queue filtering and CSV export.",
     columns: [
       {
         title: 'Explore',

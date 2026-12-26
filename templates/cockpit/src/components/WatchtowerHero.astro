@@ -1,0 +1,33 @@
+---
+/** @block cockpit/hero/WatchtowerHero: Dark NOC hero pairing revenue & incident headline with WaveformRackSvg */
+import { site } from '../site.config';
+import WaveformRackSvg from './WaveformRackSvg.astro';
+---
+<section class="border-b" style="border-color:var(--color-ckp-line)">
+  <div class="mx-auto max-w-6xl px-5 pt-7 pb-11 md:pt-14 md:pb-16">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <p class="inline-flex items-center gap-2 rounded border px-3 py-1 font-mono text-xs" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line);color:var(--color-ckp-brand)">
+          <span>PUBLIC METRICS &amp; BACK-OFFICE OPS CONSOLE</span>
+        </p>
+        <h1 class="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl">
+          Revenue cohorts &amp; <span style="color:var(--color-ckp-brand)">incident queues</span> on one glass pane.
+        </h1>
+        <p class="mt-4 text-base leading-relaxed" style="color:var(--color-ckp-muted)">
+          {site.description} Built for engineering-led operators who publish verifiable uptime, cohort expansion and SLA queue velocity without heavy BI embeds.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#matrix-console" class="rounded-lg px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider" style="background:var(--color-ckp-brand);color:var(--color-ckp-on-brand)">
+            Launch NRR &amp; Queue Matrix
+          </a>
+          <a href="/queues/" class="rounded-lg border px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)">
+            Inspect 6 Runbooks
+          </a>
+        </div>
+      </div>
+      <div class="lg:col-span-6">
+        <WaveformRackSvg />
+      </div>
+    </div>
+  </div>
+</section>

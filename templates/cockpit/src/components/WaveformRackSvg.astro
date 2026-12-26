@@ -1,0 +1,59 @@
+---
+/** @block cockpit/art/WaveformRackSvg: Bespoke dark NOC multi-rail p95 latency oscilloscope, NRR step bars and quorum rack SVG */
+interface Props {
+  streamId?: string;
+}
+const { streamId = 'CLUSTER US-WEST-2 // STREAM v3.4' } = Astro.props;
+---
+<figure class="ckp-bezel rounded-xl p-4">
+  <div class="mb-2.5 justify-between flex flex-wrap items-center gap-1.5 border-b pb-2 font-mono text-[10.5px]" style="border-color:var(--color-ckp-line)">
+    <span style="color:var(--color-ckp-accent)">&#9679; LIVE OSCILLOSCOPE</span>
+    <span style="color:var(--color-ckp-muted)">{streamId}</span>
+  </div>
+  <svg viewBox="0 0 480 320" class="block h-auto w-full" role="img" aria-label={`Operational p95 latency oscilloscope and cohort retention rack for ${streamId}`}>
+    <rect x="4" y="4" width="472" height="312" rx="8" fill="#0A0E15" stroke="#263346" stroke-width="1.2" />
+    <!-- Oscilloscope graticule -->
+    <path d="M24 56 H456 M24 104 H456 M24 152 H456 M120 20 V176 M240 20 V176 M360 20 V176" stroke="#1B2636" stroke-width="1" fill="none" />
+
+    <!-- p95 cyan latency waveform & p50 emerald baseline -->
+    <path d="M24 124 L58 118 L92 126 L126 82 L154 114 L188 109 L224 116 L258 68 L286 106 L324 112 L362 98 L398 108 L432 102 L456 105" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M24 142 L76 140 L132 135 L188 139 L246 132 L304 137 L368 134 L424 136 L456 134" fill="none" stroke="#34D399" stroke-width="1.8" stroke-dasharray="5 3" />
+    <circle cx="258" cy="68" r="4.5" fill="#FBBF24" />
+    <text x="268" y="66" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#FBBF24">BURST 412ms (AUTO-DRAINED)</text>
+    <text x="28" y="38" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#38BDF8">P95 SETTLEMENT: 380ms</text>
+    <text x="28" y="170" font-family="JetBrains Mono Variable, monospace" font-size="9" fill="#34D399">P50 MEDIAN: 94ms</text>
+
+    <!-- Bottom Left: 4-Quarter Net Revenue Retention Step Bars -->
+    <g transform="translate(24,194)">
+      <rect x="0" y="0" width="212" height="106" rx="6" fill="#121924" stroke="#263346" stroke-width="1" />
+      <text x="12" y="17" font-family="JetBrains Mono Variable, monospace" font-size="8.8" fill="#97A6BC">COHORT EXPANSION (NRR)</text>
+      <line x1="12" y1="54" x2="198" y2="54" stroke="#263346" stroke-width="1" stroke-dasharray="3 3" />
+      <rect x="16" y="60" width="32" height="28" rx="2" fill="#263346" />
+      <rect x="62" y="51" width="32" height="37" rx="2" fill="#38BDF8" fill-opacity="0.55" />
+      <rect x="108" y="40" width="32" height="48" rx="2" fill="#38BDF8" fill-opacity="0.8" />
+      <rect x="154" y="27" width="32" height="61" rx="2" fill="#34D399" />
+      <text x="154" y="22" font-family="JetBrains Mono Variable, monospace" font-size="8.8" font-weight="700" fill="#34D399">110.7%</text>
+      <text x="25" y="99" font-family="JetBrains Mono Variable, monospace" font-size="7.8" fill="#97A6BC">Q1</text>
+      <text x="71" y="99" font-family="JetBrains Mono Variable, monospace" font-size="7.8" fill="#97A6BC">Q2</text>
+      <text x="117" y="99" font-family="JetBrains Mono Variable, monospace" font-size="7.8" fill="#97A6BC">Q3</text>
+      <text x="163" y="99" font-family="JetBrains Mono Variable, monospace" font-size="7.8" fill="#34D399">Q4</text>
+    </g>
+
+    <!-- Bottom Right: 6-Blade Quorum Worker Rack -->
+    <g transform="translate(250,194)">
+      <rect x="0" y="0" width="206" height="104" rx="6" fill="#121924" stroke="#263346" stroke-width="1" />
+      <text x="12" y="18" font-family="JetBrains Mono Variable, monospace" font-size="9" fill="#97A6BC">WORKER QUORUM BLADES</text>
+      <rect x="12" y="28" width="182" height="18" rx="3" fill="#172130" stroke="#263346" />
+      <circle cx="24" cy="37" r="3.5" fill="#34D399" />
+      <text x="34" y="40" font-family="JetBrains Mono Variable, monospace" font-size="8.5" fill="#EDF2F9">INGEST-01 // 14.2k ev/s</text>
+
+      <rect x="12" y="52" width="182" height="18" rx="3" fill="#172130" stroke="#263346" />
+      <circle cx="24" cy="61" r="3.5" fill="#34D399" />
+      <text x="34" y="64" font-family="JetBrains Mono Variable, monospace" font-size="8.5" fill="#EDF2F9">LEDGER-02 // 0 DRIFT</text>
+
+      <rect x="12" y="76" width="182" height="18" rx="3" fill="#172130" stroke="#263346" />
+      <circle cx="24" cy="85" r="3.5" fill="#FBBF24" />
+      <text x="34" y="88" font-family="JetBrains Mono Variable, monospace" font-size="8.5" fill="#FBBF24">TRIAGE-03 // 4 P1 OPEN</text>
+    </g>
+  </svg>
+</figure>
