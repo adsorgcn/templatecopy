@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+@theme {
+  --color-crt-bg: #F7F5EF;
+  --color-crt-panel: #ECE8DC;
+  --color-crt-line: #D3CCBC;
+  --color-crt-ink: #171B22;
+  --color-crt-muted: #505866;
+  --color-crt-brand: #29388A;
+  --color-crt-accent: #B8332A;
+  --color-crt-on-brand: #F7F5EF;
+
+  --font-head: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', Consolas, monospace;
+
+  --text-hero: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem);
+  --ease-crt: cubic-bezier(0.22, 0.68, 0.12, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html {
+    background: var(--color-crt-bg);
+    color: var(--color-crt-ink);
+    font-family: var(--font-sans);
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  .font-display{font-family:var(--font-head)}
+  .font-mono{font-family:var(--font-code);font-variant-numeric:tabular-nums}
+}

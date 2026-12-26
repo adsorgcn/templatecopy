@@ -1,0 +1,13 @@
+{
+  "order": 1,
+  "planKey": "openatlas",
+  "name": "Open-Source CLI & Static Export",
+  "price": "$0",
+  "unit": "MIT single-repo build",
+  "blurb": "Compile Markdown ADRs and service YAML into a zero-network static HTML atlas in CI.",
+  "perks": [
+    "Unlimited ADR & node files",
+    "Offline single-folder static output",
+    "Broken node-reference build gate"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "order": 3,
+  "planKey": "auditretainer",
+  "name": "Principal Architecture & SPOF Audit",
+  "price": "$4,800",
+  "unit": "fixed two-week engagement",
+  "blurb": "Hands-on failure-domain mapping, SPOF elimination roadmap and tabletop outage game-day led by a staff architect.",
+  "perks": [
+    "Complete verified swimlane atlas",
+    "Ranked single-point-of-failure dossier",
+    "90-minute live team outage drill"
+  ]
+}

@@ -1,0 +1,24 @@
+---
+/** @block cartograph/chrome/Header: Skip link, announcement strip and primary navigation bar */
+import { site } from '../site.config';
+import Mark from './Mark.astro';
+---
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:px-3 focus:py-2" style="background:var(--color-crt-brand);color:var(--color-crt-on-brand)">Skip to content</a>
+{site.announcement.text && (
+  <div class="border-b px-4 py-2 text-center font-mono text-xs" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)">
+    <a href={site.announcement.href} class="hover:underline">{site.announcement.text}</a>
+  </div>
+)}
+<header class="border-b" style="border-color:var(--color-crt-line)">
+  <div class="mx-auto flex max-w-6xl justify-between flex-wrap items-center gap-4 px-5 py-4">
+    <a href="/" class="flex items-center gap-2.5 font-display text-lg font-bold">
+      <Mark size={28} />
+      <span>{site.name}</span>
+    </a>
+    <nav aria-label="Primary" class="flex flex-wrap items-center gap-5 text-sm font-medium">
+      {site.nav.map((item) => (
+        <a href={item.href} class="opacity-85 hover:opacity-100 hover:underline">{item.label}</a>
+      ))}
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+<BaseLayout title="Contact Desk" description="Direct correspondence, support hours and inquiry routing for VeldMap Atlas.">
+  <section class="mx-auto max-w-3xl px-5 py-12">
+    <p class="font-mono text-xs uppercase" style="color:var(--color-crt-accent)">{site.company.legalName}</p>
+    <h1 class="mt-2 font-display text-3xl font-bold">Contact Desk</h1>
+    <p class="mt-4 text-base leading-relaxed opacity-90">Reach our desk directly by email at atlas@example.com or write to 804 Congress Ave, Floor 6, Austin, TX 78701, United States. Configure formEndpoint in src/site.config.ts to enable direct POST submissions.</p>
+    <div class="mt-6 rounded-xl border p-5 text-sm" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)">
+      <p class="font-semibold">Direct Email</p>
+      <p class="mt-1"><a href="mailto:{site.email}" class="font-mono underline">{site.email}</a></p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,17 @@
+{
+  "title": "Serializable Primary State Postgres Cluster",
+  "code": "ADR-023 \u00b7 Zone: State",
+  "category": "State Zone",
+  "zone": "State",
+  "rtoSeconds": 25,
+  "upstreams": [
+    "token-capability-broker",
+    "deterministic-worker-pool"
+  ],
+  "downstreams": [
+    "immutable-audit-vault"
+  ],
+  "failover": "Synchronous standby promotes automatically via fencing lease; read-only queries degrade to replica.",
+  "summary": "Holds canonical relational accounts, row-level tenant isolation policies and double-entry constraint triggers.",
+  "spec": "Synchronous physical standby \u00b7 Continuous WAL shipping every 10s."
+}

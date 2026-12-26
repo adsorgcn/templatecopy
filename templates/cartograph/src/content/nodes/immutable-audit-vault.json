@@ -1,0 +1,16 @@
+{
+  "title": "Hash-Chained WORM Audit Vault",
+  "code": "ADR-028 \u00b7 Zone: State",
+  "category": "State Zone",
+  "zone": "State",
+  "rtoSeconds": 30,
+  "upstreams": [
+    "append-event-bus",
+    "deterministic-worker-pool",
+    "primary-ledger-db"
+  ],
+  "downstreams": [],
+  "failover": "Async out-of-band spool buffers up to 48 hours of signed receipts on local NVMe without blocking writes.",
+  "summary": "Object-locked Merkle-chained compliance archive proving tamper-free chronological order of every mutation.",
+  "spec": "7-year WORM retention lock \u00b7 Hourly root hash anchored externally."
+}

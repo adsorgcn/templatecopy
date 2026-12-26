@@ -1,0 +1,17 @@
+{
+  "title": "Short-Lived Capability Token Broker",
+  "code": "ADR-011 \u00b7 Zone: Control",
+  "category": "Control Zone",
+  "zone": "Control",
+  "rtoSeconds": 15,
+  "upstreams": [
+    "edge-ingress-router"
+  ],
+  "downstreams": [
+    "deterministic-worker-pool",
+    "primary-ledger-db"
+  ],
+  "failover": "Cached Ed25519 public JWKS lets workers validate extant 5-min tokens offline during broker restart.",
+  "summary": "Mints 300-second Ed25519 capability tokens scoped to explicit tenant IDs and action verbs.",
+  "spec": "Ed25519 asymmetric signing \u00b7 Zero shared HMAC secrets across workers."
+}

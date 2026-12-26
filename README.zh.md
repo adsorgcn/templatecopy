@@ -52,6 +52,7 @@ npx tplcopy radar my-site
 | [kennel](templates/kennel/) | 宠物鲜粮营养独立站、户外牵引装备与洗护门店站 | 宠物周期鲜粮冻干订阅、项圈背带用品售卖、门店洗护美容预约 | 选猫犬种类、年龄阶段、运动量并拖动体重滑块，食盆标尺当场算出每日所需千卡、早晚克数勺量与每月鲜粮袋数 | [kennel.templatecopy.com](https://kennel.templatecopy.com/) |
 | [cockpit](templates/cockpit/) | 运营数据看板、公开透明指标门户（Open Startup）与企业后台控制台站 | 白标客户数据汇报门户订阅、SaaS 高级分析席位、企业内部运营台商业授权 | 切换 7D/30D/QTD/YTD 统计窗口并拨动增购与流失基点实时重算净留存（NRR）与年化营收，按告警等级过滤工单队列并直出对账 CSV | [cockpit.templatecopy.com](https://cockpit.templatecopy.com/) |
 | [airstrip](templates/airstrip/) | 支线包机、空程特价机票预订与通航航线时刻门户站 | 整舱包机定金、空程回程散客特价座位直订、高频通勤次卡与特种货运包机 | 在航程图点选起降航线，拨动乘员人数与行李公斤数，在整舱包机与空程单座票价间一键切换并实时核验飞行时长与载重安全余量 | [airstrip.templatecopy.com](https://airstrip.templatecopy.com/) |
+| [cartograph](templates/cartograph/) | 交互式知识图谱、架构决策记录（ADR）图鉴与系统拓扑门户站 | 企业架构诊断与灾备审计服务、离线代码库图谱商业授权、技术尽职调查顾问单 | 点选四层安全域矢量架构图上的任意节点或开启故障演练开关，当场高亮上游调用方、朱红故障爆炸半径、降级逃生链路与对应架构决策记录（ADR） | [cartograph.templatecopy.com](https://cartograph.templatecopy.com/) |
 
 三十六套共同的地方：站点信息集中在 `src/site.config.ts` 一个文件，内容一条一个文件放在 `src/content/`；网址还是 `https://example.com` 时整站不让搜索引擎收录，换成你的域名后自动放开；广告位、收款按钮、联盟链接都读配置，不填就不显示；关于、联系、隐私、条款页都有，卖东西的另有退款和配送页；字体、图片、脚本全部本地；`npm run check:site` 逐页自检，`npm run deploy` 发到 Cloudflare Workers。示例内容是英文、虚构的。需要 Node 22.23.4 或更新（Astro 7 的要求）。
 

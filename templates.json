@@ -758,5 +758,24 @@
     "demo": "https://airstrip.templatecopy.com/",
     "path": "templates/airstrip",
     "version": "1.0.0"
+  },
+  {
+    "name": "cartograph",
+    "title": "Cartograph",
+    "kind": {
+      "en": "Interactive knowledge graph, ADR atlas and system architecture portal",
+      "zh": "交互式知识图谱、架构决策记录（ADR）图鉴与系统拓扑门户站"
+    },
+    "earns": {
+      "en": "Architecture audit retainers, offline enterprise repository atlas licenses and due-diligence engagements",
+      "zh": "企业架构诊断与灾备审计服务、离线代码库图谱商业授权、技术尽职调查顾问单"
+    },
+    "signature": {
+      "en": "Click any node on the four-zone SVG architecture map or toggle Simulate Outage to light upstream callers, vermilion failure blast radius, failover routes and the governing ADR.",
+      "zh": "点选四层安全域矢量架构图上的任意节点或开启故障演练开关，当场高亮上游调用方、朱红故障爆炸半径、降级逃生链路与对应架构决策记录（ADR）"
+    },
+    "demo": "https://cartograph.templatecopy.com/",
+    "path": "templates/cartograph",
+    "version": "1.0.0"
   }
 ]

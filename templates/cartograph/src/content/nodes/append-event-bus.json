@@ -1,0 +1,17 @@
+{
+  "title": "Partitioned Append-Only Event Bus",
+  "code": "ADR-015 \u00b7 Zone: Core",
+  "category": "Core Zone",
+  "zone": "Core",
+  "rtoSeconds": 12,
+  "upstreams": [
+    "edge-ingress-router"
+  ],
+  "downstreams": [
+    "deterministic-worker-pool",
+    "immutable-audit-vault"
+  ],
+  "failover": "3-node Raft quorum tolerates 1 availability-zone loss with zero committed-offset rollback.",
+  "summary": "Durable sequenced command log decoupling external webhook spikes from downstream state mutations.",
+  "spec": "fsync quorum write \u00b7 14-day local NVMe retention + cold archive mirror."
+}

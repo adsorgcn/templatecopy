@@ -1,0 +1,13 @@
+{
+  "order": 2,
+  "planKey": "teamatlas",
+  "name": "Multi-Repo Engineering Atlas",
+  "price": "$190",
+  "unit": "/ month \u00b7 up to 40 engineers",
+  "blurb": "Cross-repository dependency stitching, PR blast-radius diff comments and historical topology time-travel.",
+  "perks": [
+    "Cross-repo OpenAPI & Terraform parser",
+    "Automated PR blast-radius preview",
+    "SSO-protected static Worker deploy"
+  ]
+}

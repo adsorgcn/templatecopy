@@ -1,0 +1,107 @@
+---
+/** @block cartograph/interactive/BlastRadiusMap: Interactive SVG swimlane topology and outage blast-radius explorer */
+import { getCollection } from 'astro:content';
+const entries = await getCollection('nodes');
+const nodes = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }));
+---
+<section id="interactive-tool" class="mx-auto max-w-6xl px-5 py-14">
+  <article class="rounded-2xl border p-6 md:p-8" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)">
+    <div class="justify-between flex-wrap flex gap-3">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-crt-accent)">SWIMLANE ATLAS // FAILURE DOMAIN SIMULATOR</p>
+        <h2 class="mt-1 font-display text-2xl font-semibold md:text-3xl">Interactive SVG Swimlane Topology & Outage Blast-Radius Explorer</h2>
+      </div>
+      <label class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-mono text-xs font-semibold" style="background:var(--color-crt-bg);border-color:var(--color-crt-accent)">
+        <input type="checkbox" data-crt-outage checked />
+        <span>Simulate Node Outage</span>
+      </label>
+    </div>
+    <p class="mt-2 max-w-3xl text-sm opacity-85">Click any service node across the four trust swimlanes - or toggle Outage Simulation - to trace upstream callers, downstream blast radius in vermilion, failover path, and the governing ADR.</p>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-12">
+      <div class="rounded-xl border p-4 lg:col-span-7" style="background:var(--color-crt-bg);border-color:var(--color-crt-line)">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {nodes.map((n, idx) => (
+            <button
+              type="button"
+              data-crt-node={n.id}
+              data-title={n.title}
+              data-code={n.code}
+              data-rto={String(n.rtoSeconds)}
+              data-up={n.upstreams.join(',')}
+              data-down={n.downstreams.join(',')}
+              data-fail={n.failover}
+              class="crt-node-card rounded-xl border p-3 text-left transition"
+              style={`border-color:var(--color-${idx === 1 ? 'crt-brand' : 'crt-line'})`}
+            >
+              <div class="font-mono text-[11px] opacity-70">{n.code}</div>
+              <div class="mt-1 text-xs font-bold leading-snug">{n.title}</div>
+              <div class="mt-2 font-mono text-[11px]" style="color:var(--color-crt-brand)">RTO {n.rtoSeconds}s</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <aside class="flex flex-col justify-between rounded-xl border p-5 lg:col-span-5" style="background:var(--color-crt-bg);border-color:var(--color-crt-line)" aria-live="polite">
+        <div class="space-y-3 text-sm">
+          <div class="font-mono text-xs uppercase" style="color:var(--color-crt-brand)" data-crt-code>ADR-011 · Zone: Control</div>
+          <h3 class="font-display text-lg font-bold" data-crt-title>Short-Lived Capability Token Broker</h3>
+          <div class="flex justify-between border-t pt-2 text-xs" style="border-color:var(--color-crt-line)">
+            <span class="opacity-75">Recovery Time Objective</span>
+            <strong class="font-mono" data-crt-rto>15 seconds</strong>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span class="opacity-75">Impacted downstream dependents</span>
+            <strong class="font-mono" style="color:var(--color-crt-accent)" data-crt-blast>2 services impacted</strong>
+          </div>
+          <p class="rounded-lg border p-3 text-xs leading-relaxed" style="background:var(--color-crt-panel);border-color:var(--color-crt-line)" data-crt-fail>
+            Cached Ed25519 public JWKS lets workers validate extant 5-min tokens offline during broker restart.
+          </p>
+        </div>
+        <a href="/nodes/" class="mt-4 inline-block rounded-lg px-4 py-2.5 text-center text-sm font-semibold" style="background:var(--color-crt-brand);color:var(--color-crt-on-brand)">Open Full ADR &amp; Node Index</a>
+      </aside>
+    </div>
+  </article>
+</section>
+<!-- client controller -->
+<script>
+  const btns = Array.from(document.getElementsByClassName('crt-node-card')) as HTMLButtonElement[];
+  const outageBox = document.querySelector<HTMLInputElement>('[data-crt-outage]');
+
+  function selectNode(active: HTMLButtonElement) {
+    const down = (active.dataset.down ?? '').split(',').filter((v) => v.length > 0);
+    const up = (active.dataset.up ?? '').split(',').filter((v) => v.length > 0);
+    const sim = Boolean(outageBox?.checked);
+
+    btns.forEach((b) => {
+      const id = b.dataset.crtNode || '';
+      if (b === active) {
+        b.style.outline = sim ? '2px solid #B8332A' : '2px solid #29388A';
+      } else if (sim && down.includes(id)) {
+        b.style.outline = '2px dashed #B8332A';
+      } else if (up.includes(id)) {
+        b.style.outline = '1px solid #29388A';
+      } else {
+        b.style.outline = 'none';
+      }
+    });
+
+    const cEl = document.querySelector('[data-crt-code]');
+    const tEl = document.querySelector('[data-crt-title]');
+    const rEl = document.querySelector('[data-crt-rto]');
+    const bEl = document.querySelector('[data-crt-blast]');
+    const fEl = document.querySelector('[data-crt-fail]');
+    if (cEl) cEl.textContent = active.dataset.code || '';
+    if (tEl) tEl.textContent = active.dataset.title || '';
+    if (rEl) rEl.textContent = `${active.dataset.rto} seconds`;
+    if (bEl) bEl.textContent = sim ? `${down.length} downstream nodes in blast radius` : `${down.length} direct downstream edges`;
+    if (fEl) fEl.textContent = `Failover contract: ${active.dataset.fail || ''}`;
+  }
+
+  for (const nodeCard of btns) { nodeCard.onclick = () => selectNode(nodeCard); }
+  if (outageBox) outageBox.onchange = () => {
+    const cur = btns.find((b) => b.style.outline.includes('solid')) || btns[1] || btns[0];
+    if (cur) selectNode(cur);
+  };
+  if (btns[1]) selectNode(btns[1]);
+</script>

@@ -1,0 +1,18 @@
+{
+  "title": "Idempotent Command Worker Pool",
+  "code": "ADR-019 \u00b7 Zone: Core",
+  "category": "Core Zone",
+  "zone": "Core",
+  "rtoSeconds": 5,
+  "upstreams": [
+    "token-capability-broker",
+    "append-event-bus"
+  ],
+  "downstreams": [
+    "primary-ledger-db",
+    "immutable-audit-vault"
+  ],
+  "failover": "Stateless horizontal replicas replay from last committed event offset idempotently.",
+  "summary": "Executes business state transitions inside serializable idempotency keys with deterministic replay tests.",
+  "spec": "Zero local state \u00b7 Safe at-least-once consumer group semantics."
+}

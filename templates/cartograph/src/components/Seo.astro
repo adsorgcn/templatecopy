@@ -1,0 +1,35 @@
+---
+/** @block cartograph/chrome/Seo: Canonical URL, Open Graph, robots noindex guard and JSON-LD */
+import { site, isPlaceholderDomain } from '../site.config';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title, description = site.description, noindex = false } = Astro.props;
+const isHome = Astro.url.pathname === '/';
+const pageTitle = isHome ? `${site.name}: ${site.tagline}` : `${title}: ${site.name}`;
+const canonical = new URL(Astro.url.pathname, site.url).toString();
+const ogImg = new URL('/og.png', site.url).toString();
+const robots = isPlaceholderDomain || noindex ? 'noindex, nofollow' : 'index, follow';
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.company.legalName,
+  url: site.url,
+  email: site.email,
+};
+---
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImg} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

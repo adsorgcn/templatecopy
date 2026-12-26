@@ -1,0 +1,15 @@
+{
+  "title": "Anycast Edge Ingress & WAF Router",
+  "code": "ADR-004 \u00b7 Zone: Edge",
+  "category": "Edge Zone",
+  "zone": "Edge",
+  "rtoSeconds": 8,
+  "upstreams": [],
+  "downstreams": [
+    "token-capability-broker",
+    "append-event-bus"
+  ],
+  "failover": "Secondary DNS health-checked regional POP shifts traffic in 8s.",
+  "summary": "Stateless TLS termination, mTLS client pinning and per-tenant leaky-bucket rate enforcement at the perimeter.",
+  "spec": "p99 1.8 ms overhead \u00b7 Zero persistent disk state \u00b7 Dual-provider BGP."
+}
