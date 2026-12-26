@@ -1,0 +1,117 @@
+---
+/** @block cockpit/interactive/CommandMatrix: Cohort NRR simulator, severity queue filter and reconciled CSV exporter */
+import { getCollection } from 'astro:content';
+const entries = await getCollection('queues');
+const queues = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }));
+---
+<section id="interactive-tool" class="mx-auto max-w-6xl px-5 py-14">
+  <article class="rounded-2xl border p-6 md:p-8" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)">
+    <div class="justify-between flex-wrap flex gap-3">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ckp-accent)">CONTROL TELEMETRY // LIVE MATRIX</p>
+        <h2 class="mt-1 font-display text-2xl font-semibold md:text-3xl">Live Cohort NRR Simulator & Operational Queue Console</h2>
+      </div>
+      <button type="button" data-ckp-csv class="rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold" style="border-color:var(--color-ckp-brand);color:var(--color-ckp-brand)">Export Reconciled CSV</button>
+    </div>
+    <p class="mt-2 max-w-3xl text-sm opacity-85">Switch reporting horizons, dial expansion-vs-churn basis points to recompute Net Revenue Retention and 12-month ARR live, filter active queues, and export a reconciled CSV.</p>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-12">
+      <div class="space-y-4 rounded-xl border p-5 lg:col-span-5" style="background:var(--color-ckp-bg);border-color:var(--color-ckp-line)" aria-live="polite">
+        <div class="flex gap-2 font-mono text-xs">
+          {[['1', '7-Day', 'brand'], ['4.3', '30-Day', 'brand'], ['13', 'Quarter', 'line'], ['52', 'Annual', 'line']].map(([winVal, winLbl, bdr]) => (
+            <button data-ckp-win={winVal} class="rounded border px-2.5 py-1" style={`border-color:var(--color-ckp-${bdr})`} type="button">{winLbl}</button>
+          ))}
+        </div>
+        <div>
+          <div class="text-xs justify-between flex font-semibold">
+            <label for="ckp-bps">Net Expansion vs Churn Delta</label>
+            <span class="font-mono" style="color:var(--color-ckp-accent)" data-ckp-bpslabel>+85 bps / mo</span>
+          </div>
+          <input id="ckp-bps" type="range" min="-150" max="300" step="5" value="85" data-ckp-bps class="mt-2 w-full accent-sky-400" />
+        </div>
+        <section class="grid grid-cols-2 gap-3 pt-2 font-mono">
+          <div class="rounded-lg border p-3" style="border-color:var(--color-ckp-line)">
+            <div class="text-xs opacity-70">Annualized NRR</div>
+            <div class="mt-1 text-xl font-bold" style="color:var(--color-ckp-accent)" data-ckp-nrr>110.7%</div>
+          </div>
+          <div class="rounded-lg border p-3" style="border-color:var(--color-ckp-line)">
+            <div class="text-xs opacity-70">Window Volume</div>
+            <div class="mt-1 text-xl font-bold" style="color:var(--color-ckp-brand)" data-ckp-vol>$184,900</div>
+          </div>
+        </section>
+      </div>
+      <!-- right work-queue table -->
+      <aside class="rounded-xl border p-5 lg:col-span-7" style="background:var(--color-ckp-bg);border-color:var(--color-ckp-line)">
+        <div class="justify-between flex-wrap flex gap-2">
+          <span class="font-mono text-xs uppercase opacity-75">Active Work Queues</span>
+          <select data-ckp-sev class="rounded border px-2.5 py-1 font-mono text-xs" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)">
+            <option value="ALL">All Queues</option>
+            <option value="P1 Critical">P1 Critical</option>
+            <option value="Billing">Billing</option>
+            <option value="Fulfillment">Fulfillment</option>
+          </select>
+        </div>
+        <div class="mt-3 divide-y text-sm" style="border-color:var(--color-ckp-line)">
+          {queues.map((q) => (
+            <div class="py-2.5 items-center flex justify-between" data-ckp-row data-cat={q.category} data-sev={q.severity} data-code={q.code} data-open={String(q.openCount)}>
+              <div>
+                <a href={`/queues/${q.id}/`} class="font-semibold hover:underline">{q.title}</a>
+                <div class="font-mono text-xs opacity-70">{q.code} · SLA {q.slaMinutes}m · {q.severity}</div>
+              </div>
+              <span class="rounded-full border px-2.5 py-0.5 font-mono text-xs" style="border-color:var(--color-ckp-brand)">{q.openCount} open</span>
+            </div>
+          ))}
+        </div>
+      </aside>
+    </div>
+  </article>
+</section>
+<!-- client controller -->
+<script>
+  let winMult = 4.3;
+  const dom = document;
+  const ckpOne = (k: string) => dom.querySelector(`[data-ckp-${k}]`);
+  const ckpAll = (k: string) => [...dom.querySelectorAll(`[data-ckp-${k}]`)];
+  const bpsIn = ckpOne('bps') as HTMLInputElement | null;
+  const bpsLab = ckpOne('bpslabel');
+  const nrrEl = ckpOne('nrr');
+  const volEl = ckpOne('vol');
+  const sevSel = ckpOne('sev') as HTMLSelectElement | null;
+  const qRows = ckpAll('row') as HTMLElement[];
+
+  function renderMatrix() {
+    const bps = Number(bpsIn?.value || '85');
+    const monthlyRate = 1 + bps / 10000;
+    const annualNrr = Math.pow(monthlyRate, 12) * 100;
+    const vol = Math.round(43000 * winMult * monthlyRate);
+    if (bpsLab) bpsLab.textContent = `${bps >= 0 ? '+' : ''}${bps} bps / mo`;
+    if (nrrEl) nrrEl.textContent = `${annualNrr.toFixed(1)}%`;
+    if (volEl) volEl.textContent = `$${vol.toLocaleString('en-US')}`;
+    const filt = sevSel?.value || 'ALL';
+    for (const r of qRows) {
+      const show = filt === 'ALL' || r.dataset.cat === filt || r.dataset.sev === filt;
+      r.style.display = show ? 'flex' : 'none';
+    }
+  }
+  for (const btn of ckpAll('win') as HTMLButtonElement[]) {
+    btn.onclick = () => {
+      winMult = Number(btn.dataset.ckpWin || '4.3');
+      renderMatrix();
+    };
+  }
+  if (bpsIn) bpsIn.oninput = renderMatrix;
+  if (sevSel) sevSel.onchange = renderMatrix;
+  const csvTrig = ckpOne('csv') as HTMLButtonElement | null;
+  if (csvTrig) csvTrig.onclick = () => {
+    const csvRows = ['code,severity,open_items'];
+    for (const r of qRows) {
+      if (r.style.display !== 'none') csvRows.push(`${r.dataset.code},${r.dataset.sev},${r.dataset.open}`);
+    }
+    const payload = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const dlAnchor = dom.createElement('a');
+    dlAnchor.download = 'watchtower-queues.csv';
+    dlAnchor.href = URL.createObjectURL(payload);
+    dlAnchor.click();
+  };
+  renderMatrix();
+</script>

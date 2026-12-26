@@ -1,0 +1,10 @@
+{
+  "title": "Cloud Egress & Inference Unit-Cost Guard",
+  "code": "QUE-INF-09",
+  "category": "Billing",
+  "severity": "P3 Routine",
+  "slaMinutes": 180,
+  "openCount": 6,
+  "summary": "Reconciles hourly compute and bandwidth spend against per-tenant gross margin floors.",
+  "spec": "Alerts at >8% daily unit-cost drift \u00b7 Gross-margin floor pinned at 78%."
+}

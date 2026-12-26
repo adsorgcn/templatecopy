@@ -1,0 +1,10 @@
+{
+  "title": "GDPR / SOC2 Data Export & Erasure Ledger",
+  "code": "QUE-CMP-07",
+  "category": "Fulfillment",
+  "severity": "P3 Routine",
+  "slaMinutes": 240,
+  "openCount": 4,
+  "summary": "Verifies cryptographic erasure receipts across primary tables, object buckets and 30-day replica snapshots.",
+  "spec": "SHA-256 signed completion manifest issued within statutory 72-hour target."
+}

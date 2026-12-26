@@ -1,0 +1,13 @@
+{
+  "order": 3,
+  "planKey": "whitelabel",
+  "name": "White-Label Client Portals",
+  "price": "$490",
+  "unit": "/ month \u00b7 unlimited tenants",
+  "blurb": "Give every agency retainer or enterprise B2B customer an isolated branded performance & SLA portal.",
+  "perks": [
+    "Custom per-client domain & @theme palette",
+    "SAML SSO & read-only auditor tokens",
+    "99.99% static edge availability"
+  ]
+}

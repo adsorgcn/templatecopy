@@ -1,0 +1,10 @@
+{
+  "title": "Webhook Settlement & Retry Queue",
+  "code": "QUE-FIN-01",
+  "category": "Billing",
+  "severity": "P1 Critical",
+  "slaMinutes": 15,
+  "openCount": 3,
+  "summary": "Monitors idempotent invoice settlement callbacks, exponential backoff retries and dead-letter quarantine.",
+  "spec": "99.98% first-attempt delivery \u00b7 Auto-quarantine after 5 HMAC or 5xx timeouts."
+}

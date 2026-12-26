@@ -1,0 +1,10 @@
+---
+/** @block cockpit/chrome/Mark: Bespoke geometric SVG brand emblem for Watchtower Ops */
+interface Props {
+  size?: number;
+}
+const { size = 30 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" fill="none">
+  <rect rx="6" width="28" height="28" x="2" y="2" fill="var(--color-ckp-panel)" stroke="var(--color-ckp-brand)" stroke-width="1.6"/><path d="M7 20l4.5-5 4 3 6.5-8" stroke="var(--color-ckp-accent)" stroke-linecap="round" stroke-width="2"/><circle cx="22" cy="10" r="2.2" fill="var(--color-ckp-brand)"/><line x1="7" y1="24" x2="25" y2="24" stroke="var(--color-ckp-muted)" stroke-width="1.4"/>
+</svg>

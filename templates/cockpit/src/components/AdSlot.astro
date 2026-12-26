@@ -1,0 +1,17 @@
+---
+/** @block cockpit/monetization/AdSlot: Optional AdSense container hidden completely until configured */
+import { site } from '../site.config';
+interface Props {
+  slotName?: string;
+}
+const { slotName = 'home' } = Astro.props;
+const client = site.ads.adsenseClient.trim();
+const slotId = (site.ads.slots[slotName] || '').trim();
+---
+{client && slotId && (
+  <aside class="mx-auto my-8 max-w-6xl px-5" aria-label="Sponsored placement">
+    <div class="rounded-xl border p-4" style="border-color:var(--color-ckp-line)">
+      <ins class="adsbygoogle" style="display:block" data-ad-client={client} data-ad-slot={slotId} data-ad-format="auto" />
+    </div>
+  </aside>
+)}

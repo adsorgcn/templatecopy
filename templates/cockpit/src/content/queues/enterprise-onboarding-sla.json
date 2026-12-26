@@ -1,0 +1,10 @@
+{
+  "title": "Enterprise SSO & SCIM Provisioning Desk",
+  "code": "QUE-ENT-04",
+  "category": "Fulfillment",
+  "severity": "P2 High",
+  "slaMinutes": 60,
+  "openCount": 5,
+  "summary": "Tracks SAML metadata verification, directory sync dry-runs and dedicated workspace tenant cutovers.",
+  "spec": "Median cutover 42 min \u00b7 Automated group-claim diff before live activation."
+}

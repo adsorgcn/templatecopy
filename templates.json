@@ -720,5 +720,24 @@
     "demo": "https://kennel.templatecopy.com/",
     "path": "templates/kennel",
     "version": "1.0.0"
+  },
+  {
+    "name": "cockpit",
+    "title": "Cockpit",
+    "kind": {
+      "en": "Operations dashboard, public metrics portal and back-office admin console",
+      "zh": "运营数据看板、公开透明指标门户（Open Startup）与企业后台控制台站"
+    },
+    "earns": {
+      "en": "White-label client reporting portals, SaaS Pro analytics seats and commercial admin-kit licenses",
+      "zh": "白标客户数据汇报门户订阅、SaaS 高级分析席位、企业内部运营台商业授权"
+    },
+    "signature": {
+      "en": "Flip between 7D, 30D, QTD and YTD windows, slide expansion-vs-churn basis points to recompute NRR and ARR live, filter severity queues, and export a reconciled CSV.",
+      "zh": "切换 7D/30D/QTD/YTD 统计窗口并拨动增购与流失基点实时重算净留存（NRR）与年化营收，按告警等级过滤工单队列并直出对账 CSV"
+    },
+    "demo": "https://cockpit.templatecopy.com/",
+    "path": "templates/cockpit",
+    "version": "1.0.0"
   }
 ]

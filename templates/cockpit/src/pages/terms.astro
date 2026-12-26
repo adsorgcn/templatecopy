@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+<BaseLayout title="Terms of Service" description="Governing service terms, acceptable use and liability boundaries for Watchtower Telemetry Systems Inc..">
+  <section class="mx-auto max-w-3xl px-5 py-12">
+    <p class="font-mono text-xs uppercase" style="color:var(--color-ckp-accent)">{site.company.legalName}</p>
+    <h1 class="mt-2 font-display text-3xl font-bold">Terms of Service</h1>
+    <p class="mt-4 text-base leading-relaxed opacity-90">All offerings listed on Watchtower Ops are governed by written order confirmations issued by Watchtower Telemetry Systems Inc., registered at 410 Elliott Ave W, Suite 500, Seattle, WA 98119, United States.</p>
+  </section>
+</BaseLayout>

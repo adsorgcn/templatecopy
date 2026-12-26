@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+const entries = await getCollection('queues');
+const items = entries.map((e) => ({ id: e.id.replace(/\.json$/, ''), ...e.data }));
+---
+<BaseLayout title="Runbooks & Streams" description="Complete verified catalog and technical specifications for Watchtower Ops.">
+  <section class="mx-auto max-w-6xl px-5 py-12">
+    <p class="font-mono text-xs uppercase tracking-widest" style="color:var(--color-ckp-accent)">DIRECTORY // QUEUES</p>
+    <h1 class="mt-2 font-display text-3xl font-bold md:text-4xl">Runbooks & Streams</h1>
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      {items.map((it) => (
+        <article class="rounded-xl border p-6" style="background:var(--color-ckp-panel);border-color:var(--color-ckp-line)">
+          <div class="font-mono text-xs opacity-75">{it.code} · {it.category}</div>
+          <h2 class="mt-2 font-display text-xl font-bold">
+            <a href={`/queues/${it.id}/`} class="hover:underline">{it.title}</a>
+          </h2>
+          <p class="mt-2 text-sm opacity-85">{it.summary}</p>
+          <p class="mt-4 font-mono text-xs opacity-75">{it.spec}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

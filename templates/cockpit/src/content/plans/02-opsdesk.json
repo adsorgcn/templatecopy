@@ -1,0 +1,13 @@
+{
+  "order": 2,
+  "planKey": "opsdesk",
+  "name": "Team Operations Console",
+  "price": "$179",
+  "unit": "/ month \u00b7 15 seats",
+  "blurb": "Shared command console for support, billing and SRE leads with SLA breach timers and CSV audit exports.",
+  "perks": [
+    "15 operator seats included",
+    "Custom queue severity & SLA rules",
+    "Signed webhook & Slack/email alerts"
+  ]
+}

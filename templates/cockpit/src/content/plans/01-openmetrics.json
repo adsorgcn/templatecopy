@@ -1,0 +1,13 @@
+{
+  "order": 1,
+  "planKey": "openmetrics",
+  "name": "Public Metrics Portal",
+  "price": "$49",
+  "unit": "/ month",
+  "blurb": "Publish verified MRR, uptime, queue latency and changelog metrics on your own custom domain.",
+  "perks": [
+    "Unlimited public dashboard viewers",
+    "Static JSON & CSV snapshot endpoints",
+    "Zero third-party tracking scripts"
+  ]
+}

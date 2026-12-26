@@ -1,0 +1,21 @@
+---
+/** @block cockpit/hero/HeroBanner: Editorial above-the-fold hero pairing primary h1 thesis with SchematicArt */
+import { site } from '../site.config';
+import SchematicArt from './SchematicArt.astro';
+---
+<section class="mx-auto max-w-6xl px-5 pt-12 pb-8">
+  <div class="grid items-center gap-8 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <p class="font-mono uppercase tracking-widest text-xs font-semibold" style="color:var(--color-ckp-accent)">Operations dashboard, public metrics portal and back-office admin console</p>
+      <h1 class="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">{site.tagline}</h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed opacity-85">{site.description}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="#interactive-tool" class="rounded-lg px-5 py-2.5 text-sm font-semibold" style="background:var(--color-ckp-brand);color:var(--color-ckp-on-brand)">Open Interactive Workbench</a>
+        <a href="/queues/" class="rounded-lg border px-5 py-2.5 text-sm font-semibold" style="border-color:var(--color-ckp-line)">Browse Runbooks & Streams</a>
+      </div>
+    </div>
+    <div class="lg:col-span-5">
+      <SchematicArt label={site.name} />
+    </div>
+  </div>
+</section>

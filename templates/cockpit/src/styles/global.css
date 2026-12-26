@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/space-grotesk/wght.css';
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+@theme {
+  --color-ckp-bg: #0C1017;
+  --color-ckp-panel: #151C28;
+  --color-ckp-line: #283548;
+  --color-ckp-ink: #ECF1F8;
+  --color-ckp-muted: #95A4BA;
+  --color-ckp-brand: #38BDF8;
+  --color-ckp-accent: #34D399;
+  --color-ckp-on-brand: #0B0F17;
+
+  --font-head: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', Consolas, monospace;
+
+  --text-hero: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem);
+  --ease-ckp: cubic-bezier(0.22, 0.68, 0.12, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    background: var(--color-ckp-bg);
+    color: var(--color-ckp-ink);
+    font-family: var(--font-sans);
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  .font-display{font-family:var(--font-head)}
+  .font-mono{font-family:var(--font-code);font-variant-numeric:tabular-nums}
+}

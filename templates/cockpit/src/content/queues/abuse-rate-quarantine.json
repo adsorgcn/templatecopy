@@ -1,0 +1,10 @@
+{
+  "title": "API Burst Anomaly & Token Quarantine",
+  "code": "QUE-SEC-03",
+  "category": "P1 Critical",
+  "severity": "P1 Critical",
+  "slaMinutes": 10,
+  "openCount": 2,
+  "summary": "Isolates credential stuffing or runaway client loops hitting regional token-bucket ceilings without dropping sibling tenants.",
+  "spec": "Per-key leaky-bucket isolation \u00b7 Automatic temporary 429 Retry-After headers."
+}

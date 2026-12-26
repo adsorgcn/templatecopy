@@ -1,0 +1,10 @@
+{
+  "title": "Usage Drop & Renewal Risk Watchlist",
+  "code": "QUE-REV-02",
+  "category": "Billing",
+  "severity": "P2 High",
+  "slaMinutes": 120,
+  "openCount": 7,
+  "summary": "Flags accounts whose trailing 14-day active seat ratio drops more than 35% ahead of renewal.",
+  "spec": "Cohort health scored daily at 02:00 UTC \u00b7 Direct CSM playbook assignment."
+}
