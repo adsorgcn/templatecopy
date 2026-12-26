@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+<BaseLayout title="Privacy Policy" description="How Briarhound Pet Provisions Inc. handles visitor records, cookies and data deletion requests.">
+  <section class="mx-auto max-w-3xl px-5 py-12">
+    <p class="font-mono text-xs uppercase" style="color:var(--color-ken-accent)">{site.company.legalName}</p>
+    <h1 class="mt-2 font-display text-3xl font-bold">Privacy Policy</h1>
+    <p class="mt-4 text-base leading-relaxed opacity-90">Briarhound Pet Provisions Inc. loads zero third-party analytics, font CDNs or tracking pixels by default. Contact pantry@example.com for any statutory access or erasure request.</p>
+  </section>
+</BaseLayout>

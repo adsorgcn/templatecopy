@@ -1,0 +1,13 @@
+{
+  "order": 1,
+  "planKey": "pantrybox",
+  "name": "Monthly Calibrated Pantry Box",
+  "price": "15% off",
+  "unit": "auto-portioned pouches",
+  "blurb": "Pouches packed to your dog or cat's exact calibrated gram portion and shipped insulated every 4 weeks.",
+  "perks": [
+    "15% off all cooked & pat\u00e9 rations",
+    "Free stainless gram scoop on box #1",
+    "Adjust weight as puppies grow anytime"
+  ]
+}

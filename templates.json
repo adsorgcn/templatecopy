@@ -701,5 +701,24 @@
     "demo": "https://apothecary.templatecopy.com/",
     "path": "templates/apothecary",
     "version": "1.0.0"
+  },
+  {
+    "name": "kennel",
+    "title": "Kennel",
+    "kind": {
+      "en": "Specialty pet nutrition, gear storefront and grooming shop",
+      "zh": "宠物鲜粮营养独立站、户外牵引装备与洗护门店站"
+    },
+    "earns": {
+      "en": "Recurring pet food pouch subscriptions, harness and bedding gear sales, and grooming studio appointments",
+      "zh": "宠物周期鲜粮冻干订阅、项圈背带用品售卖、门店洗护美容预约"
+    },
+    "signature": {
+      "en": "Pick dog or cat, life stage, trail activity and weight in kilograms: the bowl calibrator computes exact daily kcal, morning and evening gram scoops, and monthly pouch boxes.",
+      "zh": "选猫犬种类、年龄阶段、运动量并拖动体重滑块，食盆标尺当场算出每日所需千卡、早晚克数勺量与每月鲜粮袋数"
+    },
+    "demo": "https://kennel.templatecopy.com/",
+    "path": "templates/kennel",
+    "version": "1.0.0"
   }
 ]

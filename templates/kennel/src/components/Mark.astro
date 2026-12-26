@@ -1,0 +1,10 @@
+---
+/** @block kennel/chrome/Mark: Bespoke geometric SVG brand emblem for Briarhound Provisions */
+interface Props {
+  size?: number;
+}
+const { size = 30 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" fill="none">
+  <rect rx="8" width="28" height="28" x="2" y="2" fill="var(--color-ken-panel)" stroke="var(--color-ken-brand)" stroke-width="1.6"/><ellipse cx="16" cy="19.5" rx="5.2" ry="4.2" fill="var(--color-ken-brand)"/><circle cx="10.5" cy="13.5" r="2.1" fill="var(--color-ken-accent)"/><circle cx="14.3" cy="11.2" r="2.1" fill="var(--color-ken-accent)"/><circle cx="17.9" cy="11.2" r="2.1" fill="var(--color-ken-accent)"/><circle cx="21.5" cy="13.5" r="2.1" fill="var(--color-ken-accent)"/>
+</svg>

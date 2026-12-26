@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/fira-code/wght.css';
+
+@theme {
+  --color-ken-bg: #FAF6EE;
+  --color-ken-panel: #EFE8DA;
+  --color-ken-line: #D8CEBC;
+  --color-ken-ink: #161D2B;
+  --color-ken-muted: #4B5567;
+  --color-ken-brand: #1D438A;
+  --color-ken-accent: #B34722;
+  --color-ken-on-brand: #FAF6EE;
+
+  --font-head: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-code: 'Fira Code Variable', Consolas, monospace;
+
+  --text-hero: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem);
+  --ease-ken: cubic-bezier(0.22, 0.68, 0.12, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html {
+    background: var(--color-ken-bg);
+    color: var(--color-ken-ink);
+    font-family: var(--font-sans);
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  .font-display{font-family:var(--font-head)}
+  .font-mono{font-family:var(--font-code);font-variant-numeric:tabular-nums}
+}

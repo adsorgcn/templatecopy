@@ -1,0 +1,13 @@
+{
+  "order": 3,
+  "planKey": "bathclub",
+  "name": "Seasonal Grooming & Nail Pass",
+  "price": "$145",
+  "unit": "4 full studio baths",
+  "blurb": "Four full-service Burlington bath, blowout, ear-clean and dremel nail sessions valid for 12 months.",
+  "perks": [
+    "Saves $35 over walk-in bath rates",
+    "Complimentary mid-month nail trim",
+    "Coat-condition log stored per visit"
+  ]
+}

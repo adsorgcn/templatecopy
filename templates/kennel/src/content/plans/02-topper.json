@@ -1,0 +1,13 @@
+{
+  "order": 2,
+  "planKey": "topper",
+  "name": "Half-Bowl Fresh Topper Plan",
+  "price": "10% off",
+  "unit": "50% kcal fresh boost",
+  "blurb": "Designed for owners mixing 50% fresh whole-food pouches over an existing dry base diet.",
+  "perks": [
+    "10% recurring pouch savings",
+    "Exact 50/50 kibble-reduction gram card",
+    "Flexible 3-, 4- or 6-week cadence"
+  ]
+}
