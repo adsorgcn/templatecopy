@@ -429,7 +429,7 @@ await check('package.json is a DSH plugin and cordis.patch.yml loads this packag
   assert(p.type === 'module' && p.main === 'lib/index.js', 'type module and main lib/index.js required');
   assert(p.exports && p.exports['.'] === './lib/index.js' && p.exports['./cordis.patch.yml'] === './cordis.patch.yml' && p.exports['./package.json'] === './package.json', 'exports wrong');
   assert(p.dsh && p.dsh.bundle && p.dsh.bundle.patch === './cordis.patch.yml', 'dsh.bundle.patch must be ./cordis.patch.yml');
-  assert(p.engines && p.engines.dsh === '>=0.2.1-rc.5 <0.3.0', 'engines.dsh must be >=0.2.1-rc.5 <0.3.0');
+  assert(p.engines && p.engines.dsh === '>=0.2.1-rc.5', 'engines.dsh must be >=0.2.1-rc.5 (no ceiling: DSH 0.3.0+ installs it)');
   assert(p.publishConfig && p.publishConfig.access === 'public', 'publishConfig.access must be public');
   for (const k of ['dsh', 'dsh-plugin', 'deepseek-harness']) assert(p.keywords.includes(k), `keywords lack ${k}`);
   for (const f of ['lib/', 'skills/', 'books/', 'templates/', 'templates.json', 'bin/', 'cordis.patch.yml', 'README.md', 'README.zh.md', 'CHANGELOG.md', 'LICENSE']) assert(p.files.includes(f), `files lacks ${f}`);

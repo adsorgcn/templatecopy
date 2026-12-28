@@ -3,6 +3,11 @@
 Every release is published to npm as `tplcopy` and tagged `v<version>` on the same commit.
 每次发包都打 tag `v<版本>`，tag 和发包是同一个提交。
 
+## 1.3.1 (2026-12-28)
+
+- `engines.dsh` drops the `<0.3.0` ceiling: the range is now `>=0.2.1-rc.5`. DeepSeek Harness 0.3.0 and later, including 0.4.0-rc.1, refused to install the previous range; the host evaluates ranges with includePrerelease, so the open range admits prereleases too. Code, bundled book and skill are unchanged.
+- 中文：engines.dsh 去掉上限：`>=0.2.1-rc.5 <0.3.0` 改为 `>=0.2.1-rc.5`。DeepSeek Harness 0.3.0 起的版本（含 0.4.0-rc.1）此前被兼容性检查拒装，宿主按 includePrerelease 判范围，去掉上限后预发布版也能装。代码、随带的书和技能都不变。
+
 ## 1.3.0 (2026-12-26)
 
 Five more original Astro templates, bringing the library from thirty-six to forty-one; the block index grows from 458 to 528 standardized `@block` components across 41 Design DNAs. Every template ships as a standalone static site project with local Fontsource typography, its own inline SVG hero art and one interactive calculator or map no other template has.
